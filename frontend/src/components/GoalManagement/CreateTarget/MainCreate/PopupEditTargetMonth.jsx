@@ -5,13 +5,14 @@ import * as Yup from 'yup';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/index';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { getUserInfoAruze } from '@commons/storage';
-import { addTargetForMonthAction, getTargetMonth } from '@services/actions/targetList';
+import { addTargetForMonthAction, getTargetMonth, getMonthlyPeriodList } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
 import { toastSuccess } from '@commons/utils';
+import * as _ from 'lodash';
 
-const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit, selectedTargetYearId})=>{
+const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit, selectedTargetYearId, handleEditMonthObjectiveInState})=>{
     
     const schema = Yup.object().shape({
         targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
@@ -27,41 +28,71 @@ const PopupEditTargetMonth = ({openPopupEdit, setOpenPopupEdit, monthInfoToEdit,
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetName: monthInfoToEdit?.month_objective_name },
+        defaultValues: { targetName: '' },
     });
+
+    // Set giá trị khi monthInfoToEdit thay đổi
+    useEffect(() => {
+        
+        if (monthInfoToEdit) {
+            const currentName = monthInfoToEdit.month_objective_name || monthInfoToEdit.name || '';
+            setValue('targetName', currentName);
+        }
+    }, [monthInfoToEdit, setValue]);
 
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
     const handleConfirmEditTask = ()=>{
-        const params = {
-            login: userInfo.login,
-            params: {
-                item_id: monthInfoToEdit?.id,
-                data: {
-                   month_objective_name: getValues('targetName'),
-                },
-            },
-        };
-        const callback = () => {
+        const newName = getValues('targetName');
+        
+        // Update vào state thay vì call API
+        if (handleEditMonthObjectiveInState) {
+            const monthItemId = monthInfoToEdit?.id || monthInfoToEdit?.temp_id;
+            
+            handleEditMonthObjectiveInState(
+                selectedTargetYearId,
+                monthItemId,
+                {
+                    name: newName,
+                    month_objective_name: newName
+                }
+            );
             toastSuccess('Sửa mục tiêu tháng thành công!');
             setOpenPopupEdit();
+        } else {
+            // Fallback: Logic cũ call API
             const params = {
                 login: userInfo.login,
                 params: {
-                    objective_year_id: selectedTargetYearId,
+                    item_id: monthInfoToEdit?.id,
+                    data: {
+                       month_objective_name: newName,
+                    },
                 },
             };
-            dispatch(getTargetMonth(params));
-        };
-        dispatch(addTargetForMonthAction({ params, callback }));
+            const callback = () => {
+                toastSuccess('Sửa mục tiêu tháng thành công!');
+                setOpenPopupEdit();
+                if (selectedTargetYearId) {
+                    const params = {
+                        login: userInfo.login,
+                        params: {
+                            objective_year_id: selectedTargetYearId,
+                        },
+                    };
+                    dispatch(getTargetMonth(params));
+                }
+            };
+            dispatch(addTargetForMonthAction({ params, callback }));
+        }
     };
 
     return (
         <CommonDialog
             open={openPopupEdit}
             onClose={setOpenPopupEdit}
-            nameDialog={`Chỉnh sửa mục tiêu tháng ${monthInfoToEdit?.month}`}
+            nameDialog={`Chỉnh sửa ${monthInfoToEdit?.description || `mục tiêu tháng ${monthInfoToEdit?.month}`}`}
             title=''
             maxWidth='sm'
             paddingTitle='24px 24px 16px 24px'

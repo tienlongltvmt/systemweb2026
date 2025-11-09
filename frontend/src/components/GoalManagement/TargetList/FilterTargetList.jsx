@@ -1,8 +1,8 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Box, Typography } from '@material-ui/core';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { DatePickerHelper } from '@helpers/';
 import { statusTarget } from '@constants/options';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
@@ -18,6 +18,13 @@ import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import SelectSearch from './SelectSearch';
+import { getServiceInfoApi } from '@services/apis/config';
+import {
+    convertDataList,
+    convertDataListDescription,
+    convertDataListDetail,
+    convertDataListDescriptionYear
+} from '@constants/shared';
 
 export default function FilterTargetList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
@@ -38,6 +45,8 @@ export default function FilterTargetList(props) {
     const unitData = useSelector((state) => state?.targetList?.unitData);
     const [page, setPage] = useState(1);
     const [listDataUnit, setListDataUnit] = useState([]);
+    const [listDataService, setListDataService] = useState([]);
+    const [listDataYearlyPeriod, setListDataYearlyPeriod] = useState([]);
     
     // Advanced filter states
     const [createUsersData, setCreateUsersData] = useState([]);
@@ -61,7 +70,6 @@ export default function FilterTargetList(props) {
     };
     
     useEffect(() => {
-        getDepartments();
         loadInitialUsers();
     }, []);
 
@@ -117,24 +125,6 @@ export default function FilterTargetList(props) {
         });
     };
 
-    const getDepartments = (textSearch, isLoadMore = false, nextPage) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    keyword: textSearch || '',
-                },
-                page: isLoadMore ? nextPage : 1,
-                limit: 20,
-            },
-        };
-        dispatch(getUnitListActionTarget(params, isLoadMore));
-        if (isLoadMore) {
-            setPage(nextPage);
-        } else {
-            setPage(1);
-        }
-    };
 
     const onChangeUnit = (val) => {
         setCanSearchWhenSelectOption(true);
@@ -152,21 +142,28 @@ export default function FilterTargetList(props) {
         });
     };
 
+
+    const onChangeTerm = (val) => {
+        setCanSearchWhenSelectOption(true);
+        setSearchParams({
+            ...searchParams,
+            term: val,
+        });
+    };
+
+    const onChangeService = (val) => {
+        setCanSearchWhenSelectOption(true);
+        setSearchParams({
+            ...searchParams,
+            service: val,
+        });
+    };
+
     const onChangeTextSearch = (val) => {
         setSearchParams({
             ...searchParams,
             searchText: val,
         });
-    };
-
-    const onChangeSearchUnit = ({inputValue})=>{
-        getDepartments(inputValue);
-    };
-
-    const handleScrollUnit = (name, distanceScroll) => {
-        if (distanceScroll < 50) {
-            getDepartments(searchParams.unitKeyword || '', true, page + 1);
-        }
     };
 
     // Handler tìm kiếm người tạo
@@ -284,7 +281,9 @@ export default function FilterTargetList(props) {
         setSearchParams({
             searchText: '',
             unit: null,
-            planningYear: null,
+            service: null,
+            yearlyPeriod: null,
+            term: null,
             status: null,
             createDate: [],
             createUser: [],
@@ -294,7 +293,9 @@ export default function FilterTargetList(props) {
         control._formValues = {
             contentSearch: '',
             unit: null,
-            planningYear: null,
+            service: null,
+            yearlyPeriod: null,
+            term: null,
             status: null,
             createDate: [],
             createUser: [],
@@ -309,6 +310,9 @@ export default function FilterTargetList(props) {
     // Tính tổng số filter đang active
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
+        if (searchParams.unit?.id) total += 1;
+        if (searchParams.term?.id) total += 1;
+        if (searchParams.service?.id) total += 1;
         const hasCreateDate = Array.isArray(searchParams.createDate) 
             && searchParams.createDate.length === 2 
             && searchParams.createDate[0] 
@@ -316,7 +320,7 @@ export default function FilterTargetList(props) {
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
         return total;
-    }, [searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.unit, searchParams.term, searchParams.service, searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
@@ -337,48 +341,59 @@ export default function FilterTargetList(props) {
                         </Box>
 
                         <Box>
-                            <SelectFieldSearch
-                                name='unit'
-                                error=''
+                            <SelectWithPagination
+                                name='term'
+                                error={errors?.term?.message || ''}
                                 control={control}
-                                label='Đơn vị'
+                                label='Kỳ năm'
                                 placeholder='Tất cả'
-                                value={searchParams.unit}
-                                dataOption={listDataUnit}
+                                value={searchParams.term}
+                                handleChange={onChangeTerm}
                                 labelMarginBottom={12}
-                                handleChange={onChangeUnit}
-                                onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                                apiConfig={{
+                                    key: 'kpi.masterdata.yearly.period',
+                                    method: 'get_list',
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA.records || [];
+                                        return convertDataListDescriptionYear(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit: limit,
+                                        page: page,
+                                        filter_conditions: {
+                                            keyword: search ? search : ''
+                                        }
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
+                                }}
                             />
                         </Box>
+
                         <Box>
-                            <DatePickerHelper
-                                preventClear={true}
-                                title='Năm'
+                            <SelectWithPagination
+                                name='service_id'
+                                id="service_id"
+                                error={errors?.group_cnnv?.message || ''}
                                 control={control}
-                                name='planningYear'
-                                error=''
+                                label='Nhóm CNNV'
                                 placeholder='Tất cả'
-                                FormatDateConfig='YYYY'
+                                value={searchParams.service}
+                                handleChange={onChangeService}
                                 labelMarginBottom={12}
-                                defaultValue={searchParams.planningYear}
-                                onlyYearPicker
-                                isShowIcon={true}
-                                handleChangeDate={(date) => {
-                                    setCanSearchWhenSelectOption(true);
-                                    setSearchParams({
-                                        ...searchParams,
-                                        planningYear: date,
-                                    });
-                                }}
-                                textFieldStyle={{
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: '8px',
-                                    paddingLeft: '12px',
-                                }}
-                                styleTitle={{
-                                    fontWeight: 500,
-                                    color: '#151515',
-                                    lineHeight: 1.5,
+                                apiConfig={{
+                                    customApi: getServiceInfoApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_service || [];
+                                        return convertDataList(records);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        department_id: userInfo?.department_id,
+                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
                                 }}
                             />
                         </Box>
@@ -446,7 +461,54 @@ export default function FilterTargetList(props) {
                 onGroupWidthChange={handleGroupWidthChange}
             >
                 <Box sx={{ width: '100%' }}>
-                    <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
+                    <Box display="flex" alignItems="start" style={{ gap: '16px', marginBottom: '16px' }}>
+                        <Box flex={1}>
+                            {/* <SelectFieldSearch
+                                name='unit'
+                                error=''
+                                control={control}
+                                label='Đơn vị'
+                                placeholder='Tất cả'
+                                value={searchParams.unit}
+                                dataOption={listDataUnit}
+                                labelMarginBottom={12}
+                                handleChange={onChangeUnit}
+                                onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                            /> */}
+
+                            <SelectWithPagination
+                                name='unit'
+                                error={errors?.unit?.message || ''}
+                                control={control}
+                                label='Đơn vị'
+                                placeholder='Tất cả'
+                                value={searchParams.unit}
+                                handleChange={onChangeUnit}
+                                labelMarginBottom={12}
+                                filter_conditions={{
+                                    hierarchy: true,
+                                }}
+                                apiConfig={{
+                                    key: 'hr.department',
+                                    method: 'get_contact_department_list',
+                                    transformData: (response) => {
+                                        const { data = {} } = response;
+                                        const dataDepartment = data?.result?.DATA?.records || [];
+                                        return convertDataListDescription(dataDepartment);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        filter_conditions : {
+                                            keyword: search ? search : '',
+                                            org_level: 3
+                                        }
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                                }}
+                            />
+                        </Box>
+
                         <Box flex={1}>
                             <Controller
                                 name="createUser"
@@ -476,7 +538,9 @@ export default function FilterTargetList(props) {
                                 )}
                             />
                         </Box>
+                    </Box>
 
+                    <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
                         <Box flex={1}>
                             <Typography style={{ 
                                 fontSize: '14px', 
@@ -497,6 +561,10 @@ export default function FilterTargetList(props) {
                                 }}
                                 placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                             />
+                        </Box>
+
+                        <Box flex={1}>
+                            {/* Placeholder để giữ layout cân đối */}
                         </Box>
                     </Box>
 

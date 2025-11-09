@@ -112,6 +112,7 @@ import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 import TargetList from '@components/GoalManagement/TargetList';
 import CreateTarget from '@components/GoalManagement/CreateTarget';
+import ObjectiveDetailView from '@components/GoalManagement/views';
 import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
@@ -238,6 +239,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: TargetList,
+    },
+    {
+        id: 1202,
+        pathRoute: `${PATH_ROUTE.previewTarget}/:id?`,
+        name: 'Xem chi tiết mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: ObjectiveDetailView,
     },
     {
         id: 1001,

@@ -1604,7 +1604,9 @@ const SPECIAL_MENU_MAP = {
     '/request/config-attribute': ['/request/create-attribute'],
     '/request/assign-department-config': ['/request/create-teamlead-kpi-evaluation'],
     '/request/assign-config': ['/request/create-personal-kpi-evaluation'],
-    '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation']
+    '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation'],
+    '/request/objective-config': ['/request/objective-view-detail', '/request/create-objective-config']
+    
 };
 
 // Active menu
@@ -1616,7 +1618,6 @@ export const matchMenuRoute = (currentPath, basePath) => {
 
     const baseName = basePath.split('/').pop();
     const createPattern = basePath.replace(baseName, `create-${baseName}`);
-
     // Check ngoại lệ
     const exceptions = SPECIAL_MENU_MAP[basePath];
     if (exceptions?.some((ex) => currentPath.startsWith(ex))) {
