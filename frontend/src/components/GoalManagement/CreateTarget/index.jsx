@@ -540,11 +540,11 @@ export default function CreateTarget() {
         return Number.isNaN(parsed) ? 0 : parsed;
     };
 
-    // Function sinh mã tự động cho mục tiêu năm
+    // Function sinh mã tự động cho mục tiêu năm: [Mã bảng mục tiêu].[XX]
     const generateYearObjectiveCode = (sequenceNumber) => {
-        const year = new Date().getFullYear();
+        const baseCode = objectiveData.code || 'MT.2025.00'; // Lấy từ objectiveData
         const paddedSequence = String(sequenceNumber).padStart(2, '0');
-        return `MT.${year}.00.${paddedSequence}`;
+        return `${baseCode}.${paddedSequence}`;
     };
 
     // Handler thêm mục tiêu năm vào state
