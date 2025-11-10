@@ -384,6 +384,25 @@ class KpiObjectiveYearMain(models.Model):
         }
         self.write(update_val)
         objective_year_item = data.get('objective_year_item', [])
+        # Xử lý xóa Mục tiêu năm/ Mục tiêu cụ thể trong kỳ
+        for obj_year_item in objective_year_item:
+            obj_year_item_id = obj_year_item.get('id', False)
+            if obj_year_item_id:
+                objective_year_item_ids.append(obj_year_item_id)
+                obj_month_items = obj_year_item.get('month_items', [])
+                for obj_month_item in obj_month_items:
+                    obj_month_item_id = obj_month_item.get('id', False)
+                    if obj_month_item_id:
+                        objective_month_item_ids.append(obj_month_item_id)
+        # xóa các record thừa
+        for item in self.item_ids:
+            if item.id not in objective_year_item_ids:
+                objective_year_item_need_to_delete.append(item.id)
+            for m_item in item.objective_month_item_ids:
+                if m_item.id not in objective_month_item_ids:
+                    objective_month_item_need_to_delete.append(m_item.id)
+        objective_year_item_env.search([('id', 'in', objective_year_item_need_to_delete)]).unlink()
+        objective_month_item_env.search([('id', 'in', objective_month_item_need_to_delete)]).unlink()
         if len(objective_year_item) == 0:
             self.item_ids.unlink()  # Xóa toàn bộ mục tiêu năm
         else:
@@ -399,39 +418,23 @@ class KpiObjectiveYearMain(models.Model):
                         'year_objective_name': objective_year.get('name', False),
                     }
                     new_objective_year = objective_year_item_env.create(objective_year_val)
-                    objective_year_item_ids.append(new_objective_year.id)
                     for month_item in month_items:
-                        new_month_item_id = self.create_objective_month_item(new_objective_year.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
-                        objective_month_item_ids.append(new_month_item_id)
+                        self.create_objective_month_item(new_objective_year.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
                 else:
                     for item in self.item_ids:
                         if item.id == objective_year_id:
-                            objective_year_item_ids.append(objective_year_id)
                             if item.year_objective_name != objective_year.get('name', item.year_objective_name):
                                 item.year_objective_name = objective_year.get('name', item.year_objective_name)
                             for month_item in month_items:
                                 if not month_item.get('id', False):
-                                    new_month_item_id = self.create_objective_month_item(item.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
-                                    objective_month_item_ids.append(new_month_item_id)
+                                    self.create_objective_month_item(item.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
                                 else:
                                     for m_item_rec in item.objective_month_item_ids:
                                         if m_item_rec.id == month_item.get('id', False):
                                             if m_item_rec.month_objective_name != month_item.get('name', False):
                                                 m_item_rec.month_objective_name = month_item.get('name', False)
-                                            objective_month_item_ids.append(m_item_rec.id)
                                             break
                             break
-        # xóa các record thừa
-        for item in self.item_ids:
-            if item.id not in objective_year_item_ids:
-                objective_year_item_need_to_delete.append(item.id)
-            for m_item in item.objective_month_item_ids:
-                if m_item.id not in objective_month_item_ids:
-                    objective_month_item_need_to_delete.append(m_item.id)
-        objective_year_item_env.search(
-            [('id', 'in', objective_year_item_need_to_delete)]).unlink()
-        objective_month_item_env.search(
-            [('id', 'in', objective_month_item_need_to_delete)]).unlink()
         if submit:
             self.create_request()
         return self.get_detail()
