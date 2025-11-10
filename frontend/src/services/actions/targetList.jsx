@@ -421,10 +421,12 @@ export const getMonthlyPeriodListFailed = (error) => ({
 });
 
 // submit objective request
-export const submitObjectiveRequest = (params) => ({
+export const submitObjectiveRequest = ({ id, callback, errorCallback }) => ({
     type: targetListTypes.SUBMIT_OBJECTIVE_REQUEST,
     payload: {
-        params,
+        params: { id }, // API nhận id
+        callback,
+        errorCallback,
     },
 });
 

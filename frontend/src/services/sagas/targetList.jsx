@@ -527,31 +527,49 @@ function* actionGetMonthlyPeriodList(action) {
 //Submit Objective Request (Trình hồ sơ)
 function* actionSubmitObjectiveRequest(action) {
     try {
-        const { params, callback } = action.payload;
+        const { params, callback, errorCallback } = action.payload;
         const response = yield call(submitObjectiveRequestApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 console.log('=== API create_request SUCCESS ===');
                 console.log('Response:', data.result);
+                console.log('callback exists?', !!callback);
+                console.log('=== Calling SUCCESS callback with data.result ===');
                 toastSuccess('Trình hồ sơ thành công');
                 yield put(submitObjectiveRequestSuccess(data.result));
-                callback && callback(data.result);
+                if (callback) {
+                    callback(data.result);
+                    console.log('=== SUCCESS callback called ===');
+                }
             } else {
                 console.log('=== API create_request ERROR ===');
                 console.log('Error response:', data.result);
+                console.log('errorCallback exists?', !!errorCallback);
                 // Hiển thị error message từ API
                 const errorMessage = data.result?.MESSAGE || 'Có lỗi xảy ra khi trình hồ sơ';
                 toastFail(errorMessage); // ✅ Hiển thị toast lỗi
                 yield put(submitObjectiveRequestFailed(data.result));
                 yield put(fetchError(data.result));
+                // Gọi errorCallback nếu có
+                if (errorCallback) {
+                    console.log('=== Calling errorCallback ===');
+                    errorCallback(data.result);
+                }
             }
         }
     } catch (error) {
         console.error('=== API create_request EXCEPTION ===', error);
+        const { errorCallback } = action.payload;
+        console.log('errorCallback exists in catch?', !!errorCallback);
         toastFail('Có lỗi xảy ra khi trình hồ sơ'); // ✅ Hiển thị toast lỗi
         yield put(submitObjectiveRequestFailed(error));
         yield put(fetchError(error));
+        // Gọi errorCallback nếu có
+        if (errorCallback) {
+            console.log('=== Calling errorCallback in catch ===');
+            errorCallback(error);
+        }
     }
 }
 

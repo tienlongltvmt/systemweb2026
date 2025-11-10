@@ -16,6 +16,7 @@ import {
 } from '@services/actions/targetList';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '../constant';
 
 export default function ObjectiveDetailView() {
     const location = useLocation();
@@ -272,12 +273,21 @@ export default function ObjectiveDetailView() {
     const isDraft = detailData?.state === 'draft';
     
     // Logic hiển thị button:
-    // - Từ list + draft → Hiển thị "Trình hồ sơ", "Đóng"
+    // - Từ list + draft → Hiển thị "Chỉnh sửa", "Trình hồ sơ", "Đóng"
     // - Từ create/edit (Xem trước) → Chỉ "Đóng"
     // - Không draft → Chỉ "Đóng"
+    const showEditButton = isFromList && isDraft;
     const showSubmitButton = isFromList && isDraft;
     
     // Handlers
+    const handleEdit = () => {
+        // Navigate sang màn edit với đầy đủ query params và componentType
+        const editUrl = `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
+        history.push(editUrl, {
+            componentType: COMPONENT_TYPE.EDIT, // Truyền EDIT để màn edit hiện đúng buttons
+        });
+    };
+    
     const handleClose = () => {
         // Clear sessionStorage
         const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
@@ -297,9 +307,12 @@ export default function ObjectiveDetailView() {
             history.push(backUrl);
         } else {
             // Quay về màn create/edit với state để giữ componentType và các thông tin khác
-            const editUrl = backUrl || (id && id !== 'null')
-                ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
-                : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
+            // Nếu có backUrl, dùng nó. Nếu không, check id để quyết định path
+            const editUrl = backUrl || (
+                (id && id !== 'null')
+                    ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+                    : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+            );
             
             // Truyền lại componentType, departmentInfo, editType và objectiveData để màn create/edit hiển thị đúng
             // KHÔNG truyền selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
@@ -465,7 +478,24 @@ export default function ObjectiveDetailView() {
                     >
                         Đóng
                     </Button>
-                    {/* Button Trình hồ sơ - Chỉ hiển thị khi từ list và state = draft */}
+                    
+                    {/* Button Chỉnh sửa - Chỉ hiển thị khi từ list và state = draft */}
+                    {showEditButton && (
+                        <ButtonContainer
+                            onClick={handleEdit}
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                            style={{
+                                backgroundColor: 'transparent',
+                                border: '1px solid #005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 32px',
+                                height: 'auto',
+                            }}
+                            title='Chỉnh sửa'
+                        />
+                    )}
+                    
+                    {/* Button Trình hiệu lực - Chỉ hiển thị khi từ list và state = draft */}
                     {showSubmitButton && (
                         <ButtonContainer
                             onClick={handleSubmit}
@@ -476,7 +506,7 @@ export default function ObjectiveDetailView() {
                                 padding: '10px 32px',
                                 height: 'auto',
                             }}
-                            title='Trình hồ sơ'
+                            title='Trình hiệu lực'
                         />
                     )}
                 </Box>

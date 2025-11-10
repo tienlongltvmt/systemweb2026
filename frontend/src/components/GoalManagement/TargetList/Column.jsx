@@ -190,6 +190,22 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
     },
 
     {
+        id: 16,
+        title: 'Mã tờ trình',
+        key: 'request_id',
+        minWidth: 140,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.request_id?.name ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
         id: 8,
         title: 'Người tạo',
         key: 'create_uid',

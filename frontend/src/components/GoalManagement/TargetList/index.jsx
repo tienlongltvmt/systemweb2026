@@ -119,7 +119,7 @@ export default function TargetList() {
 
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
-        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, service_id } = data;
+        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_id } = data;
 
 
         // Tạo params để gọi API với yearly_period_id fix cứng là 1
@@ -148,6 +148,7 @@ export default function TargetList() {
                         department_name,
                         department_code,
                         yearly_period_year,
+                        yearly_period_description,
                     })
                     break;
                 case 2:
@@ -165,7 +166,7 @@ export default function TargetList() {
                     }
                     
                     history.push({
-                        pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
+                        pathname: `${PATH_ROUTE.createTarget}/null`, // Luôn dùng 'null' cho case tạo mới
                         search: `?service_id=${service_id}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
@@ -174,6 +175,7 @@ export default function TargetList() {
                                 department_name,
                                 department_code,
                                 yearly_period_year,
+                                yearly_period_description, // Thêm description
                             },
                         },
                     });
@@ -225,6 +227,7 @@ export default function TargetList() {
                     department_name: paramUrlEdit.department_name,
                     department_code: paramUrlEdit.department_code,
                     yearly_period_year: paramUrlEdit.yearly_period_year,
+                    yearly_period_description: paramUrlEdit.yearly_period_description, // Thêm description
                 },
             },
         });

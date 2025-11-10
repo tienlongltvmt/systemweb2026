@@ -12,7 +12,7 @@ import { convertDataListDescription, convertDataListDescriptionYear, convertData
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 export default function FilterVersions(props) {
-    const { dataTargetSubmenu, componentType, objectiveData } = props;
+    const { dataTargetSubmenu, componentType, objectiveData, departmentInfo } = props;
     const {
         formState: { errors },
         handleSubmit,
@@ -74,7 +74,19 @@ export default function FilterVersions(props) {
                 };
                 setValue('term', termObj);
             } else if (sourceData.yearly_period_id) {
-                const yearLabel = sourceData.year || detailData?.year || `Kỳ ${sourceData.yearly_period_id}`;
+                // Ưu tiên lấy description theo thứ tự:
+                // 1. departmentInfo.yearly_period_description (từ popup chọn kỳ năm)
+                // 2. detailData.yearly_period_id.description (từ API)
+                // 3. Fallback: sourceData.year, detailData.year, hoặc "Kỳ {ID}"
+                let yearLabel;
+                if (departmentInfo?.yearly_period_description) {
+                    yearLabel = departmentInfo.yearly_period_description;
+                } else if (detailData?.yearly_period_id && typeof detailData.yearly_period_id === 'object') {
+                    yearLabel = detailData.yearly_period_id.description || detailData.yearly_period_id.code || detailData.yearly_period_id.year;
+                } else {
+                    yearLabel = sourceData.year || detailData?.year || `${sourceData.yearly_period_id}`;
+                }
+                
                 const termValue = { 
                     id: sourceData.yearly_period_id,
                     value: sourceData.yearly_period_id,

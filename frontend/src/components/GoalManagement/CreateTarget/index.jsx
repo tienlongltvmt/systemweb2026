@@ -496,9 +496,9 @@ export default function CreateTarget() {
                     detailData: detailData,
                     targetMonthList: targetMonthList,
                     selectedTarget: selectedTarget,
-                    backUrl: id 
+                    backUrl: (id && id !== 'null')
                         ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`
-                        : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                        : `${PATH_ROUTE.createTarget}/null?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
                     componentType: componentTypeNew,
                     departmentInfo: departmentInfo,
                     editType: editTypeFromState,
@@ -814,10 +814,23 @@ export default function CreateTarget() {
             const updateCallback = (responseData) => {
                 // Sau khi update thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
+                    console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
+                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
-                dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
+                const submitErrorCallback = () => {
+                    // Nếu submit bị lỗi → Push về màn list
+                    console.log('[CreateTarget] Submit error, navigating to list');
+                    history.push(PATH_ROUTE.targetList);
+                };
+                
+                console.log('[CreateTarget] Dispatching submitObjectiveRequest with errorCallback');
+                dispatch(submitObjectiveRequest({ 
+                    id: Number(id), 
+                    callback: submitCallback,
+                    errorCallback: submitErrorCallback
+                }));
             };
             
             dispatch(updateObjective({ params: updateParams, callback: updateCallback }));
@@ -855,10 +868,23 @@ export default function CreateTarget() {
                 
                 // Sau khi create thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
+                    console.log('[CreateTarget] Submit SUCCESS callback (CREATE mode) received:', submitResponse);
+                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
-                dispatch(submitObjectiveRequest({ id: Number(newTargetId), callback: submitCallback }));
+                const submitErrorCallback = () => {
+                    // Nếu submit bị lỗi → Push về màn list
+                    console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
+                    history.push(PATH_ROUTE.targetList);
+                };
+                
+                console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');
+                dispatch(submitObjectiveRequest({ 
+                    id: Number(newTargetId), 
+                    callback: submitCallback,
+                    errorCallback: submitErrorCallback
+                }));
             };
             
             dispatch(createObjective({ params: createParams, callback: createCallback }));
@@ -1074,6 +1100,7 @@ export default function CreateTarget() {
                 componentType={componentTypeNew} 
                 dataTargetSubmenu={dataTargetSubmenu}
                 objectiveData={objectiveData}
+                departmentInfo={departmentInfo}
             />
 
             <MainCreate
