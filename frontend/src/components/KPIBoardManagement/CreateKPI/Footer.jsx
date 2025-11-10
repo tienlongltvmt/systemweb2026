@@ -6,16 +6,13 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
-import Checkbox from '@newCommon/Checkbox';
-import { TextFieldDefault } from '@helpers/index';
+import { COMPONENT_TYPE } from '@constants/options';
 
 export default function Footer(props) {
-    const { onSubmit, zoneLeftRef, onSaveDraft } = props;
+    const { onSubmit, zoneLeftRef, onSaveDraft, componentType, onEdit } = props;
     const { control } = useForm({
         resolver: yupResolver(),
     });
-
-    const [showFormName, setShowFormName] = useState(false);
 
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = async () => {
@@ -24,7 +21,7 @@ export default function Footer(props) {
         }
 
         const isValid = await zoneLeftRef.current.validate();
-        
+
         if (!isValid) {
             return;
         }
@@ -36,59 +33,14 @@ export default function Footer(props) {
         }
     };
 
+    const handleEdit = () => {
+        if (typeof onEdit === 'function') {
+            onEdit();
+        }
+    };
+
     return (
         <Box className='wrap-bottom'>
-            <Box display={'flex'} style={{ gap: '12px' }}>
-                <Checkbox
-                    checked={showFormName}
-                    onChange={() => setShowFormName(!showFormName)}
-                    label='Lưu làm biểu mẫu '
-                />
-
-                {showFormName ? (
-                    <>
-                        <TextFieldDefault
-                            isNoLabel
-                            placeholder='Tên biểu mẫu'
-                            control={control}
-                            name='formName'
-                            customTitleStyle={{
-                                fontWeight: 500,
-                                color: '#151515',
-                                fontSize: 14,
-                            }}
-                            textFieldStyle={{
-                                border: '1px solid #E3E3E3',
-                                borderRadius: 8,
-                                padding: '1px 12px',
-                            }}
-                            error={''}
-                            value={''}
-                        />
-
-                        <ButtonIconText
-                            style={{
-                                alignTtems: 'center',
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '9px 28px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '16px',
-                                fontWeight: '600',
-                            }}
-                            title='Lưu'
-                        />
-                    </>
-                ) : (
-                    ''
-                )}
-            </Box>
-
             <Box className='bottom-right'>
                 <ButtonIconText
                     style={{
@@ -105,7 +57,7 @@ export default function Footer(props) {
                         fontSize: '16px',
                         fontWeight: '600',
                     }}
-                    title='Hủy'
+                    title='Đóng'
                     onClick={() => onCancel && onCancel()}
                 />
 
@@ -120,24 +72,48 @@ export default function Footer(props) {
                     title='Tổng quan'
                 />
 
-                <ButtonIconText
-                    style={{
-                        alignTtems: 'center',
-                        width: 'unset',
-                        height: 'unset',
-                        padding: '9px 28px',
-                        background: 'transparent',
-                        borderRadius: '50px',
-                        border: '1px solid #005FAF',
-                    }}
-                    styleTitle={{
-                        color: '#005FAF',
-                        fontSize: '16px',
-                        fontWeight: '600',
-                    }}
-                    title='Lưu nháp'
-                    onClick={handleSaveDraft}
-                />
+                {/* Nút theo chế độ */}
+                {componentType === COMPONENT_TYPE.VIEW_DETAIL ? (
+                    // Chi tiết: Hủy / Chỉnh sửa / Trình hiệu lực
+                    <ButtonIconText
+                        style={{
+                            alignTtems: 'center',
+                            width: 'unset',
+                            height: 'unset',
+                            padding: '9px 28px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                        }}
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                        }}
+                        title='Chỉnh sửa'
+                        onClick={handleEdit}
+                    />
+                ) : (
+                    // Khai báo/Chỉnh sửa: Hủy / Xem tổng quan / Lưu / Trình hiệu lực
+                    <ButtonIconText
+                        style={{
+                            alignTtems: 'center',
+                            width: 'unset',
+                            height: 'unset',
+                            padding: '9px 28px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                        }}
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                        }}
+                        title='Lưu'
+                        onClick={handleSaveDraft}
+                    />
+                )}
 
                 <ButtonContainer
                     styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}

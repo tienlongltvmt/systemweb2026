@@ -6,7 +6,7 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 
 export default function PopupConfirm1(props) {
-    const { open, onClose } = props;
+    const { open, onClose, onEdit } = props;
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
@@ -33,7 +33,10 @@ export default function PopupConfirm1(props) {
             primaryButton={{
                 text: 'Tiếp tục sửa',
                 variant: 'contained',
-                // onClick: handleEdit,
+                onClick: () => {
+                    onEdit && onEdit();
+                    handleCloseDialog();
+                },
                 width: '160px',
             }}
         >

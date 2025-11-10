@@ -55,21 +55,15 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                             </Box>
                         </Grid>
 
-                        <Grid item xs={2}>
+                        <Grid item xs={3}>
                             <TypographySystem variant='contentMedium' tag='p' align='center'>
                                 Đơn vị tính
                             </TypographySystem>
                         </Grid>
 
-                        <Grid item xs={2}>
+                        <Grid item xs={3}>
                             <TypographySystem variant='contentMedium' tag='p' align='center'>
                                 Loại KPI
-                            </TypographySystem>
-                        </Grid>
-
-                        <Grid item xs={2}>
-                            <TypographySystem variant='contentMedium' tag='p' align='center'>
-                                Cách đo lường
                             </TypographySystem>
                         </Grid>
                     </Grid>
@@ -82,9 +76,15 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                             e.dataTransfer.dropEffect = 'move';
                         }}
                     >
-                        {kpiList.map((section) => (
+                        {kpiList.map((section) => {
+                            const category = section.category_id || {};
+                            const categoryId = category.id;
+                            const categoryName = category.name;
+                            const kpiItems = category.kpi_list || [];
+                            
+                            return (
                             <Box
-                                key={section.id}
+                                key={categoryId}
                                 className='group-kpi'
                                 onDragOver={(e) => {
                                     e.preventDefault();
@@ -94,14 +94,14 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                 onDrop={(e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
-                                    onDropToKpiList && onDropToKpiList(e, section.id);
+                                    onDropToKpiList && onDropToKpiList(e, categoryId);
                                 }}
                             >
                                 <TypographySystem
                                     variant='h3'
                                     tag='h3'
                                     className='group-name'
-                                    title={section.group}
+                                    title={categoryName}
                                     style={{
                                         whiteSpace: 'nowrap',
                                         overflow: 'hidden',
@@ -111,10 +111,10 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                         marginBottom: '12px',
                                     }}
                                 >
-                                    {section.group}
+                                    {categoryName}
                                 </TypographySystem>
 
-                                {section.items.length === 0 ? (
+                                {kpiItems.length === 0 ? (
                                     <Box
                                         style={{
                                             padding: '20px',
@@ -132,13 +132,13 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                         onDrop={(e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
-                                            onDropToKpiList && onDropToKpiList(e, section.id);
+                                            onDropToKpiList && onDropToKpiList(e, categoryId);
                                         }}
                                     >
                                         Thả KPI vào đây để trả về danh mục này
                                     </Box>
                                 ) : (
-                                    section.items.map((item) => (
+                                    kpiItems.map((item) => (
                                         <Grid
                                             container
                                             key={item.id}
@@ -151,7 +151,7 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                                     JSON.stringify({
                                                         source: 'kpi-list',
                                                         kpi: item,
-                                                        groupId: section.id,
+                                                        groupId: categoryId,
                                                     })
                                                 );
                                                 e.currentTarget.style.opacity = '0.5';
@@ -164,7 +164,7 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                                 const dragData = JSON.stringify({
                                                     source: 'kpi-list',
                                                     kpi: item,
-                                                    groupId: section.id,
+                                                    groupId: categoryId,
                                                 });
                                                 e.target.setAttribute('data-drag', dragData);
                                                 e.target.style.opacity = '0.5';
@@ -231,7 +231,7 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                                     <TypographySystem
                                                         variant='contentMedium'
                                                         tag='p'
-                                                        title={item.kpi_request}
+                                                        title={item.name}
                                                         style={{
                                                             whiteSpace: 'nowrap',
                                                             overflow: 'hidden',
@@ -241,45 +241,36 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
                                                             color: '#005faf',
                                                         }}
                                                     >
-                                                        {item.kpi_request}
+                                                        {item.name}
                                                     </TypographySystem>
                                                 </Box>
                                             </Grid>
 
-                                            <Grid item xs={2}>
+                                            <Grid item xs={3}>
                                                 <TypographySystem
                                                     variant='contentMedium'
                                                     tag='p'
                                                     align='center'
                                                 >
-                                                    {item.unit_measure}
+                                                    {item?.unit_id?.name}
                                                 </TypographySystem>
                                             </Grid>
 
-                                            <Grid item xs={2}>
+                                            <Grid item xs={3}>
                                                 <TypographySystem
                                                     variant='contentMedium'
                                                     tag='p'
                                                     align='center'
                                                 >
-                                                    {item.kpi_type}
-                                                </TypographySystem>
-                                            </Grid>
-
-                                            <Grid item xs={2}>
-                                                <TypographySystem
-                                                    variant='contentMedium'
-                                                    tag='p'
-                                                    align='center'
-                                                >
-                                                    {item.measurement_method}
+                                                    {item?.type}
                                                 </TypographySystem>
                                             </Grid>
                                         </Grid>
                                     ))
                                 )}
                             </Box>
-                        ))}
+                            );
+                        })}
                     </Box>
                 </Box>
             </Box>

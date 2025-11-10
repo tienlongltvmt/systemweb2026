@@ -1,5 +1,5 @@
 export const PATH_ROUTE = {
-    createKPI: '/request/create-kpi',
+    createKPI: '/request/create-assign-config',
     // SUAP-1074
     createPersonalKPI: '/request/create-personal-kpi-evaluation',
     createTeamLeadKPI: '/request/create-teamlead-kpi-evaluation',

@@ -90,3 +90,13 @@ export const statusMember = [
     { id: 1, value: 0, label: 'Cá nhân', key: 'employee', code: 'employee' },
     { id: 2, value: 1, label: 'Đơn vị', key: 'department', code: 'department' },
 ];
+
+export const COMPONENT_TYPE = {
+    CREATE: 'CREATE',
+    VIEW_TARGET: 'VIEW_TARGET',
+    VIEW_WORK: 'VIEW_WORK',
+    VIEW_DETAIL: 'VIEW_DETAIL',
+    CLONE: 'CLONE',
+    SUB_MENU: 'SUB_MENU',
+    EDIT: 'EDIT',
+};

@@ -13,7 +13,6 @@ export default function PopupConfirm2(props) {
         onClose && onClose();
     };
 
-
     return (
         <CommonDialog
             open={open}

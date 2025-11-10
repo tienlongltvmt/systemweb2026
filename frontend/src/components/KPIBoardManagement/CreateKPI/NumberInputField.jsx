@@ -3,7 +3,7 @@ import { Box, TextField } from '@material-ui/core';
 import { useController } from 'react-hook-form';
 
 // Component wrapper đơn giản chỉ dùng cho ZoneLeft
-const NumberInputField = ({ name, control, error, type = 'number', center, placeholder = '' }) => {
+const NumberInputField = ({ name, control, error, type = 'number', center, placeholder = '', disabled = false }) => {
     const {
         field: { ref, ...inputProps },
     } = useController({
@@ -20,7 +20,7 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
                 width: '100%',
                 border: isError ? '1px solid #f44336' : '1px solid #e3e3e3',
                 borderRadius: 8,
-                backgroundColor: '#FFFFFF',
+                backgroundColor: disabled ? '#F5F6F8' : '#FFFFFF',
                 minHeight: 40,
                 height: 40,
                 padding: '0px 8px',
@@ -34,7 +34,7 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
             }}
             onBlur={(e) => {
                 if (!isError) {
-                    e.currentTarget.style.borderColor = '#e3e3e3';
+                    e.currentTarget.style.borderColor = disabled ? '#e3e3e3' : '#e3e3e3';
                 }
             }}
         >
@@ -44,6 +44,7 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
                 type={type}
                 placeholder={placeholder}
                 error={isError}
+                disabled={disabled}
                 fullWidth
                 InputProps={{
                     disableUnderline: true,
@@ -51,6 +52,7 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
                         textAlign: center ? 'center' : 'left',
                         fontSize: 14,
                         fontFamily: 'Inter',
+                        cursor: disabled ? 'not-allowed' : 'text',
                     },
                 }}
                 style={{
@@ -62,6 +64,7 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
 };
 
 export default NumberInputField;
+
 
 
 

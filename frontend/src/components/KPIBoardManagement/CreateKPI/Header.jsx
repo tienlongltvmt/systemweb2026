@@ -8,17 +8,62 @@ import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import TypographySystem from '@newCommon/Typography';
 import ButtonContainer from '@commons/Button/ButtonContainer';
+import { COMPONENT_TYPE } from '../constant';
 
 export default function Header(props) {
+    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '' } = props;
+    
+    // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
+    const getDefaultDate = () => {
+        if (planningPeriod) {
+            const [month, year] = planningPeriod.split('/');
+            if (month && year) {
+                return new Date(parseInt(year), parseInt(month) - 1, 1);
+            }
+        }
+        return '';
+    };
+
     const {
         formState: {},
         control,
         setValue,
-        getValues
+        getValues,
+        reset
     } = useForm({
         resolver: yupResolver(),
+        defaultValues: {
+            planning: getDefaultDate(),
+            versionCode: versionCodeProp || ''
+        }
     });
- 
+
+    // Generate mã version theo rule: KH.[YYYYMM].[01]
+    const generateVersionCode = () => {
+        if (planningPeriod && componentType === COMPONENT_TYPE.CREATE) {
+            const [month, year] = planningPeriod.split('/');
+            if (year && month) {
+                // Format: KH.YYYYMM.01
+                return `KH.${year}${month.padStart(2, '0')}.01`;
+            }
+        }
+        return '';
+    };
+
+    // Update form value khi planningPeriod hoặc versionCodeProp thay đổi
+    useEffect(() => {
+        if (planningPeriod) {
+            const [month, year] = planningPeriod.split('/');
+            if (month && year) {
+                const date = new Date(parseInt(year), parseInt(month) - 1, 1);
+                const versionCode = versionCodeProp || generateVersionCode();
+                reset({
+                    planning: date,
+                    versionCode: versionCode
+                });
+            }
+        }
+    }, [planningPeriod, componentType, versionCodeProp, reset]);
 
     return (
         <Box className='header-area' mb={3}>
@@ -40,9 +85,10 @@ export default function Header(props) {
                         placeholder='MM/YYYY'
                         FormatDateConfig='MM/YYYY'
                         labelMarginBottom={8}
-                        defaultValue={''}
+                        defaultValue={getDefaultDate()}
                         onlyMonthPicker
                         isShowIcon={true}
+                        key={planningPeriod || 'empty'}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
                             borderRadius: '8px',
@@ -53,6 +99,7 @@ export default function Header(props) {
                             color: '#151515',
                             lineHeight: 1.5,
                         }}
+                        disabled
                     />
                 </Box>
 
@@ -84,7 +131,7 @@ export default function Header(props) {
                         title='Mã phiên bản'
                         control={control}
                         name='versionCode'
-                        defaultValue={''}
+                        defaultValue={versionCodeProp || generateVersionCode()}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
