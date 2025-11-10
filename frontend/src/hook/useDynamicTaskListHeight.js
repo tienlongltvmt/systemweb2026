@@ -90,13 +90,32 @@ const useDynamicTaskListHeight = ({
             // Lấy chiều cao viewport
             const viewportHeight = window.innerHeight;
             
+            // Lấy scale factor từ body để compensate
+            const bodyZoom = parseFloat(document.body.style.zoom || '1');
+            const bodyTransform = document.body.style.transform;
+            let scaleFactor = 1;
+            
+            if (bodyZoom !== 1) {
+                // Chrome: Dùng zoom
+                scaleFactor = bodyZoom;
+            } else if (bodyTransform && bodyTransform.includes('scale')) {
+                // Firefox: Dùng transform scale
+                const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+                if (match) {
+                    scaleFactor = parseFloat(match[1]);
+                }
+            }
+            
             // Tính toán chiều cao còn lại cho TaskList
             // Sử dụng actualFooterHeight và actualFilterVersionsHeight đã được đo thực tế
             const usedHeight = headerHeight + pageTitleHeight + actualFilterVersionsHeight + searchHeight + actualFooterHeight + padding;
             const availableHeight = viewportHeight - usedHeight;
             
+            // Compensate cho scale: Chia cho scaleFactor để có chiều cao lớn hơn
+            const compensatedHeight = availableHeight / scaleFactor;
+            
             // Áp dụng min/max constraints
-            let calculatedHeight = Math.max(minHeight, availableHeight);
+            let calculatedHeight = Math.max(minHeight, compensatedHeight);
             if (maxHeight !== null) {
                 calculatedHeight = Math.min(maxHeight, calculatedHeight);
             }
@@ -109,10 +128,26 @@ const useDynamicTaskListHeight = ({
 
         // Lắng nghe sự kiện resize
         window.addEventListener('resize', calculateHeight);
+        
+        // Lắng nghe thay đổi zoom/scale của body
+        const observer = new MutationObserver((mutations) => {
+            mutations.forEach((mutation) => {
+                if (mutation.type === 'attributes' && 
+                    (mutation.attributeName === 'style')) {
+                    calculateHeight();
+                }
+            });
+        });
+        
+        observer.observe(document.body, {
+            attributes: true,
+            attributeFilter: ['style']
+        });
 
         // Cleanup
         return () => {
             window.removeEventListener('resize', calculateHeight);
+            observer.disconnect();
         };
     }, [headerHeight, pageTitleHeight, actualFilterVersionsHeight, searchHeight, actualFooterHeight, showFooter, padding, minHeight, maxHeight]);
 
