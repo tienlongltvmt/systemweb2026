@@ -36,6 +36,14 @@ class RequestRequest(models.Model):
             "yearly_period_id": self.kpi_objective_year_main_id.yearly_period_id.id or 0,
             "department_id": self.kpi_objective_year_main_id.department_id.id or 0
         }
+        res["plan_data"] = {
+            "id": self.kpi_plan_id.id or 0,
+            "version": self.kpi_plan_id.version or '',
+        }
+        res["assign_data"] = {
+            "id": self.kpi_assign_id.id or 0,
+            "version": self.kpi_assign_id.version or '',
+        }
         res["expect_work_result"] = self.expect_work_result or ''
         return res
 
