@@ -8,6 +8,7 @@ import base64
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 import pytz
+from odoo.osv import expression
 
 
 class KPIAssignMonthMain(models.Model):
@@ -286,6 +287,14 @@ class KPIAssignMonthMain(models.Model):
                     if item.kpi_id.id not in item_group_by_data[item.objective_month_item_id.id]['kpi_ids']:
                         item_group_by_data[item.objective_month_item_id.id]['kpi_ids'].append(item.kpi_id.id)
                         item_group_by_data[item.objective_month_item_id.id]['data'].append(item_data)
+                    # copy bảng giao của 2 đơn vị cấp dưới nhưng trọng số/ mục tiêu và giá trị giao khác nhau đối với cùng 1 KPI thì cộng tổng
+                    else:
+                        for kpi_data in item_group_by_data[item.objective_month_item_id.id]['data']:
+                            if kpi_data.get('kpi_id', False) == item.kpi_id.id:
+                                kpi_data['assign_ratio'] += item.assign_ratio
+                                kpi_data['assign_amount'] += item.assign_amount
+                                kpi_data['amount'] += item.amount
+                                break
             for objective_month_item_id in item_group_by_data:
                 for data in item_group_by_data[objective_month_item_id]['data']:
                     items_data.append((0, 0, data))
@@ -374,6 +383,8 @@ class KPIAssignMonthMain(models.Model):
                                     'code': assign_item.kpi_id.kpi_code or '',
                                 },
                                 'item_id': assign_item.id,
+                                'objective_year_item_id': assign_item.objective_year_item_id.id,
+                                'objective_month_item_id': assign_item.objective_month_item_id.id,
                                 'item_create_uid': {
                                     'id': assign_item.create_uid.id,
                                     'name': assign_item.create_uid.name,
@@ -382,7 +393,16 @@ class KPIAssignMonthMain(models.Model):
                                 'assign_amount': assign_item.assign_amount,
                                 'amount': assign_item.amount,
                             }
-                            objective_month_item_val['kpi_data'].append(kpi_val)
+                            need_insert = True
+                            for kpi_data in objective_month_item_val['kpi_data']:
+                                if kpi_data['kpi_id']['id'] == assign_item.kpi_id.id and kpi_data['objective_year_item_id'] == assign_item.objective_year_item_id.id and kpi_data['objective_month_item_id'] == assign_item.objective_month_item_id.id:
+                                    kpi_data['assign_ratio'] += assign_item.assign_ratio
+                                    kpi_data['assign_amount'] += assign_item.assign_amount
+                                    kpi_data['amount'] += assign_item.amount
+                                    need_insert = False
+                                    break
+                            if need_insert:
+                                objective_month_item_val['kpi_data'].append(kpi_val)
                     objective_year_item_val['obj_month_items'].append(objective_month_item_val)
             data.append(objective_year_item_val)
         return data
@@ -392,11 +412,11 @@ class KPIAssignMonthMain(models.Model):
         if not plan:
             raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
 
-    def get_kpi_list(self, keyword=None):
-        domain = []
+    def get_kpi_list(self, keyword=None, selected_ids=[]):
+        domain = [('id', 'not in', selected_ids)]
         data = []
         if keyword is not None:
-            domain = ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]
+            domain = expression.AND([domain, ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]])
         records = self.env['kpi.masterdata.kpi'].search(domain)
         data_groupby = {}
         for kpi in records:
