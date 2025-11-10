@@ -541,6 +541,7 @@ export const convertDataListDescriptionYear = (listData, noneCode = false) => {
                       id: item.id,
                       value: item.id,
                       label: item.code,
+                      label: item.description,
                       data: item,
                   };
                   return data;
@@ -987,3 +988,11 @@ export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
 
     return formatMinutesToTimeString(perArtifactMinutes);
 };
+
+// export const convertPlanningPeriod = (listData = []) =>
+//   listData.map((item) => ({
+//       id: item.id,
+//       value: item.id,
+//       label: item.description,
+//       data: item,
+// }));

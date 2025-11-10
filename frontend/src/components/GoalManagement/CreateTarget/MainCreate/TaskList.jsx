@@ -1,10 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography, Collapse } from '@material-ui/core';
-import { icons } from '@assets/index';
+import { Box, Typography } from '@material-ui/core';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import './index.scss';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 
 const TaskList = ({
     onSubItemClick,
@@ -12,50 +11,74 @@ const TaskList = ({
     footerRef,
     filterVersionsRef,
     componentType = COMPONENT_TYPE.CREATE,
-    selectedParentId = '',
     selectedSubItemId = '',
     dataTargetSubmenu,
+    parentRecordId, // Thêm prop để detect khi chuyển bản ghi
 }) => {
-    const [expandedCategories, setExpandedCategories] = useState([]);
-    const [activeSubItem, setActiveSubItem] = useState(null); // chỉ dùng khi add
+    // Logic mới: KHÔNG còn cha-con, chỉ có flat list
+    const [activeItem, setActiveItem] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const [activeParentItem, setActiveParentItem] = useState(null);
     const [compensatedHeight, setCompensatedHeight] = useState(0);
+    
+    // Ref để track đã auto-select cho parentRecordId hiện tại chưa
+    const hasAutoSelectedRef = React.useRef({});
+    const previousRecordIdRef = React.useRef(parentRecordId);
+    const previousSelectedSubItemIdRef = React.useRef(selectedSubItemId);
 
+    // Reset activeItem khi chuyển bản ghi (parentRecordId thay đổi)
     useEffect(() => {
-        if (componentType === COMPONENT_TYPE?.TARGET_SUBMENU && selectedParentId) {
-            setExpandedCategories([selectedParentId]);
-            setActiveSubItem(selectedSubItemId);
-
-            const subItemData = {
-                children: [],
-                code: dataTargetSubmenu?.type_id?.code,
-                id: dataTargetSubmenu?.type_id?.id,
-                name: dataTargetSubmenu?.type_id?.name,
-                parent_id: dataTargetSubmenu?.parent_type_id,
-            };
-            handleSubItemClick(dataTargetSubmenu?.type_id?.id, subItemData);
+        if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
+            console.log('[TaskList] Record changed, resetting activeItem and auto-select flag');
+            setActiveItem(null);
+            // Clear flag để cho phép auto-select lại cho bản ghi mới
+            delete hasAutoSelectedRef.current[previousRecordIdRef.current];
         }
-    }, [selectedParentId, selectedSubItemId]);
+        previousRecordIdRef.current = parentRecordId;
+    }, [parentRecordId]);
 
-
+    // Auto-select item đầu tiên CHỈ 1 LẦN cho mỗi parentRecordId
     useEffect(() => {
-        if ([COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType) && detailData?.id) {
-            // Lấy category đầu tiên từ dataSrc
-            const firstCategory = dataSrc?.[0];
-            if (firstCategory) {
-                // Mở rộng category đầu tiên
-                setExpandedCategories([firstCategory.id]);
-
-                // Lấy subItem đầu tiên
-                const firstSubItem = firstCategory.children?.[0];
-                if (firstSubItem) {
-                    setActiveSubItem(firstSubItem.id);
-                    handleSubItemClick(firstSubItem.id, firstSubItem);
-                }
+        // CHỈ auto-select khi:
+        // 1. Có dataSrc
+        // 2. KHÔNG có selectedSubItemId (không phải restore)
+        // 3. Chưa auto-select cho parentRecordId này
+        // 4. activeItem chưa được set (để tránh re-trigger)
+        if (dataSrc?.length > 0 && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeItem) {
+            const firstItem = dataSrc[0];
+            console.log('[TaskList] Auto-selecting first item (once):', firstItem);
+            setActiveItem(firstItem.id);
+            onSubItemClick?.(firstItem.id, firstItem);
+            // Đánh dấu đã auto-select cho parentRecordId này
+            hasAutoSelectedRef.current[parentRecordId] = true;
+        }
+    }, [dataSrc, selectedSubItemId, parentRecordId, activeItem]);
+    
+    // Restore active item khi quay lại từ view (CHỈ khi selectedSubItemId thay đổi THỰC SỰ)
+    useEffect(() => {
+        // CHỈ restore khi:
+        // 1. selectedSubItemId có giá trị (không null/undefined)
+        // 2. selectedSubItemId THAY ĐỔI (khác với giá trị trước)
+        // 3. Khác với activeItem hiện tại
+        // 4. previousSelectedSubItemIdRef có giá trị (không phải lần đầu mount)
+        const hasChanged = selectedSubItemId && 
+                          selectedSubItemId !== previousSelectedSubItemIdRef.current &&
+                          previousSelectedSubItemIdRef.current !== undefined;
+        const needsUpdate = selectedSubItemId && activeItem !== selectedSubItemId;
+        
+        if (hasChanged && needsUpdate && dataSrc?.length > 0) {
+            const item = dataSrc?.find(item => item.id === selectedSubItemId);
+            if (item) {
+                console.log('[TaskList] Restoring item (changed):', item);
+                setActiveItem(selectedSubItemId);
+                onSubItemClick?.(selectedSubItemId, item);
             }
         }
-    }, [componentType, detailData, dataSrc]);
+        
+        // Cập nhật ref SAU KHI check
+        if (selectedSubItemId !== previousSelectedSubItemIdRef.current) {
+            previousSelectedSubItemIdRef.current = selectedSubItemId;
+        }
+    }, [selectedSubItemId, activeItem, dataSrc]);
 
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({
@@ -64,63 +87,20 @@ const TaskList = ({
         filterVersionsHeight: 90, // Fallback height nếu không đo được
         filterVersionsRef: filterVersionsRef, // Ref để đo chiều cao FilterVersions thực tế
         searchHeight: 60, // Chiều cao của search bar
-        footerHeight: 85, // Fallback height nếu không đo được
-        showFooter: true, // Zone-bottom luôn hiển thị
-        footerRef: footerRef, // Ref để đo chiều cao zone-bottom thực tế
-        padding: 20, // Giảm padding để chiếm nhiều không gian hơn
-        minHeight: 200, // Chiều cao tối thiểu
-        // maxHeight: null,         // Không giới hạn chiều cao tối đa
+        tabHeight: 50, // Chiều cao của tabs (nếu có)
+        footerHeight: 0, // Fallback nếu không đo được
+        footerRef: footerRef, // Ref để đo chiều cao footer
+        paddingBottom: 30, // Padding bottom để tránh bị che khuất
     });
 
-    const getZoomCompensatedHeight = () => {
-        const baseWidth = 1920;
-        const currentWidth = window.innerWidth;
-        const scale = Math.min(currentWidth / baseWidth, 1);
-        
-        const compensationFactor = 1 / scale;
-        return Math.round(dynamicTaskListHeight * compensationFactor);
-    };
-
-    // Cập nhật chiều cao khi dynamicTaskListHeight thay đổi hoặc window resize
     useEffect(() => {
-        const updateHeight = () => {
-            setCompensatedHeight(getZoomCompensatedHeight());
-        };
-
-        updateHeight();
-        window.addEventListener('resize', updateHeight);
-        
-        return () => window.removeEventListener('resize', updateHeight);
+        setCompensatedHeight(dynamicTaskListHeight);
     }, [dynamicTaskListHeight]);
 
-
-    const toggleCategory = (categoryId) => {
-        //clear active subitem
-        setActiveSubItem(null);
-
-        setExpandedCategories((prev) =>
-            prev.includes(categoryId)
-                ? prev.filter((id) => id !== categoryId)
-                : [...prev, categoryId]
-        );
-
-        if(dataSrc?.length <= 0) return;
-        const parentItem = dataSrc.find(item => item.id === categoryId);
-        if(parentItem && parentItem?.children?.length <= 0){
-            
-            //set active menu parent
-            setActiveParentItem(categoryId); 
-            onSubItemClick?.(categoryId, parentItem);
-        }else {
-            setActiveParentItem(categoryId);
-        }
-
-    };
-
-    const handleSubItemClick = (subItemId, subItemData) => {
-        setActiveParentItem(null); 
-        setActiveSubItem(subItemId);
-        onSubItemClick?.(subItemId, subItemData);
+    const handleItemClick = (itemId, itemData) => {
+        console.log('[TaskList] Item clicked:', { itemId, itemData });
+        setActiveItem(itemId);
+        onSubItemClick?.(itemId, itemData);
     };
 
     return (
@@ -146,46 +126,15 @@ const TaskList = ({
                 }}
             >
                 {dataSrc?.length > 0 &&
-                    dataSrc.map((category) => (
-                        <Box key={category.id}>
-                            {/* Category Header */}
-                            <Box className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} onClick={() => toggleCategory(category.id)}>
-                                <Typography className='category-title'>{category.name}</Typography>
-                                <Typography
-                                    className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''
-                                        }`}
-                                >
-                                    {expandedCategories.includes(category.id) ? (
-                                        <img src={icons?.ArrowDownBlack} alt='arrow down' />
-                                    ) : (
-                                        <img src={icons?.altArrowRight} alt='arrow right' />
-                                    )}
-                                </Typography>
-                            </Box>
-
-                            {/* Sub Items */}
-                            {category?.children?.length > 0 && (
-                                <Collapse
-                                    className='collapse-item'
-                                    in={expandedCategories.includes(category.id)}
-                                >
-                                    {category.children.map((subItem) => {
-                                        const isActive = activeSubItem === subItem.id;
-
-                                        return (
-                                            <Box
-                                                key={subItem.id}
-                                                className={`sub-item ${isActive ? 'active' : ''}`}
-                                                onClick={() => handleSubItemClick(subItem.id, subItem)}
-                                            >
-                                                <Typography className='sub-item-title'>
-                                                    {subItem.name}
-                                                </Typography>
-                                            </Box>
-                                        );
-                                    })}
-                                </Collapse>
-                            )}
+                    dataSrc.map((item) => (
+                        <Box 
+                            key={item.id}
+                            className={`category-item ${activeItem === item.id ? 'active' : ''}`} 
+                            onClick={() => handleItemClick(item.id, item)}
+                        >
+                            <Typography className='category-title'>
+                                {item.code && `[${item.code}] `}{item.name}
+                            </Typography>
                         </Box>
                     ))}
             </Box>

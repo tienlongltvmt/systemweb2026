@@ -1,4 +1,4 @@
-import { toastSuccess } from '@commons/utils';
+import { toastSuccess, toastFail } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     getPlanListFailed,
@@ -72,6 +72,14 @@ function* actionGetPlanList(action) {
     try {
         const { params } = action.payload;
         const response = yield call(getPlanListApi, params);
+        
+        // Check xem response có phải là error object không (từ axios catch)
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getPlanListFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
@@ -80,8 +88,13 @@ function* actionGetPlanList(action) {
                 yield put(getPlanListFailed(data.result));
                 yield put(fetchError(data.result));
             }
+        } else {
+            // Status khác 200 → cũng phải reset loading
+            yield put(getPlanListFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
         }
     } catch (error) {
+        yield put(getPlanListFailed(error));
         yield put(fetchError(error));
     }
 }
@@ -153,7 +166,7 @@ function* actionExport(action) {
 
 function* actionGetDetailPlan(action) {
     try {
-        const { params, callback } = action.payload.params;
+        const { params, callback } = action.payload;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -211,8 +224,8 @@ function* actionGetObjectiveMonthItemDetail(action) {
 }
 
 function* actionAddPlanSaga(action) {
+    const { params, callback, errorCallback } = action.payload.params;
     try {
-        const { params, callback } = action.payload.params;
         const response = yield call(addPlanApi, params);
         const { status, data } = response;
         const id = data?.result?.DATA?.record?.id;
@@ -223,10 +236,16 @@ function* actionAddPlanSaga(action) {
                 callback && callback(id);
                 yield put(addPlanActionSuccess(data.result));
             } else {
+                // Handle error case
+                const errorMessage = data.result.MESSAGE || 'Lưu kế hoạch thất bại!';
+                toastFail(errorMessage);
+                errorCallback && errorCallback();
                 yield put(addPlanActionFailed(data.result));
             }
         }
     } catch (error) {
+        toastFail('Có lỗi xảy ra khi lưu kế hoạch!');
+        errorCallback && errorCallback();
         yield put(fetchError(error));
     }
 }
@@ -358,7 +377,7 @@ function* actionUpdateRequestSaga(action) {
 //GET DETAIL AFTER ADD
 function* actionGetDetailAfterAddPlan(action) {
     try {
-        const { params, callback } = action.payload.params;
+        const { params, callback } = action.payload;
         const response = yield call(getDetailPlanApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -398,20 +417,26 @@ function* actionDeleteJobs(action) {
 
 //action
 function* actionCreateRequestSaga(action) {
+    const { params, callback, errorCallback } = action.payload.params;
     try {
-        const { params, callback } = action.payload.params;
         const response = yield call(createRequestApi, params);
         const { status, data } = response;
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                yield call(callback(data.result.DATA));
                 toastSuccess('Trình hiệu lực thành công!');
+                callback && callback(data.result.DATA);
             } else {
+                // Handle error case
+                const errorMessage = data.result.MESSAGE || 'Trình hiệu lực thất bại!';
+                toastFail(errorMessage);
+                errorCallback && errorCallback();
                 yield put(fetchError(data.result));
             }
         }
     } catch (error) {
+        toastFail('Có lỗi xảy ra khi trình hiệu lực!');
+        errorCallback && errorCallback();
         yield put(fetchError(error));
     }
 }

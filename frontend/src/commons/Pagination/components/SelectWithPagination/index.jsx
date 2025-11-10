@@ -142,16 +142,6 @@ useEffect(() => {
                     ?? result.total_records
                     ?? undefined; // undefined để hasMore logic tự tính
 
-                console.log('[SelectWithPagination] Fetch result:', {
-                    page,
-                    limit,
-                    recordsLength: records.length,
-                    total,
-                    totalFromResult: result.total_record || result.total_records,
-                    totalFromDATA: result.DATA?.total_record || result.DATA?.total_records,
-willHaveMore: total === undefined ? (records.length >= limit) : (records.length < total),
-                });
-
                 return {
                     data: records,
                     total: total === undefined ? records.length : total,

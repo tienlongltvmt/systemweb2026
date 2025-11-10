@@ -13,6 +13,7 @@ class RequestRequest(models.Model):
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
+    expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
 
     def _prepare_request_vals_from_api(self, api_vals, author_department):
         result = super(RequestRequest, self)._prepare_request_vals_from_api(
@@ -24,7 +25,19 @@ class RequestRequest(models.Model):
                                                       False)
         result['execution_end_date'] = api_vals.get('execution_end_date', False)
         result['kpi_assign_id'] = api_vals.get('kpi_assign_id', False)
+        result['expect_work_result'] = api_vals.get('expect_work_result', False)
         return result
+
+    def get_request_detail_data_v2(self, get_children=False, limit_recs=False):
+        res = super(RequestRequest, self).get_request_detail_data_v2(get_children, limit_recs)
+        res["objective_data"] = {
+            "id": self.kpi_objective_year_main_id.id or 0,
+            "service_id": self.kpi_objective_year_main_id.service_id.id or 0,
+            "yearly_period_id": self.kpi_objective_year_main_id.yearly_period_id.id or 0,
+            "department_id": self.kpi_objective_year_main_id.department_id.id or 0
+        }
+        res["expect_work_result"] = self.expect_work_result or ''
+        return res
 
     def write(self, vals):
         res = super(RequestRequest, self).write(vals)

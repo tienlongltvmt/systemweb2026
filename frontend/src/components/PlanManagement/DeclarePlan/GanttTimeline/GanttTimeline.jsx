@@ -1,10 +1,74 @@
-import React, { useMemo, useRef, useEffect } from "react";
-import "./index.scss";
+import React, { useMemo, useRef, useEffect } from 'react';
+import './index.scss';
+
+// Mock data for preview
+const MOCK_TREE_DATA = [
+    {
+        id: 1,
+        level: 1,
+        isExpanded: true,
+        task: {
+            startDate: '2025-09-20',
+            endDate: '2025-10-15',
+            assignee: 'MT.2025.00.01. Mục tiêu 1'
+        },
+        children: [
+            {
+                id: 2,
+                level: 2,
+                task: {
+                    startDate: '2025-09-25',
+                    endDate: '2025-10-10',
+                    assignee: 'GV.25.001582 - Giao việc Test'
+                }
+            },
+            {
+                id: 3,
+                level: 2,
+                task: {
+                    startDate: '2025-10-05',
+                    endDate: '2025-10-20',
+                    assignee: 'GV.25.001646 - Giang test'
+                }
+            }
+        ]
+    },
+    {
+        id: 4,
+        level: 1,
+        isExpanded: true,
+        task: {
+            startDate: '2025-10-01',
+            endDate: '2025-11-30',
+            assignee: 'MT.2025.00.02. Mục tiêu 2'
+        },
+        children: [
+            {
+                id: 5,
+                level: 2,
+                task: {
+                    startDate: '2025-10-15',
+                    endDate: '2025-11-15',
+                    assignee: 'HS.25.022279 - hs_002'
+                }
+            }
+        ]
+    },
+    {
+        id: 6,
+        level: 1,
+        task: {
+            startDate: '2025-11-01',
+            endDate: '2025-12-05',
+            assignee: 'MT.2025.00.03. Mục tiêu 3'
+        }
+    }
+];
 
 export const GanttTimeline = ({
-    tree,
-    startDate="2025-09-19", 
-    endDate="2025-12-11",
+    tree = MOCK_TREE_DATA,
+    startDate='2025-09-19', 
+    endDate='2025-12-11',
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
 
@@ -12,7 +76,7 @@ export const GanttTimeline = ({
   const normalizeDate = (d) => {
     if (!d) return null;
     if (d instanceof Date) return d;
-    const [year, month, day] = d.split("-").map(Number);
+    const [year, month, day] = d.split('-').map(Number);
     return new Date(year, month - 1, day);
   };
 
@@ -47,8 +111,8 @@ export const GanttTimeline = ({
       header.scrollLeft = body.scrollLeft;
     };
 
-    body.addEventListener("scroll", handleScroll);
-    return () => body.removeEventListener("scroll", handleScroll);
+    body.addEventListener('scroll', handleScroll);
+    return () => body.removeEventListener('scroll', handleScroll);
   }, []);
 
 
@@ -91,7 +155,7 @@ const flattenTree = (nodes, level = 1) =>
       const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
       const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
       const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
-      return [{ left, width, label: "Toàn bộ" }];
+      return [{ left, width, label: 'Toàn bộ' }];
     }
 
     // --- 2) Nếu >31, quyết định chunkSize theo rule của bạn ---
@@ -140,7 +204,7 @@ const flattenTree = (nodes, level = 1) =>
 
   // push tháng đầu tiên
   result.push({
-    label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, "0")}, ${currentStart.getFullYear()}`,
+    label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, '0')}, ${currentStart.getFullYear()}`,
     left: 0, // tháng đầu tiên bắt đầu ngay vị trí startDate
     width: ((currentEnd - currentStart) / msPerDay + 1) * 40,
   });
@@ -156,7 +220,7 @@ const flattenTree = (nodes, level = 1) =>
     const width = ((currentEnd - currentStart) / msPerDay + 1) * 40;
 
     result.push({
-      label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, "0")}, ${currentStart.getFullYear()}`,
+      label: `Tháng ${String(currentStart.getMonth() + 1).padStart(2, '0')}, ${currentStart.getFullYear()}`,
       left,
       width,
     });
@@ -167,7 +231,7 @@ const flattenTree = (nodes, level = 1) =>
   return result;
 }, [start, end]);
 
-const levelColors = ["#005FAF", "#005FAF",  "#005FAF",  "#005FAF" ];
+const levelColors = ['#005FAF', '#005FAF',  '#005FAF',  '#005FAF' ];
 
   return (
     <div className="gantt-main">
@@ -190,9 +254,9 @@ const levelColors = ["#005FAF", "#005FAF",  "#005FAF",  "#005FAF" ];
             {days.map((day) => (
                 <div
                     key={day.date.toISOString()}
-                    className={`day-cell ${day.isWeekend ? "weekend" : ""}`}
+                    className={`day-cell ${day.isWeekend ? 'weekend' : ''}`}
                 >
-                    {String(day.day).padStart(2, "0")}
+                    {String(day.day).padStart(2, '0')}
                 </div>
             ))}
         </div>
@@ -208,7 +272,7 @@ const levelColors = ["#005FAF", "#005FAF",  "#005FAF",  "#005FAF" ];
               {days.map((day,index) => (
                 <div
                   key={day.date.toISOString()}
-                  className={`day-cell ${day.isWeekend ? "weekend" : ""}`} // ${node.level === 1 ? "day-level-1" : ""}
+                  className={`day-cell ${day.isWeekend ? 'weekend' : ''}`} // ${node.level === 1 ? "day-level-1" : ""}
                   style={{borderLeft: index === 0 ? '1px solid #e5e7eb' : 'none'}}
                 />
               ))}
@@ -216,7 +280,7 @@ const levelColors = ["#005FAF", "#005FAF",  "#005FAF",  "#005FAF" ];
               {chunks.map((chunk, i) => (
                 <div
                   key={i}
-                  className={`task-bar`}
+                  className="task-bar"
                   style={{
                     left: `${chunk.left}px`,
                     width: `${chunk.width}px`,

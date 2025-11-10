@@ -19,11 +19,15 @@ class KPIAssignMonthMain(models.Model):
     old_version_id = fields.Many2one('kpi.assign.month.main', 'Phiên bản cũ')
     version = fields.Char(string='Version')
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
-                                        ('wait', _('Chờ duyệt')),
+                                        ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
-                                        ('inactive', _('Hết hiệu lực'))],
-                             string=_('Trạng thái'), compute='_compute_state',
-                             store=True)
+                                        ('inactive', _('Hết hiệu lực')),
+                                        ('refuse', _('Từ chối')),
+                                        ('cancel', _('Hủy'))],
+                             default='draft',
+                             compute='_compute_state',
+                             store=True,
+                             string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_assign_id',
                                   string="Tờ trình")
     item_ids = fields.One2many('kpi.assign.month.item',
@@ -37,10 +41,20 @@ class KPIAssignMonthMain(models.Model):
     name = fields.Char(string="Tên")
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
                                         string='Kỳ kế hoạch')
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
+                                       string='Kỳ năm',
+                                       related='monthly_period_id.yearly_period_id',
+                                       store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
     department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
     code = fields.Char(string='Mã', required=True)
+    related_assign_ids = fields.Many2many('kpi.assign.month.main',
+                                          'child_assign_month_main_rel',
+                                          'parent_assign_id', 'child_assign_id',
+                                          string='Bảng giao đơn vị con')
+    kpi_objective_month_main_id = fields.Many2one(
+        'kpi.objective.year.month.main', 'Mục tiêu tháng của Khối')
 
     def _generate_assign_name(self, employee_id, department_id, month, year):
         if employee_id:
@@ -82,33 +96,55 @@ class KPIAssignMonthMain(models.Model):
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
-            API check tồn tại bản ghi Kế hoạch chưa:
+            API check tồn tại bản ghi Bảng giao chưa:
             case 1: Tồn tại bản ghi ở trang thái ĐANG SOẠN THẢO => Chuyển đến màn chỉnh sửa
             case 2: Tồn tại bản ghi ở trang thái CHỜ DUYỆT hoặc ĐÃ DUYỆT => Luồng nâng version
             case 3: Chưa tồn tại bản ghi nào
                 3.1 Nếu có đơn vị con:
-                    3.1.1: Nếu tồn tại bản ghi kế hoạch đơn vị con đang ở trạng thái ĐANG SOẠN THẢO hoặc CHƯA CÓ => hệ thống thông báo lỗi và summary data bản ghi
+                    3.1.1: Nếu tồn tại bản ghi Bảng giao đơn vị con đang ở trạng thái ĐANG SOẠN THẢO hoặc CHƯA CÓ => hệ thống thông báo lỗi và summary data bản ghi
                     3.1.2: Tạo mới và copy nội dụng các  bản ghi version của đơn vị con mới nhất được duyệt
-                3.2 Nếu không có đơn vị con => Hệ thống hiển thị màn hình tạo kế hoạch công việc, hệ thống liệt kê toàn bộ bảng mục tiêu công việc của Khối mà đơn vị trực thuộc trên danh mục Mục tiêu để NSD lựa chọn kéo công việc vào kế hoạch
+                3.2 Nếu không có đơn vị con => Hệ thống hiển thị màn hình tạo Bảng giao công việc, hệ thống liệt kê toàn bộ bảng mục tiêu công việc của Khối mà đơn vị trực thuộc trên danh mục Mục tiêu để NSD lựa chọn kéo công việc vào kế hoạch
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
         exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
                                     ('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
-                                     monthly_period_id)], limit=1, order='create_date DESC')
+                                     monthly_period_id)], limit=1,
+                                   order='create_date DESC')
         if not exist_record:
+            lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
+                                          ('department_id', '=', department_id),
+                                          ('monthly_period_id', '=',
+                                           monthly_period_id)], limit=1,
+                                         order='create_date DESC')
             case = 3
             case_type = 'create'
+            objective_month_main_id = False
+            related_assign_ids = []
             objectives_data = []
-            child_department_plans_summary = {'has_plan': [], 'no_plan': []}
-            child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
-            division_objective = self.env['kpi.objective.year.month.main'].search([('kpi_objective_year_main_id.state', '=', 'active'), ('monthly_period_id', '=', monthly_period_id), ('kpi_objective_year_main_id.department_id', 'parent_of', department_id)], limit=1)
+            child_department_assign_summary = {'has_assign': [], 'no_assign': []}
+            child_departments = self.env['hr.department'].search(
+                [('parent_id', '=', department_id)])
             if not child_departments:
+                current_department = self.env['hr.department'].browse(department_id)
+                if not current_department:
+                    raise ValidationError(f'Không tìm thấy phòng ban với ID {department_id}!')
+                division_department = current_department.get_org_level_3(current_department)
+                if not division_department:
+                    raise ValidationError(f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
+                division_objective = self.env[
+                    'kpi.objective.year.month.main'].search(
+                    [('kpi_objective_year_main_id.state', 'in',
+                      ['active', 'wait']),
+                     ('monthly_period_id', '=', monthly_period_id),
+                     ('kpi_objective_year_main_id.department_id', '=',
+                      division_department.id)], limit=1)
                 if not division_objective or not division_objective.item_ids:
                     raise ValidationError('Chưa có mục tiêu Khối!')
-                else: # 3.2
+                else:  # 3.2
                     objectives_dict = {}
+                    objective_month_main_id = division_objective.id
                     for item in division_objective.item_ids:
                         item_data = {
                             'id': item.id,
@@ -116,7 +152,8 @@ class KPIAssignMonthMain(models.Model):
                             'code': item.month_objective_code or '',
                         }
                         if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
-                            objectives_dict[item.kpi_objective_year_item_id.id] = {
+                            objectives_dict[
+                                item.kpi_objective_year_item_id.id] = {
                                 'name': item.kpi_objective_year_item_id.year_objective_name or '',
                                 'code': item.kpi_objective_year_item_id.year_objective_code or '',
                                 'obj_month_items': [item_data]
@@ -130,48 +167,282 @@ class KPIAssignMonthMain(models.Model):
                             'obj_year_item_code': objectives_dict[obj_year_item_id]['code'],
                             'obj_month_items': objectives_dict[obj_year_item_id]['obj_month_items'],
                         })
-            else: # 3.1
-                child_department_plans = self.search([('state', '=', 'active'), ('department_id', 'in', child_departments.ids)])
-                if len(child_department_plans) != len(child_departments): #3.1.1
-                    child_department_has_plan = []
+            else:  # 3.1
+                active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids = self.get_lastest_child_assigns(child_departments, monthly_period_id)
+                if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
-                    for plan in child_department_plans:
-                        child_department_plans_summary['has_plan'].append({
-                            'department': {
-                                'id': plan.department_id.id,
-                                'name': plan.department_id.name or '',
-                                'code': plan.department_id.code or '',
-                            },
-                            'plan_state': plan.state,
-                        })
-                        child_department_has_plan.append(plan.department_id.id)
-                    for department in child_departments:
-                        if department.id not in child_department_has_plan:
-                            child_department_plans_summary['no_plan'].append({
-                                'department': {
-                                    'id': department.id,
-                                    'name': department.name or '',
-                                    'code': department.code or '',
-                                },
-                                'plan_state': '',
-                            })
-                else: # 3.1.2
-                    plan_items = child_department_plans.item_ids
-                    objectives_data = self.group_by_plan_items(plan_items)
+                else:  # 3.1.2
+                    objectives_data = self.group_by_assign_items(child_department_assign_items, objective_year_item_list, monthly_period_id)
             data = {
                 'case': case,
                 'case_type': case_type,
-                'child_department_plans_summary': child_department_plans_summary,
+                'lastest_version': lastest_record.version or '',
+                'lastest_version_detail': lastest_record.get_detail(),
+                'objective_month_main_id': objective_month_main_id,
+                'related_assign_ids': related_assign_ids,
+                'child_department_assign_summary': child_department_assign_summary,
                 'objectives_data': objectives_data
             }
         else:
             if exist_record.state == 'draft':
                 data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
+                child_department_plans_summary = {'has_plan': [], 'no_plan': []}
+                case_type = 'can_upgrade'
+                if exist_record.department_id.child_ids:
+                    active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
+                    if active_assign_count != len(exist_record.department_id.child_ids):
+                        case_type = 'error'
                 data = {
                     'case': 2,
+                    'case_type': case_type,
+                    'child_department_plans_summary': child_department_plans_summary,
                     'current_version_data': exist_record.get_detail()
                 }
+        return data
+
+    # Tạo bảng giao
+    def create_assign(self, data, submit=False):
+        assign_val = {
+            'code': data.get('code', False),
+            'name': data.get('name', False),
+            'old_version_id': data.get('old_version_id', False),
+            'version': data.get('version', False),
+            'monthly_period_id': data.get('monthly_period_id', False),
+            'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
+            'related_assign_ids': [(6, 0, data.get('related_assign_ids', []))],
+            'department_id': data.get('department_id', False),
+        }
+        items_data = []
+        items = data.get('items', [])
+        for item in items:
+            item_val = {
+                'kpi_id': item.get('kpi_id', False),
+                'assign_ratio': item.get('assign_ratio', 0),
+                'assign_amount': item.get('assign_amount', 0),
+                'amount': item.get('amount', 0),
+                'objective_month_item_id': item.get('objective_month_item_id', False),
+            }
+            items_data.append((0, 0, item_val))
+        assign_val['item_ids'] = items_data
+        assign = self.create(assign_val)
+        if submit:
+            assign.create_request()
+        return {
+            'record': assign.get_detail()
+        }
+
+    def create_new_version(self, code, name, version):
+        self.validate_upgrade_version_by_plan(self.department_id.id, self.monthly_period_id.id)
+        assign_val = {
+            'code': code,
+            'name': name,
+            'old_version_id': self.id,
+            'version': version,
+            'monthly_period_id': self.monthly_period_id.id,
+            'department_id': self.department_id.id,
+        }
+        items_data = []
+        # Nếu có đơn vị con thì copy kế hoạch đơn vị con đã duyệt, nếu không có thì clone từ bản cũ
+        if not self.department_id.child_ids:
+            assign_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            assign_val['related_assign_ids'] = [(6, 0, self.related_assign_ids.ids)]
+            for item in self.item_ids:
+                item_val = {
+                    'kpi_id': item.kpi_id.id,
+                    'assign_ratio': item.assign_ratio,
+                    'assign_amount': item.assign_amount,
+                    'amount': item.amount,
+                    'objective_month_item_id': item.objective_month_item_id.id
+                }
+                items_data.append((0, 0, item_val))
+        else:
+            active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids = self.get_lastest_child_assigns(self.department_id.child_ids, self.monthly_period_id.id)
+            if active_assign_count != len(self.department_id.child_ids):
+                raise ValidationError('Bảng giao của đơn vị cấp dưới chưa có hiệu lực!')
+            assign_val['related_assign_ids'] = [(6, 0, related_assign_ids)]
+            item_group_by_data = {}
+            for item in child_department_assign_items:
+                item_data = {
+                    'kpi_id': item.kpi_id.id,
+                    'assign_ratio': item.assign_ratio,
+                    'assign_amount': item.assign_amount,
+                    'amount': item.amount,
+                    'objective_month_item_id': item.objective_month_item_id.id
+                }
+                if item.objective_month_item_id.id not in item_group_by_data:
+                    item_group_by_data[item.objective_month_item_id.id] = {
+                        'kpi_ids': [item.kpi_id.id],
+                        'data': [item_data]
+                    }
+                else:
+                    if item.kpi_id.id not in item_group_by_data[item.objective_month_item_id.id]['kpi_ids']:
+                        item_group_by_data[item.objective_month_item_id.id]['kpi_ids'].append(item.kpi_id.id)
+                        item_group_by_data[item.objective_month_item_id.id]['data'].append(item_data)
+            for objective_month_item_id in item_group_by_data:
+                for data in item_group_by_data[objective_month_item_id]['data']:
+                    items_data.append((0, 0, data))
+        assign_val['item_ids'] = items_data
+        plan = self.create(assign_val)
+        return {
+            'record': plan.get_detail()
+        }
+
+    def update_assign(self, data, submit=False):
+        items = data.get('items', [])
+        item_need_to_create = []
+        item_need_to_update = {}
+        item_ids = []
+        for item in items:
+            item_val = {
+                'kpi_id': item.get('kpi_id', False),
+                'assign_ratio': item.get('assign_ratio', 0),
+                'assign_amount': item.get('assign_amount', 0),
+                'amount': item.get('amount', 0),
+                'objective_month_item_id': item.get('objective_month_item_id', False),
+            }
+            if not item.get('item_id', False):
+                item_val['kpi_assign_id'] = self.id
+                item_need_to_create.append(item_val)
+            else:
+                item_need_to_update[item.get('item_id', False)] = item_val
+                item_ids.append(item.get('item_id', False))
+        for item_record in self.item_ids:
+            if item_record.id not in item_ids:
+                item_record.unlink()
+            else:
+                update_val = item_need_to_update.get(item_record.id, {})
+                if update_val:
+                    item_record.update(update_val)
+        if len(item_need_to_create) > 0:
+            self.env['kpi.assign.month.item'].create(item_need_to_create)
+        if submit:
+            self.create_request()
+        return self.get_detail()
+
+    def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False):
+        data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
+        if self.kpi_objective_month_main_id:
+            objective_year_items = self.kpi_objective_month_main_id.item_ids.mapped(
+                'kpi_objective_year_item_id')
+        if self.related_assign_ids:
+            objective_year_items = self.related_assign_ids.kpi_objective_month_main_id.item_ids.mapped(
+                'kpi_objective_year_item_id')
+        if self.monthly_period_id:
+            monthly_period_id = self.monthly_period_id.id
+        for objective_year_item in objective_year_items:
+            objective_year_item_val = {
+                'obj_year_item_id': objective_year_item.id,
+                'obj_year_item_name': objective_year_item.year_objective_name or '',
+                'obj_year_item_code': objective_year_item.year_objective_code or '',
+                'obj_month_items': [],
+            }
+            for objective_month_item in objective_year_item.objective_month_item_ids:
+                if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
+                    objective_month_item_val = {
+                        'id': objective_month_item.id,
+                        'name': objective_month_item.month_objective_name or '',
+                        'code': objective_month_item.month_objective_code or '',
+                        'kpi_data': []
+                    }
+                    for assign_item in items:
+                        if assign_item.objective_year_item_id == objective_year_item and assign_item.objective_month_item_id == objective_month_item:
+                            kpi_val = {
+                                'kpi_id': {
+                                    'id': assign_item.kpi_id.id,
+                                    'name': assign_item.kpi_id.kpi_name or '',
+                                    'code': assign_item.kpi_id.kpi_code or '',
+                                },
+                                'item_id': assign_item.id,
+                                'item_create_uid': {
+                                    'id': assign_item.create_uid.id,
+                                    'name': assign_item.create_uid.name,
+                                },
+                                'assign_ratio': assign_item.assign_ratio,
+                                'assign_amount': assign_item.assign_amount,
+                                'amount': assign_item.amount,
+                            }
+                            objective_month_item_val['kpi_data'].append(kpi_val)
+                    objective_year_item_val['obj_month_items'].append(objective_month_item_val)
+            data.append(objective_year_item_val)
+        return data
+
+    def validate_upgrade_version_by_plan(self, department_id, monthly_period_id):
+        plan = self.env['kpi.plan.month.main'].search([('state', 'in', ['active', 'wait']), ('department_id', '=', department_id), ('monthly_period_id', '=', monthly_period_id)], limit=1, order='create_date DESC')
+        if not plan:
+            raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
+
+    def get_kpi_list(self, keyword=None):
+        domain = []
+        data = []
+        if keyword is not None:
+            domain = ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]
+        records = self.env['kpi.masterdata.kpi'].search(domain)
+        data_groupby = {}
+        for kpi in records:
+            kpi_data = {
+                'id': kpi.id,
+                'name': kpi.kpi_name,
+                'code': kpi.kpi_code
+            }
+            if kpi.kpi_category_id.id not in data_groupby:
+                data_groupby[kpi.kpi_category_id.id] = {
+                    'name': kpi.kpi_category_id.name or '',
+                    'kpi_list': [kpi_data]
+                }
+            else:
+                data_groupby[kpi.kpi_category_id.id]['kpi_list'].append(kpi_data)
+        for category_id in data_groupby:
+            data.append({
+                'category_id': {
+                    'id': category_id,
+                    'name': data_groupby[category_id]['name'],
+                    'kpi_list': data_groupby[category_id]['kpi_list']
+                },
+            })
+        return data
+
+    def get_lastest_child_assigns(self, departments, monthly_period_id):
+        active_assign_count = 0
+        child_department_assign_items = []
+        related_assign_ids = []
+        objective_year_item_list = []
+        child_department_assign_summary = {'has_assign': [], 'no_assign': []}
+        for department in departments:
+            department_val = {
+                'department': {
+                    'id': department.id,
+                    'name': department.name or '',
+                    'code': department.code or '',
+                },
+                'assign_state': '',
+            }
+            child_department_assign = self.search(
+                [('department_id', '=', department.id),
+                 ('monthly_period_id', '=', monthly_period_id)], limit=1,
+                order='create_date DESC')
+            if not child_department_assign:
+                child_department_assign_summary['no_assign'].append(
+                    department_val)
+            else:
+                related_assign_ids.append(child_department_assign.id)
+                child_dep_assign_objective_year_items = child_department_assign.kpi_objective_month_main_id.item_ids.mapped(
+                    'kpi_objective_year_item_id')
+                for oyi in child_dep_assign_objective_year_items:
+                    if oyi not in objective_year_item_list:
+                        objective_year_item_list.append(oyi)
+                department_val['assign_state'] = child_department_assign.state
+                child_department_assign_summary['has_assign'].append(
+                    department_val)
+                if child_department_assign.state == 'active':
+                    active_assign_count += 1
+            for assign_item in child_department_assign.item_ids:
+                child_department_assign_items.append(assign_item)
+        return active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids
+
+    def get_detail(self):
+        data = self.get_assign_data()
+        data['items'] = self.group_by_assign_items(self.item_ids)
         return data
 
     def _get_published_model_action(self):
@@ -180,6 +451,9 @@ class KPIAssignMonthMain(models.Model):
         published_model_action.extend([
             'create_assign',
             'create_request',
+            'check_create',
+            'update_assign',
+            'get_kpi_list',
             'update_division_assign',
             'assign_kpi',
             'unassign_kpi',
@@ -228,6 +502,10 @@ class KPIAssignMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_request': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
+            'check_create': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'update_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
             'delete_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'clone_assign': [
@@ -246,6 +524,9 @@ class KPIAssignMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_user',
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'get_detail': [
+                'kpi_management.res_permissions_kpi_assign_user',
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'get_kpi_list': [
                 'kpi_management.res_permissions_kpi_assign_user',
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'get_list': [
@@ -276,42 +557,6 @@ class KPIAssignMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_setting'],
         })
         return published_action_permissions
-
-    # Tạo bảng giao
-    def create_assign(self, data):
-        year = data.get('year', False)
-        month = data.get('month', False)
-        department_id = data.get('department_id', False)
-        assign_target = data.get('assign_target', False)
-        if not year or not month or not department_id or assign_target not in [
-            'department', 'employee']:
-            raise ValidationError('Dữ liệu không hợp lệ!')
-        kpi_plan = self.env['kpi.plan.month.main'].search(
-            [('kpi_objective_month_main_id.kpi_objective_year_main_id.year',
-              '=', year),
-             ('kpi_objective_month_main_id.kpi_objective_year_main_id.department_id',
-              '=', department_id), ('state', '=', 'active'),
-             ('kpi_objective_month_main_id.month', '=', month)], limit=1)
-        if not kpi_plan:
-            raise ValidationError(
-                'Bản ghi kế hoạch tháng không tồn tại hoặc chưa được active!')
-        self._validate_record_by_time(year, month)
-        # Mục tiêu
-        assign_vals = {
-            'kpi_plan_id': kpi_plan.id,
-            'assign_target': assign_target,
-            'version': self._generate_assign_code(department_id, year,
-                                                  str(month), assign_target),
-        }
-        assign = self.create(assign_vals)
-        return {
-            'record': {
-                'id': assign.id,
-                'assign_target': assign.assign_target,
-                'kpi_plan_id': assign.kpi_plan_id.id,
-                'version': assign.version or '',
-            }
-        }
 
     def clone_assign(self):
         year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
@@ -689,63 +934,6 @@ class KPIAssignMonthMain(models.Model):
         else:
             return ""
 
-    def get_detail(self, include_items=False):
-        items = []
-        if include_items:
-            if self.assign_target == 'employee':
-                for item in self.item_ids:
-                    items.append(item.get_detail())
-        result = {
-            'id': self.id,
-            'assign_target': self.assign_target,
-            'year': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year or 0,
-            'month': self.kpi_plan_id.kpi_objective_month_main_id.month or '',
-            'department_id': {
-                'id': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.id or 0,
-                'name': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.name or '',
-                'code': self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id.code or '',
-            },
-            'create_date': self.create_date or '',
-            'create_uid': {
-                'id': self.create_uid.id or 0,
-                'name': self.create_uid.name or '',
-                'email': self.create_uid.login or '',
-                'avatar': self.create_uid.get_avatar_url() or '',
-            },
-            'kpi_plan_id': {
-                'id': self.kpi_plan_id.id or 0,
-                'version': self.kpi_plan_id.version or '',
-            },
-            'version': self.version,
-            'name': self.name,
-            'old_version_id': {
-                'id': self.old_version_id.id or 0,
-                'version': self.old_version_id.version or '',
-                'name': self.old_version_id.name or '',
-            },
-            'state': self.state,
-            'items': items,
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-            },
-        }
-        if self.assign_target == 'division':
-            # Todo tạm thời lấy thông tin năm/ tháng từ version để ko tạo trường mới, đợi sửa phần kế hoạch sẽ mapping
-            if self.version:
-                version_parts = self.version.split('.')
-                yymm = version_parts[2]
-                year = 2000 + int(yymm[:2])
-                month = yymm[2:]
-                result['year'] = year
-                result['month'] = month
-            result['department_id'] = {
-                'id': self.department_id.id or 0,
-                'name': self.department_id.name or '',
-                'code': self.department_id.code or '',
-            }
-        return result
-
     def delete_assign(self, assign_id):
         if not assign_id:
             raise ValidationError('Thiếu dữ liệu!')
@@ -909,7 +1097,7 @@ class KPIAssignMonthMain(models.Model):
         #             objective_month_name = rec.get('name', '')
         #             raise ValidationError(f'KPI {kpi_name} của mục tiêu {objective_month_name} chưa được giao!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
-        author_department = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.department_id
+        author_department = self.department_id
         year = self.kpi_plan_id.kpi_objective_month_main_id.kpi_objective_year_main_id.year
         month = self.kpi_plan_id.kpi_objective_month_main_id.month
         create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(

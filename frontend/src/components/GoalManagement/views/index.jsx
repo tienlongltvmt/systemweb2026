@@ -1,0 +1,487 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Typography, Button } from '@material-ui/core';
+import { useLocation, useHistory, useParams } from 'react-router-dom';
+import MainLayout from '@commons/MainLayout';
+import GoalTableView from './GoalTableView';
+import ButtonContainer from '@commons/Button/ButtonContainer';
+import BoxStatus from '@helpers/BoxStatus';
+import { LoadingHelper, LoadingPageComponent } from '@helpers/index';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+import { 
+    getDetailTargetAction,
+    getRequestTypesForObjective,
+    getMonthlyPeriodList,
+    submitObjectiveRequest,
+} from '@services/actions/targetList';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+
+export default function ObjectiveDetailView() {
+    const location = useLocation();
+    const history = useHistory();
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const { id } = useParams();
+    
+    const searchParams = new URLSearchParams(location.search);
+    const serviceId = searchParams.get('service_id');
+    const yearlyPeriodId = searchParams.get('yearly_period_id');
+    const departmentId = searchParams.get('department_id');
+    
+    // Lấy data từ location.state (khi navigate từ màn create)
+    const stateData = location?.state || {};
+    
+    // Lấy data từ Redux (khi F5)
+    const detailDataFromRedux = useSelector((state) => state?.targetList?.detailData);
+    const listMissionFunctionFromRedux = useSelector((state) => state.targetList?.listMissionFunction);
+    const targetMonthListFromRedux = useSelector((state) => state?.targetList?.targetMonthList);
+    const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
+    const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
+    
+    // State để merge data từ nhiều nguồn
+    const [objectiveData, setObjectiveData] = useState(stateData.objectiveData || null);
+    const [listMissionFunction, setListMissionFunction] = useState(stateData.listMissionFunction || []);
+    const [detailData, setDetailData] = useState(stateData.detailData || null);
+    const [targetMonthList, setTargetMonthList] = useState(stateData.targetMonthList || []);
+    const [isInitialLoading, setIsInitialLoading] = useState(true);
+    
+    // Set Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
+                { label: 'Xem chi tiết', path: PATH_ROUTE.previewTarget },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, []);
+
+    // Load data khi F5 (khi không có state)
+    useEffect(() => {
+        const isFromList = stateData.backUrl === PATH_ROUTE.targetList;
+        
+        // Nếu đến từ màn list -> PHẢI call API, clear sessionStorage
+        if (isFromList) {
+            
+            // Reset state về null
+            setObjectiveData(null);
+            setListMissionFunction([]);
+            setDetailData(null);
+            setTargetMonthList([]);
+            setIsInitialLoading(true);
+            
+            // Clear sessionStorage để không dùng data cũ
+            const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
+            try {
+                sessionStorage.removeItem(previewDataKey);
+            } catch (error) {
+                console.error('Error clearing sessionStorage:', error);
+            }
+            
+            // Bắt buộc call API
+            if (id && id !== 'null') {
+                const params = {
+                    login: userInfo.login,
+                    id: Number(id),
+                };
+                dispatch(getDetailTargetAction({ params }));
+            }
+            
+            if (serviceId) {
+                const params = {
+                    login: userInfo.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: '',
+                            service_id: Number(serviceId),
+                        },
+                    },
+                };
+                dispatch(getRequestTypesForObjective(params));
+            }
+            
+            if (yearlyPeriodId) {
+                const monthlyParams = {
+                    login: userInfo.login,
+                    params: {
+                        yearly_period_id: Number(yearlyPeriodId),
+                    },
+                };
+                dispatch(getMonthlyPeriodList(monthlyParams));
+            }
+            
+            return; // Skip phần sessionStorage check bên dưới
+        }
+        
+        // Nếu không phải từ màn list, thử load từ sessionStorage trước
+        const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
+        try {
+            const savedData = sessionStorage.getItem(previewDataKey);
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                // Check xem data có đúng với id hiện tại không
+                if (parsed.detailData?.id && String(parsed.detailData.id) === String(id)) {
+                    setObjectiveData(parsed.objectiveData);
+                    setListMissionFunction(parsed.listMissionFunction);
+                    setDetailData(parsed.detailData);
+                    setTargetMonthList(parsed.targetMonthList || []);
+                    setIsInitialLoading(false);
+                    return;
+                } else {
+                    sessionStorage.removeItem(previewDataKey);
+                }
+            }
+        } catch (error) {
+            console.error('Error loading from sessionStorage:', error);
+        }
+        
+        const needToLoadData = !stateData.objectiveData || !stateData.listMissionFunction;
+        
+        if (needToLoadData) {
+            
+            // Load detail data nếu có id
+            if (id && id !== 'null') {
+                const params = {
+                    login: userInfo.login,
+                    id: Number(id),
+                };
+                dispatch(getDetailTargetAction({ params }));
+            }
+            
+            // Load list mission function
+            if (serviceId) {
+                const params = {
+                    login: userInfo.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: '',
+                            service_id: Number(serviceId),
+                        },
+                    },
+                };
+                dispatch(getRequestTypesForObjective(params));
+            }
+            
+            // Load monthly period list
+            if (yearlyPeriodId) {
+                const monthlyParams = {
+                    login: userInfo.login,
+                    params: {
+                        yearly_period_id: Number(yearlyPeriodId),
+                    },
+                };
+                dispatch(getMonthlyPeriodList(monthlyParams));
+            }
+        } else {
+            // Nếu có data từ state (từ màn create/edit), sử dụng data đó
+            setObjectiveData(stateData.objectiveData || null);
+            setListMissionFunction(stateData.listMissionFunction || []);
+            setDetailData(stateData.detailData || null);
+            setTargetMonthList(stateData.targetMonthList || []);
+            setIsInitialLoading(false);
+        }
+    }, []);
+    
+    // Update state khi Redux data thay đổi (sau khi load từ API)
+    useEffect(() => {
+        if (detailDataFromRedux && !stateData.detailData) {
+            setDetailData(detailDataFromRedux);
+            
+            // Map detailData vào objectiveData
+            const mappedObjectiveYears = (detailDataFromRedux.objective_year_item || []).map(yearItem => {
+                const monthItemsGrouped = {};
+                (yearItem.month_items || []).forEach(monthItem => {
+                    const periodId = monthItem.monthly_period_id?.id;
+                    if (!monthItemsGrouped[periodId]) {
+                        monthItemsGrouped[periodId] = [];
+                    }
+                    monthItemsGrouped[periodId].push({
+                        id: monthItem.id,
+                        code: monthItem.code,
+                        name: monthItem.name,
+                    });
+                });
+                
+                const detail_data = Object.keys(monthItemsGrouped).map(periodId => ({
+                    monthly_period_id: Number(periodId),
+                    detail_data: monthItemsGrouped[periodId]
+                }));
+                
+                return {
+                    id: yearItem.id,
+                    name: yearItem.name,
+                    code: yearItem.code,
+                    type_id: yearItem.type_id?.id,
+                    detail_data: detail_data
+                };
+            });
+            
+            setObjectiveData({
+                code: detailDataFromRedux.code,
+                name: detailDataFromRedux.name,
+                version: detailDataFromRedux.version,
+                service_id: detailDataFromRedux.service_id?.id,
+                yearly_period_id: detailDataFromRedux.yearly_period_id?.id,
+                department_id: detailDataFromRedux.department_id?.id,
+                objective_years: mappedObjectiveYears
+            });
+        }
+    }, [detailDataFromRedux]);
+    
+    useEffect(() => {
+        if (listMissionFunctionFromRedux && !stateData.listMissionFunction) {
+            setListMissionFunction(listMissionFunctionFromRedux);
+        }
+    }, [listMissionFunctionFromRedux]);
+    
+    useEffect(() => {
+        if (targetMonthListFromRedux && targetMonthListFromRedux.length > 0) {
+            setTargetMonthList(targetMonthListFromRedux);
+        }
+    }, [targetMonthListFromRedux]);
+
+    // Check initial loading - khi nào call hết API xong thì set isInitialLoading = false
+    useEffect(() => {
+        // Nếu vẫn đang loading thì giữ nguyên loading state
+        if (isLoadingMission || isLoadingDetail) {
+            setIsInitialLoading(true);
+            return;
+        }
+
+        // Check xem đã có data cần thiết chưa
+        const hasMissionData = listMissionFunction && Array.isArray(listMissionFunction);
+        const hasMonthlyData = targetMonthList && Array.isArray(targetMonthList);
+        const hasDetailData = detailData && Object.keys(detailData).length > 0;
+        const hasObjectiveData = objectiveData && Object.keys(objectiveData).length > 0;
+        
+        // Check xem detailData có đúng với id hiện tại không (tránh dùng data cũ)
+        const isCorrectDetail = detailData && String(detailData.id) === String(id);
+        
+        // Nếu không đang loading và đã có đủ data ĐÚNG thì tắt loading
+        if (!isLoadingMission && !isLoadingDetail && hasMissionData && hasMonthlyData && hasDetailData && hasObjectiveData && isCorrectDetail) {
+            setIsInitialLoading(false);
+        }
+    }, [isLoadingMission, isLoadingDetail, listMissionFunction, targetMonthList, detailData, objectiveData, id]);
+    
+    // Kiểm tra xem có đến từ màn list không
+    const isFromList = stateData.backUrl === PATH_ROUTE.targetList;
+    const isDraft = detailData?.state === 'draft';
+    
+    // Logic hiển thị button:
+    // - Từ list + draft → Hiển thị "Trình hồ sơ", "Đóng"
+    // - Từ create/edit (Xem trước) → Chỉ "Đóng"
+    // - Không draft → Chỉ "Đóng"
+    const showSubmitButton = isFromList && isDraft;
+    
+    // Handlers
+    const handleClose = () => {
+        // Clear sessionStorage
+        const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
+        try {
+            sessionStorage.removeItem(previewDataKey);
+        } catch (error) {
+            console.error('Error clearing sessionStorage:', error);
+        }
+        
+        // Quay về màn trước đó
+        const backUrl = stateData.backUrl;
+        if (backUrl === PATH_ROUTE.targetList) {
+            // Quay về list
+            history.push(PATH_ROUTE.targetList);
+        } else if (backUrl && backUrl.startsWith('/request/detail')) {
+            // Quay về màn detail request
+            history.push(backUrl);
+        } else {
+            // Quay về màn create/edit với state để giữ componentType và các thông tin khác
+            const editUrl = backUrl || (id && id !== 'null')
+                ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+                : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
+            
+            // Truyền lại componentType, departmentInfo, editType và objectiveData để màn create/edit hiển thị đúng
+            // KHÔNG truyền selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
+            history.push(editUrl, {
+                componentType: stateData.componentType,
+                departmentInfo: stateData.departmentInfo,
+                editType: stateData.editType,
+                fromView: true, // Flag để báo đang back từ màn view
+                preserveData: {
+                    objectiveData: objectiveData,
+                    listMissionFunction: listMissionFunction,
+                    detailData: detailData,
+                    targetMonthList: targetMonthList,
+                    // KHÔNG truyền selectedTarget để TaskList auto-select item đầu tiên
+                }
+            });
+        }
+    };
+    
+    const handleSubmit = () => {
+        // Call API trình hồ sơ
+        
+        const submitCallback = (submitResponse) => {
+            // Navigate về màn list sau khi trình thành công
+            history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
+            
+
+
+        };
+        
+        dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
+    };
+
+    // Hiển thị loading page khi đang load initial data
+    if (isInitialLoading) {
+        return (
+            <MainLayout>
+                <LoadingPageComponent />
+            </MainLayout>
+        );
+    }
+
+    return (
+        <MainLayout>
+            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail} />
+            
+            {/* Header Section */}
+            <Box style={{ marginBottom: '24px' }}>
+                <Typography
+                    style={{
+                        fontFamily: 'Inter',
+                        fontSize: '24px',
+                        fontWeight: 700,
+                        color: '#000000',
+                        lineHeight: '150%',
+                        letterSpacing: '0px',
+                        marginBottom: '12px',
+                    }}
+                >
+                    {objectiveData?.code || 'MT.2025.001'} - {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
+                </Typography>
+
+                <Box style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                    <BoxStatus status={detailData?.state || 'draft'} />
+
+                    {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
+                    { 
+                     detailData?.state == 'wait' && (
+                        <Box display="flex" alignItems="center">
+                            <Typography
+                                style={{ 
+                                    fontFamily: 'Inter',
+                                    color: '#677383', 
+                                    fontWeight: 400, 
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                    marginRight: 4 
+                                }}
+                            >
+                                Mã tờ trình:
+                            </Typography>
+                            <Typography
+                                style={{
+                                    fontFamily: 'Inter',
+                                    color: '#005FAF',
+                                    fontWeight: 600,
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                }}
+                            >
+                                {detailData.request_id.name}
+                            </Typography>
+                        </Box>
+                    )}
+
+                    {objectiveData?.version && (
+                        <Box display="flex" alignItems="center">
+                            <Typography
+                                style={{ 
+                                    fontFamily: 'Inter',
+                                    color: '#677383', 
+                                    fontWeight: 400, 
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                    marginRight: 4 
+                                }}
+                            >
+                                Mã phiên bản:
+                            </Typography>
+                            <Typography
+                                style={{
+                                    fontFamily: 'Inter',
+                                    color: '#005FAF',
+                                    fontWeight: 600,
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                }}
+                            >
+                                {objectiveData.version}
+                            </Typography>
+                        </Box>
+                    )}
+                </Box>
+            </Box>
+            
+            <Box style={{
+                background: '#f6f6f6',
+                padding: '12px',
+                paddingBottom: '0',
+                borderRadius: '16px 16px 0 0',
+            }}>
+                {/* Bảng view chi tiết */}
+                <GoalTableView 
+                    objectiveData={objectiveData}
+                    listMissionFunction={listMissionFunction}
+                    targetMonthList={targetMonthList}
+                />
+
+                {/* Footer - Fixed bottom */}
+                <Box
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'flex-end',
+                        alignItems: 'center',
+                        gap: '16px',
+                        padding: '24px 18px',
+                        background: '#fff',
+                        borderTop: '1px solid #e3e3e3',
+                    }}
+                >
+                    {/* Button Đóng - Luôn hiển thị */}
+                    <Button
+                        onClick={handleClose}
+                        style={{
+                            padding: '0',
+                            background: 'transparent',
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                            minWidth: 'unset',
+                            textTransform: 'capitalize',
+                        }}
+                    >
+                        Đóng
+                    </Button>
+                    {/* Button Trình hồ sơ - Chỉ hiển thị khi từ list và state = draft */}
+                    {showSubmitButton && (
+                        <ButtonContainer
+                            onClick={handleSubmit}
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 32px',
+                                height: 'auto',
+                            }}
+                            title='Trình hồ sơ'
+                        />
+                    )}
+                </Box>
+            </Box>
+        </MainLayout>
+    );
+}
+

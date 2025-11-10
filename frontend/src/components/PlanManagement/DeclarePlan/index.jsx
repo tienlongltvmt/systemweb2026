@@ -1,3 +1,20 @@
+/**
+ * DeclarePlan Component - Khai báo kế hoạch công việc
+ * 
+ * Chức năng chính:
+ * 1. Hiển thị 2 panels: Mainleft (trái) và ListWork (phải)
+ * 2. Kéo thả tasks giữa 2 panels với hỗ trợ cấu trúc cha-con
+ * 3. Draft mode: Không save API ngay, lưu tạm vào state
+ * 
+ * Flow kéo thả:
+ * - ListWork → Mainleft: Thêm vào draftRequests, mark vào movedRequestIds
+ * - Mainleft → ListWork: Xóa khỏi draftRequests, xóa khỏi movedRequestIds
+ * 
+ * State quan trọng:
+ * - draftRequests: { [monthItemId]: [requests...] } - Draft chưa save
+ * - movedRequestIds: Set<id> - IDs đã kéo sang Mainleft
+ */
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
@@ -5,13 +22,11 @@ import Header from './Header';
 import Mainleft from './Mainleft';
 import ListWork from './ListWork';
 import FooterCpn from './Footer';
-import PopupAddInfor from './PopupAddInfor';
 import ViewTarget from './ViewTarget';
 import ViewWork from './ViewWork';
 import { useLocation } from 'react-router-dom';
 import { COMPONENT_TYPE, PAGE_ROOT, SIDEBAR_TYPE } from '../constant';
 import './index.scss';
-import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useParams } from 'react-router-dom';
 import { getUserInfoAruze } from '@commons/storage';
@@ -22,10 +37,13 @@ import {
     getObjectiveMonthItemDetail,
     getWorkListAction,
     treeListPlanAction,
+    addPlanAction,
 } from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
+import { checkCreatePlanApi } from '@services/apis/planListApi';
+import GanttPreview from './GanttTimeline/GanttPreview';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -45,6 +63,15 @@ export default function DeclarePlan() {
     // id lấy từ url
     const { id } = useParams();
 
+    // Lấy query params từ URL
+    const queryParams = new URLSearchParams(location.search);
+    const queryParamsData = {
+        departmentId: queryParams.get('department_id'),
+        monthlyPeriodId: queryParams.get('monthly_period_id'),
+        departmentName: decodeURIComponent(queryParams.get('department_name') || ''),
+        planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
+    };
+
     const objectiveMonthItemDetail = useSelector(
         (state) => state?.planList?.objectiveMonthItemDetail
     );
@@ -58,11 +85,162 @@ export default function DeclarePlan() {
         (state) => state?.planList?.status?.isLoadingAfterAddWork
     );
     const treeData = useSelector((state) => state?.planList?.treeData);
-    const [selectedItem, setSelectedItem] = useState(null);
-    const [openPopup, setOpenPopup] = useToggle();
     const [sidebarType, setSidebarType] = useState(SIDEBAR_TYPE.HIDE);
     const [informationWork, setInformationWork] = useState(null);
     const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
+    const [planDataFromQuery, setPlanDataFromQuery] = useState(null); // Data từ API khi có query params
+    const [isLoadingSavePlan, setIsLoadingSavePlan] = useState(false); // Loading khi save/update plan
+    const [isPreviewMode, setIsPreviewMode] = useState(false); // Control preview mode (toggle view)
+
+    /**
+     * Set chứa IDs của các items từ API đã bị kéo về ListWork
+     * Dùng để filter ra khỏi mappedTreeData (để ẩn khỏi Mainleft)
+     */
+    const [removedFromMainleft, setRemovedFromMainleft] = useState(new Set());
+
+    /**
+     * Map objectives_data/items từ API sang format treeData cho Mainleft
+     * Input: 
+     * - detailData.items (khi có id - từ get_detail API)
+     * - objectives_data (khi không có id - từ check_create API)
+     * Output: format giống treeData từ API tree_list
+     */
+    const mappedTreeData = React.useMemo(() => {
+        // Case 1: Có id và có detailData.items → map items từ get_detail API
+        if (id && detailData?.items) {
+            return detailData.items.map((yearItem) => {
+                return {
+                    id: yearItem.obj_year_item_id,
+                    name: `${yearItem.obj_year_item_code}. ${yearItem.obj_year_item_name}`,
+                    code: yearItem.obj_year_item_code,
+                    month_items: yearItem.obj_month_items.map((monthItem) => {
+                        // Build parent-child structure từ flat requests array
+                        const allRequests = monthItem.requests || [];
+                        
+                        // Tạo map để dễ lookup
+                        const requestMap = new Map();
+                        allRequests.forEach(req => {
+                            requestMap.set(req.id, {
+                                ...req,
+                                children: []
+                            });
+                        });
+                        
+                        // Build tree: add children vào parent
+                        const rootRequests = [];
+                        allRequests.forEach(req => {
+                            const mappedReq = requestMap.get(req.id);
+                            if (req.parent && req.parent.id && req.parent.id !== 0) {
+                                // Có parent → add vào parent.children
+                                const parentReq = requestMap.get(req.parent.id);
+                                if (parentReq) {
+                                    parentReq.children.push(mappedReq);
+                                } else {
+                                    // Parent không tồn tại trong list → coi như root
+                                    rootRequests.push(mappedReq);
+                                }
+                            } else {
+                                // Không có parent hoặc parent.id = 0 → root request
+                                rootRequests.push(mappedReq);
+                            }
+                        });
+                        
+                        // Filter ra các requests đã bị kéo về ListWork
+                        const filterRemovedRequests = (requests) => {
+                            return requests.filter(req => {
+                                if (removedFromMainleft.has(req.id)) return false;
+                                if (req.children && req.children.length > 0) {
+                                    req.children = filterRemovedRequests(req.children);
+                                }
+                                return true;
+                            });
+                        };
+                        
+                        const filteredRequests = filterRemovedRequests(rootRequests);
+                        
+                        return {
+                            id: monthItem.id,
+                            name: `${monthItem.code}. ${monthItem.name}`,
+                            code: monthItem.code,
+                            requests: filteredRequests,
+                        };
+                    }),
+                };
+            });
+        }
+        
+        // Case 2: Có id nhưng chưa có detailData.items → dùng treeData từ Redux
+        if (id && treeData) {
+            return treeData;
+        }
+        
+        // Case 3: Không có id nhưng có planDataFromQuery → map objectives_data
+        if (planDataFromQuery?.objectives_data) {
+            return planDataFromQuery.objectives_data.map((yearItem) => ({
+                id: yearItem.obj_year_item_id,
+                name: `${yearItem.obj_year_item_code}. ${yearItem.obj_year_item_name}`,
+                code: yearItem.obj_year_item_code,
+                month_items: yearItem.obj_month_items.map((monthItem) => ({
+                    id: monthItem.id,
+                    name: `${monthItem.code}. ${monthItem.name}`,
+                    code: monthItem.code,
+                    requests: [], // Ban đầu chưa có request
+                })),
+            }));
+        }
+        
+        return treeData || [];
+    }, [id, treeData, detailData?.items, planDataFromQuery, removedFromMainleft]);
+
+    /**
+     * State lưu draft requests chưa save API
+     * Format: { 
+     *   [monthItemId]: [
+     *     { id, name, children: [...] }, // request có thể có children
+     *     ...
+     *   ]
+     * }
+     */
+    const [draftRequests, setDraftRequests] = useState({});
+
+    /**
+     * Set chứa IDs của các requests đã kéo sang Mainleft
+     * Dùng để:
+     * - Ẩn items khỏi ListWork (đã kéo sang rồi)
+     * - Xác định items nào là draft (có icon kéo thả ở Mainleft)
+     */
+    const [movedRequestIds, setMovedRequestIds] = useState(new Set());
+
+    /**
+     * Sync movedRequestIds với items từ detailData (API get_detail)
+     * Khi có plan detail, các items đã được gán vào plan phải ẩn khỏi ListWork
+     * Extract tất cả request IDs (bao gồm cả children) từ cấu trúc lồng nhau
+     */
+    useEffect(() => {
+        if (detailData?.items && Array.isArray(detailData.items)) {
+            const extractAllRequestIds = () => {
+                const ids = [];
+                detailData.items.forEach(yearItem => {
+                    yearItem.obj_month_items?.forEach(monthItem => {
+                        monthItem.requests?.forEach(request => {
+                            ids.push(request.id);
+                            // Không cần đệ quy children vì API trả flat array
+                            // Children được identify qua parent.id
+                        });
+                    });
+                });
+                return ids;
+            };
+
+            const itemIds = extractAllRequestIds();
+            setMovedRequestIds(prev => {
+                const newSet = new Set(prev);
+                itemIds.forEach(id => newSet.add(id));
+                return newSet;
+            });
+        }
+    }, [detailData?.items]);
+
     const refDetailData = useRef();
 
     useEffect(() => {
@@ -81,19 +259,19 @@ export default function DeclarePlan() {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
 
             //get detail after add work
-            dispatch(getDetailPlanAction({ params }));
+            dispatch(getDetailPlanAction(params));
         }
     }, [pageRoot]);
 
-    useEffect( () => {
+    useEffect(() => {
         // khi vao detail, auto select muc tieu thang dau tien
-        if(componentType === COMPONENT_TYPE.VIEW_DETAIL && treeData?.length > 0) {
-            if(treeData[0]?.month_items?.length > 0){
-                setSelectedMonthItemId(treeData[0]?.month_items[0]?.id);
+        if (componentType === COMPONENT_TYPE.VIEW_DETAIL && mappedTreeData?.length > 0) {
+            if (mappedTreeData[0]?.month_items?.length > 0) {
+                setSelectedMonthItemId(mappedTreeData[0]?.month_items[0]?.id);
                 setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
             }
         }
-    }, [treeData]);
+    }, [mappedTreeData]);
 
     useEffect(() => {
         if (
@@ -104,26 +282,49 @@ export default function DeclarePlan() {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
         }
 
-        const params = {
-            login: userInfo.login,
-            id,
-        };
-        dispatch(getDetailPlanAction({ params }));
+        if(id) {
+            dispatch(getDetailPlanAction({ login: userInfo.login, id }));
+        } else if (queryParamsData.departmentId && queryParamsData.monthlyPeriodId) {
+            // Case: Không có id nhưng có query params → Call API check_create
+            getWorkList('');
+            
+            (async () => {
+                try {
+                    const response = await checkCreatePlanApi({
+                        login: userInfo?.login,
+                        params: {
+                            department_id: Number(queryParamsData.departmentId),
+                            monthly_period_id: Number(queryParamsData.monthlyPeriodId),
+                        }
+                    });
+        
+                    const result = response?.data?.result;
+                    if (result?.RESULT === 'SUCCESS' && result?.DATA) {
+                        setPlanDataFromQuery(result.DATA);
+                        if (result.DATA.objectives_data?.length > 0) {
+                            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error checking existing plan:', error);
+                }
+            })();
+        }
 
-    }, []);
+    }, [id]);
 
     useEffect(() => {
-        if(detailData?.id){
+        if (detailData?.id) {
            refDetailData.current = detailData;
         }
-        if(detailData?.objective_month_main_id?.id){
+        if (detailData?.objective_month_main_id?.id) {
             handleGetDataTreeList();
         }
-        if(detailData?.department_id?.id){
+        if (detailData?.department_id?.id) {
             getWorkList('');
         }
-        if(componentTypeNew === COMPONENT_TYPE.EDIT){
-            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR)
+        if (componentTypeNew === COMPONENT_TYPE.EDIT) {
+            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
         }
     }, [detailData, componentTypeNew]);
 
@@ -143,14 +344,15 @@ export default function DeclarePlan() {
     }, [isReadOnly]);
 
     const getWorkList = (keyword) => {
+        const deptId = detailData?.department_id?.id || Number(queryParamsData.departmentId) || 2525;
+        const periodId = detailData?.monthly_period_id?.id || Number(queryParamsData.monthlyPeriodId) || 41;
+        
         const params = {
             login: userInfo.login,
             params: {
-                limit: 20,
-                page: 1,
-                sort: 'create_date desc',
                 filter_conditions: {
-                    assign_department_ids: [Number(refDetailData.current?.department_id?.id || detailData?.department_id?.id)],
+                    department_id: deptId,
+                    monthly_period_id: periodId,
                     keyword,
                 },
             },
@@ -159,12 +361,15 @@ export default function DeclarePlan() {
     };
 
     const handleGetDataTreeList = (val) => {
+        const objectiveMonthMainId = refDetailData.current?.objective_month_main_id?.id 
+            || detailData?.objective_month_main_id?.id;
+        
         const params = {
             login: userInfo.login,
             id: Number(id),
             params: {
                 filter_conditions: {
-                    objective_month_main_id: refDetailData.current?.objective_month_main_id?.id || detailData?.objective_month_main_id?.id,
+                    objective_month_main_id: objectiveMonthMainId,
                     keyword: val || '',
                 },
             },
@@ -173,34 +378,359 @@ export default function DeclarePlan() {
     };
 
 
-    const handleDropToMonth = (e, targetMonthId) => {
+    /**
+     * Xử lý kéo items từ Mainleft (trái) về ListWork (phải)
+     * Hỗ trợ cả draft items và items từ API
+     * @param {Event} e - Drop event
+     * @param {Function} autoExpandParent - Callback để auto expand parent ở ListWork
+     */
+    const handleDropToPool = (e, autoExpandParent) => {
         e.preventDefault();
         try {
             const payload = JSON.parse(e.dataTransfer.getData('application/json'));
             if (!payload || !payload.request) return;
-            const { source, request, monthId: sourceMonthId } = payload;
+            const { source, request, monthId: sourceMonthId, isDraft, parentRequestInMonth } = payload;
 
-            if (source === 'pool') {
-                // setWorkList((prev) => prev.filter((r) => r.id !== request.id));
-                // setDataTree((prev) => addToMonth(prev, targetMonthId, request));
+            // Cho phép drop tất cả items từ month về pool (cả draft và từ API)
+            if (source === 'month') {
+                // Helper: Lấy tất cả IDs của request và children đệ quy
+                const getAllRequestIds = (req) => {
+                    const ids = [req.id];
+                    if (req.children && req.children.length > 0) {
+                        req.children.forEach(child => {
+                            ids.push(...getAllRequestIds(child));
+                        });
+                    }
+                    return ids;
+                };
 
-                // Tìm tên mục tiêu tháng từ targetMonthId
-                const targetMonth = treeData
-                    .flatMap((cat) => cat.month_items || [])
-                    .find((m) => m.id === targetMonthId);
+                // Check xem item có phải từ draftRequests không
+                const currentMonthRequests = draftRequests[sourceMonthId] || [];
+                const isFromDraft = currentMonthRequests.some(r => r.id === request.id);
+                
+                // Check trước xem parent có hết children không (để xóa cả parent ID)
+                let shouldDeleteParent = false;
+                if (parentRequestInMonth && isFromDraft) {
+                    const parent = currentMonthRequests.find(r => r.id === parentRequestInMonth.id);
+                    if (parent && parent.children) {
+                        // Nếu sau khi xóa child này, parent không còn children → mark để xóa parent ID
+                        const remainingChildren = parent.children.filter(c => c.id !== request.id);
+                        shouldDeleteParent = remainingChildren.length === 0;
+                    }
+                }
 
-                setSelectedItem({
-                    request: request,
-                    nameMonthItems: targetMonth?.name || '',
-                    monthId: targetMonthId,
+                // Bước 1: Nếu là draft item → xóa khỏi draftRequests
+                if (isFromDraft) {
+                    setDraftRequests((prev) => {
+                    const monthRequests = prev[sourceMonthId] || [];
+
+                    if (parentRequestInMonth) {
+                        // Case: Kéo task con về ListWork
+                        // → Xóa child khỏi parent.children trong draftRequests
+                        const updatedRequests = monthRequests.map(r => {
+                            if (r.id === parentRequestInMonth.id) {
+                                const updatedParent = { ...r };
+                                if (updatedParent.children) {
+                                    updatedParent.children = updatedParent.children.filter(
+                                        c => c.id !== request.id
+                                    );
+                                }
+                                return updatedParent;
+                            }
+                            return r;
+                        }).filter(r => {
+                            // Nếu parent không còn children → xóa parent khỏi Mainleft
+                            if (r.id === parentRequestInMonth.id &&
+                                (!r.children || r.children.length === 0)) {
+                                return false;
+                            }
+                            return true;
+                        });
+
+                        return {
+                            ...prev,
+                            [sourceMonthId]: updatedRequests,
+                        };
+                    } else {
+                        // Case: Kéo parent hoặc task độc lập về ListWork
+                        // → Xóa trực tiếp khỏi draftRequests
+                        const filteredRequests = monthRequests.filter((r) => r.id !== request.id);
+                        return {
+                            ...prev,
+                            [sourceMonthId]: filteredRequests,
+                        };
+                    }
+                    });
+                } else {
+                    // Bước 1b: Item từ API → add vào removedFromMainleft để ẩn khỏi Mainleft
+                    setRemovedFromMainleft(prev => {
+                        const allIds = getAllRequestIds(request);
+                        const newSet = new Set(prev);
+                        allIds.forEach(id => newSet.add(id));
+                        return newSet;
+                    });
+                }
+
+                // Bước 2: Xóa khỏi movedRequestIds (để item xuất hiện lại ở ListWork)
+                // - Nếu kéo parent: xóa parent + tất cả children IDs
+                // - Nếu kéo child: chỉ xóa child ID (và parent ID nếu parent hết children)
+                const allIds = getAllRequestIds(request);
+                setMovedRequestIds(prev => {
+                    const newSet = new Set(prev);
+                    allIds.forEach(id => newSet.delete(id));
+
+                    // Nếu parent hết children sau khi xóa child này → xóa cả parent ID
+                    if (shouldDeleteParent && parentRequestInMonth) {
+                        newSet.delete(parentRequestInMonth.id);
+                    }
+
+                    return newSet;
                 });
-                setOpenPopup(true);
-            } else if (source === 'month') {
-                // Disallow moving between different month_items
-                return;
+
+                // Bước 3: Giữ nguyên trạng thái dropdown (không auto expand)
             }
         } catch (err) {
-            console.log('drop error', err);
+            // Error handling
+        }
+    };
+
+    /**
+     * Xử lý kéo từ ListWork (phải) sang Mainleft (trái)
+     * @param {Event} e - Drop event
+     * @param {number} targetMonthId - ID của month_item đích
+     * @param {Function} autoExpandRequestIds - Callback để auto expand request có children
+     * @param {Function} keepMonthItemOpen - Callback để giữ month_item mở
+     */
+    const handleDropToMonth = (e, targetMonthId, autoExpandRequestIds, keepMonthItemOpen) => {
+        e.preventDefault();
+        try {
+            const payload = JSON.parse(e.dataTransfer.getData('application/json'));
+            if (!payload || !payload.request) return;
+            const { source, request, monthId: sourceMonthId, isDraft, parentRequest } = payload;
+
+            if (source === 'pool') {
+                const requestToAdd = { ...request };
+
+                // Helper: Check xem request đã tồn tại trong mappedTreeData hoặc draftRequests
+                const checkRequestExists = (requestId, monthId) => {
+                    // Check trong draftRequests
+                    const drafts = draftRequests[monthId] || [];
+                    const inDraft = drafts.some(r => r.id === requestId);
+                    
+                    // Check trong mappedTreeData (items từ API)
+                    let inMapped = false;
+                    if (mappedTreeData && Array.isArray(mappedTreeData)) {
+                        for (const category of mappedTreeData) {
+                            const monthItem = category.month_items?.find(m => m.id === monthId);
+                            if (monthItem) {
+                                // Check trong requests (đệ quy)
+                                const findInRequests = (requests) => {
+                                    for (const req of requests) {
+                                        if (req.id === requestId) return true;
+                                        if (req.children && findInRequests(req.children)) return true;
+                                    }
+                                    return false;
+                                };
+                                inMapped = findInRequests(monthItem.requests || []);
+                                break;
+                            }
+                        }
+                    }
+                    
+                    return inDraft || inMapped;
+                };
+
+                // Kiểm tra xem parent đã tồn tại trong Mainleft chưa (TRƯỚC khi setState)
+                // Để biết có cần mark parent ID vào movedRequestIds không
+                const currentMonthRequests = draftRequests[targetMonthId] || [];
+                const parentExistsInDraft = parentRequest &&
+                    currentMonthRequests.some(r => r.id === parentRequest.id);
+                const parentExists = parentRequest && 
+                    checkRequestExists(parentRequest.id, targetMonthId);
+
+                // Bước 1: Thêm request vào draftRequests
+                setDraftRequests((prev) => {
+                    const monthRequests = prev[targetMonthId] || [];
+
+                    if (parentRequest) {
+                        // Case: Kéo task con sang Mainleft
+                        // → Cần tìm parent đã có HOẶC tạo parent mới
+
+                        const existingParentIndex = monthRequests.findIndex(r => r.id === parentRequest.id);
+
+                        if (existingParentIndex >= 0) {
+                            // Parent đã tồn tại trong Mainleft → thêm child vào parent.children
+                            const updatedParent = { ...monthRequests[existingParentIndex] };
+                            if (!updatedParent.children) {
+                                updatedParent.children = [];
+                            }
+                            // Check duplicate
+                            if (!updatedParent.children.some(c => c.id === request.id)) {
+                                updatedParent.children = [...updatedParent.children, requestToAdd];
+                            }
+
+                            const newRequests = [...monthRequests];
+                            newRequests[existingParentIndex] = updatedParent;
+                            return {
+                                ...prev,
+                                [targetMonthId]: newRequests,
+                            };
+                        } else {
+                            // Parent chưa có trong Mainleft → tạo mới parent với child
+                            const newParent = {
+                                ...parentRequest,
+                                children: [requestToAdd],
+                            };
+                            return {
+                                ...prev,
+                                [targetMonthId]: [...monthRequests, newParent],
+                            };
+                        }
+                    } else {
+                        // Case: Kéo task không có parent (hoặc kéo parent) sang Mainleft
+                        const existingIndexInDraft = monthRequests.findIndex((r) => r.id === request.id);
+                        
+                        if (existingIndexInDraft >= 0) {
+                            // Parent đã tồn tại trong draftRequests → merge children
+                            const existingRequest = monthRequests[existingIndexInDraft];
+                            const updatedRequest = { ...existingRequest };
+                            
+                            // Merge children từ request được kéo sang
+                            if (requestToAdd.children && requestToAdd.children.length > 0) {
+                                if (!updatedRequest.children) {
+                                    updatedRequest.children = [];
+                                }
+                                // Add children mới, tránh duplicate
+                                requestToAdd.children.forEach(newChild => {
+                                    if (!updatedRequest.children.some(c => c.id === newChild.id)) {
+                                        updatedRequest.children.push(newChild);
+                                    }
+                                });
+                            }
+                            
+                            const newRequests = [...monthRequests];
+                            newRequests[existingIndexInDraft] = updatedRequest;
+                            return {
+                                ...prev,
+                                [targetMonthId]: newRequests,
+                            };
+                        } else if (checkRequestExists(request.id, targetMonthId)) {
+                            // Parent đã tồn tại trong mappedTreeData (từ API)
+                            // → Tạo copy trong draftRequests và merge children
+                            
+                            // Tìm parent trong mappedTreeData để lấy data hiện tại
+                            let existingParent = null;
+                            for (const category of mappedTreeData) {
+                                const monthItem = category.month_items?.find(m => m.id === targetMonthId);
+                                if (monthItem) {
+                                    const findParent = (requests) => {
+                                        for (const req of requests) {
+                                            if (req.id === request.id) return req;
+                                            if (req.children) {
+                                                const found = findParent(req.children);
+                                                if (found) return found;
+                                            }
+                                        }
+                                        return null;
+                                    };
+                                    existingParent = findParent(monthItem.requests || []);
+                                    break;
+                                }
+                            }
+                            
+                            if (existingParent) {
+                                // Merge children từ existing parent (API) và request được kéo (ListWork)
+                                const mergedChildren = [...(existingParent.children || [])];
+                                if (requestToAdd.children && requestToAdd.children.length > 0) {
+                                    requestToAdd.children.forEach(newChild => {
+                                        if (!mergedChildren.some(c => c.id === newChild.id)) {
+                                            mergedChildren.push(newChild);
+                                        }
+                                    });
+                                }
+                                
+                                const updatedParent = {
+                                    ...existingParent,
+                                    children: mergedChildren
+                                };
+                                
+                                return {
+                                    ...prev,
+                                    [targetMonthId]: [...monthRequests, updatedParent],
+                                };
+                            }
+                            
+                            // Fallback: thêm mới
+                            return {
+                                ...prev,
+                                [targetMonthId]: [...monthRequests, requestToAdd],
+                            };
+                        } else {
+                            // Parent chưa tồn tại → thêm mới
+                            return {
+                                ...prev,
+                                [targetMonthId]: [...monthRequests, requestToAdd],
+                            };
+                        }
+                    }
+                });
+
+                // Bước 2: Đánh dấu IDs vào movedRequestIds (để ẩn khỏi ListWork)
+                // Helper: Lấy tất cả IDs đệ quy
+                const getAllRequestIds = (req) => {
+                    const ids = [req.id];
+                    if (req.children && req.children.length > 0) {
+                        req.children.forEach(child => {
+                            ids.push(...getAllRequestIds(child));
+                        });
+                    }
+                    return ids;
+                };
+
+                let allIds = [];
+                if (parentRequest) {
+                    // Case: Kéo task con
+                    // → Chỉ mark child ID
+                    allIds = [request.id];
+                    // Nếu parent mới được tạo lần đầu trong DRAFT → cũng mark parent ID
+                    if (!parentExistsInDraft) {
+                        allIds.push(parentRequest.id);
+                    }
+                } else {
+                    // Case: Kéo parent hoặc task độc lập
+                    // → Mark toàn bộ cây (parent + tất cả children)
+                    allIds = getAllRequestIds(request);
+                }
+
+                setMovedRequestIds(prev => {
+                    const newSet = new Set(prev);
+                    allIds.forEach(id => newSet.add(id));
+                    return newSet;
+                });
+
+                // Bước 3: Update removedFromMainleft
+                setRemovedFromMainleft(prev => {
+                    const newSet = new Set(prev);
+                    const requestIds = getAllRequestIds(request);
+                    
+                    if (!parentRequest && checkRequestExists(request.id, targetMonthId)) {
+                        // Case 1: Kéo parent đã tồn tại trong mappedTreeData (từ API)
+                        // → Add vào removedFromMainleft để ẩn version từ API
+                        // (tránh duplicate với version trong draftRequests)
+                        newSet.add(request.id);
+                    } else {
+                        // Case 2: Kéo item mới hoặc item đã bị kéo về ListWork trước đó
+                        // → Xóa khỏi removedFromMainleft để hiển thị
+                        requestIds.forEach(id => newSet.delete(id));
+                    }
+                    
+                    return newSet;
+                });
+
+                // Bước 4: Giữ nguyên trạng thái dropdown (không auto expand)
+            }
+        } catch (err) {
+            // Error handling
         }
     };
 
@@ -224,8 +754,200 @@ export default function DeclarePlan() {
     };
 
     const handleEdit = () => {
+        // Call API để refresh data trước khi vào EDIT mode
+        if (id) {
+            dispatch(getDetailPlanAction({ login: userInfo.login, id }));
+        }
         setComponentTypeNew(COMPONENT_TYPE.EDIT);
-    }
+    };
+
+    const handleAfterSave = () => {
+        // Sau khi save thành công, chuyển sang VIEW mode
+        setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
+        // Reset draft states
+        setDraftRequests({});
+        setMovedRequestIds(new Set());
+        setRemovedFromMainleft(new Set());
+        // Refresh data
+        if (id) {
+            dispatch(getDetailPlanAction({ login: userInfo.login, id }));
+        }
+    };
+
+    /**
+     * Handle "Trình hiệu lực"
+     * - Nếu không có id: Gọi create_plan trước, lấy planId, sau đó gọi create_request
+     * - Nếu có id: Gọi create_request trực tiếp
+     */
+    const handleSubmitForApproval = (createRequestCallback, errorCallback) => {
+        if (!id) {
+            // Case: Chưa có id → Gọi create_plan trước
+            const planData = collectPlanData ? collectPlanData() : null;
+            
+            if (!planData) {
+                console.error('Cannot collect plan data');
+                errorCallback && errorCallback();
+                return;
+            }
+
+            const params = {
+                login: userInfo.login,
+                params: {
+                    data: planData
+                }
+            };
+
+            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+            
+            // Callback sau khi create_plan thành công
+            const callback = (newPlanId) => {
+                if (newPlanId) {
+                    // Gọi create_request với planId vừa tạo
+                    createRequestCallback(newPlanId);
+                } else {
+                    setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                    errorCallback && errorCallback();
+                }
+            };
+
+            const createPlanErrorCallback = () => {
+                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                errorCallback && errorCallback();
+            };
+
+            // Dispatch create_plan action
+            dispatch(addPlanAction({ params, callback, errorCallback: createPlanErrorCallback }));
+        } else {
+            // Case: Đã có id → Gọi create_request trực tiếp
+            createRequestCallback(id);
+        }
+    };
+
+    /**
+     * Collect data từ Mainleft để submit khi click "Lưu" hoặc "Trình hiệu lực"
+     * Format theo API requirements:
+     * - Create API: { code, name, version, monthly_period_id, department_id, items }
+     * - Update API: { items: [{ request_id, item_id, objective_month_item_id, 
+     *                           objective_year_item_id }] }
+     */
+    const collectPlanData = () => {
+        const items = [];
+        
+        // Loop qua mergedTreeData để lấy tất cả requests
+        if (mappedTreeData && Array.isArray(mappedTreeData)) {
+            mappedTreeData.forEach((category) => {
+                const yearItemId = category.id;
+                
+                category.month_items?.forEach((monthItem) => {
+                    const monthItemId = monthItem.id;
+                    
+                    // Collect requests từ API (treeData)
+                    monthItem.requests?.forEach((request) => {
+                        items.push({
+                            request_id: request.id,
+                            item_id: request.item_id || false, // false nếu không có (item mới)
+                            objective_month_item_id: monthItemId,
+                            objective_year_item_id: yearItemId
+                        });
+                        
+                        // Collect children đệ quy
+                        const collectChildren = (parentRequest) => {
+                            if (parentRequest.children && parentRequest.children.length > 0) {
+                                parentRequest.children.forEach((child) => {
+                                    items.push({
+                                        request_id: child.id,
+                                        item_id: child.item_id || false,
+                                        objective_month_item_id: monthItemId,
+                                        objective_year_item_id: yearItemId
+                                    });
+                                    collectChildren(child);
+                                });
+                            }
+                        };
+                        collectChildren(request);
+                    });
+                });
+            });
+        }
+        
+        // Collect draft requests
+        Object.keys(draftRequests).forEach((monthItemId) => {
+            const monthRequests = draftRequests[monthItemId] || [];
+            
+            // Tìm yearItemId tương ứng với monthItemId này
+            let yearItemId = null;
+            if (mappedTreeData && Array.isArray(mappedTreeData)) {
+                for (const category of mappedTreeData) {
+                    const monthItem = category.month_items?.find(m => m.id === Number(monthItemId));
+                    if (monthItem) {
+                        yearItemId = category.id;
+                        break;
+                    }
+                }
+            }
+            
+            monthRequests.forEach((request) => {
+                items.push({
+                    request_id: request.id,
+                    item_id: false, // Draft items luôn là items mới
+                    objective_month_item_id: Number(monthItemId),
+                    objective_year_item_id: yearItemId
+                });
+                
+                // Collect children đệ quy
+                const collectChildren = (parentRequest) => {
+                    if (parentRequest.children && parentRequest.children.length > 0) {
+                        parentRequest.children.forEach((child) => {
+                            items.push({
+                                request_id: child.id,
+                                item_id: false, // Children cũng là items mới
+                                objective_month_item_id: Number(monthItemId),
+                                objective_year_item_id: yearItemId
+                            });
+                            collectChildren(child);
+                        });
+                    }
+                };
+                collectChildren(request);
+            });
+        });
+        
+        // Remove duplicates (dùng Set với JSON.stringify)
+        const uniqueItems = Array.from(
+            new Map(items.map(item => [item.request_id, item])).values()
+        );
+        
+        // Tính version tự động cho trường hợp tạo mới
+        // Format: KH.[Kỳ năm tháng].[YY]
+        let autoVersion = '';
+        if (!id && queryParamsData.planTime) {
+            // Extract tháng và năm từ "MM/YYYY" → "YYYYMM"
+            const parts = queryParamsData.planTime.split('/');
+            const monthMatch = parts[0];
+            const yearMatch = parts[1];
+            if (yearMatch && monthMatch) {
+                autoVersion = `KH.${yearMatch}${monthMatch}.01`;
+            }
+        }
+        
+        // Prepare final data
+        const planData = {
+            code: detailData?.code || autoVersion,
+            name: detailData?.name || autoVersion,
+            version: detailData?.version || autoVersion,
+            monthly_period_id: detailData?.monthly_period_id?.id 
+                || Number(queryParamsData.monthlyPeriodId) || 1,
+            department_id: detailData?.department_id?.id 
+                || Number(queryParamsData.departmentId) || 2525,
+            objective_month_main_id: detailData?.objective_month_main_id?.id 
+                || planDataFromQuery?.objective_month_main_id,
+            related_plan_ids: detailData?.related_plan_ids 
+                || planDataFromQuery?.related_plan_ids || [],
+            items: uniqueItems
+        };
+        
+        return planData;
+    };
 
     return (
         <MainLayout>
@@ -234,9 +956,21 @@ export default function DeclarePlan() {
                     pageRoot={pageRoot}
                     componentType={componentTypeNew}
                     isReadOnly={isReadOnly}
+                    planDataFromQuery={planDataFromQuery}
+                    departmentNameFromQuery={queryParamsData.departmentName}
+                    planTimeFromQuery={queryParamsData.planTime}
+                    id={id}
                 />
 
                 <Box className='wrap-rounded rounded'>
+                    {/* Toggle giữa view thường và view preview */}
+                    {isPreviewMode ? (
+                        // Preview mode: Hiển thị Gantt Timeline thay thế Mainleft + ListWork
+                        <Box style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+                            <GanttPreview />
+                        </Box>
+                    ) : (
+                        // Normal mode: Hiển thị Mainleft + ListWork
                     <Box
                         className='wrap-drag-drop'
                         style={{
@@ -248,6 +982,7 @@ export default function DeclarePlan() {
                         }}
                     >
                         <Mainleft
+                            key={componentTypeNew}
                             componentType={componentTypeNew}
                             isReadOnly={isReadOnly}
                             selectedMonthItemId={selectedMonthItemId}
@@ -257,6 +992,9 @@ export default function DeclarePlan() {
                             onDropToMonth={handleDropToMonth}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
                             onGetDetailWork={handleGetDetailWork}
+                            draftRequests={draftRequests}
+                            draftRequestIds={movedRequestIds}
+                            treeDataProp={mappedTreeData}
                         />
 
                         <Box
@@ -297,6 +1035,10 @@ export default function DeclarePlan() {
                                             componentType={componentTypeNew}
                                             id={id}
                                             isReadOnly={isReadOnly}
+                                            movedRequestIds={movedRequestIds}
+                                            onDropToPool={handleDropToPool}
+                                            draftRequests={draftRequests}
+                                            planTimeFromQuery={queryParamsData.planTime}
                                         />
                                     )
                             }
@@ -322,29 +1064,32 @@ export default function DeclarePlan() {
                             }
                         </Box>
                     </Box>
+                    )}
 
                     <FooterCpn 
                         componentType={componentTypeNew} 
                         isReadOnly={isReadOnly}
                         handleEdit={handleEdit}
                         id={id}
+                        collectPlanData={collectPlanData}
+                        setIsLoadingSavePlan={setIsLoadingSavePlan}
+                        handleAfterSave={handleAfterSave}
+                        isPreviewMode={isPreviewMode}
+                        onTogglePreview={() => setIsPreviewMode(!isPreviewMode)}
+                        handleSubmitForApproval={handleSubmitForApproval}
                     />
                 </Box>
             </Box>
 
             <LoadingHelper
-                openDialog={isLoadingSecondFloor || isLoadingWork || isLoadingAfterAddWork || isLoadingDetail}
+                openDialog={
+                    isLoadingSecondFloor || 
+                    isLoadingWork || 
+                    isLoadingAfterAddWork || 
+                    isLoadingDetail || 
+                    isLoadingSavePlan
+                }
             />
-
-            {openPopup && (
-                <PopupAddInfor
-                    open={openPopup}
-                    onClose={setOpenPopup}
-                    id={id}
-                    selectedItem={selectedItem}
-                    handleGetDataTreeList={handleGetDataTreeList}
-                />
-            )}
         </MainLayout>
     );
 }
