@@ -383,7 +383,12 @@ class KPIAssignMonthMain(models.Model):
             kpi_data = {
                 'id': kpi.id,
                 'name': kpi.kpi_name,
-                'code': kpi.kpi_code
+                'code': kpi.kpi_code,
+                'type': kpi.kpi_type or '',
+                'unit_id': {
+                    'id': kpi.kpi_unit_id.id or 0,
+                    'name': kpi.kpi_unit_id.name or '',
+                },
             }
             if kpi.kpi_category_id.id not in data_groupby:
                 data_groupby[kpi.kpi_category_id.id] = {

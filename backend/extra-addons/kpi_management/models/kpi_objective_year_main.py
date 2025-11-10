@@ -6,6 +6,7 @@ from io import BytesIO
 import base64
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import pytz
 
 
 class KpiObjectiveYearMain(models.Model):
@@ -280,6 +281,11 @@ class KpiObjectiveYearMain(models.Model):
 
     # Tạo mục tiêu
     def create_objective(self, data, submit=False):
+        yearly_period_id = data.get('yearly_period_id', False)
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
         objective_vals = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -287,9 +293,15 @@ class KpiObjectiveYearMain(models.Model):
             'version': data.get('version', False),
             'service_id': data.get('service_id', False),
             'edit_type': data.get('edit_type', 'year'),
-            'yearly_period_id': data.get('yearly_period_id', False),
+            'yearly_period_id': yearly_period_id,
             'department_id': data.get('department_id', False),
         }
+        yearly_period = self.env['kpi.masterdata.yearly.period'].browse(yearly_period_id)
+        if not yearly_period:
+            raise ValidationError(f'Không tìm thấy Kỳ năm với ID {yearly_period_id}')
+        else:
+            if yearly_period.modify_deadline and local_date > yearly_period.modify_deadline:
+                raise ValidationError(f'Không thể tạo Mục tiêu đã qua hạn chỉnh sửa Kỳ năm!')
         objective = self.create(objective_vals)
         obj_month_main_data = objective._create_obj_month_main()
         objective_years = data.get('objective_years', [])
@@ -304,6 +316,12 @@ class KpiObjectiveYearMain(models.Model):
             for objective_month_main in objective_year.get('detail_data', []):
                 monthly_period_id = objective_month_main.get(
                     'monthly_period_id', False)
+                monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+                if not monthly_period:
+                    raise ValidationError(f'Không tìm thấy Kỳ kế hoạch với ID {monthly_period_id}')
+                else:
+                    if monthly_period.modify_deadline and local_date > monthly_period.modify_deadline:
+                        continue
                 for objective_month_item in objective_month_main.get(
                         'detail_data', []):
                     obj_month_item_val = {
