@@ -166,7 +166,7 @@ export default function TargetList() {
                     }
                     
                     history.push({
-                        pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
+                        pathname: `${PATH_ROUTE.createTarget}/null`, // Luôn dùng 'null' cho case tạo mới
                         search: `?service_id=${service_id}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
