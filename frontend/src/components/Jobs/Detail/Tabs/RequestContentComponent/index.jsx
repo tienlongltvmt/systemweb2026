@@ -61,7 +61,7 @@ const RequestContentComponent = (props) => {
                                 error={_.get(errors, 'request_text', '')}
                                 defaultValue={requestText?.text || ''}
                                 disabled={disabled}
-                                maxLength={8000}
+                                maxLength={35000}
                             />
                         </Box>
                     </Grid>
