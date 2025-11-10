@@ -496,9 +496,9 @@ export default function CreateTarget() {
                     detailData: detailData,
                     targetMonthList: targetMonthList,
                     selectedTarget: selectedTarget,
-                    backUrl: id 
+                    backUrl: (id && id !== 'null')
                         ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`
-                        : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                        : `${PATH_ROUTE.createTarget}/null?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
                     componentType: componentTypeNew,
                     departmentInfo: departmentInfo,
                     editType: editTypeFromState,

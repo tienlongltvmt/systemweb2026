@@ -307,9 +307,12 @@ export default function ObjectiveDetailView() {
             history.push(backUrl);
         } else {
             // Quay về màn create/edit với state để giữ componentType và các thông tin khác
-            const editUrl = backUrl || (id && id !== 'null')
-                ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
-                : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
+            // Nếu có backUrl, dùng nó. Nếu không, check id để quyết định path
+            const editUrl = backUrl || (
+                (id && id !== 'null')
+                    ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+                    : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+            );
             
             // Truyền lại componentType, departmentInfo, editType và objectiveData để màn create/edit hiển thị đúng
             // KHÔNG truyền selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
