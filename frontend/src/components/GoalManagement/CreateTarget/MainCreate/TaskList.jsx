@@ -83,14 +83,15 @@ const TaskList = ({
     // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
     const dynamicTaskListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // Chiều cao header của MainLayout
-        pageTitleHeight: 60, // Chiều cao của page-title
-        filterVersionsHeight: 90, // Fallback height nếu không đo được
+        pageTitleHeight: 50, // Giảm xuống để có thêm không gian
+        filterVersionsHeight: 80, // Giảm xuống
         filterVersionsRef: filterVersionsRef, // Ref để đo chiều cao FilterVersions thực tế
-        searchHeight: 60, // Chiều cao của search bar
+        searchHeight: 50, // Giảm xuống
         tabHeight: 50, // Chiều cao của tabs (nếu có)
         footerHeight: 0, // Fallback nếu không đo được
         footerRef: footerRef, // Ref để đo chiều cao footer
-        paddingBottom: 30, // Padding bottom để tránh bị che khuất
+        paddingBottom: 10, // Giảm padding để có nhiều không gian hơn cho list
+        maxHeight: 550, // Set max để cân đối với "Mục tiêu năm" (550px)
     });
 
     useEffect(() => {
@@ -116,8 +117,8 @@ const TaskList = ({
             <Box
                 className='task-list-container'
                 style={{
-                    maxHeight: `${compensatedHeight}px`,
-                    height: `${compensatedHeight}px`,
+                    maxHeight: '550px', // Fixed height để cân đối với "Mục tiêu năm"
+                    height: '550px',
                     display: 'flex',
                     flexDirection: 'column',
                     flex: 1,
