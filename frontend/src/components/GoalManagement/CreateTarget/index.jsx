@@ -817,7 +817,18 @@ export default function CreateTarget() {
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
-                dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
+                const submitErrorCallback = () => {
+                    // Nếu submit bị lỗi → Push về màn list
+                    console.log('[CreateTarget] Submit error, navigating to list');
+                    history.push(PATH_ROUTE.targetList);
+                };
+                
+                console.log('[CreateTarget] Dispatching submitObjectiveRequest with errorCallback');
+                dispatch(submitObjectiveRequest({ 
+                    id: Number(id), 
+                    callback: submitCallback,
+                    errorCallback: submitErrorCallback
+                }));
             };
             
             dispatch(updateObjective({ params: updateParams, callback: updateCallback }));
@@ -858,7 +869,18 @@ export default function CreateTarget() {
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
-                dispatch(submitObjectiveRequest({ id: Number(newTargetId), callback: submitCallback }));
+                const submitErrorCallback = () => {
+                    // Nếu submit bị lỗi → Push về màn list
+                    console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
+                    history.push(PATH_ROUTE.targetList);
+                };
+                
+                console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');
+                dispatch(submitObjectiveRequest({ 
+                    id: Number(newTargetId), 
+                    callback: submitCallback,
+                    errorCallback: submitErrorCallback
+                }));
             };
             
             dispatch(createObjective({ params: createParams, callback: createCallback }));
