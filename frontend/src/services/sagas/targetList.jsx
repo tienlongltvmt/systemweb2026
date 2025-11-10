@@ -534,9 +534,14 @@ function* actionSubmitObjectiveRequest(action) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 console.log('=== API create_request SUCCESS ===');
                 console.log('Response:', data.result);
+                console.log('callback exists?', !!callback);
+                console.log('=== Calling SUCCESS callback with data.result ===');
                 toastSuccess('Trình hồ sơ thành công');
                 yield put(submitObjectiveRequestSuccess(data.result));
-                callback && callback(data.result);
+                if (callback) {
+                    callback(data.result);
+                    console.log('=== SUCCESS callback called ===');
+                }
             } else {
                 console.log('=== API create_request ERROR ===');
                 console.log('Error response:', data.result);
