@@ -234,9 +234,27 @@ export default function NewAdditionList(props) {
             if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
+                
+                // Lấy zoom/scale factor từ body để compensate
+                const bodyZoom = parseFloat(document.body.style.zoom || '1');
+                const bodyTransform = document.body.style.transform;
+                let scaleFactor = 1;
+                
+                if (bodyZoom !== 1) {
+                    // Chrome: Dùng zoom
+                    scaleFactor = bodyZoom;
+                } else if (bodyTransform && bodyTransform.includes('scale')) {
+                    // Firefox: Dùng transform scale
+                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+                    if (match) {
+                        scaleFactor = parseFloat(match[1]);
+                    }
+                }
+                
+                // Compensate cho scale
                 setDropdownPosition({
-                    top: rect.bottom + window.scrollY,
-                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
+                    top: rect.bottom / scaleFactor,
+                    left: (rect.right - 160) / scaleFactor,
                 });
             }
             setOpenDropdown(itemId);
@@ -276,6 +294,31 @@ export default function NewAdditionList(props) {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
+    
+    // Close dropdown khi scroll trong list "Mục tiêu năm"
+    useEffect(() => {
+        if (!openDropdown) return;
+        
+        const handleScroll = () => {
+            setOpenDropdown(null);
+        };
+        
+        // Lắng nghe scroll event ở tất cả parent elements
+        const scrollableContainer = document.querySelector('.list-target > div[style*="maxHeight"]');
+        if (scrollableContainer) {
+            scrollableContainer.addEventListener('scroll', handleScroll);
+        }
+        
+        // Lắng nghe scroll event ở window (nếu scroll cả trang)
+        window.addEventListener('scroll', handleScroll, true);
+        
+        return () => {
+            if (scrollableContainer) {
+                scrollableContainer.removeEventListener('scroll', handleScroll);
+            }
+            window.removeEventListener('scroll', handleScroll, true);
+        };
+    }, [openDropdown]);
 
     // Component DropdownPortal để render dropdown ra ngoài DOM tree
     const DropdownPortal = ({ isOpen, position, children }) => {
@@ -286,9 +329,9 @@ export default function NewAdditionList(props) {
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'absolute',
-                    top: position.top,
-                    left: position.left,
+                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
+                    top: `${position.top}px`,
+                    left: `${position.left}px`,
                     zIndex: 1000,
                 }}
             >
@@ -395,7 +438,7 @@ export default function NewAdditionList(props) {
 
                     <Box
                         style={{
-                            maxHeight: '450px', // Tăng lên để tận dụng hết không gian vertical
+                            maxHeight: '550px', // Giảm xuống: 550 × 0.71 = 390px ở màn 1366
                             overflowY: 'auto',
                         }}
                     >

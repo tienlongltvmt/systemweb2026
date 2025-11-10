@@ -324,6 +324,31 @@ export default function MainCreate(props) {
         };
     }, []);
 
+    // Close dropdown khi scroll trong "Kỳ kế hoạch"
+    useEffect(() => {
+        if (!openDropdown) return;
+
+        const handleScroll = () => {
+            setOpenDropdown(null);
+        };
+
+        // Lắng nghe scroll ở window (scroll tổng thể)
+        window.addEventListener('scroll', handleScroll, true);
+        
+        // Lắng nghe scroll trong các container có scroll riêng
+        const monthContainers = document.querySelectorAll('.monthly-goals .tasks');
+        monthContainers.forEach(container => {
+            container.addEventListener('scroll', handleScroll);
+        });
+        
+        return () => {
+            window.removeEventListener('scroll', handleScroll, true);
+            monthContainers.forEach(container => {
+                container.removeEventListener('scroll', handleScroll);
+            });
+        };
+    }, [openDropdown]);
+
     const DropdownPortal = ({ isOpen, position, children }) => {
         if (!isOpen) return null;
         if (typeof document === 'undefined' || !document.body) return null; //
@@ -332,9 +357,9 @@ export default function MainCreate(props) {
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'absolute',
-                    top: position.top,
-                    left: position.left,
+                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
+                    top: `${position.top}px`,
+                    left: `${position.left}px`,
                     zIndex: 1000,
                 }}
             >
@@ -357,9 +382,28 @@ export default function MainCreate(props) {
             if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
+                const dropdownWidth = 160;
+                
+                // Lấy zoom/scale factor từ body để compensate
+                const bodyZoom = parseFloat(document.body.style.zoom || '1');
+                const bodyTransform = document.body.style.transform;
+                let scaleFactor = 1;
+                
+                if (bodyZoom !== 1) {
+                    // Chrome: Dùng zoom
+                    scaleFactor = bodyZoom;
+                } else if (bodyTransform && bodyTransform.includes('scale')) {
+                    // Firefox: Dùng transform scale
+                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+                    if (match) {
+                        scaleFactor = parseFloat(match[1]);
+                    }
+                }
+                
+                // Compensate cho scale
                 setDropdownPosition({
-                    top: rect.bottom + window.scrollY,
-                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
+                    top: (rect.bottom + 2) / scaleFactor,
+                    left: (rect.right - dropdownWidth) / scaleFactor,
                 });
             }
             setOpenDropdown(itemId);
@@ -576,7 +620,7 @@ export default function MainCreate(props) {
                                                     flexDirection={'column'}
                                                     style={{
                                                         gap: '16px',
-                                                        maxHeight: '400px',
+                                                        maxHeight: '700px', // Compensate cho scale: 700 × 0.71 = 497px ở màn 1366
                                                         overflowY: 'auto',
                                                     }}
                                                 >
