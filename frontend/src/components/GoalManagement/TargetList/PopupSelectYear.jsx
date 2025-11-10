@@ -74,6 +74,7 @@ export default function PopupSelectYear(props) {
             department_code: unit.data?.code || unit.code || 'CNTT',
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
+            yearly_period_description: term.label || term.data?.description, // Thêm description
             service_id: Number(service_id.id),
         });
 

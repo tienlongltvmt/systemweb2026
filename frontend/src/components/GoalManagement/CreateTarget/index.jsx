@@ -1100,6 +1100,7 @@ export default function CreateTarget() {
                 componentType={componentTypeNew} 
                 dataTargetSubmenu={dataTargetSubmenu}
                 objectiveData={objectiveData}
+                departmentInfo={departmentInfo}
             />
 
             <MainCreate
