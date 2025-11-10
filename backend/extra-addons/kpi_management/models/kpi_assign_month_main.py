@@ -7,6 +7,7 @@ from io import BytesIO
 import base64
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import pytz
 
 
 class KPIAssignMonthMain(models.Model):
@@ -203,12 +204,18 @@ class KPIAssignMonthMain(models.Model):
 
     # Tạo bảng giao
     def create_assign(self, data, submit=False):
+        monthly_period_id = data.get('monthly_period_id', False)
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period:
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        else:
+            self.validate_editable(monthly_period)
         assign_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
             'old_version_id': data.get('old_version_id', False),
             'version': data.get('version', False),
-            'monthly_period_id': data.get('monthly_period_id', False),
+            'monthly_period_id': monthly_period_id,
             'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
             'related_assign_ids': [(6, 0, data.get('related_assign_ids', []))],
             'department_id': data.get('department_id', False),
@@ -289,6 +296,7 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def update_assign(self, data, submit=False):
+        self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []
         item_need_to_update = {}
@@ -319,6 +327,18 @@ class KPIAssignMonthMain(models.Model):
         if submit:
             self.create_request()
         return self.get_detail()
+
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
+    def validate_editable(self, monthly_period):
+        local_date = self.get_local_date()
+        if monthly_period and monthly_period.modify_deadline and local_date > monthly_period.modify_deadline:
+            raise ValidationError(f'Đã quá hạn chỉnh sửa kỳ kế hoạch!')
 
     def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
