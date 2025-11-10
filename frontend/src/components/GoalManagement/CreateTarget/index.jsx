@@ -814,6 +814,8 @@ export default function CreateTarget() {
             const updateCallback = (responseData) => {
                 // Sau khi update thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
+                    console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
+                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
@@ -866,6 +868,8 @@ export default function CreateTarget() {
                 
                 // Sau khi create thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
+                    console.log('[CreateTarget] Submit SUCCESS callback (CREATE mode) received:', submitResponse);
+                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
