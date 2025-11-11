@@ -1030,32 +1030,31 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    data_group[parent.id] = {
-                        'id': parent.id,
-                        'name': parent.name or '',
-                        'name_request': parent.name_request or '',
-                        'date_assigned': parent.date_assigned or '',
-                        'deadline_date': parent.deadline_date or '',
-                        'children': []
-                    }
-                data_group[parent.id]['children'].append({
-                    'id': rec.id,
-                    'name': rec.name or '',
-                    'name_request': rec.name_request or '',
-                    'date_assigned': rec.date_assigned or '',
-                    'deadline_date': rec.deadline_date or '',
-                })
+                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data['children'] = []
+                    data_group[parent.id] = parent_request_data
+                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
             else:
                 if rec.id not in data_group:
-                    data_group[rec.id] = {
-                        'id': rec.id,
-                        'name': rec.name or '',
-                        'name_request': rec.name_request or '',
-                        'date_assigned': rec.date_assigned or '',
-                        'deadline_date': rec.deadline_date or '',
-                        'children': []
-                    }
+                    request_data = self._get_request_general_data(rec)
+                    request_data['children'] = []
+                    data_group[rec.id] = request_data
         results = list(data_group.values())
         return {
             'data': results,
+        }
+
+    def _get_request_general_data(self, request):
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'name_request': request.name_request or '',
+            'date_assigned': request.date_assigned or '',
+            'deadline_date': request.deadline_date or '',
+            'type': request.type or '',
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+            },
+            'display_type': request.display_type or '',
         }
