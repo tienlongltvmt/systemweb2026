@@ -45,7 +45,7 @@ export default function Header(props) {
             const [month, year] = planningPeriod.split('/');
             if (year && month) {
                 // Format: KH.YYYYMM.01
-                return `KH.${year}${month.padStart(2, '0')}.01`;
+                return `BG.${year}${month.padStart(2, '0')}.01`;
             }
         }
         return '';

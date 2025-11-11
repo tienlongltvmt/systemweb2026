@@ -177,12 +177,13 @@ const FooterCpn = ({
                     Đóng
                 </Button>
 
-                {/* Button "Xem trước" / "Đóng xem trước" - Toggle giữa view thường và preview */}
-                {[
+                {/* Button "Xem tổng quan" - Hiển thị ở tất cả mode */}
+                {([
                     COMPONENT_TYPE.EDIT, 
                     COMPONENT_TYPE.CLONE, 
-                    COMPONENT_TYPE.CREATE
-                ].includes(componentType) && (
+                    COMPONENT_TYPE.CREATE,
+                    COMPONENT_TYPE.VIEW_DETAIL
+                ].includes(componentType) || isReadOnly) && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
                         style={{

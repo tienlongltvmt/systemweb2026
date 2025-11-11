@@ -4,6 +4,7 @@ import "./index.scss";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import InputSearchComponent from '@commons/InputSearchComponent';
+import moment from 'moment';
 
 export const GanttSidebar = ({
   tree,
@@ -25,6 +26,17 @@ export const GanttSidebar = ({
     const hasChildren = node.children && node.children.length > 0;
     const isExpanded = node.isExpanded !== false;
 
+    // Format dates cho level >= 2 (cấp 3 trở đi)
+    const formatDate = (dateStr) => {
+      if (!dateStr) return '';
+      return moment(dateStr).format('DD/MM');
+    };
+
+    const showDates = level >= 2;
+    const dateRange = showDates && node.task 
+      ? `${formatDate(node.task.startDate)} - ${formatDate(node.task.endDate)}`
+      : '';
+
     return (
       <div key={node.id} className="tree-item">
         <div
@@ -43,8 +55,38 @@ export const GanttSidebar = ({
               <FileText size={16} style={{marginRight: 8}} />
             </div>
           }
-          <div className={`item-title ${node.type === "group" ? "bold" : ""}`} title={node.title}>
-            {node.title}
+          <div style={{ 
+            display: 'flex', 
+            alignItems: 'center', 
+            flex: 1,
+            overflow: 'hidden',
+            gap: '8px'
+          }}>
+            <div 
+              className={`item-title ${node.type === "group" ? "bold" : ""}`} 
+              style={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                flex: showDates ? '0 1 auto' : 1
+              }}
+              title={showDates ? `${node.title} (${dateRange})` : node.title}
+            >
+              {node.title}
+            </div>
+            {showDates && dateRange && (
+              <div style={{ 
+                fontSize: '11px', 
+                color: '#677383',
+                fontStyle: 'italic',
+                whiteSpace: 'nowrap',
+                flexShrink: 0
+              }}
+              title={dateRange}
+              >
+                ({dateRange})
+              </div>
+            )}
           </div>
         </div>
 

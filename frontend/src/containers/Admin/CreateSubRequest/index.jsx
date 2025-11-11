@@ -16,7 +16,7 @@ import {
 } from 'redux';
 import * as taskActions from '@actions/task';
 import { connect, useDispatch, useSelector } from 'react-redux';
-import { withRouter, useHistory, useParams } from 'react-router';
+import { withRouter, useHistory, useParams, useLocation } from 'react-router';
 import * as moment from 'moment';
 import * as React from 'react';
 import { useEffect, useState } from 'react';
@@ -35,6 +35,7 @@ function CreateSubRequest(props) {
         userActionCreators, workActionCreators, UploadFileActionCreators, projectActionCreators, unitCodeActionCreators,
         taskActionCreators, reasonActionCreators, personnelActionsCreators , commonActionCreators} = props;
     const dispatch = useDispatch();
+    const location = useLocation();
     const [dataClone, setDataClone] = useState(null);
     const [serviceId, setServiceId] = useState(null);
     const [isEmergency, setEmergency] = useState(false);
@@ -656,14 +657,44 @@ function CreateSubRequest(props) {
                 }
                 setTimeout(() => {
                     UploadFileActionCreators.upLoadFile(formDataUploadFile);
-                    history.push({pathname: `${PATH_ROUTE.detailRequestNew}/${requestId.id}`});
+                    // Check backUrl để quay lại màn trước, nếu không có thì sang detail
+                    const backUrl = location?.state?.backUrl;
+                    if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
+                        history.replace({
+                            pathname: backUrl,
+                            state: {
+                                componentType: location?.state?.componentType,
+                                pageRoot: location?.state?.pageRoot,
+                                planId: location?.state?.planId,
+                            }
+                        });
+                    } else {
+                        // Default: Sang detail
+                        history.push({pathname: `${PATH_ROUTE.detailRequestNew}/${requestId.id}`});
+                    }
                     setIsLoading(false)
                 }, 3000);
 
             }else {
                 setTimeout(() => {
                     setIsLoading(false)
-                    history.push({pathname: `${PATH_ROUTE.detailRequestNew}/${requestId.id}`});
+                    // Check backUrl để quay lại màn trước, nếu không có thì sang detail
+                    const backUrl = location?.state?.backUrl;
+                    if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
+                        history.replace({
+                            pathname: backUrl,
+                            state: {
+                                componentType: location?.state?.componentType,
+                                pageRoot: location?.state?.pageRoot,
+                                planId: location?.state?.planId,
+                            }
+                        });
+                    } else {
+                        // Default: Sang detail
+                        history.push({pathname: `${PATH_ROUTE.detailRequestNew}/${requestId.id}`});
+                    }
                 }, 2000);
             }
         }
