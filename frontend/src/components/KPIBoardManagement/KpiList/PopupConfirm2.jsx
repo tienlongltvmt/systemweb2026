@@ -6,12 +6,16 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 
 export default function PopupConfirm2(props) {
-    const { open, onClose } = props;
+    const { open, onClose, onUpgrade, departmentNameCase2, yearlyPeriodIdCase2, versionCase2 } = props;
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
         onClose && onClose();
     };
+
+    const handleUpgrade = () => {
+        onUpgrade()
+    }
 
     return (
         <CommonDialog
@@ -32,7 +36,7 @@ export default function PopupConfirm2(props) {
             primaryButton={{
                 text: 'Nâng cấp',
                 variant: 'contained',
-                // onClick: handleEdit,
+                onClick: handleUpgrade,
                 width: '160px',
             }}
         >
@@ -45,15 +49,15 @@ export default function PopupConfirm2(props) {
                 textAlign: 'center',
                 margin: '0 auto'
             }}>
-                Đã tồn tại Bảng giao KPI đơn vị 
+                Đã tồn tại Bảng giao KPI đơn vị{" "}
                 <Typography component={'span'} style={{
                     fontSize: '16px',
                     fontWeight: 600,
                     lineHeight: '150%',
                     color: '#151515',
-                }}>[CNTT] 
-                - Công nghệ thông tin
-                </Typography>, kỳ kế hoạch
+                }}>
+                    {departmentNameCase2}
+                </Typography>, kỳ kế hoạch{" "}
 
                 <Typography component={'span'} style={{
                     fontSize: '16px',
@@ -61,8 +65,8 @@ export default function PopupConfirm2(props) {
                     lineHeight: '150%',
                     color: '#151515',
                 }}>
-                    09-2025
-                </Typography>, version
+                    {yearlyPeriodIdCase2}
+                </Typography>, version{" "}
 
                 <Typography component={'span'} style={{
                     fontSize: '16px',
@@ -70,7 +74,7 @@ export default function PopupConfirm2(props) {
                     lineHeight: '150%',
                     color: '#151515',
                 }}> 
-                    version 001
+                    {versionCase2}
                 </Typography>,
                 bạn có muốn tạo phiên bản bảng giao mới không?
             </Typography>

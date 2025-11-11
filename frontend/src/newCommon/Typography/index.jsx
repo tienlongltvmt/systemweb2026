@@ -8,12 +8,13 @@ import { Typography } from '@material-ui/core';
  * - variant: 'h1' | 'h2' | 'h3' | 'content' | 'contentMedium' | 'label'
  * - tag: thẻ HTML muốn render (vd: 'h1', 'p', 'span', ...)
  * - style: style custom (tùy chọn)
+ * - required: boolean - hiển thị dấu sao (*) màu đỏ nếu true
  * - children: nội dung text
  */
 
 /**
  * Example:
-    <TypographySystem variant="h1" tag="h1" style={{color: 'red'}}>
+    <TypographySystem variant="h1" tag="h1" style={{color: 'red'}} required>
         children
     </TypographySystem>
 */
@@ -21,6 +22,7 @@ export default function TypographySystem({
     variant = 'content',
     tag = 'p',
     style = {},
+    required = false,
     children,
     ...rest
 }) {
@@ -75,6 +77,9 @@ export default function TypographySystem({
             {...rest}
         >
             {children}
+            {required && (
+                <span style={{ color: 'red', marginLeft: '3px' }}>*</span>
+            )}
         </Typography>
     );
 }

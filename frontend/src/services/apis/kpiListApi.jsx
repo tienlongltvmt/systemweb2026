@@ -25,7 +25,9 @@ import {
     API_CREATE_ASSIGN,
     API_GET_ASSIGN_DETAIL,
     API_UPDATE_ASSIGN,
-    API_ASINGN_CREATE_REQUEST
+    API_ASINGN_CREATE_REQUEST,
+    API_ASIGN_CREATE_NEW_VERSION,
+    API_ASIGN_DELETE
 } from '@services/types/apiEndPoint';
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
@@ -134,4 +136,15 @@ export const updateAssignApi = (data) => {
 // Trình hiệu lực
 export const createRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_ASINGN_CREATE_REQUEST, data);
+}
+
+
+// Tạo version mới
+export const createNewVersionApi = (data) => {
+    return axiosBodyToAPI('POST', API_ASIGN_CREATE_NEW_VERSION, data);
+}
+
+// Xóa bảng giao
+export const deleteAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_ASIGN_DELETE, data);
 }

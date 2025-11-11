@@ -19,7 +19,7 @@ import { useLocation } from "react-router-dom";
 // Assets / Helpers
 import { icons } from "@assets/index";
 import { getUserInfoAruze , getUserProfileLogin } from "@commons/storage";
-import { toastFail } from "@commons/utils";
+import { toastFail, toastSuccess } from "@commons/utils";
 import * as settingCommonAction from "@services/actions/settingCommon";
 import { PATH_ROUTE } from "@constants/pathRoute";
 import { 
@@ -37,9 +37,10 @@ import { convertDataList } from "@constants/shared";
 import PopupSelectYear from "./PopupSelectYear";
 import PopupConfirm3 from "./PopupConfirm3";
 import PopupConfirm1 from "./PopupConfirm1";
+import PopupConfirm2 from "./PopupConfirm2";
 
 // api
-import { checkCreateKpiAssignApi } from "@services/apis/kpiListApi";
+import { checkCreateKpiAssignApi, createNewVersionApi } from "@services/apis/kpiListApi";
 
 import { COMPONENT_TYPE } from '@constants/options';
 
@@ -78,6 +79,16 @@ export default function KpiList() {
     // Popup xác nhận đã tồn tại bản nháp (case 1)
     const [openConfirm1, setOpenConfirm1] = useToggle(false);
     const [existingDraftId, setExistingDraftId] = useState(null);
+
+    // Popup xác nhận đã tồn tại (case 2)
+    const [openConfirm2, setOpenConfirm2] = useToggle(false);
+    const [yearlyPeriodIdCase2, setYearlyPeriodIdCase2] = useState(null);
+    const [departmentNameCase2, setDepartmentNameCase2] = useState(null);
+    const [versionCase2, setVersionCase2] = useState(null);
+    const [currentIdCase2, setCurrentIdCase2] = useState(null);
+    const [codeCase2, setCodeCase2] = useState(null);
+    const [nameCase2, setNameCase2] = useState(null);
+
     // Modal xác nhận xóa KPI
     const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState("");
@@ -265,105 +276,185 @@ export default function KpiList() {
         if (!existingDraftId) return;
         history.push({
             pathname: `${PATH_ROUTE.createKPI}/${existingDraftId}`,
-            componentType: COMPONENT_TYPE.EDIT
+            componentType: COMPONENT_TYPE.EDIT,
         });
     }, [existingDraftId, history, setOpenConfirm1]);
 
+    // Xử lý khi người dùng chọn "nâng cấp" ở PopupConfirm2
+    const onUpgrade = useCallback(async () => {
+        setIsLoading(true);
+        
+        const increaseVersion = (str) => {
+            if (!str) return str;
+            return str.replace(/(\d+)$/, (n) => String(+n + 1).padStart(n.length, '0'));
+        };
+
+        const payload = {
+            login: userInfo.login,
+            id: currentIdCase2,
+            params: {
+                version: increaseVersion(versionCase2),
+                code: increaseVersion(codeCase2),
+                name: increaseVersion(nameCase2),
+            },
+        };
+
+        try {
+            const response = await createNewVersionApi(payload);
+            const result = response?.data?.result;
+            
+            if (result?.RESULT === 'SUCCESS') {
+                // Lấy id từ response để navigate đến màn detail
+                const newVersionId = result?.DATA?.record?.id;
+                
+                if (newVersionId) {
+                    // Đóng popup
+                    setOpenConfirm2();
+                    // Navigate đến trang detail với id mới để hiển thị data
+                    history.push({
+                        pathname: `${PATH_ROUTE.createKPI}/${newVersionId}`,
+                        componentType: COMPONENT_TYPE.VIEW_DETAIL
+                    });
+                } else {
+                    // Nếu không có id, chỉ đóng popup và reload danh sách
+                    setOpenConfirm2();
+                    handleSearch();
+                }
+            } else {
+                // Nếu tồn tại bản ghi bảng giao KPI đơn vị con đang ở trạng thái ĐANG SOẠN THẢO => hệ thống thông báo lỗi và quay về màn hình danh sách bảng giao
+                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi tạo version mới';
+                toastFail(errorMessage);
+                // Đóng popup
+                setOpenConfirm2();
+            }
+        } catch (error) {
+            console.error('[KpiList] createNewVersionApi error:', error);
+            toastFail('Đã có lỗi khi tạo version mới');
+        } finally {
+            setIsLoading(false);
+        }
+    }, [currentIdCase2, versionCase2, codeCase2, nameCase2, userInfo.login, setOpenConfirm2, handleSearch, history])
+
+    const handleCase1 = (apiData) => {
+        setExistingDraftId(apiData?.record_id?.id || null);
+        setOpenConfirm1();
+    };
+
+    const handleCase2 = (apiData) => {
+        const currentData = apiData?.current_version_data || {};
+        const departmentName = currentData?.department_id?.name;
+        const currentId = currentData?.id;
+        const yearlyPeriodYear = currentData?.yearly_period_id?.year;
+        const version = currentData?.version;
+
+        setDepartmentNameCase2(departmentName);
+        setCurrentIdCase2(currentId);
+        setYearlyPeriodIdCase2(yearlyPeriodYear);
+        setVersionCase2(version);
+        setCodeCase2(version);
+        setNameCase2(version);
+        setOpenConfirm2();
+    };
+
+    const handleCase3Error = (apiData) => {
+        const childSummary = apiData?.child_department_assign_summary || {};
+        const unitsNotDeclared = (childSummary.no_assign || []).map(item => ({
+            name: item?.department?.name || '',
+        }));
+        const unitsDeclared = (childSummary.has_assign || []).map(item => ({
+            name: item?.department?.name || '',
+            status: item?.assign_state || '',
+        }));
+
+        setSubordinateUnitsData({
+            unitsNotDeclared,
+            unitsDeclared,
+        });
+        setOpenConfirm3();
+    };
+
+    const handleCase3Create = (apiData, data) => {
+        const {
+            objectives_data = [],
+            related_assign_ids = [],
+            objective_month_main_id,
+        } = apiData;
+
+        // Format: mm/yyyy
+        const planningPeriodSequence = data?.planning_period?.data?.sequence;
+        const termYear = data?.term?.data?.year;
+        const planningPeriodFormatted =
+            planningPeriodSequence && termYear
+            ? `${String(planningPeriodSequence).padStart(2, '0')}/${termYear}`
+            : '';
+
+        history.push({
+            pathname: PATH_ROUTE.createKPI,
+            state: {
+            objectives_data,
+            related_assign_ids,
+            objective_month_main_id,
+            planning_period: planningPeriodFormatted,
+            departmentId: data.unit.data.id,
+            monthlyPeriodId: data.planning_period.data.id,
+            componentType: COMPONENT_TYPE.CREATE,
+            },
+        });
+
+        setPopupSelectYear(false);
+    };
+
     /* Hàm xử lý data từ PopupSelectYear */
     const handleSubmitSelectYear = useCallback(async (data) => {
-        console.log('handleSubmitSelectYear', data);
         setIsLoading(true);
         try {
-            const departmentId = data.unit.data.id;
-            const monthlyPeriodId = data.planning_period.data.id;
+            const { id: departmentId } = data.unit.data;
+            const { id: monthlyPeriodId } = data.planning_period.data;
 
             const response = await checkCreateKpiAssignApi({
-                login: userInfo.login,
-                params: {
-                    department_id: Number(data.unit.data.id),
-                    monthly_period_id: Number(data.planning_period.data.id),
-                },
+            login: userInfo.login,
+            params: {
+                department_id: Number(departmentId),
+                monthly_period_id: Number(monthlyPeriodId),
+            },
             });
+
             const apiData = response?.data?.result?.DATA;
-            console.log('apiData', apiData);
-            
             if (!apiData) {
                 toastFail('Có lỗi xảy ra khi kiểm tra bảng giao');
-                setIsLoading(false);
                 return;
             }
 
+            // === CASE 1: Đã tồn tại bản nháp ===
             if (apiData.case === 1) {
-                // Đã tồn tại bảng giao ở trạng thái nháp → Mở PopupConfirm1
-                // Lưu id bản nháp để điều hướng
-                setExistingDraftId(apiData?.record_id?.id || null);
-                setOpenConfirm1();
-                setIsLoading(false);
+                handleCase1(apiData);
                 return;
             }
 
-            // Case 3: Đơn vị cấp dưới chưa khai báo/chưa duyệt → Mở PopupConfirm3
+            // === CASE 2: Có thể nâng cấp ===
+            if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
+                handleCase2(apiData);
+                return;
+            }
+
+            // === CASE 3: Đơn vị cấp dưới chưa khai báo hoặc có lỗi ===
             if (apiData.case === 3 && apiData.case_type === 'error') {
-                const childSummary = apiData?.child_department_assign_summary || {};
-
-                // Parse data từ API - chưa khai báo
-                const unitsNotDeclared = (childSummary.no_assign || []).map(item => ({
-                    name: item?.department?.name || ''
-                }));
-
-                // Parse data từ API - đã khai báo (giữ nguyên assign_state)
-                const unitsDeclared = (childSummary.has_assign || []).map(item => ({
-                    name: item?.department?.name || '',
-                    status: item?.assign_state || ''
-                }));
-
-                setSubordinateUnitsData({
-                    unitsNotDeclared: unitsNotDeclared,
-                    unitsDeclared: unitsDeclared
-                });
-                setOpenConfirm3();
-                setIsLoading(false);
+                handleCase3Error(apiData);
                 return;
             }
 
-            // Case 3: Tạo mới với data từ API → Navigate đến trang tạo KPI
+            // === CASE 3: Tạo mới ===
             if (apiData.case === 3 && apiData.case_type === 'create') {
-                const objectivesData = apiData?.objectives_data || [];
-                const relatedAssignIds = apiData?.related_assign_ids || [];
-                const objectiveMonthMainId = apiData?.objective_month_main_id;
-                
-
-                // Lấy sequence từ planning_period và year từ term để format thành mm/yyyy
-                const planningPeriodSequence = data?.planning_period?.data?.sequence;
-                const termYear = data?.term?.data?.year;
-                let planningPeriodFormatted = '';
-                if (planningPeriodSequence && termYear) {
-                    // Format: mm/yyyy (ví dụ: 11/2025)
-                    planningPeriodFormatted = `${String(planningPeriodSequence).padStart(2, '0')}/${termYear}`;
-                }
-
-                history.push({
-                    pathname: PATH_ROUTE.createKPI,
-                    state: {
-                        objectives_data: objectivesData,
-                        related_assign_ids: relatedAssignIds,
-                        objective_month_main_id: objectiveMonthMainId,
-                        planning_period: planningPeriodFormatted,
-                        departmentId,
-                        monthlyPeriodId,
-                        componentType: COMPONENT_TYPE.CREATE
-                    }
-                });
-
-                setIsLoading(false);
-                setPopupSelectYear(false);
+                handleCase3Create(apiData, data);
                 return;
             }
         } catch (error) {
             console.error('Error checking existing kpi assign month:', error);
+            toastFail('Đã xảy ra lỗi khi xử lý yêu cầu.');
+        } finally {
             setIsLoading(false);
         }
-    }, [userInfo.login, toastFail, setOpenConfirm3, history, setPopupSelectYear]);
+    }, [userInfo.login, toastFail, history, setPopupSelectYear]);
 
     const handleContinueProcessing = _.throttle(({ year, month }) => {
         setOpenApplyMonth(false);
@@ -533,10 +624,20 @@ export default function KpiList() {
                 unitsNotDeclared={subordinateUnitsData?.unitsNotDeclared}
                 unitsDeclared={subordinateUnitsData?.unitsDeclared}
             />
+
             <PopupConfirm1
                 open={openConfirm1}
                 onClose={setOpenConfirm1}
                 onEdit={handleEditExistingDraft}
+            />
+
+            <PopupConfirm2
+                open={openConfirm2}
+                yearlyPeriodIdCase2={yearlyPeriodIdCase2}
+                departmentNameCase2={departmentNameCase2}
+                versionCase2={versionCase2}
+                onClose={setOpenConfirm2}
+                onUpgrade={onUpgrade}
             />
 
             {/* Popup chọn tháng để tạo bảng KPI */}
