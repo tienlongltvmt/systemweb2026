@@ -19,7 +19,7 @@ class KPIAssignMonthMain(models.Model):
     kpi_plan_id = fields.Many2one(
         'kpi.plan.month.main', 'Kế hoạch tháng')
     old_version_id = fields.Many2one('kpi.assign.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -40,9 +40,9 @@ class KPIAssignMonthMain(models.Model):
                    ('division', _('Khối')),
                    ('employee', _('Nhân viên/cá nhân')), ],
         string=_('Loại bảng giao'))
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                        string='Kỳ năm',
                                        related='monthly_period_id.yearly_period_id',

@@ -22,7 +22,7 @@ class KpiPlanMonthMain(models.Model):
     item_ids = fields.One2many('kpi.plan.month.item',
                                'plan_id')
     old_version_id = fields.Many2one('kpi.plan.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -35,9 +35,9 @@ class KpiPlanMonthMain(models.Model):
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
