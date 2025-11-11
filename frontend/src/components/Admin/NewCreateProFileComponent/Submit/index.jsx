@@ -221,7 +221,7 @@ const Submit = (props) => {
     }, []);
 
     const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
+        return !isLoadingPOCode && Array.isArray(topicsWithPOCode) && topicsWithPOCode.includes(selectedTopic?.data?.code);
     }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     const handleUrgency = (index, item) => {

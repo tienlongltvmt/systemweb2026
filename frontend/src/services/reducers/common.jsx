@@ -22,7 +22,7 @@ const initialState = {
     // dataRequestCategory: [],
     dataOpenRating: [],
     dataSearchApplication: [],
-    statusMenu: false
+    statusMenu: true
 };
 const statusDefault = {
     isLoading:false,

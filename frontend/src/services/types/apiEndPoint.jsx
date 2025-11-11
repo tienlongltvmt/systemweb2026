@@ -400,3 +400,4 @@ export const API_GET_DIVISION_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.as
 export const API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_division_assign_data_for_create`;
 export const API_CREATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_division_assign`;
 export const API_UPDATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_division_assign`;
+export const API_NEW_GET_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
