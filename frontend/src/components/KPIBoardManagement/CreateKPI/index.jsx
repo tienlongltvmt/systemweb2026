@@ -529,7 +529,7 @@ export default function CreateKPI() {
             <LoadingHelper openDialog={isLoading} />
             <Box className='wrap-create-kpi'>
                 <Header planningPeriod={planningPeriod} componentType={componentType} versionCode={versionCode} />
-                <Box>{componentType}</Box>
+                {/* <Box>{componentType}</Box> */}
                 <Box className='wrap-rounded rounded'>
                     
                     <Box className='wrap-drag-drop'>
