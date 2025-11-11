@@ -3,13 +3,16 @@ import { Box } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
+import { useHistory } from 'react-router';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { COMPONENT_TYPE } from '@constants/options';
 
 export default function Footer(props) {
-    const { onSubmit, zoneLeftRef, onSaveDraft, componentType, onEdit } = props;
+    const { onSubmit, zoneLeftRef, onSaveDraft, componentType, onEdit, stateAssign, onDelete } = props;
+    const history = useHistory();
     const { control } = useForm({
         resolver: yupResolver(),
     });
@@ -39,6 +42,16 @@ export default function Footer(props) {
         }
     };
 
+    const handleCancel = () => {
+        history.push(PATH_ROUTE.kpiBoardManagement);
+    };
+
+    const handleDelete = () => {
+        if (typeof onDelete === 'function') {
+            onDelete();
+        }
+    };
+
     return (
         <Box className='wrap-bottom'>
             <Box className='bottom-right'>
@@ -58,7 +71,7 @@ export default function Footer(props) {
                         fontWeight: '600',
                     }}
                     title='Đóng'
-                    onClick={() => onCancel && onCancel()}
+                    onClick={handleCancel}
                 />
 
                 <ButtonContainer
@@ -115,17 +128,34 @@ export default function Footer(props) {
                     />
                 )}
 
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 46px',
-                        height: 'auto',
-                    }}
-                    title='Trình hiệu lực'
-                    onClick={() => onSubmit && onSubmit()}
-                />
+                {stateAssign === 'draft' && (
+                    <>
+                        <ButtonContainer
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 24px',
+                                height: 'auto',
+                            }}
+                            title='Xóa bảng giao'
+                            onClick={handleDelete}
+                        />
+
+                        <ButtonContainer
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 46px',
+                                height: 'auto',
+                                marginRight: 12,
+                            }}
+                            title='Trình hiệu lực'
+                            onClick={() => onSubmit && onSubmit()}
+                        />
+                    </>
+                )}
             </Box>
         </Box>
     );
