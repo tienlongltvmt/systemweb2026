@@ -415,3 +415,6 @@ export const API_GET_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.mont
 
 // Cập nhật bảng giao
 export const API_UPDATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_assign`;
+
+// Tạo tờ trình
+export const API_ASINGN_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;

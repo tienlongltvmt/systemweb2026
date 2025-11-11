@@ -1,16 +1,29 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Grid } from '@material-ui/core';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import TypographySystem from '@newCommon/Typography';
 
-export default function ZoneRight({ kpiList = [], onDropToKpiList }) {
+export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = '', onSearchKpiList }) {
+    const [localSearchText, setLocalSearchText] = useState(searchText);
+
+    // Đồng bộ searchText từ parent khi nó thay đổi
+    useEffect(() => {
+        setLocalSearchText(searchText);
+    }, [searchText]);
+
+    const handleSearch = () => {
+        if (onSearchKpiList) {
+            onSearchKpiList(localSearchText);
+        }
+    };
+
     return (
         <Box className='zone-right rounded'>
             <Box style={{ marginBottom: 12 }}>
                 <InputSearchOutline
-                    // value={searchText}
-                    // setValue={setSearchText}
-                    // handleSearch={() => { handleGetDataTreeList(searchText) }}
+                    value={localSearchText}
+                    setValue={setLocalSearchText}
+                    handleSearch={handleSearch}
                     placeholder='KPI'
                 />
             </Box>

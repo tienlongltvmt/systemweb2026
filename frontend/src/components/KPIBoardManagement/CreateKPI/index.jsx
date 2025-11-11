@@ -10,7 +10,7 @@ import Footer from './Footer';
 import './index.scss';
 
 // api
-import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi } from "@services/apis/kpiListApi";
+import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -23,6 +23,7 @@ export default function CreateKPI() {
     const zoneLeftRef = useRef(null);
     const [objectivesData, setObjectivesData] = useState([]);
     const [kpiList, setKpiList] = useState([]);
+    const [searchText, setSearchText] = useState('');
 
     const [isLoading, setIsLoading] = useState(false);
 
@@ -34,31 +35,64 @@ export default function CreateKPI() {
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
     const [versionCode, setVersionCode] = useState('');
 
-    // Load KPI list từ API
-    useEffect(() => {
-        const loadKpiList = async () => {
-            try {
-                const response = await getListKpiApi({
-                    login: userInfo?.login,
-                    params: {
-                        keyword: ''
+    // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
+    const getUsedKpiIds = () => {
+        const usedIds = new Set();
+        objectivesData.forEach((category) => {
+            const monthItems = category.obj_month_items || [];
+            monthItems.forEach((monthItem) => {
+                const kpiDataList = monthItem.kpi_data || [];
+                kpiDataList.forEach((kpi) => {
+                    const kid = kpi?.id ?? kpi?.kpi_id?.id;
+                    if (kid) {
+                        usedIds.add(kid);
                     }
                 });
+            });
+        });
+        return usedIds;
+    };
 
-                const apiData = response?.data?.result?.DATA;
-                if (apiData && Array.isArray(apiData)) {
-                    setKpiList(apiData);
+    // Hàm load KPI list từ API
+    const loadKpiList = async (keyword = '') => {
+        try {
+            // const usedIds = getUsedKpiIds();
+            // const selectedIds = Array.from(usedIds);
+            
+            const response = await getListKpiApi({
+                login: userInfo?.login,
+                params: {
+                    keyword: keyword || '',
+                    // ...(selectedIds.length > 0 && { selected_ids: selectedIds })
+                    // selected_ids: selectedIds // API search luôn truyền selected_ids trong mọi trường hợp, kể cả khi mảng rỗng.
                 }
-            } catch (error) {
-                console.error('[CreateKPI] Error loading KPI list:', error);
-                toastFail('Đã có lỗi khi lấy danh sách KPI');
-            }
-        };
+            });
 
-        if (userInfo?.login) {
-            loadKpiList();
+            const apiData = response?.data?.result?.DATA;
+            if (apiData && Array.isArray(apiData)) {
+                setKpiList(apiData);
+            }
+        } catch (error) {
+            console.error('[CreateKPI] Error loading KPI list:', error);
+            toastFail('Đã có lỗi khi lấy danh sách KPI');
         }
+    };
+
+    // Load KPI list từ API khi component mount
+    useEffect(() => {
+        if (userInfo?.login) {
+            loadKpiList('');
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userInfo?.login]);
+
+    // Hàm xử lý tìm kiếm KPI
+    const handleSearchKpiList = (keyword) => {
+        setSearchText(keyword);
+        if (userInfo?.login) {
+            loadKpiList(keyword);
+        }
+    };
 
     // Nếu có id trên router → gọi API chi tiết
     useEffect(() => {
@@ -227,12 +261,12 @@ export default function CreateKPI() {
                     // Mode EDIT, sau khi lưu nháp gọi lại getListKpiApi với selected_ids để cập nhật cột phải
                     if (isUpdate) {
                         try {
-                            const selectedIds = Array.from(getUsedKpiIds());
+                            // const selectedIds = Array.from(getUsedKpiIds());
                             getListKpiApi({
                                 login: userInfo?.login,
                                 params: {
                                     keyword: '',
-                                    selected_ids: selectedIds,
+                                    // selected_ids: selectedIds,
                                 },
                             }).then((resp) => {
                                 const apiData = resp?.data?.result?.DATA;
@@ -256,22 +290,134 @@ export default function CreateKPI() {
             });
     };
 
-    // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
-    const getUsedKpiIds = () => {
-        const usedIds = new Set();
-        objectivesData.forEach((category) => {
-            const monthItems = category.obj_month_items || [];
-            monthItems.forEach((monthItem) => {
-                const kpiDataList = monthItem.kpi_data || [];
-                kpiDataList.forEach((kpi) => {
-                    const kid = kpi?.id ?? kpi?.kpi_id?.id;
-                    if (kid) {
-                        usedIds.add(kid);
-                    }
+    /* Hàm xử lý trình hiệu lực */
+    const handleSubmitForApproval = async () => {
+        if (!zoneLeftRef?.current) {
+            return;
+        }
+
+        // Validate form trước
+        const isValid = await zoneLeftRef.current.validate();
+        if (!isValid) {
+            return;
+        }
+
+        // Lấy giá trị form
+        const formValues = zoneLeftRef.current.getFormValues();
+        
+        setIsLoading(true);
+
+        // Chuẩn hóa danh sách items trước
+        const itemIdMap = new Map();
+        try {
+            (objectivesData || []).forEach((cat) => {
+                (cat.obj_month_items || []).forEach((m) => {
+                    (m.kpi_data || []).forEach((k) => {
+                        const kid = k?.id ?? k?.kpi_id?.id;
+                        if (kid) {
+                            const key = `${kid}-${m.id}`;
+                            if (k?.item_id) itemIdMap.set(key, k.item_id);
+                        }
+                    });
                 });
             });
-        });
-        return usedIds;
+        } catch (e) {}
+
+        const items = Array.isArray(formValues)
+            ? formValues.map((kpiData) => {
+                  const item = {
+                      kpi_id: kpiData.kpi_id,
+                      objective_month_item_id: kpiData.objective_month_item_id,
+                  };
+                  const key = `${kpiData.kpi_id}-${kpiData.objective_month_item_id}`;
+                  const existingItemId = itemIdMap.get(key);
+                  if (existingItemId) item.item_id = existingItemId;
+                  if (kpiData.weight !== null && kpiData.weight !== undefined && kpiData.weight !== '') {
+                      item.assign_ratio = kpiData.weight;
+                  }
+                  if (kpiData.target !== null && kpiData.target !== undefined && kpiData.target !== '') {
+                      item.assign_amount = kpiData.target;
+                  }
+                  if (kpiData.value !== null && kpiData.value !== undefined && kpiData.value !== '') {
+                      item.amount = kpiData.value;
+                  }
+                  return item;
+              })
+            : [];
+
+        const versionCode = generateVersionCode();
+        // Mode CREATE: khi navigate từ handleSubmitSelectYear với case === 3 && case_type === 'create'
+        // (componentType === 'CREATE' và không có assignId)
+        const isCreate = componentType === 'CREATE' && !assignId;
+        // Mode EDIT: khi có assignId từ URL hoặc componentType === 'EDIT'
+        const isEdit = componentType === 'EDIT' || assignId;
+        
+        try {
+            let assignIdForRequest;
+            
+            if (isCreate) {
+                // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
+                // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
+                const payload = {
+                    code: versionCode,
+                    name: versionCode,
+                    monthly_period_id: monthlyPeriodId,
+                    objective_month_main_id: objectiveMonthMainId,
+                    related_assign_ids: relatedAssignIds,
+                    department_id: departmentId,
+                    version: versionCode,
+                    items,
+                };
+
+                const res = await createAssignApi({
+                    login: userInfo?.login,
+                    params: { data: payload }
+                });
+                
+                const result = res?.data?.result;
+                
+                if (result?.RESULT === 'SUCCESS') {
+                    // Lấy ID từ response sau khi tạo mới
+                    assignIdForRequest = result?.DATA?.record_id?.id;
+                    console.log('assignIdForRequest', assignIdForRequest);
+                } else {
+                    // Hiển thị message lỗi từ API lưu nháp nếu có
+                    const errorMessage = result?.MESSAGE || 'Đã có lỗi khi lưu bảng giao';
+                    toastFail(errorMessage);
+                    return;
+                }
+            } else if (isEdit) {
+                // Ở trạng thái EDIT: sử dụng assignId hiện có, không cần lưu nháp
+                assignIdForRequest = Number(assignId);
+            }
+            
+            // Bước 2: Gọi API trình hiệu lực với assign_id
+            if (assignIdForRequest) {
+                const requestRes = await createRequestApi({
+                    login: userInfo?.login,
+                    id: assignIdForRequest
+                });
+                
+                const requestResult = requestRes?.data?.result;
+                
+                if (requestResult?.RESULT === 'SUCCESS') {
+                    toastSuccess('Trình hiệu lực thành công');
+                    // Chuyển về mode VIEW_DETAIL sau khi trình hiệu lực
+                    setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
+                } else {
+                    // Hiển thị message lỗi từ API nếu có
+                    const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
+                    toastFail(errorMessage);
+                }
+            } else {
+                toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
+            }
+        } catch (error) {
+            console.error('[CreateKPI] handleSubmitForApproval error:', error);
+            toastFail('Đã có lỗi khi trình hiệu lực!');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
@@ -383,7 +529,7 @@ export default function CreateKPI() {
             <LoadingHelper openDialog={isLoading} />
             <Box className='wrap-create-kpi'>
                 <Header planningPeriod={planningPeriod} componentType={componentType} versionCode={versionCode} />
-                
+                <Box>{componentType}</Box>
                 <Box className='wrap-rounded rounded'>
                     
                     <Box className='wrap-drag-drop'>
@@ -397,6 +543,8 @@ export default function CreateKPI() {
                         <ZoneRight 
                             kpiList={getAvailableKpiList()}
                             onDropToKpiList={handleDropToKpiList}
+                            searchText={searchText}
+                            onSearchKpiList={handleSearchKpiList}
                         />
                     </Box>
                     
@@ -405,6 +553,7 @@ export default function CreateKPI() {
                         onEdit={() => setComponentType('EDIT')}
                         componentType={componentType}
                         onSaveDraft={handleSaveDraft}
+                        onSubmit={handleSubmitForApproval}
                     />
                 </Box>
             </Box>
