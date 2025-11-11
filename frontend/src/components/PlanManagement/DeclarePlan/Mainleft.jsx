@@ -45,7 +45,11 @@ export default function Mainleft(props) {
         draftRequests = {},
         draftRequestIds = new Set(),
         treeDataProp, // TreeData từ parent (mappedTreeData)
+        onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
     } = props;
+    
+    // Ở CREATE mode (không có id), cho phép kéo tất cả items
+    const isCreateMode = !id;
     const userInfo = getUserInfoAruze();
     const dispatch = useDispatch();
 
@@ -55,7 +59,6 @@ export default function Mainleft(props) {
     const [searchText, setSearchText] = useState('');
     const [jobSelected, setJobSelected] = useState('');
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
-    const [listItemHeight, setListItemHeight] = useState(400);
     const mainLeftRef = useRef(null);
     const hasInitialized = useRef(false); // Track xem đã init lần đầu chưa
     const treeDataFromRedux = useSelector((state) => state?.planList?.treeData); // Data từ API (Redux)
@@ -96,25 +99,12 @@ export default function Mainleft(props) {
         return merged;
     }, [treeData, draftRequests]);
 
+    // Expose mergedTreeData lên parent để dùng cho GanttPreview
     useEffect(() => {
-        const calculateListItemHeight = () => {
-            if (mainLeftRef.current) {
-                const mainLeftHeight = mainLeftRef.current.offsetHeight;
-                const searchHeight = 60; // Chiều cao search box
-                const padding = 36; // Padding top + bottom của main-left
-                const calculatedHeight = mainLeftHeight - searchHeight - padding;
-                setListItemHeight(Math.max(200, calculatedHeight)); // Min height 200px
-            }
-        };
-
-        calculateListItemHeight();
-
-        window.addEventListener('resize', calculateListItemHeight);
-
-        return () => {
-            window.removeEventListener('resize', calculateListItemHeight);
-        };
-    }, []);
+        if (onMergedTreeDataChange && typeof onMergedTreeDataChange === 'function') {
+            onMergedTreeDataChange(mergedTreeData);
+        }
+    }, [mergedTreeData, onMergedTreeDataChange]);
 
     useEffect(() => {
         if (!selectedMonthItemId || !treeData?.length) return;
@@ -243,7 +233,7 @@ export default function Mainleft(props) {
         for (const category of data) {
             for (const monthItem of category.month_items || []) {
                 if (searchInRequests(monthItem.requests || [])) {
-                    return monthItem.id;
+                        return monthItem.id;
                 }
             }
         }
@@ -283,8 +273,12 @@ export default function Mainleft(props) {
      * @param {number} idx - Index trong array
      * @param {Object} parentRequestInMonth - Parent request (nếu có)
      * @param {boolean} isParentDraft - Parent có phải là draft không
+     * @param {boolean} isParentDisabled - Parent có bị disable không
      */
-    const renderRequest = (job, childId, level = 0, idx, parentRequestInMonth = null, isParentDraft = false) => {
+    const renderRequest = (
+        job, childId, level = 0, idx, 
+        parentRequestInMonth = null, isParentDraft = false, isParentDisabled = false
+    ) => {
         const hasChildren = job?.children && job.children.length > 0;
         const isExpanded = expandedRequests[job.id];
         
@@ -294,21 +288,42 @@ export default function Mainleft(props) {
         
         // Item là draft (có icon kéo thả + có thể kéo về ListWork) nếu:
         // 1. Chính nó có trong draftRequestIds HOẶC
-        // 2. Nó nằm trong draftRequests của month này HOẶC
+        // 2. Nó nằng trong draftRequests của month này HOẶC
         // 3. Parent của nó là draft HOẶC
-        // 4. Parent trực tiếp có trong draftRequestIds
-        const isDraft = draftRequestIds.has(job.id) || 
+        // 4. Parent trực tiếp có trong draftRequestIds HOẶC
+        // 5. CREATE mode (tất cả items đều xem như draft)
+        const isDraft = isCreateMode ||
+                        draftRequestIds.has(job.id) || 
                         isInDraftRequests || 
                         isParentDraft ||
                         (parentRequestInMonth && draftRequestIds.has(parentRequestInMonth.id));
+        
+        // Check xem có phải người tạo không
+        // Chỉ người tạo mới có quyền kéo thả (kể cả draft)
+        const isCreatedByCurrentUser = !job.item_create_uid || 
+                                       !job.item_create_uid.id || 
+                                       job.item_create_uid.id === userInfo?.uid;
+        
+        // Disable kéo thả nếu:
+        // 1. Parent bị disabled HOẶC
+        // 2. Không phải CREATE mode VÀ không phải người tạo
+        // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
+        const isDisabled = isParentDisabled || (!isCreateMode && !isCreatedByCurrentUser);
 
         return (
             <React.Fragment key={job.id || idx}>
                 <Box
                     className='grand-child-item flex-title'
-                    style={{ paddingLeft: level > 0 ? `${level * 24}px` : '0' }}
-                    draggable
+                    style={{ 
+                        paddingLeft: level > 0 ? `${level * 24}px` : '0',
+                        cursor: isDisabled ? 'not-allowed' : 'default'
+                    }}
+                    draggable={!isDisabled}
                     onDragStart={(e) => {
+                        if (isDisabled) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.dataTransfer.setData(
                             'application/json',
                             JSON.stringify({
@@ -321,6 +336,10 @@ export default function Mainleft(props) {
                         );
                     }}
                     onTouchStart={(e) => {
+                        if (isDisabled) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         const dragData = JSON.stringify({
                             source: 'month',
@@ -333,9 +352,17 @@ export default function Mainleft(props) {
                         e.target.style.opacity = '0.5';
                     }}
                     onTouchMove={(e) => {
+                        if (isDisabled) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                     }}
                     onTouchEnd={(e) => {
+                        if (isDisabled) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         e.target.style.opacity = '1';
                     }}
@@ -349,8 +376,8 @@ export default function Mainleft(props) {
                             flex: '1'
                         }}
                     >
-                        {/* Icon kéo thả cho draft items */}
-                        {isDraft && (
+                        {/* Icon kéo thả cho draft items - Ẩn nếu disabled */}
+                        {isDraft && !isDisabled && (
                             <svg
                                 width='15'
                                 height='22'
@@ -427,7 +454,10 @@ export default function Mainleft(props) {
                         <img
                             src={getIconByType(job?.type)}
                             alt={job?.type || '#'}
-                            style={{ flexShrink: 0, cursor: 'pointer' }}
+                            style={{ 
+                                flexShrink: 0, 
+                                cursor: 'pointer'
+                            }}
                             onClick={() => getDetailWork(job)}
                         />
 
@@ -442,12 +472,12 @@ export default function Mainleft(props) {
                                 alignItems: 'center',
                                 gap: '8px',
                                 flex: 1,
-                                cursor: 'pointer'
+                                cursor: isDisabled ? 'not-allowed' : 'pointer'
                             }}
                         >
                             <Typography 
                                 style={{ 
-                                    color: '#005FAF',
+                                    color: isDisabled ? '#515E71' : '#005FAF',
                                     fontWeight: 500,
                                     fontSize: '12px',
                                     flexShrink: 0
@@ -460,14 +490,14 @@ export default function Mainleft(props) {
                                     display: 'inline-flex',
                                     width: '4px',
                                     height: '4px',
-                                    background: '#677383',
+                                    background: isDisabled ? '#515E71' : '#677383',
                                     borderRadius: '50%',
                                     flexShrink: 0
                                 }}
                             ></span>
                             <Typography 
                                 style={{ 
-                                    color: '#677383',
+                                    color: isDisabled ? '#515E71' : '#677383',
                                     fontSize: '12px',
                                     flex: 1,
                                     wordBreak: 'break-word'
@@ -483,7 +513,15 @@ export default function Mainleft(props) {
                 {hasChildren && isExpanded && (
                     <Box>
                         {job.children.map((childJob, childIdx) => 
-                            renderRequest(childJob, childId, level + 1, childIdx, job, isDraft)
+                            renderRequest(
+                                childJob, 
+                                childId, 
+                                level + 1, 
+                                childIdx, 
+                                job, 
+                                isDraft,        // isParentDraft
+                                isDisabled      // isParentDisabled - Pass disabled state xuống children
+                            )
                         )}
                     </Box>
                 )}
@@ -533,7 +571,7 @@ export default function Mainleft(props) {
                 </Box>
             </CommonDialog>
 
-            <Box className='main-left rounded' ref={mainLeftRef}>
+            <Box className='main-left rounded' ref={mainLeftRef} style={{height: '100%'}}>
                 <Box style={{ marginBottom: 12 }}>
                     <InputSearchOutline
                         value={searchText}
@@ -546,8 +584,8 @@ export default function Mainleft(props) {
                 <Box
                     className='list-item'
                     style={{
-                        height: `${listItemHeight - 50}px`,
-                        maxHeight: `${listItemHeight - 50}px`,
+                        height: '100%',
+                        maxHeight: 480,
                         overflowY: 'auto',
                     }}
                 >
