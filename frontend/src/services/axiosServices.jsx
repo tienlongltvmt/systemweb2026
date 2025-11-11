@@ -13,6 +13,7 @@ import { useHistory } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { toastFail } from '@commons/utils';
 import { useMsal } from '@azure/msal-react';
+import { API_GET_DETAIL_PLAN_LIST, API_GET_DETAIL_TARGET_LIST, API_NEW_GET_DETAIL_KPI } from './types/apiEndPoint';
 
 const name = 'name';
 const pass = 'name';
@@ -65,11 +66,17 @@ export const axiosBodyToAPI = async (method, uri, body, json = true, isLogged = 
                 }
                 toastFail('Phiên làm việc của bạn đã hết hạn. Vui lòng đăng nhập lại');
             }
+            
             if (String(STATUS_CODE) === '04' && !uri.includes('hr.employee/get_contact_list')) {
                 toastFail(MESSAGE);
-                // tạm thời xử lý ở api có endpoint là v2/common do BE chưa thể check hết v1
-                if(uri.includes('v2/common')){
-                    window.location.href = '/not-found';
+                // tạm thời sẽ check trong 3 api detail ở kế hoạch- mục tiêu- kpi
+                const arrUrl = [API_GET_DETAIL_TARGET_LIST, API_GET_DETAIL_PLAN_LIST, API_NEW_GET_DETAIL_KPI ]
+                if(uri){
+                    const splitUrl = uri.split('/v2/common');
+                    const found = arrUrl.some(url => url.includes(splitUrl[1]));
+                    if(found){
+                        window.location.href = '/not-found';
+                    }
                 }
             }
         }

@@ -503,7 +503,7 @@ const ProfileInfomation = (props) => {
 
     // Check if selected topic requires PO code
     const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
+        return !isLoadingPOCode && Array.isArray(topicsWithPOCode) && topicsWithPOCode.includes(selectedTopic?.data?.code);
     }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     // Update isRequirePOCode field in form when requirement changes
