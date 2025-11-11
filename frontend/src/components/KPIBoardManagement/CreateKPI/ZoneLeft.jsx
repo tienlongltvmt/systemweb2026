@@ -14,7 +14,6 @@ import { COMPONENT_TYPE } from '@constants/options';
 
 // Tạo validation schema động từ objectivesData
 const createValidationSchema = (objectivesData) => {
-    console.log('objectivesData', objectivesData)
     const requestsSchemaFields = {};
     objectivesData?.forEach((item) => {
         item?.obj_month_items?.forEach((child) => {
@@ -109,17 +108,25 @@ const ZoneLeft = forwardRef((props, ref) => {
     // Cập nhật form values khi objectivesData thay đổi
     useEffect(() => {
         const defaultValues = getDefaultValues();
+        const currentValues = getValues();
         if (defaultValues.kpi_data) {
             Object.keys(defaultValues.kpi_data).forEach((kpiId) => {
                 const item = defaultValues.kpi_data[kpiId];
                 if (item) {
-                    setValue(`kpi_data.${kpiId}.weight`, item.weight || '');
-                    setValue(`kpi_data.${kpiId}.target`, item.target || '');
-                    setValue(`kpi_data.${kpiId}.value`, item.value || '');
+                    ['weight', 'target', 'value'].forEach((field) => {
+                        const current = _.get(currentValues, `kpi_data.${kpiId}.${field}`);
+                        // Chỉ set giá trị mặc định nếu hiện tại đang rỗng/undefined
+                        if (current === undefined || current === null || current === '') {
+                            const defVal = item[field];
+                            if (defVal !== undefined) {
+                                setValue(`kpi_data.${kpiId}.${field}`, defVal || '');
+                            }
+                        }
+                    });
                 }
             });
         }
-    }, [objectivesData, setValue]);
+    }, [objectivesData, getValues, setValue]);
 
     // Expose validate function để Footer có thể gọi
     useImperativeHandle(ref, () => ({
@@ -240,19 +247,20 @@ const ZoneLeft = forwardRef((props, ref) => {
 
             {shouldShowGridLabel && (
                 <Grid container className='grid-label' style={{ marginBottom: '5px' }} spacing={2}>
-                    <Grid item xs={7}>
+                    <Grid item xs={6}>
                         <TypographySystem variant='label' tag='p' align='left' style={{ fontSize: 12 }}>
                             Mục tiêu
                         </TypographySystem>
                     </Grid>
 
-                    <Grid item container xs={5} spacing={2}>
+                    <Grid item container xs={6} spacing={2}>
                         <Grid item xs={4}>
                             <TypographySystem
                                 variant='label'
                                 tag='p'
                                 align='center'
-                                style={{ fontSize: 12 }}
+                                required
+                                style={{ fontSize: 11 }}
                             >
                                 Trọng số (%)
                             </TypographySystem>
@@ -263,7 +271,8 @@ const ZoneLeft = forwardRef((props, ref) => {
                                 variant='label'
                                 tag='p'
                                 align='center'
-                                style={{ fontSize: 12 }}
+                                required
+                                style={{ fontSize: 11 }}
                             >
                                 Mục tiêu giao (%)
                             </TypographySystem>
@@ -274,7 +283,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                 variant='label'
                                 tag='p'
                                 align='center'
-                                style={{ fontSize: 12 }}
+                                style={{ fontSize: 11 }}
                             >
                                 Giá trị
                             </TypographySystem>
@@ -458,7 +467,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                     spacing={2}
                                                                     style={{ margin: 0 }}
                                                                 >
-                                                                    <Grid item xs={7}>
+                                                                    <Grid item xs={6}>
                                                                         <TypographySystem
                                                                             className='grand-child-title'
                                                                             variant='label'
@@ -526,7 +535,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                         </TypographySystem>
                                                                     </Grid>
 
-                                                                    <Grid item container xs={5} spacing={2}>
+                                                                    <Grid item container xs={6} spacing={2}>
                                                                         <Grid item xs={4}>
                                                                             <NumberInputField
                                                                                 control={control}

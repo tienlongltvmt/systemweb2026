@@ -6,17 +6,22 @@ import Header from './Header';
 import ZoneLeft from './ZoneLeft';
 import ZoneRight from './ZoneRight';
 import Footer from './Footer';
+import ConfirmDelete from './ConfirmDelete';
 
 import './index.scss';
 
 // api
-import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
+import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi, deleteAssignApi } from "@services/apis/kpiListApi";
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
 import { COMPONENT_TYPE } from '@constants/options';
 
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useHistory } from 'react-router-dom';
+import useToggle from '@newCommon/useToggle';
 export default function CreateKPI() {
+    const history = useHistory();
     const location = useLocation();
     const { id: assignId } = useParams();
     const userInfo = getUserInfoAruze();
@@ -34,6 +39,12 @@ export default function CreateKPI() {
     const [departmentId, setDepartmentId] = useState();
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
     const [versionCode, setVersionCode] = useState('');
+    const [oldVersionCode, setOldVersionCode] = useState('');
+
+    const [stateAssign, setStateAssign] = useState(null)
+    const [createdAssignId, setCreatedAssignId] = useState(null);
+
+    const [confirmDelete, setConfirmDelete] = useToggle(false);
 
     // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
     const getUsedKpiIds = () => {
@@ -56,15 +67,15 @@ export default function CreateKPI() {
     // Hàm load KPI list từ API
     const loadKpiList = async (keyword = '') => {
         try {
-            // const usedIds = getUsedKpiIds();
-            // const selectedIds = Array.from(usedIds);
+            const usedIds = getUsedKpiIds();
+            const selectedIds = Array.from(usedIds);
             
             const response = await getListKpiApi({
                 login: userInfo?.login,
                 params: {
                     keyword: keyword || '',
                     // ...(selectedIds.length > 0 && { selected_ids: selectedIds })
-                    // selected_ids: selectedIds // API search luôn truyền selected_ids trong mọi trường hợp, kể cả khi mảng rỗng.
+                    selected_ids: selectedIds // API search luôn truyền selected_ids trong mọi trường hợp, kể cả khi mảng rỗng.
                 }
             });
 
@@ -114,8 +125,13 @@ export default function CreateKPI() {
                     if (seq && yearCode) {
                         setPlanningPeriod(`${String(seq).padStart(2, '0')}/${yearCode}`);
                     }
-                    const ver = data?.record_id?.version || data?.version || data?.record?.version;
+                    const ver = data?.version;
                     if (ver) setVersionCode(ver);
+                    // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
+                    const oldVersion = data?.old_version_id?.version;
+                    if (oldVersion) setOldVersionCode(oldVersion);
+                    const state = data?.state;
+                    setStateAssign(state);
                     setComponentType('EDIT');
                 } else {
                     toastFail('Không lấy được chi tiết bảng giao');
@@ -141,7 +157,7 @@ export default function CreateKPI() {
             planning_period = '',
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
-            monthlyPeriodId: stateMonthlyPeriodId
+            monthlyPeriodId: stateMonthlyPeriodId,
         } = state;
 
         // Nếu có data từ API response, set trực tiếp vào objectivesData
@@ -186,9 +202,6 @@ export default function CreateKPI() {
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = (formValues) => {
         setIsLoading(true)
-        // Log ra console theo yêu cầu
-        console.log('=== Lưu nháp - Form Values ===', formValues);
-
         // Chuẩn hóa danh sách items trước
         // Map (kpi_id + objective_month_item_id) -> item_id nếu có
         const itemIdMap = new Map();
@@ -253,7 +266,13 @@ export default function CreateKPI() {
                 const result = res?.data?.result;
                 if (result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp bảng giao thành công');
-                    // Sau khi lưu nháp xong ở mode EDIT, chuyển về mode VIEW_DETAIL
+                    const state = result?.DATA?.record?.state;
+                    setStateAssign(state);
+                    // Lưu lại assign id khi lưu nháp thành công ở chế độ CREATE
+                    if (!isUpdate) {
+                        const newId = result?.DATA?.record?.id;
+                        if (newId) setCreatedAssignId(newId);
+                    }
                     if (isUpdate) {
                         setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
                     }
@@ -261,12 +280,12 @@ export default function CreateKPI() {
                     // Mode EDIT, sau khi lưu nháp gọi lại getListKpiApi với selected_ids để cập nhật cột phải
                     if (isUpdate) {
                         try {
-                            // const selectedIds = Array.from(getUsedKpiIds());
+                            const selectedIds = Array.from(getUsedKpiIds());
                             getListKpiApi({
                                 login: userInfo?.login,
                                 params: {
                                     keyword: '',
-                                    // selected_ids: selectedIds,
+                                    selected_ids: selectedIds,
                                 },
                             }).then((resp) => {
                                 const apiData = resp?.data?.result?.DATA;
@@ -292,20 +311,56 @@ export default function CreateKPI() {
 
     /* Hàm xử lý trình hiệu lực */
     const handleSubmitForApproval = async () => {
+        setIsLoading(true);
+        
+        // Mode VIEW_DETAIL: chỉ cần gọi API trình hiệu lực trực tiếp với id, không cần validate hay lưu nháp
+        const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
+        
+        if (isViewDetail) {
+            if (!assignId) {
+                toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
+                setIsLoading(false);
+                return;
+            }
+            
+            try {
+                const requestRes = await createRequestApi({
+                    login: userInfo?.login,
+                    id: Number(assignId)
+                });
+                
+                const requestResult = requestRes?.data?.result;
+                
+                if (requestResult?.RESULT === 'SUCCESS') {
+                    history.push(`${PATH_ROUTE.detailRequestNew}/${assignId}`);
+                } else {
+                    const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
+                    toastFail(errorMessage);
+                }
+            } catch (error) {
+                console.error('[CreateKPI] handleSubmitForApproval VIEW_DETAIL error:', error);
+                toastFail('Đã có lỗi khi trình hiệu lực!');
+            } finally {
+                setIsLoading(false);
+            }
+            return;
+        }
+
+        // Mode CREATE và EDIT: cần validate form và lưu nháp trước
         if (!zoneLeftRef?.current) {
+            setIsLoading(false);
             return;
         }
 
         // Validate form trước
         const isValid = await zoneLeftRef.current.validate();
         if (!isValid) {
+            setIsLoading(false);
             return;
         }
 
         // Lấy giá trị form
         const formValues = zoneLeftRef.current.getFormValues();
-        
-        setIsLoading(true);
 
         // Chuẩn hóa danh sách items trước
         const itemIdMap = new Map();
@@ -356,39 +411,65 @@ export default function CreateKPI() {
             let assignIdForRequest;
             
             if (isCreate) {
-                // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
-                // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
-                const payload = {
-                    code: versionCode,
-                    name: versionCode,
-                    monthly_period_id: monthlyPeriodId,
-                    objective_month_main_id: objectiveMonthMainId,
-                    related_assign_ids: relatedAssignIds,
-                    department_id: departmentId,
-                    version: versionCode,
-                    items,
-                };
+                // Nếu đã có id sau khi lưu nháp trước đó thì dùng luôn
+                if (createdAssignId) {
+                    assignIdForRequest = Number(createdAssignId);
+                } else {
+                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
+                    // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
+                    const payload = {
+                        code: versionCode,
+                        name: versionCode,
+                        monthly_period_id: monthlyPeriodId,
+                        objective_month_main_id: objectiveMonthMainId,
+                        related_assign_ids: relatedAssignIds,
+                        department_id: departmentId,
+                        version: versionCode,
+                        items,
+                    };
 
-                const res = await createAssignApi({
+                    const res = await createAssignApi({
+                        login: userInfo?.login,
+                        params: { data: payload }
+                    });
+                    
+                    const result = res?.data?.result;
+                    
+                    if (result?.RESULT === 'SUCCESS') {
+                        // Lấy ID từ response sau khi tạo mới
+                        assignIdForRequest = result?.DATA?.record_id?.id || result?.DATA?.record?.id || result?.DATA?.id;
+                        if (assignIdForRequest) setCreatedAssignId(assignIdForRequest);
+                    } else {
+                        // Hiển thị message lỗi từ API lưu nháp nếu có
+                        const errorMessage = result?.MESSAGE || 'Đã có lỗi khi lưu bảng giao';
+                        toastFail(errorMessage);
+                        return;
+                    }
+                }
+            } else if (isEdit) {
+                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước 
+                // để lưu các thay đổi (weight, target, value) trước khi trình hiệu lực
+                const payload = { items };
+
+                const res = await updateAssignApi({
                     login: userInfo?.login,
+                    id: Number(assignId),
                     params: { data: payload }
                 });
                 
                 const result = res?.data?.result;
                 
                 if (result?.RESULT === 'SUCCESS') {
-                    // Lấy ID từ response sau khi tạo mới
-                    assignIdForRequest = result?.DATA?.record_id?.id;
-                    console.log('assignIdForRequest', assignIdForRequest);
+                    // Sử dụng assignId hiện có
+                    assignIdForRequest = Number(assignId);
+                    const state = result?.DATA?.record?.state;
+                    setStateAssign(state);
                 } else {
                     // Hiển thị message lỗi từ API lưu nháp nếu có
                     const errorMessage = result?.MESSAGE || 'Đã có lỗi khi lưu bảng giao';
                     toastFail(errorMessage);
                     return;
                 }
-            } else if (isEdit) {
-                // Ở trạng thái EDIT: sử dụng assignId hiện có, không cần lưu nháp
-                assignIdForRequest = Number(assignId);
             }
             
             // Bước 2: Gọi API trình hiệu lực với assign_id
@@ -401,13 +482,12 @@ export default function CreateKPI() {
                 const requestResult = requestRes?.data?.result;
                 
                 if (requestResult?.RESULT === 'SUCCESS') {
-                    toastSuccess('Trình hiệu lực thành công');
-                    // Chuyển về mode VIEW_DETAIL sau khi trình hiệu lực
-                    setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
+                    history.push(`${PATH_ROUTE.detailRequestNew}/${assignIdForRequest}`);
                 } else {
                     // Hiển thị message lỗi từ API nếu có
+                    // Lưu ý: Dữ liệu đã được lưu nháp ở bước trước, người dùng có thể thử lại trình hiệu lực
                     const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
-                    toastFail(errorMessage);
+                    toastFail(`${errorMessage}. Dữ liệu đã được lưu nháp, bạn có thể thử lại.`);
                 }
             } else {
                 toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
@@ -419,6 +499,41 @@ export default function CreateKPI() {
             setIsLoading(false);
         }
     };
+
+    /* Xác nhận xóa bảng giao */
+    const handleDeleteAssign =  () => {
+        setConfirmDelete(true)
+    }
+
+    /* Xóa bảng giao */
+    const onDeleteAssign = async () => {
+        const idToDelete = assignId || createdAssignId;
+        if (!idToDelete) {
+            toastFail('Không tìm thấy ID bảng giao để xóa');
+            return;
+        }
+        try {
+            setIsLoading(true);
+            const res = await deleteAssignApi({
+                login: userInfo?.login,
+                params: { assign_id: Number(idToDelete) },
+            });
+            const result = res?.data?.result;
+            if (result?.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa bảng giao thành công');
+                history.push(`${PATH_ROUTE.kpiBoardManagement}`);
+            } else {
+                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi xóa bảng giao';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            console.error('[CreateKPI] deleteAssignApi error:', error);
+            toastFail('Đã có lỗi khi xóa bảng giao');
+        } finally {
+            setIsLoading(false);
+            setConfirmDelete(false)
+        }
+    }
 
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
     const getAvailableKpiList = () => {
@@ -528,8 +643,8 @@ export default function CreateKPI() {
         <MainLayout>
             <LoadingHelper openDialog={isLoading} />
             <Box className='wrap-create-kpi'>
-                <Header planningPeriod={planningPeriod} componentType={componentType} versionCode={versionCode} />
-                {/* <Box>{componentType}</Box> */}
+                <Header planningPeriod={planningPeriod} componentType={componentType} versionCode={versionCode} oldVersionCode={oldVersionCode} />
+               
                 <Box className='wrap-rounded rounded'>
                     
                     <Box className='wrap-drag-drop'>
@@ -552,11 +667,18 @@ export default function CreateKPI() {
                         zoneLeftRef={zoneLeftRef}
                         onEdit={() => setComponentType('EDIT')}
                         componentType={componentType}
+                        stateAssign={stateAssign}
                         onSaveDraft={handleSaveDraft}
                         onSubmit={handleSubmitForApproval}
+                        onDelete={handleDeleteAssign}
                     />
                 </Box>
             </Box>
+            <ConfirmDelete
+                open={confirmDelete}
+                onClose={setConfirmDelete}
+                onDeleteAssign={onDeleteAssign}
+            />
         </MainLayout>
     );
 }
