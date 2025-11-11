@@ -113,6 +113,15 @@ useEffect(() => {
                     ...(currentParams || {}),
                     ...(currentFilterConditions || {})
                 };
+            
+            // SelectWithPagination vẫn gọi API khi buildParams trả về null
+            // Nếu buildParams trả về null, skip API call và trả về empty data
+            if (apiParams === null) {
+                return {
+                    data: [],
+                    total: 0,
+                };
+            }
 
             const payload = currentApiKey && currentApiMethod ? {
                 data: {
@@ -141,6 +150,16 @@ useEffect(() => {
                     ?? result.total_record
                     ?? result.total_records
                     ?? undefined; // undefined để hasMore logic tự tính
+
+                console.log('[SelectWithPagination] Fetch result:', {
+                    page,
+                    limit,
+                    recordsLength: records.length,
+                    total,
+                    totalFromResult: result.total_record || result.total_records,
+                    totalFromDATA: result.DATA?.total_record || result.DATA?.total_records,
+willHaveMore: total === undefined ? (records.length >= limit) : (records.length < total),
+                });
 
                 return {
                     data: records,

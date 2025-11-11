@@ -124,6 +124,7 @@ import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNe
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
+import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
 import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
 export const ADMIN_ROUTES = [
      {
@@ -133,6 +134,24 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: GanttChart,
+    },
+
+    {
+        id: 1017,
+        pathRoute: `${PATH_ROUTE.createKPI}`,
+        name: 'Thêm mới bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: CreateKPI,
+    },
+
+    {
+        id: 1018,
+        pathRoute: `${PATH_ROUTE.createKPI}/:id`,
+        name: 'Chi tiết bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: CreateKPI,
     },
 
     {
