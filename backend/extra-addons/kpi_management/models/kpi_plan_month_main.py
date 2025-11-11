@@ -445,6 +445,13 @@ class KpiPlanMonthMain(models.Model):
                                 },
                                 'name': plan_item.request_id.name or '',
                                 'date_assigned': plan_item.request_id.date_assigned or '',
+                                'type': plan_item.request_id.type or '',
+                                'expect_work_result': plan_item.request_id.expect_work_result or '',
+                                'user_id': {
+                                    'id': plan_item.request_id.user_id.id or 0,
+                                    'name': plan_item.request_id.user_id.name or '',
+                                },
+                                'display_type': plan_item.request_id.display_type or '',
                                 'deadline_date': plan_item.request_id.deadline_date or '',
                                 'name_request': plan_item.request_id.name_request or '',
                                 'parent': {
@@ -1052,6 +1059,7 @@ class KpiPlanMonthMain(models.Model):
             'date_assigned': request.date_assigned or '',
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
             'user_id': {
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',

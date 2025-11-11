@@ -825,38 +825,43 @@ class KpiObjectiveYearMain(models.Model):
         return file
 
     def create_objective_data_file(self, sheet, style_dict):
-        sheet.merge_range(2, 1, 2, 17, 'MỤC TIÊU THEO CHỨC NĂNG NHIỆM VỤ',
+        monthly_periods = self.objective_month_ids.monthly_period_id
+        sheet.merge_range(2, 1, 2, 5 + len(monthly_periods), 'MỤC TIÊU THEO CHỨC NĂNG NHIỆM VỤ',
                           style_dict['eighteen_normal_header_center'])
-        sheet.write(3, 7, 'Đơn vị')
-        sheet.write(3, 8, self.department_id.name)
-        sheet.write(3, 11, 'Năm')
-        sheet.write(3, 12, self.yearly_period_id.year)
-        sheet.write(4, 7, 'Version')
-        sheet.write(4, 8, self.version)
-        sheet.write(4, 11, 'Version sao chép:')
-        sheet.write(4, 12, self.old_version_id.version or '')
-        sheet.merge_range(6, 1, 7, 1, 'Mã CNNV_LV1',
+        center_col = round((5 + len(monthly_periods))/2)
+        sheet.write(3, center_col - 2, 'Đơn vị')
+        sheet.write(3, center_col - 1, self.department_id.name)
+        sheet.write(3, center_col + 1, 'Kỳ năm')
+        sheet.write(3, center_col + 2, self.yearly_period_id.year)
+        sheet.write(4, center_col - 1, 'Version')
+        sheet.write(4, center_col - 2, self.version)
+        sheet.write(4, center_col + 1, 'Version sao chép:')
+        sheet.write(4, center_col + 2, self.old_version_id.version or '')
+        sheet.merge_range(6, 1, 7, 1, 'Mã Nhóm CNNV',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 2, 7, 2, 'Tên CNNV_LV1',
+        sheet.merge_range(6, 2, 7, 2, 'Tên Nhóm CNNV',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 3, 7, 3, 'Mã CNNV_LV2',
+        sheet.merge_range(6, 3, 7, 3, 'Mã CNNV',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 4, 7, 4, 'Tên CNNV_LV2',
+        sheet.merge_range(6, 4, 7, 4, 'Tên CNNV',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 5, 7, 5, 'Mục tiêu năm',
+        sheet.merge_range(6, 5, 7, 5, 'Mục tiêu kỳ năm',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 6, 6, 17, 'Mục tiêu tháng',
+        sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
                           style_dict['table_header_center'])
-        for i in range(1, 13):
-            sheet.write(7, 5 + i, f'Tháng {i}',
-                        style_dict['table_header_center'])
+        # các cột kỳ kế hoạch
+
+        period_col_index = 6
+        for period in monthly_periods:
+            sheet.write(7, period_col_index, period.description, style_dict['table_header_center'])
+            period_col_index += 1
         data_row = 8
         for line in self.item_ids.objective_month_item_ids:
             sheet.write(data_row, 1,
-                        line.kpi_objective_year_item_id.type_id.parent_id.code or '',
+                        line.kpi_objective_year_item_id.service_id.code or '',
                         style_dict['table_normal_left'])
             sheet.write(data_row, 2,
-                        line.kpi_objective_year_item_id.type_id.parent_id.name or '',
+                        line.kpi_objective_year_item_id.service_id.name or '',
                         style_dict['table_normal_left'])
             sheet.write(data_row, 3,
                         line.kpi_objective_year_item_id.type_id.code or '',
@@ -867,12 +872,13 @@ class KpiObjectiveYearMain(models.Model):
             sheet.write(data_row, 5,
                         f"[{line.kpi_objective_year_item_id.year_objective_code}]{line.kpi_objective_year_item_id.year_objective_name}",
                         style_dict['table_normal_left'])
-            for i in range(1, 13):
+            period_col_index = 6
+            for period in monthly_periods:
                 cell_data = ''
-                if i == int(line.month):
+                if line.kpi_objective_year_month_main_id.monthly_period_id == period:
                     cell_data = f"[{line.month_objective_code}]{line.month_objective_name}"
-                sheet.write(data_row, 5 + i, cell_data,
-                            style_dict['table_normal_left'])
+                sheet.write(data_row, period_col_index, cell_data, style_dict['table_normal_left'])
+                period_col_index += 1
             data_row += 1
 
     def check_can_delete(self):
