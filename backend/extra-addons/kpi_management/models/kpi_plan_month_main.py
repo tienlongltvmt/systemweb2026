@@ -152,6 +152,10 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
         else:
             self.validate_editable(monthly_period)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+            raise ValidationError('Không thể tạo mới Kế hoạch!')
         plan_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -229,6 +233,9 @@ class KpiPlanMonthMain(models.Model):
         return active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids
 
     def create_new_version(self, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.monthly_period_id.id)
+        if action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade':
+            raise ValidationError('Không thể nâng cấp phiên bản Kế hoạch!')
         plan_val = {
             'code': code,
             'name': name,
@@ -275,6 +282,8 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def update_plan(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
         self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []

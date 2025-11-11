@@ -296,6 +296,10 @@ class KpiObjectiveYearMain(models.Model):
     # Tạo mục tiêu
     def create_objective(self, data, submit=False, upgrade=False):
         yearly_period_id = data.get('yearly_period_id', False)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, yearly_period_id)
+        if action_case.get('case', 0) != 3 and not upgrade:
+            raise ValidationError('Không thể tạo Mục tiêu!')
         local_date = self.get_local_date()
         service_ids = data.get('service_ids', [])
         objective_vals = {
@@ -306,7 +310,7 @@ class KpiObjectiveYearMain(models.Model):
             'service_ids': [(6, 0, service_ids)],
             'edit_type': data.get('edit_type', 'year'),
             'yearly_period_id': yearly_period_id,
-            'department_id': data.get('department_id', False),
+            'department_id': department_id,
         }
         yearly_period = self.env['kpi.masterdata.yearly.period'].browse(yearly_period_id)
         if not yearly_period:
@@ -357,6 +361,9 @@ class KpiObjectiveYearMain(models.Model):
         }
 
     def create_new_version(self, edit_type, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.yearly_period_id.id)
+        if action_case.get('case', 0) != 2:
+            raise ValidationError('Không thể nâng cấp phiên bản Mục tiêu!')
         new_version_val = {
             'code': code,
             'name': name,
