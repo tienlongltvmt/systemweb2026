@@ -99,7 +99,7 @@ export default function KpiList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
-    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao KPI cá nhân");
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao KPI");
     
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
@@ -532,16 +532,8 @@ export default function KpiList() {
 
     // Breadcrumb
     useEffect(() => {
-        let label = "Bảng giao KPI cá nhân";
+        let label = "Bảng giao KPI";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
-        
-        if (unitType === 'assign-department-config') {
-            label = "Bảng giao KPI đơn vị";
-            breadcrumbPath = PATH_ROUTE.kpiBoardTeamLead;
-        } else if (unitType === 'assign-department-head-config') {
-            label = "Bảng giao KPI khối";
-            breadcrumbPath = PATH_ROUTE.kpiBoardDepartmentHead;
-        }
 
         setBreadcrumbLabel(label);
 
