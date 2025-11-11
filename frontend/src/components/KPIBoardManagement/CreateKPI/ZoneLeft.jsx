@@ -1,0 +1,586 @@
+import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
+import { Box, Collapse, Grid } from '@material-ui/core';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import * as Yup from 'yup';
+import _ from 'lodash';
+
+import { icons } from '@assets/index';
+
+import TypographySystem from '@newCommon/Typography';
+import InputSearchOutline from '@commons/InputSearchOutline';
+import NumberInputField from './NumberInputField';
+import { COMPONENT_TYPE } from '@constants/options';
+
+// Tạo validation schema động từ objectivesData
+const createValidationSchema = (objectivesData) => {
+    console.log('objectivesData', objectivesData)
+    const requestsSchemaFields = {};
+    objectivesData?.forEach((item) => {
+        item?.obj_month_items?.forEach((child) => {
+            child?.kpi_data?.forEach((kpi) => {
+                const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                const numberField = Yup.mixed()
+                    .transform((value, originalValue) => {
+                        // Transform empty string, null, undefined thành null
+                        if (originalValue === '' || originalValue === null || originalValue === undefined) {
+                            return null;
+                        }
+                        // Convert string number sang number
+                        const num = Number(originalValue);
+                        return isNaN(num) ? null : num;
+                    })
+                    .test('is-required', '', function (value) {
+                        // Nếu là null, undefined thì fail (required)
+                        if (value === null || value === undefined) {
+                            return this.createError({ message: '', type: 'required' });
+                        }
+                        // Nếu là số hợp lệ thì pass
+                        if (typeof value === 'number' && !isNaN(value)) {
+                            return true;
+                        }
+                        // Nếu không phải số thì fail
+                        return this.createError({ message: '', type: 'required' });
+                    })
+                    .nullable();
+
+                // Tạo schema cho kpi_data[kpiId] object
+                if (!requestsSchemaFields[kpiId]) {
+                    requestsSchemaFields[kpiId] = Yup.object().shape({
+                        weight: numberField,
+                        target: numberField,
+                        value: numberField,
+                    });
+                }
+            });
+        });
+    });
+
+    return Yup.object().shape({
+        kpi_data: Yup.object().shape(requestsSchemaFields),
+    });
+};
+
+const ZoneLeft = forwardRef((props, ref) => {
+    const { objectivesData = [], onDropToMonthItem, componentType } = props;
+    const [expandedCategories, setExpandedCategories] = useState([]);
+    const [expandedMonthItems, setExpandedMonthItems] = useState([]);
+    const [, forceUpdate] = useState({});
+
+    // Tạo defaultValues từ objectivesData
+    const getDefaultValues = () => {
+        const defaultValues = {
+            kpi_data: {}
+        };
+        objectivesData?.forEach((item) => {
+            item?.obj_month_items?.forEach((child) => {
+                child?.kpi_data?.forEach((kpi) => {
+                    const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                    // Khởi tạo object cho mỗi kpi trong kpi_data
+                    if (!defaultValues.kpi_data[kpiId]) {
+                        defaultValues.kpi_data[kpiId] = {};
+                    }
+                    // Ưu tiên field từ API detail nếu khác tên
+                    const weight = kpi?.weight ?? kpi?.assign_ratio ?? '';
+                    const target = kpi?.target ?? kpi?.assign_amount ?? '';
+                    const value = kpi?.value ?? kpi?.amount ?? '';
+                    defaultValues.kpi_data[kpiId].weight = weight;
+                    defaultValues.kpi_data[kpiId].target = target;
+                    defaultValues.kpi_data[kpiId].value = value;
+                });
+            });
+        });
+        return defaultValues;
+    };
+
+    const {
+        control,
+        getValues,
+        setValue,
+        trigger,
+        formState: { errors },
+    } = useForm({
+        resolver: yupResolver(createValidationSchema(objectivesData)),
+        mode: 'onChange',
+        reValidateMode: 'onChange',
+        defaultValues: getDefaultValues(),
+    });
+
+    // Cập nhật form values khi objectivesData thay đổi
+    useEffect(() => {
+        const defaultValues = getDefaultValues();
+        if (defaultValues.kpi_data) {
+            Object.keys(defaultValues.kpi_data).forEach((kpiId) => {
+                const item = defaultValues.kpi_data[kpiId];
+                if (item) {
+                    setValue(`kpi_data.${kpiId}.weight`, item.weight || '');
+                    setValue(`kpi_data.${kpiId}.target`, item.target || '');
+                    setValue(`kpi_data.${kpiId}.value`, item.value || '');
+                }
+            });
+        }
+    }, [objectivesData, setValue]);
+
+    // Expose validate function để Footer có thể gọi
+    useImperativeHandle(ref, () => ({
+        validate: async () => {
+            // Trigger validation cho tất cả fields với shouldFocus để hiển thị errors
+            const isValid = await trigger(undefined, { shouldFocus: true });
+
+            // Force re-render để hiển thị errors
+            forceUpdate({});
+            return isValid;
+        },
+        getFormValues: () => {
+            const values = getValues();
+            const result = [];
+
+            // Tạo mapping từ kpi_id -> { objective_month_item_id, obj_year_item_id }
+            const kpiMapping = {};
+            objectivesData?.forEach((item) => {
+                const objYearItemId = item.obj_year_item_id || item.id;
+                item?.obj_month_items?.forEach((child) => {
+                    const objectiveMonthItemId = child.id;
+                    child?.kpi_data?.forEach((kpi) => {
+                        const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                        kpiMapping[kpiId] = {
+                            objective_month_item_id: objectiveMonthItemId,
+                            obj_year_item_id: objYearItemId,
+                        };
+                    });
+                });
+            });
+
+            // Lấy giá trị từ kpi_data object và format theo yêu cầu
+            if (values.kpi_data && typeof values.kpi_data === 'object' && !Array.isArray(values.kpi_data)) {
+                Object.keys(values.kpi_data).forEach((kpiId) => {
+                    const item = values.kpi_data[kpiId];
+                    if (item && typeof item === 'object') {
+                        const mapping = kpiMapping[kpiId];
+                        if (mapping) {
+                            const kpiData = {
+                                kpi_id: Number(kpiId),
+                                objective_month_item_id: mapping.objective_month_item_id,
+                                obj_year_item_id: mapping.obj_year_item_id,
+                            };
+
+                            // Chỉ thêm các field có giá trị
+                            if (item.weight !== null && item.weight !== undefined && item.weight !== '') {
+                                kpiData.weight = item.weight;
+                            }
+                            if (item.target !== null && item.target !== undefined && item.target !== '') {
+                                kpiData.target = item.target;
+                            }
+                            if (item.value !== null && item.value !== undefined && item.value !== '') {
+                                kpiData.value = item.value;
+                            }
+
+                            // Chỉ thêm vào result nếu có ít nhất 1 giá trị (weight, target, hoặc value)
+                            if (kpiData.weight !== undefined || kpiData.target !== undefined || kpiData.value !== undefined) {
+                                result.push(kpiData);
+                            }
+                        }
+                    }
+                });
+            }
+
+            return result;
+        },
+    }));
+
+
+    // Toggle mục tiêu năm
+    const toggleCategory = (category) => {
+        const hasChildren = Array.isArray(category?.obj_month_items) && category.obj_month_items.length > 0;
+        if (!hasChildren) return;
+        const id = category.obj_year_item_id || category.id;
+        setExpandedCategories((prev) => {
+            const isExpanded = prev.includes(id);
+            if (isExpanded) {
+                // Đóng category: đóng toàn bộ month items con
+                const childIds = (category?.obj_month_items || []).map((child) => child.id);
+                setExpandedMonthItems((prevMonths) =>
+                    prevMonths.filter((monthId) => !childIds.includes(monthId))
+                );
+                return prev.filter((pid) => pid !== id);
+            }
+            return [...prev, id];
+        });
+    };
+
+    // Toggle mục tiêu tháng
+    const toggleMonthItem = (child) => {
+        const id = child?.id;
+        setExpandedMonthItems((prev) => {
+            const isCurrentlyOpen = prev.includes(id);
+            const next = isCurrentlyOpen ? prev.filter((itemId) => itemId !== id) : [...prev, id];
+            if (!isCurrentlyOpen && typeof onToggleMonthItemDetail === 'function') {
+                onToggleMonthItemDetail(child);
+            }
+            return next;
+        });
+    };
+
+    // Hiển thị khi có ít nhất một kpi_data có dữ liệu và đang mở (toggleMonthItem mở)
+    const shouldShowGridLabel = objectivesData.some((item) =>
+        item.obj_month_items.some(
+            (child) =>
+                expandedMonthItems.includes(child.id) &&
+                Array.isArray(child.kpi_data) &&
+                child.kpi_data.length > 0
+        )
+    );
+
+
+    return (
+        <Box className='zone-left rounded'>
+            <Box style={{ marginBottom: 12 }}>
+                <InputSearchOutline placeholder='Chi tiết bảng giao KPI' readonly cursor='auto' isShowSearchIcon={false} />
+            </Box>
+
+            {shouldShowGridLabel && (
+                <Grid container className='grid-label' style={{ marginBottom: '5px' }} spacing={2}>
+                    <Grid item xs={7}>
+                        <TypographySystem variant='label' tag='p' align='left' style={{ fontSize: 12 }}>
+                            Mục tiêu
+                        </TypographySystem>
+                    </Grid>
+
+                    <Grid item container xs={5} spacing={2}>
+                        <Grid item xs={4}>
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                align='center'
+                                style={{ fontSize: 12 }}
+                            >
+                                Trọng số (%)
+                            </TypographySystem>
+                        </Grid>
+
+                        <Grid item xs={4}>
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                align='center'
+                                style={{ fontSize: 12 }}
+                            >
+                                Mục tiêu giao (%)
+                            </TypographySystem>
+                        </Grid>
+
+                        <Grid item xs={4}>
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                align='center'
+                                style={{ fontSize: 12 }}
+                            >
+                                Giá trị
+                            </TypographySystem>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            )}
+
+            <Box className='list-item'>
+                {objectivesData
+                    ?.filter(
+                        (item) => Array.isArray(item.obj_month_items) && item.obj_month_items.length > 0
+                    )
+                    .map((item) => {
+                        const categoryId = item.obj_year_item_id;
+                        return (
+                            <Box className='parent-item' key={categoryId}>
+                                <Box className='parent-styl'>
+                                    <TypographySystem
+                                        variant='contentMedium'
+                                        tag='p'
+                                        style={{ fontWeight: 600, cursor: 'pointer' }}
+                                        className='flex-title'
+                                        onClick={() => toggleCategory(item)}
+                                    >
+                                        {expandedCategories.includes(categoryId) ? (
+                                            <img
+                                                src={icons?.ArrowDownBlack}
+                                                className='arrow-icon'
+                                                alt='arrow down'
+                                            />
+                                        ) : (
+                                            <img
+                                                src={icons?.altArrowRight}
+                                                className='arrow-icon'
+                                                alt='arrow right'
+                                            />
+                                        )}
+                                        <span
+                                            style={{
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: 1,
+                                                WebkitBoxOrient: 'vertical',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                wordBreak: 'break-word',
+                                                width: '100%',
+                                            }}
+                                            title={item.obj_year_item_name}
+                                        >
+                                            {item.obj_year_item_name}
+                                        </span>
+                                    </TypographySystem>
+                                </Box>
+
+                                <Collapse
+                                    in={expandedCategories.includes(categoryId)}
+                                    className='child-list'
+                                >
+                                    {item?.obj_month_items?.map((child) => {
+                                        const kpis = Array.isArray(child?.kpi_data)
+                                            ? child.kpi_data
+                                            : [];
+                                        const isOpen = expandedMonthItems.includes(child.id);
+                                        return (
+                                            <Box key={child.id}>
+                                                <Box
+                                                    display={'flex'}
+                                                    alignItems={'center'}
+                                                    style={{
+                                                        gap: '8px',
+                                                        padding: '11px 0 11px 40px',
+                                                        cursor: 'pointer',
+                                                    }}
+                                                    onClick={() => toggleMonthItem(child)}
+                                                    onDragOver={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        e.dataTransfer.dropEffect = 'move';
+                                                    }}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        e.stopPropagation();
+                                                        onDropToMonthItem && onDropToMonthItem(e, child.id);
+                                                        // Tự động mở Collapse nếu chưa mở
+                                                        if (!isOpen) {
+                                                            toggleMonthItem(child);
+                                                        }
+                                                    }}
+                                                >
+                                                    {kpis.length > 0 &&
+                                                        (isOpen ? (
+                                                            <img
+                                                                src={icons?.ArrowDownBlack}
+                                                                className='arrow-icon'
+                                                                alt='arrow down'
+                                                            />
+                                                        ) : (
+                                                            <img
+                                                                src={icons?.altArrowRight}
+                                                                className='arrow-icon'
+                                                                alt='arrow right'
+                                                            />
+                                                        ))}
+
+                                                    <TypographySystem
+                                                        variant='contentMedium'
+                                                        tag='p'
+                                                        className='child-item flex-title'
+                                                        style={{
+                                                            display: '-webkit-box',
+                                                            WebkitLineClamp: 1,
+                                                            WebkitBoxOrient: 'vertical',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis',
+                                                            wordBreak: 'break-word',
+                                                            width: '100%',
+                                                        }}
+                                                        title={child.name}
+                                                    >
+                                                        {child.name}
+                                                    </TypographySystem>
+                                                </Box>
+
+                                                <Collapse in={isOpen} className='grand-child-list'>
+                                                    <Box
+                                                        onDragOver={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            e.dataTransfer.dropEffect = 'move';
+                                                        }}
+                                                        onDrop={(e) => {
+                                                            e.preventDefault();
+                                                            e.stopPropagation();
+                                                            onDropToMonthItem && onDropToMonthItem(e, child.id);
+                                                        }}
+                                                        style={{ minHeight: kpis.length === 0 ? '50px' : 'auto' }}
+                                                    >
+                                                        {kpis.map((kpi) => (
+                                                            <Box
+                                                                className='grand-child-item flex-title'
+                                                                key={kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}
+                                                                draggable
+                                                                onDragStart={(e) => {
+                                                                    e.dataTransfer.effectAllowed = 'move';
+                                                                    e.dataTransfer.setData(
+                                                                        'application/json',
+                                                                        JSON.stringify({
+                                                                            source: 'month-item',
+                                                                            kpi: kpi,
+                                                                            monthItemId: child.id,
+                                                                        })
+                                                                    );
+                                                                    e.currentTarget.style.opacity = '0.5';
+                                                                }}
+                                                                onDragEnd={(e) => {
+                                                                    e.currentTarget.style.opacity = '1';
+                                                                }}
+                                                                onTouchStart={(e) => {
+                                                                    e.preventDefault();
+                                                                    const dragData = JSON.stringify({
+                                                                        source: 'month-item',
+                                                                        kpi: kpi,
+                                                                        monthItemId: child.id,
+                                                                    });
+                                                                    e.target.setAttribute('data-drag', dragData);
+                                                                    e.target.style.opacity = '0.5';
+                                                                }}
+                                                                onTouchMove={(e) => {
+                                                                    e.preventDefault();
+                                                                }}
+                                                                onTouchEnd={(e) => {
+                                                                    e.preventDefault();
+                                                                    e.target.style.opacity = '1';
+                                                                }}
+                                                            >
+                                                                <Grid
+                                                                    container
+                                                                    alignItems='center'
+                                                                    className='grid-conent'
+                                                                    spacing={2}
+                                                                    style={{ margin: 0 }}
+                                                                >
+                                                                    <Grid item xs={7}>
+                                                                        <TypographySystem
+                                                                            className='grand-child-title'
+                                                                            variant='label'
+                                                                            tag='div'
+                                                                            style={{
+                                                                                display: '-webkit-box',
+                                                                                WebkitLineClamp: 1,
+                                                                                WebkitBoxOrient:
+                                                                                    'vertical',
+                                                                                overflow: 'hidden',
+                                                                                textOverflow:
+                                                                                    'ellipsis',
+                                                                                wordBreak: 'break-word',
+                                                                                width: '100%',
+                                                                                color: '#005FAF',
+                                                                                paddingLeft: '40px',
+                                                                            }}
+                                                                            title={kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
+                                                                        >
+                                                                            <Box display={'flex'} alignItems={'center'} style={{ gap: '8px' }}>
+                                                                                <svg
+                                                                                    width='15'
+                                                                                    height='22'
+                                                                                    viewBox='0 0 15 22'
+                                                                                    fill='none'
+                                                                                    xmlns='http://www.w3.org/2000/svg'
+                                                                                    style={{ cursor: 'move' }}
+                                                                                >
+                                                                                    <path
+                                                                                        d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M10.1777 0.521484H10.137C9.55839 0.521484 9.08936 0.990519 9.08936 1.5691C9.08936 2.14769 9.55839 2.61672 10.137 2.61672H10.1777C10.7562 2.61672 11.2253 2.14769 11.2253 1.5691C11.2253 0.990519 10.7562 0.521484 10.1777 0.521484Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M4.8383 6.80664H4.79762C4.21904 6.80664 3.75 7.27568 3.75 7.85426C3.75 8.43284 4.21904 8.90188 4.79762 8.90188H4.8383C5.41689 8.90188 5.88592 8.43284 5.88592 7.85426C5.88592 7.27568 5.41689 6.80664 4.8383 6.80664Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M10.1777 6.80664H10.137C9.55839 6.80664 9.08936 7.27568 9.08936 7.85426C9.08936 8.43284 9.55839 8.90188 10.137 8.90188H10.1777C10.7562 8.90188 11.2253 8.43284 11.2253 7.85426C11.2253 7.27568 10.7562 6.80664 10.1777 6.80664Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M4.8383 13.0908H4.79762C4.21904 13.0908 3.75 13.5599 3.75 14.1384C3.75 14.717 4.21904 15.1861 4.79762 15.1861H4.8383C5.41689 15.1861 5.88592 14.717 5.88592 14.1384C5.88592 13.5599 5.41689 13.0908 4.8383 13.0908Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M10.1777 13.0908H10.137C9.55839 13.0908 9.08936 13.5599 9.08936 14.1384C9.08936 14.717 9.55839 15.1861 10.137 15.1861H10.1777C10.7562 15.1861 11.2253 14.717 11.2253 14.1384C11.2253 13.5599 10.7562 13.0908 10.1777 13.0908Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                    <path
+                                                                                        d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
+                                                                                        fill='#87909C'
+                                                                                    />
+                                                                                </svg>
+
+                                                                                {kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
+                                                                            </Box>
+                                                                        </TypographySystem>
+                                                                    </Grid>
+
+                                                                    <Grid item container xs={5} spacing={2}>
+                                                                        <Grid item xs={4}>
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.weight`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.weight`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
+                                                                        </Grid>
+
+                                                                        <Grid item xs={4}>
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.target`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.target`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
+                                                                        </Grid>
+
+                                                                        <Grid item xs={4}>
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.value`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.value`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
+                                                                        </Grid>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </Box>
+                                                        ))}
+                                                    </Box>
+                                                </Collapse>
+                                            </Box>
+                                        );
+                                    })}
+                                </Collapse>
+                            </Box>
+                        );
+                    })}
+            </Box>
+        </Box>
+    );
+});
+
+ZoneLeft.displayName = 'ZoneLeft';
+
+export default ZoneLeft;
+
