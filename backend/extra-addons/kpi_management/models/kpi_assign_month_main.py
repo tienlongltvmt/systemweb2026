@@ -496,6 +496,7 @@ class KPIAssignMonthMain(models.Model):
         published_model_action.extend([
             'create_assign',
             'create_request',
+            'create_new_version',
             'check_create',
             'update_assign',
             'get_kpi_list',
@@ -531,6 +532,8 @@ class KPIAssignMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'create_new_version': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_division_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
