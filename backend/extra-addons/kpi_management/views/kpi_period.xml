@@ -10,6 +10,7 @@
                 <field name="year"/>
                 <field name="start_date"/>
                 <field name="to_date"/>
+                <field name="modify_deadline"/>
                 <field name="description"/>
             </tree>
         </field>

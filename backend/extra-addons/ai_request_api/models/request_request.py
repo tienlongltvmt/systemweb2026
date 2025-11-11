@@ -573,25 +573,54 @@ class RequestRequest(models.Model):
                 domain = expression.AND([domain, [('user_id', '=', False)]])
             else:
                 domain = expression.AND([domain, [('user_id', '!=', False)]])
-        kpi_record_type = filter_conditions.get('kpi_record_type', None)
-        kpi_record_search_text = filter_conditions.get('kpi_record_search_text',
-                                                      None)
-        if kpi_record_type in ['objective', 'plan', 'assign']:
-            if kpi_record_type == 'objective':
-                domain = expression.AND(
-                    [domain, [('kpi_objective_year_main_id', '!=', False)]])
-            elif kpi_record_type == 'plan':
-                domain = expression.AND(
-                    [domain, [('kpi_plan_id', '!=', False)]])
-            else:
-                domain = expression.AND(
-                    [domain, [('kpi_assign_id', '!=', False)]])
-        if kpi_record_search_text:
+        kpi_record_type = filter_conditions.get('kpi_record_type', [])
+        kpi_record_search_text = filter_conditions.get('kpi_record_search_text', None)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
+        monthly_period_ids = filter_conditions.get('monthly_period_ids', [])
+        if len(kpi_record_type) > 0:
+            kpi_record_domain = []
+            if 'objective' in kpi_record_type:
+                kpi_record_domain = expression.OR([kpi_record_domain, [('kpi_objective_year_main_id', '!=', False)]])
+            if 'plan' in kpi_record_type:
+                kpi_record_domain = expression.OR([kpi_record_domain, [('kpi_plan_id', '!=', False)]])
+            if 'assign' in kpi_record_type:
+                kpi_record_domain = expression.OR([kpi_record_domain, [('kpi_assign_id', '!=', False)]])
+            if len(kpi_record_domain) > 0:
+                domain = expression.AND([domain, kpi_record_domain])
+        if monthly_period_ids:
+            domain = expression.AND([domain, ['|',
+                                              ('kpi_plan_id.monthly_period_id',
+                                               'in', monthly_period_ids),
+                                              ('kpi_assign_id.monthly_period_id',
+                                               'in', monthly_period_ids)]])
+        if yearly_period_id:
             domain = expression.AND([domain, ['|', '|',
+                                              ('kpi_plan_id.monthly_period_id.yearly_period_id',
+                                               '=', yearly_period_id),
+                                              ('kpi_objective_year_main_id.yearly_period_id',
+                                               '=', yearly_period_id),
+                                              ('kpi_assign_id.monthly_period_id.yearly_period_id',
+                                               '=', yearly_period_id)]])
+        if kpi_record_search_text:
+            domain = expression.AND([domain, ['|', '|', '|', '|', '|', '|', '|', '|',
                                               ('kpi_objective_year_main_id.name',
                                                'ilike',
                                                kpi_record_search_text.strip()),
+                                              ('kpi_objective_year_main_id.code',
+                                               'ilike',
+                                               kpi_record_search_text.strip()),
+                                              ('kpi_objective_year_main_id.version',
+                                               'ilike',
+                                               kpi_record_search_text.strip()),
                                               ('kpi_plan_id.name', 'ilike',
+                                               kpi_record_search_text.strip()),
+                                              ('kpi_plan_id.code', 'ilike',
+                                               kpi_record_search_text.strip()),
+                                              ('kpi_plan_id.version', 'ilike',
+                                               kpi_record_search_text.strip()),
+                                              ('kpi_assign_id.version', 'ilike',
+                                               kpi_record_search_text.strip()),
+                                              ('kpi_assign_id.code', 'ilike',
                                                kpi_record_search_text.strip()),
                                               ('kpi_assign_id.name', 'ilike',
                                                kpi_record_search_text.strip())]])
