@@ -11,7 +11,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import { COMPONENT_TYPE } from '../constant';
 
 export default function Header(props) {
-    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '' } = props;
+    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '', oldVersionCode = '' } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
     const getDefaultDate = () => {
@@ -34,7 +34,8 @@ export default function Header(props) {
         resolver: yupResolver(),
         defaultValues: {
             planning: getDefaultDate(),
-            versionCode: versionCodeProp || ''
+            versionCode: versionCodeProp || '',
+            copyVersion: oldVersionCode || ''
         }
     });
 
@@ -59,11 +60,19 @@ export default function Header(props) {
                 const versionCode = versionCodeProp || generateVersionCode();
                 reset({
                     planning: date,
-                    versionCode: versionCode
+                    versionCode: versionCode,
+                    copyVersion: oldVersionCode || ''
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, reset]);
+
+    // Update copyVersion khi oldVersionCode thay đổi
+    useEffect(() => {
+        if (oldVersionCode) {
+            setValue('copyVersion', oldVersionCode);
+        }
+    }, [oldVersionCode, setValue]);
 
     return (
         <Box className='header-area' mb={3}>
@@ -108,7 +117,7 @@ export default function Header(props) {
                         title='Phiên bản đã sao chép'
                         control={control}
                         name='copyVersion'
-                        defaultValue={''}
+                        defaultValue={oldVersionCode}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,

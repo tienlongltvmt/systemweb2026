@@ -418,3 +418,10 @@ export const API_UPDATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.ma
 
 // Tạo tờ trình
 export const API_ASINGN_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;
+
+
+// Tạo version mới
+export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_new_version`;
+
+// Xóa bảng giao
+export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
