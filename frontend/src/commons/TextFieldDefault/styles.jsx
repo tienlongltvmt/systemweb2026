@@ -14,6 +14,10 @@ export default makeStyles((theme) => ({
         color: 'inherit',
         fontSize: 14,
         fontFamily: 'Inter',
+        '&:focus-within': {
+            borderColor: '#80AFD7',
+            boxShadow: 'none',
+        },
         '& .MuiInputBase-root': {
             minHeight: 40,
             color: 'inherit',
@@ -27,7 +31,7 @@ export default makeStyles((theme) => ({
         
     },
     contentInputError: {
-        borderColor: colors.pink,
+        borderColor: colors.redC1,
         width: '100%',
         padding: '0px 8px',
         border: '1px solid #D8D8D8',
@@ -68,13 +72,12 @@ export default makeStyles((theme) => ({
         fontWeight: 400
     },
     textErrorForm: {
-        fontStyle: 'italic',
-        color: colors.pink,
+        color: colors.redC1,
         fontSize: 12,
         marginTop: 0,
     },
     required: {
-        color: colors.pink,
+        color: colors.redC1,
     },
     require: {
         backgroundColor: '#FFF0ED',

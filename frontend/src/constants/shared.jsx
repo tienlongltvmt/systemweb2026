@@ -533,7 +533,6 @@ export const convertDataListDescription = (listData, noneCode = false) => {
     return newData;
 };
 
-
 export const convertDataListDescriptionYear = (listData, noneCode = false) => {
     const newData =
         listData.length > 0
@@ -541,6 +540,7 @@ export const convertDataListDescriptionYear = (listData, noneCode = false) => {
                   const data = {
                       id: item.id,
                       value: item.id,
+                      label: item.code,
                       label: item.description,
                       data: item,
                   };
@@ -549,6 +549,15 @@ export const convertDataListDescriptionYear = (listData, noneCode = false) => {
             : [];
     return newData;
 };
+
+export const convertPlanningPeriod = (listData = []) =>
+    listData.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: item.description,
+        data: item,
+}));
+
 
 export const listDefaultDocumentType = [
     {
@@ -980,10 +989,10 @@ export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
     return formatMinutesToTimeString(perArtifactMinutes);
 };
 
-export const convertPlanningPeriod = (listData = []) =>
-  listData.map((item) => ({
-      id: item.id,
-      value: item.id,
-      label: item.description,
-      data: item,
-}));
+// export const convertPlanningPeriod = (listData = []) =>
+//   listData.map((item) => ({
+//       id: item.id,
+//       value: item.id,
+//       label: item.description,
+//       data: item,
+// }));

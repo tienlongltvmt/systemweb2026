@@ -6,6 +6,7 @@ from io import BytesIO
 import base64
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import pytz
 
 
 class KpiObjectiveYearMain(models.Model):
@@ -278,8 +279,17 @@ class KpiObjectiveYearMain(models.Model):
             }
         }
 
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
     # Tạo mục tiêu
-    def create_objective(self, data, submit=False):
+    def create_objective(self, data, submit=False, upgrade=False):
+        yearly_period_id = data.get('yearly_period_id', False)
+        local_date = self.get_local_date()
         objective_vals = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -287,9 +297,15 @@ class KpiObjectiveYearMain(models.Model):
             'version': data.get('version', False),
             'service_id': data.get('service_id', False),
             'edit_type': data.get('edit_type', 'year'),
-            'yearly_period_id': data.get('yearly_period_id', False),
+            'yearly_period_id': yearly_period_id,
             'department_id': data.get('department_id', False),
         }
+        yearly_period = self.env['kpi.masterdata.yearly.period'].browse(yearly_period_id)
+        if not yearly_period:
+            raise ValidationError(f'Không tìm thấy Kỳ năm với ID {yearly_period_id}')
+        else:
+            if yearly_period.modify_deadline and local_date > yearly_period.modify_deadline and not upgrade:
+                raise ValidationError(f'Không thể tạo Mục tiêu đã qua hạn chỉnh sửa Kỳ năm!')
         objective = self.create(objective_vals)
         obj_month_main_data = objective._create_obj_month_main()
         objective_years = data.get('objective_years', [])
@@ -304,6 +320,12 @@ class KpiObjectiveYearMain(models.Model):
             for objective_month_main in objective_year.get('detail_data', []):
                 monthly_period_id = objective_month_main.get(
                     'monthly_period_id', False)
+                monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+                if not monthly_period:
+                    raise ValidationError(f'Không tìm thấy Kỳ kế hoạch với ID {monthly_period_id}')
+                else:
+                    if monthly_period.modify_deadline and local_date > monthly_period.modify_deadline and not upgrade:
+                        continue
                 for objective_month_item in objective_month_main.get(
                         'detail_data', []):
                     obj_month_item_val = {
@@ -351,7 +373,7 @@ class KpiObjectiveYearMain(models.Model):
                     'detail_data': month_items_dict[monthly_period_id]
                 })
             new_version_val['objective_years'].append(item_val)
-        new_version_data = self.create_objective(new_version_val)
+        new_version_data = self.create_objective(new_version_val, False, True)
         return new_version_data
 
     def group_by_month_item_by_period(self, month_item_ids):
@@ -369,6 +391,9 @@ class KpiObjectiveYearMain(models.Model):
 
 
     def update_objective(self, data, submit=False):
+        local_date = self.get_local_date()
+        if self.yearly_period_id and self.yearly_period_id.modify_deadline and local_date > self.yearly_period_id.modify_deadline:
+            raise ValidationError(f'Không thể chỉnh sửa Mục tiêu đã qua hạn chỉnh sửa Kỳ năm!')
         # data: dữ liệu của Mục tiêu sau khi cập nhật
         objective_year_item_ids = []  # danh sách mục tiêu kỳ năm còn tồn tại sau cập nhập
         objective_month_item_ids = []  # danh sách mục tiêu kỳ kế hoạch còn tồn tại sau cập nhập
@@ -399,6 +424,9 @@ class KpiObjectiveYearMain(models.Model):
             if item.id not in objective_year_item_ids:
                 objective_year_item_need_to_delete.append(item.id)
             for m_item in item.objective_month_item_ids:
+                modify_deadline = m_item.kpi_objective_year_month_main_id.monthly_period_id.modify_deadline
+                if modify_deadline and modify_deadline < local_date:
+                    continue
                 if m_item.id not in objective_month_item_ids:
                     objective_month_item_need_to_delete.append(m_item.id)
         objective_year_item_env.search([('id', 'in', objective_year_item_need_to_delete)]).unlink()
@@ -419,7 +447,11 @@ class KpiObjectiveYearMain(models.Model):
                     }
                     new_objective_year = objective_year_item_env.create(objective_year_val)
                     for month_item in month_items:
-                        self.create_objective_month_item(new_objective_year.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
+                        month_main_id = self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False))
+                        month_main_editable = self.check_editable_month_main(month_main_id)
+                        if not month_main_editable:
+                            continue
+                        self.create_objective_month_item(new_objective_year.id, month_main_id.id, month_item.get('code', False), month_item.get('name', False))
                 else:
                     for item in self.item_ids:
                         if item.id == objective_year_id:
@@ -427,9 +459,16 @@ class KpiObjectiveYearMain(models.Model):
                                 item.year_objective_name = objective_year.get('name', item.year_objective_name)
                             for month_item in month_items:
                                 if not month_item.get('id', False):
-                                    self.create_objective_month_item(item.id, self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False)), month_item.get('code', False), month_item.get('name', False))
+                                    month_main_id = self.get_obj_month_main_id_by_period_id(month_item.get('monthly_period_id', False))
+                                    month_main_editable = self.check_editable_month_main(month_main_id)
+                                    if not month_main_editable:
+                                        continue
+                                    self.create_objective_month_item(item.id, month_main_id.id, month_item.get('code', False), month_item.get('name', False))
                                 else:
                                     for m_item_rec in item.objective_month_item_ids:
+                                        modify_deadline = m_item_rec.kpi_objective_year_month_main_id.monthly_period_id.modify_deadline
+                                        if modify_deadline and modify_deadline < local_date:
+                                            continue
                                         if m_item_rec.id == month_item.get('id', False):
                                             if m_item_rec.month_objective_name != month_item.get('name', False):
                                                 m_item_rec.month_objective_name = month_item.get('name', False)
@@ -444,14 +483,24 @@ class KpiObjectiveYearMain(models.Model):
         if period_id:
             for obj_month_main in self.objective_month_ids:
                 if obj_month_main.monthly_period_id.id == period_id:
-                    obj_month_main_id = obj_month_main.id
+                    obj_month_main_id = obj_month_main
                     break
         return obj_month_main_id
 
-    def create_objective_month_item(self, year_item_id, month_item_id, code, name):
+    def check_editable_month_main(self, obj_month_main):
+        if not obj_month_main:
+            return False
+        else:
+            local_date = self.get_local_date()
+            if obj_month_main and obj_month_main.monthly_period_id and obj_month_main.monthly_period_id.modify_deadline and local_date > obj_month_main.monthly_period_id.modify_deadline:
+                return False
+            else:
+                return True
+
+    def create_objective_month_item(self, year_item_id, month_main_id, code, name):
         record = self.env['kpi.objective.year.month.item'].create({
             'kpi_objective_year_item_id': year_item_id,
-            'kpi_objective_year_month_main_id': month_item_id,
+            'kpi_objective_year_month_main_id': month_main_id,
             'month_objective_code': code,
             'month_objective_name': name,
         })
