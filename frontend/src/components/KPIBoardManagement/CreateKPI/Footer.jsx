@@ -11,7 +11,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import { COMPONENT_TYPE } from '@constants/options';
 
 export default function Footer(props) {
-    const { onSubmit, zoneLeftRef, onSaveDraft, componentType, onEdit, stateAssign } = props;
+    const { onSubmit, zoneLeftRef, onSaveDraft, componentType, onEdit, onOverview, stateAssign } = props;
     const history = useHistory();
     const { control } = useForm({
         resolver: yupResolver(),
@@ -46,6 +46,10 @@ export default function Footer(props) {
         history.push(PATH_ROUTE.kpiBoardManagement);
     };
 
+    const handleOverview = () => {
+        onOverview && onOverview();
+    }
+
     return (
         <Box className='wrap-bottom'>
             <Box className='bottom-right'>
@@ -77,6 +81,7 @@ export default function Footer(props) {
                         height: 'auto',
                     }}
                     title='Tổng quan'
+                    onClick={handleOverview}
                 />
 
                 {/* Nút theo chế độ */}
@@ -122,7 +127,7 @@ export default function Footer(props) {
                     />
                 )}
 
-                {stateAssign === 'draft' && (
+                {(stateAssign === 'draft' || componentType == COMPONENT_TYPE.CREATE) && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{

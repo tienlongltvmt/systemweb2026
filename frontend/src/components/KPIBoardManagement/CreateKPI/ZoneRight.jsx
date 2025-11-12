@@ -206,7 +206,7 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                                                         viewBox='0 0 15 22'
                                                         fill='none'
                                                         xmlns='http://www.w3.org/2000/svg'
-                                                        style={{ cursor: 'move' }}
+                                                        style={{ cursor: 'move', flexShrink: 0 }}
                                                     >
                                                         <path
                                                             d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
