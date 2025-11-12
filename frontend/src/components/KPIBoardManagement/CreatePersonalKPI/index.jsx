@@ -246,7 +246,7 @@ export default function CreatePersonalKPI() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: "EWH", path: "/home-page" },
-                { label: "Bảng giao KPI cá nhân", path: PATH_ROUTE.kpiBoardManagement },
+                { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
                 { label: `${title}`, path: "" },
             ])
         );

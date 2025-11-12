@@ -6,11 +6,12 @@ import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { convertDataListDescriptionYear, getUserInfoAruze } from '@commons/storage';
+import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     convertDataListDescription,
+    convertDataListDescriptionYear,
     convertPlanningPeriod
 } from '@constants/shared';
 import CommonDialog from '@newCommon/Dialog';
@@ -376,28 +377,28 @@ export default function PopupSelectYear(props) {
 
     return (
         <>
-            <CommonDialog
-                open={open}
-                onClose={handleCloseDialog}
-                nameDialog='Thông tin khai báo'
-                title=""
-                maxWidth='xs'
-                paddingTitle='20px'
-                contentPadding='0px 20px 20px 20px'
-                secondaryButton={{
-                    text: 'Đóng',
-                    variant: 'outlined',
-                    onClick: handleCloseDialog,
-                    width: '138px',
-                }}
-                primaryButton={{
-                    text: 'Tạo',
-                    variant: 'contained',
+        <CommonDialog
+            open={open}
+            onClose={handleCloseDialog}
+            nameDialog='Thông tin khai báo'
+            title=""
+            maxWidth='xs'
+            paddingTitle='20px'
+            contentPadding='0px 20px 20px 20px'
+            secondaryButton={{
+                text: 'Đóng',
+                variant: 'outlined',
+                onClick: handleCloseDialog,
+                width: '138px',
+            }}
+            primaryButton={{
+                text: 'Tạo',
+                variant: 'contained',
                     onClick: handleSubmit(handleCreate),
-                    width: '138px',
-                }}
-            >
-                <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
+                width: '138px',
+            }}
+        >
+            <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
 
                     <SelectWithPagination
                         name='unit'
@@ -429,54 +430,54 @@ export default function PopupSelectYear(props) {
                             errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị lập kế hoạch'
                         }}
                     />
-                    <SelectWithPagination
-                        name='term'
+                <SelectWithPagination
+                    name='term'
                         error={errors?.term}
-                        control={control}
-                        label='Chọn kỳ năm'
-                        placeholder='Chọn kỳ năm'
-                        require
-                        labelMarginBottom={12}
-                        apiConfig={{
-                            // customApi: getListDepartmentApi,
+                    control={control}
+                    label='Chọn kỳ năm'
+                    placeholder='Chọn kỳ năm'
+                    require
+                    labelMarginBottom={12}
+                    apiConfig={{
+                        // customApi: getListDepartmentApi,
                             key: 'kpi.masterdata.yearly.period',
                             method: 'get_list',
-                            transformData: (response) => {
+                        transformData: (response) => {
                                 const records = response?.data?.result?.DATA.records || [];
                                 return convertDataListDescriptionYear(records);
-                            },
-                            buildParams: (page, limit, search) => ({
+                        },
+                        buildParams: (page, limit, search) => ({
                                 limit: limit,
                                 page: page,
                                 filter_conditions: {
                                     keyword: search ? search : ''
                                 }
-                                // limit,
-                                // page,
+                            // limit,
+                            // page,
                                 // // ...(search ? { key_word: search, keyword: search } : {}),
                                 // filter_conditions : {
                                 //     keyword: search ? search : '',
                                 // }
-                            }),
-                            errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
-                        }}
-                    />
-                    <SelectWithPagination
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
+                    }}
+                />
+                <SelectWithPagination
                         key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
                         name='plan'
                         error={errors?.plan || ''}
-                        control={control}
+                    control={control}
                         label='Kỳ kế hoạch khai báo'
                         placeholder='Chọn kỳ kế hoạch'
-                        require
-                        labelMarginBottom={12}
-                        apiConfig={{
+                    require
+                    labelMarginBottom={12}
+                    apiConfig={{
                             key: 'kpi.masterdata.monthly.period',
                             method: 'get_list',
-                            transformData: (response) => {
+                        transformData: (response) => {
                                 const records = response?.data?.result?.DATA.records || [];
                                 return convertPlanningPeriod(records);
-                            },
+                        },
                             buildParams: (page, limit, search) => {
                                 const yearlyPeriodId = selectedTerm?.value || selectedTerm?.id || selectedTerm;
                                 if (!yearlyPeriodId) {
@@ -487,10 +488,10 @@ export default function PopupSelectYear(props) {
                                 };
                             },
                             errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch'
-                        }}
-                    />
-                </Box>
-            </CommonDialog>
+                    }}
+                />
+            </Box>
+        </CommonDialog>
 
             {/* Popup confirm khi đã có kế hoạch đang soạn thảo (DRAFT) */}
             <PopupConfirm1

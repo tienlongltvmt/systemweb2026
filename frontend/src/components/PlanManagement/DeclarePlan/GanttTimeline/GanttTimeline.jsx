@@ -1,74 +1,10 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import './index.scss';
 
-// Mock data for preview
-const MOCK_TREE_DATA = [
-    {
-        id: 1,
-        level: 1,
-        isExpanded: true,
-        task: {
-            startDate: '2025-09-20',
-            endDate: '2025-10-15',
-            assignee: 'MT.2025.00.01. Mục tiêu 1'
-        },
-        children: [
-            {
-                id: 2,
-                level: 2,
-                task: {
-                    startDate: '2025-09-25',
-                    endDate: '2025-10-10',
-                    assignee: 'GV.25.001582 - Giao việc Test'
-                }
-            },
-            {
-                id: 3,
-                level: 2,
-                task: {
-                    startDate: '2025-10-05',
-                    endDate: '2025-10-20',
-                    assignee: 'GV.25.001646 - Giang test'
-                }
-            }
-        ]
-    },
-    {
-        id: 4,
-        level: 1,
-        isExpanded: true,
-        task: {
-            startDate: '2025-10-01',
-            endDate: '2025-11-30',
-            assignee: 'MT.2025.00.02. Mục tiêu 2'
-        },
-        children: [
-            {
-                id: 5,
-                level: 2,
-                task: {
-                    startDate: '2025-10-15',
-                    endDate: '2025-11-15',
-                    assignee: 'HS.25.022279 - hs_002'
-                }
-            }
-        ]
-    },
-    {
-        id: 6,
-        level: 1,
-        task: {
-            startDate: '2025-11-01',
-            endDate: '2025-12-05',
-            assignee: 'MT.2025.00.03. Mục tiêu 3'
-        }
-    }
-];
-
 export const GanttTimeline = ({
-    tree = MOCK_TREE_DATA,
-    startDate='2025-09-19', 
-    endDate='2025-12-11',
+    tree = [],
+    startDate='', 
+    endDate='',
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
 
@@ -231,7 +167,8 @@ const flattenTree = (nodes, level = 1) =>
   return result;
 }, [start, end]);
 
-const levelColors = ['#005FAF', '#005FAF',  '#005FAF',  '#005FAF' ];
+// Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
+const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
 
   return (
     <div className="gantt-main">
@@ -277,21 +214,54 @@ const levelColors = ['#005FAF', '#005FAF',  '#005FAF',  '#005FAF' ];
                 />
               ))}
 
-              {chunks.map((chunk, i) => (
-                <div
-                  key={i}
-                  className="task-bar"
-                  style={{
-                    left: `${chunk.left}px`,
-                    width: `${chunk.width}px`,
-                    background: levelColors[node.level - 1],
-                    // marginTop: node.level === 1 ? 12 : 0,
-                  }}
-                  title={node.task.assignee}
-                >
-                  {node.task.assignee}
-                </div>
-              ))}
+              {chunks.map((chunk, i) => {
+                // Format dates để hiển thị
+                const formatDate = (dateStr) => {
+                  if (!dateStr) return '';
+                  const d = new Date(dateStr);
+                  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+                };
+                
+                const startDateText = formatDate(node.task.startDate);
+                const endDateText = formatDate(node.task.endDate);
+                const dateRangeText = `${startDateText} - ${endDateText}`;
+                
+                // Level 0 và 1: Chỉ hiển thị tên
+                // Level 2+: Hiển thị tên + ngày tháng
+                const showDates = node.level >= 2;
+                
+                return (
+                  <div
+                    key={i}
+                    className="task-bar"
+                    style={{
+                      left: `${chunk.left}px`,
+                      width: `${chunk.width}px`,
+                      background: levelColors[node.level] || levelColors[levelColors.length - 1],
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'center',
+                      alignItems: 'flex-start',
+                      padding: showDates ? '2px 8px' : '0 8px',
+                      fontSize: '11px',
+                      lineHeight: showDates ? '1.3' : 'normal',
+                    }}
+                    title={showDates ? `${node.task.assignee} (${dateRangeText})` : node.task.assignee}
+                  >
+                    <div style={{ 
+                      fontWeight: 400, 
+                      whiteSpace: 'nowrap', 
+                      overflow: 'hidden', 
+                      textOverflow: 'ellipsis', 
+                      fontSize: 10,
+                      width: '100%',
+                      color: 'black'
+                    }}>
+                      {node.task.assignee}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           );
         })}

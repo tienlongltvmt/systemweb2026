@@ -189,7 +189,7 @@ export default function CreateKPI() {
         if (planningPeriod && componentType === 'CREATE') {
             const [month, year] = planningPeriod.split('/');
             if (year && month) {
-                return `KH.${year}${String(month).padStart(2, '0')}.01`;
+                return `BG.${year}${String(month).padStart(2, '0')}.01`;
             }
         }
         return '';

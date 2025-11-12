@@ -1,101 +1,183 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { GanttSidebar } from './GanttSidebar';
 import { GanttTimeline } from './GanttTimeline';
 import './index.scss';
 import { Box } from '@material-ui/core';
+import moment from 'moment';
 
-// Mock data for preview
-const PREVIEW_DATA = [
-    {
-        id: 'mt1',
-        title: 'MT.2025.00.01. Mục tiêu 1',
-        type: 'group',
-        isExpanded: true,
-        level: 1,
-        task: {
-            id: 'task-mt1',
-            title: 'MT.2025.00.01. Mục tiêu 1',
-            startDate: '2025-09-20',
-            endDate: '2025-10-15',
-            assignee: 'MT.2025.00.01. Mục tiêu 1',
-        },
-        children: [
-            {
-                id: 'gv1',
-                title: 'GV.25.001582 - Giao việc Test',
-                type: 'task',
-                level: 2,
+/**
+ * Transform treeData từ Mainleft sang format Gantt Chart
+ * @param {Array} treeData - Data từ mergedTreeData (category > month_items > requests)
+ * @param {Object} planPeriod - {start_date, to_date} từ monthly_period_id
+ * @returns {Array} - Gantt tree format
+ */
+const transformToGanttFormat = (treeData, planPeriod = null) => {
+    if (!treeData || !Array.isArray(treeData)) return [];
+    const result = [];
+
+    // Lấy start_date và to_date từ kỳ lập kế hoạch
+    const periodStart = planPeriod?.start_date ? moment(planPeriod.start_date).startOf('day') : null;
+    const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).endOf('day') : null;
+
+    // Helper: Transform requests đệ quy
+    const transformRequests = (requests, level = 2) => {
+        if (!requests || !Array.isArray(requests)) return [];
+        
+        const now = moment().startOf('day');
+        
+        return requests
+            .filter(request => {
+                // Chỉ filter request không có deadline
+                if (!request.deadline_date) return false;
+                return true;
+            })
+            .map(request => {
+                // Start date: Ưu tiên date_assigned, không có thì lấy start_date của kỳ
+                let startDate = request.date_assigned
+                    ? moment(request.date_assigned)
+                    : (periodStart ? periodStart.clone() : moment());
+                
+                // Clamp startDate vào kỳ: nếu < start_date → gán = start_date
+                if (periodStart && startDate.isBefore(periodStart)) {
+                    startDate = periodStart.clone();
+                }
+                
+                // End date: Lấy deadline_date
+                let endDate = request.deadline_date
+                    ? moment(request.deadline_date)
+                    : (periodEnd ? periodEnd.clone() : moment());
+                
+                // Clamp endDate vào kỳ: nếu > to_date → gán = to_date
+                if (periodEnd && endDate.isAfter(periodEnd)) {
+                    endDate = periodEnd.clone();
+                }
+
+                const hasChildren = request.children && request.children.length > 0;
+
+                const node = {
+                    id: `request-${request.id}`,
+                    title: `${request.name} - ${request.name_request}`,
+                    type: hasChildren ? 'group' : 'task',
+                    isExpanded: true,
+                    level: level,
+                    task: {
+                        id: `task-${request.id}`,
+                        title: `${request.name} - ${request.name_request}`,
+                        startDate: startDate.format('YYYY-MM-DD'),
+                        endDate: endDate.format('YYYY-MM-DD'),
+                        assignee: request.name_request || request.name,
+                    }
+                };
+
+                if (hasChildren) {
+                    // Đệ quy cho children, cũng sẽ bị filter
+                    const filteredChildren = transformRequests(request.children, level + 1);
+                    if (filteredChildren.length > 0) {
+                        node.children = filteredChildren;
+                    }
+                }
+
+                return node;
+            });
+    };
+
+    // Loop qua categories (Mục tiêu năm - Level 0)
+    treeData.forEach(category => {
+        if (!category.month_items || category.month_items.length === 0) return;
+
+        const categoryMonthNodes = [];
+        const now = moment().startOf('day');
+
+        // Loop qua month_items (Mục tiêu tháng - Level 1)
+        category.month_items.forEach(monthItem => {
+            if (!monthItem.requests || monthItem.requests.length === 0) return;
+
+            // Tính min startDate và max endDate cho month_item
+            // Dùng start_date và to_date của kỳ lập kế hoạch
+            let minDate = periodStart 
+                ? periodStart.format('YYYY-MM-DD')
+                : moment().format('YYYY-MM-DD');
+            
+            let maxDate = periodEnd 
+                ? periodEnd.format('YYYY-MM-DD')
+                : moment().format('YYYY-MM-DD');
+
+            // Transform requests (chỉ lấy deadline >= now) - Level 2+
+            const transformedRequests = transformRequests(monthItem.requests, 2);
+            
+            // Chỉ thêm month_item nếu còn request sau khi filter
+            if (transformedRequests.length === 0) return;
+
+            // Month item node (Level 1)
+            const monthNode = {
+                id: `month-${monthItem.id}`,
+                title: monthItem.name,
+                type: 'group',
+                isExpanded: true,
+                level: 1,
                 task: {
-                    id: 'task-gv1',
-                    title: 'GV.25.001582 - Giao việc Test',
-                    startDate: '2025-09-25',
-                    endDate: '2025-10-10',
-                    assignee: 'GV.25.001582 - Giao việc Test',
+                    id: `task-month-${monthItem.id}`,
+                    title: monthItem.name,
+                    startDate: minDate,
+                    endDate: maxDate,
+                    assignee: monthItem.name,
                 },
+                children: transformedRequests
+            };
+
+            categoryMonthNodes.push(monthNode);
+        });
+
+        // Chỉ thêm category nếu có month_items sau khi filter
+        if (categoryMonthNodes.length === 0) return;
+
+        // Tính startDate và endDate cho category (Level 0)
+        // Dùng start_date và to_date của kỳ lập kế hoạch
+        const categoryStartDate = periodStart 
+            ? periodStart.format('YYYY-MM-DD')
+            : moment().format('YYYY-MM-DD');
+        
+        const categoryEndDate = periodEnd 
+            ? periodEnd.format('YYYY-MM-DD')
+            : moment().format('YYYY-MM-DD');
+
+        // Category node (Level 0)
+        const categoryNode = {
+            id: `category-${category.id}`,
+            title: category.name,
+            type: 'group',
+            isExpanded: true,
+            level: 0,
+            task: {
+                id: `task-category-${category.id}`,
+                title: category.name,
+                startDate: categoryStartDate,
+                endDate: categoryEndDate,
+                assignee: category.name,
             },
-            {
-                id: 'gv2',
-                title: 'GV.25.001646 - Giang test',
-                type: 'task',
-                level: 2,
-                task: {
-                    id: 'task-gv2',
-                    title: 'GV.25.001646 - Giang test',
-                    startDate: '2025-10-05',
-                    endDate: '2025-10-20',
-                    assignee: 'GV.25.001646 - Giang test',
-                },
-            }
-        ]
-    },
-    {
-        id: 'mt2',
-        title: 'MT.2025.00.02. Mục tiêu 2',
-        type: 'group',
-        isExpanded: true,
-        level: 1,
-        task: {
-            id: 'task-mt2',
-            title: 'MT.2025.00.02. Mục tiêu 2',
-            startDate: '2025-10-01',
-            endDate: '2025-11-30',
-            assignee: 'MT.2025.00.02. Mục tiêu 2',
-        },
-        children: [
-            {
-                id: 'hs1',
-                title: 'HS.25.022279 - hs_002',
-                type: 'task',
-                level: 2,
-                task: {
-                    id: 'task-hs1',
-                    title: 'HS.25.022279 - hs_002',
-                    startDate: '2025-10-15',
-                    endDate: '2025-11-15',
-                    assignee: 'HS.25.022279 - hs_002',
-                },
-            }
-        ]
-    },
-    {
-        id: 'mt3',
-        title: 'MT.2025.00.03. Mục tiêu 3',
-        type: 'task',
-        isExpanded: false,
-        level: 1,
-        task: {
-            id: 'task-mt3',
-            title: 'MT.2025.00.03. Mục tiêu 3',
-            startDate: '2025-11-01',
-            endDate: '2025-12-05',
-            assignee: 'MT.2025.00.03. Mục tiêu 3',
-        }
-    }
-];
+            children: categoryMonthNodes
+        };
 
-const GanttPreview = () => {
-    const [tree, setTree] = useState(PREVIEW_DATA);
+        result.push(categoryNode);
+    });
+
+    return result;
+};
+
+const GanttPreview = ({ treeData = [], planPeriod = null }) => {
+    // Transform treeData sang format Gantt
+    const ganttData = useMemo(() => {
+        const transformed = transformToGanttFormat(treeData, planPeriod);
+        return transformed;
+    }, [treeData, planPeriod]);
+    
+    const [tree, setTree] = useState(ganttData);
     const [searchTerm, setSearchTerm] = useState('');
+
+    // Update tree khi ganttData thay đổi
+    React.useEffect(() => {
+        setTree(ganttData);
+    }, [ganttData]);
 
     const toggleNode = (nodeId) => {
         const toggleNodeRecursive = (nodes) => {
@@ -116,6 +198,55 @@ const GanttPreview = () => {
         setTree(toggleNodeRecursive(tree));
     };
 
+    // Tính startDate và endDate cho timeline
+    // Dùng start_date và to_date từ kỳ lập kế hoạch
+    const { timelineStart, timelineEnd } = useMemo(() => {
+        if (planPeriod?.start_date && planPeriod?.to_date) {
+            // Dùng kỳ lập kế hoạch làm timeline
+            return {
+                timelineStart: moment(planPeriod.start_date).format('YYYY-MM-DD'),
+                timelineEnd: moment(planPeriod.to_date).format('YYYY-MM-DD')
+            };
+        }
+        
+        // Fallback: Tính từ data (logic cũ)
+        const allStartDates = [];
+        const allEndDates = [];
+        
+        const collectAllDates = (nodes) => {
+            nodes.forEach(node => {
+                if (node.task) {
+                    if (node.task.startDate) {
+                        allStartDates.push(moment(node.task.startDate));
+                    }
+                    if (node.task.endDate) {
+                        allEndDates.push(moment(node.task.endDate));
+                    }
+                }
+                if (node.children) {
+                    collectAllDates(node.children);
+                }
+            });
+        };
+        
+        collectAllDates(tree);
+        
+        if (allStartDates.length === 0 || allEndDates.length === 0) {
+            return {
+                timelineStart: moment().format('YYYY-MM-DD'),
+                timelineEnd: moment().add(30, 'days').format('YYYY-MM-DD')
+            };
+        }
+        
+        const minStartDate = moment.min(allStartDates);
+        const maxEndDate = moment.max(allEndDates);
+        
+        return {
+            timelineStart: minStartDate.format('YYYY-MM-DD'),
+            timelineEnd: maxEndDate.format('YYYY-MM-DD')
+        };
+    }, [tree, planPeriod]);
+
     return (
         <Box className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
@@ -128,8 +259,8 @@ const GanttPreview = () => {
 
                 <GanttTimeline
                     tree={tree}
-                    startDate='2025-09-19' 
-                    endDate='2025-12-11'
+                    startDate={timelineStart} 
+                    endDate={timelineEnd}
                 />
             </Box>
         </Box>
