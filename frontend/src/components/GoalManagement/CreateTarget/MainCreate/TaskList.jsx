@@ -120,9 +120,13 @@ const TaskList = ({
     }, [selectedSubItemId, dataSrc]);
 
     const toggleCategory = (categoryId) => {
-        // Luôn mở category (không toggle đóng)
+        const isCurrentlyExpanded = expandedCategories.includes(categoryId);
+        
+        // Toggle expand/collapse
         setExpandedCategories((prev) =>
-            prev.includes(categoryId) ? prev : [...prev, categoryId]
+            prev.includes(categoryId)
+                ? prev.filter((id) => id !== categoryId) // Đóng
+                : [...prev, categoryId] // Mở
         );
 
         const parentItem = dataSrc.find(item => item.id === categoryId);
@@ -132,16 +136,17 @@ const TaskList = ({
             setActiveParentItem(categoryId);
             setActiveSubItem(null);
             onSubItemClick?.(categoryId, parentItem);
-        } else if (parentItem) {
-            // Có children → Luôn auto-select CON đầu tiên
+        } else if (parentItem && !isCurrentlyExpanded) {
+            // Đang đóng → Mở: Auto-select CON đầu tiên
             const firstSubItem = parentItem.type_data?.[0];
             if (firstSubItem) {
-                console.log('[TaskList] Category clicked, auto-selecting first child:', firstSubItem.id);
+                console.log('[TaskList] Category opened, auto-selecting first child:', firstSubItem.id);
                 setActiveParentItem(categoryId);
                 setActiveSubItem(firstSubItem.id);
                 onSubItemClick?.(firstSubItem.id, firstSubItem);
             }
         }
+        // Đang mở → Đóng: Không làm gì (giữ nguyên selection, không select CHA khác)
     };
 
     const handleSubItemClick = (subItemId, subItemData) => {
