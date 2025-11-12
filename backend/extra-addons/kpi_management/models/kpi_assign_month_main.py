@@ -19,7 +19,7 @@ class KPIAssignMonthMain(models.Model):
     kpi_plan_id = fields.Many2one(
         'kpi.plan.month.main', 'Kế hoạch tháng')
     old_version_id = fields.Many2one('kpi.assign.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -40,9 +40,9 @@ class KPIAssignMonthMain(models.Model):
                    ('division', _('Khối')),
                    ('employee', _('Nhân viên/cá nhân')), ],
         string=_('Loại bảng giao'))
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                        string='Kỳ năm',
                                        related='monthly_period_id.yearly_period_id',
@@ -211,6 +211,10 @@ class KPIAssignMonthMain(models.Model):
             raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
         else:
             self.validate_editable(monthly_period)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+            raise ValidationError('Không thể tạo mới Bảng giao!')
         assign_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -241,6 +245,9 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def create_new_version(self, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.monthly_period_id.id)
+        if action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade':
+            raise ValidationError('Không thể nâng cấp phiên bản Bảng giao!')
         self.validate_upgrade_version_by_plan(self.department_id.id, self.monthly_period_id.id)
         assign_val = {
             'code': code,
@@ -305,6 +312,8 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def update_assign(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
         self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []

@@ -48,7 +48,6 @@ const createValidationSchema = (objectivesData) => {
                     requestsSchemaFields[kpiId] = Yup.object().shape({
                         weight: numberField,
                         target: numberField,
-                        value: numberField,
                     });
                 }
             });

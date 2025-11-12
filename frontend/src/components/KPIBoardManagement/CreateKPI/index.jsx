@@ -6,12 +6,11 @@ import Header from './Header';
 import ZoneLeft from './ZoneLeft';
 import ZoneRight from './ZoneRight';
 import Footer from './Footer';
-import ConfirmDelete from './ConfirmDelete';
 
 import './index.scss';
 
 // api
-import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi, deleteAssignApi } from "@services/apis/kpiListApi";
+import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -19,7 +18,6 @@ import { COMPONENT_TYPE } from '@constants/options';
 
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from 'react-router-dom';
-import useToggle from '@newCommon/useToggle';
 export default function CreateKPI() {
     const history = useHistory();
     const location = useLocation();
@@ -43,8 +41,6 @@ export default function CreateKPI() {
 
     const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
-
-    const [confirmDelete, setConfirmDelete] = useToggle(false);
 
     // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
     const getUsedKpiIds = () => {
@@ -500,41 +496,6 @@ export default function CreateKPI() {
         }
     };
 
-    /* Xác nhận xóa bảng giao */
-    const handleDeleteAssign =  () => {
-        setConfirmDelete(true)
-    }
-
-    /* Xóa bảng giao */
-    const onDeleteAssign = async () => {
-        const idToDelete = assignId || createdAssignId;
-        if (!idToDelete) {
-            toastFail('Không tìm thấy ID bảng giao để xóa');
-            return;
-        }
-        try {
-            setIsLoading(true);
-            const res = await deleteAssignApi({
-                login: userInfo?.login,
-                params: { assign_id: Number(idToDelete) },
-            });
-            const result = res?.data?.result;
-            if (result?.RESULT === 'SUCCESS') {
-                toastSuccess('Xóa bảng giao thành công');
-                history.push(`${PATH_ROUTE.kpiBoardManagement}`);
-            } else {
-                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi xóa bảng giao';
-                toastFail(errorMessage);
-            }
-        } catch (error) {
-            console.error('[CreateKPI] deleteAssignApi error:', error);
-            toastFail('Đã có lỗi khi xóa bảng giao');
-        } finally {
-            setIsLoading(false);
-            setConfirmDelete(false)
-        }
-    }
-
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
     const getAvailableKpiList = () => {
         if (!Array.isArray(kpiList) || kpiList.length === 0) {
@@ -670,15 +631,9 @@ export default function CreateKPI() {
                         stateAssign={stateAssign}
                         onSaveDraft={handleSaveDraft}
                         onSubmit={handleSubmitForApproval}
-                        onDelete={handleDeleteAssign}
                     />
                 </Box>
             </Box>
-            <ConfirmDelete
-                open={confirmDelete}
-                onClose={setConfirmDelete}
-                onDeleteAssign={onDeleteAssign}
-            />
         </MainLayout>
     );
 }

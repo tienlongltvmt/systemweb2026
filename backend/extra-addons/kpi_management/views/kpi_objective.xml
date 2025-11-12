@@ -9,7 +9,6 @@
                 <field name="name"/>
                 <field name="code"/>
                 <field name="yearly_period_id"/>
-                <field name="service_id"/>
                 <field name="department_id"/>
                 <field name="state"/>
                 <field name="old_version_id" optional="hide"/>
@@ -31,7 +30,7 @@
                         <field name="name"/>
                         <field name="code"/>
                         <field name="yearly_period_id"/>
-                        <field name="service_id"/>
+                        <field name="service_ids" widget="many2many_tags"/>
                         <field name="department_id"/>
                         <field name="old_version_id"/>
                         <field name="edit_type"/>
@@ -43,6 +42,7 @@
                                     <field name="year_objective_name"/>
                                     <field name="year_objective_code"/>
                                     <field name="type_id"/>
+                                    <field name="service_id"/>
                                 </tree>
                             </field>
                         </page>
