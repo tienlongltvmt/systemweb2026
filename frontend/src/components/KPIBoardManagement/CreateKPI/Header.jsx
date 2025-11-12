@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box } from '@material-ui/core';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -7,11 +7,11 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import TypographySystem from '@newCommon/Typography';
-import ButtonContainer from '@commons/Button/ButtonContainer';
 import { COMPONENT_TYPE } from '../constant';
+import BoxStatus from '@helpers/BoxStatus';
 
 export default function Header(props) {
-    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '', oldVersionCode = '' } = props;
+    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '', oldVersionCode = '', stateAssign = '' } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
     const getDefaultDate = () => {
@@ -76,13 +76,20 @@ export default function Header(props) {
 
     return (
         <Box className='header-area' mb={3}>
-            <TypographySystem
-                variant="h1" 
-                tag="h1"
-                style={{marginBottom: '22px'}}
-            >
-                Khai báo bảng giao kết quả công việc
-            </TypographySystem>
+            <Box style={{marginBottom: '22px'}}>
+                <TypographySystem
+                    variant="h1" 
+                    tag="h1"
+                    style={{marginBottom: '10px'}}
+                >
+                    Bảng giao chỉ tiêu (KPI)
+                </TypographySystem>
+                
+                {stateAssign && (
+                    <BoxStatus status={stateAssign} />
+                )}
+            </Box>
+            
 
             <Box className='flex-input'>
                 <Box flex={1}>

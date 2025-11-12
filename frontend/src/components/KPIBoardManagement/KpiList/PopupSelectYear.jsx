@@ -105,8 +105,8 @@ export default function PopupSelectYear(props) {
                     name='unit'
                     error={errors?.unit?.message || ''}
                     control={control}
-                    label='Đơn vị lập kế hoạch'
-                    placeholder='Chọn đơn vị lập kế hoạch'
+                    label='Đơn vị lập bảng giao'
+                    placeholder='Chọn đơn vị lập bảng giao'
                     require
                     labelMarginBottom={12}
                     filter_conditions={{
@@ -160,8 +160,8 @@ export default function PopupSelectYear(props) {
                     name='planning_period'
                     error={errors?.planning_period?.message || ''}
                     control={control}
-                    label='Kỳ kế hoạch khai báo'
-                    placeholder='Chọn kỳ kế hoạch khai báo'
+                    label='Kỳ kế hoạch khai báo'
+                    placeholder='Chọn kỳ kế hoạch khai báo'
                     require
                     labelMarginBottom={12}
                     apiConfig={{

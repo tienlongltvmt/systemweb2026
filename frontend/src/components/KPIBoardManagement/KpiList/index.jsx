@@ -28,6 +28,7 @@ import {
     createAssignmentTableAction,
     getDetailKpiAction
 } from "@services/actions/kpiList";
+import { deleteAssignApi } from "@services/apis/kpiListApi";
 import { columns } from "./Column";
 
 import "./index.scss";
@@ -99,7 +100,7 @@ export default function KpiList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
-    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao KPI");
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao chỉ tiêu (KPI)");
     
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
@@ -174,30 +175,26 @@ export default function KpiList() {
         dispatch(getKpiListAction(req, unitType));
     }, [dispatch, userInfo.login, searchParams, page, limit, unitType]);
 
+
+    const handleClickRow = (id) => {
+        history.push({
+            pathname: `${PATH_ROUTE.createKPI}/${id}`,
+            state: {
+                componentType: COMPONENT_TYPE.VIEW_DETAIL,
+            },
+        });
+    }
+
     // ===================== EDIT KPI =====================
     
-    const handleEdit = useCallback(({ year, month, id, unit, state, version, oldVersion }) => {
-        switch (unitType) {
-            case 'assign-config':
-                history.push(
-                    `${PATH_ROUTE.createPersonalKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&hook=edit&state=${state}`
-                );
-                break;
-
-            case UNIT_TYPE.TEAM_LEAD:
-                history.push(
-                    `${PATH_ROUTE.createTeamLeadKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}&unit=${unit}`
-                );
-                break;
-            case UNIT_TYPE.DEPARTMENT_HEAD:
-                history.push(
-                    `${PATH_ROUTE.createDepartmentHeadKPI}?year=${year}&month=${month}&type=${unitType}&id=${id}&version=${version}&oldVersion=${oldVersion}&hook=edit&state=${state}&unit=${unit}`
-                );
-                break;
-            default:
-                break;
-        }
-    }, [history, unitType]);
+    const handleEdit = useCallback(({id}) => {
+        history.push({
+            pathname: `${PATH_ROUTE.createKPI}/${id}`,
+            state: {
+                componentType: COMPONENT_TYPE.EDIT,
+            },
+        });
+    }, [history]);
 
     // ===================== CLONE KPI =====================
     const handleClone = useCallback(({ year, month, type, id, version, oldVersion, state, unit }) => {
@@ -252,18 +249,31 @@ export default function KpiList() {
         setOpenDeleteKpiModal();
     };
 
-    const handleConfirmDeleteKpi = () => {
-        const params = {
-            login: userInfo.login,
-            params: { assign_id: itemIdToDelete },
-        };
+    const handleConfirmDeleteKpi = async () => {
+        setIsLoading(true);
+        try {
+            const params = {
+                login: userInfo.login,
+                params: { assign_id: itemIdToDelete },
+            };
 
-        const callback = () => {
-            handleSearch();
-            setOpenDeleteKpiModal();
-        };
+            const response = await deleteAssignApi(params);
+            const result = response?.data?.result;
 
-        dispatch(deleteKpiAction({ params, callback }));
+            if (result?.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa bảng giao KPI thành công');
+                handleSearch();
+                setOpenDeleteKpiModal();
+            } else {
+                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi xóa bảng giao KPI';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            console.error('[KpiList] deleteAssignApi error:', error);
+            toastFail('Đã có lỗi khi xóa bảng giao KPI');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     // ===================== ADD NEW KPI =====================
@@ -276,7 +286,9 @@ export default function KpiList() {
         if (!existingDraftId) return;
         history.push({
             pathname: `${PATH_ROUTE.createKPI}/${existingDraftId}`,
-            componentType: COMPONENT_TYPE.EDIT,
+            state: {
+                componentType: COMPONENT_TYPE.EDIT,
+            },
         });
     }, [existingDraftId, history, setOpenConfirm1]);
 
@@ -313,7 +325,9 @@ export default function KpiList() {
                     // Navigate đến trang detail với id mới để hiển thị data
                     history.push({
                         pathname: `${PATH_ROUTE.createKPI}/${newVersionId}`,
-                        componentType: COMPONENT_TYPE.VIEW_DETAIL
+                        state: {
+                            componentType: COMPONENT_TYPE.VIEW_DETAIL
+                        }
                     });
                 } else {
                     // Nếu không có id, chỉ đóng popup và reload danh sách
@@ -391,13 +405,13 @@ export default function KpiList() {
         history.push({
             pathname: PATH_ROUTE.createKPI,
             state: {
-            objectives_data,
-            related_assign_ids,
-            objective_month_main_id,
-            planning_period: planningPeriodFormatted,
-            departmentId: data.unit.data.id,
-            monthlyPeriodId: data.planning_period.data.id,
-            componentType: COMPONENT_TYPE.CREATE,
+                objectives_data,
+                related_assign_ids,
+                objective_month_main_id,
+                planning_period: planningPeriodFormatted,
+                departmentId: data.unit.data.id,
+                monthlyPeriodId: data.planning_period.data.id,
+                componentType: COMPONENT_TYPE.CREATE,
             },
         });
 
@@ -532,7 +546,7 @@ export default function KpiList() {
 
     // Breadcrumb
     useEffect(() => {
-        let label = "Bảng giao KPI";
+        let label = "Bảng giao chỉ tiêu (KPI)";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
 
         setBreadcrumbLabel(label);
@@ -574,7 +588,7 @@ export default function KpiList() {
             <CustomizedGroupTable
                 defaultCollapse
                 hideExpandIcon={true}
-                handleClickRow={(row) => console.log("row", row)}
+                handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}
                 setSelected={setSelected}
@@ -587,11 +601,13 @@ export default function KpiList() {
                 checkboxCellWidth="56px"
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                styleScrollX={{
-                    overflowX: "auto",
-                    overflowY: "auto",
-                    xl: { overflowX: "hidden" },
-                }}
+                {...(Array.isArray(kpiList) && kpiList.length > 0 && {
+                    styleScrollX: {
+                        overflowX: "auto",
+                        overflowY: "auto",
+                        xl: { overflowX: "auto" },
+                    }
+                })}
                 loading={loading}
             />
 
@@ -674,7 +690,7 @@ export default function KpiList() {
                             marginBottom: "16px",
                         }}
                     >
-                        Bạn có muốn xóa mục tiêu này không?
+                        Bạn có muốn xóa bảng giao này không?
                     </Typography>
                 </Box>
             </CommonDialog>
