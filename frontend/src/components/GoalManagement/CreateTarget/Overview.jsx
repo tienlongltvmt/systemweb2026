@@ -129,8 +129,8 @@ export default function Overview({ open, onClose }) {
 
             listMissionFunction.forEach((category) => {
                 allLv1Ids.add(category.id);
-                if (category.children) {
-                    category.children.forEach((child) => {
+                if (category.type_data) {
+                    category.type_data.forEach((child) => {
                         allLv2Ids.add(child.id);
                     });
                 }
@@ -266,12 +266,12 @@ export default function Overview({ open, onClose }) {
                     {listMissionFunction?.length > 0 &&
                         listMissionFunction
                             .filter((category) => {
-                                // Nếu không có children, hiển thị nếu có objective_count
-                                if (!category?.children?.length) {
+                                // Nếu không có type_data, hiển thị nếu có objective_count
+                                if (!category?.type_data?.length) {
                                     return category?.objective_count > 0;
                                 }
-                                // Nếu có children, chỉ hiển thị nếu có ít nhất 1 child có objective_data
-                                return category.children.some(
+                                // Nếu có type_data, chỉ hiển thị nếu có ít nhất 1 child có objective_data
+                                return category.type_data.some(
                                     (subItem) =>
                                         Array.isArray(subItem.objective_data) &&
                                         subItem.objective_data.length > 0
@@ -305,12 +305,12 @@ export default function Overview({ open, onClose }) {
                                             </Typography>
                                             <Box className={classes.count}>
                                                 {(() => {
-                                                    // Nếu không có children, hiển thị objective_count của chính nó
-                                                    if (!category?.children?.length) {
+                                                    // Nếu không có type_data, hiển thị objective_count của chính nó
+                                                    if (!category?.type_data?.length) {
                                                         return category?.objective_count;
                                                     }
-                                                    // Nếu có children, tính tổng objective_count của tất cả children
-                                                    return category.children.reduce(
+                                                    // Nếu có type_data, tính tổng objective_count của tất cả children
+                                                    return category.type_data.reduce(
                                                         (total, child) => {
                                                             return total + child?.objective_count;
                                                         },
@@ -327,9 +327,9 @@ export default function Overview({ open, onClose }) {
                                             unmountOnExit
                                             className={classes.collapseLv2}
                                         >
-                                            {/* Nếu có children, hiển thị children */}
-                                            {category?.children?.length > 0 && 
-                                                category.children
+                                            {/* Nếu có type_data, hiển thị children */}
+                                            {category?.type_data?.length > 0 && 
+                                                category.type_data
                                                     .filter(
                                                         (subItem) =>
                                                             Array.isArray(subItem.objective_data) &&
@@ -427,8 +427,8 @@ export default function Overview({ open, onClose }) {
                                                         );
                                                     })}
 
-                                            {/* Nếu không có children nhưng có objective_data, hiển thị objective_data như children */}
-                                            {(!category?.children?.length || category.children.length === 0) && 
+                                            {/* Nếu không có type_data nhưng có objective_data, hiển thị objective_data như children */}
+                                            {(!category?.type_data?.length || category.type_data.length === 0) && 
                                              Array.isArray(category.objective_data) && 
                                              category.objective_data.length > 0 &&
                                                 category.objective_data.map((obj) => (
