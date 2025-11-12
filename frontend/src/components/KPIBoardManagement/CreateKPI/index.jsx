@@ -128,7 +128,14 @@ export default function CreateKPI() {
                     if (oldVersion) setOldVersionCode(oldVersion);
                     const state = data?.state;
                     setStateAssign(state);
-                    setComponentType('EDIT');
+                    // Chỉ set componentType = 'EDIT' nếu chưa có componentType từ location.state
+                    // Kiểm tra location.state trước để tránh override componentType đã được truyền từ bên ngoài
+                    const stateFromLocation = location.state || {};
+                    const componentTypeFromLocation = stateFromLocation?.componentType;
+                    if (!componentTypeFromLocation) {
+                        // Nếu chưa có componentType từ location.state thì mặc định là 'EDIT'
+                        setComponentType('EDIT');
+                    }
                 } else {
                     toastFail('Không lấy được chi tiết bảng giao');
                 }
@@ -154,6 +161,7 @@ export default function CreateKPI() {
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
             monthlyPeriodId: stateMonthlyPeriodId,
+            state: stateFromLocation,
         } = state;
 
         // Nếu có data từ API response, set trực tiếp vào objectivesData
@@ -181,6 +189,10 @@ export default function CreateKPI() {
         }
         if (stateMonthlyPeriodId) {
             setMonthlyPeriodId(stateMonthlyPeriodId);
+        }
+        // Set stateAssign từ location.state nếu có
+        if (stateFromLocation) {
+            setStateAssign(stateFromLocation);
         }
     }, [location.state]);
 
@@ -328,7 +340,7 @@ export default function CreateKPI() {
                 const requestResult = requestRes?.data?.result;
                 
                 if (requestResult?.RESULT === 'SUCCESS') {
-                    history.push(`${PATH_ROUTE.detailRequestNew}/${assignId}`);
+                    history.push(`${PATH_ROUTE.detailRequestNew}/${requestResult?.DATA}`);
                 } else {
                     const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
                     toastFail(errorMessage);
@@ -476,9 +488,8 @@ export default function CreateKPI() {
                 });
                 
                 const requestResult = requestRes?.data?.result;
-                
                 if (requestResult?.RESULT === 'SUCCESS') {
-                    history.push(`${PATH_ROUTE.detailRequestNew}/${assignIdForRequest}`);
+                    history.push(`${PATH_ROUTE.detailRequestNew}/${requestResult?.DATA}`);
                 } else {
                     // Hiển thị message lỗi từ API nếu có
                     // Lưu ý: Dữ liệu đã được lưu nháp ở bước trước, người dùng có thể thử lại trình hiệu lực
@@ -604,8 +615,13 @@ export default function CreateKPI() {
         <MainLayout>
             <LoadingHelper openDialog={isLoading} />
             <Box className='wrap-create-kpi'>
-                <Header planningPeriod={planningPeriod} componentType={componentType} versionCode={versionCode} oldVersionCode={oldVersionCode} />
-               
+                <Header 
+                    planningPeriod={planningPeriod} 
+                    componentType={componentType} 
+                    versionCode={versionCode} 
+                    oldVersionCode={oldVersionCode} 
+                    stateAssign={stateAssign}
+                />
                 <Box className='wrap-rounded rounded'>
                     
                     <Box className='wrap-drag-drop'>
