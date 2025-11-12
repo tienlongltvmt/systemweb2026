@@ -33,7 +33,7 @@ class KPIMasterDataYearlyPeriod(models.Model):
         return published_action_permissions
 
     def get_list(self, filter_conditions, limit=20, page=1,
-                 sort='sequence asc'):
+                 sort='year desc, sequence asc'):
         keyword = filter_conditions.get('keyword', False)
         domain = []
         if keyword:
