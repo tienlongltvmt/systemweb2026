@@ -22,7 +22,7 @@ class KpiPlanMonthMain(models.Model):
     item_ids = fields.One2many('kpi.plan.month.item',
                                'plan_id')
     old_version_id = fields.Many2one('kpi.plan.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -35,9 +35,9 @@ class KpiPlanMonthMain(models.Model):
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
@@ -152,6 +152,10 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
         else:
             self.validate_editable(monthly_period)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+            raise ValidationError('Không thể tạo mới Kế hoạch!')
         plan_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -229,6 +233,9 @@ class KpiPlanMonthMain(models.Model):
         return active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids
 
     def create_new_version(self, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.monthly_period_id.id)
+        if action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade':
+            raise ValidationError('Không thể nâng cấp phiên bản Kế hoạch!')
         plan_val = {
             'code': code,
             'name': name,
@@ -275,6 +282,8 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def update_plan(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
         self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []
@@ -436,6 +445,13 @@ class KpiPlanMonthMain(models.Model):
                                 },
                                 'name': plan_item.request_id.name or '',
                                 'date_assigned': plan_item.request_id.date_assigned or '',
+                                'type': plan_item.request_id.type or '',
+                                'expect_work_result': plan_item.request_id.expect_work_result or '',
+                                'user_id': {
+                                    'id': plan_item.request_id.user_id.id or 0,
+                                    'name': plan_item.request_id.user_id.name or '',
+                                },
+                                'display_type': plan_item.request_id.display_type or '',
                                 'deadline_date': plan_item.request_id.deadline_date or '',
                                 'name_request': plan_item.request_id.name_request or '',
                                 'parent': {
@@ -1021,32 +1037,32 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    data_group[parent.id] = {
-                        'id': parent.id,
-                        'name': parent.name or '',
-                        'name_request': parent.name_request or '',
-                        'date_assigned': parent.date_assigned or '',
-                        'deadline_date': parent.deadline_date or '',
-                        'children': []
-                    }
-                data_group[parent.id]['children'].append({
-                    'id': rec.id,
-                    'name': rec.name or '',
-                    'name_request': rec.name_request or '',
-                    'date_assigned': rec.date_assigned or '',
-                    'deadline_date': rec.deadline_date or '',
-                })
+                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data['children'] = []
+                    data_group[parent.id] = parent_request_data
+                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
             else:
                 if rec.id not in data_group:
-                    data_group[rec.id] = {
-                        'id': rec.id,
-                        'name': rec.name or '',
-                        'name_request': rec.name_request or '',
-                        'date_assigned': rec.date_assigned or '',
-                        'deadline_date': rec.deadline_date or '',
-                        'children': []
-                    }
+                    request_data = self._get_request_general_data(rec)
+                    request_data['children'] = []
+                    data_group[rec.id] = request_data
         results = list(data_group.values())
         return {
             'data': results,
+        }
+
+    def _get_request_general_data(self, request):
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'name_request': request.name_request or '',
+            'date_assigned': request.date_assigned or '',
+            'deadline_date': request.deadline_date or '',
+            'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+            },
+            'display_type': request.display_type or '',
         }
