@@ -32,7 +32,7 @@ class RequestRequest(models.Model):
         res = super(RequestRequest, self).get_request_detail_data_v2(get_children, limit_recs)
         res["objective_data"] = {
             "id": self.root_request_id.kpi_objective_year_main_id.id or 0,
-            "service_id": self.root_request_id.kpi_objective_year_main_id.service_id.id or 0,
+            "service_ids": self.root_request_id.kpi_objective_year_main_id.service_ids.ids or [],
             "yearly_period_id": self.root_request_id.kpi_objective_year_main_id.yearly_period_id.id or 0,
             "department_id": self.root_request_id.kpi_objective_year_main_id.department_id.id or 0
         }
