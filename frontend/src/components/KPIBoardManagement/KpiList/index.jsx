@@ -59,7 +59,7 @@ export default function KpiList() {
         searchText: "",
         unit: "",
         status: "",
-        planning: new Date(), // mặc định: ngày hiện tại
+        planning: null, // Không filter mặc định
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
@@ -96,7 +96,6 @@ export default function KpiList() {
 
     // Table chọn dòng
     const [selected, setSelected] = useState([]);
-    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
@@ -117,9 +116,8 @@ export default function KpiList() {
     // ===================== HELPER =====================
     // Chuẩn hóa "planning" -> {year, month}
     const getYearMonthFromPlanning = (planning) => {
-        
         if(planning === null || planning === undefined || planning === "") {
-            return { year: "", month: "" };
+            return { year: null, month: null };
         }
         if (planning instanceof Date && !isNaN(planning)) {
             return { year: planning.getFullYear(), month: planning.getMonth() + 1 };
@@ -129,9 +127,8 @@ export default function KpiList() {
             const [m, y] = str.split("/").map((x) => Number(x));
             if (Number.isFinite(m) && Number.isFinite(y)) return { year: y, month: m };
         }
-        // fallback: ngày hiện tại
-        const now = new Date();
-        return { year: now.getFullYear(), month: now.getMonth() + 1 };
+        // Không fallback về ngày hiện tại, trả về null
+        return { year: null, month: null };
     };
 
     const { year, month } = getYearMonthFromPlanning(searchParams.planning);
@@ -147,8 +144,8 @@ export default function KpiList() {
                 filter_conditions: {
                     keyword: currentParams.searchText || "",
                     department_ids: (currentParams.unit?.id && unitType !='assign-config') ? [currentParams.unit.id] : null,
-                    year: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : year,
-                    month: unitType === UNIT_TYPE.DEPARTMENT_HEAD ? null : month,
+                    year: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !year) ? null : year,
+                    month: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !month) ? null : month,
                     state_list: currentParams.status?.code ? [String(currentParams.status.code)] : null,
                     // Thêm filter nâng cao
                     create_uid: Array.isArray(currentParams.createUser) && currentParams.createUser.length > 0
@@ -402,6 +399,9 @@ export default function KpiList() {
             ? `${String(planningPeriodSequence).padStart(2, '0')}/${termYear}`
             : '';
 
+        // Lấy tên đơn vị từ dialog
+        const departmentName = data?.unit?.label || data?.unit?.data?.name || '';
+
         history.push({
             pathname: PATH_ROUTE.createKPI,
             state: {
@@ -410,6 +410,7 @@ export default function KpiList() {
                 objective_month_main_id,
                 planning_period: planningPeriodFormatted,
                 departmentId: data.unit.data.id,
+                departmentName,
                 monthlyPeriodId: data.planning_period.data.id,
                 componentType: COMPONENT_TYPE.CREATE,
             },
@@ -528,21 +529,20 @@ export default function KpiList() {
 
     // Load lại khi đổi page/limit
     useEffect(() => {
-        if(canSearchWithUnit){
-            handleSearch();
-        }
-    }, [page, limit, unitType, canSearchWithUnit]);
+        handleSearch();
+    }, [page, limit, unitType]);
 
-    useEffect(()=>{
-                if(userInfo?.department_id){
-                    const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
-                    setSearchParams({
-                        ...searchParams,
-                        unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                    });
-                    setCanSearchWithUnit(true);
-                }
-    },[userInfo?.department_id, userProfile?.department_code]);
+    // Không set unit mặc định từ userInfo
+    // useEffect(()=>{
+    //             if(userInfo?.department_id){
+    //                 const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+    //                 setSearchParams({
+    //                     ...searchParams,
+    //                     unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+    //                 });
+    //                 setCanSearchWithUnit(true);
+    //             }
+    // },[userInfo?.department_id, userProfile?.department_code]);
 
     // Breadcrumb
     useEffect(() => {

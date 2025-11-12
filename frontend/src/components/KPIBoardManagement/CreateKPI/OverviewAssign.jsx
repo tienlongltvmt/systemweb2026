@@ -152,7 +152,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                             </Box>
                         )}
 
-                        {objectivesData.map((yearItem) => {
+                        {objectivesData?.map((yearItem) => {
                             const yearItemId = yearItem.obj_year_item_id;
                             const isYearOpen = openYearItems[yearItemId];
 
@@ -236,7 +236,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                             <Box className='overview-assign__kpi-container'>
                                                                 <Box className='overview-assign__kpi-table'>
                                                                     {/* Rows */}
-                                                                    {monthItem.kpi_data.map(
+                                                                    {monthItem.kpi_data?.map(
                                                                         (kpi, index) => (
                                                                             <Box
                                                                                 key={
