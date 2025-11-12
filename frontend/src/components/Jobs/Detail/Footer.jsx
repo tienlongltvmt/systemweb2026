@@ -739,10 +739,20 @@ const Footer = (props) => {
                                 size='medium'
                                 variant='outline'
                                 onClick={() => {
+                                    // service_ids từ objectiveData, convert sang string cho URL
+                                    let serviceIdStr = '';
+                                    if (Array.isArray(objectiveData.service_ids)) {
+                                        serviceIdStr = objectiveData.service_ids.join(',');
+                                    } else if (Array.isArray(objectiveData.service_id)) {
+                                        serviceIdStr = objectiveData.service_id.join(',');
+                                    } else if (objectiveData.service_id) {
+                                        serviceIdStr = String(objectiveData.service_id);
+                                    }
+                                    
                                     // Navigate sang màn preview target
                                     history.push({
                                         pathname: `${PATH_ROUTE.previewTarget}/${objectiveData.id}`,
-                                        search: `?service_id=${objectiveData.service_id}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
+                                        search: `?service_id=${serviceIdStr}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
                                         state: {
                                             backUrl: window.location.pathname, // URL hiện tại
                                         }

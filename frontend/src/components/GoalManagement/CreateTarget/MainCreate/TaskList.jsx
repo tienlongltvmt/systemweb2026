@@ -1,144 +1,227 @@
-import React, { useState, useEffect } from 'react';
-import { Box, Typography } from '@material-ui/core';
-import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
+import React, { useState, useEffect, useRef } from 'react';
+import { Box, Typography, Collapse } from '@material-ui/core';
+import { icons } from '@assets/index';
 import './index.scss';
 import { COMPONENT_TYPE } from '@components/GoalManagement/constant';
 import { useSelector } from 'react-redux';
 
 const TaskList = ({
     onSubItemClick,
-    dataSrc,
-    footerRef,
-    filterVersionsRef,
+    dataSrc = [],
     componentType = COMPONENT_TYPE.CREATE,
     selectedSubItemId = '',
     dataTargetSubmenu,
-    parentRecordId, // Thêm prop để detect khi chuyển bản ghi
+    parentRecordId,
+    objectiveData,
 }) => {
-    // Logic mới: KHÔNG còn cha-con, chỉ có flat list
-    const [activeItem, setActiveItem] = useState(null);
+    const [expandedCategories, setExpandedCategories] = useState([]);
+    const [activeSubItem, setActiveSubItem] = useState(null); // Chức năng nhiệm vụ CON đang active
+    const [activeParentItem, setActiveParentItem] = useState(null); // Chức năng nhiệm vụ CHA đang active
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const [compensatedHeight, setCompensatedHeight] = useState(0);
+    
+    // Safety check
+    if (!Array.isArray(dataSrc)) {
+        console.error('[TaskList] dataSrc is not an array:', dataSrc);
+        return null;
+    }
+    
+    // Tính số lượng mục tiêu năm cho mỗi task
+    const calculateObjectiveCount = (taskId) => {
+        if (!objectiveData?.objective_years) return 0;
+        return objectiveData.objective_years.filter(year => year.type_id === taskId).length;
+    };
+    
+    // Tính tổng số lượng cho CHA (sum các CON)
+    const calculateParentCount = (parentTask) => {
+        if (!parentTask.type_data || parentTask.type_data.length === 0) {
+            // Không có con, đếm chính nó
+            return calculateObjectiveCount(parentTask.id);
+        }
+        // Có con, tổng các con
+        return parentTask.type_data.reduce((sum, child) => {
+            return sum + calculateObjectiveCount(child.id);
+        }, 0);
+    };
     
     // Ref để track đã auto-select cho parentRecordId hiện tại chưa
-    const hasAutoSelectedRef = React.useRef({});
-    const previousRecordIdRef = React.useRef(parentRecordId);
-    const previousSelectedSubItemIdRef = React.useRef(selectedSubItemId);
+    const hasAutoSelectedRef = useRef({});
+    const previousRecordIdRef = useRef(parentRecordId);
 
     // Reset activeItem khi chuyển bản ghi (parentRecordId thay đổi)
     useEffect(() => {
         if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
             console.log('[TaskList] Record changed, resetting activeItem and auto-select flag');
-            setActiveItem(null);
+            setActiveSubItem(null);
+            setActiveParentItem(null);
+            // KHÔNG reset expandedCategories để giữ trạng thái mở/đóng khi chuyển record
+            // setExpandedCategories([]);
             // Clear flag để cho phép auto-select lại cho bản ghi mới
             delete hasAutoSelectedRef.current[previousRecordIdRef.current];
         }
         previousRecordIdRef.current = parentRecordId;
     }, [parentRecordId]);
 
-    // Auto-select item đầu tiên CHỈ 1 LẦN cho mỗi parentRecordId
+    // Auto-select CHA đầu tiên + CON đầu tiên CHỈ 1 LẦN cho mỗi parentRecordId
     useEffect(() => {
         // CHỈ auto-select khi:
         // 1. Có dataSrc
         // 2. KHÔNG có selectedSubItemId (không phải restore)
         // 3. Chưa auto-select cho parentRecordId này
-        // 4. activeItem chưa được set (để tránh re-trigger)
-        if (dataSrc?.length > 0 && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeItem) {
-            const firstItem = dataSrc[0];
-            console.log('[TaskList] Auto-selecting first item (once):', firstItem);
-            setActiveItem(firstItem.id);
-            onSubItemClick?.(firstItem.id, firstItem);
-            // Đánh dấu đã auto-select cho parentRecordId này
-            hasAutoSelectedRef.current[parentRecordId] = true;
-        }
-    }, [dataSrc, selectedSubItemId, parentRecordId, activeItem]);
-    
-    // Restore active item khi quay lại từ view (CHỈ khi selectedSubItemId thay đổi THỰC SỰ)
-    useEffect(() => {
-        // CHỈ restore khi:
-        // 1. selectedSubItemId có giá trị (không null/undefined)
-        // 2. selectedSubItemId THAY ĐỔI (khác với giá trị trước)
-        // 3. Khác với activeItem hiện tại
-        // 4. previousSelectedSubItemIdRef có giá trị (không phải lần đầu mount)
-        const hasChanged = selectedSubItemId && 
-                          selectedSubItemId !== previousSelectedSubItemIdRef.current &&
-                          previousSelectedSubItemIdRef.current !== undefined;
-        const needsUpdate = selectedSubItemId && activeItem !== selectedSubItemId;
-        
-        if (hasChanged && needsUpdate && dataSrc?.length > 0) {
-            const item = dataSrc?.find(item => item.id === selectedSubItemId);
-            if (item) {
-                console.log('[TaskList] Restoring item (changed):', item);
-                setActiveItem(selectedSubItemId);
-                onSubItemClick?.(selectedSubItemId, item);
+        // 4. activeSubItem chưa được set
+        if (dataSrc?.length > 0 && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeSubItem) {
+            const firstCategory = dataSrc[0];
+            
+            // Mở rộng category đầu tiên (ADD vào mảng, không replace)
+            setExpandedCategories(prev => 
+                prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
+            );
+            
+            // Lấy subItem đầu tiên từ type_data
+            const firstSubItem = firstCategory.type_data?.[0];
+            if (firstSubItem) {
+                console.log('[TaskList] Auto-selecting first parent + child:', firstCategory.id, firstSubItem.id);
+                setActiveParentItem(firstCategory.id);
+                setActiveSubItem(firstSubItem.id);
+                onSubItemClick?.(firstSubItem.id, firstSubItem);
+                
+                // Đánh dấu đã auto-select
+                hasAutoSelectedRef.current[parentRecordId] = true;
             }
         }
-        
-        // Cập nhật ref SAU KHI check
-        if (selectedSubItemId !== previousSelectedSubItemIdRef.current) {
-            previousSelectedSubItemIdRef.current = selectedSubItemId;
-        }
-    }, [selectedSubItemId, activeItem, dataSrc]);
+    }, [dataSrc, parentRecordId, selectedSubItemId, activeSubItem]);
 
-    // Sử dụng custom hook để tính toán chiều cao linh động cho TaskList
-    const dynamicTaskListHeight = useDynamicTaskListHeight({
-        headerHeight: 100, // Chiều cao header của MainLayout
-        pageTitleHeight: 50, // Giảm xuống để có thêm không gian
-        filterVersionsHeight: 80, // Giảm xuống
-        filterVersionsRef: filterVersionsRef, // Ref để đo chiều cao FilterVersions thực tế
-        searchHeight: 50, // Giảm xuống
-        tabHeight: 50, // Chiều cao của tabs (nếu có)
-        footerHeight: 0, // Fallback nếu không đo được
-        footerRef: footerRef, // Ref để đo chiều cao footer
-        paddingBottom: 10, // Giảm padding để có nhiều không gian hơn cho list
-        maxHeight: 550, // Set max để cân đối với "Mục tiêu năm" (550px)
-    });
-
+    // Restore selection khi có selectedSubItemId (back từ màn view)
     useEffect(() => {
-        setCompensatedHeight(dynamicTaskListHeight);
-    }, [dynamicTaskListHeight]);
+        if (selectedSubItemId && dataSrc?.length > 0) {
+            // Tìm subItem trong dataSrc
+            let foundParent = null;
+            let foundSubItem = null;
+            
+            for (const category of dataSrc) {
+                const subItem = category.type_data?.find(item => item.id === selectedSubItemId);
+                if (subItem) {
+                    foundParent = category;
+                    foundSubItem = subItem;
+                    break;
+                }
+            }
+            
+            if (foundParent && foundSubItem) {
+                console.log('[TaskList] Restoring selection:', foundParent.id, foundSubItem.id);
+                // Mở rộng category (ADD vào mảng, không replace)
+                setExpandedCategories(prev => 
+                    prev.includes(foundParent.id) ? prev : [...prev, foundParent.id]
+                );
+                setActiveParentItem(foundParent.id);
+                setActiveSubItem(foundSubItem.id);
+                onSubItemClick?.(foundSubItem.id, foundSubItem);
+            }
+        }
+    }, [selectedSubItemId, dataSrc]);
 
-    const handleItemClick = (itemId, itemData) => {
-        console.log('[TaskList] Item clicked:', { itemId, itemData });
-        setActiveItem(itemId);
-        onSubItemClick?.(itemId, itemData);
+    const toggleCategory = (categoryId) => {
+        // Luôn mở category (không toggle đóng)
+        setExpandedCategories((prev) =>
+            prev.includes(categoryId) ? prev : [...prev, categoryId]
+        );
+
+        const parentItem = dataSrc.find(item => item.id === categoryId);
+        
+        // Nếu category không có children, set active parent
+        if (parentItem && (!parentItem.type_data || parentItem.type_data.length === 0)) {
+            setActiveParentItem(categoryId);
+            setActiveSubItem(null);
+            onSubItemClick?.(categoryId, parentItem);
+        } else if (parentItem) {
+            // Có children → Luôn auto-select CON đầu tiên
+            const firstSubItem = parentItem.type_data?.[0];
+            if (firstSubItem) {
+                console.log('[TaskList] Category clicked, auto-selecting first child:', firstSubItem.id);
+                setActiveParentItem(categoryId);
+                setActiveSubItem(firstSubItem.id);
+                onSubItemClick?.(firstSubItem.id, firstSubItem);
+            }
+        }
+    };
+
+    const handleSubItemClick = (subItemId, subItemData) => {
+        setActiveParentItem(null);
+        setActiveSubItem(subItemId);
+        onSubItemClick?.(subItemId, subItemData);
     };
 
     return (
         <Box
+            className='task-list-container'
             style={{
-                height: '100%',
+                maxHeight: '500px',
+                height: '500px',
                 display: 'flex',
                 flexDirection: 'column',
-                flex: 1,
-                minHeight: 0,
+                gap: '16px',
+                overflowY: 'auto',
             }}
         >
-            <Box
-                className='task-list-container'
-                style={{
-                    maxHeight: '550px', // Fixed height để cân đối với "Mục tiêu năm"
-                    height: '550px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    flex: 1,
-                    minHeight: 0, // Cho phép flex item shrink
-                    overflowY: 'auto',
-                }}
-            >
-                {dataSrc?.length > 0 &&
-                    dataSrc.map((item) => (
+            {dataSrc?.length > 0 &&
+                dataSrc.map((category) => (
+                    <Box key={category.id}>
+                        {/* Category Header - Chức năng nhiệm vụ CHA */}
                         <Box 
-                            key={item.id}
-                            className={`category-item ${activeItem === item.id ? 'active' : ''}`} 
-                            onClick={() => handleItemClick(item.id, item)}
+                            className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} 
+                            onClick={() => toggleCategory(category.id)}
                         >
-                            <Typography className='category-title'>
-                                {item.code && `[${item.code}] `}{item.name}
+                            <Box display='flex' alignItems='center' justifyContent='space-between' flex={1}>
+                                <Typography className='category-title'>
+                                    {category.code ? `[${category.code}] ${category.name}` : category.name}
+                                </Typography>
+                                {/* Badge số lượng CHA */}
+                                <Typography className='category-number'>
+                                    {calculateParentCount(category)}
+                                </Typography>
+                            </Box>
+                            <Typography
+                                className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''}`}
+                            >
+                                {expandedCategories.includes(category.id) ? (
+                                    <img src={icons?.ArrowDownBlack} alt='arrow down' />
+                                ) : (
+                                    <img src={icons?.altArrowRight} alt='arrow right' />
+                                )}
                             </Typography>
                         </Box>
-                    ))}
-            </Box>
+
+                        {/* Sub Items - Chức năng nhiệm vụ CON (type_data) */}
+                        {category?.type_data?.length > 0 && (
+                            <Collapse
+                                className='collapse-item'
+                                in={expandedCategories.includes(category.id)}
+                            >
+                                {category.type_data.map((subItem) => {
+                                    const isActive = activeSubItem === subItem.id;
+                                    const subItemCount = calculateObjectiveCount(subItem.id);
+
+                                    return (
+                                        <Box
+                                            key={subItem.id}
+                                            className={`sub-item ${isActive ? 'active' : ''}`}
+                                            onClick={() => handleSubItemClick(subItem.id, subItem)}
+                                        >
+                                            <Box display='flex' alignItems='center' justifyContent='space-between' flex={1}>
+                                                <Typography className='sub-item-title'>
+                                                    {subItem.code ? `[${subItem.code}] ${subItem.name}` : subItem.name}
+                                                </Typography>
+                                                {/* Badge số lượng CON */}
+                                                <Typography className='category-number'>
+                                                    {subItemCount}
+                                                </Typography>
+                                            </Box>
+                                        </Box>
+                                    );
+                                })}
+                            </Collapse>
+                        )}
+                    </Box>
+                ))}
         </Box>
     );
 };
