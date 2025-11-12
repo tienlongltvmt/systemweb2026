@@ -106,7 +106,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
 
     {
         id: 2,
-        title: 'Tên bảng giao',
+        title: 'Tiêu đề bảng giao',
         key: 'name',
         minWidth: 225,
         isSortable: false,
@@ -135,15 +135,29 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
     },
 
     {
-        id: 4,
-        title: 'Kỳ khai báo',
-        key: 'monthly_period',
+        id: 6,
+        title: 'Mã phiên bản',
+        key: 'version',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box style={{ color: '#005FAF' }} onClick={() => handleVersion(row)}>{row?.version}</Box>;
+        },
+    },
+    
+    {
+        id: 7,
+        title: 'Mã tờ trình',
+        key: 'submission_code',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
             return (
-                <Box>
-                    {row?.monthly_period_id?.description ?? ''}
+                <Box
+                    style={{ color: '#005FAF' }}
+                    onClick={() => handleClickLink(row)}
+                >
+                    {row?.request_id?.name || ''}
                 </Box>
             );
         },
@@ -165,33 +179,19 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
     },
 
     {
-        id: 6,
-        title: 'Mã version',
-        key: 'version',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return <Box style={{ color: '#005FAF' }} onClick={() => handleVersion(row)}>{row?.version}</Box>;
-        },
-    },
-
-    unitType !=='assign-config' && ({
-        id: 7,
-        title: 'Mã tờ trình',
-        key: 'submission_code',
+        id: 4,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
             return (
-                <Box
-                    style={{ color: '#005FAF' }}
-                    onClick={() => handleClickLink(row)}
-                >
-                    {row?.request_id?.name || ''}
+                <Box>
+                    {row?.monthly_period_id?.description ?? ''}
                 </Box>
             );
         },
-    }),
+    },
 
     {
         id: 8,
