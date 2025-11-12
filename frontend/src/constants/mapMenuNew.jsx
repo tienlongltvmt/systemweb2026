@@ -498,7 +498,7 @@ export const MAP_MENU_OBJECT = {
     },
     [MAP_MENU_KEY.ASSIGN_CONFIG]: {
         pathRoute: PATH_ROUTE.kpiBoardManagement,
-        label: 'Bảng giao KPI',
+        label: 'Bảng giao chỉ tiêu (KPI)',
         key: MAP_MENU_KEY.ASSIGN_CONFIG,
     },
     [MAP_MENU_KEY.ASSIGN_DEPARTMENT_CONFIG]: {

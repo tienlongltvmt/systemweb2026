@@ -59,13 +59,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
 
             const handleEditKpi = (event) => {
                 handleEdit({
-                    year: event.year,
-                    month: event.month,
                     id: event.id,
-                    unit: event?.department_id?.name || '',
-                    state: event.state,
-                    version: event?.version,
-                    oldVersion: event?.old_version_id?.version || '',
                 });
             };
 
