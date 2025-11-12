@@ -20,6 +20,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
 import { toastSuccess } from '@commons/utils';
+import PopupApplicableMonth from './PopupApplicableMonth';
 
 export default function NewAdditionList(props) {
     const {
@@ -37,6 +38,8 @@ export default function NewAdditionList(props) {
         objectiveData,
         handleDeleteYearObjectiveFromState,
         handleEditYearObjectiveInState,
+        handleAddMonthObjectiveToState,
+        targetMonthList = [],
     } = props;
 
     const schema = Yup.object().shape({
@@ -69,7 +72,9 @@ export default function NewAdditionList(props) {
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
+    const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
+    const [yearObjectiveIdForApply, setYearObjectiveIdForApply] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const childData = useSelector((state) => state?.targetList?.childData);
     
@@ -280,6 +285,75 @@ export default function NewAdditionList(props) {
         setOpenDropdown(null);
     };
 
+    const handleApplicableMonth = (itemId) => {
+        handleClickTargetYear?.(itemId);
+        setYearObjectiveIdForApply(itemId);
+        setOpenApplyMonthPopup();
+        setOpenDropdown(null);
+    };
+
+    // Function sinh mã tự động cho mục tiêu tháng
+    const generateMonthObjectiveCode = (yearCode, sequenceNumber) => {
+        const paddedSequence = String(sequenceNumber).padStart(2, '0');
+        return `${yearCode}.${paddedSequence}`;
+    };
+
+    // Callback khi user chọn xong các kỳ trong popup "Áp dụng tháng"
+    const handleApplyMonths = (periodIds) => {
+        // Tìm mục tiêu năm hiện tại từ objectiveData
+        const yearObjective = objectiveData.objective_years?.find(
+            y => (y.temp_id || y.id) === yearObjectiveIdForApply
+        );
+        
+        if (!yearObjective) {
+            console.error('Year objective not found');
+            return;
+        }
+
+        const yearObjectiveName = yearObjective.name;
+        const yearObjectiveCode = yearObjective.code;
+
+        // Tính sequence number max hiện tại trong TOÀN BỘ year objective
+        const extractSequenceNumber = (code) => {
+            const parts = code?.split('.');
+            if (parts && parts.length >= 2) {
+                return parseInt(parts[parts.length - 1], 10) || 0;
+            }
+            return 0;
+        };
+
+        const existingMaxSequence = (yearObjective.detail_data || []).reduce((max, period) => {
+            const periodMax = (period.detail_data || []).reduce((innerMax, goal) => {
+                const seq = extractSequenceNumber(goal.code);
+                return seq > innerMax ? seq : innerMax;
+            }, 0);
+            return periodMax > max ? periodMax : max;
+        }, 0);
+
+        // Tạo mục tiêu tháng cho từng kỳ đã chọn
+        let currentSequence = existingMaxSequence;
+        periodIds.forEach(periodId => {
+            currentSequence += 1;
+            const monthObjectiveCode = generateMonthObjectiveCode(yearObjectiveCode, currentSequence);
+
+            // Thêm mục tiêu tháng
+            if (handleAddMonthObjectiveToState) {
+                handleAddMonthObjectiveToState(
+                    yearObjectiveIdForApply,
+                    periodId,
+                    {
+                        name: yearObjectiveName, // Tên = tên mục tiêu năm
+                        code: monthObjectiveCode,
+                    }
+                );
+            }
+        });
+
+        // Đóng popup
+        setOpenApplyMonthPopup();
+        toastSuccess(`Đã thêm mục tiêu vào ${periodIds.length} kỳ!`);
+    };
+
     // Close dropdown when clicking outside
     useEffect(() => {
         const handleClickOutside = (event) => {
@@ -471,6 +545,28 @@ export default function NewAdditionList(props) {
 
                                     {/* Icon action */}
                                     <Box className='g-action' onClick={(e) => e.stopPropagation()}>
+                                        {/* Button Áp dụng tháng - chỉ hiện nếu chưa áp dụng */}
+                                        {!item.applied_for_months && !isReadOnly && (
+                                            <ButtonIconText
+                                                onClick={() => handleApplicableMonth(item.id)}
+                                                style={{
+                                                    alignItems: 'center',
+                                                    width: '115px',
+                                                    height: 'unset',
+                                                    padding: '5px 14px',
+                                                    background: 'transparent',
+                                                    borderRadius: '50px',
+                                                    border: '1px solid #005FAF',
+                                                }}
+                                                styleTitle={{
+                                                    color: '#005FAF',
+                                                    fontSize: '12px',
+                                                    fontWeight: '500',
+                                                }}
+                                                title='Áp dụng tháng'
+                                                className='btn-applicable-month'
+                                            />
+                                        )}
                                         {!isReadOnly && !isYearObjectiveDisabled &&
                                             <img
                                                 ref={(el) => (triggerRefs.current[item.id] = el)}
@@ -638,6 +734,18 @@ export default function NewAdditionList(props) {
                     </Typography>
                 </Box>
             </CommonDialog>
+
+            {/* Popup áp dụng tháng */}
+            <PopupApplicableMonth
+                open={isOpenApplyMonthPopup}
+                onClose={setOpenApplyMonthPopup}
+                yearObjectiveId={yearObjectiveIdForApply}
+                selectedTargetId={selectedTarget?.id}
+                getChildTarget={getChildTarget}
+                year={detailData?.year || '2025'}
+                targetMonthList={targetMonthList}
+                onApply={handleApplyMonths}
+            />
 
         </>
     );

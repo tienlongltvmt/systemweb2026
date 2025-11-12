@@ -106,6 +106,9 @@ export default function DeclarePlan() {
     // Resizable panels state
     const [leftPanelWidth, setLeftPanelWidth] = useState(50); // % width của panel trái
     const [isResizing, setIsResizing] = useState(false);
+    
+    // Header collapse state
+    const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
 
     // Lưu flag openChart khi navigate
     useEffect(() => {
@@ -1174,6 +1177,7 @@ export default function DeclarePlan() {
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
                     id={id}
+                    isCollapsed={isHeaderCollapsed}
                 />
 
                 <Box className='wrap-rounded rounded'>
@@ -1297,6 +1301,8 @@ export default function DeclarePlan() {
                                             draftRequests={draftRequests}
                                             planTimeFromQuery={queryParamsData.planTime}
                                             returnedToPool={returnedToPool}
+                                            onToggleHeaderCollapse={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
+                                            isHeaderCollapsed={isHeaderCollapsed}
                                         />
                                     )
                             }

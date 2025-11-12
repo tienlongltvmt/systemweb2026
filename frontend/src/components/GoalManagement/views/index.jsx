@@ -26,7 +26,14 @@ export default function ObjectiveDetailView() {
     const { id } = useParams();
     
     const searchParams = new URLSearchParams(location.search);
-    const serviceId = searchParams.get('service_id');
+    // service_id từ URL có thể là string "1,2" (mảng join) hoặc "1" (single)
+    const serviceIdParam = searchParams.get('service_id');
+    const serviceIds = serviceIdParam 
+        ? serviceIdParam.split(',').map(id => Number(id.trim())).filter(id => !isNaN(id))
+        : [];
+    const serviceIdKey = serviceIdParam || ''; // Dùng toàn bộ string "71,72" cho localStorage key
+    const serviceId = serviceIds.length > 0 ? serviceIds[0] : null; // ID đầu tiên cho backward compatible
+    
     const yearlyPeriodId = searchParams.get('yearly_period_id');
     const departmentId = searchParams.get('department_id');
     
@@ -76,7 +83,7 @@ export default function ObjectiveDetailView() {
             setIsInitialLoading(true);
             
             // Clear sessionStorage để không dùng data cũ
-            const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
+            const previewDataKey = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentId}`;
             try {
                 sessionStorage.removeItem(previewDataKey);
             } catch (error) {
@@ -98,7 +105,7 @@ export default function ObjectiveDetailView() {
                     params: {
                         filter_conditions: {
                             keyword: '',
-                            service_id: Number(serviceId),
+                            service_ids: serviceIds,
                         },
                     },
                 };
@@ -160,7 +167,7 @@ export default function ObjectiveDetailView() {
                     params: {
                         filter_conditions: {
                             keyword: '',
-                            service_id: Number(serviceId),
+                            service_ids: serviceIds,
                         },
                     },
                 };
@@ -282,15 +289,15 @@ export default function ObjectiveDetailView() {
     // Handlers
     const handleEdit = () => {
         // Navigate sang màn edit với đầy đủ query params và componentType
-        const editUrl = `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
+        const editUrl = `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`;
         history.push(editUrl, {
             componentType: COMPONENT_TYPE.EDIT, // Truyền EDIT để màn edit hiện đúng buttons
         });
     };
     
     const handleClose = () => {
-        // Clear sessionStorage
-        const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentId}`;
+        // Clear sessionStorage - dùng serviceIdKey (toàn bộ string)
+        const previewDataKey = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentId}`;
         try {
             sessionStorage.removeItem(previewDataKey);
         } catch (error) {
@@ -310,8 +317,8 @@ export default function ObjectiveDetailView() {
             // Nếu có backUrl, dùng nó. Nếu không, check id để quyết định path
             const editUrl = backUrl || (
                 (id && id !== 'null')
-                    ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
-                    : `${PATH_ROUTE.createTarget}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+                    ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
+                    : `${PATH_ROUTE.createTarget}/null?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentId}`
             );
             
             // Truyền lại componentType, departmentInfo, editType và objectiveData để màn create/edit hiển thị đúng

@@ -29,6 +29,10 @@ export default function PopupSelectYear(props) {
             return value !== null && value !== undefined;
         }),
         service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm CNNV', (value) => {
+            // Hỗ trợ cả single và multi select
+            if (Array.isArray(value)) {
+                return value.length > 0;
+            }
             return value !== null && value !== undefined;
         }),
     });
@@ -67,6 +71,20 @@ export default function PopupSelectYear(props) {
 
         const { term, unit, service_id } = data;
 
+        // service_id có thể là mảng (multi select) hoặc object (single select)
+        console.log('[PopupSelectYear] handleCreate - service_id from form:', service_id);
+        
+        let serviceIds = [];
+        if (Array.isArray(service_id)) {
+            // Multi select: [{id: 1, label: 'A'}, {id: 2, label: 'B'}]
+            serviceIds = service_id.map(item => Number(item.id));
+        } else if (service_id?.id) {
+            // Single select: {id: 1, label: 'A'}
+            serviceIds = [Number(service_id.id)];
+        }
+        
+        console.log('[PopupSelectYear] handleCreate - serviceIds parsed:', serviceIds);
+
         // Truyền đầy đủ thông tin về component cha để generate code/name/version
         onSubmit && onSubmit({
             department_id: Number(unit.id),
@@ -75,7 +93,7 @@ export default function PopupSelectYear(props) {
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
             yearly_period_description: term.label || term.data?.description, // Thêm description
-            service_id: Number(service_id.id),
+            service_ids: serviceIds, // Gửi mảng
         });
 
         // Đóng dialog hiện tại
@@ -171,8 +189,9 @@ export default function PopupSelectYear(props) {
                     error={errors?.service_id || ''}
                     control={control}
                     label='Nhóm CNNV'
-                    placeholder='Chọn 1 nhóm CNNV'
+                    placeholder='Chọn nhóm CNNV'
                     labelMarginBottom={12}
+                    isMulti={true}
                     apiConfig={{
                         customApi: getServiceInfoApi,
                         transformData: (response) => {

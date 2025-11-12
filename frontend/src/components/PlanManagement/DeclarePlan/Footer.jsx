@@ -143,7 +143,7 @@ const FooterCpn = ({
                 if (planId) {
                     history.push({
                         pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,
-                        state: { componentType: COMPONENT_TYPE.EDIT }
+                        state: { componentType: COMPONENT_TYPE.VIEW_DETAIL }
                     });
                 }
             };

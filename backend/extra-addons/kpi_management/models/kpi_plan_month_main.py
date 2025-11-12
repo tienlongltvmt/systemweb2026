@@ -450,6 +450,7 @@ class KpiPlanMonthMain(models.Model):
                                 'user_id': {
                                     'id': plan_item.request_id.user_id.id or 0,
                                     'name': plan_item.request_id.user_id.name or '',
+                                    'email': plan_item.request_id.user_id.email or '',
                                 },
                                 'display_type': plan_item.request_id.display_type or '',
                                 'deadline_date': plan_item.request_id.deadline_date or '',
@@ -1063,6 +1064,7 @@ class KpiPlanMonthMain(models.Model):
             'user_id': {
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
+                'email': request.user_id.email or '',
             },
             'display_type': request.display_type or '',
         }
