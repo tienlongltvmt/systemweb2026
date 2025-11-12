@@ -123,7 +123,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         id: 3,
         title: 'Mã bảng giao',
         key: 'code',
-        minWidth: 180,
+        minWidth: 225,
         isSortable: false,
         render: (row) => {
             return (

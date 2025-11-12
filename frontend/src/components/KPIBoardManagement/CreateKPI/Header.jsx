@@ -11,7 +11,14 @@ import { COMPONENT_TYPE } from '../constant';
 import BoxStatus from '@helpers/BoxStatus';
 
 export default function Header(props) {
-    const { planningPeriod = '', componentType = '', versionCode: versionCodeProp = '', oldVersionCode = '', stateAssign = '' } = props;
+    const { 
+        planningPeriod = '', 
+        componentType = '', 
+        versionCode: versionCodeProp = '', 
+        oldVersionCode = '', 
+        stateAssign = '',
+        departmentName = '' // Tên đơn vị sử dụng để sinh mã phiên bản
+    } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
     const getDefaultDate = () => {
@@ -39,19 +46,32 @@ export default function Header(props) {
         }
     });
 
-    // Generate mã version theo rule: KH.[YYYYMM].[01]
+    const normalizeDepartmentName = (value) => {
+        if (!value) return '';
+        return value
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^0-9a-zA-Z]/g, '')
+            .toUpperCase();
+    };
+
+    // Generate mã version theo rule: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
+    // Ví dụ: BG.CNTT.25.10.01
     const generateVersionCode = () => {
         if (planningPeriod && componentType === COMPONENT_TYPE.CREATE) {
             const [month, year] = planningPeriod.split('/');
             if (year && month) {
-                // Format: KH.YYYYMM.01
-                return `BG.${year}${month.padStart(2, '0')}.01`;
+                const yearSuffix = year.slice(-2);
+                const normalizedDept = normalizeDepartmentName(departmentName);
+                if (!normalizedDept) return '';
+                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
             }
         }
         return '';
     };
 
-    // Update form value khi planningPeriod hoặc versionCodeProp thay đổi
+    // Update form value khi planningPeriod, versionCodeProp hoặc departmentName thay đổi
     useEffect(() => {
         if (planningPeriod) {
             const [month, year] = planningPeriod.split('/');
@@ -65,7 +85,7 @@ export default function Header(props) {
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {

@@ -30,6 +30,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
+import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
 
 export default function Mainleft(props) {
     const {
@@ -59,6 +60,7 @@ export default function Mainleft(props) {
     const [searchText, setSearchText] = useState('');
     const [jobSelected, setJobSelected] = useState('');
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
+    const [isAllExpanded, setIsAllExpanded] = useState(false); // Track trạng thái expand all
     const mainLeftRef = useRef(null);
     const hasInitialized = useRef(false); // Track xem đã init lần đầu chưa
     const treeDataFromRedux = useSelector((state) => state?.planList?.treeData); // Data từ API (Redux)
@@ -188,6 +190,54 @@ export default function Mainleft(props) {
             ...prev,
             [requestId]: !prev[requestId]
         }));
+    };
+
+    /**
+     * Toggle expand/collapse tất cả các cấp
+     */
+    const toggleExpandAll = () => {
+        if (isAllExpanded) {
+            // Collapse all
+            setExpandedCategories([]);
+            setExpandedMonthItems([]);
+            setExpandedRequests({});
+            setIsAllExpanded(false);
+        } else {
+            // Expand all
+            if (!mergedTreeData || !Array.isArray(mergedTreeData)) return;
+            
+            // Expand tất cả categories
+            const allCategoryIds = mergedTreeData.map(cat => cat.id);
+            setExpandedCategories(allCategoryIds);
+            
+            // Expand tất cả monthItems
+            const allMonthItemIds = [];
+            mergedTreeData.forEach(cat => {
+                cat.month_items?.forEach(month => {
+                    allMonthItemIds.push(month.id);
+                });
+            });
+            setExpandedMonthItems(allMonthItemIds);
+            
+            // Expand tất cả requests có children
+            const allRequestsWithChildren = {};
+            mergedTreeData.forEach(cat => {
+                cat.month_items?.forEach(month => {
+                    const findRequestsWithChildren = (requests) => {
+                        requests?.forEach(req => {
+                            if (req.children && req.children.length > 0) {
+                                allRequestsWithChildren[req.id] = true;
+                                // Đệ quy cho children
+                                findRequestsWithChildren(req.children);
+                            }
+                        });
+                    };
+                    findRequestsWithChildren(month.requests);
+                });
+            });
+            setExpandedRequests(allRequestsWithChildren);
+            setIsAllExpanded(true);
+        }
     };
 
     /**
@@ -572,13 +622,40 @@ export default function Mainleft(props) {
             </CommonDialog>
 
             <Box className='main-left rounded' ref={mainLeftRef} style={{height: '100%'}}>
-                <Box style={{ marginBottom: 12 }}>
-                    <InputSearchOutline
-                        value={searchText}
-                        setValue={setSearchText}
-                        handleSearch={() => { handleGetDataTreeList(searchText); }}
-                        placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
-                    />
+                <Box style={{ 
+                    marginBottom: 12,
+                    display: 'flex',
+                    gap: '8px',
+                    alignItems: 'center'
+                }}>
+                    <Box style={{ flex: 1 }}>
+                        <InputSearchOutline
+                            value={searchText}
+                            setValue={setSearchText}
+                            handleSearch={() => { handleGetDataTreeList(searchText); }}
+                            placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
+                        />
+                    </Box>
+                    
+                    {/* Button Expand/Collapse All */}
+                    <Box
+                        onClick={toggleExpandAll}
+                        style={{
+                            cursor: 'pointer',
+                            padding: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
+                        }}
+                        title={isAllExpanded ? 'Đóng tất cả' : 'Mở tất cả'}
+                    >
+                        {isAllExpanded ? (
+                            <MdUnfoldLess size={24} color='#005FAF' />
+                        ) : (
+                            <MdUnfoldMore size={24} color='#005FAF' />
+                        )}
+                    </Box>
                 </Box>
 
                 <Box

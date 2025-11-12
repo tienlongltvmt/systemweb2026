@@ -34,9 +34,11 @@
     font-size: 12px;
     font-weight: 500;
     color: #677383;
-    background-color: #f5f5f5;
+    background-color: #E8E8E8; // Đổi màu đậm hơn để dễ phân biệt
     padding: 4px 8px;
-    border-radius: 4px;
+    border-radius: 12px; // Bo tròn nhiều hơn
+    min-width: 24px;
+    text-align: center;
 }
 
 .collapse-item {

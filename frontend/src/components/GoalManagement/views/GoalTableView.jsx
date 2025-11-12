@@ -287,7 +287,11 @@ export default function GoalTableView(props) {
             const flattened = [];
             (tasks || []).forEach(task => {
                 flattened.push(task);
-                if (task.children && task.children.length > 0) {
+                // API mới dùng type_data thay vì children
+                if (task.type_data && task.type_data.length > 0) {
+                    flattened.push(...flattenTasks(task.type_data, level + 1));
+                } else if (task.children && task.children.length > 0) {
+                    // Fallback cho API cũ
                     flattened.push(...flattenTasks(task.children, level + 1));
                 }
             });

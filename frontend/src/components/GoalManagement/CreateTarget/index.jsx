@@ -41,7 +41,16 @@ export default function CreateTarget() {
     const location = useLocation();
     
     const searchParams = new URLSearchParams(location.search);
-    const serviceId = searchParams.get('service_id');
+    // service_id từ URL có thể là string "1,2" (mảng join) hoặc "1" (single)
+    const serviceIdParam = searchParams.get('service_id');
+    const serviceIds = serviceIdParam 
+        ? serviceIdParam.split(',').map(id => Number(id.trim())).filter(id => !isNaN(id))
+        : [];
+    const serviceIdKey = serviceIdParam || ''; // Dùng toàn bộ string "71,72" cho localStorage key
+    const serviceId = serviceIds.length > 0 ? serviceIds[0] : null; // ID đầu tiên cho backward compatible
+    
+    console.log('[CreateTarget] Parsed service IDs:', { serviceIdParam, serviceIds, serviceIdKey, serviceId });
+    
     const yearlyPeriodId = searchParams.get('yearly_period_id');
     const departmentIdFromUrl = searchParams.get('department_id');
 
@@ -78,8 +87,8 @@ export default function CreateTarget() {
         setSelectedTarget(target);
     };
 
-    // LocalStorage key cho draft data
-    const DRAFT_OBJECTIVE_KEY = `draft_objective_${serviceId}_${yearlyPeriodId}_${departmentIdFromUrl}`;
+    // LocalStorage key cho draft data - dùng serviceIdKey (toàn bộ string) để tránh trùng
+    const DRAFT_OBJECTIVE_KEY = `draft_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentIdFromUrl}`;
     
     // Function load draft từ localStorage
     const loadDraftFromLocalStorage = () => {
@@ -87,6 +96,21 @@ export default function CreateTarget() {
             const savedDraft = localStorage.getItem(DRAFT_OBJECTIVE_KEY);
             if (savedDraft) {
                 const parsed = JSON.parse(savedDraft);
+                
+                // Migration: Chuyển service_id (cũ) sang service_ids (mới)
+                if (parsed.service_id !== undefined && !parsed.service_ids) {
+                    console.log('[CreateTarget] Migrating draft: service_id → service_ids');
+                    parsed.service_ids = typeof parsed.service_id === 'number' 
+                        ? [parsed.service_id] 
+                        : [];
+                    delete parsed.service_id; // Xóa field cũ
+                }
+                
+                // Đảm bảo service_ids luôn là mảng
+                if (!Array.isArray(parsed.service_ids)) {
+                    parsed.service_ids = [];
+                }
+                
                 return parsed;
             }
         } catch (error) {
@@ -100,7 +124,7 @@ export default function CreateTarget() {
         code: '',
         name: '',
         version: '',
-        service_id: serviceId ? Number(serviceId) : null,
+        service_ids: serviceIds.length > 0 ? serviceIds : [], // Mảng service IDs
         edit_type: 'year',
         yearly_period_id: yearlyPeriodId ? Number(yearlyPeriodId) : null,
         department_id: null,
@@ -320,7 +344,11 @@ export default function CreateTarget() {
                 code: detailData.code || prev.code,
                 name: detailData.name || prev.name,
                 version: detailData.version || prev.version,
-                service_id: detailData.service_id?.id || prev.service_id,
+                service_ids: Array.isArray(detailData.service_ids) 
+                    ? detailData.service_ids 
+                    : (Array.isArray(detailData.service_id) 
+                        ? detailData.service_id 
+                        : (detailData.service_id?.id ? [detailData.service_id.id] : prev.service_ids)),
                 yearly_period_id: detailData.yearly_period_id?.id || prev.yearly_period_id,
                 department_id: detailData.department_id?.id || prev.department_id,
                 department_name: detailData.department_id?.name || prev.department_name,
@@ -468,7 +496,7 @@ export default function CreateTarget() {
         setIsLoadingPreview(true);
         
         // Lưu data vào sessionStorage để khi F5 vẫn có data
-        const previewDataKey = `preview_objective_${serviceId}_${yearlyPeriodId}_${departmentIdFromUrl}`;
+        const previewDataKey = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentIdFromUrl}`;
         try {
             sessionStorage.setItem(previewDataKey, JSON.stringify({
                 objectiveData: objectiveData,
@@ -489,7 +517,7 @@ export default function CreateTarget() {
                 
             history.push({
                 pathname: previewPath,
-                search: `?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                search: `?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
                 state: {
                     objectiveData: objectiveData,
                     listMissionFunction: listMissionFunction,
@@ -497,8 +525,8 @@ export default function CreateTarget() {
                     targetMonthList: targetMonthList,
                     selectedTarget: selectedTarget,
                     backUrl: (id && id !== 'null')
-                        ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`
-                        : `${PATH_ROUTE.createTarget}/null?service_id=${serviceId}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                        ? `${PATH_ROUTE.createTarget}/${id}?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`
+                        : `${PATH_ROUTE.createTarget}/null?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
                     componentType: componentTypeNew,
                     departmentInfo: departmentInfo,
                     editType: editTypeFromState,
@@ -518,7 +546,7 @@ export default function CreateTarget() {
             params: {
                 filter_conditions: {
                     keyword: (searchValue || '').trim(),
-                    service_id: serviceId ? Number(serviceId) : null,
+                    service_ids: serviceIds, // Dùng mảng serviceIds
                 },
             },
         };
@@ -630,6 +658,56 @@ export default function CreateTarget() {
         }));
     };
 
+    // Handler thêm mục tiêu tháng vào state
+    const handleAddMonthObjectiveToState = (yearId, monthlyPeriodId, monthObjectiveData) => {
+        setObjectiveData(prev => {
+            const updatedYears = prev.objective_years.map(year => {
+                if ((year.temp_id || year.id) === yearId) {
+                    const updatedYear = { ...year };
+                    
+                    // Đảm bảo detail_data tồn tại
+                    if (!updatedYear.detail_data) {
+                        updatedYear.detail_data = [];
+                    }
+                    
+                    // Tìm hoặc tạo monthly_period trong detail_data
+                    const monthlyPeriodIndex = updatedYear.detail_data.findIndex(
+                        item => item.monthly_period_id === monthlyPeriodId
+                    );
+                    
+                    if (monthlyPeriodIndex === -1) {
+                        // Tạo mới monthly_period
+                        updatedYear.detail_data.push({
+                            monthly_period_id: monthlyPeriodId,
+                            detail_data: [{
+                                ...monthObjectiveData,
+                                temp_id: Date.now()
+                            }]
+                        });
+                    } else {
+                        // Thêm vào monthly_period đã có
+                        const existingGoals = updatedYear.detail_data[monthlyPeriodIndex].detail_data || [];
+                        updatedYear.detail_data[monthlyPeriodIndex].detail_data = [
+                            ...existingGoals,
+                            {
+                                ...monthObjectiveData,
+                                temp_id: Date.now() + existingGoals.length
+                            }
+                        ];
+                    }
+                    
+                    return updatedYear;
+                }
+                return year;
+            });
+            
+            return {
+                ...prev,
+                objective_years: updatedYears
+            };
+        });
+    };
+
     // Handler xóa mục tiêu tháng khỏi state
     const handleDeleteMonthObjectiveFromState = (yearId, monthItemId) => {
         setObjectiveData(prev => {
@@ -721,7 +799,7 @@ export default function CreateTarget() {
                 id: Number(id),
                 params: {
                     data: {
-                        service_id: dataToSend.service_id,
+                        service_ids: dataToSend.service_ids || [], // Gửi mảng
                         objective_year_item: objective_year_item
                     }
                 }
@@ -805,7 +883,7 @@ export default function CreateTarget() {
                 id: Number(id),
                 params: {
                     data: {
-                        service_id: dataToSend.service_id,
+                        service_ids: dataToSend.service_ids || [], // Gửi mảng
                         objective_year_item: objective_year_item
                     }
                 }
@@ -1126,6 +1204,7 @@ export default function CreateTarget() {
                     handleAddYearObjectiveToState={handleAddYearObjectiveToState}
                     handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
                     handleEditYearObjectiveInState={handleEditYearObjectiveInState}
+                    handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
                     handleDeleteMonthObjectiveFromState={handleDeleteMonthObjectiveFromState}
                     handleEditMonthObjectiveInState={handleEditMonthObjectiveInState}
                     handleSaveObjective={handleSaveObjective}

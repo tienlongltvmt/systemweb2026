@@ -36,6 +36,7 @@ export default function CreateKPI() {
     const [objectiveMonthMainId, setObjectiveMonthMainId] = useState();
     const [relatedAssignIds, setRelatedAssignIds] = useState([]);
     const [departmentId, setDepartmentId] = useState();
+    const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
     const [versionCode, setVersionCode] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
@@ -131,6 +132,11 @@ export default function CreateKPI() {
                     if (oldVersion) setOldVersionCode(oldVersion);
                     const state = data?.state;
                     setStateAssign(state);
+                    // Lấy tên đơn vị từ API response
+                    const deptName = data?.department_id?.name || data?.department?.name || '';
+                    if (deptName) {
+                        setDepartmentName(deptName);
+                    }
                     // Chỉ set componentType = 'EDIT' nếu chưa có componentType từ location.state
                     // Kiểm tra location.state trước để tránh override componentType đã được truyền từ bên ngoài
                     const stateFromLocation = location.state || {};
@@ -163,6 +169,7 @@ export default function CreateKPI() {
             planning_period = '',
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
+            departmentName: stateDepartmentName,
             monthlyPeriodId: stateMonthlyPeriodId,
             state: stateFromLocation,
         } = state;
@@ -197,14 +204,32 @@ export default function CreateKPI() {
         if (stateFromLocation) {
             setStateAssign(stateFromLocation);
         }
+        if (stateDepartmentName) {
+            setDepartmentName(stateDepartmentName);
+        }
     }, [location.state]);
 
     // Tạo version code giống Header khi CREATE
+    // Format: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
+    // Ví dụ: BG.CNTT.25.10.01
+    const normalizeDepartmentName = (value) => {
+        if (!value) return '';
+        return value
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^0-9a-zA-Z]/g, '')
+            .toUpperCase();
+    };
+
     const generateVersionCode = () => {
         if (planningPeriod && componentType === 'CREATE') {
             const [month, year] = planningPeriod.split('/');
             if (year && month) {
-                return `BG.${year}${String(month).padStart(2, '0')}.01`;
+                const normalizedDept = normalizeDepartmentName(departmentName);
+                if (!normalizedDept) return '';
+                const yearSuffix = year.slice(-2);
+                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
             }
         }
         return '';
@@ -263,7 +288,7 @@ export default function CreateKPI() {
                   objective_month_main_id: objectiveMonthMainId,
                   related_assign_ids: relatedAssignIds,
                   department_id: departmentId,
-                  version: versionCode, // KH.YYYYMM.01
+                  version: versionCode, // BG.[Unit].YY.MM.01
                   items,
               };
 
@@ -277,42 +302,15 @@ export default function CreateKPI() {
                 const result = res?.data?.result;
                 if (result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp bảng giao thành công');
-                    const state = result?.DATA?.record?.state;
-                    setStateAssign(state);
-                    // Lưu lại assign id khi lưu nháp thành công ở chế độ CREATE
-                    if (!isUpdate) {
-                        const newId = result?.DATA?.record?.id;
-                        if (newId) setCreatedAssignId(newId);
-                    }
-                    if (isUpdate) {
-                        setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
-                    }
-
-                    // Mode EDIT, sau khi lưu nháp gọi lại getListKpiApi với selected_ids để cập nhật cột phải
-                    if (isUpdate) {
-                        try {
-                            const selectedIds = Array.from(getUsedKpiIds());
-                            getListKpiApi({
-                                login: userInfo?.login,
-                                params: {
-                                    keyword: '',
-                                    selected_ids: selectedIds,
-                                },
-                            }).then((resp) => {
-                                const apiData = resp?.data?.result?.DATA;
-                                if (Array.isArray(apiData)) {
-                                    setKpiList(apiData);
-                                }
-                            });
-                        } catch (e) {}
+                    if (!assignId && result?.DATA?.record?.id) {
+                        setCreatedAssignId(result?.DATA?.record?.id);
                     }
                 } else {
-                    toastFail('Đã có lỗi khi lưu nháp bảng giao');
+                    toastFail(result?.MESSAGE || 'Đã có lỗi khi lưu nháp bảng giao');
                 }
-                
             })
-            .catch((err) => {
-                console.error('[CreateKPI] createAssignApi error:', err);
+            .catch((error) => {
+                console.error('[CreateKPI] createAssignApi error:', error);
                 toastFail('Đã có lỗi khi lưu nháp bảng giao');
             })
             .finally(() => {
@@ -629,6 +627,7 @@ export default function CreateKPI() {
                     versionCode={versionCode} 
                     oldVersionCode={oldVersionCode} 
                     stateAssign={stateAssign}
+                    departmentName={departmentName}
                 />
                 <Box className='wrap-rounded rounded'>
                     
