@@ -390,6 +390,11 @@ class KPIAssignMonthMain(models.Model):
                                     'id': assign_item.kpi_id.id,
                                     'name': assign_item.kpi_id.kpi_name or '',
                                     'code': assign_item.kpi_id.kpi_code or '',
+                                    'type': assign_item.kpi_id.kpi_type or '',
+                                    'unit_id': {
+                                        'id': assign_item.kpi_id.kpi_unit_id.id or 0,
+                                        'name': assign_item.kpi_id.kpi_unit_id.name or '',
+                                    },
                                 },
                                 'item_id': assign_item.id,
                                 'objective_year_item_id': assign_item.objective_year_item_id.id,
