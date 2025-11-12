@@ -6,6 +6,7 @@ import Header from './Header';
 import ZoneLeft from './ZoneLeft';
 import ZoneRight from './ZoneRight';
 import Footer from './Footer';
+import OverviewAssign from './OverviewAssign';
 
 import './index.scss';
 
@@ -41,6 +42,8 @@ export default function CreateKPI() {
 
     const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
+
+    const [isOverview, setIsOverview] = useState(false);
 
     // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
     const getUsedKpiIds = () => {
@@ -507,6 +510,11 @@ export default function CreateKPI() {
         }
     };
 
+    /* Hàm xử lý tổng quan */
+    const handleOverview = () => {
+        setIsOverview(true);
+    }
+
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
     const getAvailableKpiList = () => {
         if (!Array.isArray(kpiList) || kpiList.length === 0) {
@@ -642,14 +650,22 @@ export default function CreateKPI() {
                     
                     <Footer 
                         zoneLeftRef={zoneLeftRef}
-                        onEdit={() => setComponentType('EDIT')}
                         componentType={componentType}
                         stateAssign={stateAssign}
+                        onEdit={() => setComponentType('EDIT')}
                         onSaveDraft={handleSaveDraft}
                         onSubmit={handleSubmitForApproval}
+                        onOverview={handleOverview}
                     />
                 </Box>
             </Box>
+            <OverviewAssign 
+                open={isOverview} 
+                onClose={() => 
+                    setIsOverview(false)
+                }
+                objectivesData={objectivesData}
+            />
         </MainLayout>
     );
 }

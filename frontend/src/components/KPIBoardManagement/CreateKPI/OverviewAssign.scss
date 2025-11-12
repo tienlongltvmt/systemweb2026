@@ -1,0 +1,179 @@
+.overview-assign {
+    &__header {
+        padding: 10px 24px 0px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    &__title {
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    &__close-button {
+        color: #929ba6;
+    }
+
+    &__content {
+        padding: 8px 24px 24px 24px;
+        max-height: 70vh;
+        overflow: auto;
+    }
+
+    &__empty {
+        text-align: center;
+        padding: 40px;
+
+        &-text {
+            color: #666;
+            font-size: 14px;
+        }
+    }
+
+    // Level 1: Year Item
+    &__year-item {
+        margin-bottom: 16px;
+    }
+
+    &__year-header {
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        background-color: #F2F6FA;
+        border-radius: 12px;
+    }
+
+    &__year-icon {
+        width: 20px;
+        height: 20px;
+        margin-right: 8px;
+    }
+
+    &__year-title {
+        font-weight: 600;
+        font-size: 16px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+        flex: 1;
+    }
+
+    // Level 2: Month Item
+    &__month-item {
+        padding: 10px 0px 10px 0px;
+    }
+
+    &__month-header {
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        background: #f2f6fa8a;
+        border-radius: 12px;
+        margin-left: 40px;
+    }
+
+    &__month-icon {
+        width: 18px;
+        height: 18px;
+        margin-right: 8px;
+    }
+
+    &__month-title {
+        font-size: 14px;
+        font-weight: 500;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+        flex: 1;
+    }
+
+    // Level 3: KPI Data
+    &__kpi-container {
+        padding: 10px 0px 10px 0px;
+        background-color: #fff;
+    }
+
+    &__kpi-empty {
+        color: #999;
+
+        font-style: italic;
+    }
+
+    &__kpi-header-wrapper {
+        margin-bottom: 16px;
+        overflow: hidden;
+    }
+
+    &__kpi-table {
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    &__kpi-header {
+        display: flex;
+        padding: 10px 12px;
+    }
+
+    &__kpi-header-col {
+        font-weight: 600;
+
+        &--col6 {
+            flex: 0 0 50%; // 6/12
+        }
+
+        &:last-child {
+            display: flex;
+        }
+    }
+
+    &__kpi-header-cell {
+        font-weight: 600;
+
+        flex: 1;
+    }
+
+    &__kpi-row {
+        display: flex;
+        padding: 10px 12px;
+
+
+        &--even {
+            background-color: #fff;
+        }
+
+        &--odd {
+            background-color: #fafafa;
+        }
+    }
+
+    &__kpi-col {
+        padding-left: 50px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+
+        &--col6 {
+            flex: 0 0 50%; // 6/12
+        }
+
+        &:last-child {
+            padding-left: 0;
+            gap: 0;
+        }
+    }
+
+    &__kpi-cell {
+
+        flex: 1;
+    }
+}
