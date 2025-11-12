@@ -42,7 +42,10 @@ export default function ListWork(props) {
         movedRequestIds = new Set(), 
         onDropToPool, 
         draftRequests = {},
-        planTimeFromQuery // Format: "MM/YYYY"
+        planTimeFromQuery, // Format: "MM/YYYY"
+        returnedToPool = [], // Items được kéo từ Mainleft về
+        onToggleHeaderCollapse, // Callback để toggle header
+        isHeaderCollapsed = false // Trạng thái header collapsed
     } = props;
     const history = useHistory();
 
@@ -52,7 +55,6 @@ export default function ListWork(props) {
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
-    const [compensatedHeight, setCompensatedHeight] = useState(0);
     const [expandedItems, setExpandedItems] = useState({});
 
     /**
@@ -72,9 +74,23 @@ export default function ListWork(props) {
      * - Ẩn items có ID trong movedRequestIds
      * - Ẩn parent nếu tất cả children đã moved
      * - Giữ parent nếu còn children chưa moved (để hiển thị children còn lại)
+     * - Sort: Tasks trong kỳ lập kế hoạch lên đầu
      */
     const filteredWorkList = React.useMemo(() => {
-        if (!workListStore || !Array.isArray(workListStore)) return workListStore;
+        // Merge workListStore với returnedToPool
+        const mergedWorkList = [...(workListStore || [])];
+        
+        // Thêm items từ returnedToPool (nếu chưa có trong workListStore)
+        if (returnedToPool && Array.isArray(returnedToPool)) {
+            returnedToPool.forEach(returnedItem => {
+                const exists = mergedWorkList.some(w => w.id === returnedItem.id);
+                if (!exists) {
+                    mergedWorkList.push(returnedItem);
+                }
+            });
+        }
+        
+        if (!mergedWorkList || !Array.isArray(mergedWorkList)) return mergedWorkList;
         
         const filterRequests = (requests, parentRequest = null) => {
             return requests.map(request => {
@@ -109,9 +125,34 @@ export default function ListWork(props) {
             });
         };
 
-        const filtered = filterRequests([...workListStore]);
+        const filtered = filterRequests(mergedWorkList);
+        
+        // Sort: Tasks trong kỳ lập kế hoạch lên đầu
+        const planStartDate = detailData?.monthly_period_id?.start_date;
+        const planEndDate = detailData?.monthly_period_id?.to_date;
+        
+        if (planStartDate && planEndDate) {
+            const start = moment(planStartDate).startOf('day');
+            const end = moment(planEndDate).endOf('day');
+            
+            filtered.sort((a, b) => {
+                const aDeadline = a.deadline_date ? moment(a.deadline_date) : null;
+                const bDeadline = b.deadline_date ? moment(b.deadline_date) : null;
+                
+                const aInRange = aDeadline && aDeadline.isBetween(start, end, null, '[]');
+                const bInRange = bDeadline && bDeadline.isBetween(start, end, null, '[]');
+                
+                // a trong kỳ, b không → a lên trước
+                if (aInRange && !bInRange) return -1;
+                // b trong kỳ, a không → b lên trước
+                if (!aInRange && bInRange) return 1;
+                // Cả 2 cùng trong hoặc cùng ngoài → giữ nguyên thứ tự
+                return 0;
+            });
+        }
+        
         return filtered;
-    }, [workListStore, movedRequestIds]);
+    }, [workListStore, movedRequestIds, detailData?.monthly_period_id, returnedToPool]);
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // header chung
@@ -133,18 +174,6 @@ export default function ListWork(props) {
         const compensationFactor = 1 / scale;
         return Math.round(dynamicListHeight * compensationFactor);
     };
-
-    // Cập nhật chiều cao khi dynamicListHeight thay đổi hoặc window resize
-    useEffect(() => {
-        const updateHeight = () => {
-            setCompensatedHeight(getZoomCompensatedHeight());
-        };
-
-        updateHeight();
-        window.addEventListener('resize', updateHeight);
-        
-        return () => window.removeEventListener('resize', updateHeight);
-    }, [dynamicListHeight]);
 
     const handleSearch = () => {
         getWorkList(searchText);
@@ -217,6 +246,22 @@ export default function ListWork(props) {
     };
 
     /**
+     * Navigate sang màn tạo sub-request
+     * @param {number} requestId - ID của request cha
+     */
+    const handleCreateSubRequest = (requestId) => {
+        history.push({
+            pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
+            state: {
+                componentType,
+                pageRoot: PAGE_ROOT.PLAN,
+                planId: id,
+                backUrl: window.location.pathname + window.location.search,
+            },
+        });
+    };
+
+    /**
      * Format date sang DD/MM/YYYY
      * @param {string} date - Date string cần format
      * @returns {string} Date đã format hoặc '-'
@@ -227,37 +272,26 @@ export default function ListWork(props) {
     };
 
     /**
-     * Kiểm tra xem deadline_date có cùng tháng/năm với kỳ lập kế hoạch không
+     * Kiểm tra xem deadline_date có nằm trong kỳ lập kế hoạch không
      * @param {string} deadlineDate - Ngày hoàn thành
-     * @returns {boolean} True nếu cùng tháng và cùng năm
+     * @returns {boolean} True nếu deadline nằm trong [start_date, to_date]
      */
-    const isSameMonthAsPlanPeriod = (deadlineDate) => {
+    const isInPlanPeriod = (deadlineDate) => {
         if (!deadlineDate) return false;
         
-        const deadlineMoment = moment(deadlineDate);
-        const deadlineMonth = deadlineMoment.month(); // 0-11
-        const deadlineYear = deadlineMoment.year();
+        const deadline = moment(deadlineDate);
         
-        let planMonth, planYear;
+        // Lấy start_date và to_date từ detailData
+        const planStartDate = detailData?.monthly_period_id?.start_date;
+        const planEndDate = detailData?.monthly_period_id?.to_date;
         
-        // Lấy tháng/năm từ detailData (nếu có id)
-        if (detailData?.monthly_period_id?.start_date) {
-            const planMoment = moment(detailData.monthly_period_id.start_date);
-            planMonth = planMoment.month(); // 0-11
-            planYear = planMoment.year();
-        } 
-        // Lấy từ planTimeFromQuery (nếu không có id, format: "MM/YYYY")
-        else if (planTimeFromQuery) {
-            const [monthStr, yearStr] = planTimeFromQuery.split('/');
-            planMonth = parseInt(monthStr) - 1; // Convert to 0-11
-            planYear = parseInt(yearStr);
-        } 
-        else {
-            return false;
-        }
+        if (!planStartDate || !planEndDate) return false;
         
-        // So sánh cả tháng VÀ năm
-        return deadlineMonth === planMonth && deadlineYear === planYear;
+        const start = moment(planStartDate).startOf('day');
+        const end = moment(planEndDate).endOf('day');
+        
+        // Check deadline có nằm trong khoảng [start, end] không
+        return deadline.isBetween(start, end, null, '[]');
     };
 
     /**
@@ -284,15 +318,14 @@ export default function ListWork(props) {
     const renderTaskItem = (item, level = 0, parentItem = null) => {
         const hasChildren = item?.children && item.children.length > 0;
         const isExpanded = expandedItems[item.id];
-        const isHighlight = isSameMonthAsPlanPeriod(item.deadline_date);
+        const isHighlight = isInPlanPeriod(item.deadline_date);
 
         return (
             <React.Fragment key={item.id}>
                 <Box
                     className='t-row'
                     style={{ 
-                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
-                        background: isHighlight ? '#FFEDED' : 'transparent'
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0'
                     }}
                     draggable
                     onDragStart={(e) => {
@@ -403,10 +436,22 @@ export default function ListWork(props) {
                                 <Box style={{ width: '16px', flexShrink: 0 }} />
                             )}
 
-                            <Typography className='txt-code-work' style={{ marginLeft: '4px' }}>
+                            <Typography 
+                                className='txt-code-work' 
+                                style={{ 
+                                    marginLeft: '4px',
+                                    background: isHighlight ? '#FFEB3B' : 'transparent',
+                                    padding: isHighlight ? '2px 4px' : '0',
+                                    borderRadius: isHighlight ? '2px' : '0',
+                                    lineHeight: '1',
+                                    display: 'inline-flex',
+                                    alignItems: 'center'
+                                }}
+                            >
                                 <img
                                     src={getIconByType(item?.type)}
                                     alt={item?.type || '#'}
+                                    style={{ marginRight: '4px' }}
                                 />
                                 {item.name}
                             </Typography>
@@ -422,27 +467,61 @@ export default function ListWork(props) {
                                 overflow: 'hidden',
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
-                                cursor: 'pointer'
+                                cursor: 'pointer',
+                                background: isHighlight ? '#FFEB3B' : 'transparent',
+                                padding: isHighlight ? '2px 4px' : '0',
+                                borderRadius: isHighlight ? '2px' : '0',
+                                lineHeight: '1',
+                                display: 'inline-block'
                             }}
                         >
                             {item.name_request}
                         </Typography>
                     </Tooltip>
 
-                    <Typography
+                    <Box
                         className='txt-complete-date'
                         style={{ 
                             width: '110px',
-                            color: isHighlight ? '#EE0000' : '#677383',
-                            fontSize: '12px',
-                            fontWeight: isHighlight ? 600 : 400,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: level === 0 ? 'space-between' : 'flex-start',
                             flexShrink: 0,
-                            alignSelf: 'start',
-                            textAlign: 'center'
+                            alignSelf: 'start'
                         }}
                     >
-                        {formatDate(item.deadline_date)}
-                    </Typography>
+                        <Typography
+                            style={{ 
+                                color: '#677383',
+                                fontSize: '12px',
+                                background: isHighlight ? '#FFEB3B' : 'transparent',
+                                padding: isHighlight ? '2px 4px' : '0',
+                                borderRadius: isHighlight ? '2px' : '0',
+                                lineHeight: '1',
+                                display: 'inline-block'
+                            }}
+                        >
+                            {formatDate(item.deadline_date)}
+                        </Typography>
+                        {/* Dấu + chỉ hiển thị ở cấp 1 (root level) */}
+                        {level === 0 && (
+                            <Typography
+                                style={{ 
+                                    color: '#677383',
+                                    fontSize: '16px',
+                                    fontWeight: 400,
+                                    cursor: 'pointer',
+                                    marginRight: '8px'
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleCreateSubRequest(item.id);
+                                }}
+                            >
+                                +
+                            </Typography>
+                        )}
+                    </Box>
                 </Box>
 
                 {/* Render task con nếu được mở */}
@@ -469,40 +548,120 @@ export default function ListWork(props) {
                     minHeight: 0,
                 }}
             >
-                <Box className='header-action'>
-                    <InputSearchOutline
-                        value={searchText}
-                        setValue={setSearchText}
-                        handleSearch={handleSearch}
-                        placeholder='Công việc'
-                    />
+                <Box className='header-action' style={{ 
+                    display: 'flex',
+                    gap: '8px',
+                    alignItems: 'center',
+                    justifyContent: 'space-between'
+                }}>
+                    <Box style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1 }}>
+                        <InputSearchOutline
+                            value={searchText}
+                            setValue={setSearchText}
+                            handleSearch={handleSearch}
+                            placeholder='Công việc'
+                        />
 
-                    <ButtonIconText
-                        iconSvg={icons.iconPlusBlue}
+                        <ButtonIconText
+                            iconSvg={icons.iconPlusBlue}
+                            style={{
+                                alignItems: 'center',
+                                width: 'auto',
+                                minWidth: '140px',
+                                height: 'unset',
+                                padding: '8px 16px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                                whiteSpace: 'nowrap'
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '12px',
+                                fontWeight: '500',
+                                marginLeft: '8px',
+                                whiteSpace: 'nowrap'
+                            }}
+                            iconStyle={{
+                                width: 18,
+                                height: 18,
+                            }}
+                            title='Thêm công việc'
+                            className='btn-add-work'
+                            onClick={(e) => onAddWork(e)}
+                            disabled={isReadOnly}
+                        />
+                    </Box>
+
+                    {/* Toggle button ở bên phải */}
+                    <Box
+                        onClick={onToggleHeaderCollapse}
                         style={{
-                            alignTtems: 'center',
-                            width: '146px',
-                            height: 'unset',
-                            padding: '7px 12px',
-                            background: 'transparent',
-                            borderRadius: '50px',
-                            border: '1px solid #005FAF',
+                            cursor: 'pointer',
+                            padding: '6px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0
                         }}
-                        styleTitle={{
-                            color: '#005FAF',
-                            fontSize: '12px',
-                            fontWeight: '500',
-                            marginLeft: '8px',
-                        }}
-                        iconStyle={{
-                            with: 18,
-                            height: 18,
-                        }}
-                        title='Thêm công việc'
-                        className='btn-add-work'
-                        onClick={(e) => onAddWork(e)}
-                        disabled={isReadOnly}
-                    />
+                        title={isHeaderCollapsed ? 'Mở rộng header' : 'Thu gọn header'}
+                    >
+                        {!isHeaderCollapsed ? (
+                            // Đang hiển thị → Icon THU NHỎ (2 arrow VÀO NHAU)
+                            <svg
+                                width='20'
+                                height='20'
+                                viewBox='0 0 20 20'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                            >
+                                {/* Arrow 1 - từ góc trên phải vào trong */}
+                                <path
+                                    d='M16 3L12 7L16 7M12 3L12 7'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                                
+                                {/* Arrow 2 - từ góc dưới trái vào trong */}
+                                <path
+                                    d='M4 17L8 13L4 13M8 17L8 13'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        ) : (
+                            // ĐÃ thu nhỏ → Icon MỞ RỘNG (2 arrow RA NGOÀI)
+                            <svg
+                                width='20'
+                                height='20'
+                                viewBox='0 0 20 20'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                            >
+                                {/* Arrow 1 - trên phải hướng ra góc */}
+                                <path
+                                    d='M12 3L16 3L16 7M12 7L16 3'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                                
+                                {/* Arrow 2 - dưới trái hướng ra góc */}
+                                <path
+                                    d='M8 17L4 17L4 13M8 13L4 17'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        )}
+                    </Box>
                 </Box>
 
                 <Typography
@@ -553,8 +712,8 @@ export default function ListWork(props) {
                     onDragOver={(e) => e.preventDefault()}
                     style={{
                         minHeight: 180,
-                        maxHeight: `${compensatedHeight}px`,
-                        height: `${compensatedHeight}px`,
+                        maxHeight: 480,
+                        height: '100%',
                         overflowY: 'auto',
                         display: 'flex',
                         flexDirection: 'column',

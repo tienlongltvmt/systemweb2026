@@ -380,7 +380,7 @@ export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.mai
 export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;
 export const API_CHECK_CREATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/check_create`;
 
-export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_assign_list`;
+export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_list`;
 export const API_EXPORT_EXCEL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/export_assign`;
 export const API_GET_DETAIL_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_assign_detail`;
 export const API_GET_CLONE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/clone_assign`;
@@ -400,4 +400,28 @@ export const API_GET_DIVISION_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.as
 export const API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_division_assign_data_for_create`;
 export const API_CREATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_division_assign`;
 export const API_UPDATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_division_assign`;
-export const API_NEW_GET_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
+
+// Check case tạo bảng giao
+export const API_CHECK_CREATE_KPI_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/check_create`;
+
+// Danh sách KPI
+export const API_GET_LIST_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_kpi_list`;
+
+// Tạo bảng giao
+export const API_CREATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_assign`;
+
+// Chi tiết bảng giao
+export const API_GET_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
+
+// Cập nhật bảng giao
+export const API_UPDATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_assign`;
+
+// Tạo tờ trình
+export const API_ASINGN_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;
+
+
+// Tạo version mới
+export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_new_version`;
+
+// Xóa bảng giao
+export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;

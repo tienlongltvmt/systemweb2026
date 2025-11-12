@@ -9,6 +9,7 @@ from odoo.tools.misc import get_lang
 from odoo.osv import expression
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import pytz
 
 
 class KpiPlanMonthMain(models.Model):
@@ -21,7 +22,7 @@ class KpiPlanMonthMain(models.Model):
     item_ids = fields.One2many('kpi.plan.month.item',
                                'plan_id')
     old_version_id = fields.Many2one('kpi.plan.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -34,9 +35,9 @@ class KpiPlanMonthMain(models.Model):
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
@@ -145,12 +146,22 @@ class KpiPlanMonthMain(models.Model):
 
     # Tạo kế hoạch
     def create_plan(self, data, submit=False):
+        monthly_period_id = data.get('monthly_period_id', False)
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period:
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        else:
+            self.validate_editable(monthly_period)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+            raise ValidationError('Không thể tạo mới Kế hoạch!')
         plan_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
             'old_version_id': data.get('old_version_id', False),
             'version': data.get('version', False),
-            'monthly_period_id': data.get('monthly_period_id', False),
+            'monthly_period_id': monthly_period_id,
             'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
             'related_plan_ids': [(6, 0, data.get('related_plan_ids', []))],
             'department_id': data.get('department_id', False),
@@ -171,6 +182,18 @@ class KpiPlanMonthMain(models.Model):
         return {
             'record': plan.get_detail()
         }
+
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
+    def validate_editable(self, monthly_period):
+        local_date = self.get_local_date()
+        if monthly_period and monthly_period.modify_deadline and local_date > monthly_period.modify_deadline:
+            raise ValidationError(f'Đã quá hạn chỉnh sửa kỳ kế hoạch!')
 
     def get_lastest_child_plans(self, departments, monthly_period_id):
         active_plan_count = 0
@@ -210,6 +233,9 @@ class KpiPlanMonthMain(models.Model):
         return active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids
 
     def create_new_version(self, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.monthly_period_id.id)
+        if action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade':
+            raise ValidationError('Không thể nâng cấp phiên bản Kế hoạch!')
         plan_val = {
             'code': code,
             'name': name,
@@ -256,6 +282,9 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def update_plan(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
+        self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []
         item_ids = []
@@ -416,6 +445,13 @@ class KpiPlanMonthMain(models.Model):
                                 },
                                 'name': plan_item.request_id.name or '',
                                 'date_assigned': plan_item.request_id.date_assigned or '',
+                                'type': plan_item.request_id.type or '',
+                                'expect_work_result': plan_item.request_id.expect_work_result or '',
+                                'user_id': {
+                                    'id': plan_item.request_id.user_id.id or 0,
+                                    'name': plan_item.request_id.user_id.name or '',
+                                },
+                                'display_type': plan_item.request_id.display_type or '',
                                 'deadline_date': plan_item.request_id.deadline_date or '',
                                 'name_request': plan_item.request_id.name_request or '',
                                 'parent': {
@@ -980,16 +1016,13 @@ class KpiPlanMonthMain(models.Model):
         return request.id
 
     def get_request_for_plan(self, filter_conditions=None):
-        # Lọc: ((Là người tạo và chưa có đơn vị thực hiện) hoặc đơn vị thực hiện là đơn vị làm kế hoạch) và (Loại là task hoặc dịch vụ hỗ trợ) và trạng thái khác Hủy/ Từ chối
-        #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu, nhóm theo công việc cha
-        request_env = self.env['request.request']
+        # Lọc: ((Là người tạo và chưa có đơn vị thực hiện) hoặc đơn vị thực hiện là đơn vị làm kế hoạch) và (Loại là task hoặc dịch vụ hỗ trợ) và (trạng thái khác Hủy/ Từ chối) và chưa đc gán cho kế hoạch (khác hủy/ từ chối) nào
+        #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu (FE), nhóm theo công việc cha
         department_id = filter_conditions.get('department_id', False)
-        monthly_period_id = filter_conditions.get('monthly_period_id', False)
         keyword = filter_conditions.get('keyword', False)
-        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
-        if not department_id or not monthly_period:
-            raise ValidationError('Thiếu tham số ID đơn vị hoặc Kỳ kế hoạch!')
-        domain = [('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
+        plan_request_ids = self.env['kpi.plan.month.item'].search(
+            [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
+        domain = [('id', 'not in', plan_request_ids), ('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
                              ('assign_department', '=', False),
                              ('assign_department', '=', department_id)]
@@ -998,53 +1031,38 @@ class KpiPlanMonthMain(models.Model):
             domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
                                               ('name_request', 'ilike',
                                                keyword)]])
-        # dùng query để sort
-        query = self.env['request.request']._where_calc(domain)
-        tables, where_clause, where_params = query.get_sql()
-        query = f'''
-            SELECT request_request.id FROM request_request request_request
-            WHERE {where_clause}
-            GROUP BY request_request.id, request_request.deadline_date
-            ORDER BY CASE 
-                WHEN request_request.deadline_date BETWEEN '{monthly_period.start_date}' AND '{monthly_period.to_date}' THEN 0
-                ELSE 1
-            END,
-            request_request.deadline_date;
-        '''
-        self._cr.execute(query, where_params)
-        query_result = self._cr.fetchall()
-        record_ids = []
-        if query_result and query_result is not None:
-            record_ids = [rec[0] for rec in query_result]
-        request_records = request_env.browse(record_ids)
+        request_records = self.env['request.request'].search(domain)
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    data_group[parent.id] = {
-                        'id': parent.id,
-                        'name': parent.name or '',
-                        'name_request': parent.name_request or '',
-                        'deadline_date': parent.deadline_date or '',
-                        'children': []
-                    }
-                data_group[parent.id]['children'].append({
-                    'id': rec.id,
-                    'name': rec.name or '',
-                    'name_request': rec.name_request or '',
-                    'deadline_date': rec.deadline_date or '',
-                })
+                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data['children'] = []
+                    data_group[parent.id] = parent_request_data
+                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
             else:
                 if rec.id not in data_group:
-                    data_group[rec.id] = {
-                        'id': rec.id,
-                        'name': rec.name or '',
-                        'name_request': rec.name_request or '',
-                        'deadline_date': rec.deadline_date or '',
-                        'children': []
-                    }
+                    request_data = self._get_request_general_data(rec)
+                    request_data['children'] = []
+                    data_group[rec.id] = request_data
         results = list(data_group.values())
         return {
             'data': results,
+        }
+
+    def _get_request_general_data(self, request):
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'name_request': request.name_request or '',
+            'date_assigned': request.date_assigned or '',
+            'deadline_date': request.deadline_date or '',
+            'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+            },
+            'display_type': request.display_type or '',
         }

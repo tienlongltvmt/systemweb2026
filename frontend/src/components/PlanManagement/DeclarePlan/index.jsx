@@ -43,6 +43,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
 import { checkCreatePlanApi } from '@services/apis/planListApi';
+import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 import GanttPreview from './GanttTimeline/GanttPreview';
 
 export default function DeclarePlan() {
@@ -50,16 +51,7 @@ export default function DeclarePlan() {
     const userInfo = getUserInfoAruze();
     const location = useLocation();
     const history = useHistory();
-    const DEFAULT_COMPONENT_TYPE = COMPONENT_TYPE.VIEW_DETAIL;
-
-    const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
-    const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
-    const pageRoot = location?.state?.pageRoot || '';
-    const monthItemId = location?.state?.monthItemId || '';
-    const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
-        componentTypeNew
-    );
-
+    
     // id lấy từ url
     const { id } = useParams();
 
@@ -71,6 +63,21 @@ export default function DeclarePlan() {
         departmentName: decodeURIComponent(queryParams.get('department_name') || ''),
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
     };
+
+    // Xác định DEFAULT_COMPONENT_TYPE dựa trên URL
+    // - Nếu không có id và có query params → CREATE mode
+    // - Nếu có id hoặc không có gì → VIEW_DETAIL mode
+    const DEFAULT_COMPONENT_TYPE = !id && queryParamsData.departmentId && queryParamsData.monthlyPeriodId
+        ? COMPONENT_TYPE.CREATE
+        : COMPONENT_TYPE.VIEW_DETAIL;
+
+    const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
+    const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
+    const pageRoot = location?.state?.pageRoot || '';
+    const monthItemId = location?.state?.monthItemId || '';
+    const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
+        componentTypeNew
+    );
 
     const objectiveMonthItemDetail = useSelector(
         (state) => state?.planList?.objectiveMonthItemDetail
@@ -89,8 +96,46 @@ export default function DeclarePlan() {
     const [informationWork, setInformationWork] = useState(null);
     const [selectedMonthItemId, setSelectedMonthItemId] = useState(null);
     const [planDataFromQuery, setPlanDataFromQuery] = useState(null); // Data từ API khi có query params
+    const [monthlyPeriodDetail, setMonthlyPeriodDetail] = useState(null); // Monthly period detail cho CREATE mode
     const [isLoadingSavePlan, setIsLoadingSavePlan] = useState(false); // Loading khi save/update plan
     const [isPreviewMode, setIsPreviewMode] = useState(false); // Control preview mode (toggle view)
+    // Data từ Mainleft (đã merge draft) để dùng cho GanttPreview
+    const [mergedTreeDataFromMainleft, setMergedTreeDataFromMainleft] = useState(null);
+    const [shouldAutoOpenChart, setShouldAutoOpenChart] = useState(false); // Flag để nhớ cần mở chart
+    
+    // Resizable panels state
+    const [leftPanelWidth, setLeftPanelWidth] = useState(50); // % width của panel trái
+    const [isResizing, setIsResizing] = useState(false);
+    
+    // Header collapse state
+    const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+
+    // Lưu flag openChart khi navigate
+    useEffect(() => {
+        if (location?.state?.openChart === true) {
+            setShouldAutoOpenChart(true);
+        }
+    }, [location?.state?.openChart]);
+
+    // Auto mở chart SAU KHI có data
+    useEffect(() => {
+        if (shouldAutoOpenChart && (detailData?.items || mappedTreeData?.length > 0)) {
+            setIsPreviewMode(true);
+            setShouldAutoOpenChart(false); // Reset flag
+            
+            // Clear location.state để tránh auto-open lại khi F5
+            if (location?.state?.openChart) {
+                history.replace({
+                    pathname: location.pathname,
+                    search: location.search,
+                    state: {
+                        ...location.state,
+                        openChart: undefined, // Clear openChart flag
+                    }
+                });
+            }
+        }
+    }, [shouldAutoOpenChart, detailData?.items, mappedTreeData]);
 
     /**
      * Set chứa IDs của các items từ API đã bị kéo về ListWork
@@ -180,18 +225,63 @@ export default function DeclarePlan() {
                 id: yearItem.obj_year_item_id,
                 name: `${yearItem.obj_year_item_code}. ${yearItem.obj_year_item_name}`,
                 code: yearItem.obj_year_item_code,
-                month_items: yearItem.obj_month_items.map((monthItem) => ({
-                    id: monthItem.id,
-                    name: `${monthItem.code}. ${monthItem.name}`,
-                    code: monthItem.code,
-                    requests: [], // Ban đầu chưa có request
-                })),
+                month_items: yearItem.obj_month_items.map((monthItem) => {
+                    // Build parent-child structure từ flat requests array
+                    const allRequests = monthItem.requests || [];
+                    
+                    // Tạo map để dễ lookup
+                    const requestMap = new Map();
+                    allRequests.forEach(req => {
+                        requestMap.set(req.id, {
+                            ...req,
+                            children: []
+                        });
+                    });
+                    
+                    // Build tree: add children vào parent
+                    const rootRequests = [];
+                    allRequests.forEach(req => {
+                        const mappedReq = requestMap.get(req.id);
+                        if (req.parent && req.parent.id && req.parent.id !== 0) {
+                            // Có parent → add vào parent.children
+                            const parentReq = requestMap.get(req.parent.id);
+                            if (parentReq) {
+                                parentReq.children.push(mappedReq);
+                            } else {
+                                // Parent không tồn tại trong list → coi như root
+                                rootRequests.push(mappedReq);
+                            }
+                        } else {
+                            // Không có parent hoặc parent.id = 0 → root request
+                            rootRequests.push(mappedReq);
+                        }
+                    });
+                    
+                    // Filter ra các requests đã bị kéo về ListWork (giống Case 1)
+                    const filterRemovedRequests = (requests) => {
+                        return requests.filter(req => {
+                            if (removedFromMainleft.has(req.id)) return false;
+                            if (req.children && req.children.length > 0) {
+                                req.children = filterRemovedRequests(req.children);
+                            }
+                            return true;
+                        });
+                    };
+                    
+                    const filteredRequests = filterRemovedRequests(rootRequests);
+                    
+                    return {
+                        id: monthItem.id,
+                        name: `${monthItem.code}. ${monthItem.name}`,
+                        code: monthItem.code,
+                        requests: filteredRequests,
+                    };
+                }),
             }));
         }
         
         return treeData || [];
     }, [id, treeData, detailData?.items, planDataFromQuery, removedFromMainleft]);
-
     /**
      * State lưu draft requests chưa save API
      * Format: { 
@@ -212,11 +302,18 @@ export default function DeclarePlan() {
     const [movedRequestIds, setMovedRequestIds] = useState(new Set());
 
     /**
-     * Sync movedRequestIds với items từ detailData (API get_detail)
+     * Array chứa items được kéo từ Mainleft về ListWork
+     * Dùng để merge với workListStore trong ListWork
+     */
+    const [returnedToPool, setReturnedToPool] = useState([]);
+
+    /**
+     * Sync movedRequestIds với items từ detailData hoặc objectives_data
      * Khi có plan detail, các items đã được gán vào plan phải ẩn khỏi ListWork
      * Extract tất cả request IDs (bao gồm cả children) từ cấu trúc lồng nhau
      */
     useEffect(() => {
+        // Case 1: Có detailData.items (từ get_detail API)
         if (detailData?.items && Array.isArray(detailData.items)) {
             const extractAllRequestIds = () => {
                 const ids = [];
@@ -239,7 +336,28 @@ export default function DeclarePlan() {
                 return newSet;
             });
         }
-    }, [detailData?.items]);
+        // Case 2: Có objectives_data (từ check_create API khi tạo mới)
+        else if (planDataFromQuery?.objectives_data && Array.isArray(planDataFromQuery.objectives_data)) {
+            const extractAllRequestIds = () => {
+                const ids = [];
+                planDataFromQuery.objectives_data.forEach(yearItem => {
+                    yearItem.obj_month_items?.forEach(monthItem => {
+                        monthItem.requests?.forEach(request => {
+                            ids.push(request.id);
+                        });
+                    });
+                });
+                return ids;
+            };
+
+            const itemIds = extractAllRequestIds();
+            setMovedRequestIds(prev => {
+                const newSet = new Set(prev);
+                itemIds.forEach(id => newSet.add(id));
+                return newSet;
+            });
+        }
+    }, [detailData?.items, planDataFromQuery?.objectives_data]);
 
     const refDetailData = useRef();
 
@@ -290,6 +408,7 @@ export default function DeclarePlan() {
             
             (async () => {
                 try {
+                    // Call API check_create
                     const response = await checkCreatePlanApi({
                         login: userInfo?.login,
                         params: {
@@ -301,8 +420,26 @@ export default function DeclarePlan() {
                     const result = response?.data?.result;
                     if (result?.RESULT === 'SUCCESS' && result?.DATA) {
                         setPlanDataFromQuery(result.DATA);
-                        if (result.DATA.objectives_data?.length > 0) {
-                            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+                        // Trong CREATE mode, luôn hiển thị ListWork (bên phải)
+                        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+                    }
+
+                    // Call API để lấy monthly_period detail
+                    const periodResponse = await getMonthlyPeriodListApi({
+                        login: userInfo?.login,
+                        params: {
+                            filter_conditions: {}
+                        }
+                    });
+
+                    const periodResult = periodResponse?.data?.result;
+                    if (periodResult?.RESULT === 'SUCCESS' && periodResult?.DATA?.data) {
+                        // Tìm period theo ID từ query params
+                        const period = periodResult.DATA.data.find(
+                            p => p.id === Number(queryParamsData.monthlyPeriodId)
+                        );
+                        if (period) {
+                            setMonthlyPeriodDetail(period);
                         }
                     }
                 } catch (error) {
@@ -408,9 +545,14 @@ export default function DeclarePlan() {
                 const currentMonthRequests = draftRequests[sourceMonthId] || [];
                 const isFromDraft = currentMonthRequests.some(r => r.id === request.id);
                 
+                // Trong CREATE mode (không có id), items từ API check_create cũng coi như "draft"
+                // vì chúng chưa được save, user có thể xóa bỏ tự do
+                const isCreateMode = !id;
+                const treatAsFromDraft = isFromDraft || isCreateMode;
+                
                 // Check trước xem parent có hết children không (để xóa cả parent ID)
                 let shouldDeleteParent = false;
-                if (parentRequestInMonth && isFromDraft) {
+                if (parentRequestInMonth && treatAsFromDraft) {
                     const parent = currentMonthRequests.find(r => r.id === parentRequestInMonth.id);
                     if (parent && parent.children) {
                         // Nếu sau khi xóa child này, parent không còn children → mark để xóa parent ID
@@ -419,8 +561,9 @@ export default function DeclarePlan() {
                     }
                 }
 
-                // Bước 1: Nếu là draft item → xóa khỏi draftRequests
+                // Bước 1: Xử lý theo loại item
                 if (isFromDraft) {
+                    // Case A: Items trong draftRequests → xóa khỏi draftRequests
                     setDraftRequests((prev) => {
                     const monthRequests = prev[sourceMonthId] || [];
 
@@ -461,8 +604,16 @@ export default function DeclarePlan() {
                         };
                     }
                     });
+                } else if (isCreateMode) {
+                    // Case B: CREATE mode - Items từ API check_create → add vào removedFromMainleft
+                    setRemovedFromMainleft(prev => {
+                        const allIds = getAllRequestIds(request);
+                        const newSet = new Set(prev);
+                        allIds.forEach(id => newSet.add(id));
+                        return newSet;
+                    });
                 } else {
-                    // Bước 1b: Item từ API → add vào removedFromMainleft để ẩn khỏi Mainleft
+                    // Case C: EDIT/VIEW mode - Item từ API → add vào removedFromMainleft để ẩn khỏi Mainleft
                     setRemovedFromMainleft(prev => {
                         const allIds = getAllRequestIds(request);
                         const newSet = new Set(prev);
@@ -487,7 +638,16 @@ export default function DeclarePlan() {
                     return newSet;
                 });
 
-                // Bước 3: Giữ nguyên trạng thái dropdown (không auto expand)
+                // Bước 3: Thêm item vào returnedToPool để hiển thị ở ListWork
+                // Không cần call API, chỉ cần merge với workListStore
+                setReturnedToPool(prev => {
+                    // Check duplicate
+                    const exists = prev.some(r => r.id === request.id);
+                    if (exists) return prev;
+                    return [...prev, request];
+                });
+
+                // Bước 4: Giữ nguyên trạng thái dropdown (không auto expand)
             }
         } catch (err) {
             // Error handling
@@ -708,7 +868,12 @@ export default function DeclarePlan() {
                     return newSet;
                 });
 
-                // Bước 3: Update removedFromMainleft
+                // Bước 3: Xóa khỏi returnedToPool (đã kéo sang Mainleft rồi)
+                setReturnedToPool(prev => {
+                    return prev.filter(r => !allIds.includes(r.id));
+                });
+
+                // Bước 4: Update removedFromMainleft
                 setRemovedFromMainleft(prev => {
                     const newSet = new Set(prev);
                     const requestIds = getAllRequestIds(request);
@@ -773,6 +938,58 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         }
     };
+
+    /**
+     * Handle resize panels - Start dragging
+     */
+    const handleMouseDown = (e) => {
+        e.preventDefault();
+        setIsResizing(true);
+    };
+
+    /**
+     * Handle resize panels - Dragging
+     */
+    const handleMouseMove = React.useCallback((e) => {
+        if (!isResizing) return;
+        
+        const container = document.querySelector('.wrap-drag-drop');
+        if (!container) return;
+        
+        const containerRect = container.getBoundingClientRect();
+        const containerWidth = containerRect.width;
+        const mouseX = e.clientX - containerRect.left;
+        
+        // Calculate percentage (min 20%, max 80%)
+        let newLeftWidth = (mouseX / containerWidth) * 100;
+        newLeftWidth = Math.max(20, Math.min(80, newLeftWidth));
+        
+        setLeftPanelWidth(newLeftWidth);
+    }, [isResizing]);
+
+    /**
+     * Handle resize panels - Stop dragging
+     */
+    const handleMouseUp = React.useCallback(() => {
+        setIsResizing(false);
+    }, []);
+
+    // Add event listeners for resize
+    useEffect(() => {
+        if (isResizing) {
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+            
+            return () => {
+                document.removeEventListener('mousemove', handleMouseMove);
+                document.removeEventListener('mouseup', handleMouseUp);
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            };
+        }
+    }, [isResizing, handleMouseMove, handleMouseUp]);
 
     /**
      * Handle "Trình hiệu lực"
@@ -960,6 +1177,7 @@ export default function DeclarePlan() {
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
                     id={id}
+                    isCollapsed={isHeaderCollapsed}
                 />
 
                 <Box className='wrap-rounded rounded'>
@@ -967,22 +1185,34 @@ export default function DeclarePlan() {
                     {isPreviewMode ? (
                         // Preview mode: Hiển thị Gantt Timeline thay thế Mainleft + ListWork
                         <Box style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
-                            <GanttPreview />
+                            <GanttPreview 
+                                treeData={mergedTreeDataFromMainleft || mappedTreeData} 
+                                planPeriod={
+                                    detailData?.monthly_period_id || 
+                                    monthlyPeriodDetail ||
+                                    planDataFromQuery?.lastest_version_detail?.monthly_period_id
+                                }
+                            />
                         </Box>
                     ) : (
                         // Normal mode: Hiển thị Mainleft + ListWork
                     <Box
                         className='wrap-drag-drop'
                         style={{
-                            gap:
-                            componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
-                                sidebarType === SIDEBAR_TYPE.HIDE
-                                    ? 0
-                                    : 12,
+                            display: 'flex',
+                            gap: 0,
+                            position: 'relative'
                         }}
                     >
+                        {/* Left Panel - Mainleft */}
+                        <Box style={{ 
+                            width: `${leftPanelWidth}%`,
+                            minWidth: '300px',
+                            flexShrink: 0,
+                            transition: isResizing ? 'none' : 'width 0.1s ease'
+                        }}>
                         <Mainleft
-                            key={componentTypeNew}
+                                key={componentTypeNew}
                             componentType={componentTypeNew}
                             isReadOnly={isReadOnly}
                             selectedMonthItemId={selectedMonthItemId}
@@ -992,19 +1222,50 @@ export default function DeclarePlan() {
                             onDropToMonth={handleDropToMonth}
                             onToggleMonthItemDetail={handleToggleMonthItemDetail}
                             onGetDetailWork={handleGetDetailWork}
-                            draftRequests={draftRequests}
-                            draftRequestIds={movedRequestIds}
-                            treeDataProp={mappedTreeData}
-                        />
+                                draftRequests={draftRequests}
+                                draftRequestIds={movedRequestIds}
+                                treeDataProp={mappedTreeData}
+                                onMergedTreeDataChange={setMergedTreeDataFromMainleft}
+                            />
+                        </Box>
 
+                        {/* Resizer Divider */}
+                        <Box
+                            onMouseDown={handleMouseDown}
+                            style={{
+                                width: '12px',
+                                cursor: 'col-resize',
+                                backgroundColor: 'transparent',
+                                flexShrink: 0,
+                                position: 'relative',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                '&:hover': {
+                                    backgroundColor: '#e0e0e0'
+                                }
+                            }}
+                        >
+                            <Box style={{
+                                width: '2px',
+                                height: '40px',
+                                backgroundColor: isResizing ? '#005FAF' : '#ccc',
+                                borderRadius: '2px',
+                                transition: 'background-color 0.2s'
+                            }} />
+                        </Box>
+
+                        {/* Right Panel - ListWork */}
                         <Box
                             className='main-right rounded'
                             style={{
+                                flex: 1,
+                                minWidth: '300px',
                                 width:
                                 componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
                                         ? '0px'
-                                        : '603px',
+                                        : 'auto',
                                 opacity:
                                 componentTypeNew === COMPONENT_TYPE.VIEW_DETAIL &&
                                     sidebarType === SIDEBAR_TYPE.HIDE
@@ -1039,6 +1300,9 @@ export default function DeclarePlan() {
                                             onDropToPool={handleDropToPool}
                                             draftRequests={draftRequests}
                                             planTimeFromQuery={queryParamsData.planTime}
+                                            returnedToPool={returnedToPool}
+                                            onToggleHeaderCollapse={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
+                                            isHeaderCollapsed={isHeaderCollapsed}
                                         />
                                     )
                             }

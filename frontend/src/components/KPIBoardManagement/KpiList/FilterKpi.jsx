@@ -31,6 +31,7 @@ export default function FilterKpi(props) {
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
+            planning: null,
             createDate: [],
             createUser: [],
         },
@@ -310,7 +311,7 @@ export default function FilterKpi(props) {
     const handleReset = () => {
         const resetParams = {
             searchText: '',
-            planning: new Date(),
+            planning: null,
             unit: null,
             status: null,
             createDate: [],
@@ -325,7 +326,7 @@ export default function FilterKpi(props) {
         // Reset form sử dụng react-hook-form reset method
         reset({
             contentSearch: '',
-            planning: new Date(),
+            planning: null,
             unit: null,
             status: null,
             createDate: [],
@@ -366,47 +367,45 @@ export default function FilterKpi(props) {
                         labelMarginBottom={12}
                     />
 
-                    {unitType !== UNIT_TYPE.DEPARTMENT_HEAD && (
-                        <DatePickerHelper
-                            preventClear={true}
-                            title='Kỳ giao'
-                            control={control}
-                            name='planning'
-                            error=''
-                            placeholder='Tất cả'
-                            FormatDateConfig="M/YYYY"
-                            labelMarginBottom={12}
-                            defaultValue={searchParams.planning}
-                            onlyMonthPicker
-                            isShowIcon={true}
-                            disablePast
-                            handleChangeDate={onChangePlanning}
-                            textFieldStyle={{
-                                border: '1px solid #E3E3E3',
-                                borderRadius: '8px',
-                                paddingLeft: '12px',
-                            }}
-                            styleTitle={{
-                                fontWeight: 500,
-                                color: '#151515',
-                                lineHeight: 1.5,
-                            }}
-                        />
-                    )}
-                    {unitType !== 'assign-config' && (
-                        <SelectFieldSearch
-                            name='unit'
-                            error=''
-                            control={control}
-                            label='Đơn vị'
-                            placeholder='Tất cả'
-                            value={searchParams.unit}
-                            dataOption={listDataUnit}
-                            labelMarginBottom={12}
-                            handleChange={onChangeUnit}
-                            onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
-                        />
-                    )}
+                   
+                    <DatePickerHelper
+                        preventClear={false}
+                        title='Kỳ khai báo'
+                        control={control}
+                        name='planning'
+                        error=''
+                        placeholder='Tất cả'
+                        FormatDateConfig="MM/YYYY"
+                        labelMarginBottom={12}
+                        defaultValue={searchParams.planning || null}
+                        onlyMonthPicker
+                        isShowIcon={true}
+                        disablePast={false}
+                        handleChangeDate={onChangePlanning}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: '8px',
+                            paddingLeft: '12px',
+                        }}
+                        styleTitle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            lineHeight: 1.5,
+                        }}
+                    />
+
+                    <SelectFieldSearch
+                        name='unit'
+                        error=''
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Tất cả'
+                        value={searchParams.unit}
+                        dataOption={listDataUnit}
+                        labelMarginBottom={12}
+                        handleChange={onChangeUnit}
+                        onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                    />
                     
 
                     <SelectFieldSearch

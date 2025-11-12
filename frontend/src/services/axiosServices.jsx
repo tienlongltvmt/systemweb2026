@@ -13,7 +13,7 @@ import { useHistory } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { toastFail } from '@commons/utils';
 import { useMsal } from '@azure/msal-react';
-import { API_GET_DETAIL_PLAN_LIST, API_GET_DETAIL_TARGET_LIST, API_NEW_GET_DETAIL_KPI } from './types/apiEndPoint';
+import { API_GET_DETAIL_PLAN_LIST, API_GET_DETAIL_TARGET_LIST, API_GET_ASSIGN_DETAIL } from './types/apiEndPoint';
 
 const name = 'name';
 const pass = 'name';
@@ -70,7 +70,7 @@ export const axiosBodyToAPI = async (method, uri, body, json = true, isLogged = 
             if (String(STATUS_CODE) === '04' && !uri.includes('hr.employee/get_contact_list')) {
                 toastFail(MESSAGE);
                 // tạm thời sẽ check trong 3 api detail ở kế hoạch- mục tiêu- kpi
-                const arrUrl = [API_GET_DETAIL_TARGET_LIST, API_GET_DETAIL_PLAN_LIST, API_NEW_GET_DETAIL_KPI ]
+                const arrUrl = [API_GET_DETAIL_TARGET_LIST, API_GET_DETAIL_PLAN_LIST, API_GET_ASSIGN_DETAIL ]
                 if(uri){
                     const splitUrl = uri.split('/v2/common');
                     const found = arrUrl.some(url => url.includes(splitUrl[1]));

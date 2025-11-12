@@ -13,8 +13,11 @@ const InputSearchOutline = (props) => {
         handleSearch,
         handleOnChange, 
         showSearchIcon = true,
+        isShowSearchIcon,
         height = 24,
         maxLength = 255,
+        readonly,
+        cursor
     } = props;
     const classes = useStyles();
 
@@ -29,6 +32,9 @@ const InputSearchOutline = (props) => {
         }
     };
 
+    const shouldShowSearchIcon =
+        typeof isShowSearchIcon === 'boolean' ? isShowSearchIcon : showSearchIcon;
+
     return (
         <TextField
             value={value}
@@ -37,12 +43,19 @@ const InputSearchOutline = (props) => {
                 [classes.contentInputDisable]: disabled,
             })}
             placeholder={placeholder}
-            inputProps={{ maxLength }}   
+            inputProps={{
+                maxLength,
+                style: cursor ? { cursor } : undefined,
+            }}
             InputProps={{
                 disableUnderline: true,
                 className: classes.search,
-                style: { height: height },
-                endAdornment: showSearchIcon ? (
+                style: { 
+                    height: height,
+                    cursor: cursor,
+                },
+                readOnly: readonly,
+                endAdornment: shouldShowSearchIcon ? (
                     <InputAdornment position='end' className={classes.iconRight}>
                         <img
                             className={classes.searchIcon}

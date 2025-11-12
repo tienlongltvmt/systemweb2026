@@ -19,13 +19,13 @@ export const stateOptions = [
     { id: 4, value: 4, label: 'dang_thuc_hien', key: 'doing' },
     { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
     { id: 6, value: 6, label: 'hoan_thanh', key: 'closed' },
-    { id: 7, value: 7, label: 'Lưu hồ sơ', key: 'save_request_request' },
+    // { id: 7, value: 7, label: 'Lưu hồ sơ', key: 'save_request_request' },
     { id: 8, value: 8, label: 'huy', key: 'flag_cancel' },
     { id: 9, value: 9, label: 'tu_choi', key: 'flag_reject' },
     { id: 10, value: 10, label: 'ban_nhap', key: 'draft' },
     { id: 12, value: 12, label: 'duyet', key: 'approved_request_request' },
     { id: 13, value: 13, label: 'khong_duyet', key: 'refuse_request_request' },
-    { id: 14, value: 14, label: 'huy_sau_duyet', key: 'refuse_after_approved_request_request' },
+    // { id: 14, value: 14, label: 'huy_sau_duyet', key: 'refuse_after_approved_request_request' },
 ];
 
 // ====== State Profile Options ======
@@ -90,3 +90,13 @@ export const statusMember = [
     { id: 1, value: 0, label: 'Cá nhân', key: 'employee', code: 'employee' },
     { id: 2, value: 1, label: 'Đơn vị', key: 'department', code: 'department' },
 ];
+
+export const COMPONENT_TYPE = {
+    CREATE: 'CREATE',
+    VIEW_TARGET: 'VIEW_TARGET',
+    VIEW_WORK: 'VIEW_WORK',
+    VIEW_DETAIL: 'VIEW_DETAIL',
+    CLONE: 'CLONE',
+    SUB_MENU: 'SUB_MENU',
+    EDIT: 'EDIT',
+};

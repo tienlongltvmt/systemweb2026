@@ -36,7 +36,7 @@ export default function PlanList() {
         searchText: '',
         unit: '',
         status: '',
-        planning: new Date(),
+        planning: '', // Bỏ default kỳ khai báo
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
@@ -44,7 +44,6 @@ export default function PlanList() {
     // -------- Paging --------
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
-    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
     const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
 
     // -------- Store selects --------
@@ -174,11 +173,10 @@ export default function PlanList() {
             };
         }, [handleSearch]);
 
+    // Call API lần đầu khi vào màn (không có filter default)
     useEffect(() => {
-        if(canSearchWithUnit){
-            fetchDataList();
-        }
-    }, [page, limit, canSearchWithUnit]);
+        fetchDataList();
+    }, [page, limit]);
 
     useEffect(() => {
         if(canSearchWhenSelectOption){
@@ -198,21 +196,22 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
-    useEffect(()=>{
-            if(userInfo?.department_id){
-                const departmentData = {
-                    id: userInfo?.department_id,
-                    code: userProfile?.department_code,
-                    name: userProfile?.department_name
-                };
-                const newData = convertDataList([departmentData]);
-                setSearchParams({
-                    ...searchParams,
-                    unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                });
-                setCanSearchWithUnit(true);
-            }
-    },[userInfo?.department_id, userProfile?.department_code]);
+    // Bỏ logic search default theo đơn vị hiện tại
+    // useEffect(()=>{
+    //         if(userInfo?.department_id){
+    //             const departmentData = {
+    //                 id: userInfo?.department_id,
+    //                 code: userProfile?.department_code,
+    //                 name: userProfile?.department_name
+    //             };
+    //             const newData = convertDataList([departmentData]);
+    //             setSearchParams({
+    //                 ...searchParams,
+    //                 unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+    //             });
+    //             setCanSearchWithUnit(true);
+    //         }
+    // },[userInfo?.department_id, userProfile?.department_code]);
 
     return (
         <MainLayout showFooter>

@@ -19,9 +19,16 @@ import {
     API_GET_DIVISION_ASSIGN_DETAIL,
     API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE,
     API_CREATE_DIVISION_ASSIGN,
-    API_UPDATE_DIVISION_ASSIGN
+    API_UPDATE_DIVISION_ASSIGN,
+    API_CHECK_CREATE_KPI_ASSIGN,
+    API_GET_LIST_KPI,
+    API_CREATE_ASSIGN,
+    API_GET_ASSIGN_DETAIL,
+    API_UPDATE_ASSIGN,
+    API_ASINGN_CREATE_REQUEST,
+    API_ASIGN_CREATE_NEW_VERSION,
+    API_ASIGN_DELETE
 } from '@services/types/apiEndPoint';
-
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
 };
@@ -100,3 +107,44 @@ export const createDivisionAssignApi = (data) => {
 export const updateDivisionAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_DIVISION_ASSIGN, data);
 };
+
+// Check tạo case bảng giao
+export const checkCreateKpiAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_KPI_ASSIGN, data);
+};
+
+// Danh sách KPI
+export const getListKpiApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_LIST_KPI, data);
+}
+
+// Tạo bảng giao
+export const createAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_ASSIGN, data);
+}
+
+// Chi tiết bảng giao
+export const getDetailAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_ASSIGN_DETAIL, data);
+}
+
+// Cập nhật bảng giao
+export const updateAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_ASSIGN, data);
+}
+
+// Trình hiệu lực
+export const createRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_ASINGN_CREATE_REQUEST, data);
+}
+
+
+// Tạo version mới
+export const createNewVersionApi = (data) => {
+    return axiosBodyToAPI('POST', API_ASIGN_CREATE_NEW_VERSION, data);
+}
+
+// Xóa bảng giao
+export const deleteAssignApi = (data) => {
+    return axiosBodyToAPI('POST', API_ASIGN_DELETE, data);
+}

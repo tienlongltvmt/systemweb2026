@@ -7,6 +7,8 @@ from io import BytesIO
 import base64
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
+import pytz
+from odoo.osv import expression
 
 
 class KPIAssignMonthMain(models.Model):
@@ -17,7 +19,7 @@ class KPIAssignMonthMain(models.Model):
     kpi_plan_id = fields.Many2one(
         'kpi.plan.month.main', 'Kế hoạch tháng')
     old_version_id = fields.Many2one('kpi.assign.month.main', 'Phiên bản cũ')
-    version = fields.Char(string='Version')
+    version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('wait', _('Chờ phê duyệt')),
                                         ('active', _('Hiệu lực')),
@@ -38,9 +40,9 @@ class KPIAssignMonthMain(models.Model):
                    ('division', _('Khối')),
                    ('employee', _('Nhân viên/cá nhân')), ],
         string=_('Loại bảng giao'))
-    name = fields.Char(string="Tên")
+    name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch')
+                                        string='Kỳ kế hoạch', required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                        string='Kỳ năm',
                                        related='monthly_period_id.yearly_period_id',
@@ -203,12 +205,22 @@ class KPIAssignMonthMain(models.Model):
 
     # Tạo bảng giao
     def create_assign(self, data, submit=False):
+        monthly_period_id = data.get('monthly_period_id', False)
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period:
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        else:
+            self.validate_editable(monthly_period)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+            raise ValidationError('Không thể tạo mới Bảng giao!')
         assign_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
             'old_version_id': data.get('old_version_id', False),
             'version': data.get('version', False),
-            'monthly_period_id': data.get('monthly_period_id', False),
+            'monthly_period_id': monthly_period_id,
             'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
             'related_assign_ids': [(6, 0, data.get('related_assign_ids', []))],
             'department_id': data.get('department_id', False),
@@ -233,6 +245,9 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def create_new_version(self, code, name, version):
+        action_case = self.check_create(self.department_id.id, self.monthly_period_id.id)
+        if action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade':
+            raise ValidationError('Không thể nâng cấp phiên bản Bảng giao!')
         self.validate_upgrade_version_by_plan(self.department_id.id, self.monthly_period_id.id)
         assign_val = {
             'code': code,
@@ -279,6 +294,14 @@ class KPIAssignMonthMain(models.Model):
                     if item.kpi_id.id not in item_group_by_data[item.objective_month_item_id.id]['kpi_ids']:
                         item_group_by_data[item.objective_month_item_id.id]['kpi_ids'].append(item.kpi_id.id)
                         item_group_by_data[item.objective_month_item_id.id]['data'].append(item_data)
+                    # copy bảng giao của 2 đơn vị cấp dưới nhưng trọng số/ mục tiêu và giá trị giao khác nhau đối với cùng 1 KPI thì cộng tổng
+                    else:
+                        for kpi_data in item_group_by_data[item.objective_month_item_id.id]['data']:
+                            if kpi_data.get('kpi_id', False) == item.kpi_id.id:
+                                kpi_data['assign_ratio'] += item.assign_ratio
+                                kpi_data['assign_amount'] += item.assign_amount
+                                kpi_data['amount'] += item.amount
+                                break
             for objective_month_item_id in item_group_by_data:
                 for data in item_group_by_data[objective_month_item_id]['data']:
                     items_data.append((0, 0, data))
@@ -289,6 +312,9 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def update_assign(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
+        self.validate_editable(self.monthly_period_id)
         items = data.get('items', [])
         item_need_to_create = []
         item_need_to_update = {}
@@ -319,6 +345,18 @@ class KPIAssignMonthMain(models.Model):
         if submit:
             self.create_request()
         return self.get_detail()
+
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
+    def validate_editable(self, monthly_period):
+        local_date = self.get_local_date()
+        if monthly_period and monthly_period.modify_deadline and local_date > monthly_period.modify_deadline:
+            raise ValidationError(f'Đã quá hạn chỉnh sửa kỳ kế hoạch!')
 
     def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
@@ -352,8 +390,15 @@ class KPIAssignMonthMain(models.Model):
                                     'id': assign_item.kpi_id.id,
                                     'name': assign_item.kpi_id.kpi_name or '',
                                     'code': assign_item.kpi_id.kpi_code or '',
+                                    'type': assign_item.kpi_id.kpi_type or '',
+                                    'unit_id': {
+                                        'id': assign_item.kpi_id.kpi_unit_id.id or 0,
+                                        'name': assign_item.kpi_id.kpi_unit_id.name or '',
+                                    },
                                 },
                                 'item_id': assign_item.id,
+                                'objective_year_item_id': assign_item.objective_year_item_id.id,
+                                'objective_month_item_id': assign_item.objective_month_item_id.id,
                                 'item_create_uid': {
                                     'id': assign_item.create_uid.id,
                                     'name': assign_item.create_uid.name,
@@ -362,7 +407,16 @@ class KPIAssignMonthMain(models.Model):
                                 'assign_amount': assign_item.assign_amount,
                                 'amount': assign_item.amount,
                             }
-                            objective_month_item_val['kpi_data'].append(kpi_val)
+                            need_insert = True
+                            for kpi_data in objective_month_item_val['kpi_data']:
+                                if kpi_data['kpi_id']['id'] == assign_item.kpi_id.id and kpi_data['objective_year_item_id'] == assign_item.objective_year_item_id.id and kpi_data['objective_month_item_id'] == assign_item.objective_month_item_id.id:
+                                    kpi_data['assign_ratio'] += assign_item.assign_ratio
+                                    kpi_data['assign_amount'] += assign_item.assign_amount
+                                    kpi_data['amount'] += assign_item.amount
+                                    need_insert = False
+                                    break
+                            if need_insert:
+                                objective_month_item_val['kpi_data'].append(kpi_val)
                     objective_year_item_val['obj_month_items'].append(objective_month_item_val)
             data.append(objective_year_item_val)
         return data
@@ -372,18 +426,23 @@ class KPIAssignMonthMain(models.Model):
         if not plan:
             raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
 
-    def get_kpi_list(self, keyword=None):
-        domain = []
+    def get_kpi_list(self, keyword=None, selected_ids=[]):
+        domain = [('id', 'not in', selected_ids)]
         data = []
         if keyword is not None:
-            domain = ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]
+            domain = expression.AND([domain, ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]])
         records = self.env['kpi.masterdata.kpi'].search(domain)
         data_groupby = {}
         for kpi in records:
             kpi_data = {
                 'id': kpi.id,
                 'name': kpi.kpi_name,
-                'code': kpi.kpi_code
+                'code': kpi.kpi_code,
+                'type': kpi.kpi_type or '',
+                'unit_id': {
+                    'id': kpi.kpi_unit_id.id or 0,
+                    'name': kpi.kpi_unit_id.name or '',
+                },
             }
             if kpi.kpi_category_id.id not in data_groupby:
                 data_groupby[kpi.kpi_category_id.id] = {
@@ -451,6 +510,7 @@ class KPIAssignMonthMain(models.Model):
         published_model_action.extend([
             'create_assign',
             'create_request',
+            'create_new_version',
             'check_create',
             'update_assign',
             'get_kpi_list',
@@ -486,6 +546,8 @@ class KPIAssignMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'create_assign': [
+                'kpi_management.res_permissions_kpi_assign_setting'],
+            'create_new_version': [
                 'kpi_management.res_permissions_kpi_assign_setting'],
             'create_division_assign': [
                 'kpi_management.res_permissions_kpi_assign_setting'],

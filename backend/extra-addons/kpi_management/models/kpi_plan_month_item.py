@@ -9,9 +9,9 @@ class KpiPlanMonthItem(models.Model):
     _description = 'Công việc cụ thể gán với kế hoạch tháng'
 
     plan_id = fields.Many2one('kpi.plan.month.main', 'Kế hoạch tháng')
-    request_id = fields.Many2one('request.request', 'Công việc')
+    request_id = fields.Many2one('request.request', 'Công việc', required=True)
     objective_month_item_id = fields.Many2one('kpi.objective.year.month.item',
-                                              'Mục tiêu cụ thể của tháng')
+                                              'Mục tiêu cụ thể của tháng', required=True)
     objective_year_item_id = fields.Many2one('kpi.objective.year.item',
                                               'Mục tiêu năm', related='objective_month_item_id.kpi_objective_year_item_id')
     target_kpi_ids = fields.One2many('kpi.plan.month.item.target.kpi',

@@ -734,29 +734,42 @@ const Footer = (props) => {
                         }}
                     >
                         {/* Button Xem trước - Hiển thị nếu có objectiveData.id !== 0 */}
-                        {objectiveData && objectiveData.id !== 0 && (
+                        {((objectiveData && objectiveData.id !== 0) || 
+                        (dataSource?.plan_data?.id && dataSource.plan_data.id !== 0)) ? (
                             <Button
                                 size='medium'
                                 variant='outline'
                                 onClick={() => {
-                                    // service_ids từ objectiveData, convert sang string cho URL
-                                    let serviceIdStr = '';
-                                    if (Array.isArray(objectiveData.service_ids)) {
-                                        serviceIdStr = objectiveData.service_ids.join(',');
-                                    } else if (Array.isArray(objectiveData.service_id)) {
-                                        serviceIdStr = objectiveData.service_id.join(',');
-                                    } else if (objectiveData.service_id) {
-                                        serviceIdStr = String(objectiveData.service_id);
-                                    }
-                                    
-                                    // Navigate sang màn preview target
-                                    history.push({
-                                        pathname: `${PATH_ROUTE.previewTarget}/${objectiveData.id}`,
-                                        search: `?service_id=${serviceIdStr}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
-                                        state: {
-                                            backUrl: window.location.pathname, // URL hiện tại
+                                    // Ưu tiên objectiveData, nếu không có thì dùng plan_data
+                                    if (objectiveData && objectiveData.id !== 0) {
+                                        // Navigate sang màn preview target
+                                        let serviceIdStr = '';
+                                        if (Array.isArray(objectiveData.service_ids)) {
+                                            serviceIdStr = objectiveData.service_ids.join(',');
+                                        } else if (Array.isArray(objectiveData.service_id)) {
+                                            serviceIdStr = objectiveData.service_id.join(',');
+                                        } else if (objectiveData.service_id) {
+                                            serviceIdStr = String(objectiveData.service_id);
                                         }
-                                    });
+                                        
+                                        // Navigate sang màn preview target
+                                        history.push({
+                                            pathname: `${PATH_ROUTE.previewTarget}/${objectiveData.id}`,
+                                            search: `?service_id=${serviceIdStr}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
+                                            state: {
+                                                backUrl: window.location.pathname, // URL hiện tại
+                                            }
+                                        });
+                                    } else if (dataSource?.plan_data?.id && dataSource.plan_data.id !== 0) {
+                                        // Navigate sang màn DeclarePlan với chart mở sẵn
+                                        history.push({
+                                            pathname: `${PATH_ROUTE.createPlanConfig}/${dataSource.plan_data.id}`,
+                                            state: {
+                                                openChart: true,
+                                                backUrl: window.location.pathname,
+                                            }
+                                        });
+                                    }
                                 }}
                                 style={{
                                     minWidth: 120,
@@ -767,7 +780,7 @@ const Footer = (props) => {
                             >
                                 Xem trước
                             </Button>
-                        )}
+                        ) : null}
                         
                         {listActions &&
                             !isCheckProfilePage &&

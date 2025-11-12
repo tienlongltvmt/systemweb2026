@@ -31,18 +31,18 @@ class RequestRequest(models.Model):
     def get_request_detail_data_v2(self, get_children=False, limit_recs=False):
         res = super(RequestRequest, self).get_request_detail_data_v2(get_children, limit_recs)
         res["objective_data"] = {
-            "id": self.kpi_objective_year_main_id.id or 0,
-            "service_id": self.kpi_objective_year_main_id.service_id.id or 0,
-            "yearly_period_id": self.kpi_objective_year_main_id.yearly_period_id.id or 0,
-            "department_id": self.kpi_objective_year_main_id.department_id.id or 0
+            "id": self.root_request_id.kpi_objective_year_main_id.id or 0,
+            "service_ids": self.root_request_id.kpi_objective_year_main_id.service_ids.ids or [],
+            "yearly_period_id": self.root_request_id.kpi_objective_year_main_id.yearly_period_id.id or 0,
+            "department_id": self.root_request_id.kpi_objective_year_main_id.department_id.id or 0
         }
         res["plan_data"] = {
-            "id": self.kpi_plan_id.id or 0,
-            "version": self.kpi_plan_id.version or '',
+            "id": self.root_request_id.kpi_plan_id.id or 0,
+            "version": self.root_request_id.kpi_plan_id.version or '',
         }
         res["assign_data"] = {
-            "id": self.kpi_assign_id.id or 0,
-            "version": self.kpi_assign_id.version or '',
+            "id": self.root_request_id.kpi_assign_id.id or 0,
+            "version": self.root_request_id.kpi_assign_id.version or '',
         }
         res["expect_work_result"] = self.expect_work_result or ''
         return res
