@@ -73,7 +73,7 @@
                (4, ref('kpi_management.res_permissions_kpi_plan_setting'))]"/>
     </record>
     <record id="systemz_menu_request_assign_kpi" model="access.menu">
-        <field name="name">Bảng giao kết quả công việc</field>
+        <field name="name">Bảng giao chỉ tiêu (KPI)</field>
         <field name="url">ASSIGN_CONFIG</field>
         <field name="parent_id" ref="systemz_menu_request_plan_config"/>
         <field name="application_id"
