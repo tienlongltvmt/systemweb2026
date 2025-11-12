@@ -180,7 +180,7 @@ function ImportFile({
       <Box>
         <ButtonContainer
           style={{ backgroundColor: '#D8D8D8', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px', marginRight: 8 }}
-          title='Import excel'
+          title='Nhập tệp'
           onClick={handleClick} />
       </Box>
       <DialogComponent
