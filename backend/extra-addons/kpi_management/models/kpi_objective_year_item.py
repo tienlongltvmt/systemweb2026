@@ -11,6 +11,7 @@ class KpiObjectiveYearItem(models.Model):
 
     kpi_objective_year_main_id = fields.Many2one(
         'kpi.objective.year.main', 'Mục tiêu')
+    service_id = fields.Many2one('generic.service', string='Nhóm chức năng')
     type_id = fields.Many2one(
         'request.type', 'Chức năng nhiệm vụ')
     year_objective_code = fields.Char('Mã', required=True)
