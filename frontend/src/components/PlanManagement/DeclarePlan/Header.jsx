@@ -19,7 +19,8 @@ export default function Header(props) {
         planDataFromQuery,
         departmentNameFromQuery,
         planTimeFromQuery,
-        id
+        id,
+        isCollapsed = false
     } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
 
@@ -92,8 +93,13 @@ export default function Header(props) {
 
 
     return (
-        <Box className='header-area'>
-            <Box style={{ marginBottom: '22px' }}>
+        <Box className='header-area' style={{
+            transition: 'all 0.3s ease-in-out'
+        }}>
+            <Box style={{ 
+                marginBottom: isCollapsed ? '10px' : '22px',
+                transition: 'margin-bottom 0.3s ease-in-out'
+            }}>
                 <Typography component={'h1'} className='header-title'>
                     {getHeaderTitle()}
                 </Typography>
@@ -123,7 +129,13 @@ export default function Header(props) {
                 </Box>
             </Box>
 
-            <Box className='flex-elm'>
+            <Box className='flex-elm' style={{
+                maxHeight: isCollapsed ? '0px' : '500px',
+                opacity: isCollapsed ? 0 : 1,
+                overflow: 'hidden',
+                transition: 'max-height 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                display: 'flex'
+            }}>
                 <Box className='flex-input'>
                     <TextFieldDefault
                         title='Kỳ lập kế hoạch'

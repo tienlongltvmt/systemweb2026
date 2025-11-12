@@ -50,6 +50,7 @@ export default function MainCreate(props) {
         handleAddYearObjectiveToState,
         handleDeleteYearObjectiveFromState,
         handleEditYearObjectiveInState,
+        handleAddMonthObjectiveToState,
         handleDeleteMonthObjectiveFromState,
         handleEditMonthObjectiveInState,
         handleSaveObjective,
@@ -478,6 +479,7 @@ export default function MainCreate(props) {
                                 footerRef={zoneBottomRef}
                                 filterVersionsRef={filterVersionsRef}
                                 parentRecordId={parentRecordId}
+                                objectiveData={objectiveData}
                             />
                         </Box>
                     </Box>
@@ -537,6 +539,8 @@ export default function MainCreate(props) {
                                 objectiveData={filteredObjectiveData}
                                 handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
                                 handleEditYearObjectiveInState={handleEditYearObjectiveInState}
+                                handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
+                                targetMonthList={targetMonthList}
                             />
                         </Box>
 

@@ -38,6 +38,22 @@ import PopupChooseEditType from './PopupChooseEditType';
 // import TextFieldDefault from '@commons/TextFieldDefault';
 
 
+// Helper function để convert service_ids sang string cho URL
+const convertServiceIdsToString = (serviceIds) => {
+    if (!serviceIds) return '';
+    
+    if (Array.isArray(serviceIds)) {
+        // Nếu phần tử đầu tiên là object, extract .id
+        if (serviceIds.length > 0 && typeof serviceIds[0] === 'object') {
+            return serviceIds.map(s => s.id || s).join(',');
+        }
+        // Mảng số thuần
+        return serviceIds.join(',');
+    }
+    
+    return String(serviceIds);
+};
+
 export default function TargetList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
@@ -119,7 +135,9 @@ export default function TargetList() {
 
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
-        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_id } = data;
+        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_ids } = data;
+        
+        console.log('[TargetList] handleSubmitPopupSelectYear - service_ids received:', service_ids);
 
 
         // Tạo params để gọi API với yearly_period_id fix cứng là 1
@@ -142,7 +160,7 @@ export default function TargetList() {
                     setOpenConfirmModal1(true);
                     setIdEdit(responseData.record_id.id);
                     setParamUrlEdit({
-                        service_id,
+                        service_ids, // Lưu mảng
                         yearly_period_id,
                         department_id,
                         department_name,
@@ -158,7 +176,9 @@ export default function TargetList() {
                     break;
                 case 3:
                     // Xóa draft cũ từ localStorage trước khi navigate đến màn create
-                    const draftKey = `draft_objective_${service_id}_${yearly_period_id}_${department_id}`;
+                    // service_ids là mảng từ popup, join thành string cho URL
+                    const serviceIdStr = service_ids.join(',');
+                    const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
                     } catch (error) {
@@ -167,7 +187,7 @@ export default function TargetList() {
                     
                     history.push({
                         pathname: `${PATH_ROUTE.createTarget}/null`, // Luôn dùng 'null' cho case tạo mới
-                        search: `?service_id=${service_id}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
+                        search: `?service_id=${serviceIdStr}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
                             departmentInfo: {
@@ -217,9 +237,11 @@ export default function TargetList() {
     };
 
     const handleOpenConfirm1 = () => {
+        const serviceIdStr = convertServiceIdsToString(paramUrlEdit.service_ids);
+        
         history.push({
             pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
-            search: `?service_id=${paramUrlEdit.service_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -235,8 +257,11 @@ export default function TargetList() {
 
     const handleEditTargets = (event) => {
         setIdEdit(event.id);
+        
+        const serviceIdStr = convertServiceIdsToString(event.service_ids);
+        
         setParamUrlEdit({
-            service_id: event.service_id.id,
+            service_ids: event.service_ids, // Lưu mảng (giữ nguyên format)
             yearly_period_id: event.yearly_period_id.id,
             department_id: event.department_id.id,
             department_name: event.department_id.name,
@@ -246,7 +271,7 @@ export default function TargetList() {
 
         history.push({
             pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
-            search: `?service_id=${event.service_id.id}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -260,10 +285,12 @@ export default function TargetList() {
     };
 
     const handleClickVersion = (row) => {
+        const serviceIdStr = convertServiceIdsToString(row.service_ids);
+        
         // Navigate đến màn preview
         history.push({
             pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
-            search: `?service_id=${row.service_id?.id}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
             state: {
                 backUrl: PATH_ROUTE.targetList,
             }
@@ -284,9 +311,11 @@ export default function TargetList() {
     // Handler tạo version mới
     const handleCreateNewVersion = (upgradeData) => {
         const callback = (responseData) => {
+            const serviceIdStr = convertServiceIdsToString(responseData.record.service_ids);
+            
             history.push({
                 pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
-                search: `?service_id=${responseData.record.service_id.id}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
+                search: `?service_id=${serviceIdStr}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
                     editType: upgradeData.params.edit_type, // Lưu loại chỉnh sửa
@@ -470,10 +499,12 @@ export default function TargetList() {
         const item = targetList?.find(target => target.id === id);
         if (!item) return;
 
+        const serviceIdStr = convertServiceIdsToString(item.service_ids);
+
         // Navigate đến màn view và call API dựa vào id
         history.push({
             pathname: `${PATH_ROUTE.previewTarget}/${id}`,
-            search: `?service_id=${item.service_id?.id}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
             state: {
                 backUrl: PATH_ROUTE.targetList,
             }

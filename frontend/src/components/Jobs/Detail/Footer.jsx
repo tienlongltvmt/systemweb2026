@@ -743,16 +743,21 @@ const Footer = (props) => {
                                     // Ưu tiên objectiveData, nếu không có thì dùng plan_data
                                     if (objectiveData && objectiveData.id !== 0) {
                                         // Navigate sang màn preview target
-                                        const searchParams = new URLSearchParams({
-                                            service_id: objectiveData.service_id,
-                                            yearly_period_id: objectiveData.yearly_period_id,
-                                            department_id: objectiveData.department_id,
-                                        });
+                                        let serviceIdStr = '';
+                                        if (Array.isArray(objectiveData.service_ids)) {
+                                            serviceIdStr = objectiveData.service_ids.join(',');
+                                        } else if (Array.isArray(objectiveData.service_id)) {
+                                            serviceIdStr = objectiveData.service_id.join(',');
+                                        } else if (objectiveData.service_id) {
+                                            serviceIdStr = String(objectiveData.service_id);
+                                        }
+                                        
+                                        // Navigate sang màn preview target
                                         history.push({
                                             pathname: `${PATH_ROUTE.previewTarget}/${objectiveData.id}`,
-                                            search: `?${searchParams.toString()}`,
+                                            search: `?service_id=${serviceIdStr}&yearly_period_id=${objectiveData.yearly_period_id}&department_id=${objectiveData.department_id}`,
                                             state: {
-                                                backUrl: window.location.pathname,
+                                                backUrl: window.location.pathname, // URL hiện tại
                                             }
                                         });
                                     } else if (dataSource?.plan_data?.id && dataSource.plan_data.id !== 0) {
