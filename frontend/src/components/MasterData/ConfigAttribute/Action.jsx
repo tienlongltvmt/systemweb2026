@@ -89,7 +89,7 @@ const Action = (props) => {
                 urlError={`${API_END_POINT}/v2/download_file_import_error`}
                 statusImport={statusImport}
                 setStatusImport={setStatusImport}
-                title="Import excel"
+                title="Nhập tệp"
             />
             <ButtonContainer
                 isLoading={loadingExportExcell}
