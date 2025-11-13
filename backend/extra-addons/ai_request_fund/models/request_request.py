@@ -613,6 +613,11 @@ class RequestRequest(models.Model):
                         'name': line.commitment_group_id.name,
                         'code': line.commitment_group_id.code
                     },
+                    'commitment_department_id': {
+                        'id': line.commitment_department_id.id,
+                        'name': line.commitment_department_id.name,
+                        'code': line.commitment_department_id.code
+                    },
                     'amount_fund': line.amount if line.type == 'fund' else 0,
                     'amount_advance': line.amount if line.type == 'advance' else 0,
                     'amount_related_fund': line.amount if (line.type == 'fund' and line.request_id.id != self.get_root().id) else 0,
