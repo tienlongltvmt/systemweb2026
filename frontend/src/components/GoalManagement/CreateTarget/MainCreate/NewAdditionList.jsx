@@ -517,14 +517,17 @@ export default function NewAdditionList(props) {
                         }}
                     >
                         {displayData.map((item) => {
-                            const displayText = `${item.year_objective_code} - ${item.year_objective_name}`;
+                            const displayName = item.year_objective_name || item.name;
+                            const displayCode = item.year_objective_code || item.code;
+                            const tooltipText = displayCode ? `${displayName} - ${displayCode}` : displayName;
+                            
                             return (
                                 <Box
                                     key={item.id}
                                     className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
                                     onClick={() => handleTargetClick(item)}
                                     data-selected={selectedTargetYearId === item.id ? 'true' : 'false'}
-                                    title={displayText}
+                                    title={tooltipText}
                                 >
                                     {/* Wrapper cho text để handle flex */}
                                     <Box style={{ flex: 1, minWidth: 0 }}>
@@ -539,7 +542,7 @@ export default function NewAdditionList(props) {
                                                 wordBreak: 'break-word'
                                             }}
                                         >
-                                            {displayText}
+                                            {displayName}
                                         </Typography>
                                     </Box>
 

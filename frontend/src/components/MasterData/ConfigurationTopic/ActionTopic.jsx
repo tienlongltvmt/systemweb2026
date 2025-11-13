@@ -709,9 +709,9 @@ const ActionTopic = (props) => {
                             onClick={onClickDownload}></ButtonBase>
                         <ButtonBase
                             onClick={handleClickImport}
-                            title='Import excel'></ButtonBase>
+                            title='Nhập tệp'></ButtonBase>
                         <ButtonBase
-                            title='Export excel'
+                            title='Xuất tệp'
                             onClick={onClickExportExcel}></ButtonBase>
                         <ButtonBase
                             onClick={handlePopupOpenActive}

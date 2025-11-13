@@ -313,14 +313,17 @@ export default function GoalTableView(props) {
                     const monthNumber = monthIndex !== -1 ? monthIndex + 1 : monthPeriod.monthly_period_id;
                     
                     monthsData[monthNumber] = (monthPeriod.detail_data || []).map(item => ({
-                        title: item.name,
-                        code: item.code
+                        title: item.name, // Chỉ hiển thị tên (ví dụ: "sdfsdf")
+                        code: item.code,  // Mã riêng (ví dụ: "MT.30000002.2026.00.01.01")
+                        tooltip: item.code ? `${item.name} - ${item.code}` : item.name, // Tooltip: "Tên - Mã"
                     }));
                 });
                 
+                // Mục tiêu năm: API trả về {code, name} riêng biệt
                 return {
-                    title: yearObj.name,
-                    code: yearObj.code,
+                    title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
+                    code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
+                    tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
                     months: monthsData
                 };
             });
@@ -567,9 +570,9 @@ export default function GoalTableView(props) {
                                                         textOverflow: 'ellipsis',
                                                         wordBreak: 'break-word'
                                                     }}
-                                                    title={goal.code ? `${goal.code} - ${goal.title}` : goal.title}
+                                                    title={goal.code ? `${goal.title} - ${goal.code}` : goal.title}
                                                 >
-                                                    {goal.code ? `${goal.code} - ${goal.title}` : goal.title}
+                                                    {goal.title}
                                                 </Typography>
                                             </Box>
                                         ) : null}
@@ -601,9 +604,9 @@ export default function GoalTableView(props) {
                                                                 textOverflow: 'ellipsis',
                                                                 wordBreak: 'break-word'
                                                             }}
-                                                            title={g.code ? `${g.code} - ${g.title}` : g.title}
+                                                            title={g.tooltip || g.title}
                                                         >
-                                                            {g.code ? `${g.code} - ${g.title}` : g.title}
+                                                            {g.title}
                                                         </Typography>
                                                     </Box>
                                                 ))

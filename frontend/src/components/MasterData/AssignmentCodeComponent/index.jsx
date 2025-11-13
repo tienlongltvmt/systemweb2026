@@ -343,7 +343,7 @@ const AssignmentCodeComponent = () => {
                 }
                 groupButtonAction={
                     <div className={classes.groupAction}>
-                        <ButtonBase onClick={handleExportExcel} title='Export excel'/>
+                        <ButtonBase onClick={handleExportExcel} title='Xuất tệp'/>
                         <LoadingHelper
                             openDialog={isLoadingExport}
                             onCloseDialog={() => setIsLoadingExport(false)}
