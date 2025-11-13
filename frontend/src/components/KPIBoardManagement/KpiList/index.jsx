@@ -401,6 +401,8 @@ export default function KpiList() {
 
         // Lấy tên đơn vị từ dialog
         const departmentName = data?.unit?.label || data?.unit?.data?.name || '';
+        // Lấy mã đơn vị từ dialog
+        const departmentCode = data?.unit?.data?.code || '';
 
         history.push({
             pathname: PATH_ROUTE.createKPI,
@@ -411,6 +413,7 @@ export default function KpiList() {
                 planning_period: planningPeriodFormatted,
                 departmentId: data.unit.data.id,
                 departmentName,
+                departmentCode,
                 monthlyPeriodId: data.planning_period.data.id,
                 componentType: COMPONENT_TYPE.CREATE,
             },
@@ -434,9 +437,13 @@ export default function KpiList() {
             },
             });
 
-            const apiData = response?.data?.result?.DATA;
-            if (!apiData) {
-                toastFail('Có lỗi xảy ra khi kiểm tra bảng giao');
+            const result = response?.data?.result;
+            const apiData = result?.DATA;
+            
+            // Kiểm tra nếu API trả về lỗi
+            if (result?.RESULT === 'ERROR' || !apiData) {
+                const errorMessage = result?.MESSAGE || 'Có lỗi xảy ra khi kiểm tra bảng giao';
+                toastFail(errorMessage);
                 return;
             }
 
