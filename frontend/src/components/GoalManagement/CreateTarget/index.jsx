@@ -553,7 +553,7 @@ export default function CreateTarget() {
         dispatch(getRequestTypesForObjective(params));
     };
 
-    // Áp dụng tháng
+    // Áp dụng kế hoạch
     const handleClickTargetYear = (id) => {
         setSelectedTargetId(id);
         setOpenApplicableMonthModal(!openApplicableMonthModal);
