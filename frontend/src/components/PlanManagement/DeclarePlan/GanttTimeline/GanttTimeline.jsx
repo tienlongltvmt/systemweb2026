@@ -203,7 +203,6 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
       <div className="gantt-body" ref={bodyRef}>
         {flatNodes.map((node) => {
           const chunks = getTaskChunks(node);
-
           return (
             <div key={node.id} className="gantt-row" >
               {days.map((day,index) => (
@@ -239,22 +238,46 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                       width: `${chunk.width}px`,
                       background: levelColors[node.level] || levelColors[levelColors.length - 1],
                       display: 'flex',
-                      flexDirection: 'column',
-                      justifyContent: 'center',
-                      alignItems: 'flex-start',
+                      flexDirection: 'row',
+                      justifyContent: 'flex-start',
+                      alignItems: 'center',
                       padding: showDates ? '2px 8px' : '0 8px',
+                      paddingLeft: node.task.isStartedBeforePeriod ? '0' : (showDates ? '2px' : '0'),
                       fontSize: '11px',
                       lineHeight: showDates ? '1.3' : 'normal',
+                      gap: '4px'
                     }}
                     title={showDates ? `${node.task.assignee} (${dateRangeText})` : node.task.assignee}
                   >
+                    {/* Icon cho task bắt đầu trước kỳ */}
+                    {node.task.isStartedBeforePeriod && (
+                      <svg 
+                        width="14" 
+                        height="14" 
+                        viewBox="0 0 14 14" 
+                        fill="none"
+                        style={{ 
+                          flexShrink: 0
+                        }}
+                        title="Task đã bắt đầu từ trước kỳ kế hoạch"
+                      >
+                        <path 
+                          d="M2 7L12 7M12 7L8 3M12 7L8 11" 
+                          stroke="#000000" 
+                          strokeWidth="2" 
+                          strokeLinecap="round" 
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    )}
+                    
                     <div style={{ 
                       fontWeight: 400, 
                       whiteSpace: 'nowrap', 
                       overflow: 'hidden', 
                       textOverflow: 'ellipsis', 
                       fontSize: 10,
-                      width: '100%',
+                      flex: 1,
                       color: 'black'
                     }}>
                       {node.task.assignee}
