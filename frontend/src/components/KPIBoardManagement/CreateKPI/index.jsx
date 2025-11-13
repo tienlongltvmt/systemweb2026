@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { useLocation, useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import ZoneLeft from './ZoneLeft';
@@ -19,10 +20,13 @@ import { COMPONENT_TYPE } from '@constants/options';
 
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from 'react-router-dom';
+import * as settingCommonAction from '@services/actions/settingCommon';
+
 export default function CreateKPI() {
     const history = useHistory();
     const location = useLocation();
     const { id: assignId } = useParams();
+    const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const zoneLeftRef = useRef(null);
     const [objectivesData, setObjectivesData] = useState([]);
@@ -37,9 +41,13 @@ export default function CreateKPI() {
     const [relatedAssignIds, setRelatedAssignIds] = useState([]);
     const [departmentId, setDepartmentId] = useState();
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
+    const [departmentCode, setDepartmentCode] = useState(''); // Mã đơn vị dùng để sinh mã bảng giao
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
     const [versionCode, setVersionCode] = useState('');
+    const [orgName, setOrgName] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
+    const [requestName, setRequestName] = useState('');
+    const [requestId, setRequestId] = useState(null);
 
     const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
@@ -89,6 +97,25 @@ export default function CreateKPI() {
         }
     };
 
+    useEffect(() => {
+        // Nếu componentType === CREATE thì là "Khai báo", ngược lại là "Xem chi tiết"
+        const isCreate = componentType === COMPONENT_TYPE.CREATE;
+        const breadcrumbLabel = isCreate ? 'Khai báo' : 'Xem chi tiết';
+        
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.createKPI },
+                { label: breadcrumbLabel },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [componentType, dispatch]);
+
+
     // Load KPI list từ API khi component mount
     useEffect(() => {
         if (userInfo?.login) {
@@ -130,12 +157,20 @@ export default function CreateKPI() {
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
                     const oldVersion = data?.old_version_id?.version;
                     if (oldVersion) setOldVersionCode(oldVersion);
+                    setOrgName(data?.name)
+                    setRequestName(data?.request_id?.name)
+                    setRequestId(data?.request_id?.id)
                     const state = data?.state;
                     setStateAssign(state);
                     // Lấy tên đơn vị từ API response
-                    const deptName = data?.department_id?.name || data?.department?.name || '';
+                    const deptName = data?.department_id?.name;
                     if (deptName) {
                         setDepartmentName(deptName);
+                    }
+                    // Lấy mã đơn vị từ API response
+                    const deptCode = data?.department_id?.code || '';
+                    if (deptCode) {
+                        setDepartmentCode(deptCode);
                     }
                     // Chỉ set componentType = 'EDIT' nếu chưa có componentType từ location.state
                     // Kiểm tra location.state trước để tránh override componentType đã được truyền từ bên ngoài
@@ -170,6 +205,7 @@ export default function CreateKPI() {
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
             departmentName: stateDepartmentName,
+            departmentCode: stateDepartmentCode,
             monthlyPeriodId: stateMonthlyPeriodId,
             state: stateFromLocation,
         } = state;
@@ -207,29 +243,50 @@ export default function CreateKPI() {
         if (stateDepartmentName) {
             setDepartmentName(stateDepartmentName);
         }
+        if (stateDepartmentCode) {
+            setDepartmentCode(stateDepartmentCode);
+        }
     }, [location.state]);
 
     // Tạo version code giống Header khi CREATE
-    // Format: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
-    // Ví dụ: BG.CNTT.25.10.01
-    const normalizeDepartmentName = (value) => {
-        if (!value) return '';
-        return value
-            .toString()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^0-9a-zA-Z]/g, '')
-            .toUpperCase();
-    };
-
+    // Format: BG.[Kỳ năm].[YY]
+    // YY là số thứ tự tăng dần, bắt đầu từ 01
+    // Ví dụ: BG.2025.01, BG.2025.02
     const generateVersionCode = () => {
         if (planningPeriod && componentType === 'CREATE') {
             const [month, year] = planningPeriod.split('/');
-            if (year && month) {
-                const normalizedDept = normalizeDepartmentName(departmentName);
-                if (!normalizedDept) return '';
-                const yearSuffix = year.slice(-2);
-                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
+            if (year) {
+                // Format: BG.[Kỳ năm].[01]
+                return `BG.${year}.01`;
+            }
+        }
+        return '';
+    };
+
+    // Tạo tiêu đề bảng giao (name)
+    // Format: Bảng giao [Tên đơn vị] [Kỳ năm]
+    // Ví dụ: Bảng giao Công nghệ thông tin 2025
+    const generateName = () => {
+        if (planningPeriod && componentType === 'CREATE' && departmentName) {
+            const [month, year] = planningPeriod.split('/');
+            if (year) {
+                return `Bảng giao ${departmentName} ${year}`;
+            }
+        }
+        return '';
+    };
+
+    // Tạo mã bảng giao (code)
+    // Format: BG.[Mã đơn vị].[Kỳ năm].[XX]
+    // XX là số thứ tự tăng dần, bắt đầu từ 01
+    // Ví dụ: BG.CNTT.2025.01
+    const generateCode = () => {
+        if (planningPeriod && componentType === 'CREATE' && departmentCode) {
+            const [month, year] = planningPeriod.split('/');
+            if (year) {
+                // Format: BG.[Mã đơn vị].[Kỳ năm].[01]
+                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${departmentCode}.${year}.01`;
             }
         }
         return '';
@@ -278,17 +335,19 @@ export default function CreateKPI() {
             : [];
 
         const versionCode = generateVersionCode();
+        const code = generateCode();
+        const name = generateName();
         const isUpdate = componentType === 'EDIT' || assignId;
         const payload = isUpdate
             ? { items }
             : {
-                  code: versionCode,
-                  name: versionCode,
+                  code: code,
+                  name: name,
                   monthly_period_id: monthlyPeriodId,
                   objective_month_main_id: objectiveMonthMainId,
                   related_assign_ids: relatedAssignIds,
                   department_id: departmentId,
-                  version: versionCode, // BG.[Unit].YY.MM.01
+                  version: versionCode,
                   items,
               };
 
@@ -410,6 +469,8 @@ export default function CreateKPI() {
             : [];
 
         const versionCode = generateVersionCode();
+        const code = generateCode();
+        const name = generateName();
         // Mode CREATE: khi navigate từ handleSubmitSelectYear với case === 3 && case_type === 'create'
         // (componentType === 'CREATE' và không có assignId)
         const isCreate = componentType === 'CREATE' && !assignId;
@@ -427,8 +488,8 @@ export default function CreateKPI() {
                     // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
                     // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
                     const payload = {
-                        code: versionCode,
-                        name: versionCode,
+                        code: code,
+                        name: name,
                         monthly_period_id: monthlyPeriodId,
                         objective_month_main_id: objectiveMonthMainId,
                         related_assign_ids: relatedAssignIds,
@@ -628,6 +689,9 @@ export default function CreateKPI() {
                     oldVersionCode={oldVersionCode} 
                     stateAssign={stateAssign}
                     departmentName={departmentName}
+                    request={requestName}
+                    requestId={requestId}
+                    orgName={orgName}
                 />
                 <Box className='wrap-rounded rounded'>
                     
@@ -644,6 +708,7 @@ export default function CreateKPI() {
                             onDropToKpiList={handleDropToKpiList}
                             searchText={searchText}
                             onSearchKpiList={handleSearchKpiList}
+                            componentType={componentType}
                         />
                     </Box>
                     

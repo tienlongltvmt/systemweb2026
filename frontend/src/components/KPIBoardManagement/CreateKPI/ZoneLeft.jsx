@@ -61,6 +61,7 @@ const createValidationSchema = (objectivesData) => {
 
 const ZoneLeft = forwardRef((props, ref) => {
     const { objectivesData = [], onDropToMonthItem, componentType } = props;
+    const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
@@ -82,9 +83,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                     const weight = kpi?.weight ?? kpi?.assign_ratio ?? '';
                     const target = kpi?.target ?? kpi?.assign_amount ?? '';
                     const value = kpi?.value ?? kpi?.amount ?? '';
+                    const unitName = kpi?.unit_id?.name ?? kpi?.kpi_id?.unit_id?.name ?? '';
                     defaultValues.kpi_data[kpiId].weight = weight;
                     defaultValues.kpi_data[kpiId].target = target;
                     defaultValues.kpi_data[kpiId].value = value;
+                    defaultValues.kpi_data[kpiId].unit_name = unitName;
                 });
             });
         });
@@ -112,7 +115,7 @@ const ZoneLeft = forwardRef((props, ref) => {
             Object.keys(defaultValues.kpi_data).forEach((kpiId) => {
                 const item = defaultValues.kpi_data[kpiId];
                 if (item) {
-                    ['weight', 'target', 'value'].forEach((field) => {
+                    ['weight', 'target', 'value', 'unit_name'].forEach((field) => {
                         const current = _.get(currentValues, `kpi_data.${kpiId}.${field}`);
                         // Chỉ set giá trị mặc định nếu hiện tại đang rỗng/undefined
                         if (current === undefined || current === null || current === '') {
@@ -253,7 +256,18 @@ const ZoneLeft = forwardRef((props, ref) => {
                     </Grid>
 
                     <Grid item container xs={6} spacing={2}>
-                        <Grid item xs={4}>
+                        <Grid item xs={3}>
+                            <TypographySystem
+                                variant='label'
+                                tag='p'
+                                align='center'
+                                style={{ fontSize: 11 }}
+                            >
+                                Đơn vị tính
+                            </TypographySystem>
+                        </Grid>
+
+                        <Grid item xs={3}>
                             <TypographySystem
                                 variant='label'
                                 tag='p'
@@ -265,7 +279,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                             </TypographySystem>
                         </Grid>
 
-                        <Grid item xs={4}>
+                        <Grid item xs={3}>
                             <TypographySystem
                                 variant='label'
                                 tag='p'
@@ -277,7 +291,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                             </TypographySystem>
                         </Grid>
 
-                        <Grid item xs={4}>
+                        <Grid item xs={3}>
                             <TypographySystem
                                 variant='label'
                                 tag='p'
@@ -358,12 +372,12 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                         cursor: 'pointer',
                                                     }}
                                                     onClick={() => toggleMonthItem(child)}
-                                                    onDragOver={(e) => {
+                                                    onDragOver={!isViewDetail ? (e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
                                                         e.dataTransfer.dropEffect = 'move';
-                                                    }}
-                                                    onDrop={(e) => {
+                                                    } : undefined}
+                                                    onDrop={!isViewDetail ? (e) => {
                                                         e.preventDefault();
                                                         e.stopPropagation();
                                                         onDropToMonthItem && onDropToMonthItem(e, child.id);
@@ -371,7 +385,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                         if (!isOpen) {
                                                             toggleMonthItem(child);
                                                         }
-                                                    }}
+                                                    } : undefined}
                                                 >
                                                     {kpis.length > 0 &&
                                                         (isOpen ? (
@@ -409,24 +423,26 @@ const ZoneLeft = forwardRef((props, ref) => {
 
                                                 <Collapse in={isOpen} className='grand-child-list'>
                                                     <Box
-                                                        onDragOver={(e) => {
+                                                        onDragOver={!isViewDetail ? (e) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
                                                             e.dataTransfer.dropEffect = 'move';
-                                                        }}
-                                                        onDrop={(e) => {
+                                                        } : undefined}
+                                                        onDrop={!isViewDetail ? (e) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
                                                             onDropToMonthItem && onDropToMonthItem(e, child.id);
-                                                        }}
+                                                        } : undefined}
                                                         style={{ minHeight: kpis.length === 0 ? '50px' : 'auto' }}
                                                     >
-                                                        {kpis.map((kpi) => (
+                                                        {kpis.map((kpi) => {
+                                                            const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                                                            return (
                                                             <Box
                                                                 className='grand-child-item flex-title'
-                                                                key={kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}
-                                                                draggable
-                                                                onDragStart={(e) => {
+                                                                key={kpiId}
+                                                                draggable={!isViewDetail}
+                                                                onDragStart={!isViewDetail ? (e) => {
                                                                     e.dataTransfer.effectAllowed = 'move';
                                                                     e.dataTransfer.setData(
                                                                         'application/json',
@@ -437,11 +453,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                         })
                                                                     );
                                                                     e.currentTarget.style.opacity = '0.5';
-                                                                }}
-                                                                onDragEnd={(e) => {
+                                                                } : undefined}
+                                                                onDragEnd={!isViewDetail ? (e) => {
                                                                     e.currentTarget.style.opacity = '1';
-                                                                }}
-                                                                onTouchStart={(e) => {
+                                                                } : undefined}
+                                                                onTouchStart={!isViewDetail ? (e) => {
                                                                     e.preventDefault();
                                                                     const dragData = JSON.stringify({
                                                                         source: 'month-item',
@@ -450,14 +466,14 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                     });
                                                                     e.target.setAttribute('data-drag', dragData);
                                                                     e.target.style.opacity = '0.5';
-                                                                }}
-                                                                onTouchMove={(e) => {
+                                                                } : undefined}
+                                                                onTouchMove={!isViewDetail ? (e) => {
                                                                     e.preventDefault();
-                                                                }}
-                                                                onTouchEnd={(e) => {
+                                                                } : undefined}
+                                                                onTouchEnd={!isViewDetail ? (e) => {
                                                                     e.preventDefault();
                                                                     e.target.style.opacity = '1';
-                                                                }}
+                                                                } : undefined}
                                                             >
                                                                 <Grid
                                                                     container
@@ -493,7 +509,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                     viewBox='0 0 15 22'
                                                                                     fill='none'
                                                                                     xmlns='http://www.w3.org/2000/svg'
-                                                                                    style={{ cursor: 'move' }}
+                                                                                    style={{ cursor: 'move', flexShrink: 0 }}
                                                                                 >
                                                                                     <path
                                                                                         d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
@@ -535,45 +551,57 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                     </Grid>
 
                                                                     <Grid item container xs={6} spacing={2}>
-                                                                        <Grid item xs={4}>
+                                                                        <Grid item xs={3}>
                                                                             <NumberInputField
                                                                                 control={control}
-                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.weight`}
-                                                                                type='number'
+                                                                                name={`kpi_data.${kpiId}.unit_name`}
+                                                                                type='text'
                                                                                 center
-                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.weight`) ? ' ' : ''}
+                                                                                disabled={true}
                                                                                 placeholder=''
                                                                             />
                                                                         </Grid>
 
-                                                                        <Grid item xs={4}>
+                                                                        <Grid item xs={3}>
                                                                             <NumberInputField
                                                                                 control={control}
-                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.target`}
+                                                                                name={`kpi_data.${kpiId}.weight`}
                                                                                 type='number'
                                                                                 center
                                                                                 disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.target`) ? ' ' : ''}
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
                                                                         </Grid>
 
-                                                                        <Grid item xs={4}>
+                                                                        <Grid item xs={3}>
                                                                             <NumberInputField
                                                                                 control={control}
-                                                                                name={`kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.value`}
+                                                                                name={`kpi_data.${kpiId}.target`}
                                                                                 type='number'
                                                                                 center
                                                                                 disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                error={_.get(errors, `kpi_data.${kpi.id || (kpi.kpi_id && kpi.kpi_id.id)}.value`) ? ' ' : ''}
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.target`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
+                                                                        </Grid>
+
+                                                                        <Grid item xs={3}>
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpiId}.value`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
                                                                         </Grid>
                                                                     </Grid>
                                                                 </Grid>
                                                             </Box>
-                                                        ))}
+                                                        );
+                                                        })}
                                                     </Box>
                                                 </Collapse>
                                             </Box>
