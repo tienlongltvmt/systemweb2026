@@ -304,7 +304,7 @@ export default function KpiList() {
             params: {
                 version: increaseVersion(versionCase2),
                 code: increaseVersion(codeCase2),
-                name: increaseVersion(nameCase2),
+                name: nameCase2,
             },
         };
 
@@ -357,13 +357,15 @@ export default function KpiList() {
         const currentId = currentData?.id;
         const yearlyPeriodYear = currentData?.yearly_period_id?.year;
         const version = currentData?.version;
+        const name = currentData?.name;
+        const code = currentData?.code;
 
         setDepartmentNameCase2(departmentName);
         setCurrentIdCase2(currentId);
         setYearlyPeriodIdCase2(yearlyPeriodYear);
         setVersionCase2(version);
-        setCodeCase2(version);
-        setNameCase2(version);
+        setCodeCase2(code);
+        setNameCase2(name);
         setOpenConfirm2();
     };
 
@@ -403,6 +405,9 @@ export default function KpiList() {
         const departmentName = data?.unit?.label || data?.unit?.data?.name || '';
         // Lấy mã đơn vị từ dialog
         const departmentCode = data?.unit?.data?.code || '';
+        // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
+        const termData = data?.term?.data || {};
+        const planningPeriodData = data?.planning_period?.data || {};
 
         history.push({
             pathname: PATH_ROUTE.createKPI,
@@ -415,6 +420,8 @@ export default function KpiList() {
                 departmentName,
                 departmentCode,
                 monthlyPeriodId: data.planning_period.data.id,
+                termData, // Thông tin kỳ năm
+                planningPeriodData, // Thông tin kỳ kế hoạch
                 componentType: COMPONENT_TYPE.CREATE,
             },
         });

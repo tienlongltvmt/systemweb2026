@@ -43,6 +43,8 @@ export default function CreateKPI() {
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
     const [departmentCode, setDepartmentCode] = useState(''); // Mã đơn vị dùng để sinh mã bảng giao
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
+    const [termData, setTermData] = useState(null); // Thông tin kỳ năm
+    const [planningPeriodData, setPlanningPeriodData] = useState(null); // Thông tin kỳ kế hoạch
     const [versionCode, setVersionCode] = useState('');
     const [orgName, setOrgName] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
@@ -207,6 +209,8 @@ export default function CreateKPI() {
             departmentName: stateDepartmentName,
             departmentCode: stateDepartmentCode,
             monthlyPeriodId: stateMonthlyPeriodId,
+            termData: stateTermData,
+            planningPeriodData: statePlanningPeriodData,
             state: stateFromLocation,
         } = state;
 
@@ -246,47 +250,89 @@ export default function CreateKPI() {
         if (stateDepartmentCode) {
             setDepartmentCode(stateDepartmentCode);
         }
+        if (stateTermData) {
+            setTermData(stateTermData);
+        }
+        if (statePlanningPeriodData) {
+            setPlanningPeriodData(statePlanningPeriodData);
+        }
     }, [location.state]);
 
     // Tạo version code giống Header khi CREATE
-    // Format: BG.[Kỳ năm].[YY]
+    // Format: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
     // YY là số thứ tự tăng dần, bắt đầu từ 01
-    // Ví dụ: BG.2025.01, BG.2025.02
+    // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
-        if (planningPeriod && componentType === 'CREATE') {
-            const [month, year] = planningPeriod.split('/');
-            if (year) {
-                // Format: BG.[Kỳ năm].[01]
-                return `BG.${year}.01`;
+        if (componentType === 'CREATE' && termData && planningPeriodData) {
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            
+            if (planningSequenceFormatted && termYear) {
+                // Format: BG.[Kỳ kế hoạch][Kỳ năm].[01]
+                // Nối kỳ kế hoạch + kỳ năm thành một chuỗi (ví dụ: 012025)
+                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${planningSequenceFormatted}${termYear}.01`;
             }
         }
         return '';
     };
 
     // Tạo tiêu đề bảng giao (name)
-    // Format: Bảng giao [Tên đơn vị] [Kỳ năm]
-    // Ví dụ: Bảng giao Công nghệ thông tin 2025
+    // Format: Bảng giao chỉ tiêu (KPI) + [Tên đơn vị] + [Kỳ kế hoạch/Kỳ năm]
+    // Ví dụ: Bảng giao chỉ tiêu (KPI) Công nghệ thông tin 10/2025
     const generateName = () => {
-        if (planningPeriod && componentType === 'CREATE' && departmentName) {
-            const [month, year] = planningPeriod.split('/');
-            if (year) {
-                return `Bảng giao ${departmentName} ${year}`;
+        if (componentType === 'CREATE' && departmentName && termData && planningPeriodData) {
+            // Lấy tên kỳ năm từ data
+            const termName = termData?.name || termData?.year || '';
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningPeriodName = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : planningPeriodData?.name || '';
+            
+            // Format: Bảng giao chỉ tiêu (KPI) [Tên đơn vị] [Kỳ kế hoạch/Kỳ năm]
+            // Nếu có cả tên kỳ năm và kỳ kế hoạch thì dùng format: [Kỳ kế hoạch]/[Kỳ năm]
+            // Nếu chỉ có một trong hai thì dùng giá trị có sẵn
+            let periodText = '';
+            if (termName && planningPeriodName) {
+                periodText = `${planningPeriodName}/${termName}`;
+            } else if (termName) {
+                periodText = termName;
+            } else if (planningPeriodName) {
+                periodText = planningPeriodName;
+            }
+            
+            if (periodText) {
+                return `Bảng giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
             }
         }
         return '';
     };
 
     // Tạo mã bảng giao (code)
-    // Format: BG.[Mã đơn vị].[Kỳ năm].[XX]
-    // XX là số thứ tự tăng dần, bắt đầu từ 01
-    // Ví dụ: BG.CNTT.2025.01
+    // Format: BG.[Mã đơn vị].[Kỳ năm][Kỳ kế hoạch].[XX]
+    // XX là số thứ tự tăng dần, bắt đầu từ 00
+    // Ví dụ: BG.CNTT.202501.00
     const generateCode = () => {
-        if (planningPeriod && componentType === 'CREATE' && departmentCode) {
-            const [month, year] = planningPeriod.split('/');
-            if (year) {
-                // Format: BG.[Mã đơn vị].[Kỳ năm].[01]
-                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
-                return `BG.${departmentCode}.${year}.01`;
+        if (componentType === 'CREATE' && departmentCode && termData && planningPeriodData) {
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            
+            if (termYear && planningSequenceFormatted) {
+                // Format: BG.[Mã đơn vị].[Kỳ năm][Kỳ kế hoạch].[00]
+                // Nối kỳ năm + kỳ kế hoạch thành một chuỗi (ví dụ: 202501)
+                // Số thứ tự mặc định là 00 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${departmentCode}.${termYear}${planningSequenceFormatted}.00`;
             }
         }
         return '';
@@ -692,6 +738,8 @@ export default function CreateKPI() {
                     request={requestName}
                     requestId={requestId}
                     orgName={orgName}
+                    termData={termData}
+                    planningPeriodData={planningPeriodData}
                 />
                 <Box className='wrap-rounded rounded'>
                     
