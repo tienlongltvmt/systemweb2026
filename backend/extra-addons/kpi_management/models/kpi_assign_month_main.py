@@ -96,7 +96,7 @@ class KPIAssignMonthMain(models.Model):
                 3.1 Nếu có đơn vị con:
                     3.1.1: Nếu tồn tại bản ghi Bảng giao đơn vị con đang ở trạng thái ĐANG SOẠN THẢO hoặc CHƯA CÓ => hệ thống thông báo lỗi và summary data bản ghi
                     3.1.2: Tạo mới và copy nội dụng các  bản ghi version của đơn vị con mới nhất được duyệt
-                3.2 Nếu không có đơn vị con => Hệ thống hiển thị màn hình tạo Bảng giao công việc, hệ thống liệt kê toàn bộ bảng mục tiêu công việc của Khối mà đơn vị trực thuộc trên danh mục Mục tiêu để NSD lựa chọn kéo công việc vào kế hoạch
+                3.2 Nếu không có đơn vị con => Hệ thống hiển thị màn hình tạo bảng giao KPI, hệ thống liệt kê toàn bộ bảng mục tiêu công việc của đơn vị đã được gắn công việc trong bảng kế hoạch công việc theo đơn vị, kỳ KH, Kỳ năm Version mới nhất ở trạng thái (trình duyệt/ đã duyệt) để đưa vào tạo bảng giao
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
@@ -114,45 +114,38 @@ class KPIAssignMonthMain(models.Model):
             case = 3
             case_type = 'create'
             objective_month_main_id = False
+            kpi_plan_id = False
             related_assign_ids = []
             objectives_data = []
             child_department_assign_summary = {'has_assign': [], 'no_assign': []}
             child_departments = self.env['hr.department'].search(
                 [('parent_id', '=', department_id)])
             if not child_departments:
-                current_department = self.env['hr.department'].browse(department_id)
-                if not current_department:
-                    raise ValidationError(f'Không tìm thấy phòng ban với ID {department_id}!')
-                division_department = current_department.get_org_level_3(current_department)
-                if not division_department:
-                    raise ValidationError(f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
-                division_objective = self.env[
-                    'kpi.objective.year.month.main'].search(
-                    [('kpi_objective_year_main_id.state', 'in',
-                      ['active', 'wait']),
+                department_plan = self.env['kpi.plan.month.main'].search(
+                    [('state', 'in', ['active', 'wait']),
                      ('monthly_period_id', '=', monthly_period_id),
-                     ('kpi_objective_year_main_id.department_id', '=',
-                      division_department.id)], limit=1)
-                if not division_objective or not division_objective.item_ids:
-                    raise ValidationError('Chưa có mục tiêu Khối!')
-                else:  # 3.2
+                     ('department_id', '=', department_id)], limit=1)
+                if not department_plan:
+                    raise ValidationError('Kế hoạch của đơn vị chưa được trình hoặc phê duyệt!')
+                else:
+                    kpi_plan_id = department_plan.id
+                    objective_month_main_id = department_plan.kpi_objective_month_main_id.id
+
                     objectives_dict = {}
-                    objective_month_main_id = division_objective.id
-                    for item in division_objective.item_ids:
-                        item_data = {
-                            'id': item.id,
-                            'name': item.month_objective_name or '',
-                            'code': item.month_objective_code or '',
+                    for item in department_plan.item_ids:
+                        month_item_data = {
+                            'id': item.objective_month_item_id.id,
+                            'name': item.objective_month_item_id.month_objective_name or '',
+                            'code': item.objective_month_item_id.month_objective_code or '',
                         }
-                        if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
-                            objectives_dict[
-                                item.kpi_objective_year_item_id.id] = {
-                                'name': item.kpi_objective_year_item_id.year_objective_name or '',
-                                'code': item.kpi_objective_year_item_id.year_objective_code or '',
-                                'obj_month_items': [item_data]
+                        if item.objective_year_item_id and item.objective_year_item_id.id not in objectives_dict:
+                            objectives_dict[item.objective_year_item_id.id] = {
+                                'name': item.objective_year_item_id.year_objective_name or '',
+                                'code': item.objective_year_item_id.year_objective_code or '',
+                                'obj_month_items': [month_item_data]
                             }
                         else:
-                            objectives_dict[item.kpi_objective_year_item_id.id]['obj_month_items'].append(item_data)
+                            objectives_dict[item.objective_year_item_id.id]['obj_month_items'].append(month_item_data)
                     for obj_year_item_id in objectives_dict:
                         objectives_data.append({
                             'obj_year_item_id': obj_year_item_id,
@@ -172,6 +165,7 @@ class KPIAssignMonthMain(models.Model):
                 'lastest_version': lastest_record.version or '',
                 'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
+                'kpi_plan_id': kpi_plan_id,
                 'related_assign_ids': related_assign_ids,
                 'child_department_assign_summary': child_department_assign_summary,
                 'objectives_data': objectives_data
@@ -213,6 +207,7 @@ class KPIAssignMonthMain(models.Model):
             'version': data.get('version', False),
             'monthly_period_id': monthly_period_id,
             'kpi_objective_month_main_id': data.get('objective_month_main_id', False),
+            'kpi_plan_id': data.get('kpi_plan_id', False),
             'related_assign_ids': [(6, 0, data.get('related_assign_ids', []))],
             'department_id': data.get('department_id', False),
         }
@@ -252,6 +247,7 @@ class KPIAssignMonthMain(models.Model):
         # Nếu có đơn vị con thì copy bảng giao đơn vị con đã duyệt, nếu không có thì clone từ bản cũ
         if not self.department_id.child_ids:
             assign_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            assign_val['kpi_plan_id'] = self.kpi_plan_id.id if self.kpi_plan_id else False
             assign_val['related_assign_ids'] = [(6, 0, self.related_assign_ids.ids)]
             for item in self.item_ids:
                 item_val = {
@@ -351,12 +347,10 @@ class KPIAssignMonthMain(models.Model):
 
     def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
-        if self.kpi_objective_month_main_id:
-            objective_year_items = self.kpi_objective_month_main_id.item_ids.mapped(
-                'kpi_objective_year_item_id')
+        if self.kpi_plan_id:
+            objective_year_items = self.kpi_plan_id.item_ids.mapped('objective_year_item_id')
         if self.related_assign_ids:
-            objective_year_items = self.related_assign_ids.kpi_objective_month_main_id.item_ids.mapped(
-                'kpi_objective_year_item_id')
+            objective_year_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_year_item_id')
         if self.monthly_period_id:
             monthly_period_id = self.monthly_period_id.id
         for objective_year_item in objective_year_items:
@@ -476,8 +470,8 @@ class KPIAssignMonthMain(models.Model):
                     department_val)
             else:
                 related_assign_ids.append(child_department_assign.id)
-                child_dep_assign_objective_year_items = child_department_assign.kpi_objective_month_main_id.item_ids.mapped(
-                    'kpi_objective_year_item_id')
+                child_dep_assign_objective_year_items = child_department_assign.kpi_plan_id.item_ids.mapped(
+                    'objective_year_item_id')
                 for oyi in child_dep_assign_objective_year_items:
                     if oyi not in objective_year_item_list:
                         objective_year_item_list.append(oyi)
@@ -493,6 +487,11 @@ class KPIAssignMonthMain(models.Model):
     def get_detail(self):
         data = self.get_assign_data()
         data['items'] = self.group_by_assign_items(self.item_ids)
+        child_department_assign_summary = {}
+        if self.department_id.child_ids:
+            active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids = self.get_lastest_child_assigns(
+                self.department_id.child_ids, self.monthly_period_id.id)
+        data['child_department_plans_summary'] = child_department_assign_summary
         return data
 
     def _get_published_model_action(self):
@@ -737,6 +736,20 @@ class KPIAssignMonthMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        local_date = self.get_local_date()
+        if self.monthly_period_id and self.monthly_period_id.modify_deadline and local_date > self.monthly_period_id.modify_deadline:
+            raise ValidationError(
+                f'Bạn không thể trình do đã vượt quá hạn chỉnh sửa {self.monthly_period_id.modify_deadline.strftime("%d/%m/%Y")}, vui lòng hủy bảng giao!')
+        to_do_assigns = self.search_count(
+            [('state', 'in', ['draft', 'wait']),
+             ('monthly_period_id', '=', self.monthly_period_id.id),
+             ('id', '!=', self.id),
+             ('department_id', '=', self.department_id.id)])
+        if to_do_assigns > 0:
+            raise ValidationError(
+                'Bạn đang có bảng giao chưa được duyệt, vui lòng kiểm tra lại!')
+        if self.kpi_plan_id and self.kpi_plan_id.state == 'wait':
+            raise ValidationError('Phiên bản kế hoạch tương ứng đang chờ phê duyệt, không thể trình hiệu lực bảng giao!')
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
