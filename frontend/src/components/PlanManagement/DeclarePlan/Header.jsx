@@ -19,6 +19,7 @@ export default function Header(props) {
         planDataFromQuery,
         departmentNameFromQuery,
         planTimeFromQuery,
+        monthlyPeriodIdFromQuery,
         id,
         isCollapsed = false
     } = props;
@@ -60,16 +61,23 @@ export default function Header(props) {
             // Kỳ lập kế hoạch: Lấy từ planTimeFromQuery (đã format MM/YYYY)
             setValue('planning', planTimeFromQuery || '');
             
-            // Mã version: Tự động tính theo format KH.[Kỳ năm tháng].[YY]
-            // Trường hợp tạo mới: YY luôn là 01
+            // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_id][năm].01
+            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
             let autoVersion = '';
-            if (planTimeFromQuery) {
-                // Extract tháng và năm từ "MM/YYYY" → "YYYYMM"
-                const parts = planTimeFromQuery.split('/');
-                const monthMatch = parts[0];
-                const yearMatch = parts[1];
-                if (yearMatch && monthMatch) {
-                    autoVersion = `KH.${yearMatch}${monthMatch}.01`;
+            if (planTimeFromQuery && monthlyPeriodIdFromQuery) {
+                // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
+                let year = '';
+                const yearMatch = planTimeFromQuery.match(/\d{4}/);
+                if (yearMatch) {
+                    year = yearMatch[0];
+                }
+                
+                // Lấy 2 số cuối của monthly_period_id
+                const periodId = Number(monthlyPeriodIdFromQuery);
+                const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+                
+                if (year && last2Digits) {
+                    autoVersion = `KH.${last2Digits}${year}.01`;
                 }
             }
             setValue('oldVersion', autoVersion);
@@ -83,7 +91,7 @@ export default function Header(props) {
             // Status: draft
             setValue('boxStatus', 'draft');
         }
-    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery]);
+    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery]);
 
     const getHeaderTitle = () => {
         return isReadOnly

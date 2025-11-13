@@ -21,7 +21,9 @@ export default function Header(props) {
         departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
         request,
         requestId,
-        orgName
+        orgName,
+        termData = null, // Thông tin kỳ năm
+        planningPeriodData = null, // Thông tin kỳ kế hoạch
     } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
@@ -62,16 +64,24 @@ export default function Header(props) {
             .toUpperCase();
     };
 
-    // Generate mã version theo rule: BG.[Kỳ năm].[YY]
+    // Generate mã version theo rule: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
     // YY là số thứ tự tăng dần, bắt đầu từ 01
-    // Ví dụ: BG.2025.01, BG.2025.02
+    // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
-        if (planningPeriod && componentType === COMPONENT_TYPE.CREATE) {
-            const [month, year] = planningPeriod.split('/');
-            if (year) {
-                // Format: BG.[Kỳ năm].[01]
+        if (componentType === COMPONENT_TYPE.CREATE && termData && planningPeriodData) {
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            
+            if (planningSequenceFormatted && termYear) {
+                // Format: BG.[Kỳ kế hoạch][Kỳ năm].[01]
+                // Nối kỳ kế hoạch + kỳ năm thành một chuỗi (ví dụ: 012025)
                 // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
-                return `BG.${year}.01`;
+                return `BG.${planningSequenceFormatted}${termYear}.01`;
             }
         }
         return '';
@@ -93,7 +103,7 @@ export default function Header(props) {
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, request, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {
