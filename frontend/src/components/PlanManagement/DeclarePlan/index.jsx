@@ -61,7 +61,9 @@ export default function DeclarePlan() {
         departmentId: queryParams.get('department_id'),
         monthlyPeriodId: queryParams.get('monthly_period_id'),
         departmentName: decodeURIComponent(queryParams.get('department_name') || ''),
+        departmentCode: queryParams.get('department_code') || '',
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
+        monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
     };
 
     // Xác định DEFAULT_COMPONENT_TYPE dựa trên URL
@@ -1134,10 +1136,11 @@ export default function DeclarePlan() {
             new Map(items.map(item => [item.request_id, item])).values()
         );
         
-        // Tính version tự động cho trường hợp tạo mới
-        // Format: KH.[2_số_cuối_monthly_period_id][năm].01
-        // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+        // Tính version và code tự động cho trường hợp tạo mới
         let autoVersion = '';
+        let autoCode = '';
+        let autoName = '';
+        
         if (!id && queryParamsData.planTime && queryParamsData.monthlyPeriodId) {
             // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
             const planTime = queryParamsData.planTime;
@@ -1153,15 +1156,30 @@ export default function DeclarePlan() {
             const periodId = Number(queryParamsData.monthlyPeriodId);
             const last2Digits = String(periodId).slice(-2).padStart(2, '0');
             
+            // Format version: KH.[2_số_cuối_monthly_period_id][năm].01
+            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
             if (year && last2Digits) {
                 autoVersion = `KH.${last2Digits}${year}.01`;
+            }
+            
+            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_id].01
+            // Ví dụ: department_code="CNTT", monthly_period_id=1, plan_time="01/Năm 2025" → KH.CNTT.202501.01
+            const departmentCode = queryParamsData.departmentCode || '';
+            if (departmentCode && year && last2Digits) {
+                autoCode = `KH.${departmentCode}.${year}${last2Digits}.01`;
+            }
+            
+            // Tạo name theo format: "Kế hoạch" + tên đơn vị + kỳ khai báo
+            // Ví dụ: "Kế hoạch Phòng Quản lý Đầu tư Xây dựng 11/Năm 2027"
+            if (queryParamsData.departmentName && planTime) {
+                autoName = `Kế hoạch ${queryParamsData.departmentName} ${planTime}`;
             }
         }
         
         // Prepare final data
         const planData = {
-            code: detailData?.code || autoVersion,
-            name: detailData?.name || autoVersion,
+            code: detailData?.code || autoCode || autoVersion, // Ưu tiên autoCode
+            name: detailData?.name || autoName || autoVersion, // Ưu tiên autoName
             version: detailData?.version || autoVersion,
             monthly_period_id: detailData?.monthly_period_id?.id 
                 || Number(queryParamsData.monthlyPeriodId) || 1,
