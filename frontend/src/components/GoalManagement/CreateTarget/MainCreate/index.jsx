@@ -58,6 +58,7 @@ export default function MainCreate(props) {
         objectiveData,
         onPreview,
         isLoadingPreview,
+        isLoadingSubmit,
         onSelectedTargetChange,
         initialSelectedTarget,
     } = props;
@@ -813,40 +814,45 @@ export default function MainCreate(props) {
 
                             <ButtonContainer
                                 onClick={onPreview}
-                                disabled={isLoadingPreview}
-                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: isLoadingPreview ? '#ccc' : '#005FAF' }}
+                                disabled={isLoadingPreview || isLoadingSubmit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: (isLoadingPreview || isLoadingSubmit) ? '#ccc' : '#005FAF' }}
                                 style={{
                                     backgroundColor: '#fff',
                                     borderRadius: '50px',
                                     padding: '10px 24px',
                                     height: 'auto',
-                                    border: `1px solid ${isLoadingPreview ? '#ccc' : '#005FAF'}`,
-                                    cursor: isLoadingPreview ? 'not-allowed' : 'pointer',
+                                    border: `1px solid ${(isLoadingPreview || isLoadingSubmit) ? '#ccc' : '#005FAF'}`,
+                                    cursor: (isLoadingPreview || isLoadingSubmit) ? 'not-allowed' : 'pointer',
                                 }}
                                 title={isLoadingPreview ? 'Đang tải...' : 'Xem trước'}
                             />
 
                             <ButtonContainer
                                 onClick={handleSaveObjective}
-                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                                disabled={isLoadingSubmit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: isLoadingSubmit ? '#ccc' : '#005FAF' }}
                                 style={{
                                     backgroundColor: '#fff',
                                     borderRadius: '50px',
                                     padding: '10px 24px',
                                     height: 'auto',
-                                    border: '1px solid #005FAF',
+                                    border: `1px solid ${isLoadingSubmit ? '#ccc' : '#005FAF'}`,
+                                    cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
                                 }}
                                 title='Lưu'
                             />
 
                             <ButtonContainer
                                 onClick={handSubmitRequest}
+                                disabled={isLoadingSubmit}
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                                 style={{
                                     backgroundColor: '#005FAF',
                                     borderRadius: '50px',
                                     padding: '10px 24px',
                                     height: 'auto',
+                                    opacity: isLoadingSubmit ? 0.6 : 1,
+                                    cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
                                 }}
                                 title='Trình hiệu lực'
                             />

@@ -46,6 +46,7 @@ export default function ObjectiveDetailView() {
     const targetMonthListFromRedux = useSelector((state) => state?.targetList?.targetMonthList);
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
     const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
+    const isLoadingSubmit = useSelector((state) => state?.targetList?.status?.isLoadingCreateTarget);
     
     // State để merge data từ nhiều nguồn
     const [objectiveData, setObjectiveData] = useState(stateData.objectiveData || null);
@@ -364,7 +365,7 @@ export default function ObjectiveDetailView() {
 
     return (
         <MainLayout>
-            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail} />
+            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail || isLoadingSubmit} />
             
             {/* Header Section */}
             <Box style={{ marginBottom: '24px' }}>
@@ -506,12 +507,15 @@ export default function ObjectiveDetailView() {
                     {showSubmitButton && (
                         <ButtonContainer
                             onClick={handleSubmit}
+                            disabled={isLoadingSubmit}
                             styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                             style={{
                                 backgroundColor: '#005FAF',
                                 borderRadius: '50px',
                                 padding: '10px 32px',
                                 height: 'auto',
+                                opacity: isLoadingSubmit ? 0.6 : 1,
+                                cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
                             }}
                             title='Trình hiệu lực'
                         />
