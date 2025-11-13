@@ -931,6 +931,11 @@ class KpiPlanMonthMain(models.Model):
     def get_detail(self):
         data = self.get_plan_data()
         data['items'] = self.group_by_plan_items(self.item_ids)
+        child_department_plans_summary = {}
+        if self.department_id.child_ids:
+            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids = self.get_lastest_child_plans(
+                self.department_id.child_ids, self.monthly_period_id.id)
+        data['child_department_plans_summary'] = child_department_plans_summary
         return data
 
     def get_request_type_data(self, type_id):
@@ -977,42 +982,37 @@ class KpiPlanMonthMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        local_date = self.get_local_date()
+        if self.monthly_period_id and self.monthly_period_id.modify_deadline and local_date > self.monthly_period_id.modify_deadline:
+            raise ValidationError(
+                f'Bạn không thể trình do đã vượt quá hạn chỉnh sửa {self.monthly_period_id.modify_deadline.strftime("%d/%m/%Y")}, vui lòng hủy bảng kế hoạch!')
+        to_do_plans = self.search_count(
+            [('state', 'in', ['draft', 'wait']),
+             ('monthly_period_id', '=', self.monthly_period_id.id),
+             ('id', '!=', self.id),
+             ('department_id', '=', self.department_id.id)])
+        if to_do_plans > 0:
+            raise ValidationError('Bạn đang có kế hoạch chưa được duyệt, vui lòng kiểm tra lại!')
+        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'cancel':
+            raise ValidationError('Phiên bản mục tiêu tương ứng đã bị huỷ!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
             raise ValidationError('Kế hoạch đã được trình!')
-        # tất cả các mục tiêu của tháng phải gán ít nhất 1 công việc
-        # for objective_month_item in self.kpi_objective_month_main_id.item_ids:
-        #     request_count = 0
-        #     for plan_item in objective_month_item.plan_item_ids:
-        #         if plan_item.plan_id == self and plan_item.request_id:
-        #             request_count += 1
-        #             break
-        #     if request_count == 0:
-        #         raise ValidationError(f'Chưa gán công việc cho mục tiêu {objective_month_item.month_objective_code}!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.department_id
-        year = self.kpi_objective_month_main_id.kpi_objective_year_main_id.year
-        month = self.kpi_objective_month_main_id.month
         create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
-            author_department.id, self.env.user.employee_id.id, year, month,
+            author_department.id, self.env.user.employee_id.id, False, False,
             'plan')
         create_request_rule = create_request_rule_env.search(
             create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
-        name_request = create_request_rule.get_name_request(year, month, self.version)
-        request_vals['name_request'] = name_request
+        request_vals['name_request'] = f"Tờ trình phê duyệt {self.name}"
         request_vals['kpi_plan_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
-        # attachment_file_data = self._create_export_excel_file()
-        # attachment_file_b64data = base64.b64encode(
-        #     attachment_file_data.read())
-        # file_name = f"Kehoach_{self.version}"
-        # request.create_attachment_request(f"{file_name}.xlsx",
-        #                                   attachment_file_b64data, None)
         request.action_start()
         return request.id
 
