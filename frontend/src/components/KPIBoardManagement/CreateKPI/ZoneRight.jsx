@@ -3,7 +3,10 @@ import { Box, Grid } from '@material-ui/core';
 import InputSearchOutline from '@commons/InputSearchOutline';
 import TypographySystem from '@newCommon/Typography';
 
-export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = '', onSearchKpiList }) {
+import { COMPONENT_TYPE } from '@constants/options';
+
+export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = '', onSearchKpiList, componentType }) {
+    const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
     const [localSearchText, setLocalSearchText] = useState(searchText);
 
     // Đồng bộ searchText từ parent khi nó thay đổi
@@ -29,13 +32,15 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
             </Box>
 
             <Box>
-                <TypographySystem
-                    variant='label'
-                    tag='p'
-                    style={{ fontSize: 12, fontStyle: 'italic' }}
-                >
-                    *Kéo thả KPI vào mục tiêu
-                </TypographySystem>
+                {!isViewDetail && (
+                    <TypographySystem
+                        variant='label'
+                        tag='p'
+                        style={{ fontSize: 12, fontStyle: 'italic' }}
+                    >
+                        *Kéo thả KPI vào mục tiêu
+                    </TypographySystem>
+                )}
 
                 <Box>
                     {/* Header */}
@@ -84,10 +89,10 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                     {/* Nội dung */}
                     <Box
                         className='list-kpi'
-                        onDragOver={(e) => {
+                        onDragOver={!isViewDetail ? (e) => {
                             e.preventDefault();
                             e.dataTransfer.dropEffect = 'move';
-                        }}
+                        } : undefined}
                     >
                         {kpiList.map((section) => {
                             const category = section.category_id || {};
@@ -99,16 +104,16 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                             <Box
                                 key={categoryId}
                                 className='group-kpi'
-                                onDragOver={(e) => {
+                                onDragOver={!isViewDetail ? (e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
                                     e.dataTransfer.dropEffect = 'move';
-                                }}
-                                onDrop={(e) => {
+                                } : undefined}
+                                onDrop={!isViewDetail ? (e) => {
                                     e.preventDefault();
                                     e.stopPropagation();
                                     onDropToKpiList && onDropToKpiList(e, categoryId);
-                                }}
+                                } : undefined}
                             >
                                 <TypographySystem
                                     variant='h3'
@@ -137,16 +142,16 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                                             border: '2px dashed #e3e3e3',
                                             borderRadius: '4px',
                                         }}
-                                        onDragOver={(e) => {
+                                        onDragOver={!isViewDetail ? (e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
                                             e.dataTransfer.dropEffect = 'move';
-                                        }}
-                                        onDrop={(e) => {
+                                        } : undefined}
+                                        onDrop={!isViewDetail ? (e) => {
                                             e.preventDefault();
                                             e.stopPropagation();
                                             onDropToKpiList && onDropToKpiList(e, categoryId);
-                                        }}
+                                        } : undefined}
                                     >
                                         Thả KPI vào đây để trả về danh mục này
                                     </Box>
@@ -156,8 +161,8 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                                             container
                                             key={item.id}
                                             className='kpi-item'
-                                            draggable
-                                            onDragStart={(e) => {
+                                            draggable={!isViewDetail}
+                                            onDragStart={!isViewDetail ? (e) => {
                                                 e.dataTransfer.effectAllowed = 'move';
                                                 e.dataTransfer.setData(
                                                     'application/json',
@@ -168,11 +173,11 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                                                     })
                                                 );
                                                 e.currentTarget.style.opacity = '0.5';
-                                            }}
-                                            onDragEnd={(e) => {
+                                            } : undefined}
+                                            onDragEnd={!isViewDetail ? (e) => {
                                                 e.currentTarget.style.opacity = '1';
-                                            }}
-                                            onTouchStart={(e) => {
+                                            } : undefined}
+                                            onTouchStart={!isViewDetail ? (e) => {
                                                 e.preventDefault();
                                                 const dragData = JSON.stringify({
                                                     source: 'kpi-list',
@@ -181,22 +186,22 @@ export default function ZoneRight({ kpiList = [], onDropToKpiList, searchText = 
                                                 });
                                                 e.target.setAttribute('data-drag', dragData);
                                                 e.target.style.opacity = '0.5';
-                                            }}
-                                            onTouchMove={(e) => {
+                                            } : undefined}
+                                            onTouchMove={!isViewDetail ? (e) => {
                                                 e.preventDefault();
-                                            }}
-                                            onTouchEnd={(e) => {
+                                            } : undefined}
+                                            onTouchEnd={!isViewDetail ? (e) => {
                                                 e.preventDefault();
                                                 e.target.style.opacity = '1';
-                                            }}
-                                            onDragOver={(e) => {
+                                            } : undefined}
+                                            onDragOver={!isViewDetail ? (e) => {
                                                 e.preventDefault();
                                                 e.dataTransfer.dropEffect = 'move';
-                                            }}
-                                            onDrop={(e) => {
+                                            } : undefined}
+                                            onDrop={!isViewDetail ? (e) => {
                                                 e.preventDefault();
                                                 onDropToKpiList && onDropToKpiList(e);
-                                            }}
+                                            } : undefined}
                                         >
                                             <Grid item xs={6}>
                                                 <Box display={'flex'} style={{ gap: '12px' }}>

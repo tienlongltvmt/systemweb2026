@@ -9,6 +9,7 @@ import { TextFieldDefault } from '@helpers/index';
 import TypographySystem from '@newCommon/Typography';
 import { COMPONENT_TYPE } from '../constant';
 import BoxStatus from '@helpers/BoxStatus';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function Header(props) {
     const { 
@@ -17,7 +18,10 @@ export default function Header(props) {
         versionCode: versionCodeProp = '', 
         oldVersionCode = '', 
         stateAssign = '',
-        departmentName = '' // Tên đơn vị sử dụng để sinh mã phiên bản
+        departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
+        request,
+        requestId,
+        orgName
     } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
@@ -42,7 +46,9 @@ export default function Header(props) {
         defaultValues: {
             planning: getDefaultDate(),
             versionCode: versionCodeProp || '',
-            copyVersion: oldVersionCode || ''
+            copyVersion: oldVersionCode || '',
+            request: request || '',
+            department: departmentName || '',
         }
     });
 
@@ -56,16 +62,16 @@ export default function Header(props) {
             .toUpperCase();
     };
 
-    // Generate mã version theo rule: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
-    // Ví dụ: BG.CNTT.25.10.01
+    // Generate mã version theo rule: BG.[Kỳ năm].[YY]
+    // YY là số thứ tự tăng dần, bắt đầu từ 01
+    // Ví dụ: BG.2025.01, BG.2025.02
     const generateVersionCode = () => {
         if (planningPeriod && componentType === COMPONENT_TYPE.CREATE) {
             const [month, year] = planningPeriod.split('/');
-            if (year && month) {
-                const yearSuffix = year.slice(-2);
-                const normalizedDept = normalizeDepartmentName(departmentName);
-                if (!normalizedDept) return '';
-                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
+            if (year) {
+                // Format: BG.[Kỳ năm].[01]
+                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${year}.01`;
             }
         }
         return '';
@@ -81,11 +87,13 @@ export default function Header(props) {
                 reset({
                     planning: date,
                     versionCode: versionCode,
-                    copyVersion: oldVersionCode || ''
+                    copyVersion: oldVersionCode || '',
+                    request: request || '',
+                    department: departmentName || '',
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, request, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {
@@ -102,11 +110,36 @@ export default function Header(props) {
                     tag="h1"
                     style={{marginBottom: '10px'}}
                 >
-                    Bảng giao chỉ tiêu (KPI)
+                    {componentType === COMPONENT_TYPE.CREATE 
+                        ? 'Khai báo bảng giao chỉ tiêu (KPI)' 
+                        : orgName}
                 </TypographySystem>
                 
-                {stateAssign && (
-                    <BoxStatus status={stateAssign} />
+                {(stateAssign || request) && (
+                    <Box display="flex" alignItems="center" style={{ gap: '8px'}}>
+                        {stateAssign && <BoxStatus status={stateAssign} />}
+
+                        {request && (
+                            <Box display="flex" alignItems="center" style={{ gap: '4px' }}>
+                                <TypographySystem variant="label" tag="p">
+                                    Mã tờ trình:
+                                </TypographySystem>
+
+                                <TypographySystem
+                                    variant="label"
+                                    tag="p"
+                                    style={{
+                                        color: '#005FAF',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                    }}
+                                    onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank')}
+                                >
+                                    {request}
+                                </TypographySystem>
+                            </Box>
+                        )}
+                    </Box>
                 )}
             </Box>
             
@@ -168,6 +201,29 @@ export default function Header(props) {
                         control={control}
                         name='versionCode'
                         defaultValue={versionCodeProp || generateVersionCode()}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
+                        disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                    />
+                </Box>
+
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Đơn vị'
+                        control={control}
+                        name='department'
+                        defaultValue={departmentName}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
