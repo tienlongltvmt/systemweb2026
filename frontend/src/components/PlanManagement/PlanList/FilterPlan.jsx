@@ -340,7 +340,7 @@ export default function FilterPlan(props) {
 
                     <DatePickerHelper
                         preventClear={true}
-                        title='Kỳ khai báo'
+                        title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
                         error=''

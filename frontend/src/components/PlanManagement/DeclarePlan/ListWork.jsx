@@ -43,9 +43,7 @@ export default function ListWork(props) {
         onDropToPool, 
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
-        returnedToPool = [], // Items được kéo từ Mainleft về
-        onToggleHeaderCollapse, // Callback để toggle header
-        isHeaderCollapsed = false // Trạng thái header collapsed
+        returnedToPool = [] // Items được kéo từ Mainleft về
     } = props;
     const history = useHistory();
 
@@ -551,117 +549,44 @@ export default function ListWork(props) {
                 <Box className='header-action' style={{ 
                     display: 'flex',
                     gap: '8px',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
+                    alignItems: 'center'
                 }}>
-                    <Box style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1 }}>
-                        <InputSearchOutline
-                            value={searchText}
-                            setValue={setSearchText}
-                            handleSearch={handleSearch}
-                            placeholder='Công việc'
-                        />
+                    <InputSearchOutline
+                        value={searchText}
+                        setValue={setSearchText}
+                        handleSearch={handleSearch}
+                        placeholder='Công việc'
+                    />
 
-                        <ButtonIconText
-                            iconSvg={icons.iconPlusBlue}
-                            style={{
-                                alignItems: 'center',
-                                width: 'auto',
-                                minWidth: '140px',
-                                height: 'unset',
-                                padding: '8px 16px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                                whiteSpace: 'nowrap'
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '12px',
-                                fontWeight: '500',
-                                marginLeft: '8px',
-                                whiteSpace: 'nowrap'
-                            }}
-                            iconStyle={{
-                                width: 18,
-                                height: 18,
-                            }}
-                            title='Thêm công việc'
-                            className='btn-add-work'
-                            onClick={(e) => onAddWork(e)}
-                            disabled={isReadOnly}
-                        />
-                    </Box>
-
-                    {/* Toggle button ở bên phải */}
-                    <Box
-                        onClick={onToggleHeaderCollapse}
+                    <ButtonIconText
+                        iconSvg={icons.iconPlusBlue}
                         style={{
-                            cursor: 'pointer',
-                            padding: '6px',
-                            display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0
+                            width: 'auto',
+                            minWidth: '140px',
+                            height: 'unset',
+                            padding: '8px 16px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                            whiteSpace: 'nowrap'
                         }}
-                        title={isHeaderCollapsed ? 'Mở rộng header' : 'Thu gọn header'}
-                    >
-                        {!isHeaderCollapsed ? (
-                            // Đang hiển thị → Icon THU NHỎ (2 arrow VÀO NHAU)
-                            <svg
-                                width='20'
-                                height='20'
-                                viewBox='0 0 20 20'
-                                fill='none'
-                                xmlns='http://www.w3.org/2000/svg'
-                            >
-                                {/* Arrow 1 - từ góc trên phải vào trong */}
-                                <path
-                                    d='M16 3L12 7L16 7M12 3L12 7'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                                
-                                {/* Arrow 2 - từ góc dưới trái vào trong */}
-                                <path
-                                    d='M4 17L8 13L4 13M8 17L8 13'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                            </svg>
-                        ) : (
-                            // ĐÃ thu nhỏ → Icon MỞ RỘNG (2 arrow RA NGOÀI)
-                            <svg
-                                width='20'
-                                height='20'
-                                viewBox='0 0 20 20'
-                                fill='none'
-                                xmlns='http://www.w3.org/2000/svg'
-                            >
-                                {/* Arrow 1 - trên phải hướng ra góc */}
-                                <path
-                                    d='M12 3L16 3L16 7M12 7L16 3'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                                
-                                {/* Arrow 2 - dưới trái hướng ra góc */}
-                                <path
-                                    d='M8 17L4 17L4 13M8 13L4 17'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                            </svg>
-                        )}
-                    </Box>
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '12px',
+                            fontWeight: '500',
+                            marginLeft: '8px',
+                            whiteSpace: 'nowrap'
+                        }}
+                        iconStyle={{
+                            width: 18,
+                            height: 18,
+                        }}
+                        title='Thêm công việc'
+                        className='btn-add-work'
+                        onClick={(e) => onAddWork(e)}
+                        disabled={isReadOnly}
+                    />
                 </Box>
 
                 <Typography
