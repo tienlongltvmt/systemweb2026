@@ -133,6 +133,11 @@ export default function PopupSelectYear(props) {
                     placeholder='Chọn kỳ năm'
                     require
                     labelMarginBottom={12}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={{
+                        menuPortal: (base) => ({ ...base, zIndex: 99999 })
+                    }}
                     apiConfig={{
                         key: 'kpi.masterdata.yearly.period',
                         method: 'get_list',
@@ -159,6 +164,11 @@ export default function PopupSelectYear(props) {
                     placeholder='Chọn đơn vị'
                     require
                     labelMarginBottom={12}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={{
+                        menuPortal: (base) => ({ ...base, zIndex: 99999 })
+                    }}
                     filter_conditions={{
                         hierarchy: true,
                     }}
@@ -192,6 +202,11 @@ export default function PopupSelectYear(props) {
                     placeholder='Chọn nhóm CNNV'
                     labelMarginBottom={12}
                     isMulti={true}
+                    menuPortalTarget={document.body}
+                    menuPosition="fixed"
+                    styles={{
+                        menuPortal: (base) => ({ ...base, zIndex: 99999 })
+                    }}
                     apiConfig={{
                         customApi: getServiceInfoApi,
                         transformData: (response) => {
