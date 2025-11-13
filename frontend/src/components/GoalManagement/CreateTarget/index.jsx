@@ -1212,6 +1212,7 @@ export default function CreateTarget() {
                     objectiveData={objectiveData}
                     onPreview={handlePreview}
                     isLoadingPreview={isLoadingPreview}
+                    isLoadingSubmit={isLoadingCreateTarget}
                 />
             
             {/* Popup tổng quan */}
