@@ -37,6 +37,11 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
                 
+                // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
+                const isStartedBeforePeriod = periodStart && 
+                    request.date_assigned && 
+                    moment(request.date_assigned).isBefore(periodStart);
+                
                 // Clamp startDate vào kỳ: nếu < start_date → gán = start_date
                 if (periodStart && startDate.isBefore(periodStart)) {
                     startDate = periodStart.clone();
@@ -53,6 +58,10 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                 }
 
                 const hasChildren = request.children && request.children.length > 0;
+                // Build assignee text với user_id.email
+                const assigneeText = request.user_id?.email 
+                    ? `${request.name_request || request.name} - ${request.user_id.email}`
+                    : (request.name_request || request.name);
 
                 const node = {
                     id: `request-${request.id}`,
@@ -65,7 +74,8 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                         title: `${request.name} - ${request.name_request}`,
                         startDate: startDate.format('YYYY-MM-DD'),
                         endDate: endDate.format('YYYY-MM-DD'),
-                        assignee: request.name_request || request.name,
+                        assignee: assigneeText,
+                        isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
                     }
                 };
 

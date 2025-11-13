@@ -101,7 +101,7 @@ export default function PopupApplicableMonth(props) {
         setSelectAll(allSelectableChecked);
     };
 
-    // Handle confirm áp dụng tháng
+    // Handle confirm Áp dụng kế hoạch
     const handleConfirmApplicableMonth = () => {
         // Lấy danh sách các periodId đã được chọn
         const checkedPeriodIds = Object.keys(selectedMonths)
@@ -116,7 +116,7 @@ export default function PopupApplicableMonth(props) {
         <CommonDialog
             open={open}
             onClose={onClose}
-            nameDialog='Áp dụng tháng'
+            nameDialog='Áp dụng kế hoạch'
             title=''
             maxWidth='md'
             paddingTitle='24px 24px 16px 24px'
@@ -145,7 +145,7 @@ export default function PopupApplicableMonth(props) {
                         marginBottom: '16px',
                     }}
                 >
-                    Vui lòng chọn các tháng để áp dụng mục tiêu
+                    Vui lòng chọn các kỳ kế hoạch để áp dụng mục tiêu
                 </Typography>
 
                 <Box

@@ -14,6 +14,8 @@ import {
     getMonthlyPeriodList,
     submitObjectiveRequest,
 } from '@services/actions/targetList';
+import { exportExcelApiTarget } from '@services/apis/targetListApi';
+import { toastSuccess, toastFail } from '@commons/utils';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
@@ -46,6 +48,7 @@ export default function ObjectiveDetailView() {
     const targetMonthListFromRedux = useSelector((state) => state?.targetList?.targetMonthList);
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
     const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
+    const isLoadingSubmit = useSelector((state) => state?.targetList?.status?.isLoadingCreateTarget);
     
     // State để merge data từ nhiều nguồn
     const [objectiveData, setObjectiveData] = useState(stateData.objectiveData || null);
@@ -53,6 +56,7 @@ export default function ObjectiveDetailView() {
     const [detailData, setDetailData] = useState(stateData.detailData || null);
     const [targetMonthList, setTargetMonthList] = useState(stateData.targetMonthList || []);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
+    const [isExporting, setIsExporting] = useState(false);
     
     // Set Breadcrumb
     useEffect(() => {
@@ -349,8 +353,65 @@ export default function ObjectiveDetailView() {
 
 
         };
-        
+
         dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
+    };
+
+    // Handle xuất file
+    const handleExportFile = async () => {
+        setIsExporting(true);
+        try {
+            const params = {
+                login: userInfo.login,
+                id: Number(id),
+            };
+            
+            console.log('[Export] Calling API with params:', params);
+            const response = await exportExcelApiTarget(params);
+            
+            if (response?.status === 200 && response?.data?.result) {
+                const result = response.data.result;
+                
+                // Check nếu có file data (base64)
+                if (result.DATA && result.DATA.file) {
+                    // Convert base64 to blob
+                    const base64Data = result.DATA.file;
+                    const byteCharacters = atob(base64Data);
+                    const byteNumbers = new Array(byteCharacters.length);
+                    for (let i = 0; i < byteCharacters.length; i++) {
+                        byteNumbers[i] = byteCharacters.charCodeAt(i);
+                    }
+                    const byteArray = new Uint8Array(byteNumbers);
+                    const blob = new Blob([byteArray], { 
+                        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+                    });
+                    
+                    // Tạo tên file từ code hoặc sử dụng tên mặc định
+                    const fileName = result.DATA.file_name || `Muc_tieu_${objectiveData?.code || id}.xlsx`;
+                    
+                    // Download file
+                    const url = window.URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = fileName;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    window.URL.revokeObjectURL(url);
+                    
+                    toastSuccess('Xuất file thành công');
+                } else {
+                    toastFail('Không có dữ liệu xuất file');
+                }
+            } else {
+                toastFail('Xuất file thất bại');
+            }
+        } catch (error) {
+            console.error('[Export] Error:', error);
+            toastFail('Có lỗi xảy ra khi xuất file');
+        } finally {
+            setIsExporting(false);
+        }
     };
 
     // Hiển thị loading page khi đang load initial data
@@ -364,23 +425,46 @@ export default function ObjectiveDetailView() {
 
     return (
         <MainLayout>
-            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail} />
+            <LoadingHelper openDialog={isLoadingMission || isLoadingDetail || isLoadingSubmit || isExporting} />
             
             {/* Header Section */}
             <Box style={{ marginBottom: '24px' }}>
-                <Typography
-                    style={{
-                        fontFamily: 'Inter',
-                        fontSize: '24px',
-                        fontWeight: 700,
-                        color: '#000000',
-                        lineHeight: '150%',
-                        letterSpacing: '0px',
-                        marginBottom: '12px',
-                    }}
-                >
-                    {objectiveData?.code || 'MT.2025.001'} - {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
-                </Typography>
+                <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                    <Typography
+                        style={{
+                            fontFamily: 'Inter',
+                            fontSize: '24px',
+                            fontWeight: 700,
+                            color: '#000000',
+                            lineHeight: '150%',
+                            letterSpacing: '0px',
+                        }}
+                    >
+                        {objectiveData?.code || 'MT.2025.001'} - {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
+                    </Typography>
+                    
+                    {/* Button Xuất file - Chỉ hiển thị khi có ID */}
+                    {id && id !== 'null' && (
+                        <Button
+                            onClick={handleExportFile}
+                            disabled={isExporting}
+                            variant="outlined"
+                            style={{
+                                color: isExporting ? '#ccc' : '#005FAF',
+                                borderColor: isExporting ? '#ccc' : '#005FAF',
+                                borderRadius: '50px',
+                                padding: '8px 24px',
+                                textTransform: 'none',
+                                fontWeight: 600,
+                                fontSize: '14px',
+                                whiteSpace: 'nowrap',
+                                cursor: isExporting ? 'not-allowed' : 'pointer',
+                            }}
+                        >
+                            {isExporting ? 'Đang xuất...' : 'Xuất file'}
+                        </Button>
+                    )}
+                </Box>
 
                 <Box style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
                     <BoxStatus status={detailData?.state || 'draft'} />
@@ -506,12 +590,15 @@ export default function ObjectiveDetailView() {
                     {showSubmitButton && (
                         <ButtonContainer
                             onClick={handleSubmit}
+                            disabled={isLoadingSubmit}
                             styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                             style={{
                                 backgroundColor: '#005FAF',
                                 borderRadius: '50px',
                                 padding: '10px 32px',
                                 height: 'auto',
+                                opacity: isLoadingSubmit ? 0.6 : 1,
+                                cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
                             }}
                             title='Trình hiệu lực'
                         />

@@ -61,7 +61,9 @@ export default function DeclarePlan() {
         departmentId: queryParams.get('department_id'),
         monthlyPeriodId: queryParams.get('monthly_period_id'),
         departmentName: decodeURIComponent(queryParams.get('department_name') || ''),
+        departmentCode: queryParams.get('department_code') || '',
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
+        monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
     };
 
     // Xác định DEFAULT_COMPONENT_TYPE dựa trên URL
@@ -1134,23 +1136,50 @@ export default function DeclarePlan() {
             new Map(items.map(item => [item.request_id, item])).values()
         );
         
-        // Tính version tự động cho trường hợp tạo mới
-        // Format: KH.[Kỳ năm tháng].[YY]
+        // Tính version và code tự động cho trường hợp tạo mới
         let autoVersion = '';
-        if (!id && queryParamsData.planTime) {
-            // Extract tháng và năm từ "MM/YYYY" → "YYYYMM"
-            const parts = queryParamsData.planTime.split('/');
-            const monthMatch = parts[0];
-            const yearMatch = parts[1];
-            if (yearMatch && monthMatch) {
-                autoVersion = `KH.${yearMatch}${monthMatch}.01`;
+        let autoCode = '';
+        let autoName = '';
+        
+        if (!id && queryParamsData.planTime && queryParamsData.monthlyPeriodId) {
+            // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
+            const planTime = queryParamsData.planTime;
+            let year = '';
+            
+            // Tìm 4 số liên tiếp đại diện cho năm
+            const yearMatch = planTime.match(/\d{4}/);
+            if (yearMatch) {
+                year = yearMatch[0];
+            }
+            
+            // Lấy 2 số cuối của monthly_period_id
+            const periodId = Number(queryParamsData.monthlyPeriodId);
+            const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+            
+            // Format version: KH.[2_số_cuối_monthly_period_id][năm].01
+            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+            if (year && last2Digits) {
+                autoVersion = `KH.${last2Digits}${year}.01`;
+            }
+            
+            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_id].01
+            // Ví dụ: department_code="CNTT", monthly_period_id=1, plan_time="01/Năm 2025" → KH.CNTT.202501.01
+            const departmentCode = queryParamsData.departmentCode || '';
+            if (departmentCode && year && last2Digits) {
+                autoCode = `KH.${departmentCode}.${year}${last2Digits}.01`;
+            }
+            
+            // Tạo name theo format: "Kế hoạch" + tên đơn vị + kỳ khai báo
+            // Ví dụ: "Kế hoạch Phòng Quản lý Đầu tư Xây dựng 11/Năm 2027"
+            if (queryParamsData.departmentName && planTime) {
+                autoName = `Kế hoạch ${queryParamsData.departmentName} ${planTime}`;
             }
         }
         
         // Prepare final data
         const planData = {
-            code: detailData?.code || autoVersion,
-            name: detailData?.name || autoVersion,
+            code: detailData?.code || autoCode || autoVersion, // Ưu tiên autoCode
+            name: detailData?.name || autoName || autoVersion, // Ưu tiên autoName
             version: detailData?.version || autoVersion,
             monthly_period_id: detailData?.monthly_period_id?.id 
                 || Number(queryParamsData.monthlyPeriodId) || 1,
@@ -1176,11 +1205,82 @@ export default function DeclarePlan() {
                     planDataFromQuery={planDataFromQuery}
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
+                    monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
                     id={id}
                     isCollapsed={isHeaderCollapsed}
                 />
 
+                {/* Button Expand/Collapse - Ngay trên container */}
+                <Box style={{ 
+                    display: 'flex', 
+                    justifyContent: 'flex-end',
+                    marginBottom: '8px'
+                }}>
+                    <Box
+                        onClick={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
+                        style={{
+                            cursor: 'pointer',
+                            padding: '4px',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center'
+                        }}
+                        title={isHeaderCollapsed ? 'Mở rộng header' : 'Thu gọn header'}
+                    >
+                        {!isHeaderCollapsed ? (
+                            // Đang hiển thị → Icon THU NHỎ (2 arrow VÀO NHAU)
+                            <svg
+                                width='20'
+                                height='20'
+                                viewBox='0 0 20 20'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                            >
+                                <path
+                                    d='M16 3L12 7L16 7M12 3L12 7'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                                <path
+                                    d='M4 17L8 13L4 13M8 17L8 13'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        ) : (
+                            // ĐÃ thu nhỏ → Icon MỞ RỘNG (2 arrow RA NGOÀI)
+                            <svg
+                                width='20'
+                                height='20'
+                                viewBox='0 0 20 20'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                            >
+                                <path
+                                    d='M12 3L16 3L16 7M12 7L16 3'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                                <path
+                                    d='M8 17L4 17L4 13M8 13L4 17'
+                                    stroke='#005FAF'
+                                    strokeWidth='2.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        )}
+                    </Box>
+                </Box>
+
                 <Box className='wrap-rounded rounded'>
+                    
                     {/* Toggle giữa view thường và view preview */}
                     {isPreviewMode ? (
                         // Preview mode: Hiển thị Gantt Timeline thay thế Mainleft + ListWork
@@ -1301,8 +1401,6 @@ export default function DeclarePlan() {
                                             draftRequests={draftRequests}
                                             planTimeFromQuery={queryParamsData.planTime}
                                             returnedToPool={returnedToPool}
-                                            onToggleHeaderCollapse={() => setIsHeaderCollapsed(!isHeaderCollapsed)}
-                                            isHeaderCollapsed={isHeaderCollapsed}
                                         />
                                     )
                             }
@@ -1353,7 +1451,7 @@ export default function DeclarePlan() {
                     isLoadingDetail || 
                     isLoadingSavePlan
                 }
-            />
+                />
         </MainLayout>
     );
 }

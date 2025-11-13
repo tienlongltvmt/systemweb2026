@@ -298,7 +298,7 @@ export default function NewAdditionList(props) {
         return `${yearCode}.${paddedSequence}`;
     };
 
-    // Callback khi user chọn xong các kỳ trong popup "Áp dụng tháng"
+    // Callback khi user chọn xong các kỳ trong popup "Áp dụng kế hoạch"
     const handleApplyMonths = (periodIds) => {
         // Tìm mục tiêu năm hiện tại từ objectiveData
         const yearObjective = objectiveData.objective_years?.find(
@@ -548,25 +548,26 @@ export default function NewAdditionList(props) {
 
                                     {/* Icon action */}
                                     <Box className='g-action' onClick={(e) => e.stopPropagation()}>
-                                        {/* Button Áp dụng tháng - chỉ hiện nếu chưa áp dụng */}
+                                        {/* Button Áp dụng kế hoạch - chỉ hiện nếu chưa áp dụng */}
                                         {!item.applied_for_months && !isReadOnly && (
                                             <ButtonIconText
                                                 onClick={() => handleApplicableMonth(item.id)}
                                                 style={{
                                                     alignItems: 'center',
-                                                    width: '115px',
+                                                    width: '165px',
                                                     height: 'unset',
                                                     padding: '5px 14px',
                                                     background: 'transparent',
                                                     borderRadius: '50px',
                                                     border: '1px solid #005FAF',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                                 styleTitle={{
                                                     color: '#005FAF',
                                                     fontSize: '12px',
                                                     fontWeight: '500',
                                                 }}
-                                                title='Áp dụng tháng'
+                                                title='Áp dụng kế hoạch'
                                                 className='btn-applicable-month'
                                             />
                                         )}
@@ -738,7 +739,7 @@ export default function NewAdditionList(props) {
                 </Box>
             </CommonDialog>
 
-            {/* Popup áp dụng tháng */}
+            {/* Popup Áp dụng kế hoạch */}
             <PopupApplicableMonth
                 open={isOpenApplyMonthPopup}
                 onClose={setOpenApplyMonthPopup}

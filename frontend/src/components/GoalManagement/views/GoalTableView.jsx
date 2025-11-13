@@ -37,10 +37,9 @@ const useStyles = makeStyles(() => ({
         },
     },
     table: {
-        minWidth: 1800,
         borderCollapse: 'separate',
         borderSpacing: 0,
-        width: '100%',
+        width: 'auto',
     },
     headerCell: {
         fontFamily: 'Inter',
@@ -263,6 +262,13 @@ export default function GoalTableView(props) {
         }));
     }, [targetMonthList]);
     
+    // Tính toán có nên expand table width hay không dựa trên số cột
+    const shouldExpandTable = React.useMemo(() => {
+        if (!showMonths) return true; // ✅ Khi collapse, expand để fill container
+        // Nếu số cột <= 4 (2 cố định + <= 2 cột tháng), expand table để fill container
+        return months.length <= 4;
+    }, [showMonths, months.length]);
+    
     // Transform objectiveData sang format view cần
     const transformedData = React.useMemo(() => {
         if (!objectiveData || !listMissionFunction) {
@@ -346,8 +352,6 @@ export default function GoalTableView(props) {
                 className={classes.scrollContainer}
                 style={{ 
                     overflowX: showMonths ? 'auto' : 'hidden',
-                    minWidth: '100%',
-                    width: '100%',
                 }}
             >
                 {!showMonths && (
@@ -388,9 +392,10 @@ export default function GoalTableView(props) {
                     className={classes.table}
                     size='small'
                     style={{ 
-                        minWidth: showMonths ? 'max-content' : 'auto',
-                        width: showMonths ? 'max-content' : '100%',
                         marginTop: 0,
+                        width: shouldExpandTable ? '100%' : 'auto',
+                        minWidth: shouldExpandTable ? '100%' : 'max-content',
+                        tableLayout: shouldExpandTable ? 'fixed' : 'auto',
                     }}
                 >
                     <TableHead>
@@ -411,7 +416,7 @@ export default function GoalTableView(props) {
                                     className={`${classes.headerCell} ${classes.headerSticky}`}
                                     align='left'
                                     colSpan={months.length}
-                                    style={{ textAlign: 'left' }}
+                                    style={{ textAlign: 'left', whiteSpace: 'nowrap' }}
                                 >
                                     <Box
                                         display='inline-flex'
@@ -468,7 +473,11 @@ export default function GoalTableView(props) {
                                     className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-2`}
                                 />
                                 {months.map((m) => (
-                                    <TableCell key={m.number} className={`${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${classes.monthCol}`}>
+                                    <TableCell 
+                                        key={m.number} 
+                                        className={`${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                        style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
+                                    >
                                         {m.label}
                                     </TableCell>
                                 ))}
@@ -582,8 +591,11 @@ export default function GoalTableView(props) {
                                     {showMonths && months.map((month) => (
                                         <TableCell
                                             key={month.number}
-                                            className={`${classes.cell} ${classes.monthCell} ${classes.monthCol}`}
-                                            style={{ borderBottom: '1px solid #e3e3e3' }}
+                                            className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                            style={{ 
+                                                borderBottom: '1px solid #e3e3e3',
+                                                ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
+                                            }}
                                         >
                                             {goal.months && goal.months[month.number] && goal.months[month.number].length > 0 ? (
                                                 goal.months[month.number].map((g, gIdx) => (
