@@ -554,12 +554,13 @@ export default function NewAdditionList(props) {
                                                 onClick={() => handleApplicableMonth(item.id)}
                                                 style={{
                                                     alignItems: 'center',
-                                                    width: '115px',
+                                                    width: '165px',
                                                     height: 'unset',
                                                     padding: '5px 14px',
                                                     background: 'transparent',
                                                     borderRadius: '50px',
                                                     border: '1px solid #005FAF',
+                                                    whiteSpace: 'nowrap',
                                                 }}
                                                 styleTitle={{
                                                     color: '#005FAF',

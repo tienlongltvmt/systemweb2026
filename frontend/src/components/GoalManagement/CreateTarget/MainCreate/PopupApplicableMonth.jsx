@@ -145,7 +145,7 @@ export default function PopupApplicableMonth(props) {
                         marginBottom: '16px',
                     }}
                 >
-                    Vui lòng chọn các tháng để áp dụng mục tiêu
+                    Vui lòng chọn các kỳ kế hoạch để áp dụng mục tiêu
                 </Typography>
 
                 <Box
