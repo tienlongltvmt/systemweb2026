@@ -629,17 +629,16 @@ export default function MainCreate(props) {
                                                     }}
                                                 >
                                                     {item?.detailMonth?.map((task) => {
-                                                        // Format hiển thị: "Mã - Tên"
-                                                        const displayText = task.code || task.month_objective_code
-                                                            ? `${task.code || task.month_objective_code} - ${task.name || task.month_objective_name}`
-                                                            : (task.name || task.month_objective_name);
+                                                        const displayName = task.name || task.month_objective_name;
+                                                        const displayCode = task.code || task.month_objective_code;
+                                                        const tooltipText = displayCode ? `${displayName} - ${displayCode}` : displayName;
                                                         
                                                         return (
                                                             <Box
                                                                 key={task.id || task.temp_id}
                                                                 className='task-item'
                                                                 style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
-                                                                title={displayText}
+                                                                title={tooltipText}
                                                             >
                                                                 <Box style={{ flex: 1, minWidth: 0 }}>
                                                                     <Typography
@@ -654,7 +653,7 @@ export default function MainCreate(props) {
                                                                             wordBreak: 'break-word'
                                                                         }}
                                                                     >
-                                                                        {displayText}
+                                                                        {displayName}
                                                                     </Typography>
                                                                 </Box>
                                                                 {!isReadOnly && !isPast &&

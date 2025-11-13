@@ -12,7 +12,7 @@ const ExportExcel = (props) => {
                 onClick={onClick}
                 style={isProject ? styles.buttonExportExcelProject : styles.buttonExport}
                 icon={isProject ? exportExcelProject : iconDowload}
-                title={title ? title : 'Export excel'}
+                title={title ? title : 'Xuất tệp'}
                 titleStyles={styles.titleImport}
             />
         </Box>
