@@ -416,7 +416,7 @@ export default function GoalTableView(props) {
                                     className={`${classes.headerCell} ${classes.headerSticky}`}
                                     align='left'
                                     colSpan={months.length}
-                                    style={{ textAlign: 'left' }}
+                                    style={{ textAlign: 'left', whiteSpace: 'nowrap' }}
                                 >
                                     <Box
                                         display='inline-flex'
