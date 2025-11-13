@@ -200,14 +200,8 @@ export default function PopupSelectYear(props) {
                     setOpenConfirm2();
                 } else if (checkResult.status === 'CREATE_NEW') {
                     // Case 5: Tạo mới với query params → Navigate trực tiếp
-                    // Format plan_time: MM/YYYY
-                    // Extract tháng từ "Kỳ tháng 3" → "3"
-                    const month = (plan?.label || '').match(/\d+/)?.[0] || '';
-                    // Extract năm từ "2025.00" → "2025"
-                    const year = (term?.label || '').split('.')[0] || '';
-                    const planTime = month && year 
-                        ? `${String(month).padStart(2, '0')}/${year}` 
-                        : '';
+                    // Giữ nguyên plan_time từ API, không format lại
+                    const planTime = plan?.label || plan?.data?.description || '';
                     
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
                     const rawDeptName = unit?.label || unit?.name || '';
@@ -215,11 +209,19 @@ export default function PopupSelectYear(props) {
                         ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
                         : rawDeptName;
                     
+                    // Extract department code từ data gốc
+                    const departmentCode = unit?.data?.code || '';
+                    
+                    // Extract monthly_period_name từ plan.label hoặc plan.data
+                    const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
+                    
                     const queryString = new URLSearchParams({
                         department_id: unit?.id,
                         monthly_period_id: plan?.id,
                         department_name: departmentName,
+                        department_code: departmentCode,
                         plan_time: planTime,
+                        monthly_period_name: monthlyPeriodName,
                     }).toString();
                     
                     history.push({
