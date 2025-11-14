@@ -11,7 +11,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, targetList, handleEditTargets, handleClickVersion) => [
+export const columns = (clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode) => [
     {
         id: 1,
         title: '',
@@ -197,6 +197,18 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         align: 'center',
         isSortable: false,
         render: (row) => {
+            return (
+                <Box 
+                    onClick={() => submissionCode && submissionCode(row)} 
+                    style={{ 
+                        color: '#005FAF',
+                        cursor: 'pointer',
+                        fontWeight: 500,
+                    }}
+                >
+                    {row?.request_id?.name ?? ''}
+                </Box>
+            );
             return (
                 <Box>
                     {row?.request_id?.name ?? ''}

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { icons } from '@assets/index';
-import { convertDateStringToLocal } from '@constants/shared';
+import { convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
@@ -118,6 +118,19 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
             return <Box style={{ color: '#005FAF' }}>{row?.code}</Box>;
         },
     },
+
+    {
+        id: 8,
+        title: 'Trạng thái',
+        key: 'state',
+        minWidth: 180,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return <BoxStatus status={row?.state} />;
+        },
+    },
+
     {
         id: 4,
         title: 'Mã phiên bản',
@@ -126,17 +139,6 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         isSortable: false,
         render: (row) => {
             return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
-        },
-    },
-
-    {
-        id: 5,
-        title: 'Mã tờ trình',
-        key: 'submission_code',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 
@@ -163,14 +165,13 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 8,
-        title: 'Trạng thái',
-        key: 'state',
+        id: 5,
+        title: 'Mã tờ trình',
+        key: 'submission_code',
         minWidth: 180,
-        align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
         },
     },
 
@@ -204,7 +205,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal24h(row?.create_date, 'MM/DD/YYYY') : ''}</>;
         },
     },
 ];

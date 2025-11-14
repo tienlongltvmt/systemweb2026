@@ -74,9 +74,12 @@ export default function CreateTarget() {
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
+    const hasRestoredMonthListRef = useRef(false); // Track đã restore targetMonthList chưa
+    
     useEffect(() => {
         if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
             console.log('[CreateTarget] Record ID changed, resetting selectedTarget');
+            hasRestoredMonthListRef.current = false; // Reset flag khi chuyển record
             setSelectedTarget(null);
         }
         previousIdRef.current = id;
@@ -89,6 +92,7 @@ export default function CreateTarget() {
 
     // LocalStorage key cho draft data - dùng serviceIdKey (toàn bộ string) để tránh trùng
     const DRAFT_OBJECTIVE_KEY = `draft_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentIdFromUrl}`;
+    const PREVIEW_DATA_KEY = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentIdFromUrl}`;
     
     // Function load draft từ localStorage
     const loadDraftFromLocalStorage = () => {
@@ -127,6 +131,7 @@ export default function CreateTarget() {
         service_ids: serviceIds.length > 0 ? serviceIds : [], // Mảng service IDs
         edit_type: 'year',
         yearly_period_id: yearlyPeriodId ? Number(yearlyPeriodId) : null,
+        yearly_period_name: departmentInfo?.yearly_period_description || '',
         department_id: null,
         department_name: '',
         department_code: '',
@@ -177,7 +182,11 @@ export default function CreateTarget() {
     
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
-    const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
+    const targetMonthList = useSelector((state) => {
+        const monthList = state?.targetList?.targetMonthList;
+        console.log('[CreateTarget] targetMonthList from Redux:', monthList);
+        return monthList;
+    });
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
     const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
     const isLoadingCreateTarget = useSelector((state) => state?.targetList?.status?.isLoadingCreateTarget);
@@ -243,19 +252,61 @@ export default function CreateTarget() {
 
     // Get list chức năng nhiệm vụ và danh sách tháng
     useEffect(() => {
-        // CLEAR DATA NGAY LẬP TỨC để tránh auto-select trên data cũ
-        console.log('[CreateTarget] useEffect triggered, clearing old data first');
-        dispatch(clearTargetDetailData());
-        
         // Kiểm tra xem có đang back từ màn view không
-        const isBackFromView = location?.state?.fromView === true;
-        const preserveData = location?.state?.preserveData;
+        const locationPreserveData = location?.state?.preserveData;
+        let storagePreserveData = null;
+        try {
+            const previewDataRaw = sessionStorage.getItem(PREVIEW_DATA_KEY);
+            if (previewDataRaw) {
+                storagePreserveData = JSON.parse(previewDataRaw);
+            }
+        } catch (error) {
+            console.error('[CreateTarget] Error parsing preview data from sessionStorage:', error);
+        }
+        const isBackFromView = location?.state?.fromView === true || storagePreserveData?.fromView === true;
+        const preserveData = locationPreserveData || (storagePreserveData?.fromView ? storagePreserveData : null);
         
-        // Nếu back từ màn view, restore lại objectiveData (KHÔNG restore selectedTarget)
+        // CLEAR DATA NGAY LẬP TỨC để tránh auto-select trên data cũ
+        // NHƯNG không clear khi back từ màn view (sẽ restore data)
+        if (!isBackFromView) {
+            console.log('[CreateTarget] useEffect triggered, clearing old data first');
+            dispatch(clearTargetDetailData());
+        } else {
+            console.log('[CreateTarget] useEffect triggered, SKIP clearing (back from view)');
+        }
+        
+        // Nếu back từ màn view, restore lại objectiveData và targetMonthList
         // TaskList sẽ tự auto-select chức năng nhiệm vụ đầu tiên
         if (isBackFromView && preserveData) {
             setObjectiveData(preserveData.objectiveData || objectiveData);
             // KHÔNG restore selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
+            
+            // Restore targetMonthList vào Redux để hiển thị đúng kỳ kế hoạch
+            // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
+            if (preserveData.targetMonthList && Array.isArray(preserveData.targetMonthList) && !hasRestoredMonthListRef.current) {
+                console.log('[CreateTarget] Restoring targetMonthList from preserveData:', preserveData.targetMonthList);
+                
+                // Chuyển targetMonthList về format API để dispatch vào Redux
+                const records = preserveData.targetMonthList.map(item => ({
+                    id: item.periodId,
+                    sequence: item.month,
+                    start_date: item.startDate,
+                    to_date: item.toDate,
+                    modify_deadline: item.modifyDeadline,
+                    description: item.description,
+                    code: item.description,
+                }));
+                
+                console.log('[CreateTarget] Dispatching restored records:', records);
+                
+                dispatch({
+                    type: 'GET_MONTHLY_PERIOD_LIST_SUCCESS',
+                    payload: { params: { DATA: { records } } }
+                });
+                
+                hasRestoredMonthListRef.current = true; // Đánh dấu đã restore
+                console.log('[CreateTarget] Marked as restored, will not restore again');
+            }
         }
         
         // Chỉ gọi API khi đã có serviceId (tránh call với service_id: null)
@@ -278,7 +329,13 @@ export default function CreateTarget() {
 
         // Load danh sách kỳ tháng (monthly periods)
         // VẪN PHẢI CALL để có data cho panel Kỳ kế hoạch
-        if (yearlyPeriodId) {
+        // NHƯNG skip khi back từ màn view (đã có data trong preserveData)
+        const shouldSkipMonthlyPeriod = isBackFromView && !!(preserveData?.targetMonthList && preserveData.targetMonthList.length > 0);
+        
+        console.log('[CreateTarget] Check skip monthly period:', { shouldSkipMonthlyPeriod, isBackFromView, hasTargetMonthList: !!preserveData?.targetMonthList });
+        
+        if (yearlyPeriodId && !shouldSkipMonthlyPeriod) {
+            console.log('[CreateTarget] Calling API getMonthlyPeriodList');
             const monthlyParams = {
                 login: userInfo.login,
                 params: {
@@ -286,6 +343,17 @@ export default function CreateTarget() {
                 },
             };
             dispatch(getMonthlyPeriodList(monthlyParams));
+        } else if (shouldSkipMonthlyPeriod) {
+            console.log('[CreateTarget] Skipped getMonthlyPeriodList - Using preserved data');
+        }
+        
+        if (storagePreserveData?.fromView) {
+            try {
+                sessionStorage.removeItem(PREVIEW_DATA_KEY);
+                console.log('[CreateTarget] Cleared preview data from sessionStorage');
+            } catch (error) {
+                console.error('[CreateTarget] Error clearing preview data from sessionStorage:', error);
+            }
         }
     }, [id]); // Refresh data khi chuyển bản ghi
 
@@ -350,6 +418,7 @@ export default function CreateTarget() {
                         ? detailData.service_id 
                         : (detailData.service_id?.id ? [detailData.service_id.id] : prev.service_ids)),
                 yearly_period_id: detailData.yearly_period_id?.id || prev.yearly_period_id,
+                yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || prev.yearly_period_name,
                 department_id: detailData.department_id?.id || prev.department_id,
                 department_name: detailData.department_id?.name || prev.department_name,
                 department_code: detailData.department_id?.code || prev.department_code,
@@ -496,9 +565,9 @@ export default function CreateTarget() {
         setIsLoadingPreview(true);
         
         // Lưu data vào sessionStorage để khi F5 vẫn có data
-        const previewDataKey = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentIdFromUrl}`;
         try {
-            sessionStorage.setItem(previewDataKey, JSON.stringify({
+            sessionStorage.setItem(PREVIEW_DATA_KEY, JSON.stringify({
+                fromView: true,
                 objectiveData: objectiveData,
                 listMissionFunction: listMissionFunction,
                 detailData: detailData,

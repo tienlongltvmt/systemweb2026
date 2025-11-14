@@ -297,6 +297,10 @@ export default function TargetList() {
         });
     };
 
+    const submissionCode = (row) => {
+        history.push(`${PATH_ROUTE.detailRequestNew}/${row?.request_id?.id}`);
+    };
+
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
         // Không clear data ở đây vì có thể user click "Nâng cấp" để sang popup tiếp theo
@@ -407,7 +411,7 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton, targetList, handleEditTargets, handleClickVersion), [targetList, handleEditTargets, handleClickVersion]);
+    const cols = React.useMemo(() => columns(clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -495,21 +499,21 @@ export default function TargetList() {
     [] 
     );
 
-    const handleClickRow = (id) => {
-        const item = targetList?.find(target => target.id === id);
-        if (!item) return;
+    // const handleClickRow = (id) => {
+    //     const item = targetList?.find(target => target.id === id);
+    //     if (!item) return;
 
-        const serviceIdStr = convertServiceIdsToString(item.service_ids);
+    //     const serviceIdStr = convertServiceIdsToString(item.service_ids);
 
-        // Navigate đến màn view và call API dựa vào id
-        history.push({
-            pathname: `${PATH_ROUTE.previewTarget}/${id}`,
-            search: `?service_id=${serviceIdStr}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
-            state: {
-                backUrl: PATH_ROUTE.targetList,
-            }
-        });
-    };
+    //     // Navigate đến màn view và call API dựa vào id
+    //     history.push({
+    //         pathname: `${PATH_ROUTE.previewTarget}/${id}`,
+    //         search: `?service_id=${serviceIdStr}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
+    //         state: {
+    //             backUrl: PATH_ROUTE.targetList,
+    //         }
+    //     });
+    // };
 
     const handleConfirmDeleteTarget = () => {
         setOpenDeleteTargetModal();
@@ -554,7 +558,7 @@ export default function TargetList() {
 
             <CustomizedGroupTable
                 defaultCollapse
-                handleClickRow={handleClickRow}
+                // handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
                 setSelected={setSelected}
@@ -566,11 +570,13 @@ export default function TargetList() {
                 checkboxCellWidth={'56px'}
                 checkboxHeaderStyle={{ padding: '0' }}
                 checkboxCellStyle={{ padding: '0' }}
-                styleScrollX={{
-                    overflowX: 'auto',
-                    overflowY: 'auto',
-                    xl: { overflowX: 'hidden' },
-                }}
+                {...(Array.isArray(targetList) && targetList.length > 0 && {
+                  styleScrollX: {
+                      overflowX: 'auto',
+                      overflowY: 'auto',
+                      xl: { overflowX: 'auto' },
+                  }
+              })}
             />
 
             <CustomizePagination
