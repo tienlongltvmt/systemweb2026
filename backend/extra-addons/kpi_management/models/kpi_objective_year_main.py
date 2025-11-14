@@ -187,7 +187,7 @@ class KpiObjectiveYearMain(models.Model):
         if service_ids:
             domain.extend([('service_ids', 'in', service_ids)])
         else:
-            raise ValidationError('Thiếu danh sách ID Nhóm chức năng!')
+            service_ids = self.env['generic.service'].search([], order='name asc').ids
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
@@ -420,6 +420,9 @@ class KpiObjectiveYearMain(models.Model):
         objective_month_item_env = self.env['kpi.objective.year.month.item']
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
+        if 'service_ids' in data:
+            service_ids = data.get('service_ids', [])
+            self.service_ids = [(6, 0, service_ids)]
         objective_year_item = data.get('objective_year_item', [])
         # Xử lý xóa Mục tiêu năm/ Mục tiêu cụ thể trong kỳ
         for obj_year_item in objective_year_item:
@@ -847,8 +850,11 @@ class KpiObjectiveYearMain(models.Model):
                           style_dict['table_header_center'])
         sheet.merge_range(6, 5, 7, 5, 'Mục tiêu kỳ năm',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
-                          style_dict['table_header_center'])
+        if len(monthly_periods) > 1:
+            sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
+                              style_dict['table_header_center'])
+        elif len(monthly_periods) == 1:
+            sheet.write(6, 6, 'Mục tiêu kỳ kế hoạch', style_dict['table_header_center'])
         # các cột kỳ kế hoạch
 
         period_col_index = 6
