@@ -1,6 +1,6 @@
 import React from 'react';
 import { icons } from '@assets/index';
-import { convertDateStringToLocal } from '@constants/shared';
+import { convertDateStringToLocal, convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from './BoxStatus';
 
 import { Box } from '@material-ui/core';
@@ -228,7 +228,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal24h(row?.create_date, 'MM/DD/YYYY') : ''}</>;
         },
     },
 ].filter(Boolean);

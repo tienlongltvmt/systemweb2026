@@ -38,6 +38,7 @@ export default function CreateKPI() {
     const [planningPeriod, setPlanningPeriod] = useState('');
     const [componentType, setComponentType] = useState('');
     const [objectiveMonthMainId, setObjectiveMonthMainId] = useState();
+    const [kpiPlanId, setKpiPlanId] = useState();
     const [relatedAssignIds, setRelatedAssignIds] = useState([]);
     const [departmentId, setDepartmentId] = useState();
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
@@ -203,6 +204,7 @@ export default function CreateKPI() {
             objectives_data = [],
             related_assign_ids = [],
             objective_month_main_id,
+            kpi_plan_id,
             planning_period = '',
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
@@ -231,6 +233,9 @@ export default function CreateKPI() {
         if (objective_month_main_id) {
             setObjectiveMonthMainId(objective_month_main_id);
         }
+        if (kpi_plan_id) {
+            setKpiPlanId(kpi_plan_id);
+        }
         if (Array.isArray(related_assign_ids)) {
             setRelatedAssignIds(related_assign_ids);
         }
@@ -257,6 +262,20 @@ export default function CreateKPI() {
             setPlanningPeriodData(statePlanningPeriodData);
         }
     }, [location.state]);
+
+    // Tự động mở dialog Overview khi được dẫn trả về với state openOverview
+    useEffect(() => {
+        if (location.state?.openOverview) {
+            setIsOverview(true);
+            const { openOverview, ...restState } = location.state;
+            history.replace({
+                pathname: location.pathname,
+                search: location.search,
+                hash: location.hash,
+                state: restState,
+            });
+        }
+    }, [history, location]);
 
     // Tạo version code giống Header khi CREATE
     // Format: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
@@ -391,6 +410,7 @@ export default function CreateKPI() {
                   name: name,
                   monthly_period_id: monthlyPeriodId,
                   objective_month_main_id: objectiveMonthMainId,
+                  kpi_plan_id: kpiPlanId,
                   related_assign_ids: relatedAssignIds,
                   department_id: departmentId,
                   version: versionCode,
@@ -538,6 +558,7 @@ export default function CreateKPI() {
                         name: name,
                         monthly_period_id: monthlyPeriodId,
                         objective_month_main_id: objectiveMonthMainId,
+                        kpi_plan_id: kpiPlanId,
                         related_assign_ids: relatedAssignIds,
                         department_id: departmentId,
                         version: versionCode,

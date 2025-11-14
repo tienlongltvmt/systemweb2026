@@ -391,6 +391,7 @@ export default function KpiList() {
             objectives_data = [],
             related_assign_ids = [],
             objective_month_main_id,
+            kpi_plan_id
         } = apiData;
 
         // Format: mm/yyyy
@@ -423,6 +424,7 @@ export default function KpiList() {
                 termData, // Thông tin kỳ năm
                 planningPeriodData, // Thông tin kỳ kế hoạch
                 componentType: COMPONENT_TYPE.CREATE,
+                kpi_plan_id
             },
         });
 
