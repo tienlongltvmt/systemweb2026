@@ -850,8 +850,11 @@ class KpiObjectiveYearMain(models.Model):
                           style_dict['table_header_center'])
         sheet.merge_range(6, 5, 7, 5, 'Mục tiêu kỳ năm',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
-                          style_dict['table_header_center'])
+        if len(monthly_periods) > 1:
+            sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
+                              style_dict['table_header_center'])
+        elif len(monthly_periods) == 1:
+            sheet.write(6, 6, 'Mục tiêu kỳ kế hoạch', style_dict['table_header_center'])
         # các cột kỳ kế hoạch
 
         period_col_index = 6
