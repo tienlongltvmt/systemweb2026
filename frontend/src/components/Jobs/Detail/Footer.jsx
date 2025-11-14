@@ -734,7 +734,7 @@ const Footer = (props) => {
                         }}
                     >
                         {/* Button Xem trước - Hiển thị nếu có objectiveData.id !== 0 */}
-                        {((objectiveData && objectiveData.id !== 0) || 
+                        {((objectiveData && objectiveData.id !== 0) || (dataSource?.assign_data?.id !== 0) ||
                         (dataSource?.plan_data?.id && dataSource.plan_data.id !== 0)) ? (
                             <Button
                                 size='medium'
@@ -766,6 +766,15 @@ const Footer = (props) => {
                                             pathname: `${PATH_ROUTE.createPlanConfig}/${dataSource.plan_data.id}`,
                                             state: {
                                                 openChart: true,
+                                                backUrl: window.location.pathname,
+                                            }
+                                        });
+                                    } else if (dataSource?.assign_data?.id !== 0) {
+                                        // Navigate sang màn DeclarePlan với chart mở sẵn
+                                        history.push({
+                                            pathname: `${PATH_ROUTE.createKPI}/${dataSource.assign_data.id}`,
+                                            state: {
+                                                openOverview: true,
                                                 backUrl: window.location.pathname,
                                             }
                                         });

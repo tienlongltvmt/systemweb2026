@@ -93,7 +93,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                     {/* Cột 1: Tên KPI (col6) */}
                                     <Box className='overview-assign__kpi-header-col overview-assign__kpi-header-col--col6'>
                                         <TypographySystem variant='label' tag='p'>
-                                            Tên KPI
+                                            Mục tiêu/Chỉ tiêu (KPI)
                                         </TypographySystem>
                                     </Box>
                                     {/* Cột 2: Các thông tin còn lại (col6) */}
