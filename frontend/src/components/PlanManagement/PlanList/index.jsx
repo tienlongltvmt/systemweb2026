@@ -244,11 +244,13 @@ export default function PlanList() {
                 checkboxCellWidth='56px'
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                styleScrollX={{
-                    overflowX: 'auto',
-                    overflowY: 'auto',
-                    xl: { overflowX: 'hidden' },
-                }}
+                {...(Array.isArray(planList) && planList.length > 0 && {
+                  styleScrollX: {
+                      overflowX: 'auto',
+                      overflowY: 'auto',
+                      xl: { overflowX: 'auto' },
+                  }
+              })}
             />
 
             <CustomizePagination

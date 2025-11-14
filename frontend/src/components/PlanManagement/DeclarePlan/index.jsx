@@ -64,6 +64,7 @@ export default function DeclarePlan() {
         departmentCode: queryParams.get('department_code') || '',
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
+        yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
     };
 
     // Xác định DEFAULT_COMPONENT_TYPE dựa trên URL
@@ -1206,6 +1207,8 @@ export default function DeclarePlan() {
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
                     monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
+                    monthlyPeriodNameFromQuery={queryParamsData.monthlyPeriodName}
+                    yearlyPeriodNameFromQuery={queryParamsData.yearlyPeriodName}
                     id={id}
                     isCollapsed={isHeaderCollapsed}
                 />
