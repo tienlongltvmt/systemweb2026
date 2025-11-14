@@ -306,6 +306,24 @@ export default function GoalTableView(props) {
         
         const allTasks = flattenTasks(listMissionFunction);
         
+        // Helper: Tính số lượng mục tiêu năm cho task (bao gồm cả children)
+        const calculateCount = (task) => {
+            let count = (groupedByType[task.id] || []).length;
+            
+            // Nếu task có type_data (children), cộng thêm count của children
+            if (task.type_data && task.type_data.length > 0) {
+                task.type_data.forEach(child => {
+                    count += calculateCount(child);
+                });
+            } else if (task.children && task.children.length > 0) {
+                task.children.forEach(child => {
+                    count += calculateCount(child);
+                });
+            }
+            
+            return count;
+        };
+        
         allTasks.forEach(task => {
             const yearGoals = groupedByType[task.id] || [];
             
@@ -334,12 +352,15 @@ export default function GoalTableView(props) {
                 };
             });
             
+            // Tính số lượng giống TaskList (bao gồm cả children nếu có)
+            const taskCount = calculateCount(task);
+            
             // Chỉ thêm vào result nếu có year goals HOẶC cần hiển thị tất cả tasks
             // Để giống ảnh mẫu, hiển thị tất cả tasks kể cả khi không có year goals
             result.push({
                 cnnv: `[${task.code}] ${task.name}`,
                 yearGoal: transformedYearGoals,
-                yearGoalCount: transformedYearGoals.length // Số lượng để hiển thị badge
+                yearGoalCount: taskCount // Số lượng tổng (bao gồm cả children)
             });
         });
         

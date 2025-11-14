@@ -300,14 +300,6 @@ export default function ObjectiveDetailView() {
     };
     
     const handleClose = () => {
-        // Clear sessionStorage - dùng serviceIdKey (toàn bộ string)
-        const previewDataKey = `preview_objective_${serviceIdKey}_${yearlyPeriodId}_${departmentId}`;
-        try {
-            sessionStorage.removeItem(previewDataKey);
-        } catch (error) {
-            console.error('Error clearing sessionStorage:', error);
-        }
-        
         // Quay về màn trước đó
         const backUrl = stateData.backUrl;
         if (backUrl === PATH_ROUTE.targetList) {
