@@ -203,6 +203,13 @@ export default function PopupSelectYear(props) {
                     // Giữ nguyên plan_time từ API, không format lại
                     const planTime = plan?.label || plan?.data?.description || '';
                     
+                    console.log('===== DEBUG PLAN TIME =====');
+                    console.log('plan?.label:', plan?.label);
+                    console.log('plan?.data?.description:', plan?.data?.description);
+                    console.log('planTime (final):', planTime);
+                    console.log('plan object:', plan);
+                    console.log('===========================');
+                    
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
                     const rawDeptName = unit?.label || unit?.name || '';
                     const departmentName = rawDeptName.includes(' - ') 
@@ -215,6 +222,9 @@ export default function PopupSelectYear(props) {
                     // Extract monthly_period_name từ plan.label hoặc plan.data
                     const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
                     
+                    // Extract yearly_period_name từ term.label hoặc term.data
+                    const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                    
                     const queryString = new URLSearchParams({
                         department_id: unit?.id,
                         monthly_period_id: plan?.id,
@@ -222,6 +232,7 @@ export default function PopupSelectYear(props) {
                         department_code: departmentCode,
                         plan_time: planTime,
                         monthly_period_name: monthlyPeriodName,
+                        yearly_period_name: yearlyPeriodName,
                     }).toString();
                     
                     history.push({
@@ -372,7 +383,7 @@ export default function PopupSelectYear(props) {
     // Xử lý khi đóng PopupConfirm3 (đơn vị cấp dưới chưa khai báo)
     const handleCloseConfirm3 = () => {
         setOpenConfirm3(); // Đóng PopupConfirm3
-        handleCloseDialog(); // Đóng PopupSelectYear
+        // Không đóng PopupSelectYear để user có thể thử lại
     };
 
 
