@@ -377,6 +377,8 @@ const reducer = (state = initialState, action) => {
         }
         case targetListTypes.GET_MONTHLY_PERIOD_LIST_SUCCESS: {
             const records = action.payload.params.DATA?.records || [];
+            console.log('[Reducer] GET_MONTHLY_PERIOD_LIST_SUCCESS - records:', records);
+            
             // ✅ CHỈ map data từ API trả về, KHÔNG hardcode 12 tháng
             const result = records.map((record) => {
                 return {
@@ -389,6 +391,8 @@ const reducer = (state = initialState, action) => {
                     detailMonth: [], // Sẽ được populate từ objectiveData
                 };
             });
+            
+            console.log('[Reducer] Setting targetMonthList to:', result);
             
             return {
                 ...state,

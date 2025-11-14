@@ -84,7 +84,10 @@ export default function FilterVersions(props) {
                 } else if (detailData?.yearly_period_id && typeof detailData.yearly_period_id === 'object') {
                     yearLabel = detailData.yearly_period_id.description || detailData.yearly_period_id.code || detailData.yearly_period_id.year;
                 } else {
-                    yearLabel = sourceData.year || detailData?.year || `${sourceData.yearly_period_id}`;
+                    yearLabel = sourceData.yearly_period_name 
+                        || sourceData.year 
+                        || detailData?.year 
+                        || `${sourceData.yearly_period_id}`;
                 }
                 
                 const termValue = { 
