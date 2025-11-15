@@ -94,3 +94,16 @@ class RequestRequest(models.Model):
                   self.kpi_assign_id.monthly_period_id.id)])
             if active_assign:
                 active_assign.write({'inactive': True})
+
+    def get_views(self, view_type='web'):
+        res = super().get_views(view_type=view_type)
+        # SUAP-1435
+        if self.type == 'cms' and (self.kpi_plan_id or self.kpi_assign_id or self.kpi_objective_year_main_id):
+            buttons = res.get('buttons', [])
+            if self.flag_closed_change_status in ['approved_request_request', 'refuse_request_request'] or self.status == 'flag_reject':
+                buttons.clear()
+            else:
+                for button in buttons:
+                    if button.get('key') == 'action_refuse_after_approved_request_request':
+                        buttons.remove(button)
+        return res
