@@ -288,13 +288,17 @@ class RequestKindLine(models.Model):
         '''
 
         # TODO: Need to use direct sql to get all mapped workflow with passed params for better performance
+        if department:
+            department_id = department.id
+        else:
+            department_id = False
         for kine_line in request_type.kind_line_ids:
             # FIXME: check all attribute values is in workflow's attribute values is not cover all cases
             #        maybe we need to improve later
             if (request_category.id in kine_line.categ_line_ids.mapped('categ_ids').ids if request_category else not kine_line.categ_line_ids) \
                     and set(attributes.ids) == set(kine_line.attribute_ids.ids) \
                     and all([i in kine_line.attribute_value_ids.ids for i in attribute_values.ids]) \
-                    and kine_line.department_id.id == department.id \
+                    and kine_line.department_id.id == department_id \
                     and min_attribute_values_number > len(kine_line.attribute_value_ids.ids):
                 kind_line_with_minimum_attribute_values = kine_line
                 min_attribute_values_number = len(kine_line.attribute_value_ids.ids)
@@ -338,11 +342,19 @@ class RequestKindLine(models.Model):
         @param request: request.request()
         @return: request.kind.line()
         """
-        return self._get_workflow(request_type=request.type_id,
+        workflows = self._get_workflow(request_type=request.type_id,
                                   request_category=request.category_id,
                                   department=request.assign_department,
                                   attributes=request.attribute_ids,
                                   attribute_values=request.attribute_value_ids)
+        # SUAP-1527
+        if not workflows and request and request.type in ['task', 'service_desk']:
+            workflows = self._get_workflow(request_type=request.type_id,
+                                           request_category=request.category_id,
+                                           department=False,
+                                           attributes=request.attribute_ids,
+                                           attribute_values=request.attribute_value_ids)
+        return workflows
 
 
 class RequestKind(models.Model):
