@@ -357,6 +357,9 @@ class RequestRequest(models.Model):
         category_id = filter_conditions.get('category_id', False)
         if category_id and category_id != 0:
             domain = expression.AND([domain, [('category_id', '=', category_id)]])
+        category_ids = filter_conditions.get('category_ids', [])
+        if category_ids:
+            domain = expression.AND([domain, [('category_id', 'in', category_ids)]])
 
         user_id = filter_conditions.get('user_id', False)
         if user_id and user_id != 0:
