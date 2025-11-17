@@ -108,7 +108,7 @@ class GenericAssignPolicyRule(models.Model):
                         conflict_rules += check
                         conflict_info.append("Mã: {}".format(check.name))
                         if hasattr(check, 'policy_id') and check.policy_id.type_id:
-                            conflict_info.append("Chủ đề: {}".format(check.policy_id.type_id.name))
+                            conflict_info.append("CNNV: {}".format(check.policy_id.type_id.name))
                 
                 if conflict_rules:
                     existed_ids.extend(conflict_rules.ids)
