@@ -79,7 +79,12 @@ class GenericAssignPolicyRule(models.Model):
                 'code': self.assignment_code_id.code,
                 'employee_code': self.assignment_code_id.employee_code,
                 'employee_name': self.assignment_code_id.employee_name,
-                'employee_email': self.assignment_code_id.employee_mail
+                'employee_email': self.assignment_code_id.employee_mail,
+                'position': {
+                    'id': self.assignment_code_id.employee_position_id.job_id.id or 0,
+                    'name': self.assignment_code_id.employee_position_id.job_id.name or '',
+                    'code': self.assignment_code_id.employee_position_id.job_id.code or '',
+                },
             },
             'sla_normal': self.sla_normal,
             'sla_emergency': self.sla_emergency,
@@ -828,7 +833,12 @@ class GenericAssignPolicy(models.Model):
                     'code': rule.assignment_code_id.code,
                     'employee_code': rule.assignment_code_id.employee_code,
                     'employee_name': rule.assignment_code_id.employee_name,
-                    'employee_email': rule.assignment_code_id.employee_mail
+                    'employee_email': rule.assignment_code_id.employee_mail,
+                    'position': {
+                        'id': rule.assignment_code_id.employee_position_id.job_id.id or 0,
+                        'name': rule.assignment_code_id.employee_position_id.job_id.name or '',
+                        'code': rule.assignment_code_id.employee_position_id.job_id.code or '',
+                    },
                 },
                 'sla_normal': rule.sla_normal,
                 'sla_emergency': rule.sla_emergency,
