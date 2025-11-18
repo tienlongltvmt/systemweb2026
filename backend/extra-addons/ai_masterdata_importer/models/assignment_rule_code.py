@@ -140,7 +140,7 @@ class AssignmentRuleCode(models.Model):
         # domain = ['|', ('create_uid', '=', self.env.user.id),
         #           ('department_id', 'child_of', self.env.user.current_department_id.id)]
         if 'keyword' in filter:
-            domain.extend(['|', '|', ('code', 'ilike', filter['keyword']), ('employee_id.name', 'ilike', filter['keyword']), ('employee_mail', 'ilike', filter['keyword'])])
+            domain.extend(['|', '|', '|', ('code', 'ilike', filter['keyword']), ('employee_id.name', 'ilike', filter['keyword']), ('employee_mail', 'ilike', filter['keyword']), ('employee_position_id.job_id.name', 'ilike', filter['keyword'])])
         if 'department_id' in filter:
             domain.append(('department_id', '=', int(filter['department_id'])))
         if 'employee_id' in filter:
@@ -176,6 +176,11 @@ class AssignmentRuleCode(models.Model):
                     "id": rec.department_id.id,
                     "code": rec.department_id.code,
                     "name": rec.department_id.name,
+                },
+                'position': {
+                    'id': rec.employee_position_id.job_id.id or 0,
+                    'name': rec.employee_position_id.job_id.name or '',
+                    'code': rec.employee_position_id.job_id.code or '',
                 },
                 "parent_department": {
                     "id": rec.department_id.parent_id.id,

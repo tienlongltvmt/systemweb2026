@@ -147,7 +147,7 @@
     </record>
     <record id="systemz_menu_request_configuration_assignment_rule"
             model="access.menu">
-        <field name="name">Định mức - Quy tắc giao việc</field>
+        <field name="name">Quy tắc giao việc</field>
         <field name="url">CONFIGURATION_ASSIGNMENT_RULE</field>
         <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
         <field name="application_id" ref="systemz_application_request"/>
@@ -156,6 +156,21 @@
         <field name="sequence" eval="10"/>
         <field name="is_active" eval="True"/>
         <field name="path">config-assignment-rule</field>
+        <field name="permission_ids"
+               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
+               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
+    </record>
+    <record id="systemz_menu_request_configuration_job_standard"
+            model="access.menu">
+        <field name="name">Định mức công việc</field>
+        <field name="url">CONFIGURATION_JOB_STANDARD</field>
+        <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
+        <field name="application_id" ref="systemz_application_request"/>
+        <field name="group_ids"
+               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>
+        <field name="sequence" eval="15"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">config-job-standard</field>
         <field name="permission_ids"
                eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
                (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
