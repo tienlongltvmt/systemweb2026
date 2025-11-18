@@ -37,8 +37,8 @@ const ButtonIcon = (props) => {
                     style={{
                         position: 'absolute',
                         top: 'calc(100% + 10px)',
-                        left: '50%',
-                        transform: 'translateX(-50%)',
+                        left: '0',
+                        // transform: 'translateX(-50%)',
                         background: '#FFFFFF',
                         color: '#3A3F45',
                         padding: '8px 12px',
