@@ -20,7 +20,7 @@ export const validateGeneralInformation = Yup.object().shape({
     unit: Yup.object().typeError("Vui lòng chọn đơn vị").required("Vui lòng chọn đơn vị"),
     functionTask: Yup.object().typeError("Vui lòng chọn chức năng/nhiệm vụ").required("Vui lòng chọn chức năng/nhiệm vụ"),
     workType: Yup.object().typeError("Vui lòng chọn loại công việc").required("Vui lòng chọn loại công việc"),
-    counterUnitId: Yup.object().typeError("Vui lòng chọn đơn vị tính").required("Vui lòng chọn đơn vị tính"),
+    counterUnitId: Yup.object().nullable(),
     codeTask: Yup.object().typeError("Vui lòng chọn mã giao việc").required("Vui lòng chọn mã giao việc"),
     attributes: Yup.array().of(
         Yup.object().shape({
@@ -480,7 +480,6 @@ function GeneralInformation(props, ref) {
                                 value={valueCounterUnitIds}
                                 setValue={setValueCounterUnitIds}
                                 dataOption={valueCounterUnitIdOrigins}
-                                require
                                 labelMarginBottom={12}
                             />
                         </Grid>

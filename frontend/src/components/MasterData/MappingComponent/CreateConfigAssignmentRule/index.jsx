@@ -144,43 +144,46 @@ export default function CreateConfigAssignmentRule() {
             // ✅ Nếu validate pass, lấy dữ liệu
             const generalValues = generalRef.current?.getValues?.() || {};
             const additionalValues = additionalRef.current?.getValues?.() || {};
+            // Nếu Đơn vị tính chưa chọn thì truyền false
+            const counterUnitId = generalValues?.counterUnitId?.id || false;
             let param = {};
-            id
-                ? (param = {
-                      login: userInfo?.login || "",
-                      data: {
-                          id: id,
-                          // type_id: generalValues?.functionTask?.id,
-                          // category_id: [generalValues?.workType?.id || []],
-                          assignment_code_id: generalValues?.codeTask,
-                          department_id: generalValues?.unit?.id,
-                          counter_unit_id: generalValues?.counterUnitId?.id,
-                          sla_normal: +additionalValues?.slaNormal || 0,
-                          performance_standard: +additionalValues?.performanceStandard || 0,
-                          sla_emergency: 0.1,
-                          // attribute_ids: generalValues?.attribute_ids || [],
-                          attribute_values: generalValues?.attribute_value_ids || [],
-                          admin: false,
-                      },
-                  })
-                : (param = {
-                      login: userInfo?.login || "",
-                      params: {
-                          values: {
-                              type_id: Number(generalValues?.functionTask?.id),
-                              category_id: [generalValues?.workType?.id || []],
-                              assignment_code_id: generalValues?.codeTask,
-                              department_id: generalValues?.unit?.id,
-                              counter_unit_id: generalValues?.counterUnitId?.id,
-                              sla_normal: +additionalValues?.slaNormal || 0,
-                              performance_standard: +additionalValues?.performanceStandard || 0,
-                              sla_emergency: 0.1,
-                              attribute_ids: generalValues?.attribute_ids || [],
-                              attribute_value_ids: generalValues?.attribute_value_ids || [],
-                              admin: false,
-                          },
-                      },
-                  });
+            if (id) {
+                // CASE UPDATE: nếu chưa chọn thì truyền false
+                param = {
+                    login: userInfo?.login || "",
+                    data: {
+                        id: id,
+                        assignment_code_id: generalValues?.codeTask,
+                        department_id: generalValues?.unit?.id,
+                        counter_unit_id: counterUnitId,
+                        sla_normal: +additionalValues?.slaNormal || 0,
+                        performance_standard: +additionalValues?.performanceStandard || 0,
+                        sla_emergency: 0,
+                        attribute_values: generalValues?.attribute_value_ids || [],
+                        admin: false,
+                    },
+                };
+            } else {
+                // CASE CREATE: nếu chưa chọn thì truyền false
+                param = {
+                    login: userInfo?.login || "",
+                    params: {
+                        values: {
+                            type_id: Number(generalValues?.functionTask?.id),
+                            category_id: [generalValues?.workType?.id || []],
+                            assignment_code_id: generalValues?.codeTask,
+                            department_id: generalValues?.unit?.id,
+                            counter_unit_id: counterUnitId,
+                            sla_normal: +additionalValues?.slaNormal || 0,
+                            performance_standard: +additionalValues?.performanceStandard || 0,
+                            sla_emergency: 0,
+                            attribute_ids: generalValues?.attribute_ids || [],
+                            attribute_value_ids: generalValues?.attribute_value_ids || [],
+                            admin: false,
+                        },
+                    },
+                };
+            }
             await callHandleAction(
                 param,
                 () => {
