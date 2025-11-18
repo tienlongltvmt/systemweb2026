@@ -407,16 +407,25 @@ export default function CreateTarget() {
                 };
             });
             
+            // Helper function để extract ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
+            const extractServiceIds = (serviceIds) => {
+                if (!serviceIds) return [];
+                if (!Array.isArray(serviceIds)) {
+                    // Nếu là object đơn lẻ
+                    return serviceIds.id ? [serviceIds.id] : [];
+                }
+                // Nếu là mảng, extract ID từ mỗi phần tử
+                return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
+            };
+
             setObjectiveData(prev => ({
                 ...prev,
                 code: detailData.code || prev.code,
                 name: detailData.name || prev.name,
                 version: detailData.version || prev.version,
-                service_ids: Array.isArray(detailData.service_ids) 
-                    ? detailData.service_ids 
-                    : (Array.isArray(detailData.service_id) 
-                        ? detailData.service_id 
-                        : (detailData.service_id?.id ? [detailData.service_id.id] : prev.service_ids)),
+                service_ids: extractServiceIds(detailData.service_ids) || 
+                    extractServiceIds(detailData.service_id) || 
+                    prev.service_ids,
                 yearly_period_id: detailData.yearly_period_id?.id || prev.yearly_period_id,
                 yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || prev.yearly_period_name,
                 department_id: detailData.department_id?.id || prev.department_id,
@@ -863,12 +872,17 @@ export default function CreateTarget() {
                 };
             });
             
+            // Extract chỉ ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
+            const serviceIdsToSend = Array.isArray(dataToSend.service_ids)
+                ? dataToSend.service_ids.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean)
+                : [];
+
             const params = {
                 login: userInfo.login,
                 id: Number(id),
                 params: {
                     data: {
-                        service_ids: dataToSend.service_ids || [], // Gửi mảng
+                        service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item
                     }
                 }
@@ -947,12 +961,17 @@ export default function CreateTarget() {
                 };
             });
             
+            // Extract chỉ ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
+            const serviceIdsToSend = Array.isArray(dataToSend.service_ids)
+                ? dataToSend.service_ids.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean)
+                : [];
+
             const updateParams = {
                 login: userInfo.login,
                 id: Number(id),
                 params: {
                     data: {
-                        service_ids: dataToSend.service_ids || [], // Gửi mảng
+                        service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item
                     }
                 }
