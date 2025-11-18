@@ -310,8 +310,6 @@ export default function CreateKPI() {
         }
     }, [location.state]);
 
-    console.log('monthlyPeriodDescription', monthlyPeriodDescription)
-
     // Tự động mở dialog Overview khi được dẫn trả về với state openOverview
     useEffect(() => {
         if (location.state?.openOverview) {
