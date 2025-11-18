@@ -22,7 +22,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
-import { getYearMonthFromPlanning } from '../helper';
+import { getYearMonthFromPlanning, getYearMonthFromTermAndPlan } from '../helper';
 import { convertDataList } from '@constants/shared';
 
 export default function PlanList() {
@@ -36,7 +36,9 @@ export default function PlanList() {
         searchText: '',
         unit: '',
         status: '',
-        planning: '', // Bỏ default kỳ khai báo
+        planning: '', // Giữ để backward compatibility
+        term: null, // Kỳ năm
+        plan: null, // Kỳ kế hoạch khai báo
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
@@ -88,15 +90,53 @@ export default function PlanList() {
     };
 
     const fetchDataList = () => {
-        const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+        // Lấy monthly_period_ids từ plan (có thể là array hoặc single object)
+        let monthly_period_ids = null;
+        if (searchParams.plan) {
+            if (Array.isArray(searchParams.plan)) {
+                // Nếu là array (multi-select)
+                monthly_period_ids = searchParams.plan
+                    .map(p => p?.id || p?.value)
+                    .filter(id => id != null);
+            } else {
+                // Nếu là single object
+                const planId = searchParams.plan?.id || searchParams.plan?.value;
+                if (planId) {
+                    monthly_period_ids = [planId];
+                }
+            }
+        }
+
+        // Lấy yearly_period_id từ term (kỳ năm)
+        let yearly_period_id = null;
+        if (searchParams.term) {
+            const termId = searchParams.term?.id || searchParams.term?.value || null;
+            if (termId) {
+                yearly_period_id = termId;
+            }
+        }
+
+        // Fallback về planning cũ nếu không có term/plan
+        let year = null;
+        let month = null;
+        if (!searchParams.term && !searchParams.plan && searchParams.planning) {
+            const result = getYearMonthFromPlanning(searchParams.planning);
+            year = result.year;
+            month = result.month;
+        }
+
         const req = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
                     keyword: searchParams.searchText || '',
                     department_ids: searchParams?.unit?.id ? [searchParams.unit.id] : null,
-                    year,
-                    month,
+                    // Dùng monthly_period_ids nếu có, ngược lại dùng year/month
+                    ...(monthly_period_ids && monthly_period_ids.length > 0 
+                        ? { monthly_period_ids } 
+                        : (year && month ? { year, month } : {})),
+                    // Truyền yearly_period_id khi chọn kỳ năm
+                    ...(yearly_period_id ? { yearly_period_id } : {}),
                     state_list: searchParams?.status?.code
                         ? [String(searchParams.status.code)]
                         : null,
@@ -104,6 +144,7 @@ export default function PlanList() {
                     create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
                         ? searchParams.createUser.map(user => user.id)
                         : null,
+                    // from_date và to_date chỉ lấy từ createDate (ngày tạo)
                     from_date: 
                         searchParams.createDate && 
                         searchParams.createDate.length > 0 && 
@@ -182,7 +223,7 @@ export default function PlanList() {
         if(canSearchWhenSelectOption){
             handleSearch();
         }
-    }, [searchParams.unit, searchParams.status, searchParams.planning]);
+    }, [searchParams.unit, searchParams.status, searchParams.planning, searchParams.term, searchParams.plan]);
 
     useEffect(() => {
         dispatch(
