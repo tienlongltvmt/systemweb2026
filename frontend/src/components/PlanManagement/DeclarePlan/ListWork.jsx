@@ -54,6 +54,48 @@ export default function ListWork(props) {
     const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
+    const hasAutoExpandedRef = useRef(false); // Track xem đã auto-expand chưa
+    const prevFilteredLengthRef = useRef(0); // Track số lượng filteredWorkList trước đó
+    
+    // Reset khi componentType thay đổi hoặc khi vào create mode (id = undefined)
+    useEffect(() => {
+        hasAutoExpandedRef.current = false;
+        prevFilteredLengthRef.current = 0;
+    }, [componentType, id]);
+    
+    // Tự động mở tất cả items có children khi filteredWorkList có data
+    useEffect(() => {
+        const currentLength = filteredWorkList?.length || 0;
+        const prevLength = prevFilteredLengthRef.current;
+        
+        // Reset khi filteredWorkList thay đổi từ 0 -> có data (load data mới)
+        if (prevLength === 0 && currentLength > 0) {
+            hasAutoExpandedRef.current = false;
+        }
+        
+        // Chỉ chạy khi filteredWorkList có data và chưa auto-expand
+        if (!hasAutoExpandedRef.current && filteredWorkList && filteredWorkList.length > 0) {
+            const getAllItemIdsWithChildren = (items) => {
+                const ids = {};
+                items.forEach(item => {
+                    if (item.children && item.children.length > 0) {
+                        ids[item.id] = true;
+                        // Đệ quy cho children
+                        Object.assign(ids, getAllItemIdsWithChildren(item.children));
+                    }
+                });
+                return ids;
+            };
+            
+            const allIds = getAllItemIdsWithChildren(filteredWorkList);
+            if (Object.keys(allIds).length > 0) {
+                setExpandedItems(allIds);
+            }
+            hasAutoExpandedRef.current = true;
+        }
+        
+        prevFilteredLengthRef.current = currentLength;
+    }, [filteredWorkList]);
 
     /**
      * Tự động mở dropdown của parent khi drop child về ListWork

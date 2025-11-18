@@ -6,6 +6,32 @@ import { Box } from '@material-ui/core';
 import moment from 'moment';
 
 /**
+ * Loại bỏ mã số khỏi tên (ví dụ: "MT.30000002.2027.00.01. R&D và Phát triển đối tác" -> "R&D và Phát triển đối tác")
+ * @param {string} name - Tên có thể chứa mã số
+ * @returns {string} - Tên đã loại bỏ mã số
+ */
+const removeCodeFromName = (name) => {
+    if (!name) return '';
+    // Nếu không bắt đầu bằng MT. thì trả về nguyên bản
+    if (!name.startsWith('MT.')) return name;
+    
+    // Tìm vị trí khoảng trắng đầu tiên sau mã số (sau dấu chấm cuối cùng của mã số)
+    // Pattern: MT. theo sau bởi các số và dấu chấm, kết thúc bằng dấu chấm và khoảng trắng
+    const match = name.match(/^MT\.[\d.]+\.\s+/);
+    if (match) {
+        return name.substring(match[0].length).trim();
+    }
+    
+    // Fallback: Tìm khoảng trắng đầu tiên sau "MT." và lấy phần sau
+    const spaceIndex = name.indexOf(' ', 3); // Bắt đầu tìm từ vị trí 3 (sau "MT.")
+    if (spaceIndex > 0) {
+        return name.substring(spaceIndex + 1).trim();
+    }
+    
+    return name; // Nếu không tìm thấy thì trả về nguyên bản
+};
+
+/**
  * Transform treeData từ Mainleft sang format Gantt Chart
  * @param {Array} treeData - Data từ mergedTreeData (category > month_items > requests)
  * @param {Object} planPeriod - {start_date, to_date} từ monthly_period_id
@@ -119,18 +145,19 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
             if (transformedRequests.length === 0) return;
 
             // Month item node (Level 1)
+            const monthItemName = removeCodeFromName(monthItem.name);
             const monthNode = {
                 id: `month-${monthItem.id}`,
-                title: monthItem.name,
+                title: monthItemName, // Sidebar: không có mã số
                 type: 'group',
                 isExpanded: true,
                 level: 1,
                 task: {
                     id: `task-month-${monthItem.id}`,
-                    title: monthItem.name,
+                    title: monthItemName,
                     startDate: minDate,
                     endDate: maxDate,
-                    assignee: monthItem.name,
+                    assignee: monthItem.name, // Timeline: giữ nguyên mã số
                 },
                 children: transformedRequests
             };
@@ -152,18 +179,19 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
             : moment().format('YYYY-MM-DD');
 
         // Category node (Level 0)
+        const categoryName = removeCodeFromName(category.name);
         const categoryNode = {
             id: `category-${category.id}`,
-            title: category.name,
+            title: categoryName, // Sidebar: không có mã số
             type: 'group',
             isExpanded: true,
             level: 0,
             task: {
                 id: `task-category-${category.id}`,
-                title: category.name,
+                title: categoryName,
                 startDate: categoryStartDate,
                 endDate: categoryEndDate,
-                assignee: category.name,
+                assignee: category.name, // Timeline: giữ nguyên mã số
             },
             children: categoryMonthNodes
         };
