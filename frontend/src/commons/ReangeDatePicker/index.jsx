@@ -22,14 +22,26 @@ const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBotto
         if (Array.isArray(val)) {
             if (val.length === 2) {
                 onChange?.(val);
+                // Chỉ mở calendar khi đã chọn đủ 2 ngày (hoàn thành range)
+                try {
+                    datepickerRef.current && datepickerRef.current.openCalendar();
+                } catch (e) {}
             } else if (val.length === 0) {
                 onChange?.([]);
             }
         } else if (!val) {
             onChange?.([]);
         }
+    };
+
+    const handleClear = () => {
+        setInternalValue([]);
+        onChange?.([]);
+        // Đóng calendar nếu đang mở
         try {
-            datepickerRef.current && datepickerRef.current.openCalendar();
+            if (datepickerRef.current) {
+                datepickerRef.current.closeCalendar();
+            }
         } catch (e) {}
     };
 
@@ -67,6 +79,27 @@ const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBotto
                         editable={editable}
                         plugins={[<DatePanel sort='date' />]}
                     />
+
+                    {internalValue && Array.isArray(internalValue) && internalValue.length > 0 && (
+                        <Box
+                            className='clear-value'
+                            style={{
+                                position: 'absolute',
+                                right: '40px',
+                                top: '11px',
+                                zIndex: 1,
+                                cursor: 'pointer',
+                            }}
+                            onClick={handleClear}
+                        >
+                            <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                                <path
+                                    d="M14.348 14.849c-0.469 0.469-1.229 0.469-1.697 0l-2.651-3.030-2.651 3.029c-0.469 0.469-1.229 0.469-1.697 0-0.469-0.469-0.469-1.229 0-1.697l2.758-3.15-2.759-3.152c-0.469-0.469-0.469-1.228 0-1.697s1.228-0.469 1.697 0l2.652 3.031 2.651-3.031c0.469-0.469 1.228-0.469 1.697 0s0.469 1.229 0 1.697l-2.758 3.152 2.758 3.15c0.469 0.469 0.469 1.229 0 1.698z"
+                                    fill="rgba(204, 204, 204, 1)"
+                                />
+                            </svg>
+                        </Box>
+                    )}
                     <img
                         className={classes?.iconCalender}
                         src={icons?.CalendarMinimalistic}
