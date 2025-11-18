@@ -13,21 +13,48 @@ import SelectFieldSearch from "@commons/SelectFieldSearch";
 // ================== VALIDATION SCHEMA ==================
 const validateAdditionalInfo = Yup.object().shape({
     performanceStandard: Yup.number()
-        .typeError("Nhập định mức hiệu suất")
-        .required("Nhập định mức hiệu suất")
-        .moreThan(0, "Cần nhập định mức lớn hơn 0"),
-
-    slaNormal: Yup.number()
-        .typeError("Nhập định mức thời hạn")
-        .required("Nhập định mức thời hạn")
-        .moreThan(0, "Cần nhập định mức lớn hơn 0")
+        .nullable()
+        .transform((value, originalValue) => {
+            // Nếu rỗng, null, hoặc undefined thì trả về 0
+            if (originalValue === "" || originalValue == null || originalValue === undefined) {
+                return 0;
+            }
+            return isNaN(value) ? 0 : Number(value);
+        })
         .test(
             "sla-gte-performance",
-            "Định mức thời hạn phải >= Định mức hiệu suất",
+            "Timeline Định nghĩa phải >= Hiệu suất",
+            function (value) {
+                const { slaNormal } = this.parent;
+                const perfValue = value || 0;
+                const slaValue = slaNormal || 0;
+                // Nếu cả hai đều là 0 thì không cần validate
+                if (perfValue === 0 && slaValue === 0) return true;
+                // Nếu một trong hai có giá trị thì phải validate
+                return slaValue >= perfValue;
+            }
+        ),
+
+    slaNormal: Yup.number()
+        .nullable()
+        .transform((value, originalValue) => {
+            // Nếu rỗng, null, hoặc undefined thì trả về 0
+            if (originalValue === "" || originalValue == null || originalValue === undefined) {
+                return 0;
+            }
+            return isNaN(value) ? 0 : Number(value);
+        })
+        .test(
+            "sla-gte-performance",
+            "Timeline Định nghĩa phải >= Hiệu suất",
             function (value) {
                 const { performanceStandard } = this.parent;
-                if (value == null || performanceStandard == null) return true;
-                return Number(value) >= Number(performanceStandard);
+                const perfValue = performanceStandard || 0;
+                const slaValue = value || 0;
+                // Nếu cả hai đều là 0 thì không cần validate
+                if (perfValue === 0 && slaValue === 0) return true;
+                // Nếu một trong hai có giá trị thì phải validate
+                return slaValue >= perfValue;
             }
         ),
 });
@@ -45,8 +72,8 @@ function AdditionalInformation(props, ref) {
         mode: "onChange",
         resolver: yupResolver(validateAdditionalInfo),
         defaultValues: {
-            performanceStandard: "",
-            slaNormal: "",
+            performanceStandard: 0,
+            slaNormal: 0,
         },
     });
 
@@ -155,9 +182,8 @@ function AdditionalInformation(props, ref) {
                                     padding: "1px 12px",
                                 }}
                                 error={errors.performanceStandard}
-                                title="Định mức hiệu suất (Giờ)"
+                                title="Hiệu suất (Time)"
                                 labelMarginBottom={12}
-                                require
                                 type="number"
                                 placeholder="0"
                             />
@@ -179,9 +205,8 @@ function AdditionalInformation(props, ref) {
                                     padding: "1px 12px",
                                 }}
                                 error={errors.slaNormal}
-                                title="Định mức thời hạn (Giờ)"
+                                title="Timeline Định nghĩa (Time)"
                                 labelMarginBottom={12}
-                                require
                                 type="number"
                                 placeholder="0"
                             />
