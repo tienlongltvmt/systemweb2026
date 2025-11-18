@@ -934,7 +934,10 @@ class GenericAssignPolicy(models.Model):
         if department_id is not None:
             vals.update(department_id=int(department_id))
         if counter_unit_id is not None:
-            vals.update(counter_unit_id=int(counter_unit_id))
+            if counter_unit_id:
+                vals.update(counter_unit_id=int(counter_unit_id))
+            else:
+                vals.update(counter_unit_id=False)
         if performance_standard is not None:
             vals.update(performance_standard=performance_standard)
         if attribute_values is not None:

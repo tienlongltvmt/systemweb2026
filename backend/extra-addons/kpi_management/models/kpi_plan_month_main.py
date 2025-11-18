@@ -447,6 +447,11 @@ class KpiPlanMonthMain(models.Model):
                                 'date_assigned': plan_item.request_id.date_assigned or '',
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
+                                "assign_department": {
+                                    "id": plan_item.request_id.assign_department.id or 0,
+                                    "name": plan_item.request_id.assign_department.name or '',
+                                    "code": plan_item.request_id.assign_department.code or ''
+                                },
                                 'user_id': {
                                     'id': plan_item.request_id.user_id.id or 0,
                                     'name': plan_item.request_id.user_id.name or '',
