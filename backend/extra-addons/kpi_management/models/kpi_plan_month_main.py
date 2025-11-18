@@ -618,6 +618,7 @@ class KpiPlanMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         from_date_str = filter_conditions.get('from_date', False)
         to_date_str = filter_conditions.get('to_date', False)
@@ -631,6 +632,9 @@ class KpiPlanMonthMain(models.Model):
         if department_ids:
             domain.extend(
                 [('department_id', 'in', department_ids)])
+        if yearly_period_id:
+            domain.extend(
+                [('monthly_period_id.yearly_period_id', '=', yearly_period_id)])
         if monthly_period_ids:
             domain.extend(
                 [('monthly_period_id', 'in', monthly_period_ids)])

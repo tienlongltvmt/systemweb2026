@@ -177,7 +177,7 @@ export default function Header(props) {
                     />
 
                     <TextFieldDefault
-                        title='Kỳ lập kế hoạch'
+                        title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
                         defaultValue={getValues('planning')}
@@ -198,7 +198,7 @@ export default function Header(props) {
 
                     <Box style={{ flex: 1.5 }}>
                         <TextFieldDefault
-                            title='Phiên bản đã sao chép'
+                            title='Phiên bản sao chép'
                             control={control}
                             name='cloneVersion'
                             defaultValue={getValues('cloneVersion')}

@@ -148,7 +148,7 @@ export const ADMIN_ROUTES = [
     {
         id: 1018,
         pathRoute: `${PATH_ROUTE.createKPI}/:id`,
-        name: 'Chi tiết bảng giao KPI',
+        name: 'Chi tiết bảng giao chỉ tiêu',
         exact: true,
         module: 'admin',
         component: CreateKPI,
