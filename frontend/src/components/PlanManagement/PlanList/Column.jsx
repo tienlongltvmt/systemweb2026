@@ -171,7 +171,27 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
+            const requestId = row?.request_id?.id;
+            const requestName = row?.request_id?.name || '';
+            
+            const handleClick = (e) => {
+                e.stopPropagation(); // Ngăn chặn event bubble lên row click
+                if (requestId) {
+                    window.open(`${PATH_ROUTE.detailRequestNew}/${requestId}`, '_blank');
+                }
+            };
+            
+            return (
+                <Box 
+                    style={{ 
+                        color: '#005FAF',
+                        cursor: requestId ? 'pointer' : 'default'
+                    }}
+                    onClick={requestId ? handleClick : undefined}
+                >
+                    {requestName}
+                </Box>
+            );
         },
     },
 

@@ -76,14 +76,75 @@ export default function ListWork(props) {
      */
     const filteredWorkList = React.useMemo(() => {
         // Merge workListStore với returnedToPool
-        const mergedWorkList = [...(workListStore || [])];
+        let mergedWorkList = [...(workListStore || [])];
         
-        // Thêm items từ returnedToPool (nếu chưa có trong workListStore)
+        // Helper: Tìm item trong list (đệ quy)
+        const findItem = (items, itemId) => {
+            for (const item of items) {
+                if (item.id === itemId) return item;
+                if (item.children) {
+                    const found = findItem(item.children, itemId);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+        
+        // Helper: Merge children vào parent (không mutate)
+        const mergeChildrenIntoParent = (parent, newChildren) => {
+            if (!newChildren || newChildren.length === 0) return parent;
+            
+            const existingChildren = parent.children || [];
+            const existingChildIds = new Set(existingChildren.map(c => c.id));
+            const mergedChildren = [...existingChildren];
+            
+            newChildren.forEach(child => {
+                if (!existingChildIds.has(child.id)) {
+                    mergedChildren.push(child);
+                    existingChildIds.add(child.id);
+                }
+            });
+            
+            return {
+                ...parent,
+                children: mergedChildren
+            };
+        };
+        
+        // Helper: Update item trong list (đệ quy, không mutate)
+        const updateItemInList = (items, itemId, updater) => {
+            return items.map(item => {
+                if (item.id === itemId) {
+                    return updater(item);
+                }
+                if (item.children) {
+                    return {
+                        ...item,
+                        children: updateItemInList(item.children, itemId, updater)
+                    };
+                }
+                return item;
+            });
+        };
+        
+        // Merge items từ returnedToPool
         if (returnedToPool && Array.isArray(returnedToPool)) {
             returnedToPool.forEach(returnedItem => {
-                const exists = mergedWorkList.some(w => w.id === returnedItem.id);
-                if (!exists) {
-                    mergedWorkList.push(returnedItem);
+                // Tìm item trong mergedWorkList (đệ quy)
+                const existingItem = findItem(mergedWorkList, returnedItem.id);
+                
+                if (existingItem) {
+                    // Item đã có → merge children nếu có
+                    if (returnedItem.children && returnedItem.children.length > 0) {
+                        mergedWorkList = updateItemInList(
+                            mergedWorkList,
+                            returnedItem.id,
+                            (item) => mergeChildrenIntoParent(item, returnedItem.children)
+                        );
+                    }
+                } else {
+                    // Item chưa có → thêm mới
+                    mergedWorkList = [...mergedWorkList, returnedItem];
                 }
             });
         }
