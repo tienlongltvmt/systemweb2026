@@ -182,7 +182,7 @@ function AdditionalInformation(props, ref) {
                                     padding: "1px 12px",
                                 }}
                                 error={errors.performanceStandard}
-                                title="Hiệu suất (Time)"
+                                title="Định mức hiệu suất (Giờ)"
                                 labelMarginBottom={12}
                                 type="number"
                                 placeholder="0"
@@ -205,7 +205,7 @@ function AdditionalInformation(props, ref) {
                                     padding: "1px 12px",
                                 }}
                                 error={errors.slaNormal}
-                                title="Timeline Định nghĩa (Time)"
+                                title="Định mức thời hạn (Giờ)"
                                 labelMarginBottom={12}
                                 type="number"
                                 placeholder="0"
