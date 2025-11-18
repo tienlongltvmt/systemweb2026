@@ -241,6 +241,34 @@ export default function Mainleft(props) {
     };
 
     /**
+     * Tách code và name từ text có format: "MT.30000002.2027.00.01. R&D và Phát triển đối tác"
+     * Trả về: { displayName: "R&D và Phát triển đối tác", fullText: fullText }
+     */
+    const extractDisplayName = (fullText) => {
+        if (!fullText) return { displayName: '', fullText: '' };
+        
+        // Pattern: CODE. NAME hoặc CODE NAME
+        // Tìm pattern code (có nhiều dấu chấm và số, kết thúc bằng dấu chấm và khoảng trắng hoặc chỉ dấu chấm)
+        const codePattern = /^([A-Z]{2,}\.[\d.]+\.?)\s*(.+)$/;
+        const match = fullText.match(codePattern);
+        
+        if (match) {
+            const code = match[1].trim();
+            const name = match[2].trim();
+            return {
+                displayName: name || fullText, // Nếu không có name, dùng fullText
+                fullText: fullText
+            };
+        }
+        
+        // Nếu không match pattern, trả về fullText
+        return {
+            displayName: fullText,
+            fullText: fullText
+        };
+    };
+
+    /**
      * Tự động mở dropdown của request khi drop từ ListWork
      * Dùng khi kéo task con → cần mở parent để hiển thị child
      */
@@ -630,10 +658,13 @@ export default function Mainleft(props) {
                 }}>
                     <Box style={{ flex: 1 }}>
                         <InputSearchOutline
-                            value={searchText}
-                            setValue={setSearchText}
-                            handleSearch={() => { handleGetDataTreeList(searchText); }}
+                            // value={searchText}
+                            // setValue={setSearchText}
+                            // handleSearch={() => { handleGetDataTreeList(searchText); }}
                             placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
+                          readonly
+                          cursor='auto'
+                          isShowSearchIcon={false}
                         />
                     </Box>
                     
@@ -666,7 +697,9 @@ export default function Mainleft(props) {
                         overflowY: 'auto',
                     }}
                 >
-                    {mergedTreeData?.map((item) => (
+                    {mergedTreeData?.map((item) => {
+                        const categoryDisplay = extractDisplayName(item.name);
+                        return (
                         <Box className='parent-item' key={item.id}>
                             <Typography
                                 className='title flex-title'
@@ -695,9 +728,9 @@ export default function Mainleft(props) {
                                         wordBreak: 'break-word',
                                         width: '100%',
                                     }}
-                                    title={item.name}
+                                    title={categoryDisplay.fullText}
                                 >
-                                    {item.name}
+                                    {categoryDisplay.displayName}
                                 </span>
                             </Typography>
 
@@ -710,6 +743,7 @@ export default function Mainleft(props) {
                                         ? child.requests
                                         : [];
                                     const isOpen = expandedMonthItems.includes(child.id);
+                                    const monthItemDisplay = extractDisplayName(child.name);
                                     return (
                                         <Box
                                             key={child.id}
@@ -749,9 +783,9 @@ export default function Mainleft(props) {
                                                         wordBreak: 'break-word',
                                                         width: '100%',
                                                     }}
-                                                    title={child.name}
+                                                    title={monthItemDisplay.fullText}
                                                 >
-                                                    {child.name}
+                                                    {monthItemDisplay.displayName}
                                                 </span>
                                             </Typography>
 
@@ -763,7 +797,8 @@ export default function Mainleft(props) {
                                 })}
                             </Collapse>
                         </Box>
-                    ))}
+                    );
+                    })}
                 </Box>
             </Box>
         </>
