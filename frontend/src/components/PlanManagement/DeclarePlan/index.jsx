@@ -1529,14 +1529,23 @@ export default function DeclarePlan() {
         let autoName = '';
         
         if (!id && queryParamsData.planTime && queryParamsData.monthlyPeriodId) {
-            // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
+            // Extract năm từ plan_time hoặc yearly_period_name
+            // plan_time có thể là: "Tháng 11" hoặc "11/Năm 2027" hoặc "11/2027"
+            // yearly_period_name có thể là: "Năm 2027" hoặc "2027"
             const planTime = queryParamsData.planTime;
             let year = '';
             
-            // Tìm 4 số liên tiếp đại diện cho năm
-            const yearMatch = planTime.match(/\d{4}/);
-            if (yearMatch) {
-                year = yearMatch[0];
+            // Tìm 4 số liên tiếp đại diện cho năm trong plan_time
+            const yearMatchInPlanTime = planTime.match(/\d{4}/);
+            if (yearMatchInPlanTime) {
+                year = yearMatchInPlanTime[0];
+            } else {
+                // Nếu không có trong plan_time, tìm trong yearly_period_name
+                const yearlyPeriodName = queryParamsData.yearlyPeriodName || '';
+                const yearMatchInYearly = yearlyPeriodName.match(/\d{4}/);
+                if (yearMatchInYearly) {
+                    year = yearMatchInYearly[0];
+                }
             }
             
             // Lấy 2 số cuối của monthly_period_id
@@ -1556,22 +1565,111 @@ export default function DeclarePlan() {
                 autoCode = `KH.${departmentCode}.${year}${last2Digits}.01`;
             }
             
-            // Tạo name theo format: "Kế hoạch" + tên đơn vị + kỳ khai báo
-            // Ví dụ: "Kế hoạch Phòng Quản lý Đầu tư Xây dựng 11/Năm 2027"
-            if (queryParamsData.departmentName && planTime) {
-                autoName = `Kế hoạch ${queryParamsData.departmentName} ${planTime}`;
+            // Tạo name theo format: "Kế hoạch" + tên đơn vị + "kỳ kế hoạch/Kỳ năm"
+            // Ví dụ: "Kế hoạch Phòng Quản lý Đầu tư Xây dựng Tháng 11/Năm 2027"
+            const monthlyPeriodName = queryParamsData.monthlyPeriodName || '';
+            const yearlyPeriodName = queryParamsData.yearlyPeriodName || '';
+            
+            if (queryParamsData.departmentName) {
+                if (monthlyPeriodName && yearlyPeriodName) {
+                    // Có đủ cả 2: "Kế hoạch {departmentName} {monthlyPeriodName}/{yearlyPeriodName}"
+                    autoName = `Kế hoạch ${queryParamsData.departmentName} ${monthlyPeriodName}/${yearlyPeriodName}`;
+                } else if (planTime) {
+                    // Fallback về planTime nếu không có monthlyPeriodName hoặc yearlyPeriodName
+                    autoName = `Kế hoạch ${queryParamsData.departmentName} ${planTime}`;
+                }
+            }
+        }
+        
+        /**
+         * LOGIC TẠO CODE (theo thứ tự ưu tiên):
+         * 1. detailData?.code - Nếu đang EDIT mode và có data từ API
+         * 2. autoCode - Tạo tự động nếu có đủ: planTime + monthlyPeriodId + departmentCode + year
+         *    Format: KH.{departmentCode}.{year}{last2Digits}.01
+         *    VD: KH.CNTT.202501.01
+         * 3. autoVersion - Tạo tự động nếu có: planTime + monthlyPeriodId + year
+         *    Format: KH.{last2Digits}{year}.01
+         *    VD: KH.572027.01
+         * 4. Fallback: null/undefined nếu không có gì (không tự gán giá trị mặc định)
+         */
+        let finalCode = detailData?.code || autoCode || autoVersion || null;
+        
+        /**
+         * LOGIC TẠO NAME (theo thứ tự ưu tiên):
+         * 1. detailData?.name - Nếu đang EDIT mode và có data từ API
+         * 2. autoName - Tạo tự động nếu có: departmentName + monthlyPeriodName/yearlyPeriodName
+         *    Format: "Kế hoạch {departmentName} {monthlyPeriodName}/{yearlyPeriodName}"
+         *    VD: "Kế hoạch Phòng Quản lý Đầu tư Xây dựng Tháng 11/Năm 2027"
+         *    Fallback: Nếu không có monthlyPeriodName/yearlyPeriodName thì dùng planTime
+         * 3. autoVersion - Fallback nếu không có autoName
+         * 4. Fallback: null/undefined nếu không có gì (không tự gán giá trị mặc định)
+         */
+        let finalName = detailData?.name || autoName || autoVersion || null;
+        
+        // Nếu đang EDIT mode và có detailData, nhưng không có name, thử tạo từ monthly_period_id và yearly_period_id
+        if (!finalName && detailData && id) {
+            const monthlyPeriodDesc = detailData?.monthly_period_id?.description || '';
+            const yearlyPeriodDesc = detailData?.yearly_period_id?.description || '';
+            const departmentName = detailData?.department_id?.name || '';
+            
+            if (departmentName && monthlyPeriodDesc && yearlyPeriodDesc) {
+                finalName = `Kế hoạch ${departmentName} ${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
+            } else if (departmentName && monthlyPeriodDesc) {
+                // Fallback nếu không có yearlyPeriodDesc
+                finalName = `Kế hoạch ${departmentName} ${monthlyPeriodDesc}`;
+            }
+        }
+        
+        /**
+         * LOGIC TẠO VERSION (theo thứ tự ưu tiên):
+         * 1. detailData?.version - Nếu đang EDIT mode và có data từ API (giữ nguyên)
+         * 2. Tăng version từ version cũ (nếu có):
+         *    - Lấy từ planDataFromQuery?.lastest_version_detail?.version
+         *    - Hoặc từ detailData?.version (nếu đang tạo version mới)
+         *    - Format: KH.202501.01 → KH.202501.02
+         * 3. autoVersion - Tạo tự động nếu có: planTime + monthlyPeriodId + year
+         *    Format: KH.{last2Digits}{year}.01
+         *    VD: KH.572027.01
+         * 4. finalCode - Fallback nếu không có autoVersion
+         * 5. null - Nếu không có gì
+         */
+        let finalVersion = null;
+        
+        if (id && detailData?.version) {
+            // EDIT mode: Giữ nguyên version hiện tại
+            finalVersion = detailData.version;
+        } else {
+            // CREATE mode: Tăng version từ version cũ hoặc tạo mới
+            const oldVersion = planDataFromQuery?.lastest_version_detail?.version 
+                || detailData?.version 
+                || '';
+            
+            if (oldVersion) {
+                // Tăng version: KH.202501.01 → KH.202501.02
+                const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
+                if (versionMatch) {
+                    const prefix = versionMatch[1]; // "KH.202501."
+                    const number = parseInt(versionMatch[2]); // 1
+                    finalVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
+                } else {
+                    // Nếu không match pattern, dùng autoVersion
+                    finalVersion = autoVersion || finalCode || null;
+                }
+            } else {
+                // Không có version cũ → dùng autoVersion hoặc finalCode
+                finalVersion = autoVersion || finalCode || null;
             }
         }
         
         // Prepare final data
         const planData = {
-            code: detailData?.code || autoCode || autoVersion, // Ưu tiên autoCode
-            name: detailData?.name || autoName || autoVersion, // Ưu tiên autoName
-            version: detailData?.version || autoVersion,
+            code: finalCode,
+            name: finalName,
+            version: finalVersion,
             monthly_period_id: detailData?.monthly_period_id?.id 
-                || Number(queryParamsData.monthlyPeriodId) || 1,
+                || (queryParamsData.monthlyPeriodId ? Number(queryParamsData.monthlyPeriodId) : null),
             department_id: detailData?.department_id?.id 
-                || Number(queryParamsData.departmentId) || 2525,
+                || (queryParamsData.departmentId ? Number(queryParamsData.departmentId) : null),
             objective_month_main_id: detailData?.objective_month_main_id?.id 
                 || planDataFromQuery?.objective_month_main_id,
             related_plan_ids: detailData?.related_plan_ids 
