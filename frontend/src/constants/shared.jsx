@@ -1009,3 +1009,15 @@ export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
 //       label: item.description,
 //       data: item,
 // }));
+
+// Convert loại KPI
+export const convertDirection = (value) => {
+  if (!value) return "";
+
+  const map = {
+    negative: "Nghịch",
+    positive: "Thuận",
+  };
+
+  return map[value] || "";
+};
