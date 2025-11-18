@@ -80,7 +80,7 @@ export default function Footer(props) {
                         padding: '10px 46px',
                         height: 'auto',
                     }}
-                    title='Tổng quan'
+                    title='Xem tổng quan'
                     onClick={handleOverview}
                 />
 
