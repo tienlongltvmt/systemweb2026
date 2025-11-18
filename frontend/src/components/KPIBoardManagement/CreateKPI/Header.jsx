@@ -19,6 +19,8 @@ export default function Header(props) {
         oldVersionCode = '', 
         stateAssign = '',
         departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
+        departmentCode = '', // Mã đơn vị
+        yearly, // Kỳ năm
         request,
         requestId,
         orgName,
@@ -37,6 +39,26 @@ export default function Header(props) {
         return '';
     };
 
+    // Format hiển thị đơn vị: [departmentCode] - departmentName
+    const getDepartmentDisplayValue = () => {
+        if (!departmentCode && !departmentName) return '';
+        if (departmentCode && departmentName) {
+            return `[${departmentCode}] - ${departmentName}`;
+        }
+        // Nếu chỉ có một trong hai, hiển thị giá trị có sẵn
+        return departmentCode || departmentName;
+    };
+
+    const normalizeDepartmentName = (value) => {
+        if (!value) return '';
+        return value
+            .toString()
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^0-9a-zA-Z]/g, '')
+            .toUpperCase();
+    };
+
     const {
         formState: {},
         control,
@@ -50,19 +72,10 @@ export default function Header(props) {
             versionCode: versionCodeProp || '',
             copyVersion: oldVersionCode || '',
             request: request || '',
-            department: departmentName || '',
+            department: getDepartmentDisplayValue(),
+            yearly: yearly || ''
         }
     });
-
-    const normalizeDepartmentName = (value) => {
-        if (!value) return '';
-        return value
-            .toString()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^0-9a-zA-Z]/g, '')
-            .toUpperCase();
-    };
 
     // Generate mã version theo rule: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
     // YY là số thứ tự tăng dần, bắt đầu từ 01
@@ -99,11 +112,12 @@ export default function Header(props) {
                     versionCode: versionCode,
                     copyVersion: oldVersionCode || '',
                     request: request || '',
-                    department: departmentName || '',
+                    department: getDepartmentDisplayValue(),
+                    yearly: yearly || ''
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, request, termData, planningPeriodData, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {
@@ -156,8 +170,31 @@ export default function Header(props) {
 
             <Box className='flex-input'>
                 <Box flex={1}>
+                    <TextFieldDefault
+                        title='Kỳ năm'
+                        control={control}
+                        name='yearly'
+                        defaultValue={yearly}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
+                        disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                    />
+                </Box>
+
+                <Box flex={1}>
                     <DatePickerHelper
-                        title='Kỳ lập bảng giao'
+                        title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
                         error=''
@@ -184,7 +221,7 @@ export default function Header(props) {
 
                 <Box flex={1}>
                     <TextFieldDefault
-                        title='Phiên bản đã sao chép'
+                        title='Phiên bản sao chép'
                         control={control}
                         name='copyVersion'
                         defaultValue={oldVersionCode}
@@ -233,7 +270,7 @@ export default function Header(props) {
                         title='Đơn vị'
                         control={control}
                         name='department'
-                        defaultValue={departmentName}
+                        defaultValue={getDepartmentDisplayValue()}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,

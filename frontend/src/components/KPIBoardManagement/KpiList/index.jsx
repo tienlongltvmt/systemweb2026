@@ -409,6 +409,8 @@ export default function KpiList() {
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
         const termData = data?.term?.data || {};
         const planningPeriodData = data?.planning_period?.data || {};
+        const { description: monthlyPeriodDescription } = data.planning_period.data;
+
 
         history.push({
             pathname: PATH_ROUTE.createKPI,
@@ -424,7 +426,8 @@ export default function KpiList() {
                 termData, // Thông tin kỳ năm
                 planningPeriodData, // Thông tin kỳ kế hoạch
                 componentType: COMPONENT_TYPE.CREATE,
-                kpi_plan_id
+                kpi_plan_id,
+                monthlyPeriodDescription
             },
         });
 
@@ -439,12 +442,14 @@ export default function KpiList() {
             const { id: monthlyPeriodId } = data.planning_period.data;
 
             const response = await checkCreateKpiAssignApi({
-            login: userInfo.login,
-            params: {
-                department_id: Number(departmentId),
-                monthly_period_id: Number(monthlyPeriodId),
-            },
+                login: userInfo.login,
+                params: {
+                    department_id: Number(departmentId),
+                    monthly_period_id: Number(monthlyPeriodId),
+                },
             });
+
+            console.log('response', response)
 
             const result = response?.data?.result;
             const apiData = result?.DATA;
