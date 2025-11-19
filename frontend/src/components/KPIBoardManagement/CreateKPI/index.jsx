@@ -43,6 +43,8 @@ export default function CreateKPI() {
 
     const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
+    const [requestId, setRequestId] = useState(null);
+    const [requestName, setRequestName] = useState('');
 
     const [isOverview, setIsOverview] = useState(false);
 
@@ -132,6 +134,11 @@ export default function CreateKPI() {
                     if (oldVersion) setOldVersionCode(oldVersion);
                     const state = data?.state;
                     setStateAssign(state);
+                    // Lấy request_id và request_name từ API response
+                    if (data?.request_id?.id) {
+                        setRequestId(data.request_id.id);
+                        setRequestName(data.request_id.name || '');
+                    }
                     // Lấy tên đơn vị từ API response
                     const deptName = data?.department_id?.name || data?.department?.name || '';
                     if (deptName) {
@@ -628,6 +635,8 @@ export default function CreateKPI() {
                     oldVersionCode={oldVersionCode} 
                     stateAssign={stateAssign}
                     departmentName={departmentName}
+                    requestId={requestId}
+                    requestName={requestName}
                 />
                 <Box className='wrap-rounded rounded'>
                     

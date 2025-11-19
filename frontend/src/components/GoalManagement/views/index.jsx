@@ -505,7 +505,7 @@ export default function ObjectiveDetailView() {
                             <Typography
                                 onClick={() => {
                                     if (detailData?.request_id?.id) {
-                                        history.push(`${PATH_ROUTE.detailRequestNew}/${detailData.request_id.id}`);
+                                        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData.request_id.id}`, '_blank');
                                     }
                                 }}
                                 style={{

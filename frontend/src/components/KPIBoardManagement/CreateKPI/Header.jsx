@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Box } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
+import { useHistory } from 'react-router-dom';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -9,15 +10,19 @@ import { TextFieldDefault } from '@helpers/index';
 import TypographySystem from '@newCommon/Typography';
 import { COMPONENT_TYPE } from '../constant';
 import BoxStatus from '@helpers/BoxStatus';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function Header(props) {
+    const history = useHistory();
     const { 
         planningPeriod = '', 
         componentType = '', 
         versionCode: versionCodeProp = '', 
         oldVersionCode = '', 
         stateAssign = '',
-        departmentName = '' // Tên đơn vị sử dụng để sinh mã phiên bản
+        departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
+        requestId = null, // ID của request (tờ trình)
+        requestName = '' // Tên của request (mã tờ trình)
     } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
@@ -105,9 +110,46 @@ export default function Header(props) {
                     Bảng giao chỉ tiêu (KPI)
                 </TypographySystem>
                 
-                {stateAssign && (
-                    <BoxStatus status={stateAssign} />
-                )}
+                <Box style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                    {stateAssign && (
+                        <BoxStatus status={stateAssign} />
+                    )}
+
+                    {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải "Đang soạn thảo" VÀ có request_id.id > 0 */}
+                    {stateAssign !== 'draft' && requestId && requestId > 0 && (
+                        <Box display="flex" alignItems="center">
+                            <Typography
+                                style={{ 
+                                    fontFamily: 'Inter',
+                                    color: '#677383', 
+                                    fontWeight: 400, 
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                    marginRight: 4 
+                                }}
+                            >
+                                Mã tờ trình:
+                            </Typography>
+                            <Typography
+                                onClick={() => {
+                                    if (requestId) {
+                                        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
+                                    }
+                                }}
+                                style={{
+                                    fontFamily: 'Inter',
+                                    color: '#005FAF',
+                                    fontWeight: 600,
+                                    fontSize: '14px',
+                                    lineHeight: '150%',
+                                    cursor: requestId ? 'pointer' : 'default',
+                                }}
+                            >
+                                {requestName}
+                            </Typography>
+                        </Box>
+                    )}
+                </Box>
             </Box>
             
 
