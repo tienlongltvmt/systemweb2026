@@ -95,7 +95,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 2,
-        title: 'Tên kế hoạch',
+        title: 'Tiêu đề bảng kế hoạch',
         key: 'name',
         minWidth: 225,
         isSortable: false,
@@ -110,24 +110,12 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 3,
-        title: 'Mã kế hoạch',
+        title: 'Mã bảng kế hoạch',
         key: 'code',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
             return <Box style={{ color: '#005FAF' }}>{row?.code}</Box>;
-        },
-    },
-
-    {
-        id: 8,
-        title: 'Trạng thái',
-        key: 'state',
-        minWidth: 180,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return <BoxStatus status={row?.state} />;
         },
     },
 
@@ -142,29 +130,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         },
     },
 
-    {
-        id: 6,
-        title: 'Đơn vị',
-        key: 'department',
-        minWidth: 200,
-        isSortable: false,
-        render: (row) => {
-            return <Box>{row?.department_id?.name ?? ''}</Box>;
-        },
-    },
-
-    {
-        id: 7,
-        title: 'Kỳ khai báo',
-        key: 'monthly_period',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
-        },
-    },
-
-    {
+        {
         id: 5,
         title: 'Mã tờ trình',
         key: 'submission_code',
@@ -192,6 +158,40 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
                     {requestName}
                 </Box>
             );
+        },
+    },
+
+        {
+        id: 7,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 6,
+        title: 'Đơn vị',
+        key: 'department',
+        minWidth: 200,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.department_id?.name ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 8,
+        title: 'Trạng thái',
+        key: 'state',
+        minWidth: 180,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return <BoxStatus status={row?.state} />;
         },
     },
 
