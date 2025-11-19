@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
 import { Box, Typography, Button } from '@material-ui/core';
 import { useLocation, useHistory, useParams } from 'react-router-dom';
 import MainLayout from '@commons/MainLayout';
@@ -19,6 +19,7 @@ import { toastSuccess, toastFail } from '@commons/utils';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
+import FilterVersions from '../CreateTarget/FilterVersions/index.';
 
 export default function ObjectiveDetailView() {
     const location = useLocation();
@@ -239,6 +240,8 @@ export default function ObjectiveDetailView() {
                 service_id: detailDataFromRedux.service_id?.id,
                 yearly_period_id: detailDataFromRedux.yearly_period_id?.id,
                 department_id: detailDataFromRedux.department_id?.id,
+                department_name: detailDataFromRedux.department_id?.name,
+                department_code: detailDataFromRedux.department_id?.code,
                 objective_years: mappedObjectiveYears
             });
         }
@@ -406,6 +409,28 @@ export default function ObjectiveDetailView() {
         }
     };
 
+    // Tạo departmentInfo từ detailData hoặc objectiveData để truyền vào FilterVersions
+    const departmentInfo = useMemo(() => {
+        if (detailData?.department_id && typeof detailData.department_id === 'object') {
+            return {
+                department_id: detailData.department_id.id,
+                department_name: detailData.department_id.name,
+                department_code: detailData.department_id.code,
+                yearly_period_id: detailData.yearly_period_id?.id,
+                yearly_period_description: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code,
+            };
+        } else if (objectiveData?.department_id) {
+            return {
+                department_id: objectiveData.department_id,
+                department_name: objectiveData.department_name,
+                department_code: objectiveData.department_code,
+                yearly_period_id: objectiveData.yearly_period_id,
+                yearly_period_description: objectiveData.yearly_period_name,
+            };
+        }
+        return null;
+    }, [detailData, objectiveData]);
+
     // Hiển thị loading page khi đang load initial data
     if (isInitialLoading) {
         return (
@@ -458,12 +483,12 @@ export default function ObjectiveDetailView() {
                     )}
                 </Box>
 
-                <Box style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+                <Box style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: '24px' }}>
                     <BoxStatus status={detailData?.state || 'draft'} />
 
                     {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
                     { 
-                     detailData?.state == 'wait' && (
+                     detailData?.state == 'wait' && detailData?.request_id?.id && (
                         <Box display="flex" alignItems="center">
                             <Typography
                                 style={{ 
@@ -478,12 +503,18 @@ export default function ObjectiveDetailView() {
                                 Mã tờ trình:
                             </Typography>
                             <Typography
+                                onClick={() => {
+                                    if (detailData?.request_id?.id) {
+                                        history.push(`${PATH_ROUTE.detailRequestNew}/${detailData.request_id.id}`);
+                                    }
+                                }}
                                 style={{
                                     fontFamily: 'Inter',
                                     color: '#005FAF',
                                     fontWeight: 600,
                                     fontSize: '14px',
                                     lineHeight: '150%',
+                                    cursor: detailData?.request_id?.id ? 'pointer' : 'default',
                                 }}
                             >
                                 {detailData.request_id.name}
@@ -518,6 +549,16 @@ export default function ObjectiveDetailView() {
                             </Typography>
                         </Box>
                     )}
+                </Box>
+
+                {/* Filter Versions - Giống màn create/edit */}
+                <Box>
+                    <FilterVersions 
+                        componentType={COMPONENT_TYPE.DETAIL} 
+                        dataTargetSubmenu={null}
+                        objectiveData={objectiveData}
+                        departmentInfo={departmentInfo}
+                    />
                 </Box>
             </Box>
             
