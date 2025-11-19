@@ -100,19 +100,30 @@ export default function FilterVersions(props) {
             
             // Set Đơn vị - chỉ pick field cần thiết theo format [code] - name
             if (sourceData.department_id) {
-                const unitValue = typeof sourceData.department_id === 'object' 
-                    ? {
+                let unitValue;
+                if (typeof sourceData.department_id === 'object') {
+                    // Nếu department_id là object, tạo label từ code và name
+                    const deptCode = sourceData.department_id.code || '';
+                    const deptName = sourceData.department_id.name || '';
+                    const label = deptCode && deptName 
+                        ? `[${deptCode}] - ${deptName}`
+                        : sourceData.department_id.label || deptName || deptCode || `ID: ${sourceData.department_id.id}`;
+                    
+                    unitValue = {
                         id: sourceData.department_id.id,
                         value: sourceData.department_id.id,
-                        label: sourceData.department_id.label,
-                    }
-                    : { 
+                        label: label,
+                    };
+                } else {
+                    // Nếu department_id là number/string, tạo label từ department_code và department_name
+                    unitValue = { 
                         id: sourceData.department_id,
                         value: sourceData.department_id,
                         label: sourceData.department_code && sourceData.department_name 
                             ? `[${sourceData.department_code}] - ${sourceData.department_name}`
                             : sourceData.department_name || sourceData.department_code || `ID: ${sourceData.department_id}`,
                     };
+                }
                 setValue('unit', unitValue);
             }
         }

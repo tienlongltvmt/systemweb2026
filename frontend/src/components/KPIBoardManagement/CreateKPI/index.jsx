@@ -208,6 +208,11 @@ export default function CreateKPI() {
                     setRequestId(data?.request_id?.id)
                     const state = data?.state;
                     setStateAssign(state);
+                    // Lấy request_id và request_name từ API response
+                    if (data?.request_id?.id) {
+                        setRequestId(data.request_id.id);
+                        setRequestName(data.request_id.name || '');
+                    }
                     // Lấy tên đơn vị từ API response
                     const deptName = data?.department_id?.name;
                     if (deptName) {
