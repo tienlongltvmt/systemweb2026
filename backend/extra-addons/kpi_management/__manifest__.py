@@ -24,6 +24,7 @@
         'views/kpi_assign.xml',
         'views/kpi_config.xml',
         'views/kpi_period.xml',
+        'views/kpi_employee.xml',
     ],
     'installable': True,
     'auto_install': False,
