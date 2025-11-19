@@ -51,7 +51,7 @@ const TableHistory = (props) => {
             setTotalRecord(result?.data?.result?.DATA?.total_record ?? 0);
             setIsLoading(false);
         } else {
-            toastFail(result?.data?.result?.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy lịch sử workflow');
+            toastFail(result?.data?.result?.MESSAGE ?? 'Đã có lỗi xảy ra khi lấy lịch sử luồng quy trình');
             setIsLoading(false);
         }
     };
@@ -158,7 +158,7 @@ const TableHistory = (props) => {
                             alignItems: 'center',
                         }}
                     >
-                        Không có lịch sử workflow
+                        Không có lịch sử Luồng quy trình
                     </Box>
                 )}
                 {isLoading && (

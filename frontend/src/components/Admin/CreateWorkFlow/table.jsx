@@ -191,12 +191,12 @@ const listItemCheckMappingWF = [
   },
   {
       url: icons.viewWorkFlowRelate,
-      name: 'Xem Workflow liên quan',
+      name: 'Xem Luồng quy trình liên quan',
       action: 'view-workflow',
   },
   {
       url: icons.createWorkFlowRelate,
-      name: 'Tạo Workflow liên quan',
+      name: 'Tạo Luồng quy trình liên quan',
       action: 'create-workflow',
   },
 ];
