@@ -297,8 +297,11 @@ export default function TargetList() {
         });
     };
 
-    const submissionCode = (row) => {
-        history.push(`${PATH_ROUTE.detailRequestNew}/${row?.request_id?.id}`);
+    const submissionCode = (e, row) => {
+        e.stopPropagation();
+        if (row?.request_id?.id) {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${row.request_id.id}`, '_blank');
+        }
     };
 
     const handleCloseConfirm2 = () => {
@@ -499,21 +502,19 @@ export default function TargetList() {
     [] 
     );
 
-    // const handleClickRow = (id) => {
-    //     const item = targetList?.find(target => target.id === id);
-    //     if (!item) return;
-
-    //     const serviceIdStr = convertServiceIdsToString(item.service_ids);
-
-    //     // Navigate đến màn view và call API dựa vào id
-    //     history.push({
-    //         pathname: `${PATH_ROUTE.previewTarget}/${id}`,
-    //         search: `?service_id=${serviceIdStr}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
-    //         state: {
-    //             backUrl: PATH_ROUTE.targetList,
-    //         }
-    //     });
-    // };
+    const handleClickRow = (id, request_id, row) => {
+        console.log('[TargetList] handleClickRow - row:', row);
+        const serviceIdStr = convertServiceIdsToString(row.service_ids);
+        
+        // Navigate đến màn preview
+        history.push({
+            pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
+            state: {
+                backUrl: PATH_ROUTE.targetList,
+            }
+        });
+    };
 
     const handleConfirmDeleteTarget = () => {
         setOpenDeleteTargetModal();
@@ -558,7 +559,7 @@ export default function TargetList() {
 
             <CustomizedGroupTable
                 defaultCollapse
-                // handleClickRow={handleClickRow}
+                handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
                 setSelected={setSelected}
