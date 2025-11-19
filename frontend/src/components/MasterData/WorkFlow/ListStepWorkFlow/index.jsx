@@ -156,7 +156,7 @@ const ListStepWorkFlow = props => {
         return [
             {
                 id: 1,
-                title: 'Mã WorkFlow',
+                title: 'Mã Luồng quy trình',
                 key: 'code',
                 minWidth: 200,
                 isSortable: true,

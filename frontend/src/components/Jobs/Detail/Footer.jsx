@@ -778,7 +778,7 @@ const Footer = (props) => {
                                     margin: '0 4px',
                                 }}
                             >
-                                Xem trước
+                                Xem tổng quan
                             </Button>
                         ) : null}
                         
