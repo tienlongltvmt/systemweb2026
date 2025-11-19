@@ -15,6 +15,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { getRequestTypesForObjective } from '@services/actions/targetList';
 import { icons } from '@assets/index';
 import { makeStyles } from '@material-ui/styles';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 const useStyles = makeStyles(() => ({
     info: {
@@ -216,6 +217,11 @@ export default function Overview({ open, onClose }) {
                                     Mã tờ trình:
                                 </Typography>
                                 <Typography
+                                    onClick={() => {
+                                        if (detailData?.request_id?.id) {
+                                            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData.request_id.id}`, '_blank');
+                                        }
+                                    }}
                                     style={{ color: '#005FAF', cursor: 'pointer', fontWeight: 600 }}
                                 >
                                     {detailData?.request_id?.name}
