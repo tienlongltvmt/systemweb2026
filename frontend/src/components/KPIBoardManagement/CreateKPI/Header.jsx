@@ -22,7 +22,13 @@ export default function Header(props) {
         stateAssign = '',
         departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
         requestId = null, // ID của request (tờ trình)
-        requestName = '' // Tên của request (mã tờ trình)
+        requestName = '', // Tên của request (mã tờ trình)
+        departmentCode = '', // Mã đơn vị
+        yearly, // Kỳ năm
+        request,
+        orgName,
+        termData = null, // Thông tin kỳ năm
+        planningPeriodData = null, // Thông tin kỳ kế hoạch
     } = props;
     
     // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
@@ -36,20 +42,15 @@ export default function Header(props) {
         return '';
     };
 
-    const {
-        formState: {},
-        control,
-        setValue,
-        getValues,
-        reset
-    } = useForm({
-        resolver: yupResolver(),
-        defaultValues: {
-            planning: getDefaultDate(),
-            versionCode: versionCodeProp || '',
-            copyVersion: oldVersionCode || ''
+    // Format hiển thị đơn vị: [departmentCode] - departmentName
+    const getDepartmentDisplayValue = () => {
+        if (!departmentCode && !departmentName) return '';
+        if (departmentCode && departmentName) {
+            return `[${departmentCode}] - ${departmentName}`;
         }
-    });
+        // Nếu chỉ có một trong hai, hiển thị giá trị có sẵn
+        return departmentCode || departmentName;
+    };
 
     const normalizeDepartmentName = (value) => {
         if (!value) return '';
@@ -61,16 +62,42 @@ export default function Header(props) {
             .toUpperCase();
     };
 
-    // Generate mã version theo rule: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
-    // Ví dụ: BG.CNTT.25.10.01
+    const {
+        formState: {},
+        control,
+        setValue,
+        getValues,
+        reset
+    } = useForm({
+        resolver: yupResolver(),
+        defaultValues: {
+            planning: getDefaultDate(),
+            versionCode: versionCodeProp || '',
+            copyVersion: oldVersionCode || '',
+            request: request || '',
+            department: getDepartmentDisplayValue(),
+            yearly: yearly || ''
+        }
+    });
+
+    // Generate mã version theo rule: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
+    // YY là số thứ tự tăng dần, bắt đầu từ 01
+    // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
-        if (planningPeriod && componentType === COMPONENT_TYPE.CREATE) {
-            const [month, year] = planningPeriod.split('/');
-            if (year && month) {
-                const yearSuffix = year.slice(-2);
-                const normalizedDept = normalizeDepartmentName(departmentName);
-                if (!normalizedDept) return '';
-                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
+        if (componentType === COMPONENT_TYPE.CREATE && termData && planningPeriodData) {
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            
+            if (planningSequenceFormatted && termYear) {
+                // Format: BG.[Kỳ kế hoạch][Kỳ năm].[01]
+                // Nối kỳ kế hoạch + kỳ năm thành một chuỗi (ví dụ: 012025)
+                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${planningSequenceFormatted}${termYear}.01`;
             }
         }
         return '';
@@ -86,11 +113,14 @@ export default function Header(props) {
                 reset({
                     planning: date,
                     versionCode: versionCode,
-                    copyVersion: oldVersionCode || ''
+                    copyVersion: oldVersionCode || '',
+                    request: request || '',
+                    department: getDepartmentDisplayValue(),
+                    yearly: yearly || ''
                 });
             }
         }
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {
@@ -107,56 +137,67 @@ export default function Header(props) {
                     tag="h1"
                     style={{marginBottom: '10px'}}
                 >
-                    Bảng giao chỉ tiêu (KPI)
+                    {componentType === COMPONENT_TYPE.CREATE 
+                        ? 'Khai báo bảng giao chỉ tiêu (KPI)' 
+                        : orgName}
                 </TypographySystem>
                 
-                <Box style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-                    {stateAssign && (
-                        <BoxStatus status={stateAssign} />
-                    )}
+                {(stateAssign || request) && (
+                    <Box display="flex" alignItems="center" style={{ gap: '8px'}}>
+                        {stateAssign && <BoxStatus status={stateAssign} />}
 
-                    {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải "Đang soạn thảo" VÀ có request_id.id > 0 */}
-                    {stateAssign !== 'draft' && requestId && requestId > 0 && (
-                        <Box display="flex" alignItems="center">
-                            <Typography
-                                style={{ 
-                                    fontFamily: 'Inter',
-                                    color: '#677383', 
-                                    fontWeight: 400, 
-                                    fontSize: '14px',
-                                    lineHeight: '150%',
-                                    marginRight: 4 
-                                }}
-                            >
-                                Mã tờ trình:
-                            </Typography>
-                            <Typography
-                                onClick={() => {
-                                    if (requestId) {
-                                        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
-                                    }
-                                }}
-                                style={{
-                                    fontFamily: 'Inter',
-                                    color: '#005FAF',
-                                    fontWeight: 600,
-                                    fontSize: '14px',
-                                    lineHeight: '150%',
-                                    cursor: requestId ? 'pointer' : 'default',
-                                }}
-                            >
-                                {requestName}
-                            </Typography>
-                        </Box>
-                    )}
-                </Box>
+                        {request && (
+                            <Box display="flex" alignItems="center" style={{ gap: '4px' }}>
+                                <TypographySystem variant="label" tag="p">
+                                    Mã tờ trình:
+                                </TypographySystem>
+
+                                <TypographySystem
+                                    variant="label"
+                                    tag="p"
+                                    style={{
+                                        color: '#005FAF',
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                    }}
+                                    onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank')}
+                                >
+                                    {request}
+                                </TypographySystem>
+                            </Box>
+                        )}
+                    </Box>
+                )}
             </Box>
             
 
             <Box className='flex-input'>
                 <Box flex={1}>
+                    <TextFieldDefault
+                        title='Kỳ năm'
+                        control={control}
+                        name='yearly'
+                        defaultValue={yearly}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
+                        disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                    />
+                </Box>
+
+                <Box flex={1}>
                     <DatePickerHelper
-                        title='Kỳ lập bảng giao'
+                        title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
                         error=''
@@ -183,7 +224,7 @@ export default function Header(props) {
 
                 <Box flex={1}>
                     <TextFieldDefault
-                        title='Phiên bản đã sao chép'
+                        title='Phiên bản sao chép'
                         control={control}
                         name='copyVersion'
                         defaultValue={oldVersionCode}
@@ -210,6 +251,29 @@ export default function Header(props) {
                         control={control}
                         name='versionCode'
                         defaultValue={versionCodeProp || generateVersionCode()}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
+                        disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                    />
+                </Box>
+
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Đơn vị'
+                        control={control}
+                        name='department'
+                        defaultValue={getDepartmentDisplayValue()}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,

@@ -233,10 +233,16 @@ const FooterCpn = ({
                     />
                 }
 
-                {/* Button "Trình hiệu lực" - Ẩn khi state = 'wait' hoặc preview mode */}
-                {[COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.CREATE].includes(componentType) 
-                    && (!id || detailData?.state !== 'wait') 
-                    && !isPreviewMode && (
+                {/* Button "Trình hiệu lực" - Hiển thị khi:
+                    1. componentType là EDIT/CLONE/CREATE và state !== 'wait', hoặc
+                    2. state = 'draft' (đang soạn thảo) - Ẩn khi preview mode hoặc state = 'wait' */}
+                {(
+                    (
+                        [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.CREATE].includes(componentType) 
+                        && (!id || detailData?.state !== 'wait')
+                    ) || 
+                    detailData?.state === STATE.DRAFF
+                ) && !isPreviewMode && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{

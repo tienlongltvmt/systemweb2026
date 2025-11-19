@@ -93,7 +93,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                     {/* Cột 1: Tên KPI (col6) */}
                                     <Box className='overview-assign__kpi-header-col overview-assign__kpi-header-col--col6'>
                                         <TypographySystem variant='label' tag='p'>
-                                            Tên KPI
+                                            Mục tiêu/Chỉ tiêu (KPI)
                                         </TypographySystem>
                                     </Box>
                                     {/* Cột 2: Các thông tin còn lại (col6) */}
@@ -252,8 +252,10 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                 {/* Cột 1: Tên KPI (col6) */}
                                                                                 <Box 
                                                                                     className='overview-assign__kpi-col overview-assign__kpi-col--col6'
-                                                                                    title={kpi.kpi_id
-                                                                                            ?.name}
+                                                                                    title={
+                                                                                        kpi?.name ||
+                                                                                        kpi?.kpi_id?.name
+                                                                                    }
                                                                                 >
                                                                                     <svg
                                                                                         width='15'
@@ -299,10 +301,9 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                         />
                                                                                     </svg>
 
-                                                                                    {
-                                                                                        kpi.kpi_id
-                                                                                            ?.name
-                                                                                    }
+                                                                                    {kpi?.name ||
+                                                                                        kpi?.kpi_id?.name ||
+                                                                                        ''}
                                                                                 </Box>
                                                                                 {/* Cột 2: Các thông tin còn lại (col6) */}
                                                                                 <Box className='overview-assign__kpi-col overview-assign__kpi-col--col6'>

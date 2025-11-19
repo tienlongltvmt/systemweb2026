@@ -43,9 +43,7 @@ export default function ListWork(props) {
         onDropToPool, 
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
-        returnedToPool = [], // Items được kéo từ Mainleft về
-        onToggleHeaderCollapse, // Callback để toggle header
-        isHeaderCollapsed = false // Trạng thái header collapsed
+        returnedToPool = [] // Items được kéo từ Mainleft về
     } = props;
     const history = useHistory();
 
@@ -56,6 +54,48 @@ export default function ListWork(props) {
     const dropdownRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
+    const hasAutoExpandedRef = useRef(false); // Track xem đã auto-expand chưa
+    const prevFilteredLengthRef = useRef(0); // Track số lượng filteredWorkList trước đó
+    
+    // Reset khi componentType thay đổi hoặc khi vào create mode (id = undefined)
+    useEffect(() => {
+        hasAutoExpandedRef.current = false;
+        prevFilteredLengthRef.current = 0;
+    }, [componentType, id]);
+    
+    // Tự động mở tất cả items có children khi filteredWorkList có data
+    useEffect(() => {
+        const currentLength = filteredWorkList?.length || 0;
+        const prevLength = prevFilteredLengthRef.current;
+        
+        // Reset khi filteredWorkList thay đổi từ 0 -> có data (load data mới)
+        if (prevLength === 0 && currentLength > 0) {
+            hasAutoExpandedRef.current = false;
+        }
+        
+        // Chỉ chạy khi filteredWorkList có data và chưa auto-expand
+        if (!hasAutoExpandedRef.current && filteredWorkList && filteredWorkList.length > 0) {
+            const getAllItemIdsWithChildren = (items) => {
+                const ids = {};
+                items.forEach(item => {
+                    if (item.children && item.children.length > 0) {
+                        ids[item.id] = true;
+                        // Đệ quy cho children
+                        Object.assign(ids, getAllItemIdsWithChildren(item.children));
+                    }
+                });
+                return ids;
+            };
+            
+            const allIds = getAllItemIdsWithChildren(filteredWorkList);
+            if (Object.keys(allIds).length > 0) {
+                setExpandedItems(allIds);
+            }
+            hasAutoExpandedRef.current = true;
+        }
+        
+        prevFilteredLengthRef.current = currentLength;
+    }, [filteredWorkList]);
 
     /**
      * Tự động mở dropdown của parent khi drop child về ListWork
@@ -78,14 +118,75 @@ export default function ListWork(props) {
      */
     const filteredWorkList = React.useMemo(() => {
         // Merge workListStore với returnedToPool
-        const mergedWorkList = [...(workListStore || [])];
+        let mergedWorkList = [...(workListStore || [])];
         
-        // Thêm items từ returnedToPool (nếu chưa có trong workListStore)
+        // Helper: Tìm item trong list (đệ quy)
+        const findItem = (items, itemId) => {
+            for (const item of items) {
+                if (item.id === itemId) return item;
+                if (item.children) {
+                    const found = findItem(item.children, itemId);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+        
+        // Helper: Merge children vào parent (không mutate)
+        const mergeChildrenIntoParent = (parent, newChildren) => {
+            if (!newChildren || newChildren.length === 0) return parent;
+            
+            const existingChildren = parent.children || [];
+            const existingChildIds = new Set(existingChildren.map(c => c.id));
+            const mergedChildren = [...existingChildren];
+            
+            newChildren.forEach(child => {
+                if (!existingChildIds.has(child.id)) {
+                    mergedChildren.push(child);
+                    existingChildIds.add(child.id);
+                }
+            });
+            
+            return {
+                ...parent,
+                children: mergedChildren
+            };
+        };
+        
+        // Helper: Update item trong list (đệ quy, không mutate)
+        const updateItemInList = (items, itemId, updater) => {
+            return items.map(item => {
+                if (item.id === itemId) {
+                    return updater(item);
+                }
+                if (item.children) {
+                    return {
+                        ...item,
+                        children: updateItemInList(item.children, itemId, updater)
+                    };
+                }
+                return item;
+            });
+        };
+        
+        // Merge items từ returnedToPool
         if (returnedToPool && Array.isArray(returnedToPool)) {
             returnedToPool.forEach(returnedItem => {
-                const exists = mergedWorkList.some(w => w.id === returnedItem.id);
-                if (!exists) {
-                    mergedWorkList.push(returnedItem);
+                // Tìm item trong mergedWorkList (đệ quy)
+                const existingItem = findItem(mergedWorkList, returnedItem.id);
+                
+                if (existingItem) {
+                    // Item đã có → merge children nếu có
+                    if (returnedItem.children && returnedItem.children.length > 0) {
+                        mergedWorkList = updateItemInList(
+                            mergedWorkList,
+                            returnedItem.id,
+                            (item) => mergeChildrenIntoParent(item, returnedItem.children)
+                        );
+                    }
+                } else {
+                    // Item chưa có → thêm mới
+                    mergedWorkList = [...mergedWorkList, returnedItem];
                 }
             });
         }
@@ -551,117 +652,44 @@ export default function ListWork(props) {
                 <Box className='header-action' style={{ 
                     display: 'flex',
                     gap: '8px',
-                    alignItems: 'center',
-                    justifyContent: 'space-between'
+                    alignItems: 'center'
                 }}>
-                    <Box style={{ display: 'flex', gap: '8px', alignItems: 'center', flex: 1 }}>
-                        <InputSearchOutline
-                            value={searchText}
-                            setValue={setSearchText}
-                            handleSearch={handleSearch}
-                            placeholder='Công việc'
-                        />
+                    <InputSearchOutline
+                        value={searchText}
+                        setValue={setSearchText}
+                        handleSearch={handleSearch}
+                        placeholder='Công việc'
+                    />
 
-                        <ButtonIconText
-                            iconSvg={icons.iconPlusBlue}
-                            style={{
-                                alignItems: 'center',
-                                width: 'auto',
-                                minWidth: '140px',
-                                height: 'unset',
-                                padding: '8px 16px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                                whiteSpace: 'nowrap'
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '12px',
-                                fontWeight: '500',
-                                marginLeft: '8px',
-                                whiteSpace: 'nowrap'
-                            }}
-                            iconStyle={{
-                                width: 18,
-                                height: 18,
-                            }}
-                            title='Thêm công việc'
-                            className='btn-add-work'
-                            onClick={(e) => onAddWork(e)}
-                            disabled={isReadOnly}
-                        />
-                    </Box>
-
-                    {/* Toggle button ở bên phải */}
-                    <Box
-                        onClick={onToggleHeaderCollapse}
+                    <ButtonIconText
+                        iconSvg={icons.iconPlusBlue}
                         style={{
-                            cursor: 'pointer',
-                            padding: '6px',
-                            display: 'flex',
                             alignItems: 'center',
-                            justifyContent: 'center',
-                            flexShrink: 0
+                            width: 'auto',
+                            minWidth: '140px',
+                            height: 'unset',
+                            padding: '8px 16px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                            whiteSpace: 'nowrap'
                         }}
-                        title={isHeaderCollapsed ? 'Mở rộng header' : 'Thu gọn header'}
-                    >
-                        {!isHeaderCollapsed ? (
-                            // Đang hiển thị → Icon THU NHỎ (2 arrow VÀO NHAU)
-                            <svg
-                                width='20'
-                                height='20'
-                                viewBox='0 0 20 20'
-                                fill='none'
-                                xmlns='http://www.w3.org/2000/svg'
-                            >
-                                {/* Arrow 1 - từ góc trên phải vào trong */}
-                                <path
-                                    d='M16 3L12 7L16 7M12 3L12 7'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                                
-                                {/* Arrow 2 - từ góc dưới trái vào trong */}
-                                <path
-                                    d='M4 17L8 13L4 13M8 17L8 13'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                            </svg>
-                        ) : (
-                            // ĐÃ thu nhỏ → Icon MỞ RỘNG (2 arrow RA NGOÀI)
-                            <svg
-                                width='20'
-                                height='20'
-                                viewBox='0 0 20 20'
-                                fill='none'
-                                xmlns='http://www.w3.org/2000/svg'
-                            >
-                                {/* Arrow 1 - trên phải hướng ra góc */}
-                                <path
-                                    d='M12 3L16 3L16 7M12 7L16 3'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                                
-                                {/* Arrow 2 - dưới trái hướng ra góc */}
-                                <path
-                                    d='M8 17L4 17L4 13M8 13L4 17'
-                                    stroke='#005FAF'
-                                    strokeWidth='2.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
-                                />
-                            </svg>
-                        )}
-                    </Box>
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '12px',
+                            fontWeight: '500',
+                            marginLeft: '8px',
+                            whiteSpace: 'nowrap'
+                        }}
+                        iconStyle={{
+                            width: 18,
+                            height: 18,
+                        }}
+                        title='Thêm công việc'
+                        className='btn-add-work'
+                        onClick={(e) => onAddWork(e)}
+                        disabled={isReadOnly}
+                    />
                 </Box>
 
                 <Typography

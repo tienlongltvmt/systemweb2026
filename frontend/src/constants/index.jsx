@@ -126,8 +126,28 @@ import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI'
 import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
 import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
 import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
+import TargetAllocation from '@components/Admin/TargetAllocation'
 export const ADMIN_ROUTES = [
-     {
+    {
+        id: 1019,
+        pathRoute: `${PATH_ROUTE.targetAllocation}/:id`,
+        name: 'Chi tiết phân bổ chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: TargetAllocation,
+    },
+
+    {
+        id: 1020,
+        pathRoute: `${PATH_ROUTE.targetAllocation}`,
+        name: 'Tạo mới phân bổ chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: TargetAllocation,
+    },
+
+
+    {
         id: 1017,
         pathRoute: PATH_ROUTE.gantChart,
         name: 'TestGantChart',
@@ -148,7 +168,7 @@ export const ADMIN_ROUTES = [
     {
         id: 1018,
         pathRoute: `${PATH_ROUTE.createKPI}/:id`,
-        name: 'Chi tiết bảng giao KPI',
+        name: 'Chi tiết bảng giao chỉ tiêu',
         exact: true,
         module: 'admin',
         component: CreateKPI,

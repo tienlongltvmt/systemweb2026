@@ -10,7 +10,7 @@ const ImportExcel = ({ handleClickImport }) => {
             onClick={handleClickImport}
             startIcon={<img src={importIcon} alt="import" />}
         >
-            Import excel
+            Nhập tệp
         </Button>
     </Box>;
 };

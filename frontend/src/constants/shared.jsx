@@ -133,6 +133,19 @@ export const convertDateStringToLocal = (dateString, formatTime) => {
   return m.format(fmt);
 };
 
+// dateString: YYYY-MM-DD HH:mm:ss
+// Chuyển đổi sang định dạng 24 giờ: MM/DD/YYYY HH:mm (ví dụ: 10:00, 22:00)
+export const convertDateStringToLocal24h = (dateString, dateFormat = "MM/DD/YYYY") => {
+    if (!dateString) return "";
+  
+    // KHÔNG dùng moment.utc()
+    const localDate = moment(dateString);
+  
+    const fmt = `${dateFormat} HH:mm`;
+    return localDate.format(fmt);
+  };
+  
+
 // dateString: DD-MM-YYYY HH:mm:ss
 export const convertDateStringLocalToISOUTC = (dateString, formatOut = 'YYYY-MM-DD HH:mm:ss') => {
     const userInfo = getUserInfoAruze() || {};
@@ -996,3 +1009,15 @@ export const getPerArtifactTime = (bas_limit_time, number_of_artifacts) => {
 //       label: item.description,
 //       data: item,
 // }));
+
+// Convert loại KPI
+export const convertDirection = (value) => {
+  if (!value) return "";
+
+  const map = {
+    negative: "Nghịch",
+    positive: "Thuận",
+  };
+
+  return map[value] || "";
+};

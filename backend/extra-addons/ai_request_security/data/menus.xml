@@ -67,7 +67,7 @@
     </record>
     <!--    Quản lý công việc và hiệu suất -  Dashboard-->
     <record id="systemz_menu_request_dashboard" model="access.menu">
-        <field name="name">Dashboard</field>
+        <field name="name">Thống kê</field>
         <field name="url">REQUEST_DASHBOARD</field>
         <field name="application_id" ref="systemz_application_request"/>
         <field name="group_ids"
@@ -80,7 +80,7 @@
     </record>
     <!--    Quản lý công việc và hiệu suất -  Master data-->
     <record id="systemz_menu_master_data_config" model="access.menu">
-        <field name="name">Master data</field>
+        <field name="name">Dữ liệu đầu vào</field>
         <field name="url">REQUEST_MASTER_DATA</field>
         <field name="application_id" ref="systemz_application_request"/>
         <field name="group_ids"
@@ -147,7 +147,7 @@
     </record>
     <record id="systemz_menu_request_configuration_assignment_rule"
             model="access.menu">
-        <field name="name">Định mức - Quy tắc giao việc</field>
+        <field name="name">Định mức &amp; Quy tắc giao việc</field>
         <field name="url">CONFIGURATION_ASSIGNMENT_RULE</field>
         <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
         <field name="application_id" ref="systemz_application_request"/>
@@ -160,6 +160,21 @@
                eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),
                (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>
     </record>
+<!--    <record id="systemz_menu_request_configuration_job_standard"-->
+<!--            model="access.menu">-->
+<!--        <field name="name">Định mức công việc</field>-->
+<!--        <field name="url">CONFIGURATION_JOB_STANDARD</field>-->
+<!--        <field name="parent_id" ref="systemz_menu_request_transaction_data"/>-->
+<!--        <field name="application_id" ref="systemz_application_request"/>-->
+<!--        <field name="group_ids"-->
+<!--               eval="[(4, ref('sz2_servicedesk_customize.bas_group_request_configuration'))]"/>-->
+<!--        <field name="sequence" eval="15"/>-->
+<!--        <field name="is_active" eval="True"/>-->
+<!--        <field name="path">config-job-standard</field>-->
+<!--        <field name="permission_ids"-->
+<!--               eval="[(4, ref('ai_masterdata_importer.res_permissions_masterdata_assignment_rule')),-->
+<!--               (4, ref('ai_masterdata_importer.res_permissions_master_data_view_all'))]"/>-->
+<!--    </record>-->
     <record id="systemz_menu_request_configuration_assignment_code"
             model="access.menu">
         <field name="name">Mã giao việc</field>
@@ -177,7 +192,7 @@
     </record>
     <record id="systemz_menu_request_configuration_workflow"
             model="access.menu">
-        <field name="name">Workflow</field>
+        <field name="name">Luồng quy trình</field>
         <field name="url">CONFIGURATION_WORKFLOW</field>
         <field name="parent_id" ref="systemz_menu_request_transaction_data"/>
         <field name="application_id" ref="systemz_application_request"/>

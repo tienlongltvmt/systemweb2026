@@ -6,6 +6,32 @@ import { Box } from '@material-ui/core';
 import moment from 'moment';
 
 /**
+ * Loại bỏ mã số khỏi tên (ví dụ: "MT.30000002.2027.00.01. R&D và Phát triển đối tác" -> "R&D và Phát triển đối tác")
+ * @param {string} name - Tên có thể chứa mã số
+ * @returns {string} - Tên đã loại bỏ mã số
+ */
+const removeCodeFromName = (name) => {
+    if (!name) return '';
+    // Nếu không bắt đầu bằng MT. thì trả về nguyên bản
+    if (!name.startsWith('MT.')) return name;
+    
+    // Tìm vị trí khoảng trắng đầu tiên sau mã số (sau dấu chấm cuối cùng của mã số)
+    // Pattern: MT. theo sau bởi các số và dấu chấm, kết thúc bằng dấu chấm và khoảng trắng
+    const match = name.match(/^MT\.[\d.]+\.\s+/);
+    if (match) {
+        return name.substring(match[0].length).trim();
+    }
+    
+    // Fallback: Tìm khoảng trắng đầu tiên sau "MT." và lấy phần sau
+    const spaceIndex = name.indexOf(' ', 3); // Bắt đầu tìm từ vị trí 3 (sau "MT.")
+    if (spaceIndex > 0) {
+        return name.substring(spaceIndex + 1).trim();
+    }
+    
+    return name; // Nếu không tìm thấy thì trả về nguyên bản
+};
+
+/**
  * Transform treeData từ Mainleft sang format Gantt Chart
  * @param {Array} treeData - Data từ mergedTreeData (category > month_items > requests)
  * @param {Object} planPeriod - {start_date, to_date} từ monthly_period_id
@@ -37,6 +63,11 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
                 
+                // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
+                const isStartedBeforePeriod = periodStart && 
+                    request.date_assigned && 
+                    moment(request.date_assigned).isBefore(periodStart);
+                
                 // Clamp startDate vào kỳ: nếu < start_date → gán = start_date
                 if (periodStart && startDate.isBefore(periodStart)) {
                     startDate = periodStart.clone();
@@ -53,6 +84,10 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                 }
 
                 const hasChildren = request.children && request.children.length > 0;
+                // Build assignee text với user_id.email
+                const assigneeText = request.user_id?.email 
+                    ? `${request.name_request || request.name} - ${request.user_id.email}`
+                    : (request.name_request || request.name);
 
                 const node = {
                     id: `request-${request.id}`,
@@ -65,7 +100,8 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                         title: `${request.name} - ${request.name_request}`,
                         startDate: startDate.format('YYYY-MM-DD'),
                         endDate: endDate.format('YYYY-MM-DD'),
-                        assignee: request.name_request || request.name,
+                        assignee: assigneeText,
+                        isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
                     }
                 };
 
@@ -109,18 +145,19 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
             if (transformedRequests.length === 0) return;
 
             // Month item node (Level 1)
+            const monthItemName = removeCodeFromName(monthItem.name);
             const monthNode = {
                 id: `month-${monthItem.id}`,
-                title: monthItem.name,
+                title: monthItemName, // Sidebar: không có mã số
                 type: 'group',
                 isExpanded: true,
                 level: 1,
                 task: {
                     id: `task-month-${monthItem.id}`,
-                    title: monthItem.name,
+                    title: monthItemName,
                     startDate: minDate,
                     endDate: maxDate,
-                    assignee: monthItem.name,
+                    assignee: monthItem.name, // Timeline: giữ nguyên mã số
                 },
                 children: transformedRequests
             };
@@ -142,18 +179,19 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
             : moment().format('YYYY-MM-DD');
 
         // Category node (Level 0)
+        const categoryName = removeCodeFromName(category.name);
         const categoryNode = {
             id: `category-${category.id}`,
-            title: category.name,
+            title: categoryName, // Sidebar: không có mã số
             type: 'group',
             isExpanded: true,
             level: 0,
             task: {
                 id: `task-category-${category.id}`,
-                title: category.name,
+                title: categoryName,
                 startDate: categoryStartDate,
                 endDate: categoryEndDate,
-                assignee: category.name,
+                assignee: category.name, // Timeline: giữ nguyên mã số
             },
             children: categoryMonthNodes
         };
@@ -198,6 +236,66 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
         setTree(toggleNodeRecursive(tree));
     };
 
+    /**
+     * Filter tree dựa trên searchTerm
+     * Tìm kiếm trong: node.title, node.task.assignee
+     * Logic: Nếu tìm thấy match ở bất kỳ level nào, giữ lại toàn bộ cấu trúc parent
+     */
+    const filteredTree = useMemo(() => {
+        if (!searchTerm || !searchTerm.trim()) {
+            return tree;
+        }
+
+        if (!tree || !Array.isArray(tree)) return tree;
+
+        const searchTermLower = searchTerm.toLowerCase().trim();
+
+        // Helper: Check xem node có match không (bao gồm cả children)
+        const nodeMatches = (node) => {
+            const titleMatch = node.title?.toLowerCase().includes(searchTermLower);
+            const assigneeMatch = node.task?.assignee?.toLowerCase().includes(searchTermLower);
+            
+            // Check children nếu có
+            if (node.children && node.children.length > 0) {
+                const childrenMatch = node.children.some(child => nodeMatches(child));
+                return titleMatch || assigneeMatch || childrenMatch;
+            }
+            
+            return titleMatch || assigneeMatch;
+        };
+
+        // Helper: Filter nodes (bao gồm cả children)
+        const filterNodes = (nodes) => {
+            if (!nodes || !Array.isArray(nodes)) return [];
+            
+            return nodes
+                .map(node => {
+                    // Nếu có children, filter children trước
+                    let filteredChildren = [];
+                    if (node.children && node.children.length > 0) {
+                        filteredChildren = filterNodes(node.children);
+                    }
+                    
+                    // Check xem node có match không
+                    const nodeMatch = nodeMatches(node);
+                    
+                    // Giữ lại node nếu:
+                    // - Node match, hoặc
+                    // - Có children match (sau khi filter)
+                    if (nodeMatch || filteredChildren.length > 0) {
+                        return {
+                            ...node,
+                            children: filteredChildren.length > 0 ? filteredChildren : node.children
+                        };
+                    }
+                    return null;
+                })
+                .filter(node => node !== null);
+        };
+
+        return filterNodes(tree);
+    }, [tree, searchTerm]);
+
     // Tính startDate và endDate cho timeline
     // Dùng start_date và to_date từ kỳ lập kế hoạch
     const { timelineStart, timelineEnd } = useMemo(() => {
@@ -229,7 +327,7 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
             });
         };
         
-        collectAllDates(tree);
+        collectAllDates(filteredTree);
         
         if (allStartDates.length === 0 || allEndDates.length === 0) {
             return {
@@ -245,20 +343,20 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
             timelineStart: minStartDate.format('YYYY-MM-DD'),
             timelineEnd: maxEndDate.format('YYYY-MM-DD')
         };
-    }, [tree, planPeriod]);
+    }, [filteredTree, planPeriod]);
 
     return (
         <Box className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
                 <GanttSidebar
-                    tree={tree}
+                    tree={filteredTree}
                     onToggleNode={toggleNode}
                     searchTerm={searchTerm}
                     onSearchChange={setSearchTerm}
                 />
 
                 <GanttTimeline
-                    tree={tree}
+                    tree={filteredTree}
                     startDate={timelineStart} 
                     endDate={timelineEnd}
                 />

@@ -187,7 +187,7 @@ class KpiObjectiveYearMain(models.Model):
         if service_ids:
             domain.extend([('service_ids', 'in', service_ids)])
         else:
-            raise ValidationError('Thiếu danh sách ID Nhóm chức năng!')
+            service_ids = self.env['generic.service'].search([], order='name asc').ids
         request_types = self.env['request.type'].search(domain, order=order)
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
@@ -420,6 +420,9 @@ class KpiObjectiveYearMain(models.Model):
         objective_month_item_env = self.env['kpi.objective.year.month.item']
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể chỉnh sửa Mục tiêu đang soạn thảo!')
+        if 'service_ids' in data:
+            service_ids = data.get('service_ids', [])
+            self.service_ids = [(6, 0, service_ids)]
         objective_year_item = data.get('objective_year_item', [])
         # Xử lý xóa Mục tiêu năm/ Mục tiêu cụ thể trong kỳ
         for obj_year_item in objective_year_item:
@@ -847,8 +850,11 @@ class KpiObjectiveYearMain(models.Model):
                           style_dict['table_header_center'])
         sheet.merge_range(6, 5, 7, 5, 'Mục tiêu kỳ năm',
                           style_dict['table_header_center'])
-        sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
-                          style_dict['table_header_center'])
+        if len(monthly_periods) > 1:
+            sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
+                              style_dict['table_header_center'])
+        elif len(monthly_periods) == 1:
+            sheet.write(6, 6, 'Mục tiêu kỳ kế hoạch', style_dict['table_header_center'])
         # các cột kỳ kế hoạch
 
         period_col_index = 6
@@ -1069,6 +1075,9 @@ class KpiObjectiveYearMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        local_date = self.get_local_date()
+        if self.yearly_period_id and self.yearly_period_id.modify_deadline and local_date > self.yearly_period_id.modify_deadline:
+            raise ValidationError(f'Bạn không thể trình do đã vượt quá hạn chỉnh sửa {self.yearly_period_id.modify_deadline.strftime("%d/%m/%Y")}, vui lòng hủy bảng mục tiêu!')
         # kiểm tra trạng thái tờ trình các bản ghi mục tiêu khác
         to_do_objectives = self.search_count([('state', 'in', ['draft', 'wait']),
                                         ('yearly_period_id', '=', self.yearly_period_id.id),
@@ -1081,35 +1090,19 @@ class KpiObjectiveYearMain(models.Model):
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:
             raise ValidationError('Mục tiêu đã được trình!')
-        # ít nhất 1 tháng trong năm có mục tiêu
-        has_objective = False
-        for objective_month in self.objective_month_ids:
-            if len(objective_month.item_ids) > 0:
-                has_objective = True
-                break
-        if not has_objective:
-            raise ValidationError(f'Bạn chưa cấu hình mục tiêu nào!')
         create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
         author_department = self.department_id
-        year = self.year
         create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
-            author_department.id, self.env.user.employee_id.id, year, False,
+            author_department.id, self.env.user.employee_id.id, False, False,
             'objective')
         create_request_rule = create_request_rule_env.search(
             create_request_rule_domain, order="create_date desc", limit=1)
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
-        name_request = create_request_rule.get_name_request(year, False,
-                                                            self.version)
+        name_request = f"Tờ trình phê duyệt {self.name}"
         request_vals['name_request'] = name_request
         request_vals['kpi_objective_year_main_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
-        # attachment_file_data = self._create_export_excel_file()
-        # attachment_file_b64data = base64.b64encode(
-        #     attachment_file_data.read())
-        # file_name = f"Muctieu_{self.version}"
-        # request.create_attachment_request(f"{file_name}.xlsx",
-        #                                   attachment_file_b64data, None)
         request.action_start()
         return request.id

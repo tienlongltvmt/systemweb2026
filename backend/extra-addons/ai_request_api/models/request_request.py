@@ -357,6 +357,9 @@ class RequestRequest(models.Model):
         category_id = filter_conditions.get('category_id', False)
         if category_id and category_id != 0:
             domain = expression.AND([domain, [('category_id', '=', category_id)]])
+        category_ids = filter_conditions.get('category_ids', [])
+        if category_ids:
+            domain = expression.AND([domain, [('category_id', 'in', category_ids)]])
 
         user_id = filter_conditions.get('user_id', False)
         if user_id and user_id != 0:
@@ -603,26 +606,26 @@ class RequestRequest(models.Model):
                                                '=', yearly_period_id)]])
         if kpi_record_search_text:
             domain = expression.AND([domain, ['|', '|', '|', '|', '|', '|', '|', '|',
-                                              ('kpi_objective_year_main_id.name',
+                                              ('root_request_id.kpi_objective_year_main_id.name',
                                                'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_objective_year_main_id.code',
+                                              ('root_request_id.kpi_objective_year_main_id.code',
                                                'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_objective_year_main_id.version',
+                                              ('root_request_id.kpi_objective_year_main_id.version',
                                                'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_plan_id.name', 'ilike',
+                                              ('root_request_id.kpi_plan_id.name', 'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_plan_id.code', 'ilike',
+                                              ('root_request_id.kpi_plan_id.code', 'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_plan_id.version', 'ilike',
+                                              ('root_request_id.kpi_plan_id.version', 'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_assign_id.version', 'ilike',
+                                              ('root_request_id.kpi_assign_id.version', 'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_assign_id.code', 'ilike',
+                                              ('root_request_id.kpi_assign_id.code', 'ilike',
                                                kpi_record_search_text.strip()),
-                                              ('kpi_assign_id.name', 'ilike',
+                                              ('root_request_id.kpi_assign_id.name', 'ilike',
                                                kpi_record_search_text.strip())]])
 
         return domain

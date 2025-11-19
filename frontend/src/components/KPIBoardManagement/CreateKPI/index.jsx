@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { useLocation, useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import ZoneLeft from './ZoneLeft';
@@ -19,32 +20,45 @@ import { COMPONENT_TYPE } from '@constants/options';
 
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from 'react-router-dom';
+import * as settingCommonAction from '@services/actions/settingCommon';
+
 export default function CreateKPI() {
     const history = useHistory();
     const location = useLocation();
     const { id: assignId } = useParams();
+    const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const zoneLeftRef = useRef(null);
+    const dragContainerRef = useRef(null);
+    const isResizingRef = useRef(false);
     const [objectivesData, setObjectivesData] = useState([]);
     const [kpiList, setKpiList] = useState([]);
     const [searchText, setSearchText] = useState('');
+    const [leftPaneWidth, setLeftPaneWidth] = useState(60); // % chiều rộng ZoneLeft (desktop)
 
     const [isLoading, setIsLoading] = useState(false);
 
     const [planningPeriod, setPlanningPeriod] = useState('');
     const [componentType, setComponentType] = useState('');
     const [objectiveMonthMainId, setObjectiveMonthMainId] = useState();
+    const [kpiPlanId, setKpiPlanId] = useState();
     const [relatedAssignIds, setRelatedAssignIds] = useState([]);
     const [departmentId, setDepartmentId] = useState();
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
+    const [departmentCode, setDepartmentCode] = useState(''); // Mã đơn vị dùng để sinh mã bảng giao
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
+    const [termData, setTermData] = useState(null); // Thông tin kỳ năm
+    const [planningPeriodData, setPlanningPeriodData] = useState(null); // Thông tin kỳ kế hoạch
+    const [monthlyPeriodDescription, setMonthlyPeriodDescription] = useState('');
     const [versionCode, setVersionCode] = useState('');
+    const [orgName, setOrgName] = useState('');
+    const [yearly, setYearly] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
+    const [requestName, setRequestName] = useState('');
+    const [requestId, setRequestId] = useState(null);
 
     const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
-    const [requestId, setRequestId] = useState(null);
-    const [requestName, setRequestName] = useState('');
 
     const [isOverview, setIsOverview] = useState(false);
 
@@ -87,9 +101,28 @@ export default function CreateKPI() {
             }
         } catch (error) {
             console.error('[CreateKPI] Error loading KPI list:', error);
-            toastFail('Đã có lỗi khi lấy danh sách KPI');
+            toastFail('Đã có lỗi khi lấy danh sách chỉ tiêu');
         }
     };
+
+    useEffect(() => {
+        // Nếu componentType === CREATE thì là "Khai báo", ngược lại là "Xem chi tiết"
+        const isCreate = componentType === COMPONENT_TYPE.CREATE;
+        const breadcrumbLabel = isCreate ? 'Khai báo' : 'Xem chi tiết';
+        
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.createKPI },
+                { label: breadcrumbLabel },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+            dispatch({ type: 'RESET_PLAN' });
+        };
+    }, [componentType, dispatch]);
+
 
     // Load KPI list từ API khi component mount
     useEffect(() => {
@@ -98,6 +131,43 @@ export default function CreateKPI() {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [userInfo?.login]);
+
+    // Xử lý kéo giãn thu nhỏ giữa ZoneLeft và ZoneRight
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            if (!isResizingRef.current) return;
+            const container = dragContainerRef.current;
+            if (!container) return;
+
+            const rect = container.getBoundingClientRect();
+            const offsetX = event.clientX - rect.left;
+            if (offsetX <= 0) return;
+
+            let nextPercent = (offsetX / rect.width) * 100;
+            // Giới hạn để tránh quá nhỏ hoặc quá to
+            nextPercent = Math.max(25, Math.min(75, nextPercent));
+            setLeftPaneWidth(nextPercent);
+        };
+
+        const handleMouseUp = () => {
+            if (isResizingRef.current) {
+                isResizingRef.current = false;
+            }
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+        };
+    }, []);
+
+    const handleResizeStart = (event) => {
+        event.preventDefault();
+        isResizingRef.current = true;
+    };
 
     // Hàm xử lý tìm kiếm KPI
     const handleSearchKpiList = (keyword) => {
@@ -132,6 +202,10 @@ export default function CreateKPI() {
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
                     const oldVersion = data?.old_version_id?.version;
                     if (oldVersion) setOldVersionCode(oldVersion);
+                    setOrgName(data?.name)
+                    setYearly(data?.yearly_period_id?.description);
+                    setRequestName(data?.request_id?.name)
+                    setRequestId(data?.request_id?.id)
                     const state = data?.state;
                     setStateAssign(state);
                     // Lấy request_id và request_name từ API response
@@ -140,9 +214,14 @@ export default function CreateKPI() {
                         setRequestName(data.request_id.name || '');
                     }
                     // Lấy tên đơn vị từ API response
-                    const deptName = data?.department_id?.name || data?.department?.name || '';
+                    const deptName = data?.department_id?.name;
                     if (deptName) {
                         setDepartmentName(deptName);
+                    }
+                    // Lấy mã đơn vị từ API response
+                    const deptCode = data?.department_id?.code || '';
+                    if (deptCode) {
+                        setDepartmentCode(deptCode);
                     }
                     // Chỉ set componentType = 'EDIT' nếu chưa có componentType từ location.state
                     // Kiểm tra location.state trước để tránh override componentType đã được truyền từ bên ngoài
@@ -173,12 +252,17 @@ export default function CreateKPI() {
             objectives_data = [],
             related_assign_ids = [],
             objective_month_main_id,
+            kpi_plan_id,
             planning_period = '',
             componentType: stateComponentType = '',
             departmentId: stateDepartmentId,
             departmentName: stateDepartmentName,
+            departmentCode: stateDepartmentCode,
             monthlyPeriodId: stateMonthlyPeriodId,
+            termData: stateTermData,
+            planningPeriodData: statePlanningPeriodData,
             state: stateFromLocation,
+            monthlyPeriodDescription
         } = state;
 
         // Nếu có data từ API response, set trực tiếp vào objectivesData
@@ -198,6 +282,9 @@ export default function CreateKPI() {
         if (objective_month_main_id) {
             setObjectiveMonthMainId(objective_month_main_id);
         }
+        if (kpi_plan_id) {
+            setKpiPlanId(kpi_plan_id);
+        }
         if (Array.isArray(related_assign_ids)) {
             setRelatedAssignIds(related_assign_ids);
         }
@@ -214,40 +301,189 @@ export default function CreateKPI() {
         if (stateDepartmentName) {
             setDepartmentName(stateDepartmentName);
         }
+        if (stateDepartmentCode) {
+            setDepartmentCode(stateDepartmentCode);
+        }
+        if (stateTermData) {
+            setTermData(stateTermData);
+        }
+        if (statePlanningPeriodData) {
+            setPlanningPeriodData(statePlanningPeriodData);
+        }
+        if (monthlyPeriodDescription) {
+            setMonthlyPeriodDescription(monthlyPeriodDescription);
+        }
     }, [location.state]);
 
-    // Tạo version code giống Header khi CREATE
-    // Format: BG.[Tên đơn vị].[đuôi năm].[tháng].[số thứ tự]
-    // Ví dụ: BG.CNTT.25.10.01
-    const normalizeDepartmentName = (value) => {
-        if (!value) return '';
-        return value
-            .toString()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .replace(/[^0-9a-zA-Z]/g, '')
-            .toUpperCase();
+    // Tự động mở dialog Overview khi được dẫn trả về với state openOverview
+    useEffect(() => {
+        if (location.state?.openOverview) {
+            setIsOverview(true);
+            const { openOverview, ...restState } = location.state;
+            history.replace({
+                pathname: location.pathname,
+                search: location.search,
+                hash: location.hash,
+                state: restState,
+            });
+        }
+    }, [history, location]);
+
+    // Đồng bộ dữ liệu nhập ở ZoneLeft vào objectivesData để Overview hiển thị
+    const updateObjectivesDataWithFormValues = (formValues = []) => {
+        if (!Array.isArray(formValues) || formValues.length === 0) {
+            return;
+        }
+        const formValueMap = new Map();
+        formValues.forEach((item) => {
+            if (!item?.kpi_id || !item?.objective_month_item_id) return;
+            const key = `${item.kpi_id}-${item.objective_month_item_id}`;
+            formValueMap.set(key, item);
+        });
+        if (formValueMap.size === 0) return;
+
+        setObjectivesData((prev) =>
+            prev.map((category) => ({
+                ...category,
+                obj_month_items: (category.obj_month_items || []).map((monthItem) => ({
+                    ...monthItem,
+                    kpi_data: (monthItem.kpi_data || []).map((kpi) => {
+                        const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                        if (!kpiId) return kpi;
+                        const formItem = formValueMap.get(`${kpiId}-${monthItem.id}`);
+                        if (!formItem) return kpi;
+                        const updatedKpi = { ...kpi };
+                        if (formItem.weight !== undefined) {
+                            updatedKpi.weight = formItem.weight;
+                            updatedKpi.assign_ratio = formItem.weight;
+                        }
+                        // Mục tiêu giao luôn mặc định 100% nếu chưa có
+                        if (
+                            updatedKpi.assign_amount === undefined ||
+                            updatedKpi.assign_amount === null
+                        ) {
+                            updatedKpi.assign_amount = 100;
+                            updatedKpi.target = 100;
+                        }
+                        if (formItem.value !== undefined) {
+                            updatedKpi.value = formItem.value;
+                            updatedKpi.amount = formItem.value;
+                        }
+                        return updatedKpi;
+                    }),
+                })),
+            }))
+        );
     };
 
+    // Tạo version code giống Header khi CREATE
+    // Format: BG.[Kỳ kế hoạch][Kỳ năm].[YY]
+    // YY là số thứ tự tăng dần, bắt đầu từ 01
+    // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
-        if (planningPeriod && componentType === 'CREATE') {
-            const [month, year] = planningPeriod.split('/');
-            if (year && month) {
-                const normalizedDept = normalizeDepartmentName(departmentName);
-                if (!normalizedDept) return '';
-                const yearSuffix = year.slice(-2);
-                return `BG.${normalizedDept}.${yearSuffix}.${month.padStart(2, '0')}.01`;
+        if (componentType === 'CREATE' && termData && planningPeriodData) {
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            
+            if (planningSequenceFormatted && termYear) {
+                // Format: BG.[Kỳ kế hoạch][Kỳ năm].[01]
+                // Nối kỳ kế hoạch + kỳ năm thành một chuỗi (ví dụ: 012025)
+                // Số thứ tự mặc định là 01 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${planningSequenceFormatted}${termYear}.01`;
             }
         }
         return '';
     };
 
+    // Tạo tiêu đề bảng giao (name)
+    // Format: Bảng giao chỉ tiêu (KPI) + [Tên đơn vị] + [Kỳ kế hoạch/Kỳ năm]
+    // Ví dụ: Bảng giao chỉ tiêu (KPI) Công nghệ thông tin 10/2025
+    const generateName = () => {
+        if (componentType === 'CREATE' && departmentName && termData && monthlyPeriodDescription) {
+            // Lấy tên kỳ năm từ data
+            const termName = termData?.name || termData?.year || '';
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodDes = monthlyPeriodDescription || '';
+            
+            // Format: Bảng giao chỉ tiêu (KPI) [Tên đơn vị] [Kỳ kế hoạch/Kỳ năm]
+            // Nếu có cả tên kỳ năm và kỳ kế hoạch thì dùng format: [Kỳ kế hoạch]/[Kỳ năm]
+            // Nếu chỉ có một trong hai thì dùng giá trị có sẵn
+            let periodText = '';
+            if (termName && planningPeriodDes) {
+                periodText = `${planningPeriodDes}/${termName}`;
+            } else if (termName) {
+                periodText = termName;
+            } else if (planningPeriodDes) {
+                periodText = planningPeriodDes;
+            }
+            
+            if (periodText) {
+                return `Bảng giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
+            }
+        }
+        return '';
+    };
+
+    // Tạo mã bảng giao (code)
+    // Format: BG.[Mã đơn vị].[Kỳ năm][Kỳ kế hoạch].[XX]
+    // XX là số thứ tự tăng dần, bắt đầu từ 00
+    // Ví dụ: BG.CNTT.202501.00
+    const generateCode = () => {
+        if (componentType === 'CREATE' && departmentCode && termData && planningPeriodData) {
+            // Lấy kỳ năm từ termData
+            const termYear = termData?.year || termData?.code || '';
+            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
+            const planningPeriodId = planningPeriodData?.id || '';
+            const planningSequenceFormatted = planningPeriodId 
+                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+                : '';
+            
+            if (termYear && planningSequenceFormatted) {
+                // Format: BG.[Mã đơn vị].[Kỳ năm][Kỳ kế hoạch].[00]
+                // Nối kỳ năm + kỳ kế hoạch thành một chuỗi (ví dụ: 202501)
+                // Số thứ tự mặc định là 00 (có thể cần API để lấy số thứ tự thực tế sau)
+                return `BG.${departmentCode}.${termYear}${planningSequenceFormatted}.00`;
+            }
+        }
+        return '';
+    };
+
+    // Kiểm tra tổng trọng số phải bằng 100%
+    const validateTotalWeight = (formValues = []) => {
+        if (!Array.isArray(formValues) || formValues.length === 0) {
+            toastFail('Tổng trọng số phải bằng 100%');
+            return false;
+        }
+        const total = formValues.reduce((sum, item) => {
+            const w = item?.weight;
+            const num = w === null || w === undefined || w === '' ? 0 : Number(w);
+            if (Number.isNaN(num)) return sum;
+            return sum + num;
+        }, 0);
+
+        const isValid = Math.abs(total - 100) < 0.0001;
+        if (!isValid) {
+            toastFail('Tổng trọng số phải bằng 100%');
+        }
+        return isValid;
+    };
+
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = (formValues) => {
+        // Kiểm tra tổng trọng số trước khi lưu
+        if (!validateTotalWeight(formValues)) {
+            return;
+        }
         setIsLoading(true)
         // Chuẩn hóa danh sách items trước
         // Map (kpi_id + objective_month_item_id) -> item_id nếu có
         const itemIdMap = new Map();
+        const assignAmountMap = new Map();
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
@@ -256,6 +492,9 @@ export default function CreateKPI() {
                         if (kid) {
                             const key = `${kid}-${m.id}`;
                             if (k?.item_id) itemIdMap.set(key, k.item_id);
+                            if (k?.assign_amount !== undefined && k?.assign_amount !== null) {
+                                assignAmountMap.set(key, k.assign_amount);
+                            }
                         }
                     });
                 });
@@ -272,30 +511,38 @@ export default function CreateKPI() {
                   const existingItemId = itemIdMap.get(key);
                   if (existingItemId) item.item_id = existingItemId;
                   if (kpiData.weight !== null && kpiData.weight !== undefined && kpiData.weight !== '') {
-                      item.assign_ratio = kpiData.weight;
-                  }
-                  if (kpiData.target !== null && kpiData.target !== undefined && kpiData.target !== '') {
-                      item.assign_amount = kpiData.target;
+                      item.assign_ratio = Number(kpiData.weight);
                   }
                   if (kpiData.value !== null && kpiData.value !== undefined && kpiData.value !== '') {
-                      item.amount = kpiData.value;
+                      item.amount = Number(kpiData.value);
                   }
+                  // Mục tiêu giao: dùng giá trị cũ nếu có, nếu không mặc định 100%
+                  const existingAssignAmount = assignAmountMap.get(key);
+                  item.assign_amount =
+                      existingAssignAmount !== undefined && existingAssignAmount !== null
+                          ? Number(existingAssignAmount)
+                          : 100;
                   return item;
               })
             : [];
 
+        updateObjectivesDataWithFormValues(formValues);
+
         const versionCode = generateVersionCode();
+        const code = generateCode();
+        const name = generateName();
         const isUpdate = componentType === 'EDIT' || assignId;
         const payload = isUpdate
             ? { items }
             : {
-                  code: versionCode,
-                  name: versionCode,
+                  code: code,
+                  name: name,
                   monthly_period_id: monthlyPeriodId,
                   objective_month_main_id: objectiveMonthMainId,
+                  kpi_plan_id: kpiPlanId,
                   related_assign_ids: relatedAssignIds,
                   department_id: departmentId,
-                  version: versionCode, // BG.[Unit].YY.MM.01
+                  version: versionCode,
                   items,
               };
 
@@ -327,12 +574,11 @@ export default function CreateKPI() {
 
     /* Hàm xử lý trình hiệu lực */
     const handleSubmitForApproval = async () => {
-        setIsLoading(true);
-        
         // Mode VIEW_DETAIL: chỉ cần gọi API trình hiệu lực trực tiếp với id, không cần validate hay lưu nháp
         const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
         
         if (isViewDetail) {
+            setIsLoading(true);
             if (!assignId) {
                 toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
                 setIsLoading(false);
@@ -371,15 +617,24 @@ export default function CreateKPI() {
         // Validate form trước
         const isValid = await zoneLeftRef.current.validate();
         if (!isValid) {
-            setIsLoading(false);
             return;
         }
 
         // Lấy giá trị form
         const formValues = zoneLeftRef.current.getFormValues();
 
+        // Kiểm tra tổng trọng số
+        if (!validateTotalWeight(formValues)) {
+            return;
+        }
+
+        // Chỉ bật loading khi dữ liệu hợp lệ
+        setIsLoading(true);
+        updateObjectivesDataWithFormValues(formValues);
+
         // Chuẩn hóa danh sách items trước
         const itemIdMap = new Map();
+        const assignAmountMap = new Map();
         try {
             (objectivesData || []).forEach((cat) => {
                 (cat.obj_month_items || []).forEach((m) => {
@@ -388,6 +643,9 @@ export default function CreateKPI() {
                         if (kid) {
                             const key = `${kid}-${m.id}`;
                             if (k?.item_id) itemIdMap.set(key, k.item_id);
+                            if (k?.assign_amount !== undefined && k?.assign_amount !== null) {
+                                assignAmountMap.set(key, k.assign_amount);
+                            }
                         }
                     });
                 });
@@ -404,19 +662,23 @@ export default function CreateKPI() {
                   const existingItemId = itemIdMap.get(key);
                   if (existingItemId) item.item_id = existingItemId;
                   if (kpiData.weight !== null && kpiData.weight !== undefined && kpiData.weight !== '') {
-                      item.assign_ratio = kpiData.weight;
-                  }
-                  if (kpiData.target !== null && kpiData.target !== undefined && kpiData.target !== '') {
-                      item.assign_amount = kpiData.target;
+                      item.assign_ratio = Number(kpiData.weight);
                   }
                   if (kpiData.value !== null && kpiData.value !== undefined && kpiData.value !== '') {
-                      item.amount = kpiData.value;
+                      item.amount = Number(kpiData.value);
                   }
+                  const existingAssignAmount = assignAmountMap.get(key);
+                  item.assign_amount =
+                      existingAssignAmount !== undefined && existingAssignAmount !== null
+                          ? Number(existingAssignAmount)
+                          : 100;
                   return item;
               })
             : [];
 
         const versionCode = generateVersionCode();
+        const code = generateCode();
+        const name = generateName();
         // Mode CREATE: khi navigate từ handleSubmitSelectYear với case === 3 && case_type === 'create'
         // (componentType === 'CREATE' và không có assignId)
         const isCreate = componentType === 'CREATE' && !assignId;
@@ -434,10 +696,11 @@ export default function CreateKPI() {
                     // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
                     // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
                     const payload = {
-                        code: versionCode,
-                        name: versionCode,
+                        code: code,
+                        name: name,
                         monthly_period_id: monthlyPeriodId,
                         objective_month_main_id: objectiveMonthMainId,
+                        kpi_plan_id: kpiPlanId,
                         related_assign_ids: relatedAssignIds,
                         department_id: departmentId,
                         version: versionCode,
@@ -635,17 +898,33 @@ export default function CreateKPI() {
                     oldVersionCode={oldVersionCode} 
                     stateAssign={stateAssign}
                     departmentName={departmentName}
+                    departmentCode={departmentCode}
+                    request={requestName}
                     requestId={requestId}
-                    requestName={requestName}
+                    orgName={orgName}
+                    termData={termData}
+                    yearly={yearly}
+                    planningPeriodData={planningPeriodData}
                 />
                 <Box className='wrap-rounded rounded'>
                     
-                    <Box className='wrap-drag-drop'>
+                    <Box className='wrap-drag-drop' ref={dragContainerRef}>
                         <ZoneLeft 
                             ref={zoneLeftRef} 
                             objectivesData={objectivesData}
                             componentType={componentType}
                             onDropToMonthItem={handleDropToMonthItem}
+                            containerStyle={{
+                                flex: '0 0 auto',
+                                width: `calc(${leftPaneWidth}% - 6px)`,
+                                minWidth: '30%',
+                                maxWidth: '75%',
+                            }}
+                        />
+
+                        <Box
+                            className='resize-divider'
+                            onMouseDown={handleResizeStart}
                         />
 
                         <ZoneRight 
@@ -653,6 +932,12 @@ export default function CreateKPI() {
                             onDropToKpiList={handleDropToKpiList}
                             searchText={searchText}
                             onSearchKpiList={handleSearchKpiList}
+                            componentType={componentType}
+                            containerStyle={{
+                                flex: '1 1 auto',
+                                width: `calc(${100 - leftPaneWidth}% - 6px)`,
+                                minWidth: '25%',
+                            }}
                         />
                     </Box>
                     

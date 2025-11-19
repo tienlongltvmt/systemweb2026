@@ -49,10 +49,14 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
                 InputProps={{
                     disableUnderline: true,
                     style: {
-                        textAlign: center ? 'center' : 'left',
                         fontSize: 14,
                         fontFamily: 'Inter',
                         cursor: disabled ? 'not-allowed' : 'text',
+                    },
+                    inputProps: {
+                        style: {
+                            textAlign: center ? 'center' : 'left',
+                        },
                     },
                 }}
                 style={{

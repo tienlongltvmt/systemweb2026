@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { icons } from '@assets/index';
-import { convertDateStringToLocal } from '@constants/shared';
+import { convertDateStringToLocal, convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
@@ -110,28 +110,17 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 3,
-        title: 'Mã version',
-        key: 'version',
+        title: 'Mã kế hoạch',
+        key: 'code',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
+            return <Box style={{ color: '#005FAF' }}>{row?.code}</Box>;
         },
     },
 
     {
-        id: 4,
-        title: 'Mã tờ trình',
-        key: 'submission_code',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.request_id?.name}</Box>;
-        },
-    },
-
-    {
-        id: 5,
+        id: 8,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 180,
@@ -143,7 +132,71 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
+        id: 4,
+        title: 'Mã phiên bản',
+        key: 'version',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
+        },
+    },
+
+    {
         id: 6,
+        title: 'Đơn vị',
+        key: 'department',
+        minWidth: 200,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.department_id?.name ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 7,
+        title: 'Kỳ khai báo',
+        key: 'monthly_period',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 5,
+        title: 'Mã tờ trình',
+        key: 'submission_code',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            const requestId = row?.request_id?.id;
+            const requestName = row?.request_id?.name || '';
+            
+            const handleClick = (e) => {
+                e.stopPropagation(); // Ngăn chặn event bubble lên row click
+                if (requestId) {
+                    window.open(`${PATH_ROUTE.detailRequestNew}/${requestId}`, '_blank');
+                }
+            };
+            
+            return (
+                <Box 
+                    style={{ 
+                        color: '#005FAF',
+                        cursor: requestId ? 'pointer' : 'default'
+                    }}
+                    onClick={requestId ? handleClick : undefined}
+                >
+                    {requestName}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 9,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 290,
@@ -166,7 +219,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 7,
+        id: 10,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 150,
