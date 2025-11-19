@@ -125,18 +125,6 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
     },
 
     {
-        id: 4,
-        title: 'Trạng thái',
-        key: 'state',
-        minWidth: 150,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return <BoxStatus status={row?.state} />;
-        },
-    },
-
-    {
         id: 5,
         title: 'Mã phiên bản',
         key: 'version',
@@ -152,37 +140,6 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
                             fontWeight: 500,
                         }}>
                     {row?.version ? row.version : ''}
-                </Box>
-            );
-        },
-    },
-
-    {
-        id: 6,
-        title: 'Đơn vị',
-        key: 'department_id',
-        minWidth: 250,
-        isSortable: false,
-        render: (row) => {
-            return (
-                <Box>
-                    {row?.department_id?.code ? `[${row.department_id.code}] - ${row.department_id.name}` : ''}
-                </Box>
-            );
-        },
-    },
-
-    {
-        id: 7,
-        title: 'Kỳ năm',
-        key: 'yearly_period_id',
-        minWidth: 120,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return (
-                <Box>
-                    {row?.yearly_period_id?.description ?? ''}
                 </Box>
             );
         },
@@ -215,6 +172,51 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
             );
         },
     },
+
+    {
+        id: 7,
+        title: 'Kỳ năm',
+        key: 'yearly_period_id',
+        minWidth: 120,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.yearly_period_id?.description ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 6,
+        title: 'Đơn vị',
+        key: 'department_id',
+        minWidth: 250,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.department_id?.code ? `[${row.department_id.code}] - ${row.department_id.name}` : ''}
+                </Box>
+            );
+        },
+    },
+
+ 
+    {
+        id: 4,
+        title: 'Trạng thái',
+        key: 'state',
+        minWidth: 150,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return <BoxStatus status={row?.state} />;
+        },
+    },
+    
 
     {
         id: 8,
