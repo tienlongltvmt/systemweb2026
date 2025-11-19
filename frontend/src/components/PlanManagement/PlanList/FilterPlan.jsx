@@ -12,7 +12,6 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { DatePickerHelper } from '@helpers/';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
 import CustomPopover from '@newCommon/CustomPopover';
 import { commonApi } from '@services/apis/common';
@@ -20,17 +19,26 @@ import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import { useTranslation } from 'react-i18next';
 import SelectSearch from './SelectSearch';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import {
+    convertDataListDescriptionYear,
+    convertPlanningPeriod
+} from '@constants/shared';
 
 export default function FilterPlan(props) {
     const {
         formState: { errors },
         handleSubmit,
         control,
+        watch,
+        setValue,
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
             createDate: [],
             createUser: [],
+            term: null,
+            plan: null,
         },
     });
 
@@ -40,6 +48,22 @@ export default function FilterPlan(props) {
     const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.planList?.unitData);
     const [listDataUnit, setListDataUnit] = useState([]);
+    
+    // Lấy giá trị term đã chọn để truyền vào yearly_period_id
+    const selectedTerm = watch('term');
+    
+    // Memoize buildParams cho plan để tránh re-render không cần thiết
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedTerm?.value || selectedTerm?.id || selectedTerm;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedTerm?.value, selectedTerm?.id]);
     
     // Advanced filter states
     const [createUsersData, setCreateUsersData] = useState([]);
@@ -155,12 +179,24 @@ export default function FilterPlan(props) {
         }));
     };
 
-    // Handler cho kỳ khai báo
-    const onChangePlanning = (date) => {
+    // Handler cho kỳ năm
+    const onChangeTerm = (val) => {
         setCanSearchWhenSelectOption(true);
         setSearchParams((prev) => ({
             ...prev,
-            planning: date,
+            term: val,
+            plan: null, // Reset plan khi đổi term
+        }));
+        // Reset plan trong form
+        setValue('plan', null);
+    };
+
+    // Handler cho kỳ kế hoạch khai báo
+    const onChangePlan = (val) => {
+        setCanSearchWhenSelectOption(true);
+        setSearchParams((prev) => ({
+            ...prev,
+            plan: val,
         }));
     };
 
@@ -191,7 +227,7 @@ export default function FilterPlan(props) {
                     login: userInfo.login,
                     params: {
                         name: inputValue,
-                        limit: 50,
+                        limit: 20,
                         page: 1,
                     },
                 },
@@ -288,7 +324,8 @@ export default function FilterPlan(props) {
         // Reset tất cả search params
         setSearchParams({
             searchText: '',
-            planning: null,
+            term: null,
+            plan: null,
             unit: null,
             status: null,
             createDate: [],
@@ -298,12 +335,15 @@ export default function FilterPlan(props) {
         // Reset form trong group-input
         control._formValues = {
             contentSearch: '',
-            planning: null,
+            term: null,
+            plan: null,
             unit: null,
             status: null,
             createDate: [],
             createUser: [],
         };
+        setValue('term', null);
+        setValue('plan', null);
     };
 
     const handleApplyAdvancedFilter = () => {
@@ -338,29 +378,51 @@ export default function FilterPlan(props) {
                         labelMarginBottom={12}
                     />
 
-                    <DatePickerHelper
-                        preventClear={true}
-                        title='Kỳ khai báo'
+                    <SelectWithPagination
+                        name="term"
+                        error={errors?.term}
                         control={control}
-                        name='planning'
-                        error=''
+                        label='Chọn kỳ năm'
                         placeholder='Tất cả'
-                        FormatDateConfig='MM/YYYY'
                         labelMarginBottom={12}
-                        defaultValue={searchParams.planning}
-                        onlyMonthPicker
-                        isShowIcon={true}
-                        disablePast
-                        handleChangeDate={onChangePlanning}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
+                        handleChange={onChangeTerm}
+                        apiConfig={{
+                            key: 'kpi.masterdata.yearly.period',
+                            method: 'get_list',
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA.records || [];
+                                return convertDataListDescriptionYear(records);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit: limit,
+                                page: page,
+                                filter_conditions: {
+                                    keyword: search ? search : ''
+                                }
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
                         }}
-                        styleTitle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            lineHeight: 1.5,
+                    />
+                    
+                    <SelectWithPagination
+                        key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
+                        name="plan"
+                        error={errors?.plan || ''}
+                        control={control}
+                        label='Kỳ kế hoạch'
+                        placeholder='Tất cả'
+                        labelMarginBottom={12}
+                        handleChange={onChangePlan}
+                        disabled={!selectedTerm}
+                        apiConfig={{
+                            key: 'kpi.masterdata.monthly.period',
+                            method: 'get_list',
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA.records || [];
+                                return convertPlanningPeriod(records);
+                            },
+                            buildParams: buildPlanParams,
+                            errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch'
                         }}
                     />
 

@@ -342,6 +342,7 @@ export const API_APPLY_WITH_MONTH = `${API_END_POINT}/v2/common/kpi.objective.ye
 export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_request_types_for_objective`;
 export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_by_request_type`;
 export const API_GET_TARGET_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_month_by_objective_year`;
+export const API_GET_MONTHLY_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.monthly.period/get_list`;
 export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_month_item`;
 export const API_GET_CLONE_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/clone_objective`;
 export const API_EXPORT_EXCEL_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/export_objective`;
@@ -352,11 +353,15 @@ export const API_GET_POSSITION_LIST = `${API_END_POINT}/v2/common/bas.document.t
 export const API_SEARCH_TARGET_TREE = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_SUBMIT_TARGET = `${API_END_POINT}/v2/common/bas.document.type/get_document_type_list_data`;
 export const API_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_objective`;
+export const API_UPDATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/update_objective`;
+export const API_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_new_version`;
+export const API_CHECK_CREATE_OBJECTIVE = `${API_END_POINT}/v2/common/kpi.objective.year.main/check_create`;
+export const API_SUBMIT_OBJECTIVE_REQUEST = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_request`;
 
 // plan list
 export const API_GET_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_list`;
 export const API_EXPORT_EXCEL_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/export_plan`;
-export const API_GET_DETAIL_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_data_for_list`;
+export const API_GET_DETAIL_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_detail`;
 export const API_GET_DELETE_PLAN_LIST = `${API_END_POINT}/v2/common/kpi.plan.month.main/delete_plan`;
 export const API_GET_KPI_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.masterdata.kpi/get_kpi_list_data`;
 export const API_KPI_FOLLOW_PLAN = `${API_END_POINT}/v2/common/kpi.masterdata.kpi.criteria/get_kpi_criteria_list_data`;
@@ -369,10 +374,13 @@ export const API_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.plan.month.mai
 export const API_GET_OBJECTIVE_MONTH_ITEM_DETAIL = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item_detail`;
 
 export const API_ADD_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_plan`;
+export const API_UPDATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/update_plan`;
+export const API_CREATE_NEW_VERSION_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/create_new_version`;
 export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/get_objective_month_item`;
 export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;
+export const API_CHECK_CREATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/check_create`;
 
-export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_assign_list`;
+export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_list`;
 export const API_EXPORT_EXCEL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/export_assign`;
 export const API_GET_DETAIL_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_assign_detail`;
 export const API_GET_CLONE_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/clone_assign`;
@@ -392,3 +400,28 @@ export const API_GET_DIVISION_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.as
 export const API_GET_DIVISION_ASSIGN_DATA_FOR_CREATE = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_division_assign_data_for_create`;
 export const API_CREATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_division_assign`;
 export const API_UPDATE_DIVISION_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_division_assign`;
+
+// Check case tạo bảng giao
+export const API_CHECK_CREATE_KPI_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/check_create`;
+
+// Danh sách KPI
+export const API_GET_LIST_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_kpi_list`;
+
+// Tạo bảng giao
+export const API_CREATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_assign`;
+
+// Chi tiết bảng giao
+export const API_GET_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_detail`;
+
+// Cập nhật bảng giao
+export const API_UPDATE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.month.main/update_assign`;
+
+// Tạo tờ trình
+export const API_ASINGN_CREATE_REQUEST = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_request`;
+
+
+// Tạo version mới
+export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assign.month.main/create_new_version`;
+
+// Xóa bảng giao
+export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;

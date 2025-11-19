@@ -330,7 +330,7 @@ const HeaderSearchComponent = (props) => {
                 lineHeight: '29px',
               }}
             >
-              Khai báo Workflow
+              Khai báo Luồng quy trình
             </Typography>
           </Box>
         </Grid>

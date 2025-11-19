@@ -333,6 +333,7 @@ function SelectFieldSearch(props) {
             color: colors.systemBlack,
             fontWeight: 400,
             paddingTop: 10,
+            fontSize: 14,
             paddingBottom: 10,
             paddingLeft: 12,
             paddingRight: 12,
@@ -344,6 +345,16 @@ function SelectFieldSearch(props) {
             padding: 0,
             overflowY: 'auto',
         }),
+        singleValue: (base, state) => {
+            const externalSingle = styles?.singleValue ? styles.singleValue(base, state) : {};
+            return {
+                ...base,
+                fontSize: 14,
+                fontWeight: 400,
+                color: '#333333',
+                ...externalSingle,
+            };
+        },
     };
 
     return (
@@ -451,7 +462,7 @@ function SelectFieldSearch(props) {
                     onBlur={onBlur}
                 />
                 <FormHelperText className={classes.textErrorForm}>
-                    {isError && t(error.message)}
+                    {isError && (typeof error === 'string' ? error : error?.message ? t(error.message) : '')}
                 </FormHelperText>
             </FormControl>
         </>

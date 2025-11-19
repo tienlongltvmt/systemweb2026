@@ -7,12 +7,13 @@ class RequestRequest(models.Model):
     kpi_objective_year_main_id = fields.Many2one('kpi.objective.year.main',
                                                  string='Mục tiêu')
     kpi_plan_id = fields.Many2one('kpi.plan.month.main',
-                                                 string='Kế hoạch tháng')
+                                  string='Kế hoạch tháng')
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
-                                  string='Bảng giao KPI')
+                                    string='Bảng giao KPI')
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
+    expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
 
     def _prepare_request_vals_from_api(self, api_vals, author_department):
         result = super(RequestRequest, self)._prepare_request_vals_from_api(
@@ -20,7 +21,89 @@ class RequestRequest(models.Model):
         result['kpi_objective_year_main_id'] = api_vals.get(
             'kpi_objective_year_main_id', False)
         result['kpi_plan_id'] = api_vals.get('kpi_plan_id', False)
-        result['execution_start_date'] = api_vals.get('execution_start_date', False)
+        result['execution_start_date'] = api_vals.get('execution_start_date',
+                                                      False)
         result['execution_end_date'] = api_vals.get('execution_end_date', False)
         result['kpi_assign_id'] = api_vals.get('kpi_assign_id', False)
+        result['expect_work_result'] = api_vals.get('expect_work_result', False)
         return result
+
+    def get_request_detail_data_v2(self, get_children=False, limit_recs=False):
+        res = super(RequestRequest, self).get_request_detail_data_v2(get_children, limit_recs)
+        res["objective_data"] = {
+            "id": self.root_request_id.kpi_objective_year_main_id.id or 0,
+            "service_ids": self.root_request_id.kpi_objective_year_main_id.service_ids.ids or [],
+            "yearly_period_id": self.root_request_id.kpi_objective_year_main_id.yearly_period_id.id or 0,
+            "department_id": self.root_request_id.kpi_objective_year_main_id.department_id.id or 0
+        }
+        res["plan_data"] = {
+            "id": self.root_request_id.kpi_plan_id.id or 0,
+            "version": self.root_request_id.kpi_plan_id.version or '',
+        }
+        res["assign_data"] = {
+            "id": self.root_request_id.kpi_assign_id.id or 0,
+            "version": self.root_request_id.kpi_assign_id.version or '',
+        }
+        res["expect_work_result"] = self.expect_work_result or ''
+        return res
+
+    def write(self, vals):
+        res = super(RequestRequest, self).write(vals)
+        if 'status' in vals or 'flag_closed_change_status' in vals:
+            for request in self:
+                if request.status == 'closed' and request.flag_closed_change_status not in [
+                    'refuse_request_request', 'save_request_request',
+                    'refuse_after_approved_request_request']:
+                    if request.kpi_objective_year_main_id:
+                        request.inactive_old_kpi_objective()
+                    if request.kpi_plan_id:
+                        request.inactive_old_kpi_plan()
+                    if request.kpi_assign_id:
+                        request.inactive_old_kpi_assign()
+        return res
+
+    def inactive_old_kpi_objective(self):
+        if self.kpi_objective_year_main_id:
+            active_objectives = self.env['kpi.objective.year.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_objective_year_main_id.department_id.id),
+                 ('id', '!=', self.kpi_objective_year_main_id.id),
+                 ('yearly_period_id', '=',
+                  self.kpi_objective_year_main_id.yearly_period_id.id)])
+            if active_objectives:
+                active_objectives.write({'inactive': True})
+
+    def inactive_old_kpi_plan(self):
+        if self.kpi_plan_id:
+            active_plan = self.env['kpi.plan.month.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_plan_id.department_id.id),
+                 ('id', '!=', self.kpi_plan_id.id),
+                 ('monthly_period_id', '=',
+                  self.kpi_plan_id.monthly_period_id.id)])
+            if active_plan:
+                active_plan.write({'inactive': True})
+
+    def inactive_old_kpi_assign(self):
+        if self.kpi_assign_id:
+            active_assign = self.env['kpi.assign.month.main'].search(
+                [('state', '=', 'active'), ('department_id', '=',
+                                            self.kpi_assign_id.department_id.id),
+                 ('id', '!=', self.kpi_assign_id.id),
+                 ('monthly_period_id', '=',
+                  self.kpi_assign_id.monthly_period_id.id)])
+            if active_assign:
+                active_assign.write({'inactive': True})
+
+    def get_views(self, view_type='web'):
+        res = super().get_views(view_type=view_type)
+        # SUAP-1435
+        if self.type == 'cms' and (self.root_request_id.kpi_plan_id or self.root_request_id.kpi_assign_id or self.root_request_id.kpi_objective_year_main_id):
+            buttons = res.get('buttons', [])
+            if self.flag_closed_change_status in ['approved_request_request', 'refuse_request_request'] or self.status == 'flag_reject':
+                buttons.clear()
+            else:
+                for button in buttons:
+                    if button.get('key') == 'action_refuse_after_approved_request_request':
+                        buttons.remove(button)
+        return res

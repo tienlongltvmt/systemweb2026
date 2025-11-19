@@ -449,8 +449,8 @@ const HeaderSearch = (props) => {
                     name='keyword'
                     error=''
                     control={control}
-                    title='Workflow'
-                    placeholder='Tìm kiếm theo mã workflow'
+                    title='Luồng quy trình'
+                    placeholder='Tìm kiếm theo mã Luồng quy trình'
                     value={contentSearch}
                     setValue={setContentSearch}
                 />

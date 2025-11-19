@@ -141,7 +141,7 @@ const TextFieldDefault = (props) => {
                     { [classes.contentInputTel]: isTel }
                 )}
                 style={textFieldStyle}
-                placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
+                placeholder={require && isNoLabel && placeholder ? `${placeholder} *` : (placeholder || '')}
                 control={control}
                 InputProps={{
                     disableUnderline: true,

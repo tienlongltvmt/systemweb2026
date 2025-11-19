@@ -6,12 +6,13 @@
 }
 
 .filter-versions {
-    max-width: 833px;
+    max-width: 100%;
     width: 100%;
     .wrapper-filter {
+        max-width: 1200px;
         width: 100%;
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: repeat(4, 1fr);
         gap: 24px;
         align-items: start;
         margin-bottom: 20px;
@@ -70,18 +71,20 @@
 
     .wrap-goal {
         display: flex;
-        gap: 20px;
+        gap: 12px;
         overflow-x: hidden;
         @media (max-width: 1280px) {
-            flex-direction: column;
+            flex-direction: row;
             background: #fff;
             .yearly-goal {
-                width: 100% !important;
+                width: 100%;
             }
         }
     }
 
     .yearly-goal {
+        width: 469px !important;
+        flex-shrink: 0;
         padding: 16px 18px;
         background: #fff;
         border-top-left-radius: 16px;
@@ -98,6 +101,7 @@
         border-top-left-radius: 16px;
         border-top-right-radius: 16px;
         overflow-x: auto;
+        overflow-y: hidden;
 
         .wrap-month {
             display: grid;
@@ -115,4 +119,9 @@
             }
         }
     }
+    @media (max-width: 1199px) {
+    .wrap-add .g-input {
+        flex-direction: row;
+    }
+}
 }

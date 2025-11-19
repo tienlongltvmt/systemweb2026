@@ -21,6 +21,7 @@ import {
     getChildTargetAction,
     getTargetMonth,
     getTargetMonthFalse,
+    getMonthlyPeriodList,
 } from '@services/actions/targetList';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ReactDOM from 'react-dom';
@@ -31,18 +32,35 @@ import _ from 'lodash';
 
 export default function MainCreate(props) {
     const {
+        parentRecordId,
         handleClickTargetYear,
         onSearchFunction,
         onLoadTargetMonthlyData,
         onCreateNewTask,
         listMissionFunction,
         isReadOnly,
+        isYearObjectiveDisabled,
         componentType,
         setComponentTypeNew,
         dataTargetSubmenu,
         filterVersionsRef,
         selectedTargetYearId,
+        yearlyPeriodId,
         idFromUrl,
+        handleAddYearObjectiveToState,
+        handleDeleteYearObjectiveFromState,
+        handleEditYearObjectiveInState,
+        handleAddMonthObjectiveToState,
+        handleDeleteMonthObjectiveFromState,
+        handleEditMonthObjectiveInState,
+        handleSaveObjective,
+        handleSubmitObjective,
+        objectiveData,
+        onPreview,
+        isLoadingPreview,
+        isLoadingSubmit,
+        onSelectedTargetChange,
+        initialSelectedTarget,
     } = props;
 
     const {
@@ -67,12 +85,101 @@ export default function MainCreate(props) {
     const [idMonthItemToDelete, setIdMonthItemToDelete] = useState('');
     const [openPopupEdit, setOpenPopupEdit] = useToggle('');
     const [monthInfoToEdit, setMonthInfoToEdit] = useState('');
+    const [filteredObjectiveData, setFilteredObjectiveData] = useState(objectiveData);
 
-    const [selectedTarget, setSelectedTarget] = useState();
+    const [selectedTarget, setSelectedTarget] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
-    const targetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
+    const baseTargetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
+
+    // Reset selectedTarget khi chuyển bản ghi (parentRecordId thay đổi)
+    const previousRecordIdRef = useRef(parentRecordId);
+    useEffect(() => {
+        if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
+            console.log('[MainCreate] Record changed, resetting selectedTarget');
+            setSelectedTarget(null);
+        }
+        previousRecordIdRef.current = parentRecordId;
+    }, [parentRecordId]);
+
+    // Notify parent khi selectedTarget thay đổi
+    useEffect(() => {
+        if (selectedTarget && onSelectedTargetChange) {
+            onSelectedTargetChange(selectedTarget);
+        }
+    }, [selectedTarget]);
+
+    // Khi có initialSelectedTarget (back từ view), restore NGAY
+    useEffect(() => {
+        if (initialSelectedTarget) {
+            setSelectedTarget(initialSelectedTarget);
+        }
+    }, [initialSelectedTarget]);
+
+    // Update filteredObjectiveData khi objectiveData thay đổi
+    useEffect(() => {
+        setFilteredObjectiveData(objectiveData);
+    }, [objectiveData]);
+
+    // Reset search khi targetYearly bị clear
+    useEffect(() => {
+        if (!targetYearly || targetYearly.trim() === '') {
+            setFilteredObjectiveData(objectiveData);
+        }
+    }, [targetYearly, objectiveData]);
+
+    // Merge data từ objectiveData vào targetMonthList từ API
+    const targetMonthList = React.useMemo(() => {
+        // Luôn luôn lấy từ API
+        const monthListBase = baseTargetMonthList || [];
+
+        // Nếu API chưa load → return empty để chờ
+        if (!monthListBase.length) {
+            return [];
+        }
+
+        // Kiểm tra xem có mục tiêu năm nào không (từ objectiveData hoặc childData)
+        const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
+
+        // Nếu KHÔNG có mục tiêu năm HOẶC không có selectedTargetYearId → Hiển thị 12 cột RỖNG
+        if (!hasYearlyObjectives || !selectedTargetYearId) {
+            console.log('[MainCreate] No yearly objectives or no selection, clearing month data');
+            return monthListBase.map(item => ({
+                ...item,
+                detailMonth: [] // Clear data, chỉ giữ structure
+            }));
+        }
+
+        // ĐÃ chọn mục tiêu năm → Merge data từ objectiveData nếu có
+        if (objectiveData?.objective_years?.length > 0) {
+            const selectedYear = objectiveData.objective_years.find(
+                year => (year.temp_id || year.id) === selectedTargetYearId
+            );
+
+            if (selectedYear?.detail_data?.length > 0) {
+                // Merge detail_data từ objectiveData vào từng tháng từ API
+                return monthListBase.map(monthItem => {
+                    const monthData = selectedYear.detail_data.find(
+                        d => d.monthly_period_id === monthItem.periodId
+                    );
+
+                    if (monthData?.detail_data?.length) {
+                        return {
+                            ...monthItem,
+                            detailMonth: monthData.detail_data
+                        };
+                    }
+
+                    return monthItem;
+                });
+            }
+        }
+
+        // Không có objectiveData hoặc không có detail_data
+        // → Hiển thị 12 cột rỗng từ API
+        return monthListBase;
+    }, [baseTargetMonthList, objectiveData, selectedTargetYearId, childData]);
 
     const recordId = componentType === COMPONENT_TYPE.TARGET_SUBMENU
                 ? dataTargetSubmenu?.nodeRootId : detailData?.id;
@@ -84,18 +191,56 @@ export default function MainCreate(props) {
         onSearchFunction?.(searchValue);
     };
 
+    // Search mục tiêu năm ở client-side
     const handleSearchTargetYearly = () => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    type_id: selectedTarget?.id,
-                    keyword: targetYearly,
-                    objective_id: recordId || idFromUrl,
-                },
-            },
-        };
-        dispatch(getChildTargetAction(params));
+        console.log('[MainCreate] handleSearchTargetYearly called:', { targetYearly, objectiveData });
+        
+        if (!targetYearly || targetYearly.trim() === '') {
+            // Nếu không có search text, hiển thị tất cả
+            setFilteredObjectiveData(objectiveData);
+            // Auto-select item đầu tiên nếu có
+            if (objectiveData?.objective_years?.length > 0) {
+                const firstItem = objectiveData.objective_years[0];
+                console.log('[MainCreate] Search cleared, auto-selecting first item:', firstItem);
+                // Pass full object để auto-select đúng
+                const targetObject = {
+                    id: firstItem.temp_id || firstItem.id,
+                    year_objective_name: firstItem.name,
+                    year_objective_code: firstItem.code,
+                    ...firstItem
+                };
+                handleTargetClick(targetObject);
+            }
+            return;
+        }
+        
+        // Filter objective_years theo keyword
+        const searchText = targetYearly.toLowerCase().trim();
+        const filteredYears = (objectiveData?.objective_years || []).filter(year => {
+            const nameMatch = year.name?.toLowerCase().includes(searchText);
+            const codeMatch = year.code?.toLowerCase().includes(searchText);
+            return nameMatch || codeMatch;
+        });
+        
+        // Tạo objectiveData mới với danh sách đã filter
+        setFilteredObjectiveData({
+            ...objectiveData,
+            objective_years: filteredYears
+        });
+
+        // Auto-select item đầu tiên trong kết quả search nếu có
+        if (filteredYears.length > 0) {
+            const firstItem = filteredYears[0];
+            console.log('[MainCreate] Search result, auto-selecting first item:', firstItem);
+            // Pass full object để auto-select đúng
+            const targetObject = {
+                id: firstItem.temp_id || firstItem.id,
+                year_objective_name: firstItem.name,
+                year_objective_code: firstItem.code,
+                ...firstItem
+            };
+            handleTargetClick(targetObject);
+        }
     };
 
     const handleTargetClick = (target) => {
@@ -125,6 +270,20 @@ export default function MainCreate(props) {
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
+        console.log('[MainCreate] handleSubItemClick:', {
+            subItemId,
+            subItemData,
+            previousSelectedTarget: selectedTarget?.id
+        });
+        
+        // CLEAR selectedTargetYearId CHỈ KHI:
+        // 1. selectedTarget ĐÃ TỒN TẠI (không phải lần đầu select)
+        // 2. VÀ đang chuyển sang chức năng nhiệm vụ KHÁC
+        if (selectedTarget?.id && selectedTarget.id !== subItemId) {
+            console.log('[MainCreate] Clearing selectedTargetYearId due to new task function');
+            onLoadTargetMonthlyData?.(null); // Clear selection
+        }
+        
         setSelectedTarget(subItemData);
 
         //call api o day detailData
@@ -139,18 +298,11 @@ export default function MainCreate(props) {
         });
     };
 
-    const handSave = _.throttle((data) => {
-        const targetId = detailData?.id;
-        const params = {
-            login: userInfo.login,
-            id: targetId,
-        };
-
-        const callback = (data) => {
-            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
-        };
-
-        dispatch(createRequestTarget({ params, callback }));
+    // Đổi tên từ handSave thành handSubmitRequest và dùng handleSubmitObjective từ props
+    const handSubmitRequest = _.throttle(() => {
+        // Gọi handleSubmitObjective từ parent (CreateTarget/index.jsx)
+        // Function đó sẽ lo việc create/update -> submit request
+        handleSubmitObjective && handleSubmitObjective();
     }, 2000);
 
     const handleClose = () => {
@@ -174,6 +326,31 @@ export default function MainCreate(props) {
         };
     }, []);
 
+    // Close dropdown khi scroll trong "Kỳ kế hoạch"
+    useEffect(() => {
+        if (!openDropdown) return;
+
+        const handleScroll = () => {
+            setOpenDropdown(null);
+        };
+
+        // Lắng nghe scroll ở window (scroll tổng thể)
+        window.addEventListener('scroll', handleScroll, true);
+        
+        // Lắng nghe scroll trong các container có scroll riêng
+        const monthContainers = document.querySelectorAll('.monthly-goals .tasks');
+        monthContainers.forEach(container => {
+            container.addEventListener('scroll', handleScroll);
+        });
+        
+        return () => {
+            window.removeEventListener('scroll', handleScroll, true);
+            monthContainers.forEach(container => {
+                container.removeEventListener('scroll', handleScroll);
+            });
+        };
+    }, [openDropdown]);
+
     const DropdownPortal = ({ isOpen, position, children }) => {
         if (!isOpen) return null;
         if (typeof document === 'undefined' || !document.body) return null; //
@@ -182,9 +359,9 @@ export default function MainCreate(props) {
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'absolute',
-                    top: position.top,
-                    left: position.left,
+                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
+                    top: `${position.top}px`,
+                    left: `${position.left}px`,
                     zIndex: 1000,
                 }}
             >
@@ -195,7 +372,9 @@ export default function MainCreate(props) {
     };
 
     const toggleActions = (itemId, monthInfo) => {
-        const targetMonthItem = monthInfo?.detailMonth?.find(item => item.id === itemId);
+        const targetMonthItem = monthInfo?.detailMonth?.find(
+            item => (item.id || item.temp_id) === itemId
+        );
         setMonthInfoToEdit({ ...monthInfo, ...targetMonthItem });
 
         if (openDropdown === itemId) {
@@ -205,9 +384,28 @@ export default function MainCreate(props) {
             if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
+                const dropdownWidth = 160;
+                
+                // Lấy zoom/scale factor từ body để compensate
+                const bodyZoom = parseFloat(document.body.style.zoom || '1');
+                const bodyTransform = document.body.style.transform;
+                let scaleFactor = 1;
+                
+                if (bodyZoom !== 1) {
+                    // Chrome: Dùng zoom
+                    scaleFactor = bodyZoom;
+                } else if (bodyTransform && bodyTransform.includes('scale')) {
+                    // Firefox: Dùng transform scale
+                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+                    if (match) {
+                        scaleFactor = parseFloat(match[1]);
+                    }
+                }
+                
+                // Compensate cho scale
                 setDropdownPosition({
-                    top: rect.bottom + window.scrollY,
-                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
+                    top: (rect.bottom + 2) / scaleFactor,
+                    left: (rect.right - dropdownWidth) / scaleFactor,
                 });
             }
             setOpenDropdown(itemId);
@@ -224,25 +422,34 @@ export default function MainCreate(props) {
     };
 
     const handleConfirmDeleteMonthItem = () => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                ids: [Number(idMonthItemToDelete)],
-                model_env: DELETE_TYPE.TARGET_MONTH,
-            },
-        };
-        const callback = () => {
-            dispatch(getTargetMonth(
-                {
-                    login: userInfo.login,
-                    params: {
-                        objective_year_id: selectedTargetYearId,
-                    },
-                }
-            ));
+        // Xóa khỏi state thay vì call API
+        if (handleDeleteMonthObjectiveFromState) {
+            handleDeleteMonthObjectiveFromState(selectedTargetYearId, idMonthItemToDelete);
             setOpenPopupDelete();
-        };
-        dispatch(deleteTargetAction({ params, callback }));
+        } else {
+            // Fallback: Logic cũ call API
+            const params = {
+                login: userInfo.login,
+                params: {
+                    ids: [Number(idMonthItemToDelete)],
+                    model_env: DELETE_TYPE.TARGET_MONTH,
+                },
+            };
+            const callback = () => {
+                if (selectedTargetYearId) {
+                    dispatch(getTargetMonth(
+                        {
+                            login: userInfo.login,
+                            params: {
+                                objective_year_id: selectedTargetYearId,
+                            },
+                        }
+                    ));
+                }
+                setOpenPopupDelete();
+            };
+            dispatch(deleteTargetAction({ params, callback }));
+        }
     };
 
     const handleEdit = ()=>{
@@ -267,12 +474,13 @@ export default function MainCreate(props) {
                             <TaskList
                                 dataSrc={listMissionFunction}
                                 componentType={componentType}
-                                selectedSubItemId={dataTargetSubmenu?.type_id?.id}
-                                selectedParentId={dataTargetSubmenu?.parent_type_id?.id}
+                                selectedSubItemId={selectedTarget?.id || dataTargetSubmenu?.type_id?.id}
                                 dataTargetSubmenu={dataTargetSubmenu}
                                 onSubItemClick={handleSubItemClick}
                                 footerRef={zoneBottomRef}
                                 filterVersionsRef={filterVersionsRef}
+                                parentRecordId={parentRecordId}
+                                objectiveData={objectiveData}
                             />
                         </Box>
                     </Box>
@@ -280,16 +488,16 @@ export default function MainCreate(props) {
                     <Box
                         className='wrap-goal'
                         style={{
-                            background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
+                            // background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
                             borderTopLeftRadius: '16px',
                             borderTopRightRadius: '16px',
                         }}
                     >
                         <Box
                             className='yearly-goal'
-                            style={{
-                                width: targetMonthList?.length > 0 ? '469px' : '100%',
-                            }}
+                            // style={{
+                            //     width: targetMonthList?.length > 0 ? '469px' : '100%',
+                            // }}
                         >
                             <Box className='search-crtl'>
                                 <InputSearchOutline
@@ -305,163 +513,208 @@ export default function MainCreate(props) {
                             {!isReadOnly &&
                                 <AddNewTarget
                                     isReadOnly={isReadOnly}
+                                    isYearObjectiveDisabled={isYearObjectiveDisabled}
                                     className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
                                     selectedTarget={selectedTarget}
                                     disabled={!selectedTaskItem}
                                     getChildTarget={getChildTarget}
                                     componentType={componentType}
                                     idFromUrl={idFromUrl}
+                                    handleAddYearObjectiveToState={handleAddYearObjectiveToState}
                                 />
                             }
 
                             <NewAdditionList
+                                recordId={parentRecordId}
                                 isReadOnly={isReadOnly}
+                                isYearObjectiveDisabled={isYearObjectiveDisabled}
                                 handleClickTargetYear={handleClickTargetYear}
                                 componentType={componentType}
                                 listTarget={childData}
                                 selectedTarget={selectedTarget}
                                 selectedTargetYearId={selectedTargetYearId}
+                                yearlyPeriodId={yearlyPeriodId}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
                                 dataTargetSubmenu={dataTargetSubmenu}
+                                objectiveData={filteredObjectiveData}
+                                handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
+                                handleEditYearObjectiveInState={handleEditYearObjectiveInState}
+                                handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
+                                targetMonthList={targetMonthList}
                             />
                         </Box>
 
-                        {targetMonthList?.length > 0 && Array.isArray(targetMonthList) && (
-                            <Box className='monthly-goals'>
-                                <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Mục tiêu tháng</Typography>
-                                <Box className='wrap-month'>
-                                    {targetMonthList.map((item) => {
-                                        const { month } = item;
-                                        const yearByDetail = detailData?.year;
-                                        const now = new Date();
+                        <Box 
+                            className='monthly-goals'
+                            style={{
+                                position: 'relative',
+                                // Disabled khi không có mục tiêu năm (từ cả objectiveData và childData) HOẶC không select mục tiêu năm nào
+                                opacity: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 0.5 : 1,
+                                pointerEvents: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 'none' : 'auto',
+                            }}
+                        >
+                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Kỳ kế hoạch</Typography>
+                            <Box className='wrap-month'>
+                                {targetMonthList.map((item) => {
+                                    const { month, modifyDeadline, description } = item;
+                                    const now = new Date();
+                                    
+                                    // Kiểm tra isPast dựa trên modify_deadline từ period data
+                                    let isPast = false;
+                                    if (modifyDeadline) {
+                                        const deadline = new Date(modifyDeadline);
+                                        isPast = now > deadline;
+                                    } else {
+                                        // Fallback về logic cũ nếu không có modifyDeadline
+                                        const yearByDetail = detailData?.yearly_period_id?.year || detailData?.year;
                                         const currentMonth = now.getMonth(); // 0-based
                                         const currentYear = now.getFullYear();
-                                        const isPast =
+                                        isPast =
                                             Number(yearByDetail) < currentYear ||
                                             (Number(yearByDetail) === currentYear &&
                                                 Number(month) - 1 < currentMonth);
+                                    }
 
-                                        const disabled = isPast;
-                                        return (
-                                            <Box className='month-item' key={month}>
-                                                <Box
-                                                    display={'flex'}
-                                                    alignItems={'center'}
-                                                    justifyContent={'space-between'}
-                                                    mb={3}
+                                    // Disable nếu isPast HOẶC chưa chọn mục tiêu năm HOẶC không có mục tiêu năm nào
+                                    const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
+                                    const disabled = isPast || !selectedTargetYearId || !hasYearlyObjectives;
+                                    return (
+                                        <Box className='month-item' key={month}>
+                                            <Box
+                                                display={'flex'}
+                                                alignItems={'center'}
+                                                justifyContent={'space-between'}
+                                                mb={3}
+                                            >
+                                                <Typography
+                                                    className='month-title'
+                                                    style={{
+                                                        fontWeight: '500',
+                                                        color: '#151515',
+                                                    }}
                                                 >
-                                                    <Typography
-                                                        className='month-title'
+                                                    {description || `Tháng ${item.month}`}
+                                                </Typography>
+                                                {/* CHỈ hiển thị button + khi có mục tiêu năm VÀ đã select mục tiêu năm */}
+                                                {!isReadOnly && !isPast && hasYearlyObjectives && selectedTargetYearId &&
+                                                    <Button
+                                                        onClick={() => !disabled && handleCreateNewTask(item)}
+                                                        disabled={disabled || isReadOnly}
                                                         style={{
+                                                            padding: '0',
+                                                            background: 'transparent',
+                                                            color: disabled ? '#CCCCCC' : '#005FAF',
+                                                            fontSize: '14px',
                                                             fontWeight: '500',
-                                                            color: '#151515',
+                                                            minWidth: 'unset',
+                                                            textTransform: 'capitalize',
+                                                            cursor: disabled ? 'not-allowed' : 'pointer',
+                                                            opacity: disabled ? 0.5 : 1,
                                                         }}
                                                     >
-                                                        Tháng {item.month}
-                                                    </Typography>
-                                                    {!isReadOnly && !isPast &&
-                                                        <Button
-                                                            onClick={() => handleCreateNewTask(item)}
-                                                            disabled={disabled || isReadOnly}
-                                                            style={{
-                                                                padding: '0',
-                                                                background: 'transparent',
-                                                                color: '#005FAF',
-                                                                fontSize: '14px',
-                                                                fontWeight: '500',
-                                                                minWidth: 'unset',
-                                                                textTransform: 'capitalize',
-                                                                cursor: disabled ? 'none' : 'pointer',
-                                                            }}
-                                                        >
-                                                            <img src={icons?.iconPlusBlue} alt='#' />
-                                                        </Button>
-                                                    }
-                                                </Box>
+                                                        <img src={icons?.iconPlusBlue} alt='#' style={{ opacity: disabled ? 0.5 : 1 }} />
+                                                    </Button>
+                                                }
+                                            </Box>
 
-                                                {item?.detailMonth?.length ? (
-                                                    <Box
-                                                        className='tasks'
-                                                        display={'flex'}
-                                                        flexDirection={'column'}
-                                                        style={{
-                                                            gap: '16px',
-                                                            maxHeight: '400px',
-                                                            overflowY: 'auto',
-                                                        }}
-                                                    >
-                                                        {item?.detailMonth?.map((task) => (
+                                            {item?.detailMonth?.length ? (
+                                                <Box
+                                                    className='tasks'
+                                                    display={'flex'}
+                                                    flexDirection={'column'}
+                                                    style={{
+                                                        gap: '16px',
+                                                        maxHeight: '700px', // Compensate cho scale: 700 × 0.71 = 497px ở màn 1366
+                                                        overflowY: 'auto',
+                                                    }}
+                                                >
+                                                    {item?.detailMonth?.map((task) => {
+                                                        const displayName = task.name || task.month_objective_name;
+                                                        const displayCode = task.code || task.month_objective_code;
+                                                        const tooltipText = displayCode ? `${displayName} - ${displayCode}` : displayName;
+                                                        
+                                                        return (
                                                             <Box
+                                                                key={task.id || task.temp_id}
                                                                 className='task-item'
                                                                 style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
-                                                                key={task.id}
+                                                                title={tooltipText}
                                                             >
-                                                                <Typography
-                                                                    className='task-title'
-                                                                    style={{
-                                                                        color: '#000000',
-                                                                        display: '-webkit-box',
-                                                                        WebkitLineClamp: 2,
-                                                                        WebkitBoxOrient: 'vertical',
-                                                                        overflow: 'hidden'
-                                                                    }}
-                                                                    title={task.month_objective_name}
-                                                                >
-                                                                    {task.month_objective_name}
-                                                                </Typography>
+                                                                <Box style={{ flex: 1, minWidth: 0 }}>
+                                                                    <Typography
+                                                                        className='task-title'
+                                                                        style={{
+                                                                            color: '#000000',
+                                                                            display: '-webkit-box',
+                                                                            WebkitLineClamp: 3,
+                                                                            WebkitBoxOrient: 'vertical',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            wordBreak: 'break-word'
+                                                                        }}
+                                                                    >
+                                                                        {displayName}
+                                                                    </Typography>
+                                                                </Box>
                                                                 {!isReadOnly && !isPast &&
                                                                     <img
-                                                                        ref={(el) => (triggerRefs.current[task.id] = el)}
-                                                                        onClick={() => toggleActions(task.id, item)}
+                                                                        ref={(el) => (triggerRefs.current[task.id || task.temp_id] = el)}
+                                                                        onClick={() => toggleActions(task.id || task.temp_id, item)}
                                                                         src={icons?.iconMenuDots}
                                                                         alt='#'
-                                                                        style={{ cursor: 'pointer' }}
+                                                                        style={{ cursor: 'pointer', flexShrink: 0 }}
                                                                     />
                                                                 }
-
-
                                                             </Box>
-                                                        ))}
-                                                    </Box>
-                                                ) : (
-                                                    <Box>
-                                                        {!isReadOnly && !isPast &&
-                                                            <Typography
-                                                                className='task-title'
-                                                                style={{
-                                                                    color: '#677383',
-                                                                    fontSize: '12px',
-                                                                }}
-                                                            >
-                                                                Bạn chưa tạo mục tiêu tháng.
-                                                                <Button
-                                                                    style={{
-                                                                        padding: '0',
-                                                                        background: 'transparent',
-                                                                        color: '#005FAF',
-                                                                        fontSize: '12px',
-                                                                        fontWeight: '400',
-                                                                        minWidth: 'unset',
-                                                                        textTransform: 'capitalize',
-                                                                        cursor: 'pointer',
-                                                                    }}
-                                                                    onClick={() =>
-                                                                        handleCreateNewTask(item)
-                                                                    }
-                                                                >
-                                                                    Tạo ngay
-                                                                </Button>
-                                                            </Typography>
-                                                        }
-                                                    </Box>
-                                                )}
-                                            </Box>
-                                        );
-                                    })}
-                                </Box>
+                                                        );
+                                                    })}
+                                                </Box>
+                                            ) : (
+                                                <Box>
+                                                    {!isReadOnly && !isPast &&
+                                                        <Typography
+                                                            className='task-title'
+                                                            style={{
+                                                                color: '#677383',
+                                                                fontSize: '12px',
+                                                            }}
+                                                        >
+                                                            {(hasYearlyObjectives && selectedTargetYearId) ? (
+                                                                <>
+                                                                    Bạn chưa tạo mục tiêu tháng.
+                                                                    <Button
+                                                                        disabled={disabled}
+                                                                        style={{
+                                                                            padding: '0',
+                                                                            background: 'transparent',
+                                                                            color: disabled ? '#CCCCCC' : '#005FAF',
+                                                                            fontSize: '12px',
+                                                                            fontWeight: '400',
+                                                                            minWidth: 'unset',
+                                                                            textTransform: 'capitalize',
+                                                                            cursor: disabled ? 'not-allowed' : 'pointer',
+                                                                            opacity: disabled ? 0.5 : 1,
+                                                                        }}
+                                                                        onClick={() =>
+                                                                            !disabled && handleCreateNewTask(item)
+                                                                        }
+                                                                    >
+                                                                        Tạo ngay
+                                                                    </Button>
+                                                                </>
+                                                            ) : (
+                                                                'Vui lòng tạo Mục tiêu năm trước.'
+                                                            )}
+                                                        </Typography>
+                                                    }
+                                                </Box>
+                                            )}
+                                        </Box>
+                                    );
+                                })}
                             </Box>
-                        )}
+                        </Box>
                     </Box>
                 </Box>
 
@@ -538,18 +791,6 @@ export default function MainCreate(props) {
                             >
                                 Đóng
                             </Button>
-                            {componentType === COMPONENT_TYPE.DETAIL && detailData?.state === STATE.DRAFF && <ButtonContainer
-                                onClick={handleEdit}
-                                styleTitle={{ fontWeight: 600, fontSize: '16px', color:  '#005FAF' }}
-                                style={{
-                                    backgroundColor:  '#fff',
-                                    borderRadius: '50px',
-                                    padding: '10px 24px',
-                                    height: 'auto',
-                                    border: '1px solid rgb(47, 128, 237)'
-                                }}
-                                title='Chỉnh sửa'
-                            />}
                         </Box>
                     )}
 
@@ -572,13 +813,46 @@ export default function MainCreate(props) {
                             </Button>
 
                             <ButtonContainer
-                                onClick={handSave}
+                                onClick={onPreview}
+                                disabled={isLoadingPreview || isLoadingSubmit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: (isLoadingPreview || isLoadingSubmit) ? '#ccc' : '#005FAF' }}
+                                style={{
+                                    backgroundColor: '#fff',
+                                    borderRadius: '50px',
+                                    padding: '10px 24px',
+                                    height: 'auto',
+                                    border: `1px solid ${(isLoadingPreview || isLoadingSubmit) ? '#ccc' : '#005FAF'}`,
+                                    cursor: (isLoadingPreview || isLoadingSubmit) ? 'not-allowed' : 'pointer',
+                                }}
+                                title={isLoadingPreview ? 'Đang tải...' : 'Xem tổng quan'}
+                            />
+
+                            <ButtonContainer
+                                onClick={handleSaveObjective}
+                                disabled={isLoadingSubmit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: isLoadingSubmit ? '#ccc' : '#005FAF' }}
+                                style={{
+                                    backgroundColor: '#fff',
+                                    borderRadius: '50px',
+                                    padding: '10px 24px',
+                                    height: 'auto',
+                                    border: `1px solid ${isLoadingSubmit ? '#ccc' : '#005FAF'}`,
+                                    cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
+                                }}
+                                title='Lưu'
+                            />
+
+                            <ButtonContainer
+                                onClick={handSubmitRequest}
+                                disabled={isLoadingSubmit}
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                                 style={{
                                     backgroundColor: '#005FAF',
                                     borderRadius: '50px',
                                     padding: '10px 24px',
                                     height: 'auto',
+                                    opacity: isLoadingSubmit ? 0.6 : 1,
+                                    cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
                                 }}
                                 title='Trình hiệu lực'
                             />
@@ -634,6 +908,7 @@ export default function MainCreate(props) {
                     setOpenPopupEdit={setOpenPopupEdit}
                     monthInfoToEdit={monthInfoToEdit}
                     selectedTargetYearId={selectedTargetYearId}
+                    handleEditMonthObjectiveInState={handleEditMonthObjectiveInState}
                 />}
 
         </>

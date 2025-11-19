@@ -9,11 +9,15 @@ class KPIAssignMonthItem(models.Model):
     _description = 'Chi tiết Bảng giao KPI'
 
     kpi_assign_id = fields.Many2one('kpi.assign.month.main', 'Bảng giao KPI')
-    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI')
+    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI', required=True)
     objective_month_item_id = fields.Many2one('kpi.objective.year.month.item',
-                                              'Mục tiêu cụ thể trong tháng')
+                                              'Mục tiêu cụ thể trong tháng', required=True)
+    objective_year_item_id = fields.Many2one('kpi.objective.year.item',
+                                             'Mục tiêu năm',
+                                             related='objective_month_item_id.kpi_objective_year_item_id')
     assign_ratio = fields.Float('Trọng số')
-    assign_amount = fields.Float('Chỉ tiêu giao')
+    assign_amount = fields.Float('Mục tiêu giao')
+    amount = fields.Float('Giá trị')
     note = fields.Char(string="Thông tin tham chiếu/Ghi chú")
     employee_id = fields.Many2one('hr.employee', 'Nhân viên')
     department_id = fields.Many2one('hr.department', 'Phòng ban/Đơn vị')

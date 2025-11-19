@@ -1,4 +1,4 @@
-import { toastSuccess } from '@commons/utils';
+import { toastSuccess, toastFail } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     addTargetForMonthActionFailed,
@@ -27,12 +27,22 @@ import {
     getChildTargetActionFailed,
     createObjectiveSuccess,
     createObjectiveFalse,
+    updateObjectiveSuccess,
+    updateObjectiveFalse,
+    createNewVersionSuccess,
+    createNewVersionFalse,
     getTargetMonthFalse,
     getTargetMonthSuccess,
     getCloneTargetFalse,
     getCloneTargetSuccess,
     exportExcelTargetSuccess,
     exportExcelTargetFalse,
+    checkCreateObjectiveSuccess,
+    checkCreateObjectiveFailed,
+    getMonthlyPeriodListSuccess,
+    getMonthlyPeriodListFailed,
+    submitObjectiveRequestSuccess,
+    submitObjectiveRequestFailed,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -40,6 +50,7 @@ import {
     deleteTargetApi,
     getAddTargetTreeApi,
     getDetailTargetApi,
+    submitObjectiveRequestApi,
     getListPossitionApi,
     getListUnitApi,
     getSearchTargetTreeApi,
@@ -48,12 +59,16 @@ import {
     getObjectiveYearByRequestType,
     getChildTargetApi,
     createObjectiveApi,
+    updateObjectiveApi,
+    createNewVersionApi,
     getTargetMonthApi,
     getCloneTargetApi,
     
     searchTargetApi,
     craeteRequestTargetApi,
     exportExcelApiTarget,
+    checkCreateObjectiveApi,
+    getMonthlyPeriodListApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -69,10 +84,15 @@ import {
     GET_REQUEST_TYPES_FOR_OBJECTTIVE,
     GET_CHILD_TARGET,
     CREATE_OBJECTIVE,
+    UPDATE_OBJECTIVE,
+    CREATE_NEW_VERSION,
     GET_TARGET_MONTH,
     GET_CLONE_TARGET,
     CREATE_REQUEST_TARGET,
     EXPORT_EXCEL_TARGET,
+    CHECK_CREATE_OBJECTIVE,
+    GET_MONTHLY_PERIOD_LIST,
+    SUBMIT_OBJECTIVE_REQUEST,
 } from '@services/types/targetList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 import { downloadBase64Excel } from '@components/GoalManagement/helper';
@@ -155,17 +175,64 @@ function* actionGetListMissionFunction(action) {
 
 function* actionCreateObjective(action) {
     try {
-        const { params, callback } = action.payload.params;
+        const { params, callback } = action.payload;
         const response = yield call(createObjectiveApi, params);
         const { status, data } = response;
         const idNewTarget = data?.result?.DATA?.record?.id;
         
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                // Không hiển thị toast ở đây nữa, để callback tự xử lý
                 callback && callback(idNewTarget);
                 yield put(createObjectiveSuccess(data.result));
             } else {
                 yield put(createObjectiveFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionUpdateObjective(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(updateObjectiveApi, params);
+        const { status, data } = response;
+        
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                // Không hiển thị toast ở đây nữa, để callback tự xử lý
+                callback && callback(data.result.DATA);
+                yield put(updateObjectiveSuccess(data.result));
+            } else {
+                yield put(updateObjectiveFalse(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateNewVersion(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(createNewVersionApi, params);
+        const { status, data } = response;
+        
+        console.log('=== CREATE NEW VERSION API RESPONSE ===');
+        console.log(JSON.stringify(data?.result, null, 2));
+        console.log('=======================================');
+        
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Tạo phiên bản mới thành công');
+                callback && callback(data.result.DATA);
+                yield put(createNewVersionSuccess(data.result));
+            } else {
+                yield put(createNewVersionFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -414,6 +481,98 @@ function* actionCreateRequestTarget(action) {
     }
 }
 
+//Check Create Objective
+function* actionCheckCreateObjective(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(checkCreateObjectiveApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(data?.result?.DATA);
+                yield put(checkCreateObjectiveSuccess(data.result));
+            } else {
+                console.log('Saga - API failed:', data.result);
+                yield put(checkCreateObjectiveFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        console.error('Saga - Error:', error);
+        yield put(checkCreateObjectiveFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+//Get Monthly Period List
+function* actionGetMonthlyPeriodList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getMonthlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getMonthlyPeriodListSuccess(data.result));
+            } else {
+                yield put(getMonthlyPeriodListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(getMonthlyPeriodListFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+//Submit Objective Request (Trình hồ sơ)
+function* actionSubmitObjectiveRequest(action) {
+    try {
+        const { params, callback, errorCallback } = action.payload;
+        const response = yield call(submitObjectiveRequestApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                console.log('=== API create_request SUCCESS ===');
+                console.log('Response:', data.result);
+                console.log('callback exists?', !!callback);
+                console.log('=== Calling SUCCESS callback with data.result ===');
+                toastSuccess('Trình hồ sơ thành công');
+                yield put(submitObjectiveRequestSuccess(data.result));
+                if (callback) {
+                    callback(data.result);
+                    console.log('=== SUCCESS callback called ===');
+                }
+            } else {
+                console.log('=== API create_request ERROR ===');
+                console.log('Error response:', data.result);
+                console.log('errorCallback exists?', !!errorCallback);
+                // Hiển thị error message từ API
+                const errorMessage = data.result?.MESSAGE || 'Có lỗi xảy ra khi trình hồ sơ';
+                toastFail(errorMessage); // ✅ Hiển thị toast lỗi
+                yield put(submitObjectiveRequestFailed(data.result));
+                yield put(fetchError(data.result));
+                // Gọi errorCallback nếu có
+                if (errorCallback) {
+                    console.log('=== Calling errorCallback ===');
+                    errorCallback(data.result);
+                }
+            }
+        }
+    } catch (error) {
+        console.error('=== API create_request EXCEPTION ===', error);
+        const { errorCallback } = action.payload;
+        console.log('errorCallback exists in catch?', !!errorCallback);
+        toastFail('Có lỗi xảy ra khi trình hồ sơ'); // ✅ Hiển thị toast lỗi
+        yield put(submitObjectiveRequestFailed(error));
+        yield put(fetchError(error));
+        // Gọi errorCallback nếu có
+        if (errorCallback) {
+            console.log('=== Calling errorCallback in catch ===');
+            errorCallback(error);
+        }
+    }
+}
+
 export function* watchTargetList() {
     yield takeLatest(FETCH_UNIT_LIST_TARGET, actionGetUnitList);
     yield takeLatest(FETCH_POSSITION_LIST, actionGetPossitionList);
@@ -428,8 +587,13 @@ export function* watchTargetList() {
     yield takeLatest(GET_REQUEST_TYPES_FOR_OBJECTTIVE, actionGetListMissionFunction);
     yield takeLatest(GET_CHILD_TARGET, actionGetChildTarget);
     yield takeLatest(CREATE_OBJECTIVE, actionCreateObjective);
+    yield takeLatest(UPDATE_OBJECTIVE, actionUpdateObjective);
+    yield takeLatest(CREATE_NEW_VERSION, actionCreateNewVersion);
     yield takeLatest(GET_TARGET_MONTH, actionGetTargetMonth);
     yield takeLatest(GET_CLONE_TARGET, actionGetCloneTarget);
     yield takeLatest(EXPORT_EXCEL_TARGET, actionExportExcelTarget);
     yield takeLatest(CREATE_REQUEST_TARGET, actionCreateRequestTarget);
+    yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
+    yield takeLatest(GET_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
+    yield takeLatest(SUBMIT_OBJECTIVE_REQUEST, actionSubmitObjectiveRequest);
 }

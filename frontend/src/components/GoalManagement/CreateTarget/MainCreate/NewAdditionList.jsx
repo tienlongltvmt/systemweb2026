@@ -12,32 +12,40 @@ import * as _ from 'lodash';
 import { TextFieldDefault } from '@helpers/index';
 import {
     addTargetTreeListAction,
-    applyWithMonthAction,
     deleteTargetAction,
     getTargetMonth,
+    getMonthlyPeriodList,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
-import Checkbox from '@newCommon/Checkbox';
-import { getFutureMonths } from '@components/GoalManagement/helper';
 import { toastSuccess } from '@commons/utils';
+import PopupApplicableMonth from './PopupApplicableMonth';
 
 export default function NewAdditionList(props) {
     const {
+        recordId,
         handleClickTargetYear,
         onTargetClick,
         selectedTarget = {},
         getChildTarget,
         componentType = COMPONENT_TYPE.DETAIL,
         isReadOnly,
+        isYearObjectiveDisabled,
         dataTargetSubmenu,
         selectedTargetYearId,
+        yearlyPeriodId,
+        objectiveData,
+        handleDeleteYearObjectiveFromState,
+        handleEditYearObjectiveInState,
+        handleAddMonthObjectiveToState,
+        targetMonthList = [],
     } = props;
 
     const schema = Yup.object().shape({
-        targetCode: Yup.string().required('Mã mục tiêu là bắt buộc'),
-        targetName: Yup.string().required('Tên mục tiêu là bắt buộc'),
+        targetName: Yup.string()
+                        .required('Tên mục tiêu là bắt buộc')
+                        .max(255, 'Tên mục tiêu không được vượt quá 255 ký tự'),
     });
 
     const {
@@ -49,7 +57,7 @@ export default function NewAdditionList(props) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetCode: '', targetName: '' },
+        defaultValues: { targetName: '' },
     });
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
@@ -59,83 +67,169 @@ export default function NewAdditionList(props) {
 
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
-    const initializedRef = useRef(false);
+    const previousSelectedTargetRef = useRef(null);
+    const hasAutoSelectedRef = useRef({}); // Track đã auto-select cho selectedTarget.id nào chưa
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
     const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
+    const [yearObjectiveIdForApply, setYearObjectiveIdForApply] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const childData = useSelector((state) => state?.targetList?.childData);
+    
+
+    // Hiển thị data từ objectiveData (đã filter theo search) - ưu tiên objectiveData
+    // Chỉ merge với childData khi objectiveData không đủ data
+    const displayData = React.useMemo(() => {
+        // EDIT mode: Có recordId VÀ childData đã load
+        const isEditMode = recordId && childData && childData.length > 0;
+        
+        let data;
+        let source;
+        
+        // LUÔN LUÔN ưu tiên objectiveData (đã filter theo search)
+        const objectiveDataFormatted = (objectiveData?.objective_years || [])
+            .filter(year => !selectedTarget?.id || year.type_id === selectedTarget.id)
+            .map(year => ({
+                id: year.temp_id || year.id,
+                year_objective_name: year.name,
+                year_objective_code: year.code,
+                type_id: year.type_id,
+                ...year
+            }));
+        
+        if (isEditMode && objectiveDataFormatted.length === 0) {
+            // EDIT mode VÀ objectiveData rỗng (search không có kết quả HOẶC chưa có data)
+            // → Fallback: Dùng childData từ API
+            data = childData
+                .filter(item => !selectedTarget?.id || (item.type_id?.id || item.type_id) === selectedTarget.id)
+                .map(item => ({
+                    id: item.id,
+                    year_objective_name: item.year_objective_name,
+                    year_objective_code: item.year_objective_code,
+                    type_id: item.type_id?.id || item.type_id,
+                    ...item
+                }));
+            source = 'childData (fallback)';
+        } else {
+            // Dùng objectiveData (ưu tiên, đã filter theo search)
+            data = objectiveDataFormatted;
+            source = 'objectiveData';
+        }
+        
+        console.log('[NewAdditionList] displayData computed:', {
+            selectedTargetId: selectedTarget?.id,
+            dataLength: data?.length,
+            source,
+            isEditMode,
+            recordId,
+            objectiveYearsLength: objectiveData?.objective_years?.length,
+            childDataLength: childData?.length,
+            objectiveDataFormattedLength: objectiveDataFormatted.length
+        });
+        
+        return data;
+    }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId]);
 
     const year_props = detailData?.year || '2025';
-
+    
+    // Reset auto-select flag khi recordId thay đổi (chuyển bản ghi)
+    const previousRecordIdRef = useRef(recordId);
+    useEffect(() => {
+        if (previousRecordIdRef.current !== recordId && previousRecordIdRef.current !== undefined) {
+            console.log('[NewAdditionList] Record changed, clearing auto-select flags');
+            hasAutoSelectedRef.current = {}; // Clear all flags
+            previousSelectedTargetRef.current = null;
+        }
+        previousRecordIdRef.current = recordId;
+    }, [recordId]);
+    
+    // Scroll đến item khi selectedTargetYearId thay đổi (sau khi thêm mới hoặc search)
+    useEffect(() => {
+        if (selectedTargetYearId) {
+            // Tìm element với data-selected="true"
+            const selectedElement = document.querySelector('.target-item[data-selected="true"]');
+            if (selectedElement) {
+                selectedElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    }, [selectedTargetYearId]);
+    
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
         }
     }, [dataTargetSubmenu]);
 
+    // AUTO-SELECT: Mục tiêu năm đầu tiên khi có data
     useEffect(() => {
-        if (
-            !initializedRef.current &&
-            [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.DETAIL].includes(componentType) &&
-            childData?.length > 0
-        ) {
-            handleTargetClick(childData[0]);
-            initializedRef.current = true;
+        // CHỈ auto-select khi có selectedTarget
+        if (!selectedTarget?.id) {
+            return;
         }
-    }, [childData,]);
-
-
-
-    useEffect(() => {
-        if (isOpenApplyMonthPopup) {
-            const initialMonths = initSelectedMonths(year_props);
-            setSelectedMonths(initialMonths);
-
-            const allSelected = Object.values(initialMonths).every((v) => v === true);
-            setSelectAll(allSelected);
+        
+        const targetId = selectedTarget.id;
+        const previousTargetId = previousSelectedTargetRef.current;
+        
+        // Nếu chuyển sang chức năng nhiệm vụ KHÁC → Clear flag của target cũ
+        if (previousTargetId && previousTargetId !== targetId) {
+            console.log('[NewAdditionList] Switched target, clearing old flag:', previousTargetId);
+            delete hasAutoSelectedRef.current[previousTargetId];
         }
-    }, [isOpenApplyMonthPopup]);
-
-    function isPastMonth(month, year) {
-        const now = new Date();
-        const currentMonth = now.getMonth() + 1;
-        const currentYear = now.getFullYear();
-        if (Number(year) < Number(currentYear)) return false;
-        if (Number(year) === Number(currentYear) && Number(currentMonth) > month) return false;
-        return true;
-    }
-
-    const initSelectedMonths = (year) => {
-        const result = {};
-        for (let month = 1; month <= 12; month++) {
-            result[month] = isPastMonth(month, year);
+        previousSelectedTargetRef.current = targetId;
+        
+        const alreadyAutoSelected = hasAutoSelectedRef.current[targetId];
+        
+        // Nếu đã auto-select cho targetId này rồi → skip
+        if (alreadyAutoSelected) {
+            console.log('[NewAdditionList] Already auto-selected for:', targetId);
+            return;
         }
-        return result;
-    };
+        
+        // CHỈ xử lý khi displayData có giá trị (đã load xong)
+        if (!displayData) {
+            return; // Đang loading → chờ
+        }
+        
+        if (displayData.length > 0) {
+            // Có mục tiêu năm → Auto-select item đầu tiên NGAY
+            console.log('[NewAdditionList] Auto-selecting first yearly objective:', displayData[0]);
+            handleTargetClick(displayData[0]);
+            // Đánh dấu đã auto-select
+            hasAutoSelectedRef.current[targetId] = true;
+        } else {
+            // Array rỗng → Đợi 1000ms để chắc chắn API đã trả về
+            const timer = setTimeout(() => {
+                // Sau 1000ms, nếu vẫn không có data → Chắc chắn không có mục tiêu năm
+                console.log('[NewAdditionList] No yearly objectives after waiting 1000ms, clearing selectedTargetYearId');
+                onTargetClick?.(null);
+                // Đánh dấu đã xử lý
+                hasAutoSelectedRef.current[targetId] = true;
+            }, 1000); // Tăng lên 1000ms để chờ API
+            
+            return () => clearTimeout(timer);
+        }
+    }, [selectedTarget?.id, displayData]); // Depend on displayData để tự động chạy khi data load
 
-    const [selectedMonths, setSelectedMonths] = useState({});
-    const [selectAll, setSelectAll] = useState(
-        Object.values(selectedMonths).every((value) => value === true)
-    );
 
-    const handApplicableMonth = (itemId) => {
-        handleClickTargetYear(itemId);
-        setOpenApplyMonthPopup();
-        setValue('applyMonthItemId', itemId);
-    };
+
 
     const handleTargetClick = (target) => {
         if (!target) return;
+        console.log('[NewAdditionList] handleTargetClick called:', {
+            target,
+            targetId: target.id,
+            currentSelectedTargetYearId: selectedTargetYearId
+        });
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         onTargetClick?.(target);
+        console.log('[NewAdditionList] After callbacks, new selectedTargetYearId should be:', target.id);
     };
 
     const toggleActions = (itemId) => {
-        const itemSelect = childData.find(item => item.id === itemId) || '';
+        const itemSelect = displayData.find(item => item.id === itemId) || '';
         setSelectedTargetYear(itemSelect);
         
         if (openDropdown === itemId) {
@@ -145,9 +239,27 @@ export default function NewAdditionList(props) {
             if (!triggerElement) return;
             if (triggerElement) {
                 const rect = triggerElement.getBoundingClientRect();
+                
+                // Lấy zoom/scale factor từ body để compensate
+                const bodyZoom = parseFloat(document.body.style.zoom || '1');
+                const bodyTransform = document.body.style.transform;
+                let scaleFactor = 1;
+                
+                if (bodyZoom !== 1) {
+                    // Chrome: Dùng zoom
+                    scaleFactor = bodyZoom;
+                } else if (bodyTransform && bodyTransform.includes('scale')) {
+                    // Firefox: Dùng transform scale
+                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+                    if (match) {
+                        scaleFactor = parseFloat(match[1]);
+                    }
+                }
+                
+                // Compensate cho scale
                 setDropdownPosition({
-                    top: rect.bottom + window.scrollY,
-                    left: rect.right - 160 + window.scrollX, // 160px là minWidth của dropdown
+                    top: rect.bottom / scaleFactor,
+                    left: (rect.right - 160) / scaleFactor,
                 });
             }
             setOpenDropdown(itemId);
@@ -155,10 +267,9 @@ export default function NewAdditionList(props) {
     };
 
     const handleEditTarget = (itemId) => {
-        const dataEdit = childData.find((item) => item.id === itemId);
+        const dataEdit = displayData.find((item) => item.id === itemId);
 
         const { year_objective_code, year_objective_name } = dataEdit;
-        setValue('targetCode', year_objective_code);
         setValue('targetName', year_objective_name);
         setValue('targetId', itemId);
 
@@ -172,6 +283,75 @@ export default function NewAdditionList(props) {
         // onDeleteTarget?.(itemId);
         setOpenDeleteTargetPopup();
         setOpenDropdown(null);
+    };
+
+    const handleApplicableMonth = (itemId) => {
+        handleClickTargetYear?.(itemId);
+        setYearObjectiveIdForApply(itemId);
+        setOpenApplyMonthPopup();
+        setOpenDropdown(null);
+    };
+
+    // Function sinh mã tự động cho mục tiêu tháng
+    const generateMonthObjectiveCode = (yearCode, sequenceNumber) => {
+        const paddedSequence = String(sequenceNumber).padStart(2, '0');
+        return `${yearCode}.${paddedSequence}`;
+    };
+
+    // Callback khi user chọn xong các kỳ trong popup "Áp dụng kế hoạch"
+    const handleApplyMonths = (periodIds) => {
+        // Tìm mục tiêu năm hiện tại từ objectiveData
+        const yearObjective = objectiveData.objective_years?.find(
+            y => (y.temp_id || y.id) === yearObjectiveIdForApply
+        );
+        
+        if (!yearObjective) {
+            console.error('Year objective not found');
+            return;
+        }
+
+        const yearObjectiveName = yearObjective.name;
+        const yearObjectiveCode = yearObjective.code;
+
+        // Tính sequence number max hiện tại trong TOÀN BỘ year objective
+        const extractSequenceNumber = (code) => {
+            const parts = code?.split('.');
+            if (parts && parts.length >= 2) {
+                return parseInt(parts[parts.length - 1], 10) || 0;
+            }
+            return 0;
+        };
+
+        const existingMaxSequence = (yearObjective.detail_data || []).reduce((max, period) => {
+            const periodMax = (period.detail_data || []).reduce((innerMax, goal) => {
+                const seq = extractSequenceNumber(goal.code);
+                return seq > innerMax ? seq : innerMax;
+            }, 0);
+            return periodMax > max ? periodMax : max;
+        }, 0);
+
+        // Tạo mục tiêu tháng cho từng kỳ đã chọn
+        let currentSequence = existingMaxSequence;
+        periodIds.forEach(periodId => {
+            currentSequence += 1;
+            const monthObjectiveCode = generateMonthObjectiveCode(yearObjectiveCode, currentSequence);
+
+            // Thêm mục tiêu tháng
+            if (handleAddMonthObjectiveToState) {
+                handleAddMonthObjectiveToState(
+                    yearObjectiveIdForApply,
+                    periodId,
+                    {
+                        name: yearObjectiveName, // Tên = tên mục tiêu năm
+                        code: monthObjectiveCode,
+                    }
+                );
+            }
+        });
+
+        // Đóng popup
+        setOpenApplyMonthPopup();
+        toastSuccess(`Đã thêm mục tiêu vào ${periodIds.length} kỳ!`);
     };
 
     // Close dropdown when clicking outside
@@ -188,6 +368,31 @@ export default function NewAdditionList(props) {
             document.removeEventListener('mousedown', handleClickOutside);
         };
     }, []);
+    
+    // Close dropdown khi scroll trong list "Mục tiêu năm"
+    useEffect(() => {
+        if (!openDropdown) return;
+        
+        const handleScroll = () => {
+            setOpenDropdown(null);
+        };
+        
+        // Lắng nghe scroll event ở tất cả parent elements
+        const scrollableContainer = document.querySelector('.list-target > div[style*="maxHeight"]');
+        if (scrollableContainer) {
+            scrollableContainer.addEventListener('scroll', handleScroll);
+        }
+        
+        // Lắng nghe scroll event ở window (nếu scroll cả trang)
+        window.addEventListener('scroll', handleScroll, true);
+        
+        return () => {
+            if (scrollableContainer) {
+                scrollableContainer.removeEventListener('scroll', handleScroll);
+            }
+            window.removeEventListener('scroll', handleScroll, true);
+        };
+    }, [openDropdown]);
 
     // Component DropdownPortal để render dropdown ra ngoài DOM tree
     const DropdownPortal = ({ isOpen, position, children }) => {
@@ -198,9 +403,9 @@ export default function NewAdditionList(props) {
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'absolute',
-                    top: position.top,
-                    left: position.left,
+                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
+                    top: `${position.top}px`,
+                    left: `${position.left}px`,
                     zIndex: 1000,
                 }}
             >
@@ -214,90 +419,62 @@ export default function NewAdditionList(props) {
         const { targetName } = values;
         if (!isSelectedTargetYear) return;
         
-        const params = {
-            params: {
-                objective_year_id: isSelectedTargetYear?.id,
-                data: {
-                    year_objective_name: targetName,
-                },
-            },
-        };
-        const callback = () => {
+        // Update vào state thay vì call API
+        if (handleEditYearObjectiveInState) {
+            handleEditYearObjectiveInState(isSelectedTargetYear.id, {
+                name: targetName,
+                year_objective_name: targetName
+            });
             toastSuccess('Sửa mục tiêu năm thành công!');
-            getChildTarget(selectedTarget?.id);
             setOpenEditTargetPopup();
-        };
-        dispatch(addTargetTreeListAction({ params, callback }));
+        } else {
+            // Fallback: Logic cũ call API
+            const params = {
+                params: {
+                    objective_year_id: isSelectedTargetYear?.id,
+                    data: {
+                        year_objective_name: targetName,
+                    },
+                },
+            };
+            const callback = () => {
+                toastSuccess('Sửa mục tiêu năm thành công!');
+                getChildTarget(selectedTarget?.id);
+                setOpenEditTargetPopup();
+            };
+            dispatch(addTargetTreeListAction({ params, callback }));
+        }
     };
 
     const handleConfirmDeleteTarget = () => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                ids: [Number(getValues('deleteId'))],
-                model_env: DELETE_TYPE.TARGET_YEAR,
-            },
-        };
-        const callback = () => {
-            getChildTarget(selectedTarget?.id);
+        const deleteId = getValues('deleteId');
+        
+        // Xóa khỏi state thay vì call API
+        if (handleDeleteYearObjectiveFromState) {
+            handleDeleteYearObjectiveFromState(deleteId);
+            toastSuccess('Xóa mục tiêu năm thành công!');
             setOpenDeleteTargetPopup();
-        };
-        dispatch(deleteTargetAction({ params, callback }));
-    };
-
-    const handleSelectAll = (checked) => {
-        setSelectAll(checked);
-        const newSelectedMonths = {};
-
-        arrMonthInTheFuture.forEach(element => {
-            newSelectedMonths[element] = checked;
-        });
-        setSelectedMonths(newSelectedMonths);
-    };
-
-    const handleSelectMonth = (month, checked) => {
-        const newSelectedMonths = { ...selectedMonths, [month]: checked };
-        setSelectedMonths(newSelectedMonths);
-
-        // Kiểm tra xem có phải tất cả tháng đều được chọn không
-        const allSelected = Object.values(newSelectedMonths).every((value) => value === true);
-        setSelectAll(allSelected);
-    };
-
-    const handleConfirmApplicableMonth = () => {
-        // Lấy danh sách các tháng đã được chọn
-        const checkedMonths = Object.keys(selectedMonths)
-            .filter((month) => selectedMonths[month])
-            .map((month) => String(month));
-
-        const params = {
-            login: userInfo.login,
-            params: {
-                objective_year_id: getValues('applyMonthItemId'),
-                months: checkedMonths,
-            },
-        };
-
-        const callback = () => {
-            setOpenApplyMonthPopup();
+        } else {
+            // Fallback: Logic cũ call API
             const params = {
                 login: userInfo.login,
                 params: {
-                    objective_year_id: getValues('applyMonthItemId'),
+                    ids: [Number(deleteId)],
+                    model_env: DELETE_TYPE.TARGET_YEAR,
                 },
             };
-            getChildTarget(selectedTarget?.id);
-            dispatch(getTargetMonth(params));
-        };
-
-        dispatch(applyWithMonthAction({ params, callback }));
+            const callback = () => {
+                getChildTarget(selectedTarget?.id);
+                setOpenDeleteTargetPopup();
+            };
+            dispatch(deleteTargetAction({ params, callback }));
+        }
     };
 
-    const arrMonthInTheFuture = getFutureMonths(year_props) || [];
 
     return (
         <>
-            {childData?.length > 0 ? (
+            {displayData?.length > 0 ? (
                 <Box className='list-target'>
                     <Typography
                         component='h2'
@@ -309,65 +486,104 @@ export default function NewAdditionList(props) {
                     >
                         Danh sách
                     </Typography>
+                    
+                    {/* Thông báo khi disabled */}
+                    {isYearObjectiveDisabled && (
+                        <Box
+                            style={{
+                                backgroundColor: '#FFF5E6',
+                                border: '1px solid #FFD699',
+                                borderRadius: '8px',
+                                padding: '8px 12px',
+                                marginBottom: '12px',
+                            }}
+                        >
+                            <Typography
+                                style={{
+                                    fontSize: '12px',
+                                    color: '#CC7A00',
+                                    fontWeight: 500,
+                                }}
+                            >
+                                ℹ️ Chỉ được chỉnh sửa mục tiêu tháng trong chế độ này
+                            </Typography>
+                        </Box>
+                    )}
 
                     <Box
                         style={{
-                            maxHeight: '350px',
+                            maxHeight: '550px', // Giảm xuống: 550 × 0.71 = 390px ở màn 1366
                             overflowY: 'auto',
                         }}
                     >
-                        {childData.map((item) => (
-                            <Box
-                                key={item.id}
-                                className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
-                                onClick={() => handleTargetClick(item)}
-                                style={{ cursor: 'pointer' }}
-                            >
-                                <Typography
-                                    style={{
-                                        color: `${selectedTargetYearId === item.id ? '#1976d2' : '#000'}`,
-                                        wordBreak: 'break-word'
-                                    }}
+                        {displayData.map((item) => {
+                            const displayName = item.year_objective_name || item.name;
+                            const displayCode = item.year_objective_code || item.code;
+                            const tooltipText = displayCode ? `${displayName} - ${displayCode}` : displayName;
+                            
+                            return (
+                                <Box
+                                    key={item.id}
+                                    className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
+                                    onClick={() => handleTargetClick(item)}
+                                    data-selected={selectedTargetYearId === item.id ? 'true' : 'false'}
+                                    title={tooltipText}
                                 >
-                                    {item.year_objective_code} - {item.year_objective_name}
-                                </Typography>
-
-                                {/* Nẩn nếu là bản nháp */}
-                                <Box className='g-action' onClick={(e) => e.stopPropagation()}>
-                                    {/* todo btn này chỉ hiện nếu là target mới tạo */}
-                                    {!item.applied_for_months && !isReadOnly && (
-                                        <ButtonIconText
-                                            onClick={() => handApplicableMonth(item.id)}
+                                    {/* Wrapper cho text để handle flex */}
+                                    <Box style={{ flex: 1, minWidth: 0 }}>
+                                        <Typography
                                             style={{
-                                                alignTtems: 'center',
-                                                width: '115px',
-                                                height: 'unset',
-                                                padding: '5px 14px',
-                                                background: 'transparent',
-                                                borderRadius: '50px',
-                                                border: '1px solid #005FAF',
+                                                color: `${selectedTargetYearId === item.id ? '#1976d2' : '#000'}`,
+                                                display: '-webkit-box',
+                                                WebkitLineClamp: 3,
+                                                WebkitBoxOrient: 'vertical',
+                                                overflow: 'hidden',
+                                                textOverflow: 'ellipsis',
+                                                wordBreak: 'break-word'
                                             }}
-                                            styleTitle={{
-                                                color: '#005FAF',
-                                                fontSize: '12px',
-                                                fontWeight: '500',
-                                            }}
-                                            title='Áp dụng tháng'
-                                            className='btn-applicable-month'
-                                        />
-                                    )}
-                                    {!isReadOnly &&
-                                        <img
-                                            ref={(el) => (triggerRefs.current[item.id] = el)}
-                                            onClick={() => toggleActions(item.id)}
-                                            src={icons?.iconMenuDots}
-                                            alt='#'
-                                            style={{ cursor: 'pointer' }}
-                                        />
-                                    }
+                                        >
+                                            {displayName}
+                                        </Typography>
+                                    </Box>
+
+                                    {/* Icon action */}
+                                    <Box className='g-action' onClick={(e) => e.stopPropagation()}>
+                                        {/* Button Áp dụng kế hoạch - chỉ hiện nếu chưa áp dụng */}
+                                        {!item.applied_for_months && !isReadOnly && (
+                                            <ButtonIconText
+                                                onClick={() => handleApplicableMonth(item.id)}
+                                                style={{
+                                                    alignItems: 'center',
+                                                    width: '165px',
+                                                    height: 'unset',
+                                                    padding: '5px 14px',
+                                                    background: 'transparent',
+                                                    borderRadius: '50px',
+                                                    border: '1px solid #005FAF',
+                                                    whiteSpace: 'nowrap',
+                                                }}
+                                                styleTitle={{
+                                                    color: '#005FAF',
+                                                    fontSize: '12px',
+                                                    fontWeight: '500',
+                                                }}
+                                                title='Áp dụng kế hoạch'
+                                                className='btn-applicable-month'
+                                            />
+                                        )}
+                                        {!isReadOnly && !isYearObjectiveDisabled &&
+                                            <img
+                                                ref={(el) => (triggerRefs.current[item.id] = el)}
+                                                onClick={() => toggleActions(item.id)}
+                                                src={icons?.iconMenuDots}
+                                                alt='menu'
+                                                style={{ cursor: 'pointer' }}
+                                            />
+                                        }
+                                    </Box>
                                 </Box>
-                            </Box>
-                        ))}
+                            );
+                        })}
                     </Box>
                 </Box>
             ) : <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '100px' }}>
@@ -457,60 +673,28 @@ export default function NewAdditionList(props) {
                     width: '128px',
                 }}
             >
-                <Box>
-                    <Box display={'flex'} alignItems={'start'} style={{ gap: '12px' }}>
-                        <Box
-                            style={{
-                                maxWidth: '172px',
-                                gap: '12px',
-                            }}
-                        >
-                            <TextFieldDefault
-                                title='Mã mục tiêu'
-                                placeholder='Mã mục tiêu'
-                                control={control}
-                                name='targetCode'
-                                labelMarginBottom={8}
-                                error=''
-                                disabled
-                                customTitleStyle={{
-                                    fontWeight: 500,
-                                    color: '#151515',
-                                    fontSize: 14,
-                                }}
-                                textFieldStyle={{
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: 8,
-                                    padding: '1px 12px',
-                                }}
-                                titleWrapperStyle={{ marginBottom: 8 }}
-                                value={getValues('targetCode')}
-                            />
-                        </Box>
-
-                        <Box flex={1}>
-                            <TextFieldDefault
-                                title='Tên mục tiêu'
-                                placeholder='Tên mục tiêu'
-                                control={control}
-                                name='targetName'
-                                labelMarginBottom={8}
-                                customTitleStyle={{
-                                    fontWeight: 500,
-                                    color: '#151515',
-                                    fontSize: 14,
-                                }}
-                                textFieldStyle={{
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: 8,
-                                    padding: '1px 12px',
-                                }}
-                                titleWrapperStyle={{ marginBottom: 8 }}
-                                error={_.get(errors, 'targetName', '')}
-                                value={getValues('targetName')}
-                            />
-                        </Box>
-                    </Box>
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Tên mục tiêu'
+                        placeholder='Tên mục tiêu'
+                        control={control}
+                        name='targetName'
+                        labelMarginBottom={8}
+                        maxLength={255}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={_.get(errors, 'targetName', '')}
+                        value={getValues('targetName')}
+                    />
                 </Box>
             </CommonDialog>
 
@@ -555,90 +739,18 @@ export default function NewAdditionList(props) {
                 </Box>
             </CommonDialog>
 
-            {/* Popup áp dụng tháng */}
-            <CommonDialog
+            {/* Popup Áp dụng kế hoạch */}
+            <PopupApplicableMonth
                 open={isOpenApplyMonthPopup}
                 onClose={setOpenApplyMonthPopup}
-                nameDialog='Áp dụng tháng'
-                title=''
-                maxWidth='md'
-                paddingTitle='24px 24px 16px 24px'
-                contentPadding='16px 28px'
-                actionsPadding='0 24px 20px 24px'
-                primaryButton={{
-                    text: 'Áp dụng',
-                    variant: 'contained',
-                    onClick: handleConfirmApplicableMonth,
-                    width: '128px',
-                    disabled: Object.values(selectedMonths).every((value) => value === false),
-                }}
-                secondaryButton={{
-                    text: 'Hủy',
-                    variant: 'outlined',
-                    onClick: setOpenApplyMonthPopup,
-                    width: '128px',
-                }}
-            >
-                <Box>
-                    <Typography
-                        style={{
-                            color: '#151515',
-                            fontSize: '16px',
-                            fontWeight: 500,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        Vui lòng chọn các tháng để áp dụng mục tiêu
-                    </Typography>
+                yearObjectiveId={yearObjectiveIdForApply}
+                selectedTargetId={selectedTarget?.id}
+                getChildTarget={getChildTarget}
+                year={detailData?.year || '2025'}
+                targetMonthList={targetMonthList}
+                onApply={handleApplyMonths}
+            />
 
-                    <Box
-                        className='wrap-checkbox-month'
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(3, 1fr)',
-                            gap: '7px',
-                        }}
-                    >
-                        {/* Đặt "Chọn tất cả" ở cột đầu tiên để thẳng hàng với cột Tháng 1 */}
-                        <Checkbox
-                            checked={selectAll}
-                            onChange={(e) => handleSelectAll(e.target.checked)}
-                            showLabel={true}
-                            label='Chọn tất cả'
-                            labelStyle={{
-                                fontSize: '16px',
-                                color: '#151515',
-                                fontWeight: 500,
-                            }}
-                            justifyContent='start'
-                        />
-
-                        {/* render 2 ô trống để giữ bố cục hàng đầu tiên */}
-                        <span />
-                        <span />
-
-                        {Array.from({ length: 12 }, (_, index) => {
-                            const month = index + 1;
-                            return (
-                                <Checkbox
-                                    key={month}
-                                    checked={selectedMonths[month]}
-                                    onChange={(e) => handleSelectMonth(month, e.target.checked)}
-                                    showLabel={true}
-                                    disabled={arrMonthInTheFuture.includes(month) ? false : true}
-                                    label={`Tháng ${month}`}
-                                    labelStyle={{
-                                        fontSize: '16px',
-                                        color: '#151515',
-                                        fontWeight: 500,
-                                    }}
-                                    justifyContent='start'
-                                />
-                            );
-                        })}
-                    </Box>
-                </Box>
-            </CommonDialog>
         </>
     );
 }

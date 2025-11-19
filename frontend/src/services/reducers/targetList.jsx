@@ -96,16 +96,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 status: statusDefault,
-                targetList: action.payload.params.DATA?.records?.map((item) => ({
-                    ...item,
-                    children:
-                        item.objective_year.length > 0
-                            ? item.objective_year.map((child) => ({
-                                  ...child,
-                                  department_id: item.department_id.name,
-                              }))
-                            : [],
-                })),
+                targetList: action.payload.params.DATA?.records || [],
                 totalData: action.payload.params.DATA.total_record,
             };
         }
@@ -234,6 +225,56 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        // update objective
+        case targetListTypes.UPDATE_OBJECTIVE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreateTarget: true,
+                },
+            };
+        }
+        case targetListTypes.UPDATE_OBJECTIVE_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case targetListTypes.UPDATE_OBJECTIVE_FALSE: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        // create new version
+        case targetListTypes.CREATE_NEW_VERSION: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreateTarget: true,
+                },
+            };
+        }
+        case targetListTypes.CREATE_NEW_VERSION_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case targetListTypes.CREATE_NEW_VERSION_FALSE: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
         // get target month
         case targetListTypes.GET_TARGET_MONTH: {
             return {
@@ -246,17 +287,19 @@ const reducer = (state = initialState, action) => {
         }
         case targetListTypes.GET_TARGET_MONTH_SUCCESS: {
             const newData = action.payload.params.DATA.objective_months;
-            const result = Array.from({ length: 12 }, (_, i) => {
-                const month = i + 1; // tháng từ 1 đến 12
+            
+            // ✅ CHỈ merge detailMonth vào targetMonthList đã có từ getMonthlyPeriodList
+            const updatedList = state.targetMonthList.map(item => {
                 return {
-                    month,
-                    detailMonth: newData[month] || [],
+                    ...item,
+                    detailMonth: newData[item.month] || [],
                 };
             });
+            
             return {
                 ...state,
                 status: statusDefault,
-                targetMonthList: result,
+                targetMonthList: updatedList,
             };
         }
         case targetListTypes.GET_TARGET_MONTH_FALSE: {
@@ -265,7 +308,7 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
-                targetMonthList: [],
+                // KHÔNG clear targetMonthList để giữ data từ getMonthlyPeriodList
             };
         }
 
@@ -294,6 +337,112 @@ const reducer = (state = initialState, action) => {
                 errors: error,
                 status: statusDefault,
                 cloneData: {},
+            };
+        }
+
+        // check create objective
+        case targetListTypes.CHECK_CREATE_OBJECTIVE: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case targetListTypes.CHECK_CREATE_OBJECTIVE_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case targetListTypes.CHECK_CREATE_OBJECTIVE_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        // get monthly period list
+        case targetListTypes.GET_MONTHLY_PERIOD_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingTargetMonth: true,
+                },
+            };
+        }
+        case targetListTypes.GET_MONTHLY_PERIOD_LIST_SUCCESS: {
+            const records = action.payload.params.DATA?.records || [];
+            console.log('[Reducer] GET_MONTHLY_PERIOD_LIST_SUCCESS - records:', records);
+            
+            // ✅ CHỈ map data từ API trả về, KHÔNG hardcode 12 tháng
+            const result = records.map((record) => {
+                return {
+                    month: record.sequence,
+                    periodId: record.id,
+                    startDate: record.start_date,
+                    toDate: record.to_date,
+                    modifyDeadline: record.modify_deadline,
+                    description: record.description || record.code,
+                    detailMonth: [], // Sẽ được populate từ objectiveData
+                };
+            });
+            
+            console.log('[Reducer] Setting targetMonthList to:', result);
+            
+            return {
+                ...state,
+                status: statusDefault,
+                targetMonthList: result,
+            };
+        }
+        case targetListTypes.GET_MONTHLY_PERIOD_LIST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+                targetMonthList: [],
+            };
+        }
+
+        // submit objective request
+        case targetListTypes.SUBMIT_OBJECTIVE_REQUEST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoadingCreateTarget: true,
+                },
+            };
+        }
+        case targetListTypes.SUBMIT_OBJECTIVE_REQUEST_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case targetListTypes.SUBMIT_OBJECTIVE_REQUEST_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
+        case targetListTypes.CLEAR_TARGET_DETAIL_DATA: {
+            return {
+                ...state,
+                detailData: [],
+                childData: [],
+                targetMonthList: [],
+                listMissionFunction: [],
+                status: statusDefault,
             };
         }
 

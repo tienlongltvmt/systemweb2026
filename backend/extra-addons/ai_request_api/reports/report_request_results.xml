@@ -169,7 +169,7 @@
                             </tr>
                             <tr>
                                 <td>
-                                    SLA
+                                    Định mức thời hạn
                                 </td>
                                 <td>: <span t-esc="request.get_bas_limit_time_format(request.bas_limit_time)"/></td>
                             </tr>

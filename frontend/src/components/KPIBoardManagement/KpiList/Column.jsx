@@ -1,6 +1,6 @@
 import React from 'react';
 import { icons } from '@assets/index';
-import { convertDateStringToLocal } from '@constants/shared';
+import { convertDateStringToLocal, convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from './BoxStatus';
 
 import { Box } from '@material-ui/core';
@@ -59,13 +59,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
 
             const handleEditKpi = (event) => {
                 handleEdit({
-                    year: event.year,
-                    month: event.month,
                     id: event.id,
-                    unit: event?.department_id?.name || '',
-                    state: event.state,
-                    version: event?.version,
-                    oldVersion: event?.old_version_id?.version || '',
                 });
             };
 
@@ -112,7 +106,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
 
     {
         id: 2,
-        title: 'Tên',
+        title: 'Tiêu đề bảng giao',
         key: 'name',
         minWidth: 225,
         isSortable: false,
@@ -127,7 +121,22 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
 
     {
         id: 3,
-        title: 'Mã version',
+        title: 'Mã bảng giao',
+        key: 'code',
+        minWidth: 225,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.code ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 6,
+        title: 'Mã phiên bản',
         key: 'version',
         minWidth: 180,
         isSortable: false,
@@ -135,9 +144,9 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
             return <Box style={{ color: '#005FAF' }} onClick={() => handleVersion(row)}>{row?.version}</Box>;
         },
     },
-
-    unitType !=='assign-config' && ({
-        id: 4,
+    
+    {
+        id: 7,
         title: 'Mã tờ trình',
         key: 'submission_code',
         minWidth: 180,
@@ -152,10 +161,40 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 </Box>
             );
         },
-    }),
+    },
 
     {
         id: 5,
+        title: 'Đơn vị',
+        key: 'department',
+        minWidth: 200,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.department_id?.name ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 4,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.monthly_period_id?.description ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 8,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 180,
@@ -167,7 +206,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
     },
 
     {
-        id: 6,
+        id: 9,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 290,
@@ -183,13 +222,13 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
     },
 
     {
-        id: 7,
+        id: 10,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'MM/DD/YYYY hh:mm A') : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal24h(row?.create_date, 'MM/DD/YYYY') : ''}</>;
         },
     },
 ].filter(Boolean);

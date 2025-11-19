@@ -22,7 +22,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
-import { getYearMonthFromPlanning } from '../helper';
+import { getYearMonthFromPlanning, getYearMonthFromTermAndPlan } from '../helper';
 import { convertDataList } from '@constants/shared';
 
 export default function PlanList() {
@@ -36,7 +36,9 @@ export default function PlanList() {
         searchText: '',
         unit: '',
         status: '',
-        planning: new Date(),
+        planning: '', // Giữ để backward compatibility
+        term: null, // Kỳ năm
+        plan: null, // Kỳ kế hoạch khai báo
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
@@ -44,7 +46,6 @@ export default function PlanList() {
     // -------- Paging --------
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
-    const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
     const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
 
     // -------- Store selects --------
@@ -89,15 +90,53 @@ export default function PlanList() {
     };
 
     const fetchDataList = () => {
-        const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+        // Lấy monthly_period_ids từ plan (có thể là array hoặc single object)
+        let monthly_period_ids = null;
+        if (searchParams.plan) {
+            if (Array.isArray(searchParams.plan)) {
+                // Nếu là array (multi-select)
+                monthly_period_ids = searchParams.plan
+                    .map(p => p?.id || p?.value)
+                    .filter(id => id != null);
+            } else {
+                // Nếu là single object
+                const planId = searchParams.plan?.id || searchParams.plan?.value;
+                if (planId) {
+                    monthly_period_ids = [planId];
+                }
+            }
+        }
+
+        // Lấy yearly_period_id từ term (kỳ năm)
+        let yearly_period_id = null;
+        if (searchParams.term) {
+            const termId = searchParams.term?.id || searchParams.term?.value || null;
+            if (termId) {
+                yearly_period_id = termId;
+            }
+        }
+
+        // Fallback về planning cũ nếu không có term/plan
+        let year = null;
+        let month = null;
+        if (!searchParams.term && !searchParams.plan && searchParams.planning) {
+            const result = getYearMonthFromPlanning(searchParams.planning);
+            year = result.year;
+            month = result.month;
+        }
+
         const req = {
             login: userInfo.login,
             params: {
                 filter_conditions: {
                     keyword: searchParams.searchText || '',
                     department_ids: searchParams?.unit?.id ? [searchParams.unit.id] : null,
-                    year,
-                    month,
+                    // Dùng monthly_period_ids nếu có, ngược lại dùng year/month
+                    ...(monthly_period_ids && monthly_period_ids.length > 0 
+                        ? { monthly_period_ids } 
+                        : (year && month ? { year, month } : {})),
+                    // Truyền yearly_period_id khi chọn kỳ năm
+                    ...(yearly_period_id ? { yearly_period_id } : {}),
                     state_list: searchParams?.status?.code
                         ? [String(searchParams.status.code)]
                         : null,
@@ -105,6 +144,7 @@ export default function PlanList() {
                     create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
                         ? searchParams.createUser.map(user => user.id)
                         : null,
+                    // from_date và to_date chỉ lấy từ createDate (ngày tạo)
                     from_date: 
                         searchParams.createDate && 
                         searchParams.createDate.length > 0 && 
@@ -174,17 +214,16 @@ export default function PlanList() {
             };
         }, [handleSearch]);
 
+    // Call API lần đầu khi vào màn (không có filter default)
     useEffect(() => {
-        if(canSearchWithUnit){
-            fetchDataList();
-        }
-    }, [page, limit, canSearchWithUnit]);
+        fetchDataList();
+    }, [page, limit]);
 
     useEffect(() => {
         if(canSearchWhenSelectOption){
             handleSearch();
         }
-    }, [searchParams.unit, searchParams.status, searchParams.planning]);
+    }, [searchParams.unit, searchParams.status, searchParams.planning, searchParams.term, searchParams.plan]);
 
     useEffect(() => {
         dispatch(
@@ -198,16 +237,22 @@ export default function PlanList() {
         };
     }, [dispatch]);
 
-    useEffect(()=>{
-            if(userInfo?.department_id){
-                const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
-                setSearchParams({
-                    ...searchParams,
-                    unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-                });
-                setCanSearchWithUnit(true);
-            }
-    },[userInfo?.department_id, userProfile?.department_code]);
+    // Bỏ logic search default theo đơn vị hiện tại
+    // useEffect(()=>{
+    //         if(userInfo?.department_id){
+    //             const departmentData = {
+    //                 id: userInfo?.department_id,
+    //                 code: userProfile?.department_code,
+    //                 name: userProfile?.department_name
+    //             };
+    //             const newData = convertDataList([departmentData]);
+    //             setSearchParams({
+    //                 ...searchParams,
+    //                 unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+    //             });
+    //             setCanSearchWithUnit(true);
+    //         }
+    // },[userInfo?.department_id, userProfile?.department_code]);
 
     return (
         <MainLayout showFooter>
@@ -226,6 +271,7 @@ export default function PlanList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}
@@ -239,11 +285,13 @@ export default function PlanList() {
                 checkboxCellWidth='56px'
                 checkboxHeaderStyle={{ padding: 0 }}
                 checkboxCellStyle={{ padding: 0 }}
-                styleScrollX={{
-                    overflowX: 'auto',
-                    overflowY: 'auto',
-                    xl: { overflowX: 'hidden' },
-                }}
+                {...(Array.isArray(planList) && planList.length > 0 && {
+                  styleScrollX: {
+                      overflowX: 'auto',
+                      overflowY: 'auto',
+                      xl: { overflowX: 'auto' },
+                  }
+              })}
             />
 
             <CustomizePagination
@@ -289,7 +337,7 @@ export default function PlanList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa công việc này không?
+                        Bạn có muốn xóa kế hoạch này không?
                     </Typography>
                 </Box>
             </CommonDialog>

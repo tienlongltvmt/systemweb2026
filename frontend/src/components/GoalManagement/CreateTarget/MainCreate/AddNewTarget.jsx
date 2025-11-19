@@ -18,15 +18,18 @@ export default function AddNewTarget(props) {
         getChildTarget,
         componentType,
         isReadOnly,
+        isYearObjectiveDisabled,
         idFromUrl,
+        handleAddYearObjectiveToState,
     } = props;
+    
+    // Disable toàn bộ phần thêm mục tiêu năm nếu edit_type === 'month'
+    const isDisabled = disabled || isReadOnly || isYearObjectiveDisabled;
 
     const schema = Yup.object().shape({
-        targetCode: Yup.string()
-                        .required('Mã mục tiêu là bắt buộc')
-                        .max(12, 'Mã mục tiêu không được vượt quá 12 ký tự'),
-        targetName: Yup.string().required('Tên mục tiêu là bắt buộc')
-                        .max(250, 'Tên mục tiêu không được vượt quá 250 ký tự'),
+        targetName: Yup.string()
+                        .required('Tên mục tiêu là bắt buộc')
+                        .max(255, 'Tên mục tiêu không được vượt quá 255 ký tự'),
     });
 
     const {
@@ -38,76 +41,75 @@ export default function AddNewTarget(props) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetCode: '', targetName: '' },
+        defaultValues: { targetName: '' },
     });
 
     const dispatch = useDispatch();
     const detailData = useSelector((state) => state?.targetList?.detailData);
 
     const handleAddNewTarget = (values) => {
-        const { targetCode, targetName } = values;
-        const params = {
-            params: {
-                objective_year_id: false,
-                data: {
-                    year_objective_code: targetCode,
-                    year_objective_name: targetName,
-                    type_id: selectedTarget?.id,
-                    // parent_type_id: selectedTarget?.parent_id?.id,
-                    kpi_objective_year_main_id: detailData?.id || Number(idFromUrl),
-                },
-            },
-        };
-
-        const callback = () => {
-            setValue('targetCode', '');
+        const { targetName } = values;
+        console.log('[AddNewTarget] handleAddNewTarget called:', { targetName, selectedTarget, isDisabled });
+        
+        if (!targetName || !targetName.trim()) {
+            console.log('[AddNewTarget] Empty name, skipping');
+            return;
+        }
+        
+        // Thêm vào state thay vì call API
+        if (handleAddYearObjectiveToState) {
+            console.log('[AddNewTarget] Adding to state...');
+            // Sinh mã tạm thời, sẽ được replace bằng mã chính xác khi save
+            const tempId = handleAddYearObjectiveToState({
+                name: targetName,
+                code: `TEMP${Date.now()}`, // Mã tạm, sẽ được generate lại khi save
+                type_id: selectedTarget?.id,
+            });
+            
+            console.log('[AddNewTarget] Added with tempId:', tempId);
+            
+            // Clear form
             setValue('targetName', '');
             clearErrors();
-            getChildTarget(selectedTarget?.id);
-        };
+            
+            // Không cần gọi getChildTarget nữa vì data đã lưu trong state
+            // và NewAdditionList sẽ tự động hiển thị từ objectiveData
+        } else {
+            // Fallback: logic cũ call API (để tương thích backward)
+            const params = {
+                params: {
+                    objective_year_id: false,
+                    data: {
+                        year_objective_name: targetName,
+                        type_id: selectedTarget?.id,
+                        kpi_objective_year_main_id: detailData?.id || Number(idFromUrl),
+                    },
+                },
+            };
 
-        dispatch(addTargetTreeListAction({ params, callback }));
+            const callback = () => {
+                setValue('targetName', '');
+                clearErrors();
+                getChildTarget(selectedTarget?.id);
+            };
+
+            dispatch(addTargetTreeListAction({ params, callback }));
+        }
     };
 
     return (
         <Box className={`wrap-add ${className || ''}`}>
-            <Box flex={1} className='g-input'>
-                <Box className='f-elm'>
-                    <TextFieldDefault
-                        title='Mã mục tiêu'
-                        placeholder='Mã mục tiêu'
-                        control={control}
-                        name='targetCode'
-                        maxLength={12}
-                        labelMarginBottom={8}
-                        titleSuggest='Nhập mã mục tiêu theo cấu trúc
-                        MT.<Năm hiện tại>.Số thứ tự tăng dần
-                        (VD: MT.25.001)'
-                        require
-                        isSuggest
-                        error={_.get(errors, 'targetCode', '')}
-                        disabled={disabled || isReadOnly}
-                        customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                    />
-                </Box>
-
+            <Box flex={1} className='g-input' display="flex" alignItems="flex-start" style={{ gap: '12px' }}>
                 <Box className='l-elm' flex={1}>
                     <TextFieldDefault
-                        title='Tên mục tiêu'
+                        title='Thêm mục tiêu'
                         placeholder='Tên mục tiêu'
                         control={control}
                         name='targetName'
                         labelMarginBottom={8}
-                        maxLength={250}
-                        require
+                        maxLength={255}
                         error={_.get(errors, 'targetName', '')}
-                        disabled={disabled || isReadOnly}
+                        disabled={isDisabled}
                         customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
                         textFieldStyle={{
                             border: '1px solid #E3E3E3',
@@ -117,24 +119,24 @@ export default function AddNewTarget(props) {
                         titleWrapperStyle={{ marginBottom: 8 }}
                     />
                 </Box>
-            </Box>
-
-            <Box style={{ textAlign: 'right', alignSelf: 'end' }}>
-                <ButtonContainer
-                    onClick={handleSubmit(handleAddNewTarget)}
-                    disabled={disabled || isReadOnly}
-                    styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
-                    type='button'
-                    style={{
-                        backgroundColor: disabled ? '#ccc' : '#005FAF',
-                        borderRadius: '50px',
-                        padding: '0',
-                        width: '86px',
-                        height: '40px',
-                        cursor: disabled ? 'not-allowed' : 'pointer',
-                    }}
-                    title='Thêm'
-                />
+                
+                <Box style={{ marginTop: '30px' }}>
+                    <ButtonContainer
+                        onClick={handleSubmit(handleAddNewTarget)}
+                        disabled={isDisabled}
+                        styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                        type='button'
+                        style={{
+                            backgroundColor: isDisabled ? '#ccc' : '#005FAF',
+                            borderRadius: '50px',
+                            padding: '0',
+                            width: '86px',
+                            height: '40px',
+                            cursor: isDisabled ? 'not-allowed' : 'pointer',
+                        }}
+                        title='Thêm'
+                    />
+                </Box>
             </Box>
         </Box>
     );

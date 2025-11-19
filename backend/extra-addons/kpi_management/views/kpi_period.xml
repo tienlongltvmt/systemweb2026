@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_masterdata_yearly_period_tree">
+        <field name="name">kpi_masterdata_yearly_period_tree</field>
+        <field name="model">kpi.masterdata.yearly.period</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="code"/>
+                <field name="sequence"/>
+                <field name="year"/>
+                <field name="start_date"/>
+                <field name="to_date"/>
+                <field name="modify_deadline"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.ui.view" id="kpi_masterdata_monthly_period_tree">
+        <field name="name">kpi_masterdata_monthly_period_tree</field>
+        <field name="model">kpi.masterdata.monthly.period</field>
+        <field name="arch" type="xml">
+            <tree editable="bottom">
+                <field name="code"/>
+                <field name="sequence"/>
+                <field name="yearly_period_id"/>
+                <field name="start_date"/>
+                <field name="to_date"/>
+                <field name="modify_deadline"/>
+                <field name="description"/>
+            </tree>
+        </field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_masterdata_yearly_period">
+        <field name="name">Kỳ năm</field>
+        <field name="res_model">kpi.masterdata.yearly.period</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_masterdata_monthly_period">
+        <field name="name">Kỳ kế hoạch</field>
+        <field name="res_model">kpi.masterdata.monthly.period</field>
+        <field name="view_mode">tree</field>
+    </record>
+    <menuitem id="menu_kpi_masterdata_yearly_period"
+              action="action_kpi_masterdata_yearly_period"
+              parent="kpi_management.menu_kpi_config"
+              sequence="5"
+              name="Kỳ năm"/>
+    <menuitem id="menu_kpi_masterdata_monthly_period"
+              action="action_kpi_masterdata_monthly_period"
+              parent="kpi_management.menu_kpi_config"
+              sequence="10"
+              name="Kỳ kế hoạch"/>
+</odoo>

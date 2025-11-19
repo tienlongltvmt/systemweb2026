@@ -73,7 +73,7 @@
                (4, ref('kpi_management.res_permissions_kpi_plan_setting'))]"/>
     </record>
     <record id="systemz_menu_request_assign_kpi" model="access.menu">
-        <field name="name">Bảng giao KPI cá nhân</field>
+        <field name="name">Bảng giao chỉ tiêu (KPI)</field>
         <field name="url">ASSIGN_CONFIG</field>
         <field name="parent_id" ref="systemz_menu_request_plan_config"/>
         <field name="application_id"
@@ -85,30 +85,43 @@
                eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
                (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
     </record>
-    <record id="systemz_menu_request_department_assign_kpi" model="access.menu">
-        <field name="name">Bảng giao KPI đơn vị</field>
-        <field name="url">ASSIGN_DEPARTMENT_CONFIG</field>
+    <record id="systemz_menu_request_kpi_need_approve_list" model="access.menu">
+        <field name="name">Duyệt</field>
+        <field name="url">KPI_REQUESTS</field>
         <field name="parent_id" ref="systemz_menu_request_plan_config"/>
         <field name="application_id"
                ref="ai_request_security.systemz_application_request"/>
         <field name="sequence" eval="60"/>
         <field name="is_active" eval="True"/>
-        <field name="path">assign-department-config</field>
+        <field name="path">kpi-requests</field>
         <field name="permission_ids"
                eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
                (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
     </record>
-    <record id="systemz_menu_request_division_assign_kpi" model="access.menu">
-        <field name="name">Bảng giao KPI Khối</field>
-        <field name="url">ASSIGN_DIVISION_CONFIG</field>
-        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
-        <field name="application_id"
-               ref="ai_request_security.systemz_application_request"/>
-        <field name="sequence" eval="70"/>
-        <field name="is_active" eval="True"/>
-        <field name="path">assign-division-config</field>
-        <field name="permission_ids"
-               eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
-               (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
-    </record>
+<!--    <record id="systemz_menu_request_department_assign_kpi" model="access.menu">-->
+<!--        <field name="name">Bảng giao KPI đơn vị</field>-->
+<!--        <field name="url">ASSIGN_DEPARTMENT_CONFIG</field>-->
+<!--        <field name="parent_id" ref="systemz_menu_request_plan_config"/>-->
+<!--        <field name="application_id"-->
+<!--               ref="ai_request_security.systemz_application_request"/>-->
+<!--        <field name="sequence" eval="60"/>-->
+<!--        <field name="is_active" eval="True"/>-->
+<!--        <field name="path">assign-department-config</field>-->
+<!--        <field name="permission_ids"-->
+<!--               eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),-->
+<!--               (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>-->
+<!--    </record>-->
+<!--    <record id="systemz_menu_request_division_assign_kpi" model="access.menu">-->
+<!--        <field name="name">Bảng giao KPI Khối</field>-->
+<!--        <field name="url">ASSIGN_DIVISION_CONFIG</field>-->
+<!--        <field name="parent_id" ref="systemz_menu_request_plan_config"/>-->
+<!--        <field name="application_id"-->
+<!--               ref="ai_request_security.systemz_application_request"/>-->
+<!--        <field name="sequence" eval="70"/>-->
+<!--        <field name="is_active" eval="True"/>-->
+<!--        <field name="path">assign-division-config</field>-->
+<!--        <field name="permission_ids"-->
+<!--               eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),-->
+<!--               (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>-->
+<!--    </record>-->
 </odoo>

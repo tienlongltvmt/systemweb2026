@@ -112,6 +112,7 @@ import ConfigurationKPI from '@components/MasterData/ConfigurationKPI';
 // import SettingGeneral from '@components/MasterData/SettingGeneral';
 import TargetList from '@components/GoalManagement/TargetList';
 import CreateTarget from '@components/GoalManagement/CreateTarget';
+import ObjectiveDetailView from '@components/GoalManagement/views';
 import PlanConfig from '@components/PlanManagement/PlanList';
 import createPlanConfig from '@components/PlanManagement/DeclarePlan';
 import ConfigCriteriaKPI from '@components/MasterData/ConfigCriteriaKPI';
@@ -123,7 +124,36 @@ import CreateKPIEvaluation from '@components/Admin/KPIEvaluationManagement/AddNe
 import CreatePersonalKPI from '@components/KPIBoardManagement/CreatePersonalKPI';
 import CreateTeamLeadKPI from '@components/KPIBoardManagement/CreateTeamLeadKPI';
 import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
+import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
+import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
 export const ADMIN_ROUTES = [
+     {
+        id: 1017,
+        pathRoute: PATH_ROUTE.gantChart,
+        name: 'TestGantChart',
+        exact: true,
+        module: 'admin',
+        component: GanttChart,
+    },
+
+    {
+        id: 1017,
+        pathRoute: `${PATH_ROUTE.createKPI}`,
+        name: 'Thêm mới bảng giao KPI',
+        exact: true,
+        module: 'admin',
+        component: CreateKPI,
+    },
+
+    {
+        id: 1018,
+        pathRoute: `${PATH_ROUTE.createKPI}/:id`,
+        name: 'Chi tiết bảng giao chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: CreateKPI,
+    },
+
     {
         id: 1009,
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,
@@ -217,7 +247,7 @@ export const ADMIN_ROUTES = [
     {
         id: 1009,
         pathRoute: PATH_ROUTE.kpiBoardManagement,
-        name: 'Bảng giao KPI',
+        name: 'Bảng giao chỉ tiêu (KPI)',
         exact: true,
         module: 'admin',
         component: KpiList,
@@ -225,7 +255,7 @@ export const ADMIN_ROUTES = [
 
     {
         id: 1003,
-        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id`,
+        pathRoute: `${PATH_ROUTE.createPlanConfig}/:id?`,
         name: 'Khai báo kế hoạch',
         exact: true,
         module: 'admin',
@@ -238,6 +268,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: TargetList,
+    },
+    {
+        id: 1202,
+        pathRoute: `${PATH_ROUTE.previewTarget}/:id?`,
+        name: 'Xem chi tiết mục tiêu',
+        exact: true,
+        module: 'admin',
+        component: ObjectiveDetailView,
     },
     {
         id: 1001,

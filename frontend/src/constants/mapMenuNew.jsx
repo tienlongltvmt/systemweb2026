@@ -260,7 +260,7 @@ export const MAP_MENU_OBJECT = {
     },
     [MAP_MENU_KEY.CONFIGURATION_WORKFLOW]: {
         pathRoute: PATH_ROUTE.workFlowDeclaration,
-        label: 'Khai báo workflow',
+        label: 'Khai báo Luồng quy trình',
         key: MAP_MENU_KEY.CONFIGURATION_WORKFLOW,
         iconLight: iconMenuChecked.ICON_WORKFLOW,
         iconDark: iconMenu.ICON_WORKFLOW,
@@ -498,7 +498,7 @@ export const MAP_MENU_OBJECT = {
     },
     [MAP_MENU_KEY.ASSIGN_CONFIG]: {
         pathRoute: PATH_ROUTE.kpiBoardManagement,
-        label: 'Bảng giao KPI',
+        label: 'Bảng giao chỉ tiêu (KPI)',
         key: MAP_MENU_KEY.ASSIGN_CONFIG,
     },
     [MAP_MENU_KEY.ASSIGN_DEPARTMENT_CONFIG]: {

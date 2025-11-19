@@ -245,6 +245,12 @@
                 &.name-work {
                     flex: 1;
                 }
+
+                &.complete-date {
+                    width: 110px;
+                    flex-shrink: 0;
+                    justify-content: center;
+                }
             }
         }
 
@@ -258,7 +264,7 @@
                 .col-code-work {
                     display: flex;
                     align-items: center;
-                    gap: 16px;
+                    // gap: 16px;
                     width: 180px;
 
                     .txt-code-work {
@@ -274,6 +280,18 @@
                     flex: 1;
                     color: #677383;
                     align-self: start;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
+
+                .txt-complete-date {
+                    width: 110px;
+                    flex-shrink: 0;
+                    color: #677383;
+                    font-size: 12px;
+                    align-self: start;
+                    text-align: center;
                 }
 
                 .dot {

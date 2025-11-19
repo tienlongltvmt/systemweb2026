@@ -12,7 +12,7 @@ const ImportExcel = (props) => {
         onClick={onClick}
         style={styles.buttonImport}
         icon={iconDowload ? iconDowload : importIcon}
-        title={title ? title : ' Import excel'}
+        title={title ? title : ' Nhập tệp'}
         titleStyles={styles.titleImport}
       />
     </Box>

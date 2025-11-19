@@ -1,0 +1,660 @@
+import React from 'react';
+import {
+    Box,
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableRow,
+    Typography,
+    Paper,
+} from '@material-ui/core';
+import { makeStyles } from '@material-ui/core/styles';
+import './GoalTableView.css';
+
+const useStyles = makeStyles(() => ({
+    root: {
+        position: 'relative',
+        display: 'flex',
+        width: '100%',
+        borderRadius: 16,
+        overflow: 'hidden',
+        boxShadow: 'none',
+        '& .MuiPaper-root': {
+            boxShadow: 'none',
+        },
+        '& .MuiTableCell-root': {
+            padding: '12px',
+        },
+    },
+    scrollContainer: {
+        flex: 1,
+        overflowX: 'auto',
+        overflowY: 'visible',
+        position: 'relative',
+        '&::-webkit-scrollbar': {
+            height: 8,
+        },
+    },
+    table: {
+        borderCollapse: 'separate',
+        borderSpacing: 0,
+        width: 'auto',
+    },
+    headerCell: {
+        fontFamily: 'Inter',
+        background: '#F6F8FA',
+        borderBottom: '1px solid #e3e3e3',
+        borderRight: '1px solid #e3e3e3',
+        fontWeight: 600,
+        fontSize: '14px',
+        color: '#000000',
+        lineHeight: '150%',
+        letterSpacing: '0px',
+        textAlign: 'center',
+        whiteSpace: 'nowrap',
+        padding: '12px 8px',
+    },
+    cell: {
+        fontFamily: 'Inter',
+        borderBottom: '1px solid #e3e3e3',
+        borderRight: '1px solid #e3e3e3',
+        verticalAlign: 'top',
+        padding: '12px',
+        fontSize: '14px',
+        fontWeight: 400,
+        color: '#000000',
+        lineHeight: '150%',
+    },
+    goalBox: {
+        background: '#F2F6FA',
+        border: '1px solid #e3e3e3',
+        borderRadius: 8,
+        padding: '8px 10px',
+        marginBottom: 6,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 6,
+    },
+    goalCode: {
+        fontFamily: 'Inter',
+        color: '#005FAF',
+        fontSize: '12px',
+        fontWeight: 500,
+        lineHeight: '150%',
+        letterSpacing: '0px',
+    },
+    stickyLeft: {
+        position: 'sticky',
+        left: 0,
+        background: '#fff',
+        zIndex: 10,
+        borderRight: 'none',
+        // Draw a separator that stays above content while scrolling
+        '&::after': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            width: 1,
+            height: '100%',
+            background: '#e3e3e3',
+            transform: 'scaleX(0)',
+            transformOrigin: 'right',
+            willChange: 'transform',
+            pointerEvents: 'none',
+        },
+    },
+    stickyLeftSecond: {
+        position: 'sticky',
+        left: 180, // bằng width cột 1
+        background: '#fff',
+        zIndex: 9,
+        borderRight: 'none',
+        // Ensure both left and right separators persist above scrolled content
+        '&::before': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+            width: 1,
+            height: '100%',
+            background: '#e3e3e3',
+            // transform: 'scaleX(0.5)',
+            transformOrigin: 'left',
+            willChange: 'transform',
+            pointerEvents: 'none',
+        },
+        '&::after': {
+            content: '""',
+            position: 'absolute',
+            top: 0,
+            right: 0,
+            width: 1,
+            height: '100%',
+            background: '#e3e3e3',
+            // transform: 'scaleX(0.5)',
+            transformOrigin: 'right',
+            willChange: 'transform',
+            pointerEvents: 'none',
+        },
+    },
+    colWidth1: {
+        width: 180,
+        minWidth: 180,
+        maxWidth: 180,
+    },
+    colWidth2: {
+        width: 300,
+        minWidth: 300,
+        maxWidth: 300,
+    },
+    headerSticky: {
+        position: 'sticky',
+        top: 0,
+        zIndex: 7,
+        background: '#F6F8FA',
+    },
+    headerStickyLeft: {
+        position: 'sticky',
+        top: 0,
+        zIndex: 11,
+        background: '#F6F8FA',
+    },
+    monthCell: {
+        background: '#fff',
+        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #e3e3e3',
+    },
+    monthCol: {
+        width: 350,
+        minWidth: 350,
+        maxWidth: 350,
+    },
+    monthBorderBottom: {
+        borderBottom: '1px solid #e3e3e3',
+    },
+    leftHeaderSpacer: {
+        background: '#fff',
+    },
+    reopenBtn: {
+        position: 'absolute',
+        top: 17,
+        right: 0,
+        zIndex: 12,
+        cursor: 'pointer',
+        userSelect: 'none',
+    },
+}));
+
+// months sẽ được tạo động từ targetMonthList prop
+
+// New data model: each yearly goal can have its own monthly goals
+const data = [
+    {
+        cnnv: '[CNTT.001] Phát triển ứng dụng',
+        yearGoal: [
+            {
+                title: 'Triển khai thành công dự án chiến lược',
+                code: 'Y.001',
+                months: {
+                    1: [
+                        { title: '[DW] Hoàn thành Thiết kế DA data warehouse', code: 'MT.001.01' },
+                        { title: 'Hoàn thành Khảo sát data warehouse', code: 'MT.001.02' },
+                    ],
+                    2: [
+                        { title: 'Hoàn thành thiết kế Super App', code: 'MT.001.03' },
+                    ],
+                    4: [{ title: '[DW] Hoàn thành giai đoạn phát triển', code: 'MT.001.07' }],
+                },
+            },
+            {
+                title: 'Chuẩn hóa quy trình phát triển',
+                code: 'Y.002',
+                months: {
+                    2: [
+                        { title: 'Hoàn thành thiết kế SAP', code: 'MT.001.04' },
+                        { title: '[DW] Hoàn thành Chuẩn hóa dữ liệu', code: 'MT.001.05' },
+                    ],
+                    3: [{ title: 'Hoàn thành phát triển Super app', code: 'MT.001.06' }],
+                },
+            },
+        ],
+    },
+    {
+        cnnv: '[CNTT.002] Hạ tầng CNTT',
+        yearGoal: [
+            {
+                title: 'Đảm bảo các hệ thống CNTT ổn định',
+                code: 'Y.100',
+                months: { 1: [{ title: 'Đảm bảo các hệ thống CNTT ổn định', code: 'MT.003.01' }] },
+            },
+            { title: 'Tối ưu chi phí vận hành', code: 'Y.101', months: {} },
+        ],
+    },
+    { cnnv: '[CNTT.003] Phân tích nghiệp vụ', yearGoal: [] },
+    { cnnv: '[CNTT.004] Kiến trúc và Quy hoạch', yearGoal: [] },
+];
+
+export default function GoalTableView(props) {
+    const { objectiveData, listMissionFunction, targetMonthList } = props;
+    const classes = useStyles();
+    const [showMonths, setShowMonths] = React.useState(true);
+    
+    // Tạo danh sách tháng động từ targetMonthList
+    const months = React.useMemo(() => {
+        if (!targetMonthList || targetMonthList.length === 0) {
+            // Fallback về 12 tháng mặc định
+            return Array.from({ length: 12 }, (_, i) => ({
+                number: i + 1,
+                label: `Tháng ${i + 1}`,
+                periodId: i + 1,
+                description: `Tháng ${i + 1}`
+            }));
+        }
+        
+        // Map từ targetMonthList API
+        return targetMonthList.map((item, index) => ({
+            number: index + 1,
+            label: item.description || `Tháng ${index + 1}`,
+            periodId: item.periodId || (index + 1),
+            description: item.description
+        }));
+    }, [targetMonthList]);
+    
+    // Tính toán có nên expand table width hay không dựa trên số cột
+    const shouldExpandTable = React.useMemo(() => {
+        if (!showMonths) return true; // ✅ Khi collapse, expand để fill container
+        // Nếu số cột <= 4 (2 cố định + <= 2 cột tháng), expand table để fill container
+        return months.length <= 4;
+    }, [showMonths, months.length]);
+    
+    // Transform objectiveData sang format view cần
+    const transformedData = React.useMemo(() => {
+        if (!objectiveData || !listMissionFunction) {
+            return data; // Fallback về data tĩnh
+        }
+        
+        // Group objective_years theo type_id
+        const groupedByType = {};
+        (objectiveData.objective_years || []).forEach(yearObj => {
+            const typeId = yearObj.type_id;
+            if (!groupedByType[typeId]) {
+                groupedByType[typeId] = [];
+            }
+            groupedByType[typeId].push(yearObj);
+        });
+        
+        // Build data cho từng function/task
+        const result = [];
+        
+        // Duyệt qua tất cả function/task có trong listMissionFunction
+        const flattenTasks = (tasks, level = 0) => {
+            const flattened = [];
+            (tasks || []).forEach(task => {
+                flattened.push(task);
+                // API mới dùng type_data thay vì children
+                if (task.type_data && task.type_data.length > 0) {
+                    flattened.push(...flattenTasks(task.type_data, level + 1));
+                } else if (task.children && task.children.length > 0) {
+                    // Fallback cho API cũ
+                    flattened.push(...flattenTasks(task.children, level + 1));
+                }
+            });
+            return flattened;
+        };
+        
+        const allTasks = flattenTasks(listMissionFunction);
+        
+        // Helper: Tính số lượng mục tiêu năm cho task (bao gồm cả children)
+        const calculateCount = (task) => {
+            let count = (groupedByType[task.id] || []).length;
+            
+            // Nếu task có type_data (children), cộng thêm count của children
+            if (task.type_data && task.type_data.length > 0) {
+                task.type_data.forEach(child => {
+                    count += calculateCount(child);
+                });
+            } else if (task.children && task.children.length > 0) {
+                task.children.forEach(child => {
+                    count += calculateCount(child);
+                });
+            }
+            
+            return count;
+        };
+        
+        allTasks.forEach(task => {
+            const yearGoals = groupedByType[task.id] || [];
+            
+            // Transform year goals
+            const transformedYearGoals = yearGoals.map(yearObj => {
+                // Transform month data
+                const monthsData = {};
+                (yearObj.detail_data || []).forEach(monthPeriod => {
+                    // Tìm month number tương ứng với period_id trong targetMonthList
+                    const monthIndex = targetMonthList?.findIndex(m => m.periodId === monthPeriod.monthly_period_id);
+                    const monthNumber = monthIndex !== -1 ? monthIndex + 1 : monthPeriod.monthly_period_id;
+                    
+                    monthsData[monthNumber] = (monthPeriod.detail_data || []).map(item => ({
+                        title: item.name, // Chỉ hiển thị tên (ví dụ: "sdfsdf")
+                        code: item.code,  // Mã riêng (ví dụ: "MT.30000002.2026.00.01.01")
+                        tooltip: item.code ? `${item.name} - ${item.code}` : item.name, // Tooltip: "Tên - Mã"
+                    }));
+                });
+                
+                // Mục tiêu năm: API trả về {code, name} riêng biệt
+                return {
+                    title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
+                    code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
+                    tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
+                    months: monthsData
+                };
+            });
+            
+            // Tính số lượng giống TaskList (bao gồm cả children nếu có)
+            const taskCount = calculateCount(task);
+            
+            // Chỉ thêm vào result nếu có year goals HOẶC cần hiển thị tất cả tasks
+            // Để giống ảnh mẫu, hiển thị tất cả tasks kể cả khi không có year goals
+            result.push({
+                cnnv: `[${task.code}] ${task.name}`,
+                yearGoal: transformedYearGoals,
+                yearGoalCount: taskCount // Số lượng tổng (bao gồm cả children)
+            });
+        });
+        
+        return result.length > 0 ? result : data; // Fallback về data tĩnh nếu không có
+    }, [objectiveData, listMissionFunction, targetMonthList]);
+
+    return (
+        <Paper className={classes.root}>
+            <Box
+                className={classes.scrollContainer}
+                style={{ 
+                    overflowX: showMonths ? 'auto' : 'hidden',
+                }}
+            >
+                {!showMonths && (
+                    <Box
+                        className={classes.reopenBtn}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setShowMonths(true);
+                        }}
+                        title='Hiện mục tiêu tháng'
+                    >
+                        <svg
+                            width='19'
+                            height='19'
+                            viewBox='0 0 19 19'
+                            fill='none'
+                            xmlns='http://www.w3.org/2000/svg'
+                        >
+                            <path
+                                d='M9.63623 13.2499L6.02263 9.03398L9.63623 4.81812'
+                                stroke='#151515'
+                                stroke-width='1.5'
+                                stroke-linecap='round'
+                                stroke-linejoin='round'
+                            />
+                            <path
+                                d='M12.0452 13.2499L8.43156 9.03398L12.0452 4.81812'
+                                stroke='#151515'
+                                stroke-width='1.5'
+                                stroke-linecap='round'
+                                stroke-linejoin='round'
+                            />
+                        </svg>
+                    </Box>
+                )}
+                <Table
+                    className={classes.table}
+                    size='small'
+                    style={{ 
+                        marginTop: 0,
+                        width: shouldExpandTable ? '100%' : 'auto',
+                        minWidth: shouldExpandTable ? '100%' : 'max-content',
+                        tableLayout: shouldExpandTable ? 'fixed' : 'auto',
+                    }}
+                >
+                    <TableHead>
+                        {/* --- Hàng 1: Tiêu đề nhóm --- */}
+                        <TableRow>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth1} goal-table-header-sticky-col-1`}
+                            >
+                                CNNV
+                            </TableCell>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth2} goal-table-header-sticky-col-2`}
+                            >
+                                Mục tiêu năm
+                            </TableCell>
+                            {showMonths ? (
+                                <TableCell
+                                    className={`${classes.headerCell} ${classes.headerSticky}`}
+                                    align='left'
+                                    colSpan={months.length}
+                                    style={{ textAlign: 'left', whiteSpace: 'nowrap' }}
+                                >
+                                    <Box
+                                        display='inline-flex'
+                                        alignItems='center'
+                                        style={{ gap: 8 }}
+                                    >
+                                        <span
+                                            role='button'
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                                setShowMonths(false);
+                                            }}
+                                            style={{
+                                                transform: 'translateY(3px)',
+                                            }}
+                                        >
+                                            <svg
+                                                width='19'
+                                                height='19'
+                                                viewBox='0 0 19 19'
+                                                fill='none'
+                                                xmlns='http://www.w3.org/2000/svg'
+                                            >
+                                                <path
+                                                    d='M8.43164 13.2499L12.0452 9.03398L8.43164 4.81812'
+                                                    stroke='#151515'
+                                                    stroke-width='1.5'
+                                                    stroke-linecap='round'
+                                                    stroke-linejoin='round'
+                                                />
+                                                <path
+                                                    d='M6.02246 13.2499L9.63606 9.03398L6.02246 4.81812'
+                                                    stroke='#151515'
+                                                    stroke-width='1.5'
+                                                    stroke-linecap='round'
+                                                    stroke-linejoin='round'
+                                                />
+                                            </svg>
+                                        </span>
+                                        <span style={{ fontWeight: 600 }}>Kỳ kế hoạch</span>
+                                    </Box>
+                                </TableCell>
+                            ) : null}
+                        </TableRow>
+
+                        {/* --- Hàng 2: Tháng 1 - 12 --- */}
+                        {showMonths ? (
+                            <TableRow>
+                                <TableCell
+                                    className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-1`}
+                                />
+                                <TableCell
+                                    className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-2`}
+                                />
+                                {months.map((m) => (
+                                    <TableCell 
+                                        key={m.number} 
+                                        className={`${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                        style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
+                                    >
+                                        {m.label}
+                                    </TableCell>
+                                ))}
+                            </TableRow>
+                        ) : null}
+                    </TableHead>
+
+                    <TableBody>
+                        {transformedData.map((row, i) => {
+                            const goals = Array.isArray(row.yearGoal) && row.yearGoal.length > 0
+                                ? row.yearGoal
+                                : [{ title: '', code: '', months: {} }];
+                            return goals.map((goal, gi) => (
+                                <TableRow key={`${i}-${gi}`}>
+                                    {/* Cột cố định 1 - chỉ hiển thị ở dòng đầu */}
+                                    <TableCell
+                                        className={showMonths ? 'goal-table-sticky-col-1' : ''}
+                                        style={{
+                                            fontFamily: 'Inter',
+                                            width: showMonths ? '180px' : '50%',
+                                            minWidth: showMonths ? '180px' : '50%',
+                                            maxWidth: showMonths ? '180px' : '50%',
+                                            borderBottom: '1px solid #e3e3e3',
+                                            borderRight: '1px solid #e3e3e3',
+                                            verticalAlign: 'top',
+                                            padding: '12px',
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#000000',
+                                            lineHeight: '150%',
+                                        }}
+                                    >
+                                        {gi === 0 ? (
+                                            <Box display="flex" alignItems="center" gap="8px">
+                                                <Typography 
+                                                    variant="body2"
+                                                    style={{
+                                                        fontFamily: 'Inter',
+                                                        fontSize: '14px',
+                                                        fontWeight: 600,
+                                                        color: '#000000',
+                                                        lineHeight: '150%',
+                                                        letterSpacing: '0px',
+                                                    }}
+                                                >
+                                                    {row.cnnv}
+                                                </Typography>
+                                                <Box
+                                                    style={{
+                                                        backgroundColor: '#E8E8E8',
+                                                        color: '#677383',
+                                                        fontSize: '12px',
+                                                        fontWeight: 500,
+                                                        padding: '2px 10px',
+                                                        borderRadius: '12px',
+                                                        minWidth: '24px',
+                                                        textAlign: 'center',
+                                                    }}
+                                                >
+                                                    {row.yearGoalCount || 0}
+                                                </Box>
+                                            </Box>
+                                        ) : ''}
+                                    </TableCell>
+
+                                    {/* Mục tiêu năm theo từng dòng */}
+                                    <TableCell
+                                        className={showMonths ? 'goal-table-sticky-col-2' : ''}
+                                        style={{
+                                            fontFamily: 'Inter',
+                                            width: showMonths ? '300px' : '50%',
+                                            minWidth: showMonths ? '300px' : '50%',
+                                            maxWidth: showMonths ? '300px' : '50%',
+                                            borderBottom: '1px solid #e3e3e3',
+                                            borderRight: '1px solid #e3e3e3',
+                                            verticalAlign: 'top',
+                                            padding: '12px',
+                                            fontSize: '14px',
+                                            fontWeight: 400,
+                                            color: '#000000',
+                                            lineHeight: '150%',
+                                        }}
+                                    >
+                                        {(goal.title || goal.code) ? (
+                                            <Box className={classes.goalBox}>
+                                                <Typography 
+                                                    variant='body2'
+                                                    style={{
+                                                        fontFamily: 'Inter',
+                                                        fontSize: '14px',
+                                                        fontWeight: 400,
+                                                        color: '#000000',
+                                                        lineHeight: '150%',
+                                                        letterSpacing: '0px',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        wordBreak: 'break-word'
+                                                    }}
+                                                    title={goal.code ? `${goal.title} - ${goal.code}` : goal.title}
+                                                >
+                                                    {goal.title}
+                                                </Typography>
+                                            </Box>
+                                        ) : null}
+                                    </TableCell>
+
+                                    {/* Các tháng theo từng mục tiêu */}
+                                    {showMonths && months.map((month) => (
+                                        <TableCell
+                                            key={month.number}
+                                            className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                            style={{ 
+                                                borderBottom: '1px solid #e3e3e3',
+                                                ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
+                                            }}
+                                        >
+                                            {goal.months && goal.months[month.number] && goal.months[month.number].length > 0 ? (
+                                                goal.months[month.number].map((g, gIdx) => (
+                                                    <Box key={gIdx} className={classes.goalBox}>
+                                                        <Typography 
+                                                            variant='body2'
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontSize: '14px',
+                                                                fontWeight: 400,
+                                                                color: '#000000',
+                                                                lineHeight: '150%',
+                                                                letterSpacing: '0px',
+                                                                display: '-webkit-box',
+                                                                WebkitLineClamp: 3,
+                                                                WebkitBoxOrient: 'vertical',
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                wordBreak: 'break-word'
+                                                            }}
+                                                            title={g.tooltip || g.title}
+                                                        >
+                                                            {g.title}
+                                                        </Typography>
+                                                    </Box>
+                                                ))
+                                            ) : (
+                                                <span style={{ color: '#999', fontSize: '14px' }}></span>
+                                            )}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ));
+                        })}
+                    </TableBody>
+                </Table>
+            </Box>
+        </Paper>
+    );
+}
+

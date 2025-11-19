@@ -13,11 +13,16 @@ import {
     API_GET_TARGET_YEAR_BY_REQUEST_TYPE,
     API_GET_CHILD_TARGET,
     API_CREATE_OBJECTIVE,
+    API_UPDATE_OBJECTIVE,
+    API_CREATE_NEW_VERSION,
     API_GET_TARGET_MONTH,
     API_GET_CLONE_TARGET,
     API_EXPORT_EXCEL_TARGET,
     API_SEARCH_TARGET_YEAR,
     API_CREATE_REQUEST_TARGET,
+    API_CHECK_CREATE_OBJECTIVE,
+    API_GET_MONTHLY_PERIOD_LIST,
+    API_SUBMIT_OBJECTIVE_REQUEST,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -73,6 +78,14 @@ export const createObjectiveApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_OBJECTIVE, data);
 };
 
+export const updateObjectiveApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_OBJECTIVE, data);
+};
+
+export const createNewVersionApi = (data) => {
+    return axiosBodyToAPI('POST', API_CREATE_NEW_VERSION, data);
+};
+
 //GET TARGET MONTH
 export const getTargetMonthApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_TARGET_MONTH, data);
@@ -96,4 +109,19 @@ export const searchTargetApi = (data) => {
 //API_CREATE_REQUEST_TARGET
 export const craeteRequestTargetApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_REQUEST_TARGET, data);
+};
+
+//API_CHECK_CREATE_OBJECTIVE
+export const checkCreateObjectiveApi = (data) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_OBJECTIVE, data);
+};
+
+//API_GET_MONTHLY_PERIOD_LIST
+export const getMonthlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_MONTHLY_PERIOD_LIST, data);
+};
+
+//API_SUBMIT_OBJECTIVE_REQUEST
+export const submitObjectiveRequestApi = (data) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_OBJECTIVE_REQUEST, data);
 };

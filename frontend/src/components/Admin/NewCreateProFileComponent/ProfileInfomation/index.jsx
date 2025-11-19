@@ -503,7 +503,7 @@ const ProfileInfomation = (props) => {
 
     // Check if selected topic requires PO code
     const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && topicsWithPOCode.includes(selectedTopic?.data?.code);
+        return !isLoadingPOCode && Array.isArray(topicsWithPOCode) && topicsWithPOCode.includes(selectedTopic?.data?.code);
     }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     // Update isRequirePOCode field in form when requirement changes
@@ -1073,8 +1073,8 @@ const ProfileInfomation = (props) => {
                                 placeHolder={t('chon_phong_ban_yeu_cau')}
                             />
                         </Grid>
-
-                        <Grid md={4} xs={12}>
+                                    {/* tạm ẩn đi. có thể sẽ dùng đến trong tương lai */}
+                        {/* <Grid md={4} xs={12}>
                             <Box className={classes.boxSelect}>
                                 <ProjectTreeSelect
                                     control={control}
@@ -1094,9 +1094,9 @@ const ProfileInfomation = (props) => {
                                     }}
                                 />
                             </Box>
-                        </Grid>
+                        </Grid> */}
                         <Grid md={4} item xs={12}>
-                            <Box style={{marginTop: 16}} className={classes.boxSelect}>
+                            <Box className={classes.boxSelect}>
                                 <NumericInputField
                                     title='Số lượng'
                                     control={control}
@@ -1108,7 +1108,7 @@ const ProfileInfomation = (props) => {
                                     isInteger
                                     decimalPlaces={0}
                                     styleInput={{
-                                        marginTop: 10,
+                                        marginTop: 12,
                                         minHeight: 40,
                                     }}
                                     styleTitle={{

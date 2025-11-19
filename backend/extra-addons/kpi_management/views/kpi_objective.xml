@@ -6,10 +6,13 @@
         <field name="arch" type="xml">
             <tree>
                 <field name="version"/>
-                <field name="year"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="yearly_period_id"/>
                 <field name="department_id"/>
                 <field name="state"/>
-                <field name="old_version_id"/>
+                <field name="old_version_id" optional="hide"/>
+                <field name="edit_type" optional="hide"/>
             </tree>
         </field>
     </record>
@@ -24,25 +27,37 @@
                 <sheet>
                     <group>
                         <field name="version"/>
-                        <field name="year"/>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="yearly_period_id"/>
+                        <field name="service_ids" widget="many2many_tags"/>
                         <field name="department_id"/>
-                        <field name="state"/>
                         <field name="old_version_id"/>
+                        <field name="edit_type"/>
                     </group>
                     <notebook>
                         <page name="item" string="Mục tiêu năm">
                             <field name="item_ids">
-                                <tree editable="bottom">
-                                    <field name="type_id"/>
-                                    <field name="year_objective_code"/>
+                                <tree>
                                     <field name="year_objective_name"/>
+                                    <field name="year_objective_code"/>
+                                    <field name="type_id"/>
+                                    <field name="service_id"/>
                                 </tree>
                             </field>
                         </page>
                         <page name="objective_month" string="Mục tiêu tháng">
                             <field name="objective_month_ids">
-                                <tree editable="bottom">
-                                    <field name="month"/>
+                                <tree>
+                                    <field name="monthly_period_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="request_ids" string="Tờ trình">
+                            <field name="request_ids">
+                                <tree>
+                                    <field name="name"/>
+                                    <field name="name_request"/>
                                 </tree>
                             </field>
                         </page>
@@ -58,14 +73,18 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="month"/>
-                        <field name="item_ids">
-                            <tree editable="bottom">
-                                <field name="month_objective_code"/>
-                                <field name="month_objective_name"/>
-                            </tree>
-                        </field>
+                        <field name="monthly_period_id"/>
                     </group>
+                    <notebook>
+                        <page name="item_ids" string="Mục tiêu cụ thể trong kỳ">
+                            <field name="item_ids">
+                                <tree>
+                                    <field name="month_objective_code"/>
+                                    <field name="month_objective_name"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
                 </sheet>
             </form>
         </field>

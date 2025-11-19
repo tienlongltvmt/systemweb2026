@@ -1,16 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
+import { Box, Typography } from '@material-ui/core';
 import FilterTargetList from './FilterTargetList';
 import ActionTargetList from './ActionTargetList';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
-import getChildrenColumns from './ChildrenColumns';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
-import TextFieldDefault from '@commons/TextFieldDefault';
 import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -21,6 +19,8 @@ import {
     createObjective,
     deleteTargetAction,
     getTargetListAction,
+    checkCreateObjective,
+    createNewVersion,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
@@ -29,6 +29,30 @@ import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { convertDataList } from '@constants/shared';
+import PopupSelectYear from './PopupSelectYear';
+import PopupConfirm1 from './PopupConfirm1';
+import PopupConfirm2 from './PopupConfirm2';
+import PopupChooseEditType from './PopupChooseEditType';
+
+
+// import TextFieldDefault from '@commons/TextFieldDefault';
+
+
+// Helper function để convert service_ids sang string cho URL
+const convertServiceIdsToString = (serviceIds) => {
+    if (!serviceIds) return '';
+    
+    if (Array.isArray(serviceIds)) {
+        // Nếu phần tử đầu tiên là object, extract .id
+        if (serviceIds.length > 0 && typeof serviceIds[0] === 'object') {
+            return serviceIds.map(s => s.id || s).join(',');
+        }
+        // Mảng số thuần
+        return serviceIds.join(',');
+    }
+    
+    return String(serviceIds);
+};
 
 export default function TargetList() {
     const history = useHistory();
@@ -79,14 +103,245 @@ export default function TargetList() {
     const [page, setPage] = React.useState(1);
     const [selected, setSelected] = useState([]);
 
-    const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
     const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
+    const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
+    const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
+    const [openConfirmModal2, setOpenConfirmModal2] = useToggle(false);
+    const [openPopupChooseEditType, setOpenPopupChooseEditType] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [idEdit, setIdEdit] = useState(null);
+    const [paramUrlEdit, setParamUrlEdit] = useState({
+        service_id: null,
+        yearly_period_id: null,
+        department_id: null,
+        department_name: null,
+        department_code: null,
+        yearly_period_year: null,
+    });
+    const [existingObjectiveData, setExistingObjectiveData] = useState(null);
+
+    // const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
+
+
+    // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
+    const handleOpenSelectYear = () => {
+        setOpenSelectYearModal(true);
+    };
+
+    // Hàm đóng dialog chọn kỳ năm
+    const handleCloseSelectYear = () => {
+        setOpenSelectYearModal(false);
+    };
+
+    // Hàm xử lý khi submit từ PopupSelectYear
+    const handleSubmitPopupSelectYear = (data) => {
+        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_ids } = data;
+        
+        console.log('[TargetList] handleSubmitPopupSelectYear - service_ids received:', service_ids);
+
+
+        // Tạo params để gọi API với yearly_period_id fix cứng là 1
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                yearly_period_id: yearly_period_id,
+            },
+        };
+
+        
+
+        // Callback sau khi call API thành công
+        const callback = (responseData) => {
+            let caseCheck = responseData.case;
+
+            switch(caseCheck){
+                case 1:
+                    setOpenConfirmModal1(true);
+                    setIdEdit(responseData.record_id.id);
+                    setParamUrlEdit({
+                        service_ids, // Lưu mảng
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                    })
+                    break;
+                case 2:
+                    // Lưu thông tin mục tiêu đã tồn tại
+                    setExistingObjectiveData(responseData.current_version_data || null);
+                    setOpenConfirmModal2(true);
+                    break;
+                case 3:
+                    // Xóa draft cũ từ localStorage trước khi navigate đến màn create
+                    // service_ids là mảng từ popup, join thành string cho URL
+                    const serviceIdStr = service_ids.join(',');
+                    const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
+                    try {
+                        localStorage.removeItem(draftKey);
+                    } catch (error) {
+                        console.error('Error clearing draft:', error);
+                    }
+                    
+                    history.push({
+                        pathname: `${PATH_ROUTE.createTarget}/null`, // Luôn dùng 'null' cho case tạo mới
+                        search: `?service_id=${serviceIdStr}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
+                        state: {
+                            componentType: COMPONENT_TYPE.CREATE,
+                            departmentInfo: {
+                                department_id,
+                                department_name,
+                                department_code,
+                                yearly_period_year,
+                                yearly_period_description, // Thêm description
+                            },
+                        },
+                    });
+                    break;
+                default:
+                    break;
+            }
+            // Mở dialog xác nhận
+            // setOpenConfirmModal1(true);
+        };
+
+        // Dispatch action để gọi API
+        dispatch(checkCreateObjective({ params, callback }));
+    };
+
+    // Hàm mở dialog xác nhận
+    const handleOpenConfirm = () => {
+        // setOpenConfirmModal1(true);
+    };
+
+    const handleOpenPopupChooseEditType = () => {
+        setOpenConfirmModal2(false);
+        // Không clear existingObjectiveData ở đây vì cần truyền sang popup tiếp theo
+        setOpenPopupChooseEditType(true);
+    };
+
+    // Hàm đóng dialog xác nhận
+    const handleCloseConfirm1 = () => {
+        setOpenConfirmModal1(false);
+        setIdEdit(null);
+        setParamUrlEdit({
+            service_id: null,
+            yearly_period_id: null,
+            department_id: null,
+            department_name: null,
+            department_code: null,
+            yearly_period_year: null,
+        });
+    };
+
+    const handleOpenConfirm1 = () => {
+        const serviceIdStr = convertServiceIdsToString(paramUrlEdit.service_ids);
+        
+        history.push({
+            pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            state: {
+                componentType: COMPONENT_TYPE.EDIT,
+                departmentInfo: {
+                    department_id: paramUrlEdit.department_id,
+                    department_name: paramUrlEdit.department_name,
+                    department_code: paramUrlEdit.department_code,
+                    yearly_period_year: paramUrlEdit.yearly_period_year,
+                    yearly_period_description: paramUrlEdit.yearly_period_description, // Thêm description
+                },
+            },
+        });
+    };
+
+    const handleEditTargets = (event) => {
+        setIdEdit(event.id);
+        
+        const serviceIdStr = convertServiceIdsToString(event.service_ids);
+        
+        setParamUrlEdit({
+            service_ids: event.service_ids, // Lưu mảng (giữ nguyên format)
+            yearly_period_id: event.yearly_period_id.id,
+            department_id: event.department_id.id,
+            department_name: event.department_id.name,
+            department_code: event.department_id.code,
+            yearly_period_year: event.yearly_period_id.year,
+        });
+
+        history.push({
+            pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
+            state: {
+                componentType: COMPONENT_TYPE.EDIT,
+                departmentInfo: {
+                    department_id: event.department_id.id,
+                    department_name: event.department_id.name,
+                    department_code: event.department_id.code,
+                    yearly_period_year: event.yearly_period_id.year,
+                },
+            },
+        });
+    };
+
+    const handleClickVersion = (row) => {
+        const serviceIdStr = convertServiceIdsToString(row.service_ids);
+        
+        // Navigate đến màn preview
+        history.push({
+            pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
+            search: `?service_id=${serviceIdStr}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
+            state: {
+                backUrl: PATH_ROUTE.targetList,
+            }
+        });
+    };
+
+    const submissionCode = (row) => {
+        history.push(`${PATH_ROUTE.detailRequestNew}/${row?.request_id?.id}`);
+    };
+
+    const handleCloseConfirm2 = () => {
+        setOpenConfirmModal2(false);
+        // Không clear data ở đây vì có thể user click "Nâng cấp" để sang popup tiếp theo
+        // Data sẽ được clear ở PopupChooseEditType (popup cuối cùng)
+    };
+
+    const handleClosePopupChooseEditType = () => {
+        setOpenPopupChooseEditType(false);
+        setExistingObjectiveData(null);
+    };
+
+    // Handler tạo version mới
+    const handleCreateNewVersion = (upgradeData) => {
+        const callback = (responseData) => {
+            const serviceIdStr = convertServiceIdsToString(responseData.record.service_ids);
+            
+            history.push({
+                pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
+                search: `?service_id=${serviceIdStr}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.EDIT,
+                    editType: upgradeData.params.edit_type, // Lưu loại chỉnh sửa
+                    departmentInfo: {
+                        department_id: responseData.record.department_id.id,
+                        department_name: responseData.record.department_id.name,
+                        department_code: responseData.record.department_id.code,
+                        yearly_period_year: responseData.record.yearly_period_id.year,
+                    },
+                },
+            });
+        };
+        
+        dispatch(createNewVersion({ params: upgradeData, callback }));
+    };
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        planningYear: '',
+        service: '',
+        yearlyPeriod: '',
+        term: '', // Kỳ năm từ SelectWithPagination
         status: '',
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
@@ -114,10 +369,15 @@ export default function TargetList() {
             login: userInfo.login,
             params: {
                 filter_conditions: {
-                    keyword: searchParams.searchText,
-                    year: searchParams.planningYear ? searchParams.planningYear.getFullYear() : '',
+                    keyword: searchParams.searchText || '',
                     department_ids: searchParams.unit?.id
                         ? [Number(searchParams.unit?.id || '')]
+                        : null,
+                    yearly_period_ids: searchParams.term?.id
+                        ? [Number(searchParams.term?.id || '')]
+                        : null,
+                    service_ids: searchParams.service?.id
+                        ? [Number(searchParams.service?.id || '')]
                         : null,
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
@@ -151,7 +411,7 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton, targetList), [targetList]);
+    const cols = React.useMemo(() => columns(clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -184,61 +444,28 @@ export default function TargetList() {
         if(canSearchWhenSelectOption){
             handleSearch();
         }
-    }, [searchParams.unit, searchParams.status, searchParams.planningYear,]);
+    }, [searchParams.status, searchParams.term, searchParams.service]); // Auto search khi thay đổi status, term, service
 
-    useEffect(()=>{
-        if(userInfo?.department_id){
-            const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
-            setSearchParams({
-                ...searchParams,
-                unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-            });
-            setCanSearchWithUnit(true);
-        }
-    },[userInfo?.department_id, userProfile?.department_code]);
-
-    const renderMonthCell = (items = []) => {
-        if (!Array.isArray(items) || items.length === 0) return <></>;
-        return (
-            <Box display={'flex'} flexDirection={'column'} className='month-cell'>
-                {items.map((it) => (
-                    <Typography key={it.id}>{it.title}</Typography>
-                ))}
-            </Box>
-        );
-    };
-
-    const findParentIdByChildId = (data, childId) =>
-        data.find((item) => item.children?.some((child) => child.id === childId))?.id || null;
+    // Bỏ auto filter đơn vị
+    // useEffect(()=>{
+    //     if(userInfo?.department_id){
+    //         const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
+    //         setSearchParams({
+    //             ...searchParams,
+    //             unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
+    //         });
+    //         setCanSearchWithUnit(true);
+    //     }
+    // },[userInfo?.department_id, userProfile?.department_code]);
+    
+    // Trigger fetch khi vào trang lần đầu
+    useEffect(() => {
+        setCanSearchWithUnit(true);
+    }, []);
 
     const getStateByRootId = (data, id) => {
         return data.find((item) => item.id === id)?.state || null;
     };
-
-    function findParentId(tree, childId) {
-        for (const parent of tree) {
-            if (Array.isArray(parent.children)) {
-            const found = parent.children.find(child => child.id === childId);
-                if (found) {
-                    return parent;
-                }
-            }
-        }
-        return null;
-    }
-
-    function findNodeById(tree, targetId) {
-        for (const node of tree) {
-            if (node.id === targetId) {
-                return node;
-            }
-            if (node.children && node.children.length > 0) {
-                const found = findNodeById(node.children, targetId);
-                if (found) return found;
-            }
-        }
-        return null;
-    }
 
     const handleContinue = React.useMemo(
     () =>
@@ -253,7 +480,9 @@ export default function TargetList() {
                 },
             });
 
-            setOpenNewTargetModal(false);
+            setOpenSelectYearModal(false);
+            // setOpenNewTargetModal(false);
+
         };
 
         const params = {
@@ -270,39 +499,21 @@ export default function TargetList() {
     [] 
     );
 
-    const handleClickRow = (id) => {
-        const isValidItem = targetList?.find(item => item.id === id);
-        if(isValidItem){
-            history.push({
-                    pathname: `${PATH_ROUTE.createTarget}/${id}`,
-                    state: {
-                        componentType: COMPONENT_TYPE.DETAIL,
-                        state: getStateByRootId(targetList, id),
-                    },
-            });
-        } else {
-            if (targetList?.length <= 0) return;
-            const nodeRootId = findParentIdByChildId(targetList, id);
-            const version = findParentId(targetList, id)?.version;
-            const year = findParentId(targetList, id)?.year;
-            const state = findParentId(targetList, id)?.state;
-            const item = findNodeById(targetList, id);
+    // const handleClickRow = (id) => {
+    //     const item = targetList?.find(target => target.id === id);
+    //     if (!item) return;
 
-            history.push({
-                pathname: `${PATH_ROUTE.createTarget}/${nodeRootId}`,
-                state: {
-                    componentType: COMPONENT_TYPE.TARGET_SUBMENU,
-                    dataTargetSubmenu: { ...item, nodeRootId, version, year, state },
-                    state: getStateByRootId(targetList, nodeRootId),
-                },
-            });
-        }
-    };
+    //     const serviceIdStr = convertServiceIdsToString(item.service_ids);
 
-    const childrenColumns = React.useMemo(
-        () => getChildrenColumns(renderMonthCell, handleClickRow),
-        [targetList]
-    );
+    //     // Navigate đến màn view và call API dựa vào id
+    //     history.push({
+    //         pathname: `${PATH_ROUTE.previewTarget}/${id}`,
+    //         search: `?service_id=${serviceIdStr}&yearly_period_id=${item.yearly_period_id?.id}&department_id=${item.department_id?.id}`,
+    //         state: {
+    //             backUrl: PATH_ROUTE.targetList,
+    //         }
+    //     });
+    // };
 
     const handleConfirmDeleteTarget = () => {
         setOpenDeleteTargetModal();
@@ -340,17 +551,18 @@ export default function TargetList() {
 
             <ActionTargetList
                 title='Danh sách mục tiêu'
-                handAddNew={setOpenNewTargetModal}
+                handAddNew={handleOpenSelectYear}
+                // handAddNew={setOpenNewTargetModal}
+
             />
 
             <CustomizedGroupTable
                 defaultCollapse
-                handleClickRow={handleClickRow}
+                // handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
                 setSelected={setSelected}
                 columns={cols}
-                childrenColumns={childrenColumns}
                 dataSource={targetList}
                 checkboxHeaderAlign={'center'}
                 checkboxCellAlign={'center'}
@@ -358,11 +570,13 @@ export default function TargetList() {
                 checkboxCellWidth={'56px'}
                 checkboxHeaderStyle={{ padding: '0' }}
                 checkboxCellStyle={{ padding: '0' }}
-                styleScrollX={{
-                    overflowX: 'auto',
-                    overflowY: 'auto',
-                    xl: { overflowX: 'hidden' },
-                }}
+                {...(Array.isArray(targetList) && targetList.length > 0 && {
+                  styleScrollX: {
+                      overflowX: 'auto',
+                      overflowY: 'auto',
+                      xl: { overflowX: 'auto' },
+                  }
+              })}
             />
 
             <CustomizePagination
@@ -373,8 +587,36 @@ export default function TargetList() {
                 total={totalDataTable}
             />
 
+            <PopupSelectYear
+                open={openSelectYearModal}
+                onClose={handleCloseSelectYear}
+                onOpenConfirm={handleOpenConfirm}
+                onSubmit={handleSubmitPopupSelectYear}
+            />
+
+            <PopupConfirm1
+                open={openConfirmModal1}
+                onClose={handleCloseConfirm1}
+                onOpenConfirm={handleOpenConfirm1}
+            />
+            <PopupConfirm2
+                open={openConfirmModal2}
+                onClose={handleCloseConfirm2}
+                onOpenConfirm={handleOpenPopupChooseEditType}
+                existingData={existingObjectiveData}
+            />
+
+            <PopupChooseEditType
+                open={openPopupChooseEditType}
+                onClose={handleClosePopupChooseEditType}
+                existingData={existingObjectiveData}
+                userInfo={userInfo}
+                onCreateNewVersion={handleCreateNewVersion}
+                // onOpenConfirm={handleOpenPopupChooseEditType}
+            />
+
             {/* Modal theem mục tiêu */}
-            <CommonDialog
+            {/* <CommonDialog
                 open={openNewTargetModal}
                 onClose={setOpenNewTargetModal}
                 nameDialog='Năm lập mục tiêu'
@@ -425,7 +667,7 @@ export default function TargetList() {
                         titleWrapperStyle={{ marginBottom: 12 }}
                     />
                 </Box>
-            </CommonDialog>
+            </CommonDialog> */}
 
             {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog

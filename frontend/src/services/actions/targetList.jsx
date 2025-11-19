@@ -246,11 +246,9 @@ export const getChildTargetActionFailed = (error) => ({
 });
 
 // CREATE_OBJECTIVE
-export const createObjective = (params) => ({
+export const createObjective = (payload) => ({
     type: targetListTypes.CREATE_OBJECTIVE,
-    payload: {
-        params,
-    },
+    payload,
 });
 
 export const createObjectiveSuccess = (params) => ({
@@ -262,6 +260,42 @@ export const createObjectiveSuccess = (params) => ({
 
 export const createObjectiveFalse = (error) => ({
     type: targetListTypes.CREATE_OBJECTIVE_FALSE,
+    payload: {
+        error,
+    },
+});
+
+export const updateObjective = (payload) => ({
+    type: targetListTypes.UPDATE_OBJECTIVE,
+    payload,
+});
+export const updateObjectiveSuccess = (params) => ({
+    type: targetListTypes.UPDATE_OBJECTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const updateObjectiveFalse = (error) => ({
+    type: targetListTypes.UPDATE_OBJECTIVE_FALSE,
+    payload: {
+        error,
+    },
+});
+
+export const createNewVersion = (params) => ({
+    type: targetListTypes.CREATE_NEW_VERSION,
+    payload: {
+        params,
+    },
+});
+export const createNewVersionSuccess = (params) => ({
+    type: targetListTypes.CREATE_NEW_VERSION_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const createNewVersionFalse = (error) => ({
+    type: targetListTypes.CREATE_NEW_VERSION_FALSE,
     payload: {
         error,
     },
@@ -339,4 +373,78 @@ export const createRequestTarget = (params) => ({
     payload: {
         params,
     },
+});
+
+// check create objective
+export const checkCreateObjective = (params, callback) => ({
+    type: targetListTypes.CHECK_CREATE_OBJECTIVE,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const checkCreateObjectiveSuccess = (params) => ({
+    type: targetListTypes.CHECK_CREATE_OBJECTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const checkCreateObjectiveFailed = (error) => ({
+    type: targetListTypes.CHECK_CREATE_OBJECTIVE_FAILED,
+    payload: {
+        error,
+    },
+});
+
+// get monthly period list
+export const getMonthlyPeriodList = (params) => ({
+    type: targetListTypes.GET_MONTHLY_PERIOD_LIST,
+    payload: {
+        params,
+    },
+});
+
+export const getMonthlyPeriodListSuccess = (params) => ({
+    type: targetListTypes.GET_MONTHLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getMonthlyPeriodListFailed = (error) => ({
+    type: targetListTypes.GET_MONTHLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+// submit objective request
+export const submitObjectiveRequest = ({ id, callback, errorCallback }) => ({
+    type: targetListTypes.SUBMIT_OBJECTIVE_REQUEST,
+    payload: {
+        params: { id }, // API nhận id
+        callback,
+        errorCallback,
+    },
+});
+
+export const submitObjectiveRequestSuccess = (params) => ({
+    type: targetListTypes.SUBMIT_OBJECTIVE_REQUEST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const submitObjectiveRequestFailed = (error) => ({
+    type: targetListTypes.SUBMIT_OBJECTIVE_REQUEST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+// Clear target detail data
+export const clearTargetDetailData = () => ({
+    type: targetListTypes.CLEAR_TARGET_DETAIL_DATA,
 });

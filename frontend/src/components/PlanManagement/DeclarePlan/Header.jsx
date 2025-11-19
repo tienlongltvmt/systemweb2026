@@ -10,9 +10,21 @@ import { useSelector } from 'react-redux';
 import { COMPONENT_TYPE } from '../constant';
 import { convertMonthYearToDate } from '../helper';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import moment from 'moment';
 
 export default function Header(props) {
-    const {  componentType, isReadOnly } = props;
+    const {
+        componentType,
+        isReadOnly,
+        planDataFromQuery,
+        departmentNameFromQuery,
+        planTimeFromQuery,
+        monthlyPeriodIdFromQuery,
+        monthlyPeriodNameFromQuery,
+        yearlyPeriodNameFromQuery,
+        id,
+        isCollapsed = false
+    } = props;
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const {
@@ -26,20 +38,68 @@ export default function Header(props) {
     });
 
     useEffect(() => {
-        if (detailData) {
-            setValue(
-                'planning',
-                convertMonthYearToDate(Number(detailData?.month), Number(detailData?.year))
-            );
-            setValue('oldVersion', detailData?.version);
-            setValue(
-                'cloneVersion',
-                // componentType === COMPONENT_TYPE.CLONE ? detailData?.old_version_id?.version : ''
-                detailData?.old_version_id?.version
-            );
+        if (detailData && id) {
+            // Case 1: Có id và detailData từ API get_detail
+            // Kỳ năm: Lấy từ yearly_period_id.description
+            const yearlyPeriod = detailData?.yearly_period_id?.description || '';
+            setValue('yearlyPeriod', yearlyPeriod);
+            
+            // Kỳ lập kế hoạch: Lấy từ monthly_period_id.description (VD: "Tháng 11")
+            const monthlyPeriodDescription = detailData?.monthly_period_id?.description || '';
+            setValue('planning', monthlyPeriodDescription);
+            
+            // Mã version: Lấy từ version
+            setValue('oldVersion', detailData?.version || '');
+            
+            // Version đã sao chép: Lấy từ old_version_id.version
+            setValue('cloneVersion', detailData?.old_version_id?.version || '');
+            
+            // Đơn vị: Lấy từ department_id.name
+            setValue('department', detailData?.department_id?.name || '');
+            
+            // Status
             setValue('boxStatus', detailData?.state);
+        } else if (!id && (departmentNameFromQuery || planTimeFromQuery)) {
+            // Case 2: Không có id (tạo mới) và có query params
+            // Fill data từ query params
+            
+            // Kỳ năm: Lấy từ yearlyPeriodNameFromQuery
+            setValue('yearlyPeriod', yearlyPeriodNameFromQuery || '');
+            
+            // Kỳ lập kế hoạch: Lấy từ monthlyPeriodNameFromQuery
+            setValue('planning', monthlyPeriodNameFromQuery || planTimeFromQuery || '');
+            
+            // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_id][năm].01
+            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+            let autoVersion = '';
+            if (planTimeFromQuery && monthlyPeriodIdFromQuery) {
+                // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
+                let year = '';
+                const yearMatch = planTimeFromQuery.match(/\d{4}/);
+                if (yearMatch) {
+                    year = yearMatch[0];
+                }
+                
+                // Lấy 2 số cuối của monthly_period_id
+                const periodId = Number(monthlyPeriodIdFromQuery);
+                const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+                
+                if (year && last2Digits) {
+                    autoVersion = `KH.${last2Digits}${year}.01`;
+                }
+            }
+            setValue('oldVersion', autoVersion);
+            
+            // Version đã sao chép: Trống
+            setValue('cloneVersion', '');
+            
+            // Đơn vị: Lấy từ departmentNameFromQuery
+            setValue('department', departmentNameFromQuery || '');
+            
+            // Status: draft
+            setValue('boxStatus', 'draft');
         }
-    }, [detailData, componentType]);
+    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery, yearlyPeriodNameFromQuery]);
 
     const getHeaderTitle = () => {
         return isReadOnly
@@ -49,8 +109,13 @@ export default function Header(props) {
 
 
     return (
-        <Box className='header-area'>
-            <Box style={{ marginBottom: '22px' }}>
+        <Box className='header-area' style={{
+            transition: 'all 0.3s ease-in-out'
+        }}>
+            <Box style={{ 
+                marginBottom: isCollapsed ? '10px' : '22px',
+                transition: 'margin-bottom 0.3s ease-in-out'
+            }}>
                 <Typography component={'h1'} className='header-title'>
                     {getHeaderTitle()}
                 </Typography>
@@ -80,38 +145,19 @@ export default function Header(props) {
                 </Box>
             </Box>
 
-            <Box className='flex-elm'>
+            <Box className='flex-elm' style={{
+                maxHeight: isCollapsed ? '0px' : '500px',
+                opacity: isCollapsed ? 0 : 1,
+                overflow: 'hidden',
+                transition: 'max-height 0.3s ease-in-out, opacity 0.3s ease-in-out',
+                display: 'flex'
+            }}>
                 <Box className='flex-input'>
-                    <DatePickerHelper
-                        title='Kỳ lập kế hoạch'
-                        control={control}
-                        name='planning'
-                        error=''
-                        placeholder='MM/YYYY'
-                        FormatDateConfig='MM/YYYY'
-                        labelMarginBottom={8}
-                        onlyMonthPicker
-                        isShowIcon={true}
-                        minDate={new Date()}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
-                        }}
-                        styleTitle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            lineHeight: 1.5,
-                        }}
-                        defaultValue={getValues('planning')}
-                        disabled={true}
-                    />
-
                     <TextFieldDefault
-                        title='Version đã sao chép'
+                        title='Kỳ năm'
                         control={control}
-                        name='cloneVersion'
-                        defaultValue={getValues('cloneVersion')}
+                        name='yearlyPeriod'
+                        defaultValue={getValues('yearlyPeriod')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -128,7 +174,49 @@ export default function Header(props) {
                     />
 
                     <TextFieldDefault
-                        title='Mã version'
+                        title='Kỳ kế hoạch'
+                        control={control}
+                        name='planning'
+                        defaultValue={getValues('planning')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+
+                    <Box style={{ flex: 1.5 }}>
+                        <TextFieldDefault
+                            title='Phiên bản sao chép'
+                            control={control}
+                            name='cloneVersion'
+                            defaultValue={getValues('cloneVersion')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
+
+                    <TextFieldDefault
+                        title='Mã phiên bản'
                         control={control}
                         name='oldVersion'
                         defaultValue={getValues('oldVersion')}
@@ -147,6 +235,28 @@ export default function Header(props) {
                         error={''}
                         disabled
                     />
+
+                    <Box style={{ flex: 1.5 }}>
+                        <TextFieldDefault
+                            title='Đơn vị'
+                            control={control}
+                            name='department'
+                            defaultValue={getValues('department')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
                 </Box>
 
                 <Box className='flex-btn'>

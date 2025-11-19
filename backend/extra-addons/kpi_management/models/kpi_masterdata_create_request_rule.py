@@ -101,11 +101,30 @@ class KPIMasterDataCreateRequestRule(models.Model):
         else:
             return ''
 
-    def _prepare_base_request_vals(self):
+    def _prepare_base_request_vals(self, edit_type=''):
         assign_user_id = False
-        default_assign_config = self.env['request.request'].default_assign_user(self.type_id.id, self.category_id.id, self.assign_department_id.id, [])
-        if default_assign_config and isinstance(default_assign_config, dict) and 'user_id' in default_assign_config and isinstance(default_assign_config.get('user_id'), dict):
-            assign_user_id = default_assign_config.get('user_id', {}).get('id', False)
+        assign_department_id = False
+        attribute_ids = []
+        attribute_value_ids = []
+        if edit_type == 'month':
+            attribute_value_code_param = 'monthly_period_edit_type_attribute_code'
+        elif edit_type == 'year':
+            attribute_value_code_param = 'yearly_period_edit_type_attribute_code'
+        else:
+            attribute_value_code_param = False
+        if attribute_value_code_param:
+            attribute_value_code = self.env['ir.config_parameter'].sudo().get_param(attribute_value_code_param, False)
+            if attribute_value_code:
+                attribute_value = self.env['bas.attribute.value'].search([('code', '=', attribute_value_code)], limit=1)
+                if attribute_value:
+                    attribute_value_ids = [attribute_value.id]
+                    attribute_ids = [attribute_value.attribute_id.id]
+        has_workflow = self.env['request.request'].has_workflow(type_id=self.type_id.id, category_id=self.category_id.id, attribute_ids=attribute_ids, attribute_value_ids=attribute_value_ids)
+        if not has_workflow:
+            assign_department_id = self.assign_department_id.id
+            default_assign_config = self.env['request.request'].default_assign_user(self.type_id.id, self.category_id.id, self.assign_department_id.id, [])
+            if default_assign_config and isinstance(default_assign_config, dict) and 'user_id' in default_assign_config and isinstance(default_assign_config.get('user_id'), dict):
+                assign_user_id = default_assign_config.get('user_id', {}).get('id', False)
         return {
             "category_id": self.category_id.id,
             "service_id": self.service_id.id,
@@ -116,7 +135,9 @@ class KPIMasterDataCreateRequestRule(models.Model):
             "type": self.request_type,
             "author_department_id": self.author_department_id.id,
             "created_by_id": self.env.uid,
-            "assign_department_id": self.assign_department_id.id,
+            "list_attribute_id": attribute_ids,
+            "list_attribute_value_id": attribute_value_ids,
+            "assign_department_id": assign_department_id,
             "default_impact": "1",
             "default_urgency": "1"
         }

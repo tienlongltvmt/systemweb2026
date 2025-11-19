@@ -103,11 +103,11 @@ const ListWorkFlow = () => {
                     setDataRow(list_kind_line);
                     setTotalRecord(total_record);
                 } else {
-                    toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách workflow');
+                    toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách Luồng quy trình');
                 }
             })
             .catch((error) => {
-                toastFail(error?.data?.MESSAGE ? error?.data?.MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách workflow');
+                toastFail(error?.data?.MESSAGE ? error?.data?.MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách Luồng quy trình');
                 console.error(error);
             })
             .finally(() => {

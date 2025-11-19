@@ -202,34 +202,13 @@ const Item = (props) => {
                         )}
                         <div className={classes.divUser}>
                             <Box style={{ display: 'flex' }}>
-                                <Tooltip
-                                    title={
-                                        <Box className={classes?.boxTooltips}>
-                                            <Box className={classes?.boxPhone}>
-                                                <img
-                                                    className={classes?.iconTooltips}
-                                                    src={icons?.EmailTooltip}
-                                                />
-                                                {item?.user_id?.email && (
-                                                    <>
-                                                        <Typography
-                                                            className={classes?.tooltipsTitle}
-                                                        >
-                                                            {item?.user_id?.email}
-                                                        </Typography>
-                                                    </>
-                                                )}
-                                            </Box>
-                                        </Box>
-                                    }
-                                    arrow
-                                    placement='top'
-                                    TransitionComponent={Zoom}
+                                <div
+                                    title={item?.user_id?.email}
                                 >
                                     <Typography className={classes?.txtUsername}>
                                         {item?.user_id?.name || ''}
                                     </Typography>
-                                </Tooltip>
+                                </div>
                                 &nbsp;
                                 <Typography className={classes?.txtUsername}>
                                     {' '}
@@ -405,38 +384,26 @@ const Item = (props) => {
                                 }}
                             >
                                 {item?.is_action_reason && (
-                                    <Tooltip
-                                        title={t('bo_sung_y_kien')}
-                                        placement='top'
-                                        TransitionComponent={Zoom}
-                                        arrow
-                                    >
                                         <Box className={classes.boxIconAction}>
                                             <AddIcon
                                                 className={classes.iconAction}
                                                 onClick={() =>
                                                     handleShowPopupAction('add-reason', item)
                                                 }
+                                                titleAccess={t('bo_sung_y_kien')}
                                             />
                                         </Box>
-                                    </Tooltip>
                                 )}
-
-                                <Tooltip
-                                    title={t('xem_lich_su')}
-                                    placement='top'
-                                    TransitionComponent={Zoom}
-                                    arrow
-                                >
-                                    <Box className={classes.boxIconAction}>
-                                        <HistoryIcon
-                                            className={classes.iconAction}
-                                            onClick={() =>
-                                                handleShowPopupAction('show-history', item)
-                                            }
-                                        />
-                                    </Box>
-                                </Tooltip>
+                               
+                                <Box className={classes.boxIconAction}>
+                                    <HistoryIcon
+                                        className={classes.iconAction}
+                                        onClick={() =>
+                                            handleShowPopupAction('show-history', item)
+                                        }
+                                        titleAccess={t('xem_lich_su')}
+                                    />
+                                </Box>
                             </Box>
                         </Box>
                         <div>

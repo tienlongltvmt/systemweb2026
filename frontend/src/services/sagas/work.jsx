@@ -222,7 +222,7 @@ function* actionCreateWork(action) {
           if (data && data?.result?.RESULT === 'SUCCESS') {
                 //if(params.start !== 'start'){
                 callback && callback(data?.result?.request_id);
-                toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
+                // toastSuccess(data?.result?.MESSAGE || 'Tạo mới thành công');
                 //}
                 yield put(creatWorkSuccess(data?.result));
             } else {
