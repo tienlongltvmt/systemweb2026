@@ -177,7 +177,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
             const handleClick = (e) => {
                 e.stopPropagation(); // Ngăn chặn event bubble lên row click
                 if (requestId) {
-                    window.open(`${PATH_ROUTE.detailRequestNew}/${requestId}`, '_blank');
+                    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
                 }
             };
             
