@@ -824,7 +824,7 @@ export default function MainCreate(props) {
                                     border: `1px solid ${(isLoadingPreview || isLoadingSubmit) ? '#ccc' : '#005FAF'}`,
                                     cursor: (isLoadingPreview || isLoadingSubmit) ? 'not-allowed' : 'pointer',
                                 }}
-                                title={isLoadingPreview ? 'Đang tải...' : 'Xem trước'}
+                                title={isLoadingPreview ? 'Đang tải...' : 'Xem tổng quan'}
                             />
 
                             <ButtonContainer

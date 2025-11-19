@@ -303,7 +303,7 @@ const WorkflowDeclarationComponent = (props) => {
       setIsActive(true);
       setIsVisible(true);
     } else {
-      toastFail('Vui lòng tích chọn workflow');
+      toastFail('Vui lòng tích chọn Luồng quy trình');
     }
   };
 
@@ -312,7 +312,7 @@ const WorkflowDeclarationComponent = (props) => {
       setIsActive(false);
       setIsVisible(true);
     } else {
-      toastFail('Vui lòng tích chọn workflow');
+      toastFail('Vui lòng tích chọn Luồng quy trình');
     }
   };
 
@@ -321,7 +321,7 @@ const WorkflowDeclarationComponent = (props) => {
       setIsDelete(true);
       setIsVisible(true);
     } else {
-      toastFail('Vui lòng tích chọn workflow');
+      toastFail('Vui lòng tích chọn Luồng quy trình');
     }
   };
   const { control, errors, handleSubmit } = useForm();
@@ -329,7 +329,7 @@ const WorkflowDeclarationComponent = (props) => {
     if (isActive) {
       return (
         <div style={{ padding: '24px 0',display:'flex',alignItems:'center',justifyContent:'center' }}>
-          Bạn có muốn mở hiệu lực của những workflow đã chọn?
+          Bạn có muốn mở hiệu lực của những Luồng quy trình đã chọn?
         </div>
       );
     }
@@ -337,8 +337,8 @@ const WorkflowDeclarationComponent = (props) => {
       return (
         <div style={{ padding: '24px 0',display:'flex',alignItems:'center',justifyContent:'center' }}>
           {isDelete
-            ? 'Bạn có muốn xóa những workflow đã chọn?'
-            : 'Bạn có muốn bỏ hiệu lực của những workflow đã chọn?'}
+            ? 'Bạn có muốn xóa những Luồng quy trình đã chọn?'
+            : 'Bạn có muốn bỏ hiệu lực của những Luồng quy trình đã chọn?'}
         </div>
       );
     }
@@ -413,7 +413,7 @@ const WorkflowDeclarationComponent = (props) => {
         visible={isVisible}
         closed={onClose}
         title={
-          isDelete ? 'Xóa Workflow' : isActive ? 'Mở Hiệu Lực' : 'Hết Hiệu Lực'
+          isDelete ? 'Xóa Luồng quy trình' : isActive ? 'Mở Hiệu Lực' : 'Hết Hiệu Lực'
         }
         content={handleSwitchContentPopup()}
         footer={renderGroupButtonActive()}

@@ -20,7 +20,7 @@ const WorkFlow = props => {
     {
         invisible: false,
         key: "list_workflow",
-        name: "Danh sách WorkFlow",
+        name: "Danh sách Luồng quy trình",
         readonly: false
     },
     {
@@ -38,7 +38,7 @@ const WorkFlow = props => {
     return (
         <MainLayout showFooter={true}>
             <Typography style={{ color: '#000000', fontSize: '20px', fontWeight: 600, padding: '16px 0px' }}>
-                Khai báo Workflow
+                Khai báo Luồng quy trình
             </Typography>
 
             <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />

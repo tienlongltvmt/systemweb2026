@@ -842,7 +842,7 @@ const CreateWorkFlowComponent = (props) => {
                     minHeight: '87vh',
                 }}
             >
-                <Typography className={classes.headerSearchTitle}>Khai báo Workflow</Typography>
+                <Typography className={classes.headerSearchTitle}>Khai báo luồng quy trình</Typography>
                 <div style={{ marginBottom: 23 }}>
                     <div className={classes.tabStyles}>
                         <Tabs
@@ -887,7 +887,7 @@ const CreateWorkFlowComponent = (props) => {
                                                 <Box className={classes.boxMargin}>
                                                     <TextFieldDefault
                                                         require
-                                                        title='Mã Workflow'
+                                                        title='Mã luồng quy trình'
                                                         control={control}
                                                         name='code_workflow'
                                                         placeholder='Mã chức năng nhiệm vụ'

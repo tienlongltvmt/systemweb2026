@@ -337,7 +337,7 @@ export default function PlanList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa công việc này không?
+                        Bạn có muốn xóa kế hoạch này không?
                     </Typography>
                 </Box>
             </CommonDialog>

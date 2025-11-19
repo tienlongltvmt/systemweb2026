@@ -31,6 +31,7 @@ import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import moment from 'moment';
 
 export default function Mainleft(props) {
     const {
@@ -151,30 +152,68 @@ export default function Mainleft(props) {
         });
     };
 
-    // get data init
+    /**
+     * Hàm chung để expand tất cả các cấp
+     */
+    const expandAll = React.useCallback(() => {
+        if (!mergedTreeData || !Array.isArray(mergedTreeData)) return;
+        
+        // Expand tất cả categories
+        const allCategoryIds = mergedTreeData.map(cat => cat.id);
+        setExpandedCategories(allCategoryIds);
+        
+        // Expand tất cả monthItems
+        const allMonthItemIds = [];
+        mergedTreeData.forEach(cat => {
+            cat.month_items?.forEach(month => {
+                allMonthItemIds.push(month.id);
+            });
+        });
+        setExpandedMonthItems(allMonthItemIds);
+        
+        // Expand tất cả requests có children
+        const allRequestsWithChildren = {};
+        const findRequestsWithChildren = (requests) => {
+            requests?.forEach(req => {
+                if (req.children && req.children.length > 0) {
+                    allRequestsWithChildren[req.id] = true;
+                    // Đệ quy cho children
+                    findRequestsWithChildren(req.children);
+                }
+            });
+        };
+        mergedTreeData.forEach(cat => {
+            cat.month_items?.forEach(month => {
+                findRequestsWithChildren(month.requests);
+            });
+        });
+        setExpandedRequests(allRequestsWithChildren);
+        setIsAllExpanded(true);
+    }, [mergedTreeData]);
+
+    /**
+     * Hàm chung để collapse tất cả các cấp
+     */
+    const collapseAll = React.useCallback(() => {
+        setExpandedCategories([]);
+        setExpandedMonthItems([]);
+        setExpandedRequests({});
+        setIsAllExpanded(false);
+    }, []);
+
+    // Tự động mở tất cả items khi vào màn hình lần đầu
     useEffect(() => {
-        if (Array.isArray(treeData) && treeData.length > 0) {
-            const firstCategory = treeData[0];
-            const firstMonthItem = firstCategory?.month_items?.[0];
+        // Chỉ chạy 1 lần khi mergedTreeData có data lần đầu tiên
+        if (hasInitialized.current || !mergedTreeData || 
+            !Array.isArray(mergedTreeData) || mergedTreeData.length === 0) return;
+        
+        // Sau khi thêm mới/xóa => tăng countUpdateJobs => ko set lại
+        if (countUpdateJobs > 0) return;
 
-            // sau khi thêm mới/xóa => tăng countUpdateJobs => ko set lại first category 
-            if(countUpdateJobs > 0) return;
-
-            // Chỉ chạy logic init 1 lần đầu tiên khi có data
-            // Không chạy lại khi treeData thay đổi do drag-drop
-            if (hasInitialized.current) return;
-
-            //trường hợp mới load lần đầu => auto chọn first
-            if (firstMonthItem) {
-                setExpandedCategories((prev) =>
-                    prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
-                );
-
-                toggleMonthItem(firstMonthItem);
-                hasInitialized.current = true; // Mark đã init
-            }
-        }
-    }, [treeData, countUpdateJobs]);
+        // Dùng hàm chung expandAll để đảm bảo đồng nhất
+        expandAll();
+        hasInitialized.current = true;
+    }, [mergedTreeData, countUpdateJobs, expandAll]);
 
     const getDetailWork = (job) => {
         if (typeof onGetDetailWork === 'function') {
@@ -192,51 +231,15 @@ export default function Mainleft(props) {
         }));
     };
 
+
     /**
      * Toggle expand/collapse tất cả các cấp
      */
     const toggleExpandAll = () => {
         if (isAllExpanded) {
-            // Collapse all
-            setExpandedCategories([]);
-            setExpandedMonthItems([]);
-            setExpandedRequests({});
-            setIsAllExpanded(false);
+            collapseAll();
         } else {
-            // Expand all
-            if (!mergedTreeData || !Array.isArray(mergedTreeData)) return;
-            
-            // Expand tất cả categories
-            const allCategoryIds = mergedTreeData.map(cat => cat.id);
-            setExpandedCategories(allCategoryIds);
-            
-            // Expand tất cả monthItems
-            const allMonthItemIds = [];
-            mergedTreeData.forEach(cat => {
-                cat.month_items?.forEach(month => {
-                    allMonthItemIds.push(month.id);
-                });
-            });
-            setExpandedMonthItems(allMonthItemIds);
-            
-            // Expand tất cả requests có children
-            const allRequestsWithChildren = {};
-            mergedTreeData.forEach(cat => {
-                cat.month_items?.forEach(month => {
-                    const findRequestsWithChildren = (requests) => {
-                        requests?.forEach(req => {
-                            if (req.children && req.children.length > 0) {
-                                allRequestsWithChildren[req.id] = true;
-                                // Đệ quy cho children
-                                findRequestsWithChildren(req.children);
-                            }
-                        });
-                    };
-                    findRequestsWithChildren(month.requests);
-                });
-            });
-            setExpandedRequests(allRequestsWithChildren);
-            setIsAllExpanded(true);
+            expandAll();
         }
     };
 
@@ -344,6 +347,52 @@ export default function Mainleft(props) {
     };
 
     /**
+     * Format tooltip text cho task
+     * Format: "Mã công việc - Deadline: dd/mm/yyyy - Đơn vị thực hiện: xxxxxxxxxxxxxxxxxxxxxxxxxx"
+     * @param {Object} job - Request/task object
+     * @returns {string} - Tooltip text
+     */
+    const formatTaskTooltip = (job) => {
+        if (!job) return '';
+        
+        // Mã công việc
+        const taskCode = job?.name || '';
+        
+        // Deadline
+        let deadlineText = '';
+        if (job?.deadline_date) {
+            const deadline = moment(job.deadline_date);
+            if (deadline.isValid()) {
+                deadlineText = `Deadline: ${deadline.format('DD/MM/YYYY')}`;
+            }
+        }
+        
+        // Đơn vị thực hiện
+        let unitText = '';
+        // Lấy từ assign_department.name
+        const unitName = job?.assign_department?.name || '';
+        if (unitName) {
+            unitText = `Đơn vị thực hiện: ${unitName}`;
+        }
+        
+        // Kết hợp các phần theo format: "Mã công việc - Deadline: dd/mm/yyyy - Đơn vị thực hiện: ..."
+        const result = [];
+        if (taskCode && deadlineText) {
+            result.push(`${taskCode} - ${deadlineText}`);
+        } else if (taskCode) {
+            result.push(taskCode);
+        } else if (deadlineText) {
+            result.push(deadlineText);
+        }
+        
+        if (unitText) {
+            result.push(unitText);
+        }
+        
+        return result.join(' - ');
+    };
+
+    /**
      * Render request (task) với khả năng kéo thả và hiển thị children đệ quy
      * @param {Object} job - Request/task cần render
      * @param {number} childId - ID của month_item chứa request này
@@ -388,6 +437,8 @@ export default function Mainleft(props) {
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         const isDisabled = isParentDisabled || (!isCreateMode && !isCreatedByCurrentUser);
 
+        const tooltipText = formatTaskTooltip(job);
+        
         return (
             <React.Fragment key={job.id || idx}>
                 <Box
@@ -396,6 +447,7 @@ export default function Mainleft(props) {
                         paddingLeft: level > 0 ? `${level * 24}px` : '0',
                         cursor: isDisabled ? 'not-allowed' : 'default'
                     }}
+                    title={tooltipText}
                     draggable={!isDisabled}
                     onDragStart={(e) => {
                         if (isDisabled) {

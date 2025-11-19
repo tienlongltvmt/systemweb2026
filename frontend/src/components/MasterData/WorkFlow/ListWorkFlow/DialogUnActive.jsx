@@ -31,14 +31,14 @@ const DialogUnActive = (props) => {
                 const { result } = data;
                 const { MESSAGE = "",RESULT = ""} = result
                 if(RESULT === 'SUCCESS'){
-                    toastSuccess(MESSAGE ? MESSAGE :'Cật nhật workflow thành công')
+                    toastSuccess(MESSAGE ? MESSAGE :'Cật nhật Luồng quy trình thành công')
                     setSelected([])
                 }else{
-                    toastFail(MESSAGE ? MESSAGE : 'Cập nhật workflow thất bại')
+                    toastFail(MESSAGE ? MESSAGE : 'Cập nhật Luồng quy trình thất bại')
                 }
             })
             .catch((err) => {
-                toastFail(err?.data?.MESSAGE ? err?.data?.MESSAGE : 'Cập nhật workflow thất bại')
+                toastFail(err?.data?.MESSAGE ? err?.data?.MESSAGE : 'Cập nhật Luồng quy trình thất bại')
                 console.error(err);
             })
             .finally(() => {
@@ -49,7 +49,7 @@ const DialogUnActive = (props) => {
     };
     const handleOpen = () => {
         if(selected?.length <= 0) {
-            return toastFail('Vui lòng tích chọn workflow')
+            return toastFail('Vui lòng tích chọn Luồng quy trình')
         }
         setOpen(true)
     }
@@ -68,7 +68,7 @@ const DialogUnActive = (props) => {
                 title={'Hết hiệu lực'}
                 content={
                     !loading ? (
-                        <div style={{ padding: '24px 0', minWidth: 400}}>Bạn có thực sự muốn hết hiệu lực những workflow đã chọn ?</div>
+                        <div style={{ padding: '24px 0', minWidth: 400}}>Bạn có thực sự muốn hết hiệu lực những Luồng quy trình đã chọn ?</div>
                     ) : (
                         <div
                             style={{ padding: '24px 0', display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 400 }}

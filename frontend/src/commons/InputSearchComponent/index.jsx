@@ -34,9 +34,7 @@ const InputSearchComponent = (props) => {
     };
 
     const handlePressKey = (event) => {
-        
         if (event.key === 'Enter') {
-            console.log('aaa');
             return handleSearch && handleSearch();
         }
         return null;
@@ -67,6 +65,13 @@ const InputSearchComponent = (props) => {
     const handlePaste = handleLimitInput;
     const handleInput = handleLimitInput;
 
+    const handleClear = () => {
+        setValue && setValue('');
+        handleOnChange && handleOnChange('');
+        if (props.onChange) {
+            props.onChange('');
+        }
+    };
 
     return (
         <>
@@ -107,41 +112,64 @@ const InputSearchComponent = (props) => {
                         )
                         : null
                     }
-                    <TextField
-                        value={value}
-                        disabled={disabled}
-                        className={
-                            clsx(classes.contentInput,
-                                { [classes.contentInputDisable]: disabled }
-                            )
-                        }
-                        style={style}
-                        placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
-                        InputProps={{
-                            disableUnderline: true,
-                            className: classes.search,
-                            startAdornment: showSearchIcon ?(
-                                <InputAdornment InputAdornment position="start"
-                                    className={classes.iconLeft}
-                                >
-                                    <img className={classes.searchIcon} src={icons.inputSearch}
-                                        style={{ cursor: 'pointer' }}
-                                        onClick={() => handleSearch()}
-                                    />
-                                </InputAdornment>
-                            ) : null,
-                        }}
-                        inputProps={{
-                            maxLength: maxLengthInput,
-                        }}
-                        onChange={(val) => {
-                            handleChange(val);
-                        }}
-                        onKeyPress={handlePressKey}
-                        onBlur={handleBlur}
-                        onPaste={handlePaste}
-                        onInput={handleInput}
-                    />
+                    <Box style={{ position: 'relative', width: '100%' }}>
+                        <TextField
+                            value={value}
+                            disabled={disabled}
+                            className={
+                                clsx(classes.contentInput,
+                                    { [classes.contentInputDisable]: disabled }
+                                )
+                            }
+                            style={style}
+                            placeholder={require && isNoLabel ? `${placeholder} *` : placeholder}
+                            InputProps={{
+                                disableUnderline: true,
+                                className: classes.search,
+                                startAdornment: showSearchIcon ?(
+                                    <InputAdornment InputAdornment position="start"
+                                        className={classes.iconLeft}
+                                    >
+                                        <img className={classes.searchIcon} src={icons.inputSearch}
+                                            style={{ cursor: 'pointer' }}
+                                            onClick={() => handleSearch()}
+                                        />
+                                    </InputAdornment>
+                                ) : null,
+                                endAdornment: value && value !== '' && !disabled ? (
+                                    <InputAdornment position="end">
+                                        <Box
+                                            className='clear-value'
+                                            style={{
+                                                cursor: 'pointer',
+                                                display: 'flex',
+                                                alignItems: 'center',
+                                                paddingRight: '8px',
+                                            }}
+                                            onClick={handleClear}
+                                        >
+                                            <svg height="20" width="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false" className="css-8mmkcg">
+                                                <path
+                                                    d="M14.348 14.849c-0.469 0.469-1.229 0.469-1.697 0l-2.651-3.030-2.651 3.029c-0.469 0.469-1.229 0.469-1.697 0-0.469-0.469-0.469-1.229 0-1.697l2.758-3.15-2.759-3.152c-0.469-0.469-0.469-1.228 0-1.697s1.228-0.469 1.697 0l2.652 3.031 2.651-3.031c0.469-0.469 1.228-0.469 1.697 0s0.469 1.229 0 1.697l-2.758 3.152 2.758 3.15c0.469 0.469 0.469 1.229 0 1.698z"
+                                                    fill="rgba(204, 204, 204, 1)"
+                                                />
+                                            </svg>
+                                        </Box>
+                                    </InputAdornment>
+                                ) : null,
+                            }}
+                            inputProps={{
+                                maxLength: maxLengthInput,
+                            }}
+                            onChange={(val) => {
+                                handleChange(val);
+                            }}
+                            onKeyPress={handlePressKey}
+                            onBlur={handleBlur}
+                            onPaste={handlePaste}
+                            onInput={handleInput}
+                        />
+                    </Box>
                 </Box>
             }
         </>
