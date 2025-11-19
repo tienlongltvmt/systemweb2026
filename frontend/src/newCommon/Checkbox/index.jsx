@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import CheckIcon from '@material-ui/icons/Check';
-import { Box, Checkbox as DefaultCheckbox, makeStyles, Typography } from '@material-ui/core';
+import { Box, Checkbox as DefaultCheckbox, Typography } from '@material-ui/core';
 
 const Checkbox = ({ 
     checked, 
@@ -16,6 +16,10 @@ const Checkbox = ({
     const onChecked = (e) => {
         onChange && onChange(e);
     };
+
+    // Tách style ra khỏi rest để merge đúng và ghi đè padding mặc định
+    const { restStyle = {}, ...restProps } = rest || {};
+
 
     const CustomCheckedIcon = () => (
         <Box
@@ -67,7 +71,11 @@ const Checkbox = ({
                 checked={checked}
                 onChange={onChecked}
                 disabled={disabled}
-                {...rest}
+                {...restProps}
+                style={{
+                    ...(restProps.style || {}),
+                    ...(restStyle || {}),
+                }}
             />
             {showLabel && label && (
                 <Typography 
