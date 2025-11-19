@@ -1,4 +1,5 @@
 export const PATH_ROUTE = {
+    targetAllocation: '/request/target-allocation',
     createKPI: '/request/create-assign-config',
     // SUAP-1074
     createPersonalKPI: '/request/create-personal-kpi-evaluation',

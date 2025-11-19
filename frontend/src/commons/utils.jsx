@@ -822,6 +822,23 @@ export const showPlanStatus = (key) => {
                 color: '#EE0000',
                 value: 'inactive'
             };
+
+        case 'refuse':
+            return {
+                label: 'Từ chối',
+                bgr: '#FFC3C3',
+                color: '#F31212',
+                value: 'refuse'
+            };
+
+        case 'cancel':
+            return {
+                label: 'Hủy',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: 'cancel'
+            };
+
         default:
             break;
     }

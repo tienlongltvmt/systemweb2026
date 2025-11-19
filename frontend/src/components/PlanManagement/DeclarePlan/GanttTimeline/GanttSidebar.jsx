@@ -1,8 +1,8 @@
-import { ChevronRight, Search, FileText, FolderOpen } from "lucide-react";
-import React, { useState } from "react";
-import "./index.scss";
-import { useForm } from "react-hook-form";
-import { yupResolver } from "@hookform/resolvers/yup";
+import { ChevronRight, Search, FileText, FolderOpen } from 'lucide-react';
+import React, { useState } from 'react';
+import './index.scss';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import moment from 'moment';
 
@@ -19,9 +19,11 @@ export const GanttSidebar = ({
           control,
       } = useForm({
           resolver: yupResolver({}),
-          defaultValues: {},
+          defaultValues: {
+              contentSearch: searchTerm || '',
+          },
       });
-  
+
   const renderTreeItem = (node, level = 0, index = 0) => {
     const hasChildren = node.children && node.children.length > 0;
     const isExpanded = node.isExpanded !== false;
@@ -45,13 +47,13 @@ export const GanttSidebar = ({
           style={{ marginLeft: `${level * 15}px`, backgroundColor: level === 1 ? '#F2F6FA' : 'unset' }} 
         >
           <div
-            className={`expand-icon ${isExpanded ? "expanded" : ""} ${
-              !hasChildren ? "placeholder" : ""
+            className={`expand-icon ${isExpanded ? 'expanded' : ''} ${
+              !hasChildren ? 'placeholder' : ''
             }`}
           >
             {hasChildren && <ChevronRight size={16} />}
           </div>
-          {node.type === "task" &&  <div className="item-icon">
+          {node.type === 'task' &&  <div className="item-icon">
               <FileText size={16} style={{marginRight: 8}} />
             </div>
           }
@@ -63,7 +65,7 @@ export const GanttSidebar = ({
             gap: '8px'
           }}>
             <div 
-              className={`item-title ${node.type === "group" ? "bold" : ""}`} 
+              className={`item-title ${node.type === 'group' ? 'bold' : ''}`} 
               style={{
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -91,7 +93,7 @@ export const GanttSidebar = ({
         </div>
 
         {hasChildren && (
-          <div className={`tree-children ${!isExpanded ? "collapsed" : ""}`}>
+          <div className={`tree-children ${!isExpanded ? 'collapsed' : ''}`}>
             {node.children.map((child) => renderTreeItem(child, child?.level))}
           </div>
         )}
@@ -109,8 +111,9 @@ export const GanttSidebar = ({
             control={control}
             isNoLabel={true}
             placeholder='Từ khoá tìm kiếm'
-            // value={searchParams.searchText}
-            // handleOnChange={onChangeTextSearch}
+            value={searchTerm || ''}
+            setValue={(val) => onSearchChange && onSearchChange(val)}
+            handleOnChange={(val) => onSearchChange && onSearchChange(val)}
             style={{marginTop: '10px'}}
         />
       </div>
