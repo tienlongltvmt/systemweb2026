@@ -298,7 +298,9 @@ export default function TargetList() {
     };
 
     const submissionCode = (row) => {
-        history.push(`${PATH_ROUTE.detailRequestNew}/${row?.request_id?.id}`);
+        if (row?.request_id?.id) {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${row.request_id.id}`, '_blank');
+        }
     };
 
     const handleCloseConfirm2 = () => {

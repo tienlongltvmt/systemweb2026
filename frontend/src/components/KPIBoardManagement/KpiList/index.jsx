@@ -234,10 +234,8 @@ export default function KpiList() {
 
     const handleClickLink = useCallback((event) => {
         if(!event?.request_id?.id) return;
-        history.push(
-            history.push(`${PATH_ROUTE.detailRequestNew}/${event?.request_id?.id}`)
-        );
-    }, [unitType]);
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${event.request_id.id}`, '_blank');
+    }, []);
 
 
     // ===================== DELETE KPI =====================
