@@ -678,8 +678,10 @@ class KPIAssignMonthMain(models.Model):
         domain = []
         if keyword:
             domain.extend(
-                ['|', ('version', 'ilike', keyword.strip()),
-                 ('request_ids.name', 'ilike', keyword.strip())])
+                ['|', '|', '|', ('version', 'ilike', keyword.strip()),
+                ('code', 'ilike', keyword.strip()),
+                ('name', 'ilike', keyword.strip()),
+                ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
         if department_ids:
