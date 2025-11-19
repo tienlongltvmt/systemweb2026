@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 
@@ -21,102 +21,44 @@ import Checkbox from '@newCommon/Checkbox';
 
 import NumberField from './NumberField';
 
-import { COMPONENT_TYPE } from '@constants/options';
-
-
-const groups = [
-    {
-        id: 'g1',
-        title: 'MT.2025.001 - Golive hệ sinh thái SUPPER APP EWH',
-        items: [
-            {
-                id: 'i1',
-                title: 'Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trọng của',
-                trongSo: '10%',
-                chiTieu: '100%',
-                giaTri: '200',
-                dvt: 'tỷ',
-                tongGiaTri: '150',
-                alert: true,
-            },
-            {
-                id: 'i2',
-                title: 'Tỷ lệ downtime ngoài kế hoạch máy chủ',
-                trongSo: '20%',
-                chiTieu: '100%',
-                giaTri: '4',
-                dvt: 'lần',
-                tongGiaTri: '3',
-                alert: true,
-            },
-            {
-                id: 'i3',
-                title: 'Số lần xảy ra sự cố mất ATTT cấp độ nghiêm trong cũ',
-                trongSo: '30%',
-                chiTieu: '100%',
-                giaTri: '300',
-                dvt: 'lần',
-                tongGiaTri: '300',
-            },
-            {
-                id: 'i4',
-                title: 'Tỷ lệ hoàn thành các hạng mục dự án CNTT theo time',
-                trongSo: '25%',
-                chiTieu: '100%',
-                giaTri: '0',
-                dvt: 'lần',
-                tongGiaTri: '98%',
-            },
-        ],
-    },
-    {
-        id: 'g2',
-        title: 'MT.2025.002 - Golive hệ sinh thái SUPPER APP EWH',
-        items: [],
-    },
-    {
-        id: 'g3',
-        title: 'MT.2025.003 - Golive hệ sinh thái SUPPER APP EWH',
-        items: [],
-    },
-];
-
-const employees = [
-    { id: 'e1', name: 'Nguyễn Diệu', role: 'Trưởng phòng' },
-    { id: 'e2', name: 'Nguyễn Tuấn Anh', role: 'Phó phòng' },
-    { id: 'e3', name: 'Trà Phương', role: 'Chuyên viên' },
-    { id: 'e4', name: 'Thanh Tùng', role: 'Chuyên viên' },
-    { id: 'e5', name: 'Nguyễn Văn A', role: 'Chuyên viên' },
-    { id: 'e6', name: 'Lê Văn C', role: 'Chuyên viên' },
-];
-
-export default function TableTargetAllocation() {
+export default function TableTargetAllocation({ listKPI = [], employees = [] }) {
     const rightTableRef = useRef(null);
     const leftTableRef = useRef(null);
-    const isDisabled = useState(true);
+    const isDisabled = false; // hiện tại chỉ view
 
-    // State để quản lý expanded/collapsed cho từng group
+    // State expand/collapse theo từng group
     const [expandedGroups, setExpandedGroups] = useState(() => {
-        // Mặc định tất cả groups đều expanded
         const initialExpanded = {};
-        groups.forEach((g) => {
-            initialExpanded[g.id] = true;
+        (listKPI || []).forEach((group, index) => {
+            const key = group?.objective_month_item_id ?? `group-${index}`;
+            initialExpanded[key] = true;
         });
         return initialExpanded;
     });
 
+    // Đồng bộ lại expandedGroups khi listKPI thay đổi
+    useEffect(() => {
+        if (!Array.isArray(listKPI)) return;
+        setExpandedGroups((prev) => {
+            const next = {};
+            listKPI.forEach((group, index) => {
+                const key = group?.objective_month_item_id ?? `group-${index}`;
+                next[key] = prev[key] !== undefined ? prev[key] : true;
+            });
+            return next;
+        });
+    }, [listKPI]);
+
     const {
         control,
-        getValues,
-        setValue,
-        trigger,
-        formState: { errors },
+        watch,
     } = useForm({
         resolver: yupResolver(),
-        defaultValues: {}
+        defaultValues: {},
     });
 
-    // Handler để toggle expand/collapse group
+    const formValues = watch();
+
     const handleToggleGroup = (groupId) => {
         setExpandedGroups((prev) => ({
             ...prev,
@@ -126,23 +68,20 @@ export default function TableTargetAllocation() {
 
     // Hàm helper để kiểm tra nếu Tổng giá trị < Giá trị
     const shouldShowWarning = (giaTri, tongGiaTri) => {
-        // Parse giá trị (loại bỏ ký tự không phải số, dấu chấm, dấu phẩy)
         const parseValue = (val) => {
             if (!val || val === '') return 0;
-            // Nếu có dấu %, loại bỏ % và parse
             const cleanVal = String(val).replace(/%/g, '').trim();
             const num = parseFloat(cleanVal);
-            return isNaN(num) ? 0 : num;
+            return Number.isNaN(num) ? 0 : num;
         };
 
         const giaTriNum = parseValue(giaTri);
         const tongGiaTriNum = parseValue(tongGiaTri);
 
-        // Chỉ hiển thị cảnh báo nếu cả 2 giá trị đều hợp lệ và tổng giá trị < giá trị
         return giaTriNum > 0 && tongGiaTriNum < giaTriNum;
     };
 
-    // synchronize vertical scroll (optional)
+    // Đồng bộ scroll dọc 2 bảng
     const handleRightScroll = (e) => {
         if (leftTableRef.current) {
             leftTableRef.current.scrollTop = e.target.scrollTop;
@@ -207,10 +146,7 @@ export default function TableTargetAllocation() {
                                         Chỉ tiêu chuyên môn
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell
-                                    className='ta-thead-cell ta-sticky-header'
-                                    style={{ width: 80 }}
-                                >
+                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -219,10 +155,7 @@ export default function TableTargetAllocation() {
                                         Trọng số
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell
-                                    className='ta-thead-cell ta-sticky-header'
-                                    style={{ width: 80 }}
-                                >
+                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -231,10 +164,7 @@ export default function TableTargetAllocation() {
                                         Chỉ tiêu
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell
-                                    className='ta-thead-cell ta-sticky-header'
-                                    style={{ width: 80 }}
-                                >
+                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -243,10 +173,7 @@ export default function TableTargetAllocation() {
                                         Giá trị
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell
-                                    className='ta-thead-cell ta-sticky-header'
-                                    style={{ width: 80 }}
-                                >
+                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -255,10 +182,7 @@ export default function TableTargetAllocation() {
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell
-                                    className='ta-thead-cell ta-sticky-header'
-                                    style={{ width: 100 }}
-                                >
+                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -271,174 +195,236 @@ export default function TableTargetAllocation() {
                         </TableHead>
 
                         <TableBody>
-                            {groups.map((g) => (
-                                <React.Fragment key={g.id}>
-                                    <TableRow>
-                                        <TableCell className='ta-section-header-row' colSpan={6}>
-                                            <Box
-                                                display={'flex'}
-                                                alignItems={'center'}
-                                                style={{ gap: '8px' }}
-                                            >
-                                                <IconButton 
-                                                    size='small'
-                                                    onClick={() => handleToggleGroup(g.id)}
-                                                >
-                                                    {expandedGroups[g.id] ? (
-                                                        <ExpandMoreIcon fontSize='small' />
-                                                    ) : (
-                                                        <ChevronRightIcon fontSize='small' />
-                                                    )}
-                                                </IconButton>
+                            {listKPI?.map((group, groupIndex) => {
+                                const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
+                                const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                                const isExpanded = expandedGroups[groupKey] !== false;
 
-                                                <Box
-                                                    style={{
-                                                        flex: 1,
-                                                        width: 0,
-                                                        overflow: 'hidden'
-                                                    }}
-                                                >
-                                                    <TypographySystem
-                                                        variant='contentMedium'
-                                                        tag='p'
-                                                        style={{ 
-                                                            fontWeight: 600,
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            whiteSpace: 'nowrap',
-                                                            width: '100%',
-                                                            margin: 0
-                                                        }}
-                                                        title={g.title}
+                                return (
+                                    <React.Fragment key={groupKey}>
+                                        {/* Header group */}
+                                        <TableRow>
+                                            <TableCell className='ta-section-header-row' colSpan={6}>
+                                                <Box display='flex' alignItems='center' style={{ gap: 8 }}>
+                                                    <IconButton
+                                                        size='small'
+                                                        onClick={() => handleToggleGroup(groupKey)}
                                                     >
-                                                        {g.title}
-                                                    </TypographySystem>
-                                                </Box>
-                                            </Box>
-                                        </TableCell>
-                                    </TableRow>
+                                                        {isExpanded ? (
+                                                            <ExpandMoreIcon fontSize='small' />
+                                                        ) : (
+                                                            <ChevronRightIcon fontSize='small' />
+                                                        )}
+                                                    </IconButton>
 
-                                    {expandedGroups[g.id] && g.items.map((it) => (
-                                        <TableRow key={it.id}>
-                                            <TableCell
-                                                className='ta-td-cell'
-                                                style={{ paddingLeft: 36 }}
-                                            >
-                                                <Box
-                                                    style={{
-                                                        overflow: 'hidden',
-                                                        textOverflow: 'ellipsis',
-                                                        whiteSpace: 'nowrap',
-                                                        width: '100%'
-                                                    }}
-                                                    title={it.title}
-                                                >
-                                                    <TypographySystem 
-                                                        variant='label' 
-                                                        tag='p'
+                                                    <Box
                                                         style={{
-                                                            margin: 0,
+                                                            flex: 1,
+                                                            width: 0,
                                                             overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            whiteSpace: 'nowrap',
-                                                            width: '100%'
                                                         }}
                                                     >
-                                                        {it.title}
-                                                    </TypographySystem>
-                                                </Box>
-                                            </TableCell>
-                                            <TableCell className='ta-td-cell'>
-                                                <TypographySystem
-                                                    variant='label'
-                                                    tag='p'
-                                                    style={{ textAlign: 'center' }}
-                                                >
-                                                    {it.trongSo}
-                                                </TypographySystem>
-                                            </TableCell>
-                                            <TableCell className='ta-td-cell'>
-                                                <TypographySystem
-                                                    variant='label'
-                                                    tag='p'
-                                                    style={{ textAlign: 'center' }}
-                                                >
-                                                    {it.chiTieu}
-                                                </TypographySystem>
-                                            </TableCell>
-                                            <TableCell className='ta-td-cell'>
-                                                <TypographySystem
-                                                    variant='label'
-                                                    tag='p'
-                                                    style={{ textAlign: 'center' }}
-                                                >
-                                                    {it.giaTri}
-                                                </TypographySystem>
-                                            </TableCell>
-                                            <TableCell className='ta-td-cell'>
-                                                <TypographySystem
-                                                    variant='label'
-                                                    tag='p'
-                                                    style={{ textAlign: 'center' }}
-                                                >
-                                                    {it.dvt}
-                                                </TypographySystem>
-                                            </TableCell>
-                                            <TableCell className='ta-td-cell'>
-                                                <Box
-                                                    display='flex'
-                                                    alignItems='center'
-                                                    justifyContent={'center'}
-                                                    style={{gap: '6px'}}
-                                                >
-                                                    <TypographySystem
-                                                        variant='label'
-                                                        tag='p'
-                                                        style={{ textAlign: 'center' }}
-                                                    >
-                                                        {it.tongGiaTri}
-                                                    </TypographySystem>
-
-                                                    {shouldShowWarning(it.giaTri, it.tongGiaTri) && (
-                                                        <Box 
-                                                            title='Giá trị hiện tại đang thấp hơn Giá trị giao'
-                                                            style={{transform: 'translateY(3px)'}}
+                                                        <TypographySystem
+                                                            variant='contentMedium'
+                                                            tag='p'
+                                                            style={{
+                                                                fontWeight: 600,
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                whiteSpace: 'nowrap',
+                                                                width: '100%',
+                                                                margin: 0,
+                                                            }}
+                                                            title={group?.objective_month_item_name ?? ''}
                                                         >
-                                                            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                                                <path d="M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z" stroke="#EE0000" stroke-width="1.5"/>
-                                                                <path d="M9 6.6001V9.6001" stroke="#EE0000" stroke-width="1.5" stroke-linecap="round"/>
-                                                                <ellipse cx="9.00039" cy="11.4" rx="0.6" ry="0.6" fill="#EE0000"/>
-                                                            </svg>
-                                                        </Box>
-                                                    )}
+                                                            {group?.objective_month_item_name ?? ''}
+                                                        </TypographySystem>
+                                                    </Box>
                                                 </Box>
                                             </TableCell>
                                         </TableRow>
-                                    ))}
-                                </React.Fragment>
-                            ))}
+
+                                        {/* Các KPI trong group */}
+                                        {isExpanded &&
+                                            items?.map((item, itemIndex) => {
+                                                const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
+                                                const totalFromEmployees =
+                                                    employees?.reduce((sum, emp, empIndex) => {
+                                                        const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                        const raw = formValues?.[fieldName] ?? 0;
+                                                        const numeric =
+                                                            raw === '' || raw === null || raw === undefined
+                                                                ? 0
+                                                                : Number(raw);
+                                                        return sum + (Number.isFinite(numeric) ? numeric : 0);
+                                                    }, 0) ?? 0;
+                                                const warningValue = item?.amount;
+
+                                                return (
+                                                    <TableRow key={itemKey}>
+                                                        {/* Tên KPI */}
+                                                        <TableCell
+                                                            className='ta-td-cell'
+                                                            style={{ paddingLeft: 36 }}
+                                                        >
+                                                            <Box
+                                                                style={{
+                                                                    overflow: 'hidden',
+                                                                    textOverflow: 'ellipsis',
+                                                                    whiteSpace: 'nowrap',
+                                                                    width: '100%',
+                                                                }}
+                                                                title={item?.kpi_id?.kpi_name}
+                                                            >
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{
+                                                                        margin: 0,
+                                                                        overflow: 'hidden',
+                                                                        textOverflow: 'ellipsis',
+                                                                        whiteSpace: 'nowrap',
+                                                                        width: '100%',
+                                                                    }}
+                                                                >
+                                                                    {item?.kpi_id?.kpi_name}
+                                                                </TypographySystem>
+                                                            </Box>
+                                                        </TableCell>
+
+                                                        {/* Trọng số */}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <TypographySystem
+                                                                variant='label'
+                                                                tag='p'
+                                                                style={{ textAlign: 'center' }}
+                                                            >
+                                                                    {item?.assign_ratio}
+                                                            </TypographySystem>
+                                                        </TableCell>
+
+                                                        {/* Chỉ tiêu */}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <TypographySystem
+                                                                variant='label'
+                                                                tag='p'
+                                                                style={{ textAlign: 'center' }}
+                                                            >
+                                                                {item?.assign_amount}
+                                                            </TypographySystem>
+                                                        </TableCell>
+
+                                                        {/* Giá trị */}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <TypographySystem
+                                                                variant='label'
+                                                                tag='p'
+                                                                style={{ textAlign: 'center' }}
+                                                            >
+                                                                {item?.amount}
+                                                            </TypographySystem>
+                                                        </TableCell>
+
+                                                        {/* ĐVT */}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <TypographySystem
+                                                                variant='label'
+                                                                tag='p'
+                                                                style={{ textAlign: 'center' }}
+                                                            >
+                                                                {item?.kpi_id?.kpi_unit?.name}
+                                                            </TypographySystem>
+                                                        </TableCell>
+
+                                                        {/* Tổng giá trị + cảnh báo */}
+                                                        <TableCell className='ta-td-cell'>
+                                                            <Box
+                                                                display='flex'
+                                                                alignItems='center'
+                                                                justifyContent='center'
+                                                                style={{ gap: 6 }}
+                                                            >
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {totalFromEmployees}
+                                                                </TypographySystem>
+
+                                                                {shouldShowWarning(
+                                                                    warningValue,
+                                                                    totalFromEmployees
+                                                                ) && (
+                                                                    <Box
+                                                                        title='Giá trị hiện tại đang thấp hơn Giá trị giao'
+                                                                        style={{ transform: 'translateY(3px)' }}
+                                                                    >
+                                                                        <svg
+                                                                            width='18'
+                                                                            height='18'
+                                                                            viewBox='0 0 18 18'
+                                                                            fill='none'
+                                                                            xmlns='http://www.w3.org/2000/svg'
+                                                                        >
+                                                                            <path
+                                                                                d='M4.98703 8.25699C6.73804 5.1524 7.61355 3.6001 9 3.6001C10.3864 3.6001 11.262 5.15239 13.013 8.25699L13.2312 8.64386C14.6863 11.2238 15.4138 12.5137 14.7562 13.4569C14.0987 14.4001 12.4719 14.4001 9.2182 14.4001H8.7818C5.52814 14.4001 3.9013 14.4001 3.24375 13.4569C2.58621 12.5137 3.31375 11.2238 4.76883 8.64386L4.98703 8.25699Z'
+                                                                                stroke='#EE0000'
+                                                                                strokeWidth='1.5'
+                                                                            />
+                                                                            <path
+                                                                                d='M9 6.6001V9.6001'
+                                                                                stroke='#EE0000'
+                                                                                strokeWidth='1.5'
+                                                                                strokeLinecap='round'
+                                                                            />
+                                                                            <ellipse
+                                                                                cx='9.00039'
+                                                                                cy='11.4'
+                                                                                rx='0.6'
+                                                                                ry='0.6'
+                                                                                fill='#EE0000'
+                                                                            />
+                                                                        </svg>
+                                                                    </Box>
+                                                                )}
+                                                            </Box>
+                                                        </TableCell>
+                                                    </TableRow>
+                                                );
+                                            })}
+                                    </React.Fragment>
+                                );
+                            })}
 
                             {/* Personal target row title */}
                             <TableRow>
                                 <TableCell colSpan={6}>
-                                    <TypographySystem
-                                        variant='contentMedium'
-                                        tag='p'
-                                    >
+                                    <TypographySystem variant='contentMedium' tag='p'>
                                         Chỉ tiêu cá nhân
                                     </TypographySystem>
 
-                                    <TypographySystem 
+                                    <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
                                         style={{
                                             fontSize: '12px',
                                             fontStyle: 'italic',
                                             color: '#677383',
-                                            fontWeight: 400
+                                            fontWeight: 400,
                                         }}
                                     >
                                         Tích chọn loại chỉ tiêu mong muốn
+                                    </TypographySystem>
+                                </TableCell>
+                            </TableRow>
+
+                            {/* Định mức công việc chuyên môn */}
+                            <TableRow>
+                                <TableCell colSpan={6}>
+                                    <TypographySystem variant='contentMedium' tag='p'>
+                                        Định mức công việc chuyên môn
                                     </TypographySystem>
                                 </TableCell>
                             </TableRow>
@@ -456,136 +442,166 @@ export default function TableTargetAllocation() {
                     <Table className='ta-table'>
                         <TableHead>
                             <TableRow>
-                                {employees.map((emp) => (
-                                    <TableCell
-                                        key={emp.id}
-                                        className='ta-thead-cell ta-sticky-header'
-                                        style={{ minWidth: 180, textAlign: 'center' }}
-                                    >
-                                        <Box>
-                                            <TypographySystem
-                                                variant='contentMedium'
-                                                tag='p'
-                                                style={{ textAlign: 'center' }}
-                                            >
-                                                {emp.name}
-                                            </TypographySystem>
-                                        </Box>
+                                {employees?.map((emp, empIndex) => {
+                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                    return (
+                                        <TableCell
+                                            key={empId}
+                                            className='ta-thead-cell ta-sticky-header'
+                                            style={{ minWidth: 180, textAlign: 'center' }}
+                                        >
+                                            <Box>
+                                                <TypographySystem
+                                                    variant='contentMedium'
+                                                    tag='p'
+                                                    style={{ textAlign: 'center' }}
+                                                >
+                                                    {emp?.name}
+                                                </TypographySystem>
+                                            </Box>
 
-                                        <Box className='ta-small-gray'>
-                                            <TypographySystem
-                                                variant='contentMedium'
-                                                tag='p'
-                                                style={{
-                                                    textAlign: 'center',
-                                                    fontSize: '12px',
-                                                    color: '#7C8694',
-                                                }}
-                                            >
-                                                {emp.role}
-                                            </TypographySystem>
-                                        </Box>
-                                    </TableCell>
-                                ))}
+                                            <Box className='ta-small-gray'>
+                                                <TypographySystem
+                                                    variant='contentMedium'
+                                                    tag='p'
+                                                    style={{
+                                                        textAlign: 'center',
+                                                        fontSize: '12px',
+                                                        color: '#7C8694',
+                                                    }}
+                                                >
+                                                    {emp?.position?.name}
+                                                </TypographySystem>
+                                            </Box>
+                                        </TableCell>
+                                    );
+                                })}
                             </TableRow>
                         </TableHead>
 
                         <TableBody>
                             {/* group headers + detail rows, khớp với bên trái */}
-                            {groups.map((g, groupIndex) => (
-                                <React.Fragment key={`g-right-${g.id}`}>
-                                    {/* spacer/header row cho từng group */}
-                                    <TableRow>
-                                        {employees.map((emp) => (
-                                            <TableCell
-                                                key={`${g.id}-${emp.id}-header`}
-                                                className='ta-section-header-row'
-                                            />
-                                        ))}
-                                    </TableRow>
+                            {listKPI?.map((group, groupIndex) => {
+                                const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
+                                const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                                const isExpanded = expandedGroups[groupKey] !== false;
 
-                                    {/* các dòng chi tiết tương ứng với từng group */}
-                                    {expandedGroups[g.id] && g.items.map((it, rowIndex) => (
-                                        <TableRow key={`r-${g.id}-${it.id}`}>
-                                            {employees.map((emp) => {
-                                                const fieldName = `amount_${g.id}_${it.id}_${emp.id}`;
-                                                const isZeroValue = String(it.giaTri) === '0';
-
+                                return (
+                                    <React.Fragment key={`g-right-${groupKey}`}>
+                                        {/* spacer/header row cho từng group */}
+                                        <TableRow>
+                                            {employees?.map((emp, empIndex) => {
+                                                const empId = emp?.id ?? emp?.code ?? empIndex;
                                                 return (
                                                     <TableCell
-                                                        key={`${g.id}-${it.id}-${emp.id}`}
-                                                        className='ta-td-cell'
-                                                        style={{ textAlign: 'center' }}
-                                                    >
-                                                        {/* show number or check */}
-                                                        {isZeroValue ? (
-                                                            <Checkbox 
-                                                                color='primary'
-                                                                label='Giao chỉ tiêu'
-                                                                showLabel={true}
-                                                                justifyContent='center'
-                                                                disabled={isDisabled}
-                                                                labelStyle={{
-                                                                    fontSize: '14px',
-                                                                    color: '#151515',
-                                                                    fontWeight: 400,
-                                                                }}
-                                                                restStyle={{padding: 0}}
-                                                            />
-                                                        ) : (
-                                                            <NumberField
-                                                                control={control}
-                                                                name={fieldName}
-                                                                center
-                                                                placeholder='Nhập giá trị giao'
-                                                                disabled={isDisabled}
-                                                            />
-                                                        )}
-                                                    </TableCell>
+                                                        key={`${groupKey}-${empId}-header`}
+                                                        className='ta-section-header-row'
+                                                    />
                                                 );
                                             })}
                                         </TableRow>
-                                    ))}
-                                </React.Fragment>
-                            ))}
 
-                            {/* footer row with checkbox groups per employee */}
+                                        {/* các dòng chi tiết tương ứng với từng group */}
+                                        {isExpanded &&
+                                            items?.map((item, itemIndex) => {
+                                                const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
+                                                const rawValue = item?.amount ?? '';
+                                                const isZeroValue =
+                                                    rawValue !== null &&
+                                                    rawValue !== undefined &&
+                                                    rawValue !== '' &&
+                                                    Number(rawValue) === 0;
+
+                                                return (
+                                                    <TableRow key={`r-${groupKey}-${itemKey}`}>
+                                                        {employees?.map((emp, empIndex) => {
+                                                            const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                            const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                            return (
+                                                                <TableCell
+                                                                    key={`${groupKey}-${itemKey}-${empId}`}
+                                                                    className='ta-td-cell'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {isZeroValue ? (
+                                                                        <Checkbox
+                                                                            label='Giao chỉ tiêu'
+                                                                            showLabel
+                                                                            justifyContent='center'
+                                                                            disabled={isDisabled}
+                                                                            restStyle={{padding: 0}}
+                                                                        />
+                                                                    ) : (
+                                                                        <NumberField
+                                                                            control={control}
+                                                                            name={fieldName}
+                                                                            center
+                                                                            placeholder='Nhập giá trị giao'
+                                                                            disabled={isDisabled}
+                                                                        />
+                                                                    )}
+                                                                </TableCell>
+                                                            );
+                                                        })}
+                                                    </TableRow>
+                                                );
+                                            })}
+                                    </React.Fragment>
+                                );
+                            })}
+
+                            {/* footer row với checkbox groups cho từng nhân viên */}
                             <TableRow>
-                                {/* <Box mt={3}> */}
-                                    {employees.map((emp) => (
-                                        <TableCell key={`footer-${emp.id}`}>
-                                            <Box style={{ display: 'flex', justifyContent: 'center' }}>
+                                {employees?.map((emp, empIndex) => {
+                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                    const isManager = Boolean(emp?.is_manager);
+                                    return (
+                                        <TableCell key={`footer-${empId}`}>
+                                            <Box style={{ display: 'flex', justifyContent: 'center', height: '100%' }}>
                                                 <Box className='ta-column-footer-box'>
-                                                    <Checkbox 
+                                                    <Checkbox
                                                         label='Quản lý'
-                                                        showLabel={true}
+                                                        showLabel
                                                         justifyContent='center'
                                                         disabled={isDisabled}
-                                                        labelStyle={{
-                                                            fontSize: '14px',
-                                                            color: '#151515',
-                                                            fontWeight: 400,
-                                                        }}
                                                         restStyle={{padding: 0}}
                                                     />
 
-                                                    <Checkbox 
-                                                        label='Nhân viên'
-                                                        showLabel={true}
-                                                        justifyContent='center'
-                                                        disabled={isDisabled}
-                                                        labelStyle={{
-                                                            fontSize: '14px',
-                                                            color: '#151515',
-                                                            fontWeight: 400,
-                                                        }}
-                                                        restStyle={{padding: 0}}
-                                                    />
+                                                    {!isManager && (
+                                                        <Checkbox
+                                                            label='Nhân viên'
+                                                            showLabel
+                                                            justifyContent='center'
+                                                            disabled={isDisabled}
+                                                            restStyle={{padding: 0}}
+                                                        />
+                                                    )}
                                                 </Box>
                                             </Box>
                                         </TableCell>
-                                    ))}
-                                {/* </Box> */}
+                                    );
+                                })}
+                            </TableRow>
+
+                            {/* Row định mức công việc chuyên môn */}
+                            <TableRow>
+                                {employees?.map((emp, empIndex) => {
+                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                    const isManager = Boolean(emp?.is_manager);
+                                    const defaultValue = isManager ? 0 : 100;
+                                    return (
+                                        <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>
+                                            <NumberField
+                                                control={control}
+                                                name={`job_norm_${empId}`}
+                                                center
+                                                placeholder='Nhập định mức'
+                                                disabled={isDisabled}
+                                                defaultValue={defaultValue}
+                                            />
+                                        </TableCell>
+                                    );
+                                })}
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -594,3 +610,4 @@ export default function TableTargetAllocation() {
         </Box>
     );
 }
+
