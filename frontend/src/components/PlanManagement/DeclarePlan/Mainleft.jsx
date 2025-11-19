@@ -47,6 +47,7 @@ export default function Mainleft(props) {
         draftRequests = {},
         draftRequestIds = new Set(),
         treeDataProp, // TreeData từ parent (mappedTreeData)
+        removedFromMainleft = new Set(), // Set IDs đã bị kéo về ListWork
         onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
     } = props;
     
@@ -75,10 +76,22 @@ export default function Mainleft(props) {
      * draftRequests: Object { [monthItemId]: [request1, request2, ...] }
      * - Merge draft requests với existing requests
      * - Tránh duplicate bằng cách check ID
-     * - Return: treeData đã merge với draft
+     * - Filter removedFromMainleft để ẩn các requests đã kéo về ListWork
+     * - Return: treeData đã merge với draft và filter removedFromMainleft
      */
     const mergedTreeData = React.useMemo(() => {
         if (!treeData || !Array.isArray(treeData)) return treeData;
+
+        // Helper: Filter removedFromMainleft đệ quy
+        const filterRemovedRequests = (requests) => {
+            return requests.filter(req => {
+                if (removedFromMainleft.has(req.id)) return false;
+                if (req.children && req.children.length > 0) {
+                    req.children = filterRemovedRequests(req.children);
+                }
+                return true;
+            });
+        };
 
         const merged = treeData.map((category) => ({
             ...category,
@@ -86,21 +99,27 @@ export default function Mainleft(props) {
                 const draftRequestsForMonth = draftRequests[monthItem.id] || [];
                 const existingRequests = monthItem.requests || [];
                 
+                // Filter removedFromMainleft cho draftRequests
+                const filteredDraftRequests = filterRemovedRequests(draftRequestsForMonth);
+                
                 // Merge draft requests với existing requests, tránh duplicate
                 const existingIds = new Set(existingRequests.map((r) => r.id));
-                const newDraftRequests = draftRequestsForMonth.filter(
+                const newDraftRequests = filteredDraftRequests.filter(
                     (dr) => !existingIds.has(dr.id)
                 );
                 
+                // Filter removedFromMainleft cho existingRequests (đã được filter trong mappedTreeData, nhưng filter lại để chắc chắn)
+                const filteredExistingRequests = filterRemovedRequests(existingRequests);
+                
                 return {
                     ...monthItem,
-                    requests: [...existingRequests, ...newDraftRequests],
+                    requests: [...filteredExistingRequests, ...newDraftRequests],
                 };
             }),
         }));
 
         return merged;
-    }, [treeData, draftRequests]);
+    }, [treeData, draftRequests, removedFromMainleft]);
 
     // Expose mergedTreeData lên parent để dùng cho GanttPreview
     useEffect(() => {
@@ -745,7 +764,7 @@ export default function Mainleft(props) {
                     className='list-item'
                     style={{
                         height: '100%',
-                        maxHeight: 480,
+                        maxHeight: 560,
                         overflowY: 'auto',
                     }}
                 >

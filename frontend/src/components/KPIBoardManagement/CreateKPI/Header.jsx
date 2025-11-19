@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { Box } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
+import { useHistory } from 'react-router-dom';
 
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -12,6 +13,7 @@ import BoxStatus from '@helpers/BoxStatus';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function Header(props) {
+    const history = useHistory();
     const { 
         planningPeriod = '', 
         componentType = '', 
@@ -19,10 +21,11 @@ export default function Header(props) {
         oldVersionCode = '', 
         stateAssign = '',
         departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
+        requestId = null, // ID của request (tờ trình)
+        requestName = '', // Tên của request (mã tờ trình)
         departmentCode = '', // Mã đơn vị
         yearly, // Kỳ năm
         request,
-        requestId,
         orgName,
         termData = null, // Thông tin kỳ năm
         planningPeriodData = null, // Thông tin kỳ kế hoạch

@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import CheckIcon from '@material-ui/icons/Check';
-import { Box, Checkbox as DefaultCheckbox, makeStyles, Typography } from '@material-ui/core';
+import { Box, Checkbox as DefaultCheckbox, Typography } from '@material-ui/core';
 
 const Checkbox = ({ 
     checked, 
@@ -17,39 +17,60 @@ const Checkbox = ({
         onChange && onChange(e);
     };
 
+    // Tách style/ restStyle khỏi rest (nếu được truyền từ ngoài)
+    const {
+        style: checkboxStyle = {},
+        restStyle: customCheckboxStyle = {},
+        ...restProps
+    } = rest || {};
+
+    const borderColor = disabled
+        ? '#C7CFDC'
+        : checked
+        ? '#005FAF'
+        : '#7C8694';
+    const backgroundColor = disabled ? '#F6F7FB' : '#fff';
+    const iconColor = disabled ? '#A8B2C4' : '#005FAF';
+
     const CustomCheckedIcon = () => (
         <Box
             style={{
-                width: '24px',
-                height: '24px',
-                opacity: '1px',
-                borderRadius: '8px',
-                padding: '4px',
-                borderWidth: '1px',
-                border: checked ? '1.5px solid #005FAF' : '1px solid #7C8694',
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+                padding: 4,
+                border: `1.5px solid ${borderColor}`,
+                background: backgroundColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s ease',
             }}
-            display='flex'
-            alignItems='center'
             justifyContent={justifyContent}
-            bgcolor='#fff'
         >
-            <CheckIcon style={{ fontSize: 16, color: '#005FAF' }} />
+            <CheckIcon
+                style={{
+                    fontSize: 16,
+                    color: iconColor,
+                }}
+            />
         </Box>
     );
 
     const CustomUncheckedIcon = () => (
         <Box
             style={{
-                width: '24px',
-                height: '24px',
-                opacity: '1px',
-                borderRadius: '8px',
-                padding: '4px',
-                borderWidth: '1px',
-                border: `1px solid ${disabled ? '#E3E3E3' : '#7C8694'}`,
-
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+                padding: 4,
+                border: `1px solid ${borderColor}`,
+                background: backgroundColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s ease',
             }}
-            bgcolor='#fff'
         />
     );
 
@@ -67,7 +88,11 @@ const Checkbox = ({
                 checked={checked}
                 onChange={onChecked}
                 disabled={disabled}
-                {...rest}
+                {...restProps}
+                style={{
+                    ...(checkboxStyle || {}),
+                    ...(customCheckboxStyle || {}),
+                }}
             />
             {showLabel && label && (
                 <Typography 

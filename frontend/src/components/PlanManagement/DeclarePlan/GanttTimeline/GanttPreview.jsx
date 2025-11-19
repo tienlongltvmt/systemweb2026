@@ -236,6 +236,66 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
         setTree(toggleNodeRecursive(tree));
     };
 
+    /**
+     * Filter tree dựa trên searchTerm
+     * Tìm kiếm trong: node.title, node.task.assignee
+     * Logic: Nếu tìm thấy match ở bất kỳ level nào, giữ lại toàn bộ cấu trúc parent
+     */
+    const filteredTree = useMemo(() => {
+        if (!searchTerm || !searchTerm.trim()) {
+            return tree;
+        }
+
+        if (!tree || !Array.isArray(tree)) return tree;
+
+        const searchTermLower = searchTerm.toLowerCase().trim();
+
+        // Helper: Check xem node có match không (bao gồm cả children)
+        const nodeMatches = (node) => {
+            const titleMatch = node.title?.toLowerCase().includes(searchTermLower);
+            const assigneeMatch = node.task?.assignee?.toLowerCase().includes(searchTermLower);
+            
+            // Check children nếu có
+            if (node.children && node.children.length > 0) {
+                const childrenMatch = node.children.some(child => nodeMatches(child));
+                return titleMatch || assigneeMatch || childrenMatch;
+            }
+            
+            return titleMatch || assigneeMatch;
+        };
+
+        // Helper: Filter nodes (bao gồm cả children)
+        const filterNodes = (nodes) => {
+            if (!nodes || !Array.isArray(nodes)) return [];
+            
+            return nodes
+                .map(node => {
+                    // Nếu có children, filter children trước
+                    let filteredChildren = [];
+                    if (node.children && node.children.length > 0) {
+                        filteredChildren = filterNodes(node.children);
+                    }
+                    
+                    // Check xem node có match không
+                    const nodeMatch = nodeMatches(node);
+                    
+                    // Giữ lại node nếu:
+                    // - Node match, hoặc
+                    // - Có children match (sau khi filter)
+                    if (nodeMatch || filteredChildren.length > 0) {
+                        return {
+                            ...node,
+                            children: filteredChildren.length > 0 ? filteredChildren : node.children
+                        };
+                    }
+                    return null;
+                })
+                .filter(node => node !== null);
+        };
+
+        return filterNodes(tree);
+    }, [tree, searchTerm]);
+
     // Tính startDate và endDate cho timeline
     // Dùng start_date và to_date từ kỳ lập kế hoạch
     const { timelineStart, timelineEnd } = useMemo(() => {
@@ -267,7 +327,7 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
             });
         };
         
-        collectAllDates(tree);
+        collectAllDates(filteredTree);
         
         if (allStartDates.length === 0 || allEndDates.length === 0) {
             return {
@@ -283,20 +343,20 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
             timelineStart: minStartDate.format('YYYY-MM-DD'),
             timelineEnd: maxEndDate.format('YYYY-MM-DD')
         };
-    }, [tree, planPeriod]);
+    }, [filteredTree, planPeriod]);
 
     return (
         <Box className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
                 <GanttSidebar
-                    tree={tree}
+                    tree={filteredTree}
                     onToggleNode={toggleNode}
                     searchTerm={searchTerm}
                     onSearchChange={setSearchTerm}
                 />
 
                 <GanttTimeline
-                    tree={tree}
+                    tree={filteredTree}
                     startDate={timelineStart} 
                     endDate={timelineEnd}
                 />

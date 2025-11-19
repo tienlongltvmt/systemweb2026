@@ -384,7 +384,8 @@ const CustomizedGroupTable = (props) => {
                                                                         !hasAction
                                                                             ? handleClickRow(
                                                                                   id,
-                                                                                  request_id
+                                                                                  request_id,
+                                                                                  row
                                                                               )
                                                                             : console.log(
                                                                                   'click row'
