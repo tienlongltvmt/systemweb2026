@@ -117,14 +117,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         isSortable: false,
         render: (row) => {
             return (
-                <Box 
-                    onClick={() => handleClickVersion && handleClickVersion(row)} 
-                    style={{ 
-                        color: '#005FAF',
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                    }}
-                >
+                <Box>
                     {row?.code ?? ''}
                 </Box>
             );
@@ -151,7 +144,13 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         isSortable: false,
         render: (row) => {
             return (
-                <Box style={{ color: '#151515' }}>
+                <Box 
+                    onClick={() => handleClickVersion && handleClickVersion(row)} 
+                        style={{ 
+                            color: '#005FAF',
+                            cursor: 'pointer',
+                            fontWeight: 500,
+                        }}>
                     {row?.version ? row.version : ''}
                 </Box>
             );
@@ -199,18 +198,18 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         render: (row) => {
             return (
                 <Box 
-                    onClick={() => submissionCode && submissionCode(row)} 
+                    onClick={(e) => {
+                        e.stopPropagation(); // Ngăn chặn event bubble lên row click
+                        if (submissionCode && row?.request_id?.id) {
+                            submissionCode(e, row);
+                        }
+                    }} 
                     style={{ 
                         color: '#005FAF',
-                        cursor: 'pointer',
+                        cursor: row?.request_id?.id ? 'pointer' : 'default',
                         fontWeight: 500,
                     }}
                 >
-                    {row?.request_id?.name ?? ''}
-                </Box>
-            );
-            return (
-                <Box>
                     {row?.request_id?.name ?? ''}
                 </Box>
             );
