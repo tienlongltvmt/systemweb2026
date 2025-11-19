@@ -507,7 +507,7 @@ const HeaderSearch = (props) => {
                     error=''
                     control={control}
                     title='Nhập nội dung tìm kiếm'
-                    placeholder='Tìm kiếm theo mã workflow'
+                    placeholder='Tìm kiếm theo mã Luồng quy trình'
                     value={contentSearch}
                     setValue={setContentSearch}
                     labelMarginBottom={12}

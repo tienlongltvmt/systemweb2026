@@ -180,7 +180,7 @@ export const LIST_MENU_NEW = [
             {
                 key: 'work-flow-declaration',
                 pathName: PATH_ROUTE.workFlowDeclaration,
-                primary: 'Khai báo workflow',
+                primary: 'Khai báo Luồng quy trình',
                 lastItem: false
             },
             {

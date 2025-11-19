@@ -34,7 +34,7 @@ const NotiSuccessSendRequest = (props) => {
         >
             <div className={classes.warning}>
                 <img src={icons.warningCancel} alt="" />
-                <Typography className={classes.warningText}>Chức năng nhiệm vụ chưa có Workflow. Bạn vui lòng tạo công việc chi tiết gửi đến các Phòng/Ban liên quan hồ sơ trình!</Typography>
+                <Typography className={classes.warningText}>Chức năng nhiệm vụ chưa có Luồng quy trình. Bạn vui lòng tạo công việc chi tiết gửi đến các Phòng/Ban liên quan hồ sơ trình!</Typography>
             </div>
         </DialogActionComponent>
         </div>
