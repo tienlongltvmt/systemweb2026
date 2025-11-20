@@ -209,6 +209,7 @@ class KpiPlanMonthMain(models.Model):
                     'code': department.code or '',
                 },
                 'plan_state': '',
+                'plan_id': 0,
             }
             child_department_plan = self.search(
                 [('department_id', '=', department.id),
@@ -224,6 +225,7 @@ class KpiPlanMonthMain(models.Model):
                     if oyi not in objective_year_item_list:
                         objective_year_item_list.append(oyi)
                 department_val['plan_state'] = child_department_plan.state
+                department_val['plan_id'] = child_department_plan.id
                 child_department_plans_summary['has_plan'].append(
                     department_val)
                 if child_department_plan.state == 'active':

@@ -24,9 +24,11 @@ const validate = Yup.object().shape({
         .required('Nhập mô tả công việc')
         .max(35000, 'Nhập mô tả công việc nhỏ hơn 35000 kí tự'),
     isProject: Yup.boolean(),
-    assign_department_id: Yup.object()
-        .typeError('chon_don_vi_thuc_hien')
-        .required('chon_don_vi_thuc_hien'),
+    assign_department_id: Yup.mixed().when('isProject', {
+        is: false,
+        then: Yup.object().typeError('chon_don_vi_thuc_hien').required('chon_don_vi_thuc_hien'),
+        otherwise: Yup.object().nullable(true),
+    }),
     project_id: Yup.mixed().when('isProject', {
         is: true,
         then: Yup.object().typeError('chon_du_an').required('chon_du_an'),
