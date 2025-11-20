@@ -72,7 +72,7 @@ function SelectFieldSearch(props) {
         id,
         isLoadMore,
         checkBoxDepartment,
-        value,
+        value: externalValue, // SUAP-1568
         setValue,
         dataOption,
         label,
@@ -102,14 +102,14 @@ function SelectFieldSearch(props) {
         endOfListLabel = 'Đã tải hết dữ liệu',
     } = props;
     const {
-        field: { ref, ...inputProps },
+        field: { ref, value: controllerValue, ...inputProps }, // SUAP-1568
         fieldState: { invalid, isTouched, isDirty },
         formState: { touchedFields, dirtyFields },
     } = useController({
         name,
         control,
         rules: { required: require },
-        defaultValue: value,
+        defaultValue: externalValue ?? null, // SUAP-1568
     });
 
     const { t } = useTranslation();
@@ -388,7 +388,7 @@ function SelectFieldSearch(props) {
                 <Select
                     styles={{ ...customStyles, ...styles }}
                     isDisabled={isDisable}
-                    value={value}
+                    value={externalValue !== undefined ? externalValue : controllerValue} // SUAP-1568
                     isMulti={isMulti}
                     formatOptionLabel={formatOptionLabel}
                     onFocus={(val) => (handleFocus ? handleFocus(val) : val)}
