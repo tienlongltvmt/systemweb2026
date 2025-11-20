@@ -3155,10 +3155,10 @@ class RequestRequest(models.Model):
                 if key_word:
                     all_service = self.env['generic.service'].search([('id', 'in', department_obj.service_ids.ids),
                                                                       '|', ('name', 'ilike', key_word),
-                                                                      ('code', 'ilike', key_word)], order='id desc')
+                                                                      ('code', 'ilike', key_word)], order='code asc')
                 else:
                     all_service = self.env['generic.service'].search([('id', 'in', department_obj.service_ids.ids)],
-                                                                     order='id desc')
+                                                                     order='code asc')
                 number_page = int(len(all_service) / limit)
                 if len(all_service) % limit != 0:
                     number_page += 1

@@ -431,6 +431,8 @@ class KPIAssignMonthMain(models.Model):
                 'name': kpi.kpi_name,
                 'code': kpi.kpi_code,
                 'type': kpi.kpi_type or '',
+                'ratio': kpi.ratio,
+                'formula': kpi.formula or '',
                 'unit_id': {
                     'id': kpi.kpi_unit_id.id or 0,
                     'name': kpi.kpi_unit_id.name or '',
