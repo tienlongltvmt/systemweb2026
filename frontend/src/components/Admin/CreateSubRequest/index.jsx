@@ -320,12 +320,13 @@ const CreateSubRequestComponent = (props) => {
 
     const changeChangeAssignWork = async () => {
         await setValue('project_id', '');
-        await setValue('assign_department_id', '');
         await setValue('project_managerment_id', '');
         setValue('milestone_id', '');
         setValue('default_urgency', '');
 
-        clearErrors('assign_department_id');
+        // Không reset assign_department_id để giữ lại giá trị đã chọn
+        // Chỉ reset các field liên quan đến project
+
         clearErrors('project_id');
         clearErrors('project_managerment_id');
         setValue('isProject', !isProject);

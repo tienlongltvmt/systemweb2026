@@ -757,7 +757,8 @@ const ProfileInfomation = (props) => {
             // setValue('deadline_date', '');
         }
     };
-
+    console.log('getValues()', getValues());
+    console.log('getValues(service_id)', getValues('service_id'));
     const handleChangeAttribute = async (index, event, item) => {
         handleChangeFilterProfile('attributes', {
             position: index,
