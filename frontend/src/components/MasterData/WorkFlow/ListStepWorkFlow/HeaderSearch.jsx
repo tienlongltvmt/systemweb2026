@@ -455,9 +455,9 @@ const HeaderSearch = (props) => {
                 <Grid container className={classes.headerSelect}>
                     <SelectFieldSearch
                         name={'has_related_workflow'}
-                        label="Workflow liên quan"
+                        label="Luồng quy trình liên quan"
                         control={control}
-                        placeholder="Chọn workflow liên quan"
+                        placeholder="Chọn Luồng quy trình liên quan"
                         dataOption={listOptionMapping || []}
                         handleChange={(event) => handleChooseOptions('has_related_workflow', event)}
                         value={filterWork?.value['has_related_workflow']}
@@ -468,7 +468,7 @@ const HeaderSearch = (props) => {
                         error=''
                         control={control}
                         title='Nhập nội dung tìm kiếm'
-                        placeholder='Tìm kiếm theo mã workflow'
+                        placeholder='Tìm kiếm theo mã Luồng quy trình'
                         value={contentSearch}
                         setValue={setContentSearch}
                         labelMarginBottom={12}

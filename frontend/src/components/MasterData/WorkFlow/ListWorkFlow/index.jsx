@@ -200,14 +200,14 @@ const ListWorkFlow = (props) => {
                     setDataRow(list_kind_line);
                     setTotalRecord(total_record);
                 } else {
-                    toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách workflow');
+                    toastFail(MESSAGE ? MESSAGE : 'Đã có lỗi xảy ra khi lấy danh sách Luồng quy trình');
                 }
             })
             .catch((error) => {
                 toastFail(
                     error?.data?.MESSAGE
                         ? error?.data?.MESSAGE
-                        : 'Đã có lỗi xảy ra khi lấy danh sách workflow'
+                        : 'Đã có lỗi xảy ra khi lấy danh sách Luồng quy trình'
                 );
                 console.error(error);
             })
@@ -552,7 +552,7 @@ const ListWorkFlow = (props) => {
                 const link = document.createElement('a');
                 link.href = url;
                 link.target = '_blank';
-                link.setAttribute('download', 'Danh sách workflow.xlsx'); //or any other extension
+                link.setAttribute('download', 'Danh sách Luồng quy trình.xlsx'); //or any other extension
                 document.body.appendChild(link);
                 link.click();
                 setIsLoading(false);

@@ -1,7 +1,7 @@
 import React from 'react';
 
 import { icons } from '@assets/index';
-import { convertDateStringToLocal24h } from '@constants/shared';
+import { convertDateStringToLocal, convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
 
 import { Box } from '@material-ui/core';
@@ -95,7 +95,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 2,
-        title: 'Tên kế hoạch',
+        title: 'Tiêu đề bảng kế hoạch',
         key: 'name',
         minWidth: 225,
         isSortable: false,
@@ -110,24 +110,12 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 3,
-        title: 'Mã kế hoạch',
+        title: 'Mã bảng kế hoạch',
         key: 'code',
         minWidth: 180,
         isSortable: false,
         render: (row) => {
             return <Box style={{ color: '#005FAF' }}>{row?.code}</Box>;
-        },
-    },
-
-    {
-        id: 8,
-        title: 'Trạng thái',
-        key: 'state',
-        minWidth: 180,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return <BoxStatus status={row?.state} />;
         },
     },
 
@@ -139,6 +127,48 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         isSortable: false,
         render: (row) => {
             return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
+        },
+    },
+
+        {
+        id: 5,
+        title: 'Mã tờ trình',
+        key: 'submission_code',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            const requestId = row?.request_id?.id;
+            const requestName = row?.request_id?.name || '';
+            
+            const handleClick = (e) => {
+                e.stopPropagation(); // Ngăn chặn event bubble lên row click
+                if (requestId) {
+                    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
+                }
+            };
+            
+            return (
+                <Box 
+                    style={{ 
+                        color: '#005FAF',
+                        cursor: requestId ? 'pointer' : 'default'
+                    }}
+                    onClick={requestId ? handleClick : undefined}
+                >
+                    {requestName}
+                </Box>
+            );
+        },
+    },
+
+        {
+        id: 7,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
         },
     },
 
@@ -154,44 +184,14 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
     },
 
     {
-        id: 7,
-        title: 'Kỳ khai báo',
-        key: 'monthly_period',
+        id: 8,
+        title: 'Trạng thái',
+        key: 'state',
         minWidth: 180,
+        align: 'center',
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
-        },
-    },
-
-    {
-        id: 5,
-        title: 'Mã tờ trình',
-        key: 'submission_code',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            const requestId = row?.request_id?.id;
-            const requestName = row?.request_id?.name || '';
-            
-            const handleClick = (e) => {
-                e.stopPropagation(); // Ngăn chặn event bubble lên row click
-                if (requestId) {
-                    window.open(`${PATH_ROUTE.detailRequestNew}/${requestId}`, '_blank');
-                }
-            };
-            
-            return (
-                <Box 
-                    style={{ 
-                        color: '#005FAF',
-                        cursor: requestId ? 'pointer' : 'default'
-                    }}
-                    onClick={requestId ? handleClick : undefined}
-                >
-                    {requestName}
-                </Box>
-            );
+            return <BoxStatus status={row?.state} />;
         },
     },
 
@@ -225,7 +225,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal24h(row?.create_date, 'MM/DD/YYYY') : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'DD/MM/YYYY HH:mm') : ''}</>;
         },
     },
 ];
