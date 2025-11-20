@@ -113,7 +113,7 @@ export default function CreateKPI() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.createKPI },
+                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.kpiBoardManagement },
                 { label: breadcrumbLabel },
             ])
         );
@@ -203,6 +203,8 @@ export default function CreateKPI() {
                     const oldVersion = data?.old_version_id?.version;
                     if (oldVersion) setOldVersionCode(oldVersion);
                     setOrgName(data?.name)
+                    // Chỉ set yearly từ API khi có assignId (không phải case CREATE)
+                    // Vì ở case CREATE, yearly đã được set từ termData.description ở useEffect location.state
                     setYearly(data?.yearly_period_id?.description);
                     setRequestName(data?.request_id?.name)
                     setRequestId(data?.request_id?.id)
@@ -306,6 +308,10 @@ export default function CreateKPI() {
         }
         if (stateTermData) {
             setTermData(stateTermData);
+            // Nếu là case CREATE, lấy yearly từ termData.description
+            if (stateComponentType === COMPONENT_TYPE.CREATE && stateTermData?.description) {
+                setYearly(stateTermData.description);
+            }
         }
         if (statePlanningPeriodData) {
             setPlanningPeriodData(statePlanningPeriodData);
