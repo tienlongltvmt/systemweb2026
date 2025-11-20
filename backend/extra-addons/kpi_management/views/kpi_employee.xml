@@ -2,7 +2,7 @@
 <odoo>
     <record model="ir.ui.view" id="kpi_employee_month_main_tree">
         <field name="name">kpi_employee_month_main_tree</field>
-        <field name="model">kpi.employee.month.main</field>
+        <field name="model">kpi.assign.employee.month.main</field>
         <field name="arch" type="xml">
             <tree>
                 <field name="version"/>
@@ -21,7 +21,7 @@
     </record>
     <record id="kpi_employee_month_main_form" model="ir.ui.view">
         <field name="name">kpi_employee_month_main_form</field>
-        <field name="model">kpi.employee.month.main</field>
+        <field name="model">kpi.assign.employee.month.main</field>
         <field name="arch" type="xml">
             <form>
                 <header>
@@ -62,7 +62,7 @@
     </record>
     <record model="ir.actions.act_window" id="action_kpi_employee_month_main">
         <field name="name">Bảng phân bổ chỉ tiêu cá nhân</field>
-        <field name="res_model">kpi.employee.month.main</field>
+        <field name="res_model">kpi.assign.employee.month.main</field>
         <field name="view_mode">tree,form</field>
     </record>
     <menuitem id="menu_kpi_employee"
