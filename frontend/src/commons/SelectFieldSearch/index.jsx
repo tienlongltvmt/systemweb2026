@@ -413,6 +413,12 @@ function SelectFieldSearch(props) {
                             setSearchInput('');
                         }
                     }}
+                    onKeyDown={(e) => {
+                        // Nếu nhấn SPACE và input đang trống -> chặn lại
+                        if (e.key === ' ' && searchInput.trim() === '') {
+                            e.preventDefault();
+                        }
+                    }}
                     noOptionsMessage={() =>
                         isSearching
                             ? 'Đang tìm kiếm'
