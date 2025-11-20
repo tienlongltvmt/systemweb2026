@@ -993,6 +993,8 @@ class KpiPlanMonthMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        if not self.item_ids:
+            raise ValidationError('Chưa gán công việc nào cho mục tiêu của Kế hoạch!')
         local_date = self.get_local_date()
         if self.monthly_period_id and self.monthly_period_id.modify_deadline and local_date > self.monthly_period_id.modify_deadline:
             raise ValidationError(
