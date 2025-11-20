@@ -231,7 +231,7 @@ const ItemForm = (props) => {
                                             service_ids: serviceId ? [parseInt(serviceId)] : null,
                                             request_id: parseInt(dataNew?.id),
                                             user_id: getValues('user_id')?.id,
-                                            ...(search ? { key_word: search, keyword: search } : {}),
+                                            ...(search ? { name: search } : {}),
                                         },
                                         
                                     }),

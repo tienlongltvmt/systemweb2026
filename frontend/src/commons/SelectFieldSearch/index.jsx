@@ -388,7 +388,7 @@ function SelectFieldSearch(props) {
                 <Select
                     styles={{ ...customStyles, ...styles }}
                     isDisabled={isDisable}
-                    value={value}
+                    value={inputProps.value ?? value}
                     isMulti={isMulti}
                     formatOptionLabel={formatOptionLabel}
                     onFocus={(val) => (handleFocus ? handleFocus(val) : val)}
