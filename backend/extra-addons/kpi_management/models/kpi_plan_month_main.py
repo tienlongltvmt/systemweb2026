@@ -451,7 +451,7 @@ class KpiPlanMonthMain(models.Model):
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
-                                'date_assigned': plan_item.request_id.date_assigned or '',
+                                'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
                                 "assign_department": {
@@ -1075,7 +1075,7 @@ class KpiPlanMonthMain(models.Model):
             'id': request.id,
             'name': request.name or '',
             'name_request': request.name_request or '',
-            'date_assigned': request.date_assigned or '',
+            'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',
