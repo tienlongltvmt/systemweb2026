@@ -193,7 +193,7 @@ export default function Header(props) {
                         disabled
                     />
 
-                    <Box style={{ flex: 1.5 }}>
+                    <Box>
                         <TextFieldDefault
                             title='Phiên bản sao chép'
                             control={control}
@@ -236,7 +236,7 @@ export default function Header(props) {
                         disabled
                     />
 
-                    <Box style={{ flex: 1.5 }}>
+                    <Box>
                         <TextFieldDefault
                             title='Đơn vị'
                             control={control}

@@ -20,8 +20,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Tooltip } from '@material-ui/core';
-import ReactDOM from 'react-dom';
+import { Box, Typography } from '@material-ui/core';
 import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -49,9 +48,9 @@ export default function ListWork(props) {
 
     const workListStore = useSelector((state) => state?.planList?.workList);
     const detailData = useSelector((state) => state?.planList?.detailData);
-    const [openDropdown, setOpenDropdown] = useState(null);
-    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+    const [openDropdown, setOpenDropdown] = useState(false);
     const dropdownRef = useRef(null);
+    const buttonContainerRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
     const hasAutoExpandedRef = useRef(false); // Track xem đã auto-expand chưa
@@ -281,22 +280,23 @@ export default function ListWork(props) {
     };
 
     const onAddWork = (e) => {
-        const rect = e.currentTarget.getBoundingClientRect();
-        const top = rect.bottom + window.scrollY + 8;
-        const left = rect.left + window.scrollX;
-
-        setDropdownPosition({ top, left });
+        e?.stopPropagation();
         setOpenDropdown((prev) => !prev);
     };
 
-    // focus ra ngoài ẩn DropdownPortal
+    // focus ra ngoài ẩn dropdown
     useEffect(() => {
         if (!openDropdown) return;
 
         const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-                setOpenDropdown(false);
+            // Không đóng nếu click vào button container hoặc dropdown
+            if (
+                buttonContainerRef.current?.contains(e.target) ||
+                dropdownRef.current?.contains(e.target)
+            ) {
+                return;
             }
+            setOpenDropdown(false);
         };
 
         const handleKeyDown = (e) => {
@@ -305,34 +305,20 @@ export default function ListWork(props) {
             }
         };
 
-        document.addEventListener('mousedown', handleClickOutside);
-        document.addEventListener('keydown', handleKeyDown);
+        // Dùng setTimeout để tránh xung đột với click event của button
+        // Event listener sẽ được add sau khi click event của button đã xử lý xong
+        const timeoutId = setTimeout(() => {
+            document.addEventListener('mousedown', handleClickOutside, true);
+            document.addEventListener('keydown', handleKeyDown);
+        }, 0);
 
         return () => {
-            document.removeEventListener('mousedown', handleClickOutside);
+            clearTimeout(timeoutId);
+            document.removeEventListener('mousedown', handleClickOutside, true);
             document.removeEventListener('keydown', handleKeyDown);
         };
     }, [openDropdown]);
 
-    const DropdownPortal = ({ isOpen, position, children }) => {
-        if (!isOpen) return null;
-        if (typeof document === 'undefined' || !document.body) return null;
-
-        return ReactDOM.createPortal(
-            <Box
-                ref={dropdownRef}
-                style={{
-                    position: 'absolute',
-                    top: position.top,
-                    left: position.left,
-                    zIndex: 1000,
-                }}
-            >
-                {children}
-            </Box>,
-            document.body
-        );
-    };
 
     const handleAddWork = (route) => {
         history.push({
@@ -561,24 +547,23 @@ export default function ListWork(props) {
 
                     <span className='dot'></span>
 
-                    <Tooltip title={item.name_request || ''} placement="top">
-                        <Typography
-                            className='txt-name-work'
-                            style={{ 
-                                overflow: 'hidden',
-                                textOverflow: 'ellipsis',
-                                whiteSpace: 'nowrap',
-                                cursor: 'pointer',
-                                background: isHighlight ? '#FFEB3B' : 'transparent',
-                                padding: isHighlight ? '2px 4px' : '0',
-                                borderRadius: isHighlight ? '2px' : '0',
-                                lineHeight: '1',
-                                display: 'inline-block'
-                            }}
-                        >
-                            {item.name_request}
-                        </Typography>
-                    </Tooltip>
+                    <Typography
+                        className='txt-name-work'
+                        style={{ 
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            cursor: 'pointer',
+                            background: isHighlight ? '#FFEB3B' : 'transparent',
+                            padding: isHighlight ? '2px 4px' : '0',
+                            borderRadius: isHighlight ? '2px' : '0',
+                            lineHeight: '1',
+                            display: 'inline-block'
+                        }}
+                        title={item.name_request || ''}
+                    >
+                        {item.name_request}
+                    </Typography>
 
                     <Box
                         className='txt-complete-date'
@@ -661,35 +646,95 @@ export default function ListWork(props) {
                         placeholder='Công việc'
                     />
 
-                    <ButtonIconText
-                        iconSvg={icons.iconPlusBlue}
-                        style={{
-                            alignItems: 'center',
-                            width: 'auto',
-                            minWidth: '140px',
-                            height: 'unset',
-                            padding: '8px 16px',
-                            background: 'transparent',
-                            borderRadius: '50px',
-                            border: '1px solid #005FAF',
-                            whiteSpace: 'nowrap'
-                        }}
-                        styleTitle={{
-                            color: '#005FAF',
-                            fontSize: '12px',
-                            fontWeight: '500',
-                            marginLeft: '8px',
-                            whiteSpace: 'nowrap'
-                        }}
-                        iconStyle={{
-                            width: 18,
-                            height: 18,
-                        }}
-                        title='Thêm công việc'
-                        className='btn-add-work'
-                        onClick={(e) => onAddWork(e)}
-                        disabled={isReadOnly}
-                    />
+                    <Box ref={buttonContainerRef} style={{ position: 'relative' }}>
+                        <ButtonIconText
+                            iconSvg={icons.iconPlusBlue}
+                            style={{
+                                alignItems: 'center',
+                                width: 'auto',
+                                minWidth: '152px',
+                                height: 'unset',
+                                padding: '8px 16px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                                whiteSpace: 'nowrap'
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '12px',
+                                fontWeight: '500',
+                                marginLeft: '8px',
+                                whiteSpace: 'nowrap'
+                            }}
+                            iconStyle={{
+                                width: 18,
+                                height: 18,
+                            }}
+                            title='Thêm công việc'
+                            className='btn-add-work'
+                            onClick={onAddWork}
+                            disabled={isReadOnly}
+                        />
+                        
+                        {/* Dropdown render trực tiếp như phần tử con của button */}
+                        {openDropdown && (
+                            <Box
+                                ref={dropdownRef}
+                                style={{
+                                    position: 'absolute',
+                                    top: '100%',
+                                    left: 0,
+                                    marginTop: '8px',
+                                    zIndex: 1000,
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '16px',
+                                    backgroundColor: '#fff',
+                                    borderRadius: '8px',
+                                    boxShadow: '0px 12px 40px 0px #0000001A',
+                                    padding: '16px',
+                                    minWidth: '160px',
+                                }}
+                            >
+                                <ButtonIconText
+                                    onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
+                                    iconSvg={icons?.checklist}
+                                    style={{
+                                        width: 'unset',
+                                        height: 'unset',
+                                        padding: '0',
+                                        background: 'transparent',
+                                    }}
+                                    styleTitle={{
+                                        color: '#151515',
+                                        fontSize: '12px',
+                                        fontWeight: '400',
+                                    }}
+                                    title='Giao việc'
+                                    className='btn-in-dropdown'
+                                />
+
+                                <ButtonIconText
+                                    onClick={() => handleAddWork(PATH_ROUTE.createServices)}
+                                    iconSvg={icons?.settings}
+                                    style={{
+                                        width: 'unset',
+                                        height: 'unset',
+                                        padding: '0',
+                                        background: 'transparent',
+                                    }}
+                                    styleTitle={{
+                                        color: '#151515',
+                                        fontSize: '12px',
+                                        fontWeight: '400',
+                                    }}
+                                    title='Dịch vụ nội bộ'
+                                    className='btn-in-dropdown'
+                                />
+                            </Box>
+                        )}
+                    </Box>
                 </Box>
 
                 <Typography
@@ -752,78 +797,6 @@ export default function ListWork(props) {
                         filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
             </Box>
-
-            {/* Dropdown Portal - render ra ngoài DOM tree */}
-            <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
-                {openDropdown && (
-                    <Box
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '16px',
-                            backgroundColor: '#fff',
-                            borderRadius: '8px',
-                            boxShadow: '0px 12px 40px 0px #0000001A',
-                            padding: '16px',
-                            minWidth: '160px',
-                        }}
-                    >
-                        <ButtonIconText
-                            onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
-                            iconSvg={icons?.folderWithFiles}
-                            style={{
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '0',
-                                background: 'transparent',
-                            }}
-                            styleTitle={{
-                                color: '#151515',
-                                fontSize: '12px',
-                                fontWeight: '400',
-                            }}
-                            title='Tờ trình'
-                            className='btn-in-dropdown'
-                        />
-
-                        <ButtonIconText
-                            onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
-                            iconSvg={icons?.checklist}
-                            style={{
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '0',
-                                background: 'transparent',
-                            }}
-                            styleTitle={{
-                                color: '#151515',
-                                fontSize: '12px',
-                                fontWeight: '400',
-                            }}
-                            title='Giao việc'
-                            className='btn-in-dropdown'
-                        />
-
-                        <ButtonIconText
-                            onClick={() => handleAddWork(PATH_ROUTE.createServices)}
-                            iconSvg={icons?.settings}
-                            style={{
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '0',
-                                background: 'transparent',
-                            }}
-                            styleTitle={{
-                                color: '#151515',
-                                fontSize: '12px',
-                                fontWeight: '400',
-                            }}
-                            title='Dịch vụ nội bộ'
-                            className='btn-in-dropdown'
-                        />
-                    </Box>
-                )}
-            </DropdownPortal>
         </>
     );
 }
