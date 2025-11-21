@@ -795,7 +795,7 @@ class RequestRequest(models.Model):
 
         return {
             'error': error,
-            'message_error': 'Deadline yêu cầu trùng với ngày nghỉ!' if error else '',
+            'message_error': 'Không được tạo công việc có deadline ngoài giờ làm việc!' if error else '',
         }
 
     @api.model
