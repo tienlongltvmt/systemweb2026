@@ -88,6 +88,9 @@ const validate = Yup.object().shape({
         .typeError('nhap_tieu_de')
         .required('nhap_tieu_de')
         .max(150, 'nhap_tieu_de (150 ký tự)'),
+    expect_work_result: Yup.string()
+        .required('Nhập kết quả cần đạt được')
+        .max(100, 'Kết quả cần đạt được không được vượt quá 100 ký tự'),
     request_text_validate: Yup.string()
         .required('Nhập mô tả công việc')
         .max(35000, 'Nhập mô tả công việc nhỏ hơn 35000 kí tự'),
