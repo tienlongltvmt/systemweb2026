@@ -19,3 +19,5 @@ from . import kpi_masterdata_period_base
 from . import kpi_masterdata_yearly_period
 from . import kpi_masterdata_monthly_period
 from . import request_category
+from . import kpi_employee_month_main
+from . import kpi_employee_month_item
