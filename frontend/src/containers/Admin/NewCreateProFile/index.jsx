@@ -527,6 +527,10 @@ const NewCreateProFileContainer = (props) => {
             const currentData = { ...dataCreateProfile };
             setDataCreateProfile({ ...currentData, name_request: value });
         }
+        if (key === 'expect_work_result') {
+            const currentData = { ...dataCreateProfile };
+            setDataCreateProfile({ ...currentData, expect_work_result: value });
+        }
         if (key === 'refreshAdvance') {
             const currentData = { ...dataCreateProfile };
             currentData.budget_lines =
@@ -844,6 +848,7 @@ const NewCreateProFileContainer = (props) => {
                     po_code: params?.po_code,
                     type: id ? processWork.type : 'cms',
                     name_request: params?.name_request,
+                    expect_work_result: params?.expect_work_result,
                     request_text: params?.request_text,
                     short_name: params?.short_name,
                     reason_id: params.reason_id?.value || false,
@@ -1033,6 +1038,7 @@ const NewCreateProFileContainer = (props) => {
             ],
             is_allow_pass: false,
             name_request: '', //tieu de
+            expect_work_result: '', // ket qua can dat duoc
             request_text: '', // mo ta cong viec
             date_created: '',
             short_name: '',

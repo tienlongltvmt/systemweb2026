@@ -768,7 +768,7 @@ export default function ListWork(props) {
                             minWidth: '160px',
                         }}
                     >
-                        {/* <ButtonIconText
+                        <ButtonIconText
                             onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
                             iconSvg={icons?.folderWithFiles}
                             style={{
@@ -784,7 +784,7 @@ export default function ListWork(props) {
                             }}
                             title='Tờ trình'
                             className='btn-in-dropdown'
-                        /> */}
+                        />
 
                         <ButtonIconText
                             onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
