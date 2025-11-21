@@ -1,4 +1,5 @@
 # -*- coding:utf-8 -*-
+from datetime import date
 
 from odoo import fields, models
 
@@ -33,11 +34,15 @@ class KPIMasterDataYearlyPeriod(models.Model):
         return published_action_permissions
 
     def get_list(self, filter_conditions, limit=20, page=1,
-                 sort='year desc, sequence asc'):
+                 sort='year asc, sequence asc'):
         keyword = filter_conditions.get('keyword', False)
         domain = []
+        get_past = filter_conditions.get('get_past', True)
+        if not get_past:
+            current_year = date.today().year
+            domain = [('year', '>=', current_year)]
         if keyword:
-            domain = [('year', 'ilike', keyword.strip())]
+            domain.extend([('year', 'ilike', keyword.strip())])
         offset = limit * (page - 1)
         periods = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
