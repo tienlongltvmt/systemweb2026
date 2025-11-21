@@ -223,7 +223,7 @@ export default function CreateDepHeadKPI() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Bảng giao KPI đơn vị', path: PATH_ROUTE.kpiBoardDepartmentHead },
                 { label: title },
             ])

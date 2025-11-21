@@ -112,8 +112,8 @@ export default function CreateKPI() {
         
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.kpiBoardManagement },
+                { label: 'EWG', path: '/home-page' },
+                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.createKPI },
                 { label: breadcrumbLabel },
             ])
         );

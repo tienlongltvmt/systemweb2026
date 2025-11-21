@@ -63,7 +63,7 @@ export default function ObjectiveDetailView() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Mục tiêu công việc', path: PATH_ROUTE.targetList },
                 { label: 'Xem chi tiết', path: PATH_ROUTE.previewTarget },
             ])

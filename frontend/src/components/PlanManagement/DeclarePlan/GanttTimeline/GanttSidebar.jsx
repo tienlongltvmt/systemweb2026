@@ -44,7 +44,12 @@ export const GanttSidebar = ({
         <div
           className="tree-item-header"
           onClick={() => hasChildren && onToggleNode(node.id)}
-          style={{ marginLeft: `${level * 15}px`, backgroundColor: level === 1 ? '#F2F6FA' : 'unset' }} 
+          style={{ 
+            marginLeft: `${level * 15}px`, 
+            backgroundColor: level === 0 ? '#F2F6FA' : 'unset',
+            borderRadius: level === 0 ? '12px' : '0',
+            padding: level === 0 ? '12px' : '15px 0 15px 12px'
+          }} 
         >
           <div
             className={`expand-icon ${isExpanded ? 'expanded' : ''} ${
