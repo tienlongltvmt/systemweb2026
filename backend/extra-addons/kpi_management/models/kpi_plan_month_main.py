@@ -436,8 +436,12 @@ class KpiPlanMonthMain(models.Model):
                         'code': objective_month_item.month_objective_code or '',
                         'requests': []
                     }
+                    obj_request_ids = []
                     for plan_item in items:
                         if plan_item.objective_year_item_id == objective_year_item and plan_item.objective_month_item_id == objective_month_item:
+                            if plan_item.request_id.id in obj_request_ids:
+                                continue
+                            obj_request_ids.append(plan_item.request_id.id)
                             request_val = {
                                 'id': plan_item.request_id.id,
                                 'item_id': plan_item.id,
