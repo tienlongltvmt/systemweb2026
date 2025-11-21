@@ -41,17 +41,30 @@
                    (4, ref('kpi_management.res_permissions_kpi_plan_setting'))]"/>
         </record>
         <record id="res_roles_kpi_assign_user" model="res.roles">
-            <field name="name">Bảng giao KPI: Quyền xem dữ liệu</field>
+            <field name="name">Bảng phân bổ chỉ tiêu đơn vị: Quyền xem dữ liệu</field>
             <field name="code">KPI_ASSIGN_USER</field>
             <field name="permission_ids"
                    eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user'))]"/>
         </record>
         <record id="res_roles_kpi_assign_setting" model="res.roles">
-            <field name="name">Bảng giao KPI: Quyền cấu hình dữ liệu</field>
+            <field name="name">Bảng phân bổ chỉ tiêu đơn vị: Quyền cấu hình dữ liệu</field>
             <field name="code">KPI_ASSIGN_CONFIG</field>
             <field name="permission_ids"
                    eval="[(4, ref('kpi_management.res_permissions_kpi_assign_user')),
                    (4, ref('kpi_management.res_permissions_kpi_assign_setting'))]"/>
+        </record>
+        <record id="res_roles_kpi_employee_user" model="res.roles">
+            <field name="name">Bảng phân bổ chỉ tiêu cá nhân: Quyền xem dữ liệu</field>
+            <field name="code">KPI_ASSIGN_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_employee_user'))]"/>
+        </record>
+        <record id="res_roles_kpi_employee_setting" model="res.roles">
+            <field name="name">Bảng phân bổ chỉ tiêu cá nhân: Quyền cấu hình dữ liệu</field>
+            <field name="code">KPI_ASSIGN_CONFIG</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_employee_user')),
+                   (4, ref('kpi_management.res_permissions_kpi_employee_setting'))]"/>
         </record>
     </data>
 </odoo>
