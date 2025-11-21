@@ -445,12 +445,13 @@ class KpiPlanMonthMain(models.Model):
                             request_val = {
                                 'id': plan_item.request_id.id,
                                 'item_id': plan_item.id,
+                                'source_plan_id': plan_item.plan_id.id or 0,
                                 'item_create_uid': {
                                     'id': plan_item.create_uid.id,
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
-                                'date_assigned': plan_item.request_id.date_assigned or '',
+                                'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
                                 "assign_department": {
@@ -1009,7 +1010,7 @@ class KpiPlanMonthMain(models.Model):
              ('id', '!=', self.id),
              ('department_id', '=', self.department_id.id)])
         if to_do_plans > 0:
-            raise ValidationError('Bạn đang có kế hoạch chưa được duyệt, vui lòng kiểm tra lại!')
+            raise ValidationError('Vẫn còn tờ trình phiên bản kế hoạch trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
         if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'cancel':
             raise ValidationError('Phiên bản mục tiêu tương ứng đã bị huỷ!')
         if self.state != 'draft':
@@ -1074,7 +1075,7 @@ class KpiPlanMonthMain(models.Model):
             'id': request.id,
             'name': request.name or '',
             'name_request': request.name_request or '',
-            'date_assigned': request.date_assigned or '',
+            'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',
