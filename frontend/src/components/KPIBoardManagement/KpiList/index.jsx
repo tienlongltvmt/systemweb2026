@@ -447,8 +447,6 @@ export default function KpiList() {
                 },
             });
 
-            console.log('response', response)
-
             const result = response?.data?.result;
             const apiData = result?.DATA;
             

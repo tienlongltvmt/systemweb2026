@@ -608,6 +608,71 @@ export default function DeclarePlan() {
                         };
                     }
                     });
+                    
+                    // Thêm vào removedFromMainleft để ẩn khỏi treeData gốc (nếu task con đó cũng có trong treeData)
+                    setRemovedFromMainleft(prev => {
+                        const newSet = new Set(prev);
+                        if (parentRequestInMonth) {
+                            // Kéo child: chỉ thêm child ID
+                            newSet.add(request.id);
+                            
+                            // Kiểm tra xem parent có hết children không (trong cả draftRequests và treeData)
+                            let parentHasNoChildren = true;
+                            
+                            // Kiểm tra trong draftRequests (sau khi đã xóa child)
+                            const monthRequests = draftRequests[sourceMonthId] || [];
+                            const parentInDraft = monthRequests.find(r => r.id === parentRequestInMonth.id);
+                            if (parentInDraft && parentInDraft.children) {
+                                const remainingInDraft = parentInDraft.children.filter(
+                                    c => c.id !== request.id
+                                );
+                                if (remainingInDraft.length > 0) {
+                                    parentHasNoChildren = false;
+                                }
+                            }
+                            
+                            // Kiểm tra trong treeData (chỉ khi chưa tìm thấy children trong draftRequests)
+                            if (parentHasNoChildren && treeData && Array.isArray(treeData)) {
+                                for (const category of treeData) {
+                                    const monthItem = category.month_items?.find(m => m.id === sourceMonthId);
+                                    if (monthItem) {
+                                        const findParent = (requests) => {
+                                            for (const req of requests) {
+                                                if (req.id === parentRequestInMonth.id) return req;
+                                                if (req.children) {
+                                                    const found = findParent(req.children);
+                                                    if (found) return found;
+                                                }
+                                            }
+                                            return null;
+                                        };
+                                        const parent = findParent(monthItem.requests || []);
+                                        if (parent && parent.children) {
+                                            // Kiểm tra số children còn lại sau khi xóa child này
+                                            const remainingChildren = parent.children.filter(
+                                                c => c.id !== request.id
+                                            );
+                                            if (remainingChildren.length > 0) {
+                                                parentHasNoChildren = false;
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                            
+                            // Nếu parent hết children ở cả 2 nơi → thêm parent ID để ẩn parent
+                            if (parentHasNoChildren) {
+                                newSet.add(parentRequestInMonth.id);
+                            }
+                        } else {
+                            // Kéo parent: thêm parent + tất cả children IDs
+                            const allIds = getAllRequestIds(request);
+                            allIds.forEach(id => newSet.add(id));
+                        }
+                        
+                        return newSet;
+                    });
                 } else if (isCreateMode) {
                     // Case B: CREATE mode - Items từ API check_create → add vào removedFromMainleft
                     setRemovedFromMainleft(prev => {
@@ -1812,6 +1877,7 @@ export default function DeclarePlan() {
                                 draftRequests={draftRequests}
                                 draftRequestIds={movedRequestIds}
                                 treeDataProp={mappedTreeData}
+                                removedFromMainleft={removedFromMainleft}
                                 onMergedTreeDataChange={setMergedTreeDataFromMainleft}
                             />
                         </Box>

@@ -26,11 +26,19 @@
             <field name="code">PLANNING_CONFIG</field>
         </record>
         <record id="res_permissions_kpi_assign_user" model="res.permissions">
-            <field name="name">Bảng giao KPI: Quyền xem dữ liệu</field>
+            <field name="name">Bảng phân bổ chỉ tiêu đơn vị: Quyền xem dữ liệu</field>
             <field name="code">KPI_ASSIGN_USER</field>
         </record>
         <record id="res_permissions_kpi_assign_setting" model="res.permissions">
-            <field name="name">Bảng giao KPI: Quyền cấu hình dữ liệu</field>
+            <field name="name">Bảng phân bổ chỉ tiêu đơn vị: Quyền cấu hình dữ liệu</field>
+            <field name="code">KPI_ASSIGN_CONFIG</field>
+        </record>
+        <record id="res_permissions_kpi_employee_user" model="res.permissions">
+            <field name="name">Bảng phân bổ chỉ tiêu cá nhân: Quyền xem dữ liệu</field>
+            <field name="code">KPI_ASSIGN_USER</field>
+        </record>
+        <record id="res_permissions_kpi_employee_setting" model="res.permissions">
+            <field name="name">Bảng phân bổ chỉ tiêu cá nhân: Quyền cấu hình dữ liệu</field>
             <field name="code">KPI_ASSIGN_CONFIG</field>
         </record>
     </data>

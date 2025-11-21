@@ -30,6 +30,15 @@
         background: #fff;
         padding: 0px 12px 0 12px;
         border-radius: 16px 16px 0 0;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .ta-page {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
     }
 
     .footer-area {
@@ -56,7 +65,7 @@
             padding-bottom: 12px;
             min-width: 60%;
             max-width: 60%;
-            border-right:  1px solid #e3e3e3;
+            border-right: 1px solid #e3e3e3;
         }
 
         .searches-right {
@@ -73,6 +82,7 @@
         display: flex;
         overflow: hidden;
         border-top: 1px solid #e3e3e3;
+        flex: 1;
     }
 
     .ta-left-table-container {
@@ -80,6 +90,7 @@
         max-width: 60%;
         border-right: 1px solid #e3e3e3;
         background: #fff;
+
         .ta-section-header-row {
             border-radius: 12px 0 0 12px;
         }
@@ -88,6 +99,7 @@
     .ta-right-table-viewport {
         overflow-x: auto;
         width: 100%;
+
         .ta-section-header-row:last-child {
             border-radius: 0px 12px 12px 0px;
         }
@@ -96,6 +108,7 @@
     .ta-table {
         border-collapse: separate;
         min-width: 100%;
+
         // margin-top: 0;
         thead {
             height: 56px;
@@ -113,7 +126,7 @@
         padding: 0px 10px;
         border-bottom: 1px dashed #e3e3e3;
         white-space: nowrap;
-        
+
         // Cột đầu tiên (title) - truncate text
         &:first-child {
             max-width: 420px;

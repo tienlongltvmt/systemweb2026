@@ -17,43 +17,60 @@ const Checkbox = ({
         onChange && onChange(e);
     };
 
-    // Tách style ra khỏi rest để merge đúng và ghi đè padding mặc định
-    const { restStyle = {}, ...restProps } = rest || {};
+    // Tách style/ restStyle khỏi rest (nếu được truyền từ ngoài)
+    const {
+        style: checkboxStyle = {},
+        restStyle: customCheckboxStyle = {},
+        ...restProps
+    } = rest || {};
 
+    const borderColor = disabled
+        ? '#C7CFDC'
+        : checked
+        ? '#005FAF'
+        : '#7C8694';
+    const backgroundColor = disabled ? '#F6F7FB' : '#fff';
+    const iconColor = disabled ? '#A8B2C4' : '#005FAF';
 
     const CustomCheckedIcon = () => (
         <Box
             style={{
-                width: '24px',
-                height: '24px',
-                opacity: '1px',
-                borderRadius: '8px',
-                padding: '4px',
-                borderWidth: '1px',
-                border: checked ? '1.5px solid #005FAF' : '1px solid #7C8694',
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+                padding: 4,
+                border: `1.5px solid ${borderColor}`,
+                background: backgroundColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s ease',
             }}
-            display='flex'
-            alignItems='center'
             justifyContent={justifyContent}
-            bgcolor='#fff'
         >
-            <CheckIcon style={{ fontSize: 16, color: '#005FAF' }} />
+            <CheckIcon
+                style={{
+                    fontSize: 16,
+                    color: iconColor,
+                }}
+            />
         </Box>
     );
 
     const CustomUncheckedIcon = () => (
         <Box
             style={{
-                width: '24px',
-                height: '24px',
-                opacity: '1px',
-                borderRadius: '8px',
-                padding: '4px',
-                borderWidth: '1px',
-                border: `1px solid ${disabled ? '#E3E3E3' : '#7C8694'}`,
-
+                width: 24,
+                height: 24,
+                borderRadius: 8,
+                padding: 4,
+                border: `1px solid ${borderColor}`,
+                background: backgroundColor,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s ease',
             }}
-            bgcolor='#fff'
         />
     );
 
@@ -73,8 +90,8 @@ const Checkbox = ({
                 disabled={disabled}
                 {...restProps}
                 style={{
-                    ...(restProps.style || {}),
-                    ...(restStyle || {}),
+                    ...(checkboxStyle || {}),
+                    ...(customCheckboxStyle || {}),
                 }}
             />
             {showLabel && label && (

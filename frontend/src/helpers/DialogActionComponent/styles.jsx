@@ -13,7 +13,8 @@ export default makeStyles((theme) => ({
             padding: '30px 30px 16px 30px',
             width: '100%',
             maxHeight: window.innerHeight < 700 ? 400 : 550,
-            overflowY: 'unset',
+            // overflowY: 'unset',
+            overflowY: 'auto',
         },
         '& .MuiDialogActions-root': {
             padding: '0 30px 16px 30px',

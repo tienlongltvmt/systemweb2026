@@ -1,15 +1,38 @@
 import React from 'react';
-import { Box, TextField } from '@material-ui/core';
+import { Box, TextField, makeStyles } from '@material-ui/core';
 import { useController } from 'react-hook-form';
 
+const useStyles = makeStyles(() => ({
+    inputBase: {
+        fontSize: 14,
+        fontFamily: 'Inter',
+        fontStyle: 'normal',
+        '&::placeholder': {
+            fontStyle: 'normal',
+            fontSize: '13px'
+        },
+    },
+}));
+
 // Component wrapper đơn giản chỉ dùng cho ZoneLeft
-const NumberField = ({ name, control, error, type = 'number', center, placeholder = '', disabled = false }) => {
+const NumberField = ({
+    name,
+    control,
+    error,
+    type = 'number',
+    center,
+    placeholder = '',
+    disabled = false,
+    defaultValue = '',
+}) => {
+    const classes = useStyles();
+
     const {
         field: { ref, ...inputProps },
     } = useController({
         name,
         control,
-        defaultValue: '',
+        defaultValue: defaultValue ?? '',
     });
 
     const isError = Boolean(error);
@@ -53,16 +76,14 @@ const NumberField = ({ name, control, error, type = 'number', center, placeholde
                 fullWidth
                 InputProps={{
                     disableUnderline: true,
-                    style: {
-                        fontSize: 14,
-                        fontFamily: 'Inter',
-                        cursor: disabled ? 'auto' : 'text',
+                    classes: {
+                        input: classes.inputBase,
                     },
-                    inputProps: {
-                        style: {
-                            textAlign: center ? 'center' : 'left',
-                            cursor: disabled ? 'auto' : 'text',
-                        },
+                }}
+                inputProps={{
+                    style: {
+                        textAlign: center ? 'center' : 'left',
+                        cursor: disabled ? 'auto' : 'text',
                     },
                 }}
                 style={{

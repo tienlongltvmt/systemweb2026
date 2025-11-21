@@ -96,12 +96,14 @@ class RequestRequest(models.Model):
                     vl = {
                         'id': v.id,
                         'name': v.name or '',
+                        'code': v.code or '',
                         'select': select
                     }
                     attribute_value.append(vl)
                 val = {
                     'id': attr.id,
                     'name': attr.name or '',
+                    'code': attr.code or '',
                     'attribute_value': attribute_value
                 }
                 attribute_ids.append(val)
@@ -166,17 +168,21 @@ class RequestRequest(models.Model):
                 "name_request": clone_request.name_request or '',
                 "service_id": clone_request.service_id.id or '',
                 "service_name": clone_request.service_id.name or '',
+                "service_code": clone_request.service_id.code or '',
                 "type_id": clone_request.type_id.id or '',
                 "type_name": clone_request.type_id.name or '',
+                "type_code": clone_request.type_id.code or '',
                 "document_type_id": clone_request.document_type_id.id or '',
                 "document_type_name": clone_request.document_type_id.name or '',
                 "category_id": clone_request.category_id.id or '',
                 "category_name": clone_request.category_id.name or '',
+                "category_code": clone_request.category_id.code or '',
                 "list_attribute_id": attribute_ids,
                 # "list_attribute_value_id": attr_value_ids,
                 "list_attribute_value_id": [],
                 "assign_department_id": clone_request.assign_department.id or '',
                 "assign_department_name": clone_request.assign_department.name or '',
+                "assign_department_code": clone_request.assign_department.code or '',
                 "user_id": clone_request.user_id.id or '',
                 "user_name": clone_request.user_id.name or '',
                 "default_impact": clone_request.default_impact or '',
@@ -187,8 +193,10 @@ class RequestRequest(models.Model):
                 "security_level": clone_request.security_level or '',
                 "author_department_id": clone_request.author_department_id.id or '',
                 "author_department_name": clone_request.author_department_id.name or '',
+                "author_department_code": clone_request.author_department_id.code or '',
                 "partner_department_id": clone_request.partner_department_id.id or '',
                 "partner_department_name": clone_request.partner_department_id.name or '',
+                "partner_department_code": clone_request.partner_department_id.code or '',
                 "request_text": tools.html2plaintext(clone_request.request_text) or '',
                 "request_text_html": clone_request.request_text or '',
                 # "worklist_line_ids": worklist,
@@ -3155,10 +3163,10 @@ class RequestRequest(models.Model):
                 if key_word:
                     all_service = self.env['generic.service'].search([('id', 'in', department_obj.service_ids.ids),
                                                                       '|', ('name', 'ilike', key_word),
-                                                                      ('code', 'ilike', key_word)], order='id desc')
+                                                                      ('code', 'ilike', key_word)], order='code asc')
                 else:
                     all_service = self.env['generic.service'].search([('id', 'in', department_obj.service_ids.ids)],
-                                                                     order='id desc')
+                                                                     order='code asc')
                 number_page = int(len(all_service) / limit)
                 if len(all_service) % limit != 0:
                     number_page += 1

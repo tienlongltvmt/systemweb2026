@@ -85,6 +85,22 @@ export default function PopupSelectYear(props) {
     const handleCreate = async (formData) => {
         const { term, unit, plan } = formData;
 
+        // Check modify_deadline trước khi tạo
+        const modifyDeadline = plan?.data?.modify_deadline;
+        if (modifyDeadline) {
+            const deadlineDate = new Date(modifyDeadline);
+            const currentDate = new Date();
+            
+            // So sánh chỉ ngày (bỏ qua giờ)
+            deadlineDate.setHours(0, 0, 0, 0);
+            currentDate.setHours(0, 0, 0, 0);
+            
+            if (deadlineDate < currentDate) {
+                toastFail('Đã quá hạn chỉnh sửa kỳ kế hoạch');
+                return;
+            }
+        }
+
         /**
          * Map API response case và case_type sang status
          * API Response structure:
@@ -203,13 +219,6 @@ export default function PopupSelectYear(props) {
                     // Giữ nguyên plan_time từ API, không format lại
                     const planTime = plan?.label || plan?.data?.description || '';
                     
-                    console.log('===== DEBUG PLAN TIME =====');
-                    console.log('plan?.label:', plan?.label);
-                    console.log('plan?.data?.description:', plan?.data?.description);
-                    console.log('planTime (final):', planTime);
-                    console.log('plan object:', plan);
-                    console.log('===========================');
-                    
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
                     const rawDeptName = unit?.label || unit?.name || '';
                     const departmentName = rawDeptName.includes(' - ') 
@@ -250,10 +259,11 @@ export default function PopupSelectYear(props) {
                         name: item?.department?.name || ''
                     }));
 
-                    // Parse data từ API - đã khai báo (giữ nguyên plan_state)
+                    // Parse data từ API - đã khai báo (giữ nguyên plan_state và plan_id)
                     const unitsDeclared = (childSummary.has_plan || []).map(item => ({
                         name: item?.department?.name || '',
-                        status: item?.plan_state || ''
+                        status: item?.plan_state || '',
+                        plan_id: item?.plan_id || 0
                     }));
 
                     setSubordinateUnitsData({

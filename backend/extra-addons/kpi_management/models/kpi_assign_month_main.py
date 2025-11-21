@@ -431,6 +431,8 @@ class KPIAssignMonthMain(models.Model):
                 'name': kpi.kpi_name,
                 'code': kpi.kpi_code,
                 'type': kpi.kpi_type or '',
+                'ratio': kpi.ratio,
+                'formula': kpi.formula or '',
                 'unit_id': {
                     'id': kpi.kpi_unit_id.id or 0,
                     'name': kpi.kpi_unit_id.name or '',
@@ -678,11 +680,13 @@ class KPIAssignMonthMain(models.Model):
         domain = []
         if keyword:
             domain.extend(
-                ['|', ('version', 'ilike', keyword.strip()),
-                 ('request_ids.name', 'ilike', keyword.strip())])
+                ['|', '|', '|', ('version', 'ilike', keyword.strip()),
+                ('code', 'ilike', keyword.strip()),
+                ('name', 'ilike', keyword.strip()),
+                ('request_ids.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
-        if department_ids:
+        if monthly_period_ids:
             domain.extend([('monthly_period_id', 'in', monthly_period_ids)])
         if assign_target:
             domain.extend(
