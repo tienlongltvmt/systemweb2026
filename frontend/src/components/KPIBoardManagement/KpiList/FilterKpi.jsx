@@ -205,6 +205,7 @@ export default function FilterKpi(props) {
                 setCreateUserQuery("");
                 setCreateUsersPage(1);
                 setCreateUsersHasMore(true);
+                loadInitialUsers();
             }
             return;
         }

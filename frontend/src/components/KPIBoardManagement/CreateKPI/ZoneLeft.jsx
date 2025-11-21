@@ -1,4 +1,4 @@
-import React, { useState, useImperativeHandle, forwardRef, useEffect } from 'react';
+import React, { useState, useImperativeHandle, forwardRef, useEffect, useMemo } from 'react';
 import { Box, Collapse, Grid } from '@material-ui/core';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
 import { useForm } from 'react-hook-form';
@@ -113,6 +113,7 @@ const ZoneLeft = forwardRef((props, ref) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
+    const [searchKeyword, setSearchKeyword] = useState('');
 
     // Tạo defaultValues từ objectivesData
     const getDefaultValues = () => {
@@ -297,7 +298,75 @@ const ZoneLeft = forwardRef((props, ref) => {
             ?.flatMap((item) => getMonthIdsFromCategory(item))
             .filter(Boolean) || [];
 
-    const hasCollapsibleItems = objectivesData?.some(
+    const normalizeText = (text) => {
+        if (text === null || text === undefined) return '';
+        return String(text).toLowerCase();
+    };
+
+    const filterObjectivesData = useMemo(() => {
+        const keyword = normalizeText(searchKeyword).trim();
+        if (!keyword) return objectivesData;
+
+        const filterKpis = (kpis = []) =>
+            kpis.filter((kpi) => {
+                const kpiName = normalizeText(kpi?.name || kpi?.kpi_id?.name);
+                const unitName = normalizeText(kpi?.unit_id?.name || kpi?.kpi_id?.unit_id?.name);
+                const typeName = normalizeText(kpi?.type || kpi?.kpi_id?.type);
+                return (
+                    kpiName.includes(keyword) ||
+                    unitName.includes(keyword) ||
+                    typeName.includes(keyword)
+                );
+            });
+
+        const filterMonthItems = (monthItems = []) =>
+            monthItems
+                .map((monthItem) => {
+                    const monthName = normalizeText(monthItem?.name);
+                    const filteredKpis = filterKpis(monthItem?.kpi_data);
+
+                    if (monthName.includes(keyword)) {
+                        return {
+                            ...monthItem,
+                            kpi_data: monthItem?.kpi_data || [],
+                        };
+                    }
+
+                    if (filteredKpis.length > 0) {
+                        return {
+                            ...monthItem,
+                            kpi_data: filteredKpis,
+                        };
+                    }
+
+                    return null;
+                })
+                .filter(Boolean);
+
+        const filtered = objectivesData
+            ?.map((category) => {
+                const categoryName = normalizeText(category?.obj_year_item_name);
+                const filteredMonthItems = filterMonthItems(category?.obj_month_items);
+
+                if (categoryName.includes(keyword)) {
+                    return { ...category };
+                }
+
+                if (filteredMonthItems.length > 0) {
+                    return {
+                        ...category,
+                        obj_month_items: filteredMonthItems,
+                    };
+                }
+
+                return null;
+            })
+            .filter(Boolean);
+
+        return filtered && filtered.length > 0 ? filtered : [];
+    }, [objectivesData, searchKeyword]);
+
+    const hasCollapsibleItems = filterObjectivesData?.some(
         (item) =>
             Array.isArray(item?.obj_month_items) && item.obj_month_items.length > 0
     );
@@ -317,6 +386,13 @@ const ZoneLeft = forwardRef((props, ref) => {
         setExpandedCategories(allCategoryIds);
         setExpandedMonthItems(allMonthIds);
     }, [hasCollapsibleItems, objectivesData]);
+
+    useEffect(() => {
+        if (searchKeyword) {
+            setExpandedCategories(getAllCategoryIds());
+            setExpandedMonthItems(getAllMonthIds());
+        }
+    }, [searchKeyword]);
 
     const handleToggleAll = () => {
         if (!hasCollapsibleItems) return;
@@ -363,7 +439,7 @@ const ZoneLeft = forwardRef((props, ref) => {
     };
 
     // Hiển thị khi có ít nhất một kpi_data có dữ liệu và đang mở (toggleMonthItem mở)
-    const shouldShowGridLabel = objectivesData?.some(
+    const shouldShowGridLabel = filterObjectivesData?.some(
         (item) =>
             Array.isArray(item?.obj_month_items) &&
             item.obj_month_items.some(
@@ -378,7 +454,14 @@ const ZoneLeft = forwardRef((props, ref) => {
     return (
         <Box className='zone-left rounded' style={containerStyle}>
             <Box className='zone-left-head'>
-                <InputSearchOutline placeholder='Chi tiết bảng giao chỉ tiêu' readonly cursor='auto' isShowSearchIcon={false} />
+                <InputSearchOutline
+                    placeholder='Chi tiết bảng giao chỉ tiêu'
+                    value={searchKeyword}
+                    setValue={setSearchKeyword}
+                    handleSearch={() => {}}
+                    cursor='text'
+                    isShowSearchIcon={true}
+                />
 
                 <Box
                     className={`collapse-list ${hasCollapsibleItems ? 'collapse-list--active' : 'collapse-list--disabled'}`}
@@ -473,7 +556,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                 style={{
                         maxHeight: `${dynamicListHeight}px`,
                 }}>
-                {objectivesData
+                {filterObjectivesData
                     ?.filter(
                         (item) => Array.isArray(item.obj_month_items) && item.obj_month_items.length > 0
                     )
