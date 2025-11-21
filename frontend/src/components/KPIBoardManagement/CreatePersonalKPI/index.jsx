@@ -245,7 +245,7 @@ export default function CreatePersonalKPI() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: "Bảng giao KPI", path: PATH_ROUTE.kpiBoardManagement },
                 { label: `${title}`, path: "" },
             ])

@@ -114,7 +114,7 @@ const FooterCpn = ({
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Cập nhật kế hoạch thành công!');
                     setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                    // Chuyển sang VIEW mode thay vì reload
+                    // Sau khi lưu thành công, chuyển sang VIEW mode
                     handleAfterSave && handleAfterSave();
                 } else {
                     toastFail('Cập nhật kế hoạch thất bại!');
@@ -139,7 +139,7 @@ const FooterCpn = ({
             const callback = (planId) => {
                 setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                 toastSuccess('Lưu kế hoạch thành công!');
-                // Redirect to edit page with planId
+                // Sau khi tạo thành công, redirect và chuyển sang VIEW mode
                 if (planId) {
                     history.push({
                         pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,

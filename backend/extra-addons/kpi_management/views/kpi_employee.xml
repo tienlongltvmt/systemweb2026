@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_employee_month_main_tree">
+        <field name="name">kpi_employee_month_main_tree</field>
+        <field name="model">kpi.assign.employee.month.main</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="version"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="yearly_period_id"/>
+                <field name="monthly_period_id"/>
+                <field name="department_id"/>
+                <field name="state"/>
+                <field name="kpi_assign_id" optional="hide"/>
+                <field name="old_version_id" optional="hide"/>
+                <field name="active_date" optional="hide"/>
+                <field name="inactive_date" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_employee_month_main_form" model="ir.ui.view">
+        <field name="name">kpi_employee_month_main_form</field>
+        <field name="model">kpi.assign.employee.month.main</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="version"/>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="yearly_period_id"/>
+                        <field name="monthly_period_id"/>
+                        <field name="department_id"/>
+                        <field name="kpi_assign_id"/>
+                        <field name="old_version_id"/>
+                        <field name="active_date"/>
+                        <field name="inactive_date"/>
+                    </group>
+                    <notebook>
+                        <page name="detail" string="Chi tiết">
+                            <field name="item_ids">
+                                <tree>
+                                    <field name="kpi_id"/>
+                                    <field name="assign_amount"/>
+                                    <field name="employee_id"/>
+                                    <field name="is_kpi_assigned"/>
+                                    <field name="is_manager_kpi"/>
+                                    <field name="is_employee_kpi"/>
+                                    <field name="objective_month_item_id"/>
+                                    <field name="objective_year_item_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.actions.act_window" id="action_kpi_employee_month_main">
+        <field name="name">Bảng phân bổ chỉ tiêu cá nhân</field>
+        <field name="res_model">kpi.assign.employee.month.main</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_kpi_employee"
+              parent="kpi_management.menu_kpi_masterdata_kpi_root"
+              action="action_kpi_employee_month_main"
+              sequence="50"
+              name="Bảng phân bổ chỉ tiêu cá nhân"/>
+</odoo>
