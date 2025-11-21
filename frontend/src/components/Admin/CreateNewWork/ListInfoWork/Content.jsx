@@ -10,13 +10,21 @@ import { useTranslation } from 'react-i18next';
 
 const Content = (props) => {
   const classes = useStyles();
-  const { control,errors,handleOnChangeText,getValues,isDisabled} = props;
-  const {t} = useTranslation()
-  const dataContentProfile = useSelector((state)=> state.work.dataContent);
+  const {
+    control,
+    errors,
+    handleOnChangeText,
+    getValues,
+    isDisabled,
+    setValue,
+    clearErrors,
+    handleChangeFilterProfile,
+  } = props;
+  const { t } = useTranslation();
+  const dataContentProfile = useSelector((state) => state.work.dataContent);
 
-  const { id } = useParams()
+  const { id } = useParams();
 
-  const handleOnChange = () => {}
   return (
     <>
       <Box className={classes.boxSecond}>
@@ -35,8 +43,25 @@ const Content = (props) => {
                 requireSignal
                 isCountLength={true}
                 maxLength={150}
-                handleOnChange={handleOnChange}
                 disabled={!isDisabled && id}
+              />
+            </Box>
+          </Grid>
+          <Grid md={12} xs={12}>
+            <Box className={classes.boxMargin}>
+              <TextFieldDefault
+                isNoLabel={false}
+                title='Kết quả cần đạt được'
+                placeholder='Nhập kết quả cần đạt được'
+                control={control}
+                name='expect_work_result'
+                error={_.get(errors, 'expect_work_result', '')}
+                require
+                requireSignal
+                disabled={!isDisabled && id}
+                isCountLength={true}
+                textDefault={getValues().expect_work_result}
+                maxLength={100}
               />
             </Box>
           </Grid>
@@ -64,4 +89,4 @@ const Content = (props) => {
   );
 };
 
-export default Content
+export default Content;

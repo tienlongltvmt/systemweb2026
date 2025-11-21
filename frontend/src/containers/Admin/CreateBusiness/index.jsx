@@ -180,6 +180,7 @@ function CreateBusiness(props) {
                 ...dataCreateReq,
                 login: userInfoAruze?.login,
                 title: params.name_request,
+                expect_work_result: params?.expect_work_result,
                 request_text: params.request_text,
                 service_id: Number(params.service_id?.value),
                 category_id: Number(params.category_id?.value),
@@ -271,6 +272,7 @@ function CreateBusiness(props) {
                 type_id: Number(params.type_id?.value), // chu de
                 user_id: Number(params?.user_id?.value), // nguoi thuc hien
                 name_request: params.name_request, // tieu de
+                expect_work_result: params?.expect_work_result, // ket qua can dat duoc
                 request_text: params.request_text, // mo ta cong viec
                 s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false, // nguoi chu tri
                 date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
