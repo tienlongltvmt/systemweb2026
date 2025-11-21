@@ -128,8 +128,24 @@ const ZoneLeft = forwardRef((props, ref) => {
                         defaultValues.kpi_data[kpiId] = {};
                     }
                     // Ưu tiên field từ API detail nếu khác tên
-                    // Dùng !== null && !== undefined để giữ giá trị 0
-                    const weight = kpi?.weight !== null && kpi?.weight !== undefined ? kpi.weight : (kpi?.assign_ratio !== null && kpi?.assign_ratio !== undefined ? kpi.assign_ratio : '');
+                    // Nếu không có, lấy từ ratio (từ KPI list khi drop) và convert từ 0-1 sang 0-100
+                    let weight = kpi?.weight !== null && kpi?.weight !== undefined 
+                        ? kpi.weight 
+                        : (kpi?.assign_ratio !== null && kpi?.assign_ratio !== undefined 
+                            ? kpi.assign_ratio 
+                            : (kpi?.ratio !== null && kpi?.ratio !== undefined 
+                                ? kpi.ratio 
+                                : (kpi?.kpi_id?.ratio !== null && kpi?.kpi_id?.ratio !== undefined 
+                                    ? kpi.kpi_id.ratio 
+                                    : '')));
+                    // Nếu weight là từ ratio (0-1), convert sang phần trăm (0-100)
+                    // Kiểm tra nếu weight là số và < 1, thì nhân 100
+                    if (weight !== '' && weight !== null && weight !== undefined) {
+                        const weightNum = Number(weight);
+                        if (!Number.isNaN(weightNum) && weightNum < 1 && weightNum >= 0) {
+                            weight = weightNum * 100;
+                        }
+                    }
                     const target = kpi?.target !== null && kpi?.target !== undefined ? kpi.target : (kpi?.assign_amount !== null && kpi?.assign_amount !== undefined ? kpi.assign_amount : '');
                     const value = kpi?.value !== null && kpi?.value !== undefined ? kpi.value : (kpi?.amount !== null && kpi?.amount !== undefined ? kpi.amount : '');
                     const unitName = kpi?.unit_id?.name ?? kpi?.kpi_id?.unit_id?.name ?? '';
