@@ -770,24 +770,30 @@ export default function Mainleft(props) {
                 >
                     {mergedTreeData?.map((item) => {
                         const categoryDisplay = extractDisplayName(item.name);
+                        const hasMonthItems = Array.isArray(item?.month_items) && item.month_items.length > 0;
                         return (
                         <Box className='parent-item' key={item.id}>
                             <Typography
                                 className='title flex-title'
                                 onClick={() => toggleCategory(item)}
                             >
-                                {expandedCategories.includes(item.id) ? (
-                                    <img
-                                        src={icons?.ArrowDownBlack}
-                                        className='arrow-icon'
-                                        alt='arrow down'
-                                    />
-                                ) : (
-                                    <img
-                                        src={icons?.altArrowRight}
-                                        className='arrow-icon'
-                                        alt='arrow right'
-                                    />
+                                {hasMonthItems && (
+                                    expandedCategories.includes(item.id) ? (
+                                        <img
+                                            src={icons?.ArrowDownBlack}
+                                            className='arrow-icon'
+                                            alt='arrow down'
+                                        />
+                                    ) : (
+                                        <img
+                                            src={icons?.altArrowRight}
+                                            className='arrow-icon'
+                                            alt='arrow right'
+                                        />
+                                    )
+                                )}
+                                {!hasMonthItems && (
+                                    <Box style={{ width: '24px', flexShrink: 0 }} />
                                 )}
                                 <span
                                     style={{
@@ -813,6 +819,7 @@ export default function Mainleft(props) {
                                     const requests = Array.isArray(child?.requests)
                                         ? child.requests
                                         : [];
+                                    const hasRequests = requests.length > 0;
                                     const isOpen = expandedMonthItems.includes(child.id);
                                     const monthItemDisplay = extractDisplayName(child.name);
                                     return (
@@ -830,19 +837,37 @@ export default function Mainleft(props) {
                                             <Typography
                                                 className='child-item flex-title'
                                                 onClick={() => toggleMonthItem(child)}
+                                                style={{
+                                                    backgroundColor: selectedMonthItemId === child.id ? '#005FAF' : undefined,
+                                                    color: selectedMonthItemId === child.id ? '#fff' : undefined,
+                                                    borderRadius: selectedMonthItemId === child.id ? '12px' : undefined,
+                                                    padding: selectedMonthItemId === child.id ? '11px 12px' : undefined,
+                                                    transition: 'all 0.2s ease'
+                                                }}
                                             >
-                                                {isOpen ? (
-                                                    <img
-                                                        src={icons?.ArrowDownBlack}
-                                                        className='arrow-icon'
-                                                        alt='arrow down'
-                                                    />
-                                                ) : (
-                                                    <img
-                                                        src={icons?.altArrowRight}
-                                                        className='arrow-icon'
-                                                        alt='arrow right'
-                                                    />
+                                                {hasRequests && (
+                                                    isOpen ? (
+                                                        <img
+                                                            src={icons?.ArrowDownBlack}
+                                                            className='arrow-icon'
+                                                            alt='arrow down'
+                                                            style={{
+                                                                filter: selectedMonthItemId === child.id ? 'brightness(0) invert(1)' : 'none'
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <img
+                                                            src={icons?.altArrowRight}
+                                                            className='arrow-icon'
+                                                            alt='arrow right'
+                                                            style={{
+                                                                filter: selectedMonthItemId === child.id ? 'brightness(0) invert(1)' : 'none'
+                                                            }}
+                                                        />
+                                                    )
+                                                )}
+                                                {!hasRequests && (
+                                                    <Box style={{ width: '24px', flexShrink: 0 }} />
                                                 )}
                                                 <span
                                                     style={{
