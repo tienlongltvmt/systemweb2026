@@ -572,7 +572,7 @@ export default function KpiList() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: label, path: breadcrumbPath },
             ])
         );

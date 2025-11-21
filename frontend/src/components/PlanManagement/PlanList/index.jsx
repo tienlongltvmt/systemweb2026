@@ -228,7 +228,7 @@ export default function PlanList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
             ])
         );
