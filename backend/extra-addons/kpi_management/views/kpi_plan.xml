@@ -43,6 +43,7 @@
                                     <field name="objective_month_item_id"/>
                                     <field name="objective_year_item_id"/>
                                     <field name="request_id"/>
+                                    <field name="source_item_id"/>
                                 </tree>
                             </field>
                         </page>

@@ -171,6 +171,7 @@ class KpiPlanMonthMain(models.Model):
         for item in items:
             item_val = {
                 'request_id': item.get('request_id', False),
+                'source_item_id': item.get('source_item_id', False),
                 'objective_month_item_id': item.get('objective_month_item_id', False),
                 'objective_year_item_id': item.get('objective_year_item_id', False),
             }
@@ -254,6 +255,7 @@ class KpiPlanMonthMain(models.Model):
             for item in self.item_ids:
                 item_val = {
                     'request_id': item.request_id.id,
+                    'source_item_id': item.source_item_id.id,
                     'objective_month_item_id': item.objective_month_item_id.id
                 }
                 items_data.append((0, 0, item_val))
@@ -266,14 +268,19 @@ class KpiPlanMonthMain(models.Model):
             item_group_by_data = {}
             for item in child_department_plan_items:
                 if item.objective_month_item_id.id not in item_group_by_data:
-                    item_group_by_data[item.objective_month_item_id.id] = [item.request_id.id]
+                    item_group_by_data[item.objective_month_item_id.id] = {
+                        'request_ids': [item.request_id.id],
+                        'details': {item.request_id.id: item.id}
+                    }
                 else:
-                    if item.request_id.id not in item_group_by_data[item.objective_month_item_id.id]:
-                        item_group_by_data[item.objective_month_item_id.id].append(item.request_id.id)
+                    if item.request_id.id not in item_group_by_data[item.objective_month_item_id.id]['request_ids']:
+                        item_group_by_data[item.objective_month_item_id.id]['request_ids'].append(item.request_id.id)
+                        item_group_by_data[item.objective_month_item_id.id]['details'][item.request_id.id] = item.id
             for objective_month_item_id in item_group_by_data:
-                for request_id in item_group_by_data[objective_month_item_id]:
+                for request_id in item_group_by_data[objective_month_item_id]['details']:
                     item_val = {
                         'request_id': request_id,
+                        'source_item_id': item_group_by_data[objective_month_item_id]['details'][request_id],
                         'objective_month_item_id': objective_month_item_id
                     }
                     items_data.append((0, 0, item_val))
@@ -445,7 +452,7 @@ class KpiPlanMonthMain(models.Model):
                             request_val = {
                                 'id': plan_item.request_id.id,
                                 'item_id': plan_item.id,
-                                'source_plan_id': plan_item.plan_id.id or 0,
+                                'source_item_id': plan_item.source_item_id.id,
                                 'item_create_uid': {
                                     'id': plan_item.create_uid.id,
                                     'name': plan_item.create_uid.name,
