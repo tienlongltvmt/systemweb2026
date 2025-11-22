@@ -84,9 +84,7 @@ export default function Footer(props) {
                     onClick={handleOverview}
                 />
 
-                {/* Nút theo chế độ */}
-                {componentType === COMPONENT_TYPE.VIEW_DETAIL ? (
-                    // Chi tiết: Hủy / Chỉnh sửa / Trình hiệu lực
+                {(componentType === COMPONENT_TYPE.VIEW_DETAIL && stateAssign === 'draft') && (
                     <ButtonIconText
                         style={{
                             alignTtems: 'center',
@@ -105,8 +103,9 @@ export default function Footer(props) {
                         title='Chỉnh sửa'
                         onClick={handleEdit}
                     />
-                ) : (
-                    // Khai báo/Chỉnh sửa: Hủy / Xem tổng quan / Lưu / Trình hiệu lực
+                )}
+
+                {((stateAssign === 'draft' && componentType == COMPONENT_TYPE.CREATE) || (stateAssign === 'draft' && componentType == COMPONENT_TYPE.EDIT)) && (
                     <ButtonIconText
                         style={{
                             alignTtems: 'center',
@@ -127,7 +126,7 @@ export default function Footer(props) {
                     />
                 )}
 
-                {(stateAssign === 'draft' || componentType == COMPONENT_TYPE.CREATE) && (
+                {((stateAssign === 'draft' && componentType == COMPONENT_TYPE.CREATE) || (stateAssign === 'draft' && componentType == COMPONENT_TYPE.EDIT) || (stateAssign === 'draft' && componentType == COMPONENT_TYPE.VIEW_DETAIL)) && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{

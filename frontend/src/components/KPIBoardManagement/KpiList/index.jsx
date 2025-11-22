@@ -143,7 +143,7 @@ export default function KpiList() {
             params: {
                 filter_conditions: {
                     keyword: currentParams.searchText || "",
-                    department_ids: (currentParams.unit?.id && unitType !='assign-config') ? [currentParams.unit.id] : null,
+                    department_ids: currentParams.unit?.id ? [currentParams.unit.id] : null,
                     year: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !year) ? null : year,
                     month: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !month) ? null : month,
                     state_list: currentParams.status?.code ? [String(currentParams.status.code)] : null,
@@ -447,8 +447,6 @@ export default function KpiList() {
                 },
             });
 
-            console.log('response', response)
-
             const result = response?.data?.result;
             const apiData = result?.DATA;
             
@@ -572,7 +570,7 @@ export default function KpiList() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: label, path: breadcrumbPath },
             ])
         );

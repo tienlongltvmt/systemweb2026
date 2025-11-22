@@ -144,6 +144,7 @@ function CreateService(props) {
             type_id: Number(event.type_id.value),
             user_id: Number(event?.user_id?.value),
             name_request: event.name_request, // tieu de
+            expect_work_result: event?.expect_work_result, // ket qua can dat duoc
             request_text: event.request_text, // mo ta cong viec
             date_assigned: convertTimeStampLocalToUTC(
                 moment(event.date_assigned, 'DD-MM-YYYY HH:mm:ss').format('YYYY-MM-DD HH:mm:ss'),

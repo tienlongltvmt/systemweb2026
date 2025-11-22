@@ -164,6 +164,7 @@ const ListInfoWork = (props) => {
           handleOnChangeText={handleOnChangeText}
           getValues={getValues}
           isDisabled={isDisabled}
+          handleChangeFilterProfile={handleChangeFilterProfile}
         />
       </div>
       <div style={{ display: tab === 1 ? 'block' : 'none' }}>
