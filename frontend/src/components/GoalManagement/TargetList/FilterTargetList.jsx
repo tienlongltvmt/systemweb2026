@@ -306,12 +306,11 @@ export default function FilterTargetList(props) {
         handleSearch();
     };
 
-    // Tính tổng số filter đang active
+    // Tính tổng số filter đang active - CHỈ tính các filter trong popup "tìm kiếm nâng cao"
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
+        // Tính các filter trong popup: unit, createDate và createUser
         if (searchParams.unit?.id) total += 1;
-        if (searchParams.term?.id) total += 1;
-        if (searchParams.service?.id) total += 1;
         const hasCreateDate = Array.isArray(searchParams.createDate) 
             && searchParams.createDate.length === 2 
             && searchParams.createDate[0] 
@@ -319,7 +318,7 @@ export default function FilterTargetList(props) {
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
         return total;
-    }, [searchParams.unit, searchParams.term, searchParams.service, searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.unit, searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
