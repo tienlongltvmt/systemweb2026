@@ -202,7 +202,15 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
     return result;
 };
 
-const GanttPreview = ({ treeData = [], planPeriod = null }) => {
+const GanttPreview = ({ 
+    treeData = [], 
+    planPeriod = null, 
+    showDetailView = false, 
+    selectedStaff = '', 
+    onStaffChange = (value, label) => {},
+    expandedState = null,
+    onExpandChange = null
+}) => {
     // Transform treeData sang format Gantt
     const ganttData = useMemo(() => {
         const transformed = transformToGanttFormat(treeData, planPeriod);
@@ -212,16 +220,44 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
     const [tree, setTree] = useState(ganttData);
     const [searchTerm, setSearchTerm] = useState('');
 
-    // Update tree khi ganttData thay đổi
+    // Update tree khi ganttData thay đổi, đồng bộ với expandedState từ parent
     React.useEffect(() => {
-        setTree(ganttData);
-    }, [ganttData]);
+        if (expandedState) {
+            // Đồng bộ isExpanded từ expandedState
+            const syncExpandedState = (nodes) => {
+                return nodes.map(node => {
+                    // Extract ID gốc từ gantt ID (month-123 -> 123, request-456 -> 456)
+                    const originalId = node.id.replace(/^(month|request|category)-/, '');
+                    const isExpanded = expandedState[originalId] !== undefined 
+                        ? expandedState[originalId] 
+                        : node.isExpanded;
+                    
+                    return {
+                        ...node,
+                        isExpanded,
+                        children: node.children ? syncExpandedState(node.children) : node.children
+                    };
+                });
+            };
+            setTree(syncExpandedState(ganttData));
+        } else {
+            setTree(ganttData);
+        }
+    }, [ganttData, expandedState]);
 
     const toggleNode = (nodeId) => {
         const toggleNodeRecursive = (nodes) => {
             return nodes.map((node) => {
                 if (node.id === nodeId) {
-                    return { ...node, isExpanded: !node.isExpanded };
+                    const newExpandedState = !node.isExpanded;
+                    
+                    // Nếu có callback từ parent, gọi để đồng bộ state
+                    if (onExpandChange) {
+                        const originalId = nodeId.replace(/^(month|request|category)-/, '');
+                        onExpandChange(prev => ({ ...prev, [originalId]: newExpandedState }));
+                    }
+                    
+                    return { ...node, isExpanded: newExpandedState };
                 }
                 if (node.children) {
                     return {
@@ -346,7 +382,7 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
     }, [filteredTree, planPeriod]);
 
     return (
-        <Box className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
+        <Box className='wrap-rounded rounded' style={{ height: '100%', padding: showDetailView ? '12px 0 12px 12px' : '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
                 <GanttSidebar
                     tree={filteredTree}
@@ -359,6 +395,9 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
                     tree={filteredTree}
                     startDate={timelineStart} 
                     endDate={timelineEnd}
+                    showDetailView={showDetailView}
+                    selectedStaff={selectedStaff}
+                    onStaffChange={onStaffChange}
                 />
             </Box>
         </Box>

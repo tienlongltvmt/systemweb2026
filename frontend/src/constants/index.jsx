@@ -127,7 +127,17 @@ import CreateDepHeadKPI from '@components/KPIBoardManagement/CreateDepHeadKPI';
 import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
 import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
 import TargetAllocation from '@components/Admin/TargetAllocation'
+import DetailReview from '@components/Admin/Review/DetailReview'
 export const ADMIN_ROUTES = [
+    {
+        id: 1021,
+        pathRoute: PATH_ROUTE.detailReview,
+        name: 'Giao việc chi tiết',
+        exact: true,
+        module: 'admin',
+        component: DetailReview,
+    },
+
     {
         id: 1019,
         pathRoute: `${PATH_ROUTE.targetAllocation}/:id`,

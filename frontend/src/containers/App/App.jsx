@@ -73,6 +73,8 @@ function App() {
 
 
     useEffect(() => {
+        if (window.location.pathname === '/request/detail-review') return;
+
         const baseWidth = 1920;
         const minWidth = 1024;
 
