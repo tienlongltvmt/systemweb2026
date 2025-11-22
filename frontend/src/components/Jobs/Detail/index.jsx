@@ -23,7 +23,7 @@ import {
     apiGetRequestSubTask,
     apiGetViewDetail,
     downloadFileRequest,
-    updateProfileApi,
+    // updateProfileApi, // Đã thay bằng commonApi với endpoint mới
 } from '@services/apis/work';
 import moment from 'moment';
 import queryString from 'query-string';
@@ -466,6 +466,62 @@ function Detail(props) {
         }
     }
 
+    // Function riêng để update request_text qua API mới
+    const handleUpdateRequestText = async () => {
+        // Lấy request_text từ form values (ưu tiên), sau đó từ changeData, cuối cùng từ dataSource
+        const requestTextFromForm = getValues('request_text');
+        const requestTextFromChangeData = changeData?.request_text;
+        const requestTextFromDataSource = dataSource?.request_text;
+        
+        // Ưu tiên: form values > changeData > dataSource
+        const requestTextValue = requestTextFromForm !== undefined && requestTextFromForm !== null
+            ? requestTextFromForm 
+            : (requestTextFromChangeData !== undefined && requestTextFromChangeData !== null
+                ? requestTextFromChangeData 
+                : requestTextFromDataSource || '');
+        
+        // Tạo payload cho API /api/v2/common/request.request/action_update
+        const payloadWork = {
+            data: {
+                params: {
+                    data: {
+                        request_text: requestTextValue,
+                    }
+                },
+                id: id ? +id : null,
+                login: userInfo.login,
+            },
+            key: 'request.request',
+            method: 'action_update',
+        };
+        
+        setIsLoadingGetData(true);
+        try {
+            const response = await commonApi(payloadWork);
+            const { RESULT = '', MESSAGE = '' } = response?.data?.result;
+            if (RESULT === 'SUCCESS') {
+                toastSuccess(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
+                const fls = fileUpload.filter((val) => !val.id);
+                if (fls?.length > 0) {
+                    return handleUploadToServer(fls);
+                }
+                setReload(true);
+                reset();
+                setIsDisabled(true);
+            } else {
+                toastFail(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
+            }
+        } catch (error) {
+            toastFail(
+                error?.data?.MESSAGE ? error?.data?.MESSAGE : t('chinh_sua_thanh_cong')
+            );
+            console.error('error---->', error);
+        } finally {
+            setDeleteFileIds([]);
+            setIsLoadingGetData(false);
+        }
+    };
+
     const onClickSave = (params) => {
         if (typeDialog === '' && !visibleDialog && typeDialog !== 'chat') {
             const { fund_lines = [], fund_reason_id } = dataSource;
@@ -567,33 +623,8 @@ function Detail(props) {
                     user_id: dataForEdit?.user_id || null,
                 });
             } else {
-                setIsLoadingGetData(true);
-                updateProfileApi(payloadWork)
-                    .then((response) => {
-                        const { RESULT = '', MESSAGE = '' } = response?.data?.result;
-                        if (RESULT === 'SUCCESS') {
-                            toastSuccess(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
-                            const fls = fileUpload.filter((val) => !val.id);
-                            if (fls?.length > 0) {
-                                return handleUploadToServer(fls);
-                            }
-                            setReload(true);
-                            reset();
-                            setIsDisabled(true);
-                        } else {
-                            toastFail(MESSAGE ? MESSAGE : t('chinh_sua_thanh_cong'));
-                        }
-                    })
-                    .catch((error) => {
-                        toastFail(
-                            error?.data?.MESSAGE ? error?.data?.MESSAGE : t('chinh_sua_thanh_cong')
-                        );
-                        console.error('error---->', error);
-                    })
-                    .finally(() => {
-                        setDeleteFileIds([]);
-                        setIsLoadingGetData(false);
-                    });
+                // Gọi function riêng để update request_text qua API mới
+                handleUpdateRequestText();
             }
         }
     };
