@@ -31,7 +31,7 @@ class HrDepartment(models.Model):
                 tree.append(dept)
         return tree
 
-    def get_contact_department_list(self, filter_conditions, limit=20, page=1, sort=False, hierarchy=False):
+    def get_contact_department_list(self, filter_conditions, limit=20, page=1, sort="name ASC", hierarchy=False):
         domain = []
         keyword = filter_conditions.get('keyword', False)
         org_level = filter_conditions.get('org_level', False)
