@@ -33,6 +33,9 @@
 
     .gantt-chart-only {
         margin-top: generateClamp(-12);
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
         .gantt-container {
             .gantt-sidebar {
                 display: none !important;
@@ -41,5 +44,13 @@
                 width: 100% !important;
             }
         }
+    }
+}
+
+
+.main-layout {
+    .wrap-content {
+        padding: 0 60px;
+        padding-right: 0 !important;
     }
 }

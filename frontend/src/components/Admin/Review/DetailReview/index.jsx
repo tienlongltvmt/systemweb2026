@@ -1,20 +1,23 @@
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import GanttPreview from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttPreview';
 import { planPeriod, treeData, workloadData, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
 import './index.scss';
 import { generateClamp } from './constant';
+import GanttPreview from './CustomeGanttTimeline/GanttPreview';
+
+const ROW_HEIGHT = 36; // Shared row height in pixels
 
 export default function DetailReview() {
     const dispatch = useDispatch();
     const [expandedItems, setExpandedItems] = useState(() => {
         const initialState = {};
         treeData.forEach((category) => {
+            initialState[category.id] = true;
             category.month_items?.forEach((monthItem) => {
                 initialState[monthItem.id] = true;
                 monthItem.requests?.forEach((request) => {
@@ -29,6 +32,8 @@ export default function DetailReview() {
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [showDraftStatus, setShowDraftStatus] = useState(false);
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
+    const leftPanelRef = useRef(null);
+    const ganttRef = useRef(null);
 
     useEffect(() => {
         dispatch(
@@ -69,12 +74,14 @@ export default function DetailReview() {
                     style={{
                         display: 'flex',
                         alignItems: 'center',
-                        padding: `${generateClamp(8)} ${generateClamp(12)} ${generateClamp(8)} ${generateClamp(20)}`,
-                        height: generateClamp(36),
+                        padding: 0,
+                        height: `${ROW_HEIGHT}px`,
+                        boxSizing: 'border-box',
+                        marginBottom: '8px',
                         cursor: hasChildren ? 'pointer' : 'default',
                     }}
                 >
-                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center' }}>
+                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(16) }}>
                         {hasChildren && (
                             <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                 <path
@@ -124,7 +131,7 @@ export default function DetailReview() {
                         {isCmsType && !selectedStaff && (
                             <Box 
                                 onClick={(e) => handleAddTask(e, request)}
-                                style={{ cursor: 'pointer', color: '#005FAF' }}
+                                style={{ cursor: 'pointer', color: '#005FAF', marginRight: generateClamp(11) }}
                             >
                                 <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                     <path
@@ -156,21 +163,22 @@ export default function DetailReview() {
         const hasRequests = monthItem.requests && monthItem.requests.length > 0;
 
         return (
-            <Box key={monthItem.id} style={{ marginTop: generateClamp(8) }}>
+            <Box key={monthItem.id}>
                 <Box
                     onClick={() => hasRequests && toggleExpand(monthItem.id)}
                     style={{
                         display: 'flex',
                         alignItems: 'center',
-                        padding: generateClamp(16),
+                        padding: 0,
                         background: '#F2F6FA',
                         borderRadius: '12px',
-                        gap: generateClamp(16),
-                        height: generateClamp(36),
+                        height: `${ROW_HEIGHT}px`,
+                        boxSizing: 'border-box',
+                        marginBottom: '8px',
                         cursor: hasRequests ? 'pointer' : 'default',
                     }}
                 >
-                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center' }}>
+                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(12) }}>
                         {hasRequests && (
                             <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                 <path
@@ -187,7 +195,7 @@ export default function DetailReview() {
                             </svg>
                         )}
                     </Box>
-                    <Box style={{ color: '#151515', fontSize: generateClamp(14), fontWeight: '500' }}>
+                    <Box style={{ color: '#151515', fontSize: generateClamp(14), fontWeight: '500', marginLeft: generateClamp(16) }}>
                         {monthItem.name}
                     </Box>
                 </Box>
@@ -250,19 +258,19 @@ export default function DetailReview() {
                     className='detail-review-container'
                     style={{
                         display: 'flex',
-                        gap: 0,
+                        gap: '2px',
                         background: '#F6F6F6',
                         borderRadius: '16px',
                         padding: `${generateClamp(16)} 0 ${generateClamp(16)} ${generateClamp(16)}`,
                         minHeight: generateClamp(600),
+                        height: '100%',
                         borderBottom: '1px solid #E3E3E3',
                     }}
                 >
                     {/* Left Panel */}
                     <Box
                         style={{
-                            // width: '753px',
-                            width: generateClamp(753),
+                            minWidth: generateClamp(753),
                             background: 'white',
                             borderRadius: '12px',
                             padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(14)}`,
@@ -333,7 +341,7 @@ export default function DetailReview() {
                         </Box>
 
                         {/* Column Headers */}
-                        <Box style={{ display: 'flex', marginBottom: generateClamp(10), paddingLeft: generateClamp(4) }}>
+                        <Box style={{ display: 'flex', marginBottom: '15px', paddingLeft: generateClamp(4) }}>
                             <Box
                                 style={{
                                     width: generateClamp(354),
@@ -377,7 +385,15 @@ export default function DetailReview() {
                         </Box>
 
                         {/* Tree List */}
-                        <Box style={{ flex: 1, overflowY: 'auto' }}>
+                        <Box 
+                            ref={leftPanelRef}
+                            style={{ flex: 1, overflowY: 'auto' }}
+                            onScroll={(e) => {
+                                if (ganttRef.current) {
+                                    ganttRef.current.scrollTop = e.target.scrollTop;
+                                }
+                            }}
+                        >
                             {filteredTreeData.map((category) => (
                                 <Box key={category.id}>
                                     {category.month_items.map((monthItem) =>
@@ -392,6 +408,8 @@ export default function DetailReview() {
                     <Box
                         style={{
                             width: selectedStaff ? generateClamp(677) : `calc(100% - ${generateClamp(753)})`,
+                            display: 'flex',
+                            flexDirection: 'column',
                             background: 'white',
                             borderRadius: '12px',
                             overflow: 'hidden',
@@ -409,6 +427,13 @@ export default function DetailReview() {
                                 }}
                                 expandedState={expandedItems}
                                 onExpandChange={setExpandedItems}
+                                rowHeight={ROW_HEIGHT}
+                                ganttBodyRef={ganttRef}
+                                onGanttScroll={(scrollTop) => {
+                                    if (leftPanelRef.current) {
+                                        leftPanelRef.current.scrollTop = scrollTop;
+                                    }
+                                }}
                             />
                         </Box>
                     </Box>
@@ -556,7 +581,7 @@ export default function DetailReview() {
                 <Box
                     style={{
                         marginTop: generateClamp(28),
-                        marginBottom: generateClamp(28),
+                        paddingBottom: generateClamp(28),
                         paddingLeft: generateClamp(26),
                         paddingRight: generateClamp(20),
                         display: 'flex',

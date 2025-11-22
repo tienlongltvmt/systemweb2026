@@ -1,0 +1,290 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.root-gant-chart{
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  background: #F6F6F6;
+  border-radius: 16px;
+}
+
+.gantt-container {
+  display: flex;
+  overflow: hidden;
+  gap: generateClamp(12);
+
+  // --- SIDEBAR ---
+  .gantt-sidebar {
+    width: generateClamp(460);
+    // border-right: 1px solid #e5e7eb;
+    // padding: 12px 12px 12px 0;
+    border-radius: 12px 12px 0 0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+
+    .sidebar-header {
+      padding: generateClamp(16);
+      // border-bottom: 1px solid #e5e7eb;
+
+      .header-text {
+        font-size: generateClamp(12);
+        font-weight: 500;
+        color: #677383;
+      }
+
+      .search-box {
+        display: flex;
+        align-items: center;
+        gap: generateClamp(8);
+        padding: generateClamp(8) generateClamp(12);
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        background: #ffffff;
+
+        input {
+          flex: 1;
+          border: none;
+          outline: none;
+          background: transparent;
+          font-size: generateClamp(14);
+          color: #111827;
+
+          &::placeholder {
+            color: #6b7280;
+          }
+        }
+      }
+    }
+
+    .sidebar-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: generateClamp(20) generateClamp(16) 0 generateClamp(20);
+
+      .tree-item {
+        // margin-bottom: 12px;
+        .tree-item-header {
+          display: flex;
+          align-items: center;
+          padding: generateClamp(15) 0 generateClamp(15) generateClamp(12);
+          border-radius: 12px;
+          // max-height: 45px;
+          cursor: pointer;
+          // height: var(--row-height);
+          //transition: background 0.2s;
+
+          &:hover {
+            // background: #f3f4f6;
+          }
+
+          .expand-icon {
+            width: generateClamp(20);
+            height: generateClamp(20);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: generateClamp(4);
+            transition: transform 0.2s;
+
+            &.expanded {
+              transform: rotate(90deg);
+            }
+
+            &.placeholder {
+              visibility: hidden;
+            }
+          }
+
+          .item-icon {
+            width: generateClamp(18);
+            height: generateClamp(18);
+            margin-right: generateClamp(5);
+            color: #2563eb;
+          }
+
+          .item-title {
+            flex: 1;
+            font-size: generateClamp(14);
+            color: #111827;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            &.bold {
+              font-weight: 600;
+            }
+          }
+        }
+
+        .tree-children {
+
+          &.collapsed {
+            display: none;
+          }
+        }
+      }
+    }
+  }
+
+  // --- MAIN ---
+  .gantt-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #ffffff;
+    padding: generateClamp(12);
+    border-radius: 16px 16px 0 0;
+    height: 100%;
+    // --- HEADER (cuộn ngang được) ---
+  .gantt-header {
+    position: relative;
+    // background: #f3f4f6;
+    border-bottom: 1px solid #e5e7eb;
+    overflow-x: hidden;
+
+    // Hàng tháng
+    .month-header {
+      position: relative;
+      display: flex;
+      height: generateClamp(24);
+      align-items: center;
+      padding: generateClamp(27) 0 generateClamp(27) 0;
+
+      .month-cell {
+        position: absolute;
+        text-align: center;
+        font-weight: 600;
+        font-size: generateClamp(13);
+        color: #111827;
+        border-right: 1px solid #d1d5db;
+        // background: #f3f4f6;
+        height: generateClamp(24);
+        line-height: generateClamp(24);
+      }
+    }
+
+    // Hàng ngày
+    .timeline-header {
+      position: relative;
+      display: flex;
+      width: max-content;
+      // border-top: 1px solid #e5e7eb;
+
+      .day-cell {
+        min-width: var(--cell-width, 40px);
+        width: var(--cell-width, 40px);
+        padding: generateClamp(8) generateClamp(4);
+        text-align: center;
+        font-size: generateClamp(12);
+        font-weight: 500;
+        color: #111827;
+        // border-right: 1px solid #e5e7eb;
+
+        // &.weekend {
+        //   background: #D9D9D9;
+        //   opacity: 0.3;
+        // }
+
+        &.day-level-1 {
+          margin-top: generateClamp(12);
+        }
+      }
+    }
+  }
+
+
+    // --- BODY (scroll + sync với header) ---
+    .gantt-body {
+      flex: 1;
+      overflow: auto;
+      position: relative;
+      height: 100%;
+
+      .gantt-row {
+        display: flex;
+        width: max-content; // để align với header
+        height: 36px;
+        margin-bottom: 8px;
+        box-sizing: border-box;
+        position: relative;
+
+        &:first-child {
+          margin-top: 0;
+        }
+
+        &:hover {
+          // background: #f3f4f6;
+        }
+
+        &.hidden {
+          display: none;
+        }
+
+        .day-cell {
+          min-width: 40px;
+          width: 40px;
+          border-right: 1px solid #e5e7eb;
+          position: relative;
+
+          &.weekend {
+            background-color: rgba(217, 217, 217, 0.3);
+          }
+
+          &:last-child {
+            border-right: none;
+          }
+        }
+
+        // --- Task bar ---
+        .task-bar {
+          position: absolute;
+          height: 24px;
+          border-radius: 6px;
+          opacity: 50%;
+          display: flex;
+          align-items: center;
+          top: 50%;
+          transform: translateY(-50%);
+          color: #ffffff;
+          font-size: generateClamp(12);
+          white-space: nowrap;
+          z-index: 1;
+          transition: opacity 0.2s;
+
+          &.light {
+            background: #60a5fa;
+          }
+
+          .task-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+          }
+        }
+      }
+    }
+  }
+}
+
+.wrap-declare-chart{
+  display: flex;
+  flex-direction: column;
+  
+  height: 100%;
+}
+
+.wrap-rounded {
+  background: #f6f6f6;
+  border-radius: 16px 16px 0 0;
+    padding: generateClamp(12);
+    padding-bottom: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
