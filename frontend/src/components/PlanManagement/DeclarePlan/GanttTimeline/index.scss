@@ -1,10 +1,3 @@
-@function generateClamp($value) {
-    $min: $value * 0.5;
-    $mid: calc(100vw * #{$value} / 1920);
-    $max: $value;
-    @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .root-gant-chart{
   width: 100%;
   height: 100%;
@@ -16,11 +9,11 @@
 .gantt-container {
   display: flex;
   overflow: hidden;
-  gap: generateClamp(12);
+  gap: 12px;
 
   // --- SIDEBAR ---
   .gantt-sidebar {
-    width: generateClamp(460);
+    width: 460px;
     // border-right: 1px solid #e5e7eb;
     // padding: 12px 12px 12px 0;
     border-radius: 12px 12px 0 0;
@@ -29,11 +22,11 @@
     flex-direction: column;
 
     .sidebar-header {
-      padding: generateClamp(16);
+      padding: 16px;
       // border-bottom: 1px solid #e5e7eb;
 
       .header-text {
-        font-size: generateClamp(12);
+        font-size: 12px;
         font-weight: 500;
         color: #677383;
       }
@@ -41,8 +34,8 @@
       .search-box {
         display: flex;
         align-items: center;
-        gap: generateClamp(8);
-        padding: generateClamp(8) generateClamp(12);
+        gap: 8px;
+        padding: 8px 12px;
         border: 1px solid #e5e7eb;
         border-radius: 6px;
         background: #ffffff;
@@ -52,7 +45,7 @@
           border: none;
           outline: none;
           background: transparent;
-          font-size: generateClamp(14);
+          font-size: 14px;
           color: #111827;
 
           &::placeholder {
@@ -65,14 +58,14 @@
     .sidebar-content {
       flex: 1;
       overflow-y: auto;
-      padding: generateClamp(20) generateClamp(16) 0 generateClamp(20);
+      padding: 20px 16px 0 20px;
 
       .tree-item {
         // margin-bottom: 12px;
         .tree-item-header {
           display: flex;
           align-items: center;
-          padding: generateClamp(15) 0 generateClamp(15) generateClamp(12);
+          padding: 15px 0 15px 12px;
           border-radius: 12px;
           // max-height: 45px;
           cursor: pointer;
@@ -84,12 +77,12 @@
           }
 
           .expand-icon {
-            width: generateClamp(20);
-            height: generateClamp(20);
+            width: 20px;
+            height: 20px;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: generateClamp(4);
+            margin-right: 4px;
             transition: transform 0.2s;
 
             &.expanded {
@@ -102,15 +95,15 @@
           }
 
           .item-icon {
-            width: generateClamp(18);
-            height: generateClamp(18);
-            margin-right: generateClamp(5);
+            width: 18px;
+            height: 18px;
+            margin-right: 5px;
             color: #2563eb;
           }
 
           .item-title {
             flex: 1;
-            font-size: generateClamp(14);
+            font-size: 14px;
             color: #111827;
             white-space: nowrap;
             overflow: hidden;
@@ -139,7 +132,7 @@
     flex-direction: column;
     overflow: hidden;
     background: #ffffff;
-    padding: generateClamp(12);
+    padding: 12px;
     border-radius: 16px 16px 0 0;
     // --- HEADER (cuộn ngang được) ---
   .gantt-header {
@@ -152,20 +145,20 @@
     .month-header {
       position: relative;
       display: flex;
-      height: generateClamp(24);
+      height: 24px;
       align-items: center;
-      padding: generateClamp(27) 0 generateClamp(27) 0;
+      padding: 27px 0px 27px 0px ;
 
       .month-cell {
         position: absolute;
         text-align: center;
         font-weight: 600;
-        font-size: generateClamp(13);
+        font-size: 13px;
         color: #111827;
         border-right: 1px solid #d1d5db;
         // background: #f3f4f6;
-        height: generateClamp(24);
-        line-height: generateClamp(24);
+        height: 24px;
+        line-height: 24px;
       }
     }
 
@@ -179,9 +172,9 @@
       .day-cell {
         min-width: var(--cell-width, 40px);
         width: var(--cell-width, 40px);
-        padding: generateClamp(8) generateClamp(4);
+        padding: 8px 4px;
         text-align: center;
-        font-size: generateClamp(12);
+        font-size: 12px;
         font-weight: 500;
         color: #111827;
         // border-right: 1px solid #e5e7eb;
@@ -192,7 +185,7 @@
         // }
 
         &.day-level-1 {
-          margin-top: generateClamp(12);
+          margin-top: 12px;
         }
       }
     }
@@ -208,7 +201,7 @@
       .gantt-row {
         display: flex;
         width: max-content; // để align với header
-        min-height: generateClamp(49);
+        min-height: 49px;
         position: relative;
 
         &:hover {
@@ -230,7 +223,7 @@
           }
 
           &.day-level-1 {
-            margin-top: generateClamp(12);
+            margin-top: 12px;
           }
 
           &:last-child {
@@ -241,15 +234,15 @@
         // --- Task bar ---
         .task-bar {
           position: absolute;
-          max-height: generateClamp(45);
-          height: generateClamp(24);
+          max-height: 45px;
+          height: 24px;
           border-radius: 6px;
           opacity: 50%;
           display: flex;
           align-items: center;
-          top: generateClamp(35);
+          top: 35px;
           color: #ffffff;
-          font-size: generateClamp(12);
+          font-size: 12px;
           white-space: nowrap;
           z-index: 1;
           transition: opacity 0.2s;
@@ -278,7 +271,7 @@
 .wrap-rounded {
   background: #f6f6f6;
   border-radius: 16px 16px 0 0;
-    padding: generateClamp(12);
+    padding: 12px;
     padding-bottom: 0;
     flex: 1;
     display: flex;

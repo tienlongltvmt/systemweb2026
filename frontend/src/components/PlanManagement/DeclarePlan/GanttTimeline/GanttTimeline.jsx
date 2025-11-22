@@ -1,23 +1,12 @@
-import React, { useMemo, useRef, useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
-import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
+import React, { useMemo, useRef, useEffect } from 'react';
 import './index.scss';
-import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
-import { staffOptions, planPeriodInfo } from '@components/Admin/Review/DetailReview/mockData';
 
 export const GanttTimeline = ({
     tree = [],
     startDate='', 
     endDate='',
-    showDetailView = false,
-    onStaffChange = (value, label) => {},
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
-  const { control } = useForm();
-  const [staffValue, setStaffValue] = useState(staffOptions[0]);
-  const [openTaskDialog, setOpenTaskDialog] = useState(false);
-  const [selectedTask, setSelectedTask] = useState(null);
 
   // --- Header luôn là ngày ---
   const normalizeDate = (d) => {
@@ -178,57 +167,25 @@ const flattenTree = (nodes, level = 1) =>
   return result;
 }, [start, end]);
 
-  // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
-  const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
+// Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
+const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
 
   return (
-    <div className="gantt-main" style={{
-      borderRadius: showDetailView ? "16px 0 0 16px" : "16px 16px 0 0"
-    }}>
+    <div className="gantt-main">
       {/* --- Header --- */}
       <div className="gantt-header" ref={headerRef}>
-        {showDetailView && (
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: `0 ${generateClamp(5)} ${generateClamp(16)}`, background: 'white' }}>
-            <div style={{ fontSize: generateClamp(16), fontWeight: '600', color: '#151515' }}>
-              {planPeriodInfo.fullDescription}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: generateClamp(12), marginRight: generateClamp(60) }}>
-              <div style={{ fontSize: generateClamp(14), color: '#151515' }}>Theo nhân sự</div>
-              <div style={{ width: generateClamp(220), zIndex: 10 }}>
-                <SelectFieldSearch
-                  name="staff-select"
-                  control={control}
-                  value={staffValue}
-                  setValue={(val) => {
-                    setStaffValue(val);
-                    onStaffChange(val?.value || '', val?.label || '');
-                  }}
-                  dataOption={staffOptions}
-                  placeholder="Tất cả"
-                  isNoLabel={true}
-                  isClearable={false}
-                  isDisable={false}
-                  isMulti={false}
-                  menuPosition="fixed"
-                />
-              </div>
-            </div>
-          </div>
-        )}
 
-        {!showDetailView && (
-          <div className="month-header">
-              {months.map((m, idx) => (
-                  <div
-                      key={idx}
-                      className="month-cell"
-                      style={{ left: `${m.left}px`, width: `${m.width}px` }}
-                  >
-                      {m.label}
-                  </div>
-              ))}
-          </div>
-        )}
+        <div className="month-header">
+            {months.map((m, idx) => (
+                <div
+                    key={idx}
+                    className="month-cell"
+                    style={{ left: `${m.left}px`, width: `${m.width}px` }}
+                >
+                    {m.label}
+                </div>
+            ))}
+        </div>
 
         <div className="timeline-header">
             {days.map((day) => (
@@ -246,7 +203,6 @@ const flattenTree = (nodes, level = 1) =>
       <div className="gantt-body" ref={bodyRef}>
         {flatNodes.map((node) => {
           const chunks = getTaskChunks(node);
-          const canClick = !staffValue.value;
           return (
             <div key={node.id} className="gantt-row" >
               {days.map((day,index) => (
@@ -277,12 +233,6 @@ const flattenTree = (nodes, level = 1) =>
                   <div
                     key={i}
                     className="task-bar"
-                    onClick={() => {
-                      if (canClick) {
-                        setSelectedTask(node.task);
-                        setOpenTaskDialog(true);
-                      }
-                    }}
                     style={{
                       left: `${chunk.left}px`,
                       width: `${chunk.width}px`,
@@ -291,20 +241,19 @@ const flattenTree = (nodes, level = 1) =>
                       flexDirection: 'row',
                       justifyContent: 'flex-start',
                       alignItems: 'center',
-                      padding: showDates ? `${generateClamp(2)} ${generateClamp(8)}` : `0 ${generateClamp(8)}`,
-                      paddingLeft: node.task.isStartedBeforePeriod ? '0' : (showDates ? generateClamp(2) : '0'),
-                      fontSize: generateClamp(11),
+                      padding: showDates ? '2px 8px' : '0 8px',
+                      paddingLeft: node.task.isStartedBeforePeriod ? '0' : (showDates ? '2px' : '0'),
+                      fontSize: '11px',
                       lineHeight: showDates ? '1.3' : 'normal',
-                      gap: generateClamp(4),
-                      cursor: canClick ? 'pointer' : 'default'
+                      gap: '4px'
                     }}
                     title={showDates ? `${node.task.assignee} (${dateRangeText})` : node.task.assignee}
                   >
                     {/* Icon cho task bắt đầu trước kỳ */}
                     {node.task.isStartedBeforePeriod && (
                       <svg 
-                        width={generateClamp(14)}
-                        height={generateClamp(14)} 
+                        width="14" 
+                        height="14" 
                         viewBox="0 0 14 14" 
                         fill="none"
                         style={{ 
@@ -327,7 +276,7 @@ const flattenTree = (nodes, level = 1) =>
                       whiteSpace: 'nowrap', 
                       overflow: 'hidden', 
                       textOverflow: 'ellipsis', 
-                      fontSize: generateClamp(10),
+                      fontSize: 10,
                       flex: 1,
                       color: 'black'
                     }}>
@@ -340,14 +289,6 @@ const flattenTree = (nodes, level = 1) =>
           );
         })}
       </div>
-
-      {/* Task Dialog */}
-      <TaskDialog
-        open={openTaskDialog}
-        onClose={() => setOpenTaskDialog(false)}
-        taskData={selectedTask}
-        isFullKpi={false}
-      />
     </div>
   );
 };
