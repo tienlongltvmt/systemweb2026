@@ -698,7 +698,7 @@ const Submit = (props) => {
                                         // handleChangeDate={(e) =>handleChangeDeadline(e)}
                                         name='deadline_date'
                                         error={_.get(errors, 'deadline_date', '')}
-                                        selectTimeStamp
+                                        selectTimeStamp={true}
                                         defaultValue={getValues().deadline_date}
                                         minDate={new Date()}
                                         isShowIcon={true}

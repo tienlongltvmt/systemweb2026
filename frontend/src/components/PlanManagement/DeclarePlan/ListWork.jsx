@@ -42,7 +42,8 @@ export default function ListWork(props) {
         onDropToPool, 
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
-        returnedToPool = [] // Items được kéo từ Mainleft về
+        returnedToPool = [], // Items được kéo từ Mainleft về
+        selectedMonthItemId // ID của mục tiêu cấp 2 đang được chọn
     } = props;
     const history = useHistory();
 
@@ -321,13 +322,30 @@ export default function ListWork(props) {
 
 
     const handleAddWork = (route) => {
+        // Tạo query string với idPlanConfig và targetId (nếu có)
+        const searchParams = new URLSearchParams();
+        if (id) {
+            searchParams.set('idPlanConfig', id);
+        }
+        if (selectedMonthItemId) {
+            searchParams.set('targetId', selectedMonthItemId);
+        }
+        
+        // Lấy query params ban đầu từ URL hiện tại (để redirect về sau)
+        const currentSearchParams = new URLSearchParams(window.location.search);
+        const originalQueryParams = {};
+        currentSearchParams.forEach((value, key) => {
+            originalQueryParams[key] = value;
+        });
+        
         history.push({
             pathname: route,
-            search: `?idPlanConfig=${id}`,
+            search: searchParams.toString(),
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
                 planId: id,
+                originalQueryParams: Object.keys(originalQueryParams).length > 0 ? originalQueryParams : null, // Lưu query params ban đầu
             },
         });
     };

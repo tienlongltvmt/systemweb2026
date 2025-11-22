@@ -29,7 +29,7 @@ import * as getListRequestAction from '@actions/configurationTopic';
 import * as commonActions from '@actions/common';
 import { LoadingHelper } from '@helpers/';
 import { useHistory, useLocation } from 'react-router';
-import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { SIDEBAR_TYPE, PAGE_ROOT, COMPONENT_TYPE } from '@components/PlanManagement/constant';
 import { toastFail } from '@commons/utils';
 
 function CreateService(props) {
@@ -119,6 +119,7 @@ function CreateService(props) {
     const location = useLocation();
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
+    const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
 
     const onClickSave = (event) => {
         // todo
@@ -194,18 +195,56 @@ function CreateService(props) {
         
         let callback = null;
 
-        if(idPlanConfig) {
-          callback = () => {
-            history.push({
-            pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-            state: {
-                componentType: state.componentType,
-                pageRoot: state.pageRoot,
-                planId: idPlanConfig,
-                monthItemId: state.monthItemId,
-                typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-              },
-             });
+        // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
+        if(idPlanConfig || (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams)) {
+          callback = (request_id) => {
+            const searchParams = new URLSearchParams();
+            if (request_id) {
+                searchParams.set('jobId', request_id);
+            }
+            // Truyền targetId vào URL nếu có (từ URL query params hoặc state)
+            const targetIdToPass = targetId || state?.monthItemId;
+            if (targetIdToPass) {
+                searchParams.set('targetId', targetIdToPass);
+            }
+            
+            if (idPlanConfig) {
+                // Case: Có idPlanConfig → redirect đến URL có id
+                history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                search: searchParams.toString(),
+                state: {
+                    componentType: state.componentType,
+                    pageRoot: state.pageRoot,
+                    planId: idPlanConfig,
+                    monthItemId: targetIdToPass || state.monthItemId,
+                    typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                  },
+                 });
+            } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
+                const originalParams = new URLSearchParams();
+                Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                    originalParams.set(key, value);
+                });
+                if (request_id) {
+                    originalParams.set('jobId', request_id);
+                }
+                if (targetIdToPass) {
+                    originalParams.set('targetId', targetIdToPass);
+                }
+                
+                history.push({
+                pathname: PATH_ROUTE.createPlanConfig,
+                search: originalParams.toString(),
+                state: {
+                    componentType: state.componentType || COMPONENT_TYPE.CREATE,
+                    pageRoot: state.pageRoot,
+                    monthItemId: targetIdToPass || state.monthItemId,
+                    typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                  },
+                 });
+            }
           };
         }
 
