@@ -1359,6 +1359,7 @@ const NewWorkComponent = (props) => {
                                                     handleChangeDate={handleChangeDeadline}
                                                     defaultValue={getValues().date_assigned}
                                                     minDate={minDeadline}
+                                                    selectTimeStamp={true}
                                                     textFieldStyle={{
                                                         minHeight: 40,
                                                         height: 40,
