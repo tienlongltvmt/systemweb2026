@@ -186,11 +186,16 @@ function* actionCreateObjective(action) {
                 callback && callback(idNewTarget);
                 yield put(createObjectiveSuccess(data.result));
             } else {
+                // Hiển thị error message từ API
+                const errorMessage = data?.result?.MESSAGE || 'Có lỗi xảy ra khi tạo mục tiêu';
+                toastFail(errorMessage);
                 yield put(createObjectiveFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
     } catch (error) {
+        const errorMessage = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra khi tạo mục tiêu';
+        toastFail(errorMessage);
         yield put(fetchError(error));
     }
 }
@@ -207,11 +212,16 @@ function* actionUpdateObjective(action) {
                 callback && callback(data.result.DATA);
                 yield put(updateObjectiveSuccess(data.result));
             } else {
+                // Hiển thị error message từ API
+                const errorMessage = data?.result?.MESSAGE || 'Có lỗi xảy ra khi cập nhật mục tiêu';
+                toastFail(errorMessage);
                 yield put(updateObjectiveFalse(data.result));
                 yield put(fetchError(data.result));
             }
         }
     } catch (error) {
+        const errorMessage = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra khi cập nhật mục tiêu';
+        toastFail(errorMessage);
         yield put(fetchError(error));
     }
 }
