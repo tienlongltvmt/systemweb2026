@@ -183,7 +183,7 @@ export default function FilterTargetList(props) {
                     login: userInfo.login,
                     params: {
                         name: inputValue,
-                        limit: 50,
+                        limit: 20,
                         page: 1,
                     },
                 },
@@ -202,7 +202,7 @@ export default function FilterTargetList(props) {
                 setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
                 setCreateUserQuery(inputValue.trim());
                 setCreateUsersPage(1);
-                setCreateUsersHasMore(records.length >= 50);
+                setCreateUsersHasMore(records.length >= 20);
             }
         } catch (err) {
             console.error('Search user error:', err);
