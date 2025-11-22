@@ -679,17 +679,51 @@ function CreateService(props) {
             setAssignDepartment(dataCloneWork?.assign_department_id || false);
             setUrgency(dataCloneWork.default_urgency);
             setAttrId(dataCloneWork.list_attribute_id || []);
-            setAttrValueId(dataCloneWork.list_attribute_value_id || []);
+            
+            // Extract attribute_value_ids từ list_attribute_id và attribute_value
+            // Vì list_attribute_value_id từ API có thể không có data hoặc có cấu trúc khác
+            let extractedAttrValueIds = [];
+            if (dataCloneWork?.list_attribute_id && Array.isArray(dataCloneWork.list_attribute_id)) {
+                dataCloneWork.list_attribute_id.forEach((attr) => {
+                    if (attr?.attribute_value && Array.isArray(attr.attribute_value)) {
+                        attr.attribute_value.forEach((attrValue) => {
+                            // Lấy các attribute_value được chọn (select = true) hoặc tất cả nếu không có select
+                            if (attrValue?.select === true || (attrValue?.select === undefined && attrValue?.id)) {
+                                if (attrValue?.id) {
+                                    extractedAttrValueIds.push(attrValue.id);
+                                }
+                            }
+                        });
+                    }
+                });
+            }
+            
+            // Ưu tiên dùng list_attribute_value_id từ API nếu có, nếu không thì dùng extracted
+            const finalAttrValueIds = dataCloneWork?.list_attribute_value_id && 
+                Array.isArray(dataCloneWork.list_attribute_value_id) && 
+                dataCloneWork.list_attribute_value_id.length > 0
+                ? dataCloneWork.list_attribute_value_id
+                : extractedAttrValueIds;
+            
+            setAttrValueId(finalAttrValueIds);
             setRequireUnitCode(dataCloneWork?.unit_code_id ? true : false);
             setDataClone({
                 ...dataItem,
                 ...convertData(dataCloneWork),
             });
+            
+            // Convert attribute_value_ids sang mảng ID nếu là mảng object
+            const attributeValueIdsForDeadline = Array.isArray(finalAttrValueIds) && finalAttrValueIds.length > 0
+                ? (typeof finalAttrValueIds[0] === 'object' && finalAttrValueIds[0]?.id
+                    ? finalAttrValueIds.map(item => item.id)
+                    : finalAttrValueIds)
+                : [];
+            
             getDeadLine({
                 urgency: dataCloneWork.default_urgency,
                 assignDepartmentId: dataCloneWork.assign_department_id,
-                attribute_ids: dataCloneWork.list_attribute_id,
-                attribute_value_ids: dataCloneWork.list_attribute_value_id,
+                attribute_ids: dataCloneWork.list_attribute_id.map(ele => ele.id),
+                attribute_value_ids: attributeValueIdsForDeadline,
                 category_id: dataCloneWork.category_id,
                 type_id: dataCloneWork.type_id,
                 partner_department_id: dataCloneWork.partner_department_id,

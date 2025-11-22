@@ -16,7 +16,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Box } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import Mainleft from './Mainleft';
@@ -45,6 +45,7 @@ import { useHistory } from 'react-router-dom';
 import { checkCreatePlanApi, updatePlanApi } from '@services/apis/planListApi';
 import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 import GanttPreview from './GanttTimeline/GanttPreview';
+import CommonDialog from '@newCommon/Dialog';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -110,6 +111,10 @@ export default function DeclarePlan() {
     // Data từ Mainleft (đã merge draft) để dùng cho GanttPreview
     const [mergedTreeDataFromMainleft, setMergedTreeDataFromMainleft] = useState(null);
     const [shouldAutoOpenChart, setShouldAutoOpenChart] = useState(false); // Flag để nhớ cần mở chart
+    
+    // State cho popup cảnh báo mục tiêu chưa gắn công việc
+    const [openWarningDialog, setOpenWarningDialog] = useState(false);
+    const [objectivesWithoutWorkList, setObjectivesWithoutWorkList] = useState([]);
     
     // Resizable panels state
     const [leftPanelWidth, setLeftPanelWidth] = useState(50); // % width của panel trái
@@ -2014,11 +2019,103 @@ export default function DeclarePlan() {
     }, [isResizing, handleMouseMove, handleMouseUp]);
 
     /**
-     * Handle "Trình hiệu lực"
-     * - Nếu không có id: Gọi create_plan trước, lấy planId, sau đó gọi create_request
-     * - Nếu có id: Gọi update_plan trước, sau đó gọi create_request
+     * Kiểm tra mục tiêu chưa gắn công việc
+     * Sử dụng logic tương tự collectPlanData để đảm bảo tính nhất quán
+     * @returns {Array} Danh sách mục tiêu (month_items) chưa có công việc
      */
-    const handleSubmitForApproval = async (createRequestCallback, errorCallback) => {
+    const checkObjectivesWithoutWork = () => {
+        const objectivesWithoutWork = [];
+        const monthItemItemsMap = new Map(); // Map: monthItemId -> số lượng items
+        
+        // Sử dụng mappedTreeData (giống collectPlanData)
+        if (mappedTreeData && Array.isArray(mappedTreeData)) {
+            mappedTreeData.forEach((category) => {
+                const yearItemId = category.id;
+                
+                category.month_items?.forEach((monthItem) => {
+                    const monthItemId = monthItem.id;
+                    let itemCount = 0;
+                    
+                    // Đếm requests từ API (treeData) - giống collectPlanData
+                    monthItem.requests?.forEach((request) => {
+                        // Filter removedFromMainleft
+                        if (!removedFromMainleft.has(request.id)) {
+                            itemCount++;
+                            
+                            // Đếm children đệ quy
+                            const countChildren = (parentRequest) => {
+                                if (parentRequest.children && parentRequest.children.length > 0) {
+                                    parentRequest.children.forEach((child) => {
+                                        if (!removedFromMainleft.has(child.id)) {
+                                            itemCount++;
+                                        }
+                                        countChildren(child);
+                                    });
+                                }
+                            };
+                            countChildren(request);
+                        }
+                    });
+                    
+                    monthItemItemsMap.set(monthItemId, itemCount);
+                });
+            });
+        }
+        
+        // Đếm draft requests - giống collectPlanData
+        Object.keys(draftRequests).forEach((monthItemId) => {
+            const monthRequests = draftRequests[monthItemId] || [];
+            let draftCount = 0;
+            
+            monthRequests.forEach((request) => {
+                if (!removedFromMainleft.has(request.id)) {
+                    draftCount++;
+                    
+                    // Đếm children đệ quy
+                    const countChildren = (parentRequest) => {
+                        if (parentRequest.children && parentRequest.children.length > 0) {
+                            parentRequest.children.forEach((child) => {
+                                if (!removedFromMainleft.has(child.id)) {
+                                    draftCount++;
+                                }
+                                countChildren(child);
+                            });
+                        }
+                    };
+                    countChildren(request);
+                }
+            });
+            
+            // Cộng vào tổng số items của monthItem
+            const currentCount = monthItemItemsMap.get(Number(monthItemId)) || 0;
+            monthItemItemsMap.set(Number(monthItemId), currentCount + draftCount);
+        });
+        
+        // Tìm các month_items không có items
+        if (mappedTreeData && Array.isArray(mappedTreeData)) {
+            mappedTreeData.forEach((category) => {
+                category.month_items?.forEach((monthItem) => {
+                    const itemCount = monthItemItemsMap.get(monthItem.id) || 0;
+                    
+                    if (itemCount === 0) {
+                        objectivesWithoutWork.push({
+                            id: monthItem.id,
+                            name: monthItem.name,
+                            categoryId: category.id,
+                            categoryName: category.name
+                        });
+                    }
+                });
+            });
+        }
+        
+        return objectivesWithoutWork;
+    };
+
+    /**
+     * Tiếp tục trình hiệu lực sau khi user xác nhận trong popup cảnh báo
+     */
+    const continueSubmitForApproval = async (createRequestCallback, errorCallback) => {
         const planData = collectPlanData ? collectPlanData() : null;
         
         if (!planData) {
@@ -2080,6 +2177,37 @@ export default function DeclarePlan() {
                 setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                 errorCallback && errorCallback();
             }
+        }
+    };
+
+    // Lưu callbacks để dùng khi user click "Tiếp tục" trong popup
+    const submitCallbacksRef = useRef({ createRequestCallback: null, errorCallback: null });
+
+    /**
+     * Handle "Trình hiệu lực"
+     * - Nếu không có id: Gọi create_plan trước, lấy planId, sau đó gọi create_request
+     * - Nếu có id: Gọi update_plan trước, sau đó gọi create_request
+     */
+    const handleSubmitForApproval = async (createRequestCallback, errorCallback) => {
+        try {
+            // Kiểm tra mục tiêu chưa gắn công việc
+            const objectivesWithoutWork = checkObjectivesWithoutWork();
+            
+            if (objectivesWithoutWork.length > 0) {
+                // Có mục tiêu chưa gắn công việc → hiển thị popup cảnh báo (không bật loading)
+                setObjectivesWithoutWorkList(objectivesWithoutWork);
+                setOpenWarningDialog(true);
+                // Lưu callbacks để dùng khi user click "Tiếp tục"
+                submitCallbacksRef.current = { createRequestCallback, errorCallback };
+                return; // Dừng lại, không tiếp tục trình hiệu lực
+            }
+            
+            // Không có mục tiêu chưa gắn công việc → tiếp tục trình hiệu lực
+            // (sẽ bật loading trong continueSubmitForApproval)
+            await continueSubmitForApproval(createRequestCallback, errorCallback);
+        } catch (error) {
+            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+            errorCallback && errorCallback();
         }
     };
 
@@ -2453,6 +2581,7 @@ export default function DeclarePlan() {
                             transition: isResizing ? 'none' : 'width 0.1s ease'
                         }}>
                         <Mainleft
+                            objectivesWithoutWorkIds={objectivesWithoutWorkList.map(obj => obj.id)}
                                 key={componentTypeNew}
                             componentType={componentTypeNew}
                             isReadOnly={isReadOnly}
@@ -2585,6 +2714,51 @@ export default function DeclarePlan() {
                     />
                 </Box>
             </Box>
+
+            {/* Popup cảnh báo mục tiêu chưa gắn công việc */}
+            <CommonDialog
+                open={openWarningDialog}
+                onClose={() => {
+                    setOpenWarningDialog(false);
+                    setObjectivesWithoutWorkList([]);
+                }}
+                nameDialog='Cảnh báo'
+                maxWidth='xs'
+                primaryButton={{
+                    text: 'Tiếp tục',
+                    variant: 'contained',
+                    onClick: async () => {
+                        setOpenWarningDialog(false);
+                        const { createRequestCallback, errorCallback } = submitCallbacksRef.current;
+                        if (createRequestCallback && errorCallback) {
+                            await continueSubmitForApproval(createRequestCallback, errorCallback);
+                        }
+                    },
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Hủy',
+                    variant: 'outlined',
+                    onClick: () => {
+                        setOpenWarningDialog(false);
+                        setObjectivesWithoutWorkList([]);
+                    },
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center', padding: '16px' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Vẫn còn mục tiêu chưa được khai báo kế hoạch, bạn có chắc chắn trình hiệu lực?
+                    </Typography>
+                </Box>
+            </CommonDialog>
 
             <LoadingHelper
                 openDialog={
