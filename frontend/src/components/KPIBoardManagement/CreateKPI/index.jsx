@@ -57,7 +57,7 @@ export default function CreateKPI() {
     const [requestName, setRequestName] = useState('');
     const [requestId, setRequestId] = useState(null);
 
-    const [stateAssign, setStateAssign] = useState('draft')
+    const [stateAssign, setStateAssign] = useState(null)
     const [createdAssignId, setCreatedAssignId] = useState(null);
 
     const [isOverview, setIsOverview] = useState(false);
