@@ -39,7 +39,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
-import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { SIDEBAR_TYPE, PAGE_ROOT, COMPONENT_TYPE } from '@components/PlanManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewCreateProFileContainer = (props) => {
@@ -197,6 +197,7 @@ const NewCreateProFileContainer = (props) => {
     const location = useLocation();
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
+    const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
 
     useEffect(() => {
         if (id) {
@@ -944,16 +945,55 @@ const NewCreateProFileContainer = (props) => {
                     getWorkStartApi(payload)
                         .then((res) => {
                           if (res?.data?.result?.RESULT === 'SUCCESS') {
-                                history.push({
-                                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-                                  state: {
-                                      componentType: state.componentType,
-                                      pageRoot: state.pageRoot,
-                                      planId: idPlanConfig,
-                                      monthItemId: state.monthItemId,
-                                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-                                  },
-                              });
+                                const searchParams = new URLSearchParams();
+                                if (id) {
+                                    searchParams.set('jobId', id);
+                                }
+                                // Truyền targetId vào URL nếu có (từ URL query params hoặc state)
+                                const targetIdToPass = targetId || state?.monthItemId;
+                                if (targetIdToPass) {
+                                    searchParams.set('targetId', targetIdToPass);
+                                }
+                                
+                                // Xử lý cả trường hợp có idPlanConfig và không có idPlanConfig (CREATE mode)
+                                if (idPlanConfig) {
+                                    // Case: Có idPlanConfig → redirect đến URL có id
+                                    history.push({
+                                      pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                                      search: searchParams.toString(),
+                                      state: {
+                                          componentType: state.componentType,
+                                          pageRoot: state.pageRoot,
+                                          planId: idPlanConfig,
+                                          monthItemId: targetIdToPass || state.monthItemId,
+                                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                                      },
+                                    });
+                                } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                                    // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
+                                    // Lấy query params ban đầu và thêm jobId, targetId
+                                    const originalParams = new URLSearchParams();
+                                    Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                                        originalParams.set(key, value);
+                                    });
+                                    if (id) {
+                                        originalParams.set('jobId', id);
+                                    }
+                                    if (targetIdToPass) {
+                                        originalParams.set('targetId', targetIdToPass);
+                                    }
+                                    
+                                    history.push({
+                                      pathname: PATH_ROUTE.createPlanConfig,
+                                      search: originalParams.toString(),
+                                      state: {
+                                          componentType: state.componentType || COMPONENT_TYPE.CREATE,
+                                          pageRoot: state.pageRoot,
+                                          monthItemId: targetIdToPass || state.monthItemId,
+                                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                                      },
+                                    });
+                                }
                             } else {
                                 toastFail(res?.data?.result?.reason);
                             }

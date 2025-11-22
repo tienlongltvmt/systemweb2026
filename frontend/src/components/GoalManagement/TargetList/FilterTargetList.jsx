@@ -106,7 +106,7 @@ export default function FilterTargetList(props) {
         const payloadUsers = {
             data: {
                 login: userInfo.login,
-                params: { limit: 100, page: 1 },
+                params: { limit: 20, page: 1 },
             },
             key: 'res.users',
             method: 'get_users',
@@ -121,7 +121,7 @@ export default function FilterTargetList(props) {
             setCreateUsersData(lst);
             setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
             setCreateUsersPage(1);
-            setCreateUsersHasMore(records.length >= 100);
+            setCreateUsersHasMore(records.length >= 20);
         });
     };
 
@@ -218,13 +218,12 @@ export default function FilterTargetList(props) {
             try {
                 const nextPage = createUsersPage + 1;
                 const hasQuery = createUserQuery && createUserQuery.trim() !== '';
-                const limit = hasQuery ? 50 : 100;
                 const payload = {
                     data: {
                         login: userInfo.login,
                         params: {
                             ...(hasQuery ? { name: createUserQuery } : {}),
-                            limit,
+                            limit: 20,
                             page: nextPage,
                         },
                     },
