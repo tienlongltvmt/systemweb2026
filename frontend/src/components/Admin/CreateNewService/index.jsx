@@ -939,7 +939,7 @@ const NewServiceComponent = (props) => {
                                                             !!getValues().date_assigned &&
                                                             isDisabledDateAssign
                                                         }
-                                                        selectTimeStamp
+                                                        selectTimeStamp={true}
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}

@@ -31,15 +31,15 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
             const exportExcelPlan = (id) => {
                 const el = getRootElement(planList, id);
-                
+
                 const params = {
                     login: userInfo.login,
                     id,
                 };
-                const lastTwoDigitsYear = String(el?.year).slice(-2); 
+                const lastTwoDigitsYear = String(el?.year).slice(-2);
 
                 const fileName = `KeHoachCongViec_${el?.department_id?.code}_${el?.month}${lastTwoDigitsYear}.xlsx`;
-                dispatch(exportExcelPlanAction({params, fileName}));
+                dispatch(exportExcelPlanAction({ params, fileName }));
             };
 
             const handleClonePlan = (event) => {
@@ -115,7 +115,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.code}</Box>;
+            return <Box>{row?.code}</Box>;
         },
     },
 
@@ -130,7 +130,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         },
     },
 
-        {
+    {
         id: 5,
         title: 'Mã tờ trình',
         key: 'submission_code',
@@ -139,17 +139,17 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         render: (row) => {
             const requestId = row?.request_id?.id;
             const requestName = row?.request_id?.name || '';
-            
+
             const handleClick = (e) => {
                 e.stopPropagation(); // Ngăn chặn event bubble lên row click
                 if (requestId) {
                     window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
                 }
             };
-            
+
             return (
-                <Box 
-                    style={{ 
+                <Box
+                    style={{
                         color: '#005FAF',
                         cursor: requestId ? 'pointer' : 'default'
                     }}
@@ -161,17 +161,6 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         },
     },
 
-        {
-        id: 7,
-        title: 'Kỳ kế hoạch',
-        key: 'monthly_period',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
-        },
-    },
-
     {
         id: 6,
         title: 'Đơn vị',
@@ -180,6 +169,17 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         isSortable: false,
         render: (row) => {
             return <Box>{row?.department_id?.name ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 7,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
         },
     },
 
