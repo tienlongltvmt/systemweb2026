@@ -296,7 +296,7 @@ const GanttPreview = ({
     }, [filteredTree, planPeriod]);
 
     return (
-        <Box className='wrap-rounded rounded' style={{ height: '100%', padding: showDetailView ? '0 0 0 12px' : '12px', background: '#f6f6f6' }}>
+        <Box id='detail-review-gantt-chart' className='wrap-rounded rounded' style={{ height: '100%', padding: showDetailView ? '0 0 0 12px' : '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
                 <GanttSidebar
                     tree={filteredTree}

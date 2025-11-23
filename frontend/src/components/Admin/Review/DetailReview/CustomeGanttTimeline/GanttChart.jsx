@@ -31,7 +31,7 @@ const GanttChart = ({ initialData }) => {
     return (
         // <div style={{ width: '100%',height: '100%',}}>
         <MainLayout>
-            <Box className='wrap-declare-chart'>
+            <Box id='detail-review-gantt-chart' className='wrap-declare-chart'>
                 <div style={{height: '100px', marginBottom: '24px'}}>
                     Lorem ipsum dolor sit amet consectetur adipisicing elit. Reprehenderit quibusdam quia nisi eos eum quaerat, sequi accusantium eligendi adipisci atque error autem velit saepe fugit, voluptas voluptates? Eum, assumenda at?
                 </div>

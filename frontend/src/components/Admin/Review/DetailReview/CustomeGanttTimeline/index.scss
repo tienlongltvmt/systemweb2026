@@ -5,6 +5,8 @@
     @return clamp(#{$min}px, #{$mid}, #{$max}px);
 }
 
+#detail-review-gantt-chart {
+
 .root-gant-chart{
   width: 100%;
   height: 100%;
@@ -139,7 +141,8 @@
     flex-direction: column;
     overflow: hidden;
     background: #ffffff;
-    padding: generateClamp(12);
+    padding-top: generateClamp(22);
+    padding-left: generateClamp(17);
     border-radius: 16px 16px 0 0;
     height: 100%;
     // --- HEADER (cuộn ngang được) ---
@@ -214,6 +217,7 @@
         margin-bottom: 8px;
         box-sizing: border-box;
         position: relative;
+        min-height: 0;
 
         &:first-child {
           margin-top: 0;
@@ -282,9 +286,11 @@
 .wrap-rounded {
   background: #f6f6f6;
   border-radius: 16px 16px 0 0;
-    padding: generateClamp(12);
-    padding-bottom: 0;
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
+  padding: generateClamp(12);
+  padding-bottom: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+}

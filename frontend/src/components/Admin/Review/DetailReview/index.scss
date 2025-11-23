@@ -48,9 +48,9 @@
 }
 
 
-.main-layout {
+.main-layout:has(.detail-review-wrapper) {
     .wrap-content {
-        padding: 0 60px;
+        padding: 0 generateClamp(60);
         padding-right: 0 !important;
     }
 }
