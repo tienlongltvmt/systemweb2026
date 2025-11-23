@@ -73,7 +73,12 @@ function App() {
 
 
     useEffect(() => {
-        if (window.location.pathname === '/request/detail-review') return;
+        const skipPaths = [
+            '/request/personal-report',
+            '/request/detail-review'
+        ];
+
+        if (skipPaths.includes(window.location.pathname)) return;
 
         const baseWidth = 1920;
         const minWidth = 1024;
