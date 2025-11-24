@@ -457,7 +457,7 @@ export default function ObjectiveDetailView() {
                             letterSpacing: '0px',
                         }}
                     >
-                        {objectiveData?.code || 'MT.2025.001'} - {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
+                        {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
                     </Typography>
                     
                     {/* Button Xuất file - Chỉ hiển thị khi có ID */}

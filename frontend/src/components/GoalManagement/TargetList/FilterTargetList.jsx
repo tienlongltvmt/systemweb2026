@@ -106,7 +106,7 @@ export default function FilterTargetList(props) {
         const payloadUsers = {
             data: {
                 login: userInfo.login,
-                params: { limit: 100, page: 1 },
+                params: { limit: 20, page: 1 },
             },
             key: 'res.users',
             method: 'get_users',
@@ -121,7 +121,7 @@ export default function FilterTargetList(props) {
             setCreateUsersData(lst);
             setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
             setCreateUsersPage(1);
-            setCreateUsersHasMore(records.length >= 100);
+            setCreateUsersHasMore(records.length >= 20);
         });
     };
 
@@ -183,7 +183,7 @@ export default function FilterTargetList(props) {
                     login: userInfo.login,
                     params: {
                         name: inputValue,
-                        limit: 50,
+                        limit: 20,
                         page: 1,
                     },
                 },
@@ -202,7 +202,7 @@ export default function FilterTargetList(props) {
                 setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
                 setCreateUserQuery(inputValue.trim());
                 setCreateUsersPage(1);
-                setCreateUsersHasMore(records.length >= 50);
+                setCreateUsersHasMore(records.length >= 20);
             }
         } catch (err) {
             console.error('Search user error:', err);
@@ -218,13 +218,12 @@ export default function FilterTargetList(props) {
             try {
                 const nextPage = createUsersPage + 1;
                 const hasQuery = createUserQuery && createUserQuery.trim() !== '';
-                const limit = hasQuery ? 50 : 100;
                 const payload = {
                     data: {
                         login: userInfo.login,
                         params: {
                             ...(hasQuery ? { name: createUserQuery } : {}),
-                            limit,
+                            limit: 20,
                             page: nextPage,
                         },
                     },
@@ -307,12 +306,11 @@ export default function FilterTargetList(props) {
         handleSearch();
     };
 
-    // Tính tổng số filter đang active
+    // Tính tổng số filter đang active - CHỈ tính các filter trong popup "tìm kiếm nâng cao"
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
+        // Tính các filter trong popup: unit, createDate và createUser
         if (searchParams.unit?.id) total += 1;
-        if (searchParams.term?.id) total += 1;
-        if (searchParams.service?.id) total += 1;
         const hasCreateDate = Array.isArray(searchParams.createDate) 
             && searchParams.createDate.length === 2 
             && searchParams.createDate[0] 
@@ -320,7 +318,7 @@ export default function FilterTargetList(props) {
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
         return total;
-    }, [searchParams.unit, searchParams.term, searchParams.service, searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.unit, searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
