@@ -35,7 +35,7 @@ export const columns = () => [
 
                     <ButtonIcon
                         iconSvg={icons?.ExportExcelV2}
-                        titleTooltip="Xuất Excel"
+                        titleTooltip="Xuất tệp"
                     />
                 </Box>
             );

@@ -120,7 +120,7 @@ const ExportExcelDialog = (props) => {
         <CustomizedDialogs
             open={openDialog}
             closeDialog={closeDialog}
-            title={'Xuất file excel'}
+            title={'Xuất tệp'}
             content={
                 <Box style={{ width: 400, height: 200 }}>
                     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
