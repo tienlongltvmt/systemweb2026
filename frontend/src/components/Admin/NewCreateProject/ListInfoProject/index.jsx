@@ -83,7 +83,7 @@ const ListInfoProject = (props) => {
                     listView.map((item, index) => {
                         const isSelected = tab === index ? true : false;
                         const isUpload =
-                            item === 'File đính kèm' ? true : false;
+                            item === 'Tệp đính kèm' ? true : false;
                         return (
                             <p
                                 className={`tab ${
@@ -162,12 +162,12 @@ const ListInfoProject = (props) => {
 ListInfoProject.propTypes = {};
 
 export default memo(ListInfoProject);
-const listTab = ['Thành viên', 'Cột mốc', 'File đính kèm'];
+const listTab = ['Thành viên', 'Cột mốc', 'Tệp đính kèm'];
 
 const listViewDetail = [
     'Thành viên',
     'Cột mốc',
-    'File đính kèm',
+    'Tệp đính kèm',
     'Dự án cấp dưới',
     'Nội dung trao đổi',
 ];

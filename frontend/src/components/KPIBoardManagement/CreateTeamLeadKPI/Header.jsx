@@ -120,7 +120,7 @@ export default function Header(props) {
 
                 <Box flex={1}>
                     <TextFieldDefault
-                        title='Version sao chép'
+                        title='Phiên bản sao chép'
                         control={control}
                         name='copyVersion'
                         defaultValue={getValues('copyVersion')}
@@ -143,7 +143,7 @@ export default function Header(props) {
 
                 <Box flex={1}>
                     <TextFieldDefault
-                        title='Mã version'
+                        title='Mã Phiên bản'
                         control={control}
                         name='versionCode'
                         defaultValue={getValues('versionCode')}

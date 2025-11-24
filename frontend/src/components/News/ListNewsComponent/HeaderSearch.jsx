@@ -917,7 +917,7 @@ const HeaderSearchComponent = (props) => {
             onClick={() => handleAction(dataButtons.find(item => item.code === 'export_excel'))}>
             <div className={classes.containerButton}>
               <img width={24} height={24} src={icons.fileXcel} alt='fileXcel' />
-              {!isTablet && <p className={classes.textButton}>Xuất excel</p>}
+              {!isTablet && <p className={classes.textButton}>Xuất tệp</p>}
             </div>
           </Button>}
           {flags.isCreate && <Button size={'xlarge'} width={isTablet ? 68 : 161}

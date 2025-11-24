@@ -81,7 +81,7 @@ export default function CustomizedTabs(props) {
             className={`${classes.TabsStyles}`}
         >
             {labels.map((label) => {
-              if(label == 'File đính kèm') {
+              if(label == 'Tệp đính kèm') {
                 return <Tab key={label} label={<div style={{
                   display: 'flex',
                   alignItems: 'center',

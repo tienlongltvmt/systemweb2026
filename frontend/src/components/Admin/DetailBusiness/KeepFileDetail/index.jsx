@@ -19,7 +19,7 @@ const KeepFileDetail = (props) => {
     return (
         <React.Fragment>
             <Typography className={classes.titleBox}>
-                        File đính kèm
+                        Tệp đính kèm
             </Typography>
             <Box className={classes.listAccount}>
                 {!isGetWorkDetail&&
