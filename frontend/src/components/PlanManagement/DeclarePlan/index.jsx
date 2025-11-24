@@ -1078,12 +1078,19 @@ export default function DeclarePlan() {
         const objectiveMonthMainId = refDetailData.current?.objective_month_main_id?.id 
             || detailData?.objective_month_main_id?.id;
         
+        // Trong mode View/Edit (có id), luôn gọi API với id
+        // Trong mode Create (không có id), cần có objectiveMonthMainId
+        if (!id && !objectiveMonthMainId) {
+            // Không có cả id và objectiveMonthMainId → không thể search
+            return;
+        }
+        
         const params = {
             login: userInfo.login,
-            id: Number(id),
+            ...(id ? { id: Number(id) } : {}), // Chỉ thêm id nếu có
             params: {
                 filter_conditions: {
-                    objective_month_main_id: objectiveMonthMainId,
+                    ...(objectiveMonthMainId ? { objective_month_main_id: objectiveMonthMainId } : {}),
                     keyword: val || '',
                 },
             },
