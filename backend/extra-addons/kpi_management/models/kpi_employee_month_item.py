@@ -20,3 +20,4 @@ class KPIEmployeeMonthItem(models.Model):
     is_kpi_assigned = fields.Boolean(string="Giao chỉ tiêu", default=False)
     is_manager_kpi = fields.Boolean(string="Chỉ tiêu quản lý", default=False)
     is_employee_kpi = fields.Boolean(string="Chỉ tiêu cá nhân", default=False)
+    job_standard = fields.Float(string="Định mức công việc")
