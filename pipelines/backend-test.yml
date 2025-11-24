@@ -77,3 +77,12 @@ stages:
               namespace: myewh-test
               arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
+          - task: Kubernetes@1
+            name: change_image_tag_job
+            displayName: 'Change image tag/version job'
+            continueOnError: true
+            inputs:
+              command: set
+              namespace: myewh-test
+              arguments: image deployment/myewhbejob myewhbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
+              kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
