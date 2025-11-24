@@ -288,6 +288,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'code': self.code or '',
             'active_date': self.active_date or '',
             'inactive_date': self.inactive_date or '',
+            'monthly_period_id': self.monthly_period_id.get_detail(),
+            'yearly_period_id': self.monthly_period_id.yearly_period_id.get_detail(),
             'department_id': {
                 'id': self.department_id.id if self.department_id else 0,
                 'name': self.department_id.name if self.department_id else '',

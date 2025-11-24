@@ -14,6 +14,7 @@ class RequestRequest(models.Model):
     execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
+    request_progress = fields.Float(string="Tiến độ công việc")
 
     def _prepare_request_vals_from_api(self, api_vals, author_department):
         result = super(RequestRequest, self)._prepare_request_vals_from_api(
