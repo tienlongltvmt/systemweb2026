@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Tooltip } from '@material-ui/core';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
@@ -270,7 +270,7 @@ export const GanttTimeline = ({
                                     zIndex: 10,
                                 }}
                             >
-                                <SelectFieldSearch
+                                <SelectWithPagination
                                     name='staff-select'
                                     control={control}
                                     value={staffValue}
@@ -278,13 +278,26 @@ export const GanttTimeline = ({
                                         setStaffValue(val);
                                         onStaffChange(val?.value || '', val?.label || '');
                                     }}
-                                    dataOption={staffOptions}
                                     placeholder='Tất cả'
                                     isNoLabel={true}
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
                                     menuPosition='fixed'
+                                    apiConfig={{
+                                        transformData: () => staffOptions,
+                                        buildParams: () => ({}),
+                                        customApi: async () => ({
+                                            data: {
+                                                result: {
+                                                    DATA: {
+                                                        records: staffOptions,
+                                                        total_record: staffOptions.length,
+                                                    },
+                                                },
+                                            },
+                                        }),
+                                    }}
                                 />
                             </div>
                         </div>
