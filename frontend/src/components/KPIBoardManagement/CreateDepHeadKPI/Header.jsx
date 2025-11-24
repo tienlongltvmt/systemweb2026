@@ -165,7 +165,7 @@ export default forwardRef(function Header(props, ref) {
 
                 <Box flex={1}>
                     <TextFieldDefault
-                        title='Version sao chép'
+                        title='Phiên bản sao chép'
                         control={control}
                         name='copyVersion'
                         value={watch('copyVersion')}

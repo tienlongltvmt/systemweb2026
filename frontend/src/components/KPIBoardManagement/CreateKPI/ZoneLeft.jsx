@@ -13,6 +13,7 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import NumberInputField from './NumberInputField';
 import { COMPONENT_TYPE } from '@constants/options';
 import { convertDirection } from '@constants/shared';
+import { toastFail } from '@commons/utils';
 
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 
@@ -69,8 +70,11 @@ const createValidationSchema = (objectivesData) => {
                     '',
                     function (value) {
                         if (value === null || value === undefined) return true;
-                        if (value < 0 || value > 100) {
-                            return this.createError({ message: '', type: 'min-max' });
+                        if (value > 100) {
+                            return this.createError({ message: 'Trọng số không được vượt quá 100%', type: 'max' });
+                        }
+                        if (value < 0) {
+                            return this.createError({ message: '', type: 'min' });
                         }
                         return true;
                     }
@@ -220,6 +224,22 @@ const ZoneLeft = forwardRef((props, ref) => {
 
             // Force re-render để hiển thị errors
             forceUpdate({});
+
+            // Kiểm tra và hiển thị toast cho lỗi trọng số > 100%
+            // Đợi một chút để errors được update sau khi trigger
+            if (!isValid) {
+                setTimeout(() => {
+                    const weightErrors = Object.keys(errors?.kpi_data || {}).filter(kpiId => {
+                        const weightError = _.get(errors, `kpi_data.${kpiId}.weight`);
+                        return weightError && (weightError.type === 'max' || weightError.type === 'min-max');
+                    });
+                    
+                    if (weightErrors.length > 0) {
+                        toastFail('Trọng số không được vượt quá 100%');
+                    }
+                }, 100);
+            }
+
             return isValid;
         },
         getFormValues: () => {

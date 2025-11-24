@@ -78,7 +78,7 @@ const ExpertiseComponent = (props) => {
                             </div>
                         )
                     }): <div style={{marginTop:24,display:'flex',justifyContent:'center',alignItems:'center'}}>
-                        Không có file đính kèm
+                        Không có Tệp đính kèm
                         </div>
                 }
             </div>       
@@ -194,13 +194,13 @@ const createMarkup=(string)=> {
                 <Box  className={classes.boxDetail} >
                     <img src={icons.iconFileModal} alt ="" className={classes.uploadFileImage}/>
                     <Typography className={classes.textFile} onClick={onClickShowListFile}>
-                        Xem file đính kèm
+                        Xem Tệp đính kèm
                     </Typography>
                 </Box>
                     <DialogComponent
                     openDialog={isVisble}
                     onCloseDialog={onClose}
-                    dialogTitle="Danh sách File đính kèm"
+                    dialogTitle="Danh sách Tệp đính kèm"
                     children={renderContent()}
                     actionBottom={false}
                     width={445}

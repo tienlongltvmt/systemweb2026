@@ -290,7 +290,7 @@ const ListInfo = (props) => {
   //               alignItems: 'center',
   //             }}
   //           >
-  //             Không có file đính kèm
+  //             Không có Tệp đính kèm
   //           </div>
   //         )}
   //       </div>
@@ -559,7 +559,7 @@ const ListInfo = (props) => {
             const isSelected = currentTab === item ? true : false;
 
             const isSubTask = item === 'Tác vụ' ? true : false;
-            const isUploadFileBudget = item === 'File đính kèm'  && id && getValues().is_fund ? true : false;
+            const isUploadFileBudget = item === 'Tệp đính kèm'  && id && getValues().is_fund ? true : false;
             return (
              <>
              {
@@ -719,22 +719,22 @@ const ListInfo = (props) => {
 ListInfo.propTypes = {};
 
 export default ListInfo
-const listDefault = ['Nội dung hồ sơ', 'Thông tin ngân sách', 'File đính kèm', 'Thông tin bổ sung'];
-const listNotFund = ['Nội dung hồ sơ', 'File đính kèm', 'Thông tin bổ sung'];
+const listDefault = ['Nội dung hồ sơ', 'Thông tin ngân sách', 'Tệp đính kèm', 'Thông tin bổ sung'];
+const listNotFund = ['Nội dung hồ sơ', 'Tệp đính kèm', 'Thông tin bổ sung'];
 
-const listTabShowPageSchedule = ['Nội dung công việc', 'File đính kèm', 'Nội dung trao đổi', 'Nhóm trao đổi'];
-const listNotFundDetail = ['Nội dung hồ sơ', 'Kết quả xử lý', 'Tác vụ', 'File đính kèm', 'Nội dung trao đổi', 'Thông tin bổ sung', 'Nhóm trao đổi'];
+const listTabShowPageSchedule = ['Nội dung công việc', 'Tệp đính kèm', 'Nội dung trao đổi', 'Nhóm trao đổi'];
+const listNotFundDetail = ['Nội dung hồ sơ', 'Kết quả xử lý', 'Tác vụ', 'Tệp đính kèm', 'Nội dung trao đổi', 'Thông tin bổ sung', 'Nhóm trao đổi'];
 const listApprove = [
   'Nội dung hồ sơ',
   'Thông tin ngân sách',
   'Kết quả xử lý',
   'Tác vụ',
-  'File đính kèm',
+  'Tệp đính kèm',
   'Nội dung trao đổi',
   'Thông tin bổ sung',
   'Nhóm trao đổi',
 ];
 
-const listTaskService = ['Nội dung xử lý', 'Kết quả xử lý', 'Tác vụ', 'File đính kèm', 'Nội dung trao đổi', 'Nhóm trao đổi'];
+const listTaskService = ['Nội dung xử lý', 'Kết quả xử lý', 'Tác vụ', 'Tệp đính kèm', 'Nội dung trao đổi', 'Nhóm trao đổi'];
 
-const listLastApproved = ['Kết quả xử lý', 'File đính kèm', 'Nội dung trao đổi', 'Thông tin bổ sung', 'Nhóm trao đổi'];
+const listLastApproved = ['Kết quả xử lý', 'Tệp đính kèm', 'Nội dung trao đổi', 'Thông tin bổ sung', 'Nhóm trao đổi'];

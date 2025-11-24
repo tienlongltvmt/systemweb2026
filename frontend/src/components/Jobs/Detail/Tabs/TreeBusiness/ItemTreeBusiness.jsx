@@ -259,7 +259,7 @@ const Item = (props) => {
                                                     className={classes.textFile}
                                                     onClick={() => onClickShowListFile(attachments)}
                                                 >
-                                                    Xem file đính kèm
+                                                    Xem Tệp đính kèm
                                                 </Typography>
                                             </Box>
                                         </>

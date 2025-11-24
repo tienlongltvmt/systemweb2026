@@ -304,7 +304,7 @@ const ListInfo = (props) => {
                                 alignItems: 'center',
                             }}
                         >
-                            Không có file đính kèm
+                            Không có Tệp đính kèm
                         </div>
                     )}
                 </div>

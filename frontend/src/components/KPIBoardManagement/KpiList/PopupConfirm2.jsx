@@ -66,7 +66,7 @@ export default function PopupConfirm2(props) {
                     color: '#151515',
                 }}>
                     {yearlyPeriodIdCase2}
-                </Typography>, version{" "}
+                </Typography>, Phiên bản{" "}
 
                 <Typography component={'span'} style={{
                     fontSize: '16px',

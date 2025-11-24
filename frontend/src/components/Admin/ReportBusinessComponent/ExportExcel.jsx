@@ -41,7 +41,7 @@ const ExportExcel =(props)=>{
                 onClick={()=>getDataExport()}
             >
                 <Typography style={styles.titleStyles}>
-                        Xuất file excel
+                        Xuất tệp
                 </Typography>
             </Button>
         </>
