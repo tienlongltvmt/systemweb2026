@@ -16,6 +16,21 @@ class RequestRequest(models.Model):
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc")
 
+    def clone_request(self, source_id, user, **kwargs):
+        res = super(RequestRequest, self).clone_request(source_id, user,
+                                                        **kwargs)
+        if 'clone_request' not in res:
+            return res
+
+        request = self.search([('id', '=', source_id)])
+        if not request.id:
+            return res
+
+        res['clone_request'].update(
+            expect_work_result=request.expect_work_result or '',
+        )
+        return res
+
     def _prepare_request_vals_from_api(self, api_vals, author_department):
         result = super(RequestRequest, self)._prepare_request_vals_from_api(
             api_vals, author_department)
@@ -99,10 +114,12 @@ class RequestRequest(models.Model):
     def get_views(self, view_type='web'):
         res = super().get_views(view_type=view_type)
         # SUAP-1435
-        if self.type == 'cms' and (self.root_request_id.kpi_plan_id or self.root_request_id.kpi_assign_id or self.root_request_id.kpi_objective_year_main_id):
+        if self.type == 'cms':
             buttons = res.get('buttons', [])
             if self.flag_closed_change_status in ['approved_request_request', 'refuse_request_request'] or self.status == 'flag_reject':
-                buttons.clear()
+                for button in buttons:
+                    if button.get('key') != 'download_report':
+                        buttons.remove(button)
             else:
                 for button in buttons:
                     if button.get('key') == 'action_refuse_after_approved_request_request':
