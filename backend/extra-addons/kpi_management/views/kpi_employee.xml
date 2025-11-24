@@ -50,6 +50,7 @@
                                     <field name="is_kpi_assigned"/>
                                     <field name="is_manager_kpi"/>
                                     <field name="is_employee_kpi"/>
+                                    <field name="job_standard"/>
                                     <field name="objective_month_item_id"/>
                                     <field name="objective_year_item_id"/>
                                 </tree>

@@ -331,14 +331,14 @@ export default function KpiList() {
                 }
             } else {
                 // Nếu tồn tại bản ghi bảng giao KPI đơn vị con đang ở trạng thái ĐANG SOẠN THẢO => hệ thống thông báo lỗi và quay về màn hình danh sách bảng giao
-                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi tạo version mới';
+                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi tạo Phiên bản mới';
                 toastFail(errorMessage);
                 // Đóng popup
                 setOpenConfirm2();
             }
         } catch (error) {
             console.error('[KpiList] createNewVersionApi error:', error);
-            toastFail('Đã có lỗi khi tạo version mới');
+            toastFail('Đã có lỗi khi tạo Phiên bản mới');
         } finally {
             setIsLoading(false);
         }

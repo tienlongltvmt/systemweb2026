@@ -33,7 +33,7 @@ const TabListComponent = (props) => {
     isSearching
   } = props;
   const classes = useStyles();
-  const arrayTabs = ['Nội dung xử lý hồ sơ', 'Nội dung ngân sách & tạm ứng', 'File đính kèm'];
+  const arrayTabs = ['Nội dung xử lý hồ sơ', 'Nội dung ngân sách & tạm ứng', 'Tệp đính kèm'];
   const [dataContent, setDataContent] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isVisble, setIsVisible] = useState(false);
@@ -129,7 +129,7 @@ const TabListComponent = (props) => {
                 alignItems: 'center',
               }}
             >
-              Không có file đính kèm
+              Không có Tệp đính kèm
             </div>
           )}
         </div>
@@ -174,7 +174,7 @@ const TabListComponent = (props) => {
       <DialogComponent
         openDialog={isVisble}
         onCloseDialog={onClose}
-        dialogTitle="Danh sách File đính kèm"
+        dialogTitle="Danh sách Tệp đính kèm"
         children={renderContent()}
         actionBottom={false}
         width={445}

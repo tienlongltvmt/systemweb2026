@@ -324,7 +324,7 @@ const TreeBusiness = (props) => {
                     className={classes.textFile}
                     onClick={() => onClickShowListFile(id)}
                   >
-                    Xem file đính kèm
+                    Xem Tệp đính kèm
                   </Typography>
                 </Box>
               )}

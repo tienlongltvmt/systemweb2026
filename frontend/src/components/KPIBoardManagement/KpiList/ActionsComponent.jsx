@@ -33,7 +33,7 @@ export default function ActionsComponent(props) {
                         fontWeight: '500',
                         marginLeft: '8px'
                     }}
-                    title='Xuất excel'
+                    title='Xuất tệp'
                 /> */}
 
                 {/* <ButtonIconText

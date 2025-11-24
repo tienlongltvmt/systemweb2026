@@ -33,7 +33,7 @@ export const mapKeyTab ={
   export const mapLabelTab = {
     [mapKeyTab["noidunghoso"]]:'Nội dung hồ sơ',
     [mapKeyTab["ketquaxuly"]]:'Kết quả xử lý',
-    [mapKeyTab["filedinhkem"]]:'File đính kèm',
+    [mapKeyTab["filedinhkem"]]:'Tệp đính kèm',
     [mapKeyTab["noidungtraodoi"]]:'Nội dung trao đổi',
     [mapKeyTab["nhomtraodoi"]]:'Nhóm trao đổi',
     [mapKeyTab["ttngansach"]]:'Thông tin ngân sách',
