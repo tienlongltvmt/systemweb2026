@@ -52,10 +52,10 @@ const FooterCpn = ({
 
     // Button "Trình hiệu lực" - Call API create_request (hoặc create_plan + create_request nếu chưa có id)
     const onClickCreateRequest = _.throttle(() => {
-        setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-        
         // Callback để gọi create_request sau khi có planId
         const createRequestCallback = (planId) => {
+            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+            
             const params = {
                 login: userInfo.login,
                 id: Number(planId),
@@ -79,10 +79,12 @@ const FooterCpn = ({
         };
         
         // Gọi handleSubmitForApproval (sẽ tự động xử lý create_plan nếu cần)
+        // Không set loading ở đây, để handleSubmitForApproval tự quản lý
         if (handleSubmitForApproval) {
             handleSubmitForApproval(createRequestCallback, errorCallback);
         } else {
             // Fallback nếu không có handleSubmitForApproval
+            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
             createRequestCallback(id || detailData?.id);
         }
     }, 2000);

@@ -149,7 +149,8 @@ export default function PopupSelectYear(props) {
                             limit: limit,
                             page: page,
                             filter_conditions: {
-                                keyword: search ? search : ''
+                                keyword: search ? search : '',
+                                get_past: false
                             }
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'

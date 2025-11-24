@@ -33,16 +33,17 @@ import { useHistory } from 'react-router-dom';
 import moment from 'moment';
 
 export default function ListWork(props) {
-    const { 
-        getWorkList, 
-        componentType, 
-        id, 
-        isReadOnly, 
-        movedRequestIds = new Set(), 
-        onDropToPool, 
+    const {
+        getWorkList,
+        componentType,
+        id,
+        isReadOnly,
+        movedRequestIds = new Set(),
+        onDropToPool,
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
-        returnedToPool = [] // Items được kéo từ Mainleft về
+        returnedToPool = [], // Items được kéo từ Mainleft về
+        selectedMonthItemId // ID của mục tiêu cấp 2 đang được chọn
     } = props;
     const history = useHistory();
 
@@ -55,23 +56,23 @@ export default function ListWork(props) {
     const [expandedItems, setExpandedItems] = useState({});
     const hasAutoExpandedRef = useRef(false); // Track xem đã auto-expand chưa
     const prevFilteredLengthRef = useRef(0); // Track số lượng filteredWorkList trước đó
-    
+
     // Reset khi componentType thay đổi hoặc khi vào create mode (id = undefined)
     useEffect(() => {
         hasAutoExpandedRef.current = false;
         prevFilteredLengthRef.current = 0;
     }, [componentType, id]);
-    
+
     // Tự động mở tất cả items có children khi filteredWorkList có data
     useEffect(() => {
         const currentLength = filteredWorkList?.length || 0;
         const prevLength = prevFilteredLengthRef.current;
-        
+
         // Reset khi filteredWorkList thay đổi từ 0 -> có data (load data mới)
         if (prevLength === 0 && currentLength > 0) {
             hasAutoExpandedRef.current = false;
         }
-        
+
         // Chỉ chạy khi filteredWorkList có data và chưa auto-expand
         if (!hasAutoExpandedRef.current && filteredWorkList && filteredWorkList.length > 0) {
             const getAllItemIdsWithChildren = (items) => {
@@ -85,14 +86,14 @@ export default function ListWork(props) {
                 });
                 return ids;
             };
-            
+
             const allIds = getAllItemIdsWithChildren(filteredWorkList);
             if (Object.keys(allIds).length > 0) {
                 setExpandedItems(allIds);
             }
             hasAutoExpandedRef.current = true;
         }
-        
+
         prevFilteredLengthRef.current = currentLength;
     }, [filteredWorkList]);
 
@@ -118,7 +119,7 @@ export default function ListWork(props) {
     const filteredWorkList = React.useMemo(() => {
         // Merge workListStore với returnedToPool
         let mergedWorkList = [...(workListStore || [])];
-        
+
         // Helper: Tìm item trong list (đệ quy)
         const findItem = (items, itemId) => {
             for (const item of items) {
@@ -130,28 +131,28 @@ export default function ListWork(props) {
             }
             return null;
         };
-        
+
         // Helper: Merge children vào parent (không mutate)
         const mergeChildrenIntoParent = (parent, newChildren) => {
             if (!newChildren || newChildren.length === 0) return parent;
-            
+
             const existingChildren = parent.children || [];
             const existingChildIds = new Set(existingChildren.map(c => c.id));
             const mergedChildren = [...existingChildren];
-            
+
             newChildren.forEach(child => {
                 if (!existingChildIds.has(child.id)) {
                     mergedChildren.push(child);
                     existingChildIds.add(child.id);
                 }
             });
-            
+
             return {
                 ...parent,
                 children: mergedChildren
             };
         };
-        
+
         // Helper: Update item trong list (đệ quy, không mutate)
         const updateItemInList = (items, itemId, updater) => {
             return items.map(item => {
@@ -167,13 +168,13 @@ export default function ListWork(props) {
                 return item;
             });
         };
-        
+
         // Merge items từ returnedToPool
         if (returnedToPool && Array.isArray(returnedToPool)) {
             returnedToPool.forEach(returnedItem => {
                 // Tìm item trong mergedWorkList (đệ quy)
                 const existingItem = findItem(mergedWorkList, returnedItem.id);
-                
+
                 if (existingItem) {
                     // Item đã có → merge children nếu có
                     if (returnedItem.children && returnedItem.children.length > 0) {
@@ -189,22 +190,22 @@ export default function ListWork(props) {
                 }
             });
         }
-        
+
         if (!mergedWorkList || !Array.isArray(mergedWorkList)) return mergedWorkList;
-        
+
         const filterRequests = (requests, parentRequest = null) => {
             return requests.map(request => {
                 // Clone request để không mutate original
                 const clonedRequest = { ...request };
                 const hadChildren = clonedRequest.children && clonedRequest.children.length > 0;
-                
+
                 // Nếu có children, filter children
                 if (hadChildren) {
                     const filteredChildren = filterRequests(clonedRequest.children, clonedRequest)
                         .filter(child => !movedRequestIds.has(child.id));
                     clonedRequest.children = filteredChildren;
                 }
-                
+
                 return { ...clonedRequest, hadChildren };
             }).filter(request => {
                 // Ẩn item nếu:
@@ -215,33 +216,33 @@ export default function ListWork(props) {
                     }
                     return false; // Ẩn nếu không có children
                 }
-                
+
                 // 2. HOẶC: Item có children ban đầu nhưng giờ tất cả children đã moved
                 if (request.hadChildren && (!request.children || request.children.length === 0)) {
                     return false; // Ẩn parent khi hết children
                 }
-                
+
                 return true;
             });
         };
 
         const filtered = filterRequests(mergedWorkList);
-        
+
         // Sort: Tasks trong kỳ lập kế hoạch lên đầu
         const planStartDate = detailData?.monthly_period_id?.start_date;
         const planEndDate = detailData?.monthly_period_id?.to_date;
-        
+
         if (planStartDate && planEndDate) {
             const start = moment(planStartDate).startOf('day');
             const end = moment(planEndDate).endOf('day');
-            
+
             filtered.sort((a, b) => {
                 const aDeadline = a.deadline_date ? moment(a.deadline_date) : null;
                 const bDeadline = b.deadline_date ? moment(b.deadline_date) : null;
-                
+
                 const aInRange = aDeadline && aDeadline.isBetween(start, end, null, '[]');
                 const bInRange = bDeadline && bDeadline.isBetween(start, end, null, '[]');
-                
+
                 // a trong kỳ, b không → a lên trước
                 if (aInRange && !bInRange) return -1;
                 // b trong kỳ, a không → b lên trước
@@ -250,7 +251,7 @@ export default function ListWork(props) {
                 return 0;
             });
         }
-        
+
         return filtered;
     }, [workListStore, movedRequestIds, detailData?.monthly_period_id, returnedToPool]);
 
@@ -269,7 +270,7 @@ export default function ListWork(props) {
         const baseWidth = 1920;
         const currentWidth = window.innerWidth;
         const scale = Math.min(currentWidth / baseWidth, 1);
-        
+
         // Tăng chiều cao để bù trừ cho hiệu ứng zoom
         const compensationFactor = 1 / scale;
         return Math.round(dynamicListHeight * compensationFactor);
@@ -321,13 +322,30 @@ export default function ListWork(props) {
 
 
     const handleAddWork = (route) => {
+        // Tạo query string với idPlanConfig và targetId (nếu có)
+        const searchParams = new URLSearchParams();
+        if (id) {
+            searchParams.set('idPlanConfig', id);
+        }
+        if (selectedMonthItemId) {
+            searchParams.set('targetId', selectedMonthItemId);
+        }
+
+        // Lấy query params ban đầu từ URL hiện tại (để redirect về sau)
+        const currentSearchParams = new URLSearchParams(window.location.search);
+        const originalQueryParams = {};
+        currentSearchParams.forEach((value, key) => {
+            originalQueryParams[key] = value;
+        });
+
         history.push({
             pathname: route,
-            search: `?idPlanConfig=${id}`,
+            search: searchParams.toString(),
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
                 planId: id,
+                originalQueryParams: Object.keys(originalQueryParams).length > 0 ? originalQueryParams : null, // Lưu query params ban đầu
             },
         });
     };
@@ -365,18 +383,18 @@ export default function ListWork(props) {
      */
     const isInPlanPeriod = (deadlineDate) => {
         if (!deadlineDate) return false;
-        
+
         const deadline = moment(deadlineDate);
-        
+
         // Lấy start_date và to_date từ detailData
         const planStartDate = detailData?.monthly_period_id?.start_date;
         const planEndDate = detailData?.monthly_period_id?.to_date;
-        
+
         if (!planStartDate || !planEndDate) return false;
-        
+
         const start = moment(planStartDate).startOf('day');
         const end = moment(planEndDate).endOf('day');
-        
+
         // Check deadline có nằm trong khoảng [start, end] không
         return deadline.isBetween(start, end, null, '[]');
     };
@@ -411,15 +429,15 @@ export default function ListWork(props) {
             <React.Fragment key={item.id}>
                 <Box
                     className='t-row'
-                    style={{ 
+                    style={{
                         paddingLeft: level > 0 ? `${level * 12}px` : '0'
                     }}
                     draggable
                     onDragStart={(e) => {
                         e.dataTransfer.setData(
                             'application/json',
-                            JSON.stringify({ 
-                                source: 'pool', 
+                            JSON.stringify({
+                                source: 'pool',
                                 request: item,
                                 parentRequest: parentItem // Pass parent info
                             })
@@ -486,8 +504,8 @@ export default function ListWork(props) {
                             />
                         </svg>
 
-                        <Box style={{ 
-                            display: 'flex', 
+                        <Box style={{
+                            display: 'flex',
                             alignItems: 'center',
                             marginLeft: '4px',
                             flex: 1,
@@ -500,7 +518,7 @@ export default function ListWork(props) {
                                     viewBox='0 0 16 16'
                                     fill='none'
                                     xmlns='http://www.w3.org/2000/svg'
-                                    style={{ 
+                                    style={{
                                         cursor: 'pointer',
                                         transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
                                         transition: 'transform 0.2s',
@@ -523,9 +541,9 @@ export default function ListWork(props) {
                                 <Box style={{ width: '16px', flexShrink: 0 }} />
                             )}
 
-                            <Typography 
-                                className='txt-code-work' 
-                                style={{ 
+                            <Typography
+                                className='txt-code-work'
+                                style={{
                                     marginLeft: '4px',
                                     background: isHighlight ? '#FFEB3B' : 'transparent',
                                     padding: isHighlight ? '2px 4px' : '0',
@@ -549,7 +567,7 @@ export default function ListWork(props) {
 
                     <Typography
                         className='txt-name-work'
-                        style={{ 
+                        style={{
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
@@ -567,7 +585,7 @@ export default function ListWork(props) {
 
                     <Box
                         className='txt-complete-date'
-                        style={{ 
+                        style={{
                             width: '110px',
                             display: 'flex',
                             alignItems: 'center',
@@ -577,7 +595,7 @@ export default function ListWork(props) {
                         }}
                     >
                         <Typography
-                            style={{ 
+                            style={{
                                 color: '#677383',
                                 fontSize: '12px',
                                 background: isHighlight ? '#FFEB3B' : 'transparent',
@@ -592,7 +610,7 @@ export default function ListWork(props) {
                         {/* Dấu + chỉ hiển thị ở cấp 1 (root level) */}
                         {level === 0 && (
                             <Typography
-                                style={{ 
+                                style={{
                                     color: '#677383',
                                     fontSize: '16px',
                                     fontWeight: 400,
@@ -611,7 +629,7 @@ export default function ListWork(props) {
                 </Box>
 
                 {/* Render task con nếu được mở */}
-                {hasChildren && isExpanded && item.children.map((childItem) => 
+                {hasChildren && isExpanded && item.children.map((childItem) =>
                     renderTaskItem(childItem, level + 1, item)
                 )}
             </React.Fragment>
@@ -634,7 +652,7 @@ export default function ListWork(props) {
                     minHeight: 0,
                 }}
             >
-                <Box className='header-action' style={{ 
+                <Box className='header-action' style={{
                     display: 'flex',
                     gap: '8px',
                     alignItems: 'center'
@@ -676,7 +694,7 @@ export default function ListWork(props) {
                             onClick={onAddWork}
                             disabled={isReadOnly}
                         />
-                        
+
                         {/* Dropdown render trực tiếp như phần tử con của button */}
                         {openDropdown && (
                             <Box
@@ -697,6 +715,23 @@ export default function ListWork(props) {
                                     minWidth: '160px',
                                 }}
                             >
+                                <ButtonIconText
+                                    onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
+                                    iconSvg={icons?.folderWithFiles}
+                                    style={{
+                                        width: 'unset',
+                                        height: 'unset',
+                                        padding: '0',
+                                        background: 'transparent',
+                                    }}
+                                    styleTitle={{
+                                        color: '#151515',
+                                        fontSize: '12px',
+                                        fontWeight: '400',
+                                    }}
+                                    title='Tờ trình'
+                                    className='btn-in-dropdown'
+                                />
                                 <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                                     iconSvg={icons?.checklist}
