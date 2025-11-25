@@ -112,5 +112,5 @@ stages:
             inputs:
               command: set
               namespace: myewg
-              arguments: image deployment/myewhbejob myewhbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
+              arguments: image deployment/myewgbejob myewgbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
