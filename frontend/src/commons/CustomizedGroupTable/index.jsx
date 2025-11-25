@@ -148,14 +148,7 @@ const CustomizedGroupTable = (props) => {
         };
     }, [columnRefs]);
 
-    const rowRef = useRef(null);
-    const [rowHeight, setRowHeight] = useState(0);
 
-    useEffect(() => {
-    if (rowRef.current) {
-      setRowHeight(rowRef.current.offsetHeight);
-    }
-  }, [rowRef.current]);
 
 
     const adjustWidthColumn = (index, refs, width) => {
@@ -377,7 +370,12 @@ const CustomizedGroupTable = (props) => {
                                                             ) : (
                                                                 <TableCell
                                                                     align={align}
-                                                                    style={{ cursor: 'pointer' }}
+                                                                    style={{ 
+                                                                        cursor: 'pointer',
+                                                                        width: i.width || i.minWidth,
+                                                                        minWidth: i.minWidth,
+                                                                        maxWidth: i.maxWidth || i.minWidth
+                                                                    }}
                                                                     onClick={() =>
                                                                         isClickRow &&
                                                                         handleClickRow &&
@@ -420,8 +418,7 @@ const CustomizedGroupTable = (props) => {
                                                 // Header của children
                                                 <TableRow className={clsx(classes.tableRowChild)} >
                                                     <TableCell colSpan={fullColSpan} style={{ padding: 0 }}>
-                                                        {/* + 44px vì nó là độ cao của sub-header */}
-                                                        <div style={{ overflowX: 'auto', overflowY: 'auto',  maxHeight: 5 * rowHeight + 44  }}>
+                                                        <div style={{ overflowX: 'auto', overflowY: 'auto' }}>
                                                             <Table size="small" sx={{ minWidth: Math.max(totalChildrenMinWidth, 750) }}>
                                                                 <TableHead>
                                                                     <TableRow style={{ background: '#F2F6FA' }}>
@@ -434,7 +431,7 @@ const CustomizedGroupTable = (props) => {
                                                                                     ...(col.headerStyle || {}),
                                                                                     minWidth: col.minWidth,
                                                                                     maxWidth: col.maxWidth || col.minWidth,
-                                                                                    width: col.minWidth,
+                                                                                    width: col.width || col.minWidth,
                                                                                     whiteSpace: 'nowrap',
                                                                                     overflow: 'hidden',
                                                                                     textOverflow: 'ellipsis',
@@ -460,7 +457,7 @@ const CustomizedGroupTable = (props) => {
                                                                 </TableHead>
                                                                 <TableBody>
                                                                     {children.map((child, idxChild) => (
-                                                                        <TableRow key={child.id || idxChild} ref={rowRef} >
+                                                                        <TableRow key={child.id || idxChild}>
                                                                             {childrenColumns.map((i) => {
                                                                                 const { key, type, align, hasAction, isClickRow = true } = i;
                                                                                 return (
@@ -471,7 +468,7 @@ const CustomizedGroupTable = (props) => {
                                                                                             ...(i.cellStyle || {}),
                                                                                             minWidth: i.minWidth,
                                                                                             maxWidth: i.maxWidth || i.minWidth,
-                                                                                            width: i.minWidth,
+                                                                                            width: i.width || i.minWidth,
                                                                                             whiteSpace: 'nowrap',
                                                                                             overflow: 'hidden',
                                                                                             textOverflow: 'ellipsis',

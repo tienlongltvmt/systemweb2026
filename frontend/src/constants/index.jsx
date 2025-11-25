@@ -128,7 +128,34 @@ import CreateKPI from '@components/KPIBoardManagement/CreateKPI'
 import GanttChart from '@components/PlanManagement/DeclarePlan/GanttTimeline/GanttChart';
 import TargetAllocation from '@components/Admin/TargetAllocation'
 import DetailReview from '@components/Admin/Review/DetailReview'
+import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
+import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
+import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 export const ADMIN_ROUTES = [
+    {
+        id: 1024,
+        pathRoute: PATH_ROUTE.personalPerformanceReport,
+        name: 'Báo cáo công việc cá nhân chi tiết',
+        exact: true,
+        module: 'admin',
+        component: PersonalPerformanceReport,
+    },
+    {
+        id: 1023,
+        pathRoute: PATH_ROUTE.departmentReport,
+        name: 'Báo cáo công việc đơn vị',
+        exact: true,
+        module: 'admin',
+        component: DepartmentReport,
+    },
+    {
+        id: 1022,
+        pathRoute: PATH_ROUTE.personalReport,
+        name: 'Báo cáo công việc cá nhân',
+        exact: true,
+        module: 'admin',
+        component: PersonalReport,
+    },
     {
         id: 1021,
         pathRoute: PATH_ROUTE.detailReview,

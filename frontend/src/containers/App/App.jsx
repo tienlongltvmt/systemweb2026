@@ -75,7 +75,8 @@ function App() {
     useEffect(() => {
         const skipPaths = [
             '/request/personal-report',
-            '/request/detail-review'
+            '/request/detail-review',
+            '/request/department-report',
         ];
 
         if (skipPaths.includes(window.location.pathname)) return;

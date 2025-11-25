@@ -129,5 +129,8 @@ export const PATH_ROUTE = {
     configCriteriaKPI: '/request/config-criteria-kpi',
     homePage: '/home-page',
     detailReview: '/request/detail-review',
+    personalReport: '/request/personal-report',
+    departmentReport: '/request/department-report',
+    personalPerformanceReport: '/request/personal-performance-report',
     /*Product detail page */
 };

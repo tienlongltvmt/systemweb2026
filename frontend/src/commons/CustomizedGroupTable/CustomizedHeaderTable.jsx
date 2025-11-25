@@ -121,24 +121,26 @@ const CustomizedHeaderTable = (props) => {
                               sortDirection,
                               title = '',
                               minWidth,
+                              width,
                               isSortable = false,
                               key,
                               sticky,
                           } = item;
+                          const cellWidth = width || minWidth;
                           return (
                               <>
                                   {sticky ? (
                                       <TableCell
-                                          width={minWidth}
-                                          style={{ ...styleHead, minWidth: minWidth }}
+                                          width={cellWidth}
+                                          style={{ ...styleHead, width: cellWidth, minWidth: minWidth }}
                                       ></TableCell>
                                   ) : (
                                       <TableCell
                                           key={id}
                                           align={align}
                                           sortDirection={sortDirection}
-                                          style={{ ...styleHead, minWidth: minWidth }}
-                                          width={minWidth}
+                                          style={{ ...styleHead, width: cellWidth, minWidth: minWidth }}
+                                          width={cellWidth}
                                       >
                                           {isSortable ? (
                                               <TableSortLabel
