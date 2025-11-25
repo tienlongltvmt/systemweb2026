@@ -1048,7 +1048,7 @@ class KpiPlanMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         plan_request_ids = self.env['kpi.plan.month.item'].search(
             [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
-        domain = [('id', 'not in', plan_request_ids), ('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
+        domain = [('id', 'not in', plan_request_ids), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
                              ('assign_department', '=', False),
                              ('assign_department', '=', department_id)]
