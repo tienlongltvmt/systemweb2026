@@ -883,10 +883,15 @@ export default function Mainleft(props) {
                                                 className='child-item flex-title'
                                                 onClick={() => toggleMonthItem(child)}
                                                 style={{
-                                                    backgroundColor: selectedMonthItemId === child.id ? '#005FAF' : undefined,
+                                                    backgroundColor: selectedMonthItemId === child.id 
+                                                        ? '#005FAF' 
+                                                        : (objectivesWithoutWorkIds.includes(child.id) ? '#FFF3CD' : undefined),
                                                     color: selectedMonthItemId === child.id ? '#fff' : undefined,
                                                     borderRadius: selectedMonthItemId === child.id ? '12px' : undefined,
                                                     padding: selectedMonthItemId === child.id ? '11px 12px' : undefined,
+                                                    border: objectivesWithoutWorkIds.includes(child.id) && selectedMonthItemId !== child.id
+                                                        ? '2px solid #FFC107' 
+                                                        : undefined,
                                                     transition: 'all 0.2s ease'
                                                 }}
                                             >
