@@ -1,0 +1,126 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.personal-report-wrapper {
+    background: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    .personal-report-header {
+        margin-bottom: generateClamp(24);
+
+        .title {
+            color: #151515;
+            font-size: generateClamp(24);
+            font-weight: 600;
+            line-height: generateClamp(28.8);
+        }
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: generateClamp(48);
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+
+        .tab {
+            padding: generateClamp(8) 0;
+            font-size: generateClamp(18);
+            font-weight: 600;
+            line-height: generateClamp(25.2);
+            cursor: pointer;
+            position: relative;
+            color: #677383;
+            transition: color 0.2s ease;
+
+            &.active {
+                color: #151515;
+                
+                &::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    height: 1.5px;
+                    background: #005FAF;
+                }
+            }
+        }
+    }
+
+    .footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: generateClamp(18);
+        padding: generateClamp(28) generateClamp(20);
+        border-top: 1px solid #E3E3E3;
+        background: white;
+        flex-shrink: 0;
+
+        .btn-cancel {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: #005FAF;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover {
+                background: rgba(0, 95, 175, 0.05);
+            }
+
+            &:active {
+                background: rgba(0, 95, 175, 0.1);
+            }
+        }
+
+        .btn-draft {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            border: 1px solid #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: #005FAF;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover {
+                background: rgba(0, 95, 175, 0.1);
+            }
+
+            &:active {
+                background: rgba(0, 95, 175, 0.15);
+            }
+        }
+
+        .btn-submit {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            background: #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover {
+                background: #004080;
+                box-shadow: 0 2px 8px rgba(0, 95, 175, 0.3);
+            }
+
+            &:active {
+                background: #003060;
+            }
+        }
+    }
+}

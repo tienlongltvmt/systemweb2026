@@ -1,0 +1,130 @@
+.personal-performance-report {
+    .report-header {
+        margin-bottom: 16px;
+    }
+
+    // Ẩn header của children table (nested table)
+    .MuiTableCell-root[colspan] > div > table > thead {
+        display: none !important;
+    }
+    
+    thead tr[style*="background"] {
+        display: none !important;
+    }
+
+    // Custom style cho parent row (groupName row)
+    .MuiTableBody-root > .MuiTableRow-root {
+        &:not(.MuiTableRow-hover) {
+            background-color: transparent !important;
+        }
+        
+        > .MuiTableCell-root {
+            height: 36px !important;
+            border-right: 1px solid #E3E3E3 !important;
+            border-bottom: 1px solid #E3E3E3 !important;
+            
+            &:first-child {
+                white-space: normal !important;
+                word-wrap: break-word !important;
+            }
+            
+            &:last-child {
+                border-right: none !important;
+            }
+        }
+    }
+
+    // Border cho header
+    .MuiTableHead-root .MuiTableRow-root .MuiTableCell-root {
+        background-color: white !important;
+        border-right: 1px solid #E3E3E3 !important;
+        
+        &:last-child {
+            border-right: none !important;
+        }
+    }
+
+    // Ẩn border dưới của row cuối trong nested table và thêm padding
+    .MuiTableCell-root[colspan] > div > table > tbody > tr:last-child {
+        > .MuiTableCell-root {
+            border-bottom: none !important;
+        }
+    }
+
+    .tabs-container {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+
+        .tab {
+            padding: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #151515;
+            cursor: pointer;
+            position: relative;
+
+            &.active {
+                color: #005FAF;
+                &::after {
+                    content: '';
+                    position: absolute;
+                    bottom: -1px;
+                    left: 0;
+                    right: 0;
+                    height: 1.5px;
+                    background: #005FAF;
+                }
+            }
+        }
+    }
+
+    .btn-secondary {
+        padding: 8px 28px;
+        border-radius: 50px;
+        border: none;
+        background: transparent;
+        color: #005FAF;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        height: 48px;
+
+        &:hover {
+            background: rgba(0, 95, 175, 0.05);
+        }
+    }
+
+    .btn-outlined {
+        padding: 8px 28px;
+        border-radius: 50px;
+        border: 1px solid #005FAF;
+        background: transparent;
+        color: #005FAF;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        height: 48px;
+
+        &:hover {
+            background: rgba(0, 95, 175, 0.05);
+        }
+    }
+
+    .btn-primary {
+        padding: 8px 16px;
+        border-radius: 50px;
+        border: none;
+        background: #005FAF;
+        color: white;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        width: 162px;
+        height: 48px;
+
+        &:hover {
+            background: #004a8f;
+        }
+    }
+}

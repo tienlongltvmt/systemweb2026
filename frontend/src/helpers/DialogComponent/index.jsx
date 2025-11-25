@@ -125,11 +125,13 @@ function DialogComponent(props) {
                         </Box>
                     ) : null}
                 </DialogTitle>
-                <Box className={classes.closeBox} onClick={handleCloseDialog}>
-                    <IconButton  className={classes.dialogButtonClose}>
-                        <CloseIcon />
-                    </IconButton>
-                </Box>
+                {!noDialogHeader && (
+                    <Box className={classes.closeBox} onClick={handleCloseDialog}>
+                        <IconButton  className={classes.dialogButtonClose}>
+                            <CloseIcon />
+                        </IconButton>
+                    </Box>
+                )}
                 {/* <Divider className={classes.dividerLine} /> */}
                 { componentChild }
                 <DialogContent 

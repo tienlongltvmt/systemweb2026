@@ -1,0 +1,159 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.tree-table-wrapper {
+    width: 100%;
+
+    .table-header {
+        display: flex;
+        width: 100%;
+        gap: 0;
+        padding: generateClamp(12) generateClamp(20);
+        background: white;
+        font-size: generateClamp(14);
+        font-weight: 600;
+        color: #151515;
+        top: 0;
+        z-index: 10;
+        align-items: center;
+        box-sizing: border-box;
+    }
+
+    .section-header {
+        padding: generateClamp(7) generateClamp(20);
+        background: #F2F6FA;
+        font-size: generateClamp(16);
+        font-weight: 600;
+        color: #151515;
+        margin-bottom: generateClamp(8);
+        height: generateClamp(36);
+        display: flex;
+        align-items: center;
+        width: 100%;
+        border-radius: generateClamp(12);
+    }
+
+    .milestone-group {
+        margin-bottom: generateClamp(8);
+
+        .milestone-header {
+            display: flex;
+            align-items: center;
+            gap: generateClamp(16);
+            padding: generateClamp(7.5) generateClamp(20);
+            font-size: generateClamp(14);
+            font-weight: 500;
+            color: #151515;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+            background: white;
+
+            svg {
+                flex-shrink: 0;
+                transition: transform 0.2s ease;
+            }
+        }
+
+        .task-row {
+            display: flex;
+            width: 100%;
+            gap: 0;
+            padding: generateClamp(13) generateClamp(20) generateClamp(13) generateClamp(20);
+            align-items: center;
+            font-size: generateClamp(14);
+            color: #151515;
+            background: white;
+            border-bottom: 1px dashed #E3E3E3;
+            transition: background-color 0.2s ease;
+            box-sizing: border-box;
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+    }
+
+    // ✅ Column alignment classes with ellipsis
+    .col-left,
+    .col-center,
+    .col-right {
+        min-width: 0;
+        overflow: hidden;
+
+        .cell-wrapper {
+            display: block;
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            width: 100%;
+
+            .task-code {
+                color: #005FAF;
+                font-weight: 500;
+                white-space: nowrap;
+                margin-right: generateClamp(4);
+            }
+        }
+    }
+
+    .col-left {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+    }
+
+    .col-center {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0 generateClamp(8);
+    }
+
+    .col-right {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        padding: 0 generateClamp(8);
+    }
+
+    // Task input styling
+    .task-input {
+        width: 100%;
+        padding: generateClamp(8);
+        border: 1px solid #E3E3E3;
+        border-radius: generateClamp(8);
+        font-size: generateClamp(14);
+        color: #7C8694;
+        background: white;
+        box-sizing: border-box;
+        transition: all 0.2s ease;
+        min-width: 0;
+
+        &::placeholder {
+            color: #7C8694;
+        }
+
+        &.center-text {
+            text-align: center;
+
+            &::placeholder {
+                text-align: center;
+            }
+
+            &:not(:placeholder-shown) {
+                text-align: left;
+            }
+        }
+
+        &:focus {
+            outline: none;
+            border-color: #005FAF;
+            box-shadow: 0 0 0 2px rgba(0, 95, 175, 0.1);
+        }
+    }
+}

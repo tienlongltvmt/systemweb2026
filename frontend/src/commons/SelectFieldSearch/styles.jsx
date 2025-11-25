@@ -15,7 +15,12 @@ export default makeStyles((theme) => ({
     title: {
         fontSize: 14,
         color: '#151515',
-        fontWeight: 500
+        fontWeight: 500,
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        maxWidth: '100%',
+        display: 'block'
     },
     titleVertical: {
         fontSize: 14,

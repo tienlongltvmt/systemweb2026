@@ -253,15 +253,32 @@ function SelectFieldSearch(props) {
 
     const formatOptionLabel = ({ description, label, isDisabled, text }) => {
         const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const displayLabel = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        const displayDesc = description ? t(description) : '';
+
+        const ellipsisStyle = {
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: 'block',
+            maxWidth: '100%',
+        };
 
         return (
-            <div style={{ zIndex: 100000 }}>
+            <div style={{ zIndex: 100000, overflow: 'hidden' }}>
                 {isDisabled ? (
-                    <div>{t(text)}</div>
+                    <div style={ellipsisStyle} title={t(text)}>{t(text)}</div>
                 ) : (
-                    <div>{newLabel?.length > 0 ? t(newLabel[0]) : t(label)}</div>
+                    <div style={ellipsisStyle} title={displayLabel}>{displayLabel}</div>
                 )}
-                {description ? <div style={{ color: '#a29d9d' }}>{t(description)}</div> : <></>}
+                {description ? (
+                    <div 
+                        style={{ ...ellipsisStyle, color: '#a29d9d' }} 
+                        title={displayDesc}
+                    >
+                        {displayDesc}
+                    </div>
+                ) : <></>}
             </div>
         );
     };
@@ -337,6 +354,9 @@ function SelectFieldSearch(props) {
             paddingBottom: 10,
             paddingLeft: 12,
             paddingRight: 12,
+            display: 'block', 
+            width: '100%',
+            // ----------------------------------------------------
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
         menuList: (base) => ({
@@ -352,6 +372,13 @@ function SelectFieldSearch(props) {
                 fontSize: 14,
                 fontWeight: 400,
                 color: '#333333',
+                maxWidth: 'calc(100% - 10px)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                position: 'absolute',
+                top: '50%',
+                transform: 'translateY(-50%)',
                 ...externalSingle,
             };
         },
