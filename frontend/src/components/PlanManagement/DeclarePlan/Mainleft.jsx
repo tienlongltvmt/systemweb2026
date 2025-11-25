@@ -20,7 +20,7 @@
  *       - Children (GV.25.002065)
  */
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
@@ -122,6 +122,42 @@ export default function Mainleft(props) {
         return merged;
     }, [treeData, draftRequests, removedFromMainleft]);
 
+    /**
+     * Filter tree data dựa trên searchText (client-side search)
+     * Chỉ search theo mục tiêu cấp 2 (monthItem), không search theo công việc (request)
+     * Nếu tìm thấy match ở monthItem, giữ lại toàn bộ cấu trúc (category, monthItem, và tất cả requests)
+     */
+    const filteredTreeData = React.useMemo(() => {
+        if (!searchText || !searchText.trim()) {
+            return mergedTreeData;
+        }
+
+        if (!mergedTreeData || !Array.isArray(mergedTreeData)) return mergedTreeData;
+
+        const searchTermLower = searchText.toLowerCase().trim();
+
+        // Filter tree data - chỉ tìm trong name của monthItem (mục tiêu cấp 2)
+        return mergedTreeData
+            .map(category => {
+                // Filter month_items - chỉ check name của monthItem
+                const filteredMonthItems = (category.month_items || [])
+                    .filter(monthItem => {
+                        const monthItemNameMatch = monthItem?.name?.toLowerCase().includes(searchTermLower);
+                        return monthItemNameMatch;
+                    });
+                
+                // Giữ lại category nếu có monthItems match
+                if (filteredMonthItems.length > 0) {
+                    return {
+                        ...category,
+                        month_items: filteredMonthItems
+                    };
+                }
+                return null;
+            })
+            .filter(category => category !== null);
+    }, [mergedTreeData, searchText]);
+
     // Expose mergedTreeData lên parent để dùng cho GanttPreview
     useEffect(() => {
         if (onMergedTreeDataChange && typeof onMergedTreeDataChange === 'function') {
@@ -149,6 +185,11 @@ export default function Mainleft(props) {
             }
         }
     }, [selectedMonthItemId, treeData, countUpdateJobs]);
+
+    // Handler khi onChange search text - logic giống GanttSidebar (chỉ update state, không gọi API)
+    const handleSearchChange = React.useCallback((val) => {
+        setSearchText(val || '');
+    }, []);
 
     const toggleCategory = (category) => {
         const hasChildren = Array.isArray(category?.month_items) && category.month_items.length > 0;
@@ -730,13 +771,16 @@ export default function Mainleft(props) {
                 }}>
                     <Box style={{ flex: 1 }}>
                         <InputSearchOutline
-                            // value={searchText}
-                            // setValue={setSearchText}
-                            // handleSearch={() => { handleGetDataTreeList(searchText); }}
+                            value={searchText || ''}
+                            setValue={(val) => handleSearchChange && handleSearchChange(val)}
+                            handleOnChange={(val) => handleSearchChange && handleSearchChange(val)}
+                            handleSearch={() => { 
+                                if (handleGetDataTreeList) {
+                                    handleGetDataTreeList(searchText);
+                                }
+                            }}
                             placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
-                          readonly
-                          cursor='auto'
-                          isShowSearchIcon={false}
+                            isShowSearchIcon={true}
                         />
                     </Box>
                     
@@ -769,7 +813,7 @@ export default function Mainleft(props) {
                         overflowY: 'auto',
                     }}
                 >
-                    {mergedTreeData?.map((item) => {
+                    {filteredTreeData?.map((item) => {
                         const categoryDisplay = extractDisplayName(item.name);
                         const hasMonthItems = Array.isArray(item?.month_items) && item.month_items.length > 0;
                         return (
@@ -839,15 +883,10 @@ export default function Mainleft(props) {
                                                 className='child-item flex-title'
                                                 onClick={() => toggleMonthItem(child)}
                                                 style={{
-                                                    backgroundColor: selectedMonthItemId === child.id 
-                                                        ? '#005FAF' 
-                                                        : (objectivesWithoutWorkIds.includes(child.id) ? '#FFF3CD' : undefined),
+                                                    backgroundColor: selectedMonthItemId === child.id ? '#005FAF' : undefined,
                                                     color: selectedMonthItemId === child.id ? '#fff' : undefined,
                                                     borderRadius: selectedMonthItemId === child.id ? '12px' : undefined,
                                                     padding: selectedMonthItemId === child.id ? '11px 12px' : undefined,
-                                                    border: objectivesWithoutWorkIds.includes(child.id) && selectedMonthItemId !== child.id
-                                                        ? '2px solid #FFC107' 
-                                                        : undefined,
                                                     transition: 'all 0.2s ease'
                                                 }}
                                             >
