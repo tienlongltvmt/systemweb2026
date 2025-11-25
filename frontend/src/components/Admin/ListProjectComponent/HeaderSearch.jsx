@@ -427,7 +427,7 @@ const HeaderSearchComponent = (props) => {
               })}/>
               <DownloadButton onClick={handleDownload}/>
               <ImportExcel onClick={handleClickImport} />
-              <ExportExcel onClick={handleExportExcel} title={'Xuất excel'} isProject/>
+              <ExportExcel onClick={handleExportExcel} title={'Xuất tệp'} isProject/>
               <LoadingHelper openDialog={isLoadingExport} />
               <ButtonDelete 
                 title="Xóa"

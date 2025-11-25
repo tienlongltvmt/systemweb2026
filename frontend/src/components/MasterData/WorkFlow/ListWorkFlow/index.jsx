@@ -588,7 +588,7 @@ const ListWorkFlow = (props) => {
                     setSelected={setSelected}
                 />
 
-                <ButtonBase title='Xuất excel' onClick={handleExport}></ButtonBase>
+                <ButtonBase title='Xuất tệp' onClick={handleExport}></ButtonBase>
             </Box>
 
             <CustomizedTable

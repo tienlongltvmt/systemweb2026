@@ -177,7 +177,7 @@ const ActionMapping = (props) => {
                     icon={icons.fileXcel}
                     appendStyle={'remove-hover'}
                 >
-                    <p className={classes.textSearchButton}>Xuất excel</p>
+                    <p className={classes.textSearchButton}>Xuất tệp</p>
                 </Button>
 
                 {/*<Button*/}

@@ -94,7 +94,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         unitType !=='assign-config' && (
                         <ButtonIcon
                             iconSvg={icons?.ExportExcelV2}
-                            titleTooltip="Xuất Excel"
+                            titleTooltip="Xuất tệp"
                             onClick={() => handleExportExcel(row)}
                         />
                     )
