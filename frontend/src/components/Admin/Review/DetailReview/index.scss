@@ -1,0 +1,56 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.detail-review-wrapper {
+    padding-left: generateClamp(5);
+    
+    .detail-review-container {
+        position: relative;
+        
+        &::-webkit-scrollbar {
+            width: generateClamp(6);
+            height: generateClamp(6);
+        }
+        
+        &::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        &::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 10px;
+            
+            &:hover {
+                background: #555;
+            }
+        }
+    }
+
+    .gantt-chart-only {
+        margin-top: generateClamp(-12);
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        .gantt-container {
+            .gantt-sidebar {
+                display: none !important;
+            }
+            .gantt-timeline {
+                width: 100% !important;
+            }
+        }
+    }
+}
+
+
+.main-layout:has(.detail-review-wrapper) {
+    .wrap-content {
+        padding: 0 generateClamp(60);
+        padding-right: 0 !important;
+    }
+}
