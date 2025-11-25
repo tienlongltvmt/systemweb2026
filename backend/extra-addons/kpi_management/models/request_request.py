@@ -16,6 +16,21 @@ class RequestRequest(models.Model):
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc")
 
+    def clone_request(self, source_id, user, **kwargs):
+        res = super(RequestRequest, self).clone_request(source_id, user,
+                                                        **kwargs)
+        if 'clone_request' not in res:
+            return res
+
+        request = self.search([('id', '=', source_id)])
+        if not request.id:
+            return res
+
+        res['clone_request'].update(
+            expect_work_result=request.expect_work_result or '',
+        )
+        return res
+
     def _prepare_request_vals_from_api(self, api_vals, author_department):
         result = super(RequestRequest, self)._prepare_request_vals_from_api(
             api_vals, author_department)
