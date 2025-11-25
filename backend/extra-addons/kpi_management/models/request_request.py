@@ -114,12 +114,10 @@ class RequestRequest(models.Model):
     def get_views(self, view_type='web'):
         res = super().get_views(view_type=view_type)
         # SUAP-1435
-        if self.type == 'cms':
+        if self.type == 'cms' and (self.root_request_id.kpi_plan_id or self.root_request_id.kpi_assign_id or self.root_request_id.kpi_objective_year_main_id):
             buttons = res.get('buttons', [])
             if self.flag_closed_change_status in ['approved_request_request', 'refuse_request_request'] or self.status == 'flag_reject':
-                for button in buttons:
-                    if button.get('key') != 'download_report':
-                        buttons.remove(button)
+                buttons.clear()
             else:
                 for button in buttons:
                     if button.get('key') == 'action_refuse_after_approved_request_request':
