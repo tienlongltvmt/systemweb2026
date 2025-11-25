@@ -21,3 +21,6 @@ from . import kpi_masterdata_monthly_period
 from . import request_category
 from . import kpi_employee_month_main
 from . import kpi_employee_month_item
+from . import kpi_masterdata_report_period
+from . import kpi_assign_target_month_main
+from . import kpi_assign_target_month_item
