@@ -930,7 +930,7 @@ function Detail(props) {
                                                         setDataForEdit={setDataForEdit}
                                                         getValues={getValues}
                                                     />
-                                                    <Box style={{ marginTop: 24, marginBottom: 24 }}>
+                                                    {/* <Box style={{ marginTop: 24, marginBottom: 24 }}>
                                                         <UrgencyImpact
                                                             dataSource={dataSource}
                                                             setChangeDataCustom={setChangeDataCustom}
@@ -942,7 +942,7 @@ function Detail(props) {
                                                             setIsShow={setIsShowReasonUrgency}
                                                             isShow={isShowReasonUrgency}
                                                         />
-                                                    </Box>
+                                                    </Box> */}
                                                 </>
                                             ) : (
                                                 <InfomationForView
