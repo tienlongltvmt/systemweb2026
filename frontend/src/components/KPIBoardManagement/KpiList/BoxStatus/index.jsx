@@ -27,12 +27,12 @@ const showPlanStatus = (key) => {
             };
 
         case 'active':
-        return {
-            label: 'Hiệu lực',
-            bgr: '#C5FFE2',
-            color: '#00882D',
-            value: 'active'
-        };
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'active'
+            };
 
         case 'inactive':
             return {
@@ -40,6 +40,21 @@ const showPlanStatus = (key) => {
                 bgr: '#FFEDED',
                 color: '#EE0000',
                 value: 'inactive'
+            };
+        case 'refuse':
+            return {
+                label: 'Từ chối',
+                bgr: '#FFC3C3',
+                color: '#F31212',
+                value: 'refuse'
+            };
+
+        case 'cancel':
+            return {
+                label: 'Hủy',
+                bgr: '#FFEDED',
+                color: '#EE0000',
+                value: 'cancel'
             };
 
         default:
