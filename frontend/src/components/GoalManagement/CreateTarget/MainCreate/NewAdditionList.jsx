@@ -349,6 +349,13 @@ export default function NewAdditionList(props) {
             }
         });
 
+        // Set applied_for_months = true sau khi áp dụng kế hoạch
+        if (handleEditYearObjectiveInState) {
+            handleEditYearObjectiveInState(yearObjectiveIdForApply, {
+                applied_for_months: true
+            });
+        }
+
         // Đóng popup
         setOpenApplyMonthPopup();
         toastSuccess(`Đã thêm mục tiêu vào ${periodIds.length} kỳ!`);
