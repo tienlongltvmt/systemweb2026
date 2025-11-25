@@ -46,6 +46,7 @@ import { checkCreatePlanApi, updatePlanApi } from '@services/apis/planListApi';
 import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 import GanttPreview from './GanttTimeline/GanttPreview';
 import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
 
 export default function DeclarePlan() {
     const dispatch = useDispatch();
@@ -115,6 +116,24 @@ export default function DeclarePlan() {
     // State cho popup cảnh báo mục tiêu chưa gắn công việc
     const [openWarningDialog, setOpenWarningDialog] = useState(false);
     const [objectivesWithoutWorkList, setObjectivesWithoutWorkList] = useState([]);
+    
+    // Tự động cập nhật highlight khi draftRequests hoặc treeData thay đổi
+    // (chỉ khi đã có highlight từ lần click "Trình hiệu lực" trước đó)
+    useEffect(() => {
+        // Chỉ update nếu đã có objectivesWithoutWorkList (đã click "Trình hiệu lực" trước đó)
+        if (objectivesWithoutWorkList.length > 0) {
+            const currentObjectivesWithoutWork = checkObjectivesWithoutWork();
+            // Chỉ update nếu danh sách thay đổi (có mục tiêu đã được thêm task)
+            const currentIds = new Set(currentObjectivesWithoutWork.map(obj => obj.id));
+            const existingIds = new Set(objectivesWithoutWorkList.map(obj => obj.id));
+            
+            // Nếu danh sách thay đổi (có mục tiêu đã được thêm task hoặc có mục tiêu mới chưa có task)
+            if (currentIds.size !== existingIds.size || 
+                !Array.from(currentIds).every(id => existingIds.has(id))) {
+                setObjectivesWithoutWorkList(currentObjectivesWithoutWork);
+            }
+        }
+    }, [draftRequests, mappedTreeData, removedFromMainleft, objectivesWithoutWorkList]);
     
     // Resizable panels state
     const [leftPanelWidth, setLeftPanelWidth] = useState(50); // % width của panel trái
@@ -2727,10 +2746,18 @@ export default function DeclarePlan() {
                 open={openWarningDialog}
                 onClose={() => {
                     setOpenWarningDialog(false);
-                    setObjectivesWithoutWorkList([]);
+                    // Không clear objectivesWithoutWorkList để giữ highlight
                 }}
-                nameDialog='Cảnh báo'
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
                 maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
                 primaryButton={{
                     text: 'Tiếp tục',
                     variant: 'contained',
@@ -2739,21 +2766,23 @@ export default function DeclarePlan() {
                         const { createRequestCallback, errorCallback } = submitCallbacksRef.current;
                         if (createRequestCallback && errorCallback) {
                             await continueSubmitForApproval(createRequestCallback, errorCallback);
+                            // Clear highlight sau khi trình hiệu lực thành công
+                            setObjectivesWithoutWorkList([]);
                         }
                     },
                     width: '128px',
                 }}
                 secondaryButton={{
-                    text: 'Hủy',
+                    text: 'Không',
                     variant: 'outlined',
                     onClick: () => {
                         setOpenWarningDialog(false);
-                        setObjectivesWithoutWorkList([]);
+                        // Không clear objectivesWithoutWorkList để giữ highlight cho user biết
                     },
                     width: '128px',
                 }}
             >
-                <Box style={{ textAlign: 'center', padding: '16px' }}>
+                <Box style={{ textAlign: 'center' }}>
                     <Typography
                         style={{
                             color: '#151515',
