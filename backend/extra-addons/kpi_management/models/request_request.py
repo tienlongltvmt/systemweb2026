@@ -45,7 +45,8 @@ class RequestRequest(models.Model):
         return result
 
     def get_request_detail_data_v2(self, get_children=False, limit_recs=False):
-        res = super(RequestRequest, self).get_request_detail_data_v2(get_children, limit_recs)
+        res = super(RequestRequest, self).get_request_detail_data_v2(
+            get_children, limit_recs)
         res["objective_data"] = {
             "id": self.root_request_id.kpi_objective_year_main_id.id or 0,
             "service_ids": self.root_request_id.kpi_objective_year_main_id.service_ids.ids or [],
@@ -114,12 +115,24 @@ class RequestRequest(models.Model):
     def get_views(self, view_type='web'):
         res = super().get_views(view_type=view_type)
         # SUAP-1435
-        if self.type == 'cms' and (self.root_request_id.kpi_plan_id or self.root_request_id.kpi_assign_id or self.root_request_id.kpi_objective_year_main_id):
+        if self.type == 'cms':
             buttons = res.get('buttons', [])
-            if self.flag_closed_change_status in ['approved_request_request', 'refuse_request_request'] or self.status == 'flag_reject':
-                buttons.clear()
+            if self.flag_closed_change_status in ['approved_request_request',
+                                                  'refuse_request_request'] or self.status == 'flag_reject':
+                for button in buttons:
+                    if button.get('key') not in ['rating_department',
+                                                 'rate_user', 'invite_rating',
+                                                 'download_report',
+                                                 'adjust_sla',
+                                                 'action_un_private',
+                                                 'action_make_private',
+                                                 'department_reviews',
+                                                 'personal_reviews',
+                                                 'add_file_attachments']:
+                        buttons.remove(button)
             else:
                 for button in buttons:
-                    if button.get('key') == 'action_refuse_after_approved_request_request':
+                    if button.get(
+                            'key') == 'action_refuse_after_approved_request_request':
                         buttons.remove(button)
         return res
