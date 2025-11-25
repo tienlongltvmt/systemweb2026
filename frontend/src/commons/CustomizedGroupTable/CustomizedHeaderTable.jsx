@@ -26,6 +26,7 @@ const CustomizedHeaderTable = (props) => {
         onClickResizeColumn,
         customToolBar,
         hideExpandIcon = false,
+        disableResize = false,
         // Customizable props for the checkbox header cell
         checkboxHeaderWidth = '80px',
         checkboxHeaderAlign = '',
@@ -159,11 +160,13 @@ const CustomizedHeaderTable = (props) => {
                                           ) : (
                                               title
                                           )}
-                                          <div
-                                              onMouseDown={() => onClickResizeColumn(colIndex)}
-                                              ref={columnRefs[colIndex]}
-                                              className={'resizeLine'}
-                                          />
+                                          {!disableResize && (
+                                              <div
+                                                  onMouseDown={() => onClickResizeColumn(colIndex)}
+                                                  ref={columnRefs[colIndex]}
+                                                  className={'resizeLine'}
+                                              />
+                                          )}
                                       </TableCell>
                                   )}
                               </>

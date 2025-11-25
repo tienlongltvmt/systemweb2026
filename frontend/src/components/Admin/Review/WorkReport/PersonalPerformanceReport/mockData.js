@@ -1,5 +1,3 @@
-// mockKpiData.js
-
 export const kpiReportData = {
   employeeName: "Nguyễn Thị Dịu 1220",
   reportTitle: "Báo cáo công việc cá nhân",

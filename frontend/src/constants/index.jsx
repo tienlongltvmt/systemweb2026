@@ -131,7 +131,16 @@ import DetailReview from '@components/Admin/Review/DetailReview'
 import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
+import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
 export const ADMIN_ROUTES = [
+    {
+        id: 1025,
+        pathRoute: PATH_ROUTE.departmentPerformanceReport,
+        name: 'Báo cáo công việc đơn vị chi tiết',
+        exact: true,
+        module: 'admin',
+        component: DepartmentPerformanceReport,
+    },
     {
         id: 1024,
         pathRoute: PATH_ROUTE.personalPerformanceReport,

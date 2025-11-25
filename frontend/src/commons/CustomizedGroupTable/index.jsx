@@ -261,6 +261,7 @@ const CustomizedGroupTable = (props) => {
                         onClickResizeColumn={onClickResizeColumn}
                         showExpandCollapse={showExpandCollapse}
                         hideExpandIcon={hideExpandIcon}
+                        disableResize={props.disableResize}
                     />
                     {!isLoading && Array.isArray(dataSource) && dataSource.length > 0 && (
                         <TableBody className={classes.TableBody}>

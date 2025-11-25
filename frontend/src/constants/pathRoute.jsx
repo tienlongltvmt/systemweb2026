@@ -132,5 +132,6 @@ export const PATH_ROUTE = {
     personalReport: '/request/personal-report',
     departmentReport: '/request/department-report',
     personalPerformanceReport: '/request/personal-performance-report',
+    departmentPerformanceReport: '/request/department-performance-report',
     /*Product detail page */
 };

@@ -215,6 +215,7 @@ const PersonalPerformanceReport = ({ isEmbedded = false }) => {
                     defaultCollapse={false}
                     hideExpandIcon={true}
                     childrenColumns={columns}
+                    disableResize={true}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'

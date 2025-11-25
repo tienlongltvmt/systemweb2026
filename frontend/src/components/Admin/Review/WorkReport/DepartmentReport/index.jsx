@@ -10,6 +10,7 @@ import './index.scss';
 import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import DepartmentPerformanceReport from '../DepartmentPerformanceReport';
 
 const TABLE_HEADERS = [
     {
@@ -201,6 +202,10 @@ export default function DepartmentReport() {
                             onToggleMilestone={toggleMilestone}
                         />
                     </TableContainer>
+                )}
+
+                {activeTab === 'target' && (
+                    <DepartmentPerformanceReport isEmbedded={true} />
                 )}
 
                 <Box className='footer-actions'>
