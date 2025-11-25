@@ -930,7 +930,7 @@ function Detail(props) {
                                                         setDataForEdit={setDataForEdit}
                                                         getValues={getValues}
                                                     />
-                                                    <Box style={{ marginTop: 8 }}>
+                                                    <Box style={{ marginTop: 24, marginBottom: 24 }}>
                                                         <UrgencyImpact
                                                             dataSource={dataSource}
                                                             setChangeDataCustom={setChangeDataCustom}
@@ -961,7 +961,7 @@ function Detail(props) {
                                           : null
                                         }
                                     </Box>
-                                    <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3}>
+                                    <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3} pt={3}>
                                         {loadingTab && (
                                             <div
                                                 style={{
