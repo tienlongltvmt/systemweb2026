@@ -403,6 +403,7 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
+                    applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
                 };
             });
@@ -868,6 +869,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
             });
@@ -905,6 +907,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
                                 detail_data: month.detail_data.map(item => ({
@@ -957,6 +960,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
             });
@@ -1012,6 +1016,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
                                 detail_data: month.detail_data.map(item => ({
