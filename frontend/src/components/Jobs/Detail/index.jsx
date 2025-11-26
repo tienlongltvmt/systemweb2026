@@ -65,7 +65,7 @@ export const tabKeys = {
     // fund_tab: 'fund_tab', //Thông tin ngân sách
     history_SLA_tab: 'history_SLA_tab', //Lịch sử SLA
     rating_tab: 'rating_tab', //Đánh giá
-    cms_related_tab: 'cms_related_tab', // hồ sơ liên quan
+    cms_related_tab: 'cms_related_tab', // Tờ trình liên quan
     history_tab: 'history_tab', // nhật ký
 };
 
@@ -214,10 +214,12 @@ function Detail(props) {
             }
             
             setLoadingGetDetail(false);
+            setOpenDialogPassword(false);
         } else {
           if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
             toastFail('Thông tin mật khẩu không đúng');
             setOpenDialogPassword(true);
+            setLoadingGetDetail(false);
             } else {
             toastFail(
                 res?.data?.result?.MESSAGE?.[0] ||
@@ -860,12 +862,13 @@ function Detail(props) {
         history.push(PATH_ROUTE.businessCompleted);
     };
 
-    const handleChangePasswordPassword = () => {
+    const handleChangePasswordPassword = async () => {
         if(!enterPassword.value) {
             setEnterPassword({ ...enterPassword, error: 'Mật khẩu không được để trống' });
             return;
         }
-        setOpenDialogPassword(false);
+        // Gọi lại API mỗi lần click "Xem"
+        await newGetDetailV2();
     };
 
     return (
@@ -877,7 +880,7 @@ function Detail(props) {
         paddingX={'0 60px 100px 60px'}
         >
             <LoadingHelper
-                openDialog={isLoadingGetData || workStatus?.isLoading}
+                openDialog={isLoadingGetData || workStatus?.isLoading || loadingGetDetail}
                 onCloseDialog={() => setIsLoadingGetData(false)}
             />
             {typeDialog == 'viewFlow' && (
@@ -1105,7 +1108,7 @@ function Detail(props) {
                         label={''}
                         placeholder="Nhập mật khẩu"
                         onChange={(val) => {
-                            setEnterPassword({ ...enterPassword, value: val });
+                            setEnterPassword({ ...enterPassword, value: val, error: '' });
                         }}
                         value={enterPassword.value || ''}
                         customWidth={'100%'}

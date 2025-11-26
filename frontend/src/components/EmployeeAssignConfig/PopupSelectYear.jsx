@@ -18,6 +18,7 @@ import { LoadingHelper } from '@helpers/index';
 import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
 import useToggle from '@newCommon/useToggle';
 import OvertimeModify from './OvertimeModify';
+import ConfirmEditDraft from './ConfirmEditDraft';
 
 // Schema validation
 const schema = yup.object().shape({
@@ -31,6 +32,9 @@ export default function PopupSelectYear(props) {
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
     const [openOvertimeModify, setOpenOvertimeModify] = useToggle();
+    const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
+    const [savedApiData, setSavedApiData] = useState(null);
+    const [savedFormData, setSavedFormData] = useState(null);
 
     const {
         formState: { errors },
@@ -129,6 +133,18 @@ export default function PopupSelectYear(props) {
                         setIsLoading(false);
                         setOpenOvertimeModify(); // Mở popup thông báo quá hạn
                         return; // Không cho phép tạo mới/chỉnh sửa
+                    }
+                    
+                    // Nếu ngày hiện tại < deadlineDate (còn hạn chỉnh sửa)
+                    // Kiểm tra trạng thái "Đang soạn thảo" (TH1.2.1)
+                    const recordState = apiData?.record_id?.state || apiData?.record_id?.state_code;
+                    if (recordState === 'draft' || recordState === 0) {
+                        setIsLoading(false);
+                        // Lưu apiData và formData để sử dụng sau khi xác nhận
+                        setSavedApiData(apiData);
+                        setSavedFormData({ unit, plan });
+                        setOpenConfirmEditDraft(); // Mở popup xác nhận
+                        return; // Dừng lại để chờ người dùng xác nhận
                     }
                 }
             }
@@ -268,6 +284,33 @@ export default function PopupSelectYear(props) {
             <OvertimeModify
                 open={openOvertimeModify}
                 onClose={setOpenOvertimeModify}
+            />
+
+            {/* Popup xác nhận sửa bản ghi "Đang soạn thảo" */}
+            <ConfirmEditDraft
+                open={openConfirmEditDraft}
+                onClose={() => {
+                    setOpenConfirmEditDraft();
+                    setSavedApiData(null);
+                    setSavedFormData(null);
+                    // Đóng popup chính
+                    handleCloseDialog();
+                }}
+                onConfirm={async () => {
+                    console.log('TH1.2.1');
+                    setOpenConfirmEditDraft();
+                    // Tiếp tục xử lý tạo mới/chỉnh sửa
+                    if (onSubmit && savedFormData) {
+                        await onSubmit({
+                            department_id: Number(savedFormData.unit?.id),
+                            monthly_period_id: Number(savedFormData.plan?.id),
+                            checkResult: savedApiData,
+                        });
+                    }
+                    // Clear saved data
+                    setSavedApiData(null);
+                    setSavedFormData(null);
+                }}
             />
         </>
     );
