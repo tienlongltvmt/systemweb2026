@@ -39,6 +39,7 @@ import {
     getModelName,
     convertDateStringToLocal,
     convertObjectValue,
+    convertDateStringLocalToISOUTC
 } from '@constants/shared';
 import { yupResolver } from '@hookform/resolvers/yup';
 import validate from './validate';
@@ -50,7 +51,7 @@ import { getUserInfoAruze, setTemplate } from '@commons/storage';
 import * as searchActions from '@actions/search';
 import { getTemplate } from '@commons/storage';
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
-import { convertProperty } from '@commons/utils';
+import { convertProperty, toastFail } from '@commons/utils';
 import {
     convertDataList,
     convertDataListDescription,
@@ -84,6 +85,7 @@ import { colors } from '@constants/colors';
 import NumericInputField from '@helpers/CommonDialog/NumericInput';
 import { getConfigInfoApi } from '@services/apis/config';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { commonApi } from '@services/apis/common';
 
 const NewServiceComponent = (props) => {
     const {
@@ -160,6 +162,8 @@ const NewServiceComponent = (props) => {
     const userRef = useRef();
     const refDepartment = useRef();
 
+    const userInfoAruze = getUserInfoAruze();
+
     // form
     const {
         formState: { errors },
@@ -186,6 +190,7 @@ const NewServiceComponent = (props) => {
     const [dataPayload, setDataPayload] = useState(null);
     const [minDeadline, setMinDeadline] = useState(new Date());
     const [isDisabledDateAssign, setIsDisabledDateAssign] = useState(false);
+    const [isUserChangeDeadline, setIsUserChangeDeadline] = useState(false);
     const [isSearching, setIsSearching] = useState(false);
     const [isSaveTemplate, setIsSaveTemplate] = useState(false);
     const [searchKey, setSearchKey] = useState('');
@@ -320,6 +325,16 @@ const NewServiceComponent = (props) => {
         }
     };
 
+    const handleChangeDeadline = (date) => {
+        if (date) {
+            if (moment(date) < moment(minDeadline)) {
+                const min = moment(minDeadline).format('YYYY-MM-DD HH:mm');
+                setMinDeadline(new Date(min));
+            }
+        }
+        setIsUserChangeDeadline(true);
+    };
+
     const onChangeService = (data) => {
         setValue('type_id', '');
         setValue('category_id', '');
@@ -430,6 +445,7 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             reset(dataClone);
+            setIsUserChangeDeadline(false);
             
             // Fix service_id và category_id để hiển thị đúng format [code] - name
             // Sử dụng setTimeout để đảm bảo list đã được tạo sau khi reset
@@ -566,6 +582,7 @@ const NewServiceComponent = (props) => {
                 convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
             );
             setIsDisabledDateAssign(true);
+            setIsUserChangeDeadline(false);
             setValue(
                 'bas_from_date',
                 convertDateStringToLocal(dataBasFromDate, 'DD/MM/YYYY HH:mm:ss')
@@ -577,6 +594,7 @@ const NewServiceComponent = (props) => {
         if (!dataDeadline) {
             setIsDisabledDateAssign(false);
             setValue('date_assigned', '');
+            setIsUserChangeDeadline(false);
         }
     }, [statusConfig, dataDeadline]);
 
@@ -656,6 +674,7 @@ const NewServiceComponent = (props) => {
         resetField('request_text');
         reset(dataItem);
         setValue('isSaveTemplate', false);
+        setIsUserChangeDeadline(false);
     };
 
     useEffect(() => {
@@ -690,7 +709,39 @@ const NewServiceComponent = (props) => {
         }
     }, [statusTheme]);
 
-    const onSubmit = (values) => {
+    const onSubmit = async (values) => {
+        // If user manually changed deadline, validate holiday before submit
+        try {
+            if (isUserChangeDeadline) {
+                const deadlineLocal = getValues('date_assigned');
+                if (deadlineLocal) {
+                    const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
+                    const payload = {
+                        data: {
+                            login: userInfoAruze?.login,
+                            params: { deadline_date: deadlineUtc },
+                        },
+                        key: 'request.request',
+                        method: 'validate_deadline_date_holiday',
+                    };
+                    const res = await commonApi(payload);
+                    const result = res?.data?.result;
+                    if (result?.DATA?.error === true) {
+                        toastFail(result?.DATA?.message_error);
+                        return; // stop submitting create_request
+                    }
+                    // Defensive: if API signals general ERROR
+                    if (result?.RESULT === 'ERROR') {
+                        toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+                        return;
+                    }
+                }
+            }
+        } catch (e) {
+            toastFail('Không kiểm tra được ngày nghỉ');
+            return;
+        }
+
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: 'Vui lòng xóa file lỗi' });
             return;
@@ -1001,6 +1052,7 @@ const NewServiceComponent = (props) => {
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
+                                                        handleChangeDate={handleChangeDeadline}
                                                         defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
                                                         styleTitle={{ marginBottom: 12, color: '#151515' }}
                                                         textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}

@@ -2238,6 +2238,44 @@ export default function DeclarePlan() {
     };
 
     /**
+     * Kiểm tra xem có công việc nào đã được kéo sang Mainleft chưa
+     * @returns {boolean} true nếu có ít nhất 1 công việc đã được kéo sang
+     */
+    const hasAnyWork = () => {
+        // Kiểm tra draftRequests có items không
+        const hasDraftRequests = Object.keys(draftRequests).some(monthItemId => {
+            const monthRequests = draftRequests[monthItemId] || [];
+            return monthRequests.length > 0;
+        });
+        
+        if (hasDraftRequests) return true;
+        
+        // Kiểm tra mappedTreeData có requests không (sau khi filter bởi removedFromMainleft)
+        if (mappedTreeData && Array.isArray(mappedTreeData)) {
+            for (const category of mappedTreeData) {
+                for (const monthItem of category.month_items || []) {
+                    const requests = monthItem.requests || [];
+                    // Kiểm tra xem có request nào không bị removedFromMainleft không
+                    const hasVisibleRequests = requests.some(request => {
+                        // Helper để kiểm tra request và children có bị removed không
+                        const checkRequest = (req) => {
+                            if (removedFromMainleft.has(req.id)) return false;
+                            if (req.children && req.children.length > 0) {
+                                return req.children.some(child => checkRequest(child));
+                            }
+                            return true;
+                        };
+                        return checkRequest(request);
+                    });
+                    if (hasVisibleRequests) return true;
+                }
+            }
+        }
+        
+        return false;
+    };
+
+    /**
      * Collect data từ Mainleft để submit khi click "Lưu" hoặc "Trình hiệu lực"
      * Format theo API requirements:
      * - Create API: { code, name, version, monthly_period_id, department_id, items }
@@ -2737,6 +2775,7 @@ export default function DeclarePlan() {
                         isPreviewMode={isPreviewMode}
                         onTogglePreview={() => setIsPreviewMode(!isPreviewMode)}
                         handleSubmitForApproval={handleSubmitForApproval}
+                        hasAnyWork={hasAnyWork}
                     />
                 </Box>
             </Box>

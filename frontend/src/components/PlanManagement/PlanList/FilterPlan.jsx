@@ -365,7 +365,7 @@ export default function FilterPlan(props) {
 
     return (
         <>
-            <Box showFooter={true} className='filter-plan-ctrl'>
+            <Box showFooter={true} className='filter-plan-area'>
                 <Box className='group-input'>
                     <InputSearchComponent
                         name='contentSearch'
