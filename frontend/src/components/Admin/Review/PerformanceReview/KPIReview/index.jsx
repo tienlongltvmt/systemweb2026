@@ -1,0 +1,256 @@
+import React, { useState, useEffect } from 'react';
+import { Box, Typography } from '@material-ui/core';
+import { Publish } from '@material-ui/icons';
+import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
+import MainLayout from '@commons/MainLayout';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import KPITable from '../components/KPITable';
+import PopupOverview from '../components/PopupOverview';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { divisionEvaluationData, departmentOptions } from './mockData';
+import { generateClamp } from '../utils';
+import './index.scss';
+
+const KPIReview = () => {
+    const dispatch = useDispatch();
+    const { control } = useForm();
+    const [data] = useState(divisionEvaluationData);
+    const [expandedDepts, setExpandedDepts] = useState({ dept_infra: true });
+    const [expandedMembers, setExpandedMembers] = useState({ emp_1: true });
+    const [expandedGroups, setExpandedGroups] = useState({ g_emp1_1: true, g_emp1_2: true });
+    const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
+
+    const currentRound = data.evaluationInfo.currentEvaluationRound;
+    const isRound2 = currentRound === 2;
+    const isRound3 = currentRound === 3;
+
+    const columns = [
+        { key: 'name', label: 'Đơn vị/Bộ phận/Chỉ tiêu', width: generateClamp(340) },
+        { key: 'weight', label: 'Trọng số', width: generateClamp(77) },
+        { key: 'target', label: 'Chỉ tiêu', width: generateClamp(70) },
+        { key: 'value', label: 'Giá trị', width: generateClamp(70) },
+        { key: 'unit', label: 'DVT', width: generateClamp(40) },
+        { key: 'progress', label: 'Tiến độ CV', width: generateClamp(99) },
+        { key: 'system', label: 'GT Hệ thống', width: generateClamp(109) },
+        { key: 'actual', label: 'GT Thực hiện', width: generateClamp(115) },
+        { key: 'completion', label: '% Hoàn thành', width: generateClamp(118) },
+        ...(isRound2 || isRound3
+            ? [{ key: 'phase1Score', label: 'ĐG.Lần 1', width: generateClamp(90) }]
+            : []),
+        ...(isRound3 ? [{ key: 'phase2Score', label: 'ĐG.Lần 2', width: generateClamp(90) }] : []),
+        {
+            key: 'evaluatedValue',
+            label: 'Giá trị đánh giá',
+            width: generateClamp(147),
+            isInput: true,
+        },
+        {
+            key: 'evaluatedNote',
+            label: 'Nội dung đánh giá',
+            width: generateClamp(366),
+            isInput: true,
+        },
+    ];
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'MyEWG', path: '/home-page' },
+                { label: 'Đánh giá', path: PATH_ROUTE.planConfig },
+                { label: 'Đánh giá chỉ tiêu' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
+    const toggleDept = (deptId) =>
+        setExpandedDepts((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
+    const toggleMember = (memberId) =>
+        setExpandedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
+    const toggleGroup = (groupId) =>
+        setExpandedGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+    const handleInputChange = (itemId, field, value) =>
+        console.log('Input changed:', itemId, field, value);
+
+    const handleCancel = () => console.log('Hủy clicked');
+    const handleViewOverview = () => setIsPopupOverviewOpen(true);
+    const handleCloseOverview = () => setIsPopupOverviewOpen(false);
+    const handleSubmit = () => {
+        const action =
+            currentRound === 1
+                ? 'Gửi đánh giá lần 2'
+                : currentRound === 2
+                ? 'Gửi duyệt'
+                : 'Hoàn tất';
+        console.log(`${action} clicked`);
+    };
+    const handleViewReport = (memberId) => console.log('Xem báo cáo clicked for member:', memberId);
+
+    const getSubmitButtonText = () => {
+        if (currentRound === 1) return 'Gửi đánh giá lần 2';
+        if (currentRound === 2) return 'Gửi duyệt';
+        return 'Hoàn tất';
+    };
+
+    return (
+        <MainLayout showFooter={true}>
+            <Box className='kpi-review-container'>
+                <Box className='kpi-review-header'>
+                    <Typography variant='h5'>{data.reportTitle}</Typography>
+                    <Box className='header-actions'>
+                        <p className='select-label'>Tìm theo đơn vị</p>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                name='departmentId'
+                                control={control}
+                                placeholder='Chọn đơn vị'
+                                isNoLabel={true}
+                                isClearable={false}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    transformData: () => departmentOptions,
+                                    buildParams: () => ({}),
+                                    customApi: async () => ({
+                                        data: {
+                                            result: {
+                                                DATA: {
+                                                    records: departmentOptions,
+                                                    total_record: departmentOptions.length,
+                                                },
+                                            },
+                                        },
+                                    }),
+                                }}
+                            />
+                        </Box>
+                        <Box className='btn-export'>
+                            <svg
+                                width='20'
+                                height='20'
+                                viewBox='0 0 20 20'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                            >
+                                <path
+                                    d='M12.0358 4.70211L11.5054 5.23244L12.0358 4.70211ZM14.411 7.07737L13.8807 7.6077H13.8807L14.411 7.07737ZM15.7924 8.76907L15.0962 9.04811V9.04811L15.7924 8.76907ZM4.70294 15.8853L5.26041 15.3836H5.26041L4.70294 15.8853ZM15.2971 15.8853L14.7396 15.3836L14.7396 15.3836L15.2971 15.8853ZM11.2 16.6663V15.9163H8.8V16.6663V17.4163H11.2V16.6663ZM4 11.333H4.75V8.66634H4H3.25V11.333H4ZM16 11.0416H15.25V11.333H16H16.75V11.0416H16ZM12.0358 4.70211L11.5054 5.23244L13.8807 7.6077L14.411 7.07737L14.9414 6.54704L12.5661 4.17178L12.0358 4.70211ZM16 11.0416H16.75C16.75 9.93301 16.7627 9.17394 16.4886 8.49003L15.7924 8.76907L15.0962 9.04811C15.2373 9.40006 15.25 9.81073 15.25 11.0416H16ZM14.411 7.07737L13.8807 7.6077C14.7053 8.43229 14.9588 8.70514 15.0962 9.04811L15.7924 8.76907L16.4886 8.49003C16.2108 7.79714 15.6818 7.28748 14.9414 6.54704L14.411 7.07737ZM8.81788 3.33301V4.08301C9.79448 4.08301 10.0696 4.09685 10.3114 4.19993L10.6055 3.51002L10.8997 2.82011C10.3111 2.56916 9.67127 2.58301 8.81788 2.58301V3.33301ZM12.0358 4.70211L12.5661 4.17178C11.9335 3.53922 11.4801 3.06758 10.8997 2.82011L10.6055 3.51002L10.3114 4.19993C10.5613 4.30648 10.7846 4.51156 11.5054 5.23244L12.0358 4.70211ZM8.8 16.6663V15.9163C7.64514 15.9163 6.8627 15.9144 6.27736 15.8269C5.72239 15.744 5.45376 15.5984 5.26041 15.3836L4.70294 15.8853L4.14547 16.387C4.65507 16.9532 5.3036 17.1981 6.05574 17.3105C6.7775 17.4183 7.69211 17.4163 8.8 17.4163V16.6663ZM4 11.333H3.25C3.25 12.571 3.24871 13.5674 3.3433 14.3492C3.43961 15.1451 3.64606 15.8321 4.14547 16.387L4.70294 15.8853L5.26041 15.3836C5.05689 15.1574 4.91186 14.8254 4.83244 14.169C4.75129 13.4984 4.75 12.6092 4.75 11.333H4ZM11.2 16.6663V17.4163C12.3079 17.4163 13.2225 17.4183 13.9443 17.3105C14.6964 17.1981 15.3449 16.9532 15.8545 16.387L15.2971 15.8853L14.7396 15.3836C14.5462 15.5984 14.2776 15.744 13.7226 15.8269C13.1373 15.9144 12.3549 15.9163 11.2 15.9163V16.6663ZM16 11.333H15.25C15.25 12.6092 15.2487 13.4984 15.1676 14.169C15.0881 14.8254 14.9431 15.1574 14.7396 15.3836L15.2971 15.8853L15.8545 16.387C16.3539 15.8321 16.5604 15.1451 16.6567 14.3492C16.7513 13.5674 16.75 12.571 16.75 11.333H16ZM4 8.66634H4.75C4.75 7.39013 4.75129 6.50096 4.83244 5.83038C4.91186 5.17397 5.05689 4.84192 5.26041 4.61578L4.70294 4.11406L4.14547 3.61233C3.64606 4.16724 3.43961 4.85426 3.3433 5.65019C3.24871 6.43194 3.25 7.42839 3.25 8.66634H4ZM8.81788 3.33301V2.58301C7.70395 2.58301 6.78514 2.58107 6.0607 2.6888C5.30645 2.80096 4.65568 3.04543 4.14547 3.61233L4.70294 4.11406L5.26041 4.61578C5.45315 4.40163 5.72252 4.25558 6.28133 4.17248C6.86995 4.08495 7.65714 4.08301 8.81788 4.08301V3.33301Z'
+                                    fill='#005FAF'
+                                />
+                                <path
+                                    d='M6.66602 10.667L10.4373 14.4382'
+                                    stroke='#005FAF'
+                                    strokeWidth='1.5'
+                                    strokeLinecap='round'
+                                />
+                                <path
+                                    d='M10.4375 10.667L6.66626 14.4382'
+                                    stroke='#005FAF'
+                                    strokeWidth='1.5'
+                                    strokeLinecap='round'
+                                />
+                                <path
+                                    d='M10.666 3.33301V5.11079C10.666 6.78689 10.666 7.62494 11.0999 8.14564C11.5338 8.66634 12.2322 8.66634 13.629 8.66634H15.9993'
+                                    stroke='#005FAF'
+                                    strokeWidth='1.5'
+                                />
+                            </svg>
+                            <span>Xuất excel</span>
+                        </Box>
+                        <Box className='btn-import'>
+                            <Publish />
+                            <span>Import</span>
+                        </Box>
+                    </Box>
+                </Box>
+
+                <KPITable
+                    data={data}
+                    columns={columns}
+                    currentRound={currentRound}
+                    expandedDepts={expandedDepts}
+                    expandedMembers={expandedMembers}
+                    expandedGroups={expandedGroups}
+                    toggleDept={toggleDept}
+                    toggleMember={toggleMember}
+                    toggleGroup={toggleGroup}
+                    handleInputChange={handleInputChange}
+                    handleViewReport={handleViewReport}
+                />
+
+                <Box className='kpi-review-footer'>
+                    <Box
+                        className='footer-summary'
+                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}
+                    >
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: generateClamp(24),
+                            }}
+                        >
+                            <Typography style={{ width: generateClamp(180) }}>
+                                Tổng định mức giao
+                            </Typography>
+                            <p
+                                style={{
+                                    fontWeight: 600,
+                                    fontSize: generateClamp(18),
+                                    color: '#005FAF',
+                                }}
+                            >
+                                {data.evaluationInfo.totalAssignedQuota}
+                            </p>
+                        </Box>
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: generateClamp(24),
+                            }}
+                        >
+                            <Typography style={{ width: generateClamp(180) }}>
+                                Tổng định mức thực tế
+                            </Typography>
+                            <p
+                                style={{
+                                    fontWeight: 600,
+                                    fontSize: generateClamp(18),
+                                    color: '#151515',
+                                }}
+                            >
+                                {data.evaluationInfo.totalActualQuota}
+                            </p>
+                        </Box>
+                    </Box>
+                    <Box className='footer-actions'>
+                        <button type='button' className='btn-cancel' onClick={handleCancel}>
+                            Huỷ
+                        </button>
+                        <button type='button' className='btn-overview' onClick={handleViewOverview}>
+                            Xem tổng quát
+                        </button>
+                        <button type='button' className='btn-submit' onClick={handleSubmit}>
+                            {getSubmitButtonText()}
+                        </button>
+                    </Box>
+                </Box>
+            </Box>
+
+            {/* Popup Overview */}
+            {isPopupOverviewOpen && (
+                <PopupOverview 
+                    isOpen={isPopupOverviewOpen}
+                    onClose={handleCloseOverview}
+                />
+            )}
+        </MainLayout>
+    );
+};
+
+export default KPIReview;

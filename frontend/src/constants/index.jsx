@@ -132,7 +132,25 @@ import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
+import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
+import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
 export const ADMIN_ROUTES = [
+    {
+        id: 1027,
+        pathRoute: PATH_ROUTE.kpiReview,
+        name: 'Đánh giá chỉ tiêu KPI',
+        exact: true,
+        module: 'admin',
+        component: KPIReview,
+    },
+    {
+        id: 1026,
+        pathRoute: PATH_ROUTE.personalReview,
+        name: 'Kết quả đánh giá cá nhân',
+        exact: true,
+        module: 'admin',
+        component: PersonalReview,
+    },
     {
         id: 1025,
         pathRoute: PATH_ROUTE.departmentPerformanceReport,

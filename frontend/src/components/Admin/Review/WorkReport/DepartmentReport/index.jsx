@@ -140,7 +140,7 @@ export default function DepartmentReport() {
     ];
 
     return (
-        <MainLayout>
+        <MainLayout showFooter={true}>
             <Box className='department-report-wrapper'>
                 <Box className='department-report-header'>
                     <Box className='title'>Báo cáo công việc Bp Hạ tầng</Box>

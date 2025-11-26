@@ -1,0 +1,68 @@
+@function generateClamp($value) {
+  $min: $value * 0.5;
+  $mid: calc(100vw * #{$value} / 1920);
+  $max: $value;
+  @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.kpi-popup-detail {
+  display: grid;
+  width: 100%;
+  max-width: generateClamp(1321);
+  background: white;
+  border-radius: generateClamp(20);
+  overflow: hidden;
+  font-family: 'Inter', sans-serif;
+
+  .grid-header,
+  .grid-cell {
+    padding: generateClamp(12) generateClamp(16);
+    display: flex;
+    align-items: center;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    word-wrap: break-word;
+    font-size: generateClamp(14);
+    line-height: 1.5;
+
+    &:last-child {
+      border-right: none;
+    }
+
+    &.text-center {
+      justify-content: center;
+      text-align: center;
+    }
+
+    &.text-left {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+
+  // --- Header ---
+  .grid-header {
+    background-color: #fff;
+    color: black;
+    font-weight: 600;
+    font-size: generateClamp(14);
+    min-height: generateClamp(60);
+  }
+
+  // --- Cells ---
+  .grid-cell {
+    color: black;
+    font-weight: 400;
+    min-height: generateClamp(50);
+
+    &.kpi-name {
+      color: #005FAF;
+      font-weight: 500;
+      font-size: generateClamp(14);
+    }
+
+    &.total-value {
+      font-weight: 600;
+      font-size: generateClamp(16);
+    }
+  }
+}

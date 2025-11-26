@@ -1,0 +1,209 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.personal-review {
+    .custom-table-wrapper {
+        border-top: 1px solid #E3E3E3;
+        border-bottom: 1px solid #E3E3E3;
+        overflow: auto;
+
+        .table-header {
+            display: flex;
+            background: white;
+            border-bottom: 1px solid #E3E3E3;
+            height: generateClamp(55);
+            min-width: fit-content;
+        }
+
+        .header-cell {
+            padding: generateClamp(12);
+            border-right: 1px solid #E3E3E3;
+            display: flex;
+            align-items: center;
+            color: #000000;
+            font-weight: 600;
+
+            &:first-child {
+                border-left: none;
+            }
+
+            &:last-child {
+                border-right: none;
+            }
+        }
+
+        .group-row, .child-row {
+            display: flex;
+            min-width: fit-content;
+            border-bottom: 1px solid #E3E3E3;
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+
+        .group-row {
+            background: #F2F6FA;
+            height: generateClamp(40);
+        }
+
+        .group-cell, .child-cell {
+            padding: generateClamp(12);
+            border-right: 1px solid #E3E3E3;
+            display: flex;
+            align-items: center;
+
+            &:first-child {
+                border-left: none;
+            }
+
+            &:last-child {
+                border-right: none;
+            }
+        }
+
+        .child-row {
+            background: white;
+            border-bottom: 1px dashed #E3E3E3;
+
+            &:last-child {
+                border-bottom: 1px solid #E3E3E3;
+            }
+        }
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: generateClamp(16);
+
+        .btn-export {
+            background: white;
+            color: #005FAF;
+            font-size: generateClamp(14);
+            font-weight: 500;
+            text-transform: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+    }
+
+    .review-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: generateClamp(41);
+    }
+
+    .MuiTableCell-root[colspan] > div > table > thead {
+        display: none !important;
+    }
+    
+    thead tr[style*="background"] {
+        display: none !important;
+    }
+
+    .MuiTableBody-root > .MuiTableRow-root {
+        &:not(.MuiTableRow-hover) {
+            background-color: transparent !important;
+        }
+        
+        > .MuiTableCell-root {
+            height: generateClamp(36) !important;
+            border-right: 1px solid #E3E3E3 !important;
+            border-bottom: 1px solid #E3E3E3 !important;
+            
+            &:first-child {
+                white-space: normal !important;
+                word-wrap: break-word !important;
+            }
+            
+            &:last-child {
+                border-right: none !important;
+            }
+        }
+    }
+
+    .MuiTableHead-root .MuiTableRow-root .MuiTableCell-root {
+        background-color: white !important;
+        border-right: 1px solid #E3E3E3 !important;
+        
+        &:last-child {
+            border-right: none !important;
+        }
+    }
+
+    .MuiTableCell-root[colspan] > div > table > tbody > tr:last-child {
+        > .MuiTableCell-root {
+            border-bottom: none !important;
+        }
+    }
+
+    .review-footer {
+        margin-top: generateClamp(28);
+        padding: generateClamp(20) generateClamp(20) generateClamp(20) 0;
+        border-top: 1px solid #E3E3E3;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .summary-section {
+            display: flex;
+            flex-direction: column;
+            gap: generateClamp(4);
+        }
+
+        .summary-info {
+            display: flex;
+            align-items: center;
+
+            > :first-child {
+                width: 180px;
+            }
+        }
+
+        .footer-actions {
+            display: flex;
+            gap: generateClamp(18);
+        }
+
+        .btn-cancel {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: generateClamp(50);
+            border: none;
+            background: transparent;
+            color: #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            cursor: pointer;
+            height: generateClamp(48);
+            text-transform: none;
+
+            &:hover {
+                background: rgba(0, 95, 175, 0.05);
+            }
+        }
+
+        .btn-submit {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: generateClamp(50);
+            border: none;
+            background: #005FAF;
+            color: white;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            cursor: pointer;
+            height: generateClamp(48);
+            text-transform: none;
+
+            &:hover {
+                background: #004a8f;
+            }
+        }
+    }
+}

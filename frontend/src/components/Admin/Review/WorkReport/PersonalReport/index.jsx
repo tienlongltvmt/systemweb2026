@@ -137,7 +137,7 @@ export default function PersonalReport() {
     ];
 
     return (
-        <MainLayout>
+        <MainLayout showFooter={true}>
             <Box className='personal-report-wrapper'>
                 <Box className='personal-report-header'>
                     <Box className='title'>Báo cáo công việc cá nhân Nguyễn Thị Diệu 1220</Box>
