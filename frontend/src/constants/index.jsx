@@ -132,7 +132,16 @@ import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
+import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 export const ADMIN_ROUTES = [
+    {
+        id: 1026,
+        pathRoute: PATH_ROUTE.employeeAssignConfig,
+        name: 'Bảng phân bổ chỉ tiêu cá nhân',
+        exact: true,
+        module: 'admin',
+        component: EmployeeAssignConfigList,
+    },
     {
         id: 1025,
         pathRoute: PATH_ROUTE.departmentPerformanceReport,
@@ -230,13 +239,13 @@ export const ADMIN_ROUTES = [
     },
 
     {
-      id: 1010,
-      pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
-      name: 'Bảng giao KPI Trưởng bộ phận',
-      exact: true,
-      module: 'admin',
-      component: KpiList,
-  },
+        id: 1010,
+        pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
+        name: 'Bảng giao KPI Trưởng bộ phận',
+        exact: true,
+        module: 'admin',
+        component: KpiList,
+    },
 
     {
         id: 1015,
@@ -256,13 +265,13 @@ export const ADMIN_ROUTES = [
         component: CreateTeamLeadKPI,
     },
     {
-      id: 1015,
-      pathRoute: PATH_ROUTE.createDepartmentHeadKPI,
-      name: 'Thêm mới bảng giao khối',
-      exact: true,
-      module: 'admin',
-      component: CreateDepHeadKPI,
-  },
+        id: 1015,
+        pathRoute: PATH_ROUTE.createDepartmentHeadKPI,
+        name: 'Thêm mới bảng giao khối',
+        exact: true,
+        module: 'admin',
+        component: CreateDepHeadKPI,
+    },
 
     {
         id: 1002,

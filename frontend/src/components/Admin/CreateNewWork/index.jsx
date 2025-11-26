@@ -713,6 +713,11 @@ const NewWorkComponent = (props) => {
               const type = listOptionAction.find(item => item.value === dataClone.type);
               setValue('frequency', type);
           }
+            // Set expect_work_result từ dataClone
+            const expectWorkResult = dataClone?.expect_work_result || dataClone?.clone_request?.expect_work_result;
+            if (expectWorkResult) {
+                setValue('expect_work_result', expectWorkResult);
+            }
         }
     }, [dataClone]);
 
