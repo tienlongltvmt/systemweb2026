@@ -26,9 +26,11 @@
             align-items: center;
             color: #000000;
             font-weight: 600;
+            justify-content: center;
 
             &:first-child {
                 border-left: none;
+                justify-content: flex-start;
             }
 
             &:last-child {
