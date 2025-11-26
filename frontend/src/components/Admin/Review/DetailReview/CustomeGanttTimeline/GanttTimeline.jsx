@@ -6,6 +6,7 @@ import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
 import { staffOptions, planPeriodInfo } from '@components/Admin/Review/DetailReview/mockData';
+import { getEmployeeListApi } from '@services/apis/kpiListApi';
 
 export const GanttTimeline = ({
     tree = [],
@@ -22,6 +23,11 @@ export const GanttTimeline = ({
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
+    const [tasks, setTasks] = useState(tree);
+
+    useEffect(() => {
+        setTasks(tree);
+    }, [tree]);
 
     // --- Header luôn là ngày ---
     const normalizeDate = (d) => {
@@ -79,11 +85,11 @@ export const GanttTimeline = ({
             return acc;
         }, []);
 
-    const flatNodes = useMemo(() => flattenTree(tree), [tree]);
+    const flatNodes = useMemo(() => flattenTree(tasks), [tasks]);
 
     // --- Hàm chia task thành các chunk ---
     const getTaskChunks = (node) => {
-        const { task, level } = node;
+        const { task, level, type } = node;
         if (!task || !task.startDate || !task.endDate) return [];
         const taskStart = new Date(task.startDate);
         const taskEnd = new Date(task.endDate);
@@ -99,8 +105,8 @@ export const GanttTimeline = ({
         // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
         const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
 
-        // Nếu <= 31 ngày => không chia (1 chunk)
-        if (taskTotalDays <= 31) {
+        // Group items (parent/month) always show as single continuous bar
+        if (type === 'group' || taskTotalDays <= 31) {
             // nhưng vẽ phần trong timeline (cắt theo timeline)
             const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
             const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
@@ -200,7 +206,26 @@ export const GanttTimeline = ({
     }, [start, end]);
 
     // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
-    const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
+    const levelColors = [
+        'rgba(0, 111, 238, 0.6)',
+        'rgba(77, 143, 199, 0.5)',
+        'rgba(0, 95, 175, 0.1)',
+        '#B3CFE7',
+    ];
+
+    const getBackgroundColor = (node) => {
+        if (node?.level > 1) {
+            if (node?.task?.stateCode === 'started') {
+                return 'rgba(21, 21, 21, 0.05)';
+            }
+            if (node?.task?.stateCode === 'closed') {
+                return 'rgba(0, 205, 102, 0.34)';
+            }
+            return 'rgba(0, 95, 175, 0.1)';
+        } else {
+            return levelColors[node?.level];
+        }
+    };
 
     return (
         <div
@@ -223,7 +248,10 @@ export const GanttTimeline = ({
                         }}
                     >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
-                            <Tooltip title={staffValue?.value ? planPeriodInfo.fullDescription : ''} arrow>
+                            <Tooltip
+                                title={staffValue?.value ? planPeriodInfo.fullDescription : ''}
+                                arrow
+                            >
                                 <div
                                     style={{
                                         fontSize: generateClamp(16),
@@ -276,7 +304,7 @@ export const GanttTimeline = ({
                                     value={staffValue}
                                     setValue={(val) => {
                                         setStaffValue(val);
-                                        onStaffChange(val?.value || '', val?.label || '');
+                                        onStaffChange(val);
                                     }}
                                     placeholder='Tất cả'
                                     isNoLabel={true}
@@ -285,18 +313,33 @@ export const GanttTimeline = ({
                                     isMulti={false}
                                     menuPosition='fixed'
                                     apiConfig={{
-                                        transformData: () => staffOptions,
-                                        buildParams: () => ({}),
-                                        customApi: async () => ({
-                                            data: {
-                                                result: {
-                                                    DATA: {
-                                                        records: staffOptions,
-                                                        total_record: staffOptions.length,
-                                                    },
+                                        transformData: (response) => {
+                                            const records = response?.data?.result?.DATA?.records || [];
+                                            const employeeList = records.map((item) => {
+                                                return {
+                                                    value: item.id.toString(),
+                                                    label: item.name,
+                                                    position: item?.position?.name,
+                                                    proWorkStandard:
+                                                        item?.professional_work_standard,
+                                                    jobStandard: item?.job_standard,
+                                                    actualStandard: item?.actual_standard,
+                                                    standardPercent:
+                                                        item?.standard_ratio_percent,
+                                                };
+                                            });
+                                            employeeList.unshift({ value: '', label: 'Tất cả' });
+                                            return employeeList;
+                                        },
+                                        buildParams: () => ({
+                                            params: {
+                                                filter_conditions: {
+                                                    department_id: 29 //TODO
                                                 },
                                             },
                                         }),
+                                        customApi: getEmployeeListApi,
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
                                     }}
                                 />
                             </div>
@@ -364,7 +407,7 @@ export const GanttTimeline = ({
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
                     {flatNodes.map((node) => {
                         const chunks = getTaskChunks(node);
-                        const canClick = !staffValue.value;
+                        const canClick = !staffValue.value && node?.task?.canCheckDetail;
                         return (
                             <div
                                 key={node.id}
@@ -389,6 +432,14 @@ export const GanttTimeline = ({
                                     // Level 2+: Hiển thị tên + ngày tháng
                                     const showDates = node.level >= 2;
 
+                                    const showProgressBar = node?.level > 1 && 
+                                        node?.task?.stateCode !== 'started' && 
+                                        node?.task?.stateCode !== 'closed' &&
+                                        node?.task?.requestProgress !== undefined;
+                                    const progressWidth = showProgressBar 
+                                        ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%` 
+                                        : '0%';
+
                                     return (
                                         <div
                                             key={i}
@@ -402,9 +453,8 @@ export const GanttTimeline = ({
                                             style={{
                                                 left: `${chunk.left}px`,
                                                 width: `${chunk.width}px`,
-                                                background:
-                                                    levelColors[node.level] ||
-                                                    levelColors[levelColors.length - 1],
+                                                background: getBackgroundColor(node),
+                                                opacity: 1,
                                                 display: 'flex',
                                                 flexDirection: 'row',
                                                 justifyContent: 'flex-start',
@@ -421,6 +471,8 @@ export const GanttTimeline = ({
                                                 lineHeight: showDates ? '1.3' : 'normal',
                                                 gap: generateClamp(4),
                                                 cursor: canClick ? 'pointer' : 'default',
+                                                position: 'relative',
+                                                overflow: 'hidden',
                                             }}
                                             title={
                                                 showDates
@@ -428,6 +480,22 @@ export const GanttTimeline = ({
                                                     : node.task.assignee
                                             }
                                         >
+                                            {/* Progress bar background */}
+                                            {showProgressBar && (
+                                                <div
+                                                    style={{
+                                                        position: 'absolute',
+                                                        left: 0,
+                                                        top: 0,
+                                                        bottom: 0,
+                                                        width: progressWidth,
+                                                        background: 'rgba(0, 95, 175, 0.1)',
+                                                        zIndex: 0,
+                                                        borderRadius: '6px',
+                                                    }}
+                                                />
+                                            )}
+
                                             {/* Icon cho task bắt đầu trước kỳ */}
                                             {node.task.isStartedBeforePeriod && (
                                                 <svg
@@ -437,6 +505,8 @@ export const GanttTimeline = ({
                                                     fill='none'
                                                     style={{
                                                         flexShrink: 0,
+                                                        position: 'relative',
+                                                        zIndex: 1,
                                                     }}
                                                     title='Task đã bắt đầu từ trước kỳ kế hoạch'
                                                 >
@@ -458,8 +528,10 @@ export const GanttTimeline = ({
                                                     textOverflow: 'ellipsis',
                                                     fontSize: generateClamp(10),
                                                     flex: 1,
-                                                    color: 'black',
+                                                    color: '#515E71',
                                                     marginLeft: generateClamp(13),
+                                                    position: 'relative',
+                                                    zIndex: 1,
                                                 }}
                                             >
                                                 {node.task.assignee}
@@ -478,7 +550,21 @@ export const GanttTimeline = ({
                 open={openTaskDialog}
                 onClose={() => setOpenTaskDialog(false)}
                 taskData={selectedTask}
-                isFullKpi={false}
+                isFullKpi={true}
+                onTaskUpdate={(updatedTask) => {
+                    const updateTaskInTree = (nodes) => {
+                        return nodes.map(node => {
+                            if (node.task?.id === updatedTask.id) {
+                                return { ...node, task: updatedTask };
+                            }
+                            if (node.children) {
+                                return { ...node, children: updateTaskInTree(node.children) };
+                            }
+                            return node;
+                        });
+                    };
+                    setTasks(updateTaskInTree(tasks));
+                }}
             />
         </div>
     );

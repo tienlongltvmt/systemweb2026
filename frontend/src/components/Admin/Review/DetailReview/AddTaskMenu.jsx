@@ -3,7 +3,7 @@ import { Box } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import { generateClamp } from './constant';
 
-const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
+const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect }) => {
     const history = useHistory();
     if (!anchorEl) return null;
 
@@ -78,10 +78,10 @@ const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
                                     history.push('/request/new-cms');
                                 } else if (item.id === '2') {
                                     // TODO: update link when have plan config id
-                                    history.push('/request/new-task?idPlanConfig=294');
+                                    history.push(`/request/new-task?idPlanConfig=${taskId}`);
                                 } else {
                                     // TODO: update link when have plan config id
-                                    history.push('/request/new-service?idPlanConfig=294');
+                                    history.push(`/request/new-service?idPlanConfig=${taskId}`);
                                 }
                                 onSelect(item.id);
                                 onClose();

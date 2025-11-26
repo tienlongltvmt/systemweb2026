@@ -47,17 +47,26 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
     const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).endOf('day') : null;
 
     // Helper: Transform requests đệ quy
-    const transformRequests = (requests, level = 1, expandedState = {}) => {
+    const transformRequests = (requests, level = 1, expandedState = {}, monthItemId) => {
         if (!requests || !Array.isArray(requests)) return [];
         
         const now = moment().startOf('day');
         
         return requests.map(request => {
-                if (!request.deadline_date) return null;
+                const hasChildren = request.children && request.children.length > 0;
+                
+                // Skip if no valid dates and no children
+                if (!request.deadline_date && !request.date_assigned && !hasChildren) return null;
+                
                 // Start date: Ưu tiên date_assigned, không có thì lấy start_date của kỳ
                 let startDate = request.date_assigned
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
+                
+                // End date: Lấy deadline_date
+                let endDate = request.deadline_date
+                    ? moment(request.deadline_date)
+                    : (periodEnd ? periodEnd.clone() : moment());
                 
                 // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
                 const isStartedBeforePeriod = periodStart && 
@@ -69,43 +78,42 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     startDate = periodStart.clone();
                 }
                 
-                // End date: Lấy deadline_date
-                let endDate = request.deadline_date
-                    ? moment(request.deadline_date)
-                    : (periodEnd ? periodEnd.clone() : moment());
-                
                 // Clamp endDate vào kỳ: nếu > to_date → gán = to_date
                 if (periodEnd && endDate.isAfter(periodEnd)) {
                     endDate = periodEnd.clone();
                 }
-
-                const hasChildren = request.children && request.children.length > 0;
                 // Build assignee text với user_id.email
-                const assigneeText = request.user_id?.email 
-                    ? `${request.name_request || request.name} - ${request.user_id.email}`
-                    : (request.name_request || request.name);
+                const assigneeText = request.user_id?.name;
 
                 const isExpanded = expandedState[request.id] === true;
-
                 const node = {
-                    id: `request-${request.id}`,
+                    id: request.id,
                     title: `${request.name} - ${request.name_request}`,
                     type: hasChildren ? 'group' : 'task',
                     isExpanded: isExpanded,
                     level: level,
                     task: {
-                        id: `task-${request.id}`,
-                        title: `${request.name} - ${request.name_request}`,
+                        id: request.id,
+                        title: request.name_request,
                         startDate: startDate.format('YYYY-MM-DD'),
                         endDate: endDate.format('YYYY-MM-DD'),
+                        displayEndDate: endDate.format('DD/MM/YYYY'),
                         assignee: assigneeText,
+                        assigneeId: request.user_id?.id,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
-                    }
+                        canCheckDetail: !!request?.user_id?.id,
+                        stateName: request?.state?.name || '',
+                        stateCode: request?.state?.code || '',
+                        stateLabelColor: request?.state?.light_mode?.label_color || '',
+                        stateBgColor: request?.state?.light_mode?.bg_color || '',
+                        requestProgress: request?.request_progress || 0,
+                        monthItemId,
+                    },
                 };
 
                 if (hasChildren) {
                     // Đệ quy cho children
-                    node.children = transformRequests(request.children, level + 1, expandedState);
+                    node.children = transformRequests(request.children, level + 1, expandedState, monthItemId);
                 }
 
                 return node;
@@ -120,18 +128,17 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         category.month_items.forEach(monthItem => {
             if (!monthItem.requests || monthItem.requests.length === 0) return;
 
-            // Tính min startDate và max endDate cho month_item
-            // Dùng start_date và to_date của kỳ lập kế hoạch
-            let minDate = periodStart 
-                ? periodStart.format('YYYY-MM-DD')
-                : moment().format('YYYY-MM-DD');
+            // Transform requests first
+            const transformedRequests = transformRequests(monthItem.requests, 1, expandedState, monthItem.id);
             
-            let maxDate = periodEnd 
-                ? periodEnd.format('YYYY-MM-DD')
-                : moment().format('YYYY-MM-DD');
-
-            // Transform requests (chỉ lấy deadline >= now) - Level 1+
-            const transformedRequests = transformRequests(monthItem.requests, 1, expandedState);
+            // Calculate min/max dates from actual requests
+            let minDate = monthItem.date_assigned 
+                ? moment(monthItem.date_assigned).format('YYYY-MM-DD')
+                : (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+            
+            let maxDate = monthItem.deadline_date 
+                ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
+                : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
             
             // Chỉ thêm month_item nếu còn request sau khi filter
             if (transformedRequests.length === 0) return;
@@ -140,17 +147,16 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
             const monthItemName = removeCodeFromName(monthItem.name);
             const isMonthExpanded = expandedState[monthItem.id] === true;
             const monthNode = {
-                id: `month-${monthItem.id}`,
+                id: monthItem.id,
                 title: monthItemName, // Sidebar: không có mã số
                 type: 'group',
                 isExpanded: isMonthExpanded,
                 level: 0,
                 task: {
-                    id: `task-month-${monthItem.id}`,
-                    title: monthItemName,
+                    id: monthItem.id,
                     startDate: minDate,
                     endDate: maxDate,
-                    assignee: monthItem.name, // Timeline: giữ nguyên mã số
+                    canCheckDetail: false
                 },
                 children: transformedRequests
             };
@@ -178,7 +184,7 @@ const GanttPreview = ({
     const tree = useMemo(() => {
         console.log('GanttPreview expandedState:', expandedState);
         const result = transformToGanttFormat(treeData, planPeriod, expandedState || {});
-        console.log('GanttPreview transformed tree:', result);
+        console.log('GanttPreview transformed tree:', JSON.stringify(result, null, 2));
         return result;
     }, [treeData, planPeriod, expandedState]);
     

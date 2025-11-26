@@ -17,7 +17,7 @@ export const PATH_ROUTE = {
     kpiBoardTeamLead: '/request/assign-department-config',
     kpiBoardDepartmentHead: '/request/assign-department-head-config',
     createPlanConfig: '/request/create-plan-config',
-    targetList: '/request/objective-config',    
+    targetList: '/request/objective-config',
     createTarget: '/request/create-objective-config',
     previewTarget: '/request/objective-view-detail',
     reportCorporation: '/request/general-corporation',
@@ -134,5 +134,6 @@ export const PATH_ROUTE = {
     departmentReport: '/request/department-report',
     personalPerformanceReport: '/request/personal-performance-report',
     departmentPerformanceReport: '/request/department-performance-report',
+    requestAssignConfig: '/request/request-assign-config',
     /*Product detail page */
 };

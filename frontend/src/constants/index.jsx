@@ -133,6 +133,7 @@ import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentRepo
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
+import RequestAssignList from '@components/Admin/Review/TargetList';
 export const ADMIN_ROUTES = [
     {
         id: 1026,
@@ -200,7 +201,6 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: TargetAllocation,
     },
-
 
     {
         id: 1017,
@@ -299,7 +299,6 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: CreateKPIEvaluation,
     },
-    
 
     {
         id: 1011,
@@ -1177,6 +1176,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: VideosList,
+    },
+    {
+        id: 2000,
+        pathRoute: PATH_ROUTE.requestAssignConfig,
+        name: 'Bảng giao việc chi tiết',
+        exact: true,
+        module: 'admin',
+        component: RequestAssignList,
     },
 ];
 

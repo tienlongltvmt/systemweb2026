@@ -4,36 +4,177 @@ import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { planPeriod, treeData, workloadData, totalSummaryData } from './mockData';
+import { planPeriod, workloadData, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
 import './index.scss';
 import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
+import { getUserInfoAruze } from '@commons/storage';
+import { toastFail } from '@commons/utils';
+import { getRequestListApi } from '@services/apis/kpiListApi';
+import * as _ from 'lodash';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
 export default function DetailReview() {
     const dispatch = useDispatch();
-    const [expandedItems, setExpandedItems] = useState(() => {
-        const initialState = {};
-        treeData.forEach((category) => {
-            initialState[category.id] = true;
-            category.month_items?.forEach((monthItem) => {
-                initialState[monthItem.id] = true;
-                monthItem.requests?.forEach((request) => {
-                    initialState[request.id] = true;
-                });
-            });
-        });
-        return initialState;
-    });
+    const [expandedItems, setExpandedItems] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
+    const [requestList, setRequestList] = useState([]);
     const [selectedStaff, setSelectedStaff] = useState('');
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [showDraftStatus, setShowDraftStatus] = useState(false);
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
+    const [selectedTaskId, setSelectedTaskId] = useState(null);
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
+    const userInfo = getUserInfoAruze();
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const mode = urlParams.get('mode');
+    const [isCreate, setIsCreate] = useState(mode === 'create');
+
+    useEffect(() => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const mode = urlParams.get('mode');
+        setIsCreate(mode === 'create');
+    }, []);
+
+    const groupDataByParentId = (requests) => {
+        if (!requests || requests.length === 0) return [];
+
+        const taskMap = {};
+        const parentMap = {};
+
+        requests.forEach((task) => {
+            taskMap[task.id] = { ...task, children: [] };
+            if (task.parent?.id && !parentMap[task.parent.id]) {
+                parentMap[task.parent.id] = {
+                    id: task.parent.id,
+                    name: task.parent.name,
+                    name_request: task.parent.name_request,
+                    type: 'cms',
+                    display_type: 'cms',
+                    children: [],
+                };
+            }
+        });
+
+        requests.forEach((task) => {
+            if (task.parent?.id) {
+                parentMap[task.parent.id].children.push(taskMap[task.id]);
+            }
+        });
+
+        Object.values(parentMap).forEach((parent) => {
+            if (parent.children.length > 0) {
+                const dates = parent.children
+                    .filter((child) => child.date_assigned && child.deadline_date)
+                    .map((child) => ({
+                        start: new Date(child.date_assigned),
+                        end: new Date(child.deadline_date),
+                    }));
+
+                if (dates.length > 0) {
+                    parent.date_assigned = new Date(Math.min(...dates.map((d) => d.start))).toISOString();
+                    parent.deadline_date = new Date(Math.max(...dates.map((d) => d.end))).toISOString();
+                }
+            }
+        });
+
+        return Object.values(parentMap);
+    };
+
+    const getRequestList = async (keyword = '') => {
+        try {
+            const response = await getRequestListApi({
+                login: userInfo?.login,
+                params: {
+                    filter_conditions: {
+                        keyword,
+                        kpi_plan_id: 276, //TODO
+                        assign_department_id: 42, //TODO
+                    },
+                },
+            });
+
+            const apiData = response?.data?.result?.DATA;
+            if (apiData && Array.isArray(apiData)) {
+                const mapData = [{
+                    id: 'category-1',
+                    month_items: apiData.map((item) => {
+                        const groupedRequests = groupDataByParentId(item.requests_data);
+                        
+                        // Calculate month item dates from all requests
+                        const allDates = [];
+                        groupedRequests.forEach(req => {
+                            if (req.date_assigned && req.deadline_date) {
+                                allDates.push(new Date(req.date_assigned), new Date(req.deadline_date));
+                            }
+                            req.children?.forEach(child => {
+                                if (child.date_assigned && child.deadline_date) {
+                                    allDates.push(new Date(child.date_assigned), new Date(child.deadline_date));
+                                }
+                            });
+                        });
+                        
+                        return {
+                            id: item.obj_month_item_id,
+                            name: item.obj_month_item_name,
+                            requests: groupedRequests,
+                            date_assigned: allDates.length > 0 ? new Date(Math.min(...allDates)).toISOString() : null,
+                            deadline_date: allDates.length > 0 ? new Date(Math.max(...allDates)).toISOString() : null
+                        };
+                    })
+                }];
+                
+                // Auto-expand all items
+                const newExpandedState = {};
+                mapData.forEach(category => {
+                    newExpandedState[category.id] = true;
+                    category.month_items?.forEach(monthItem => {
+                        newExpandedState[monthItem.id] = true;
+                        monthItem.requests?.forEach(request => {
+                            newExpandedState[request.id] = true;
+                        });
+                    });
+                });
+                setExpandedItems(newExpandedState);
+                setRequestList(mapData);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi lấy danh sách công việc');
+        }
+    };
+
+    const dynamicPlanPeriod = useMemo(() => {
+        if (!requestList || requestList.length === 0) return planPeriod;
+        
+        const allDates = [];
+        requestList.forEach(category => {
+            category.month_items?.forEach(monthItem => {
+                if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
+                if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
+            });
+        });
+        
+        if (allDates.length === 0) return planPeriod;
+        
+        const minDate = new Date(Math.min(...allDates));
+        const maxDate = new Date(Math.max(...allDates));
+        
+        return {
+            ...planPeriod,
+            start_date: minDate.toISOString().split('T')[0],
+            to_date: maxDate.toISOString().split('T')[0]
+        };
+    }, [requestList]);
+
+    const handleSearchKeyDown = (e) => {
+        if (e.key === 'Enter') {
+            getRequestList(searchTerm);
+        }
+    };
 
     useEffect(() => {
         dispatch(
@@ -48,6 +189,12 @@ export default function DetailReview() {
         };
     }, [dispatch]);
 
+    useEffect(() => {
+        if (userInfo?.login) {
+            getRequestList('');
+        }
+    }, [userInfo?.login]);
+
     const toggleExpand = (id) => {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
     };
@@ -55,7 +202,7 @@ export default function DetailReview() {
     const handleAddTask = (e, request) => {
         e.stopPropagation();
         setAddTaskMenuAnchor(e.currentTarget);
-        console.log('Add task clicked for:', request);
+        setSelectedTaskId(request.id);
     };
 
     const handleMenuSelect = (menuId) => {
@@ -81,7 +228,14 @@ export default function DetailReview() {
                         cursor: hasChildren ? 'pointer' : 'default',
                     }}
                 >
-                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(16) }}>
+                    <Box
+                        style={{
+                            width: generateClamp(20),
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginLeft: generateClamp(16),
+                        }}
+                    >
                         {hasChildren && (
                             <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                 <path
@@ -97,6 +251,7 @@ export default function DetailReview() {
                                 />
                             </svg>
                         )}
+
                     </Box>
                     <Box
                         style={{
@@ -109,10 +264,22 @@ export default function DetailReview() {
                     >
                         {request.name_request || request.name}
                     </Box>
-                    <Box style={{ width: generateClamp(121), color: '#151515', fontSize: generateClamp(14) }}>
-                        {!isCmsType && '20h00p'}
+                    <Box
+                        style={{
+                            width: generateClamp(121),
+                            color: '#151515',
+                            fontSize: generateClamp(14),
+                        }}
+                    >
+                        {request?.job_standard}
                     </Box>
-                    <Box style={{ width: generateClamp(90), color: '#151515', fontSize: generateClamp(14) }}>
+                    <Box
+                        style={{
+                            width: generateClamp(90),
+                            color: '#151515',
+                            fontSize: generateClamp(14),
+                        }}
+                    >
                         {request.deadline_date
                             ? new Date(request.deadline_date).toLocaleDateString('vi-VN')
                             : ''}
@@ -127,11 +294,15 @@ export default function DetailReview() {
                             alignItems: 'center',
                         }}
                     >
-                        <Box>{!isCmsType && (request.expect_work_result || 'Hoàn thiện SRS')}</Box>
-                        {isCmsType && !selectedStaff && (
-                            <Box 
+                        <Box>{!isCmsType && request.expect_work_result}</Box>
+                        {isCmsType && !selectedStaff?.value && (
+                            <Box
                                 onClick={(e) => handleAddTask(e, request)}
-                                style={{ cursor: 'pointer', color: '#005FAF', marginRight: generateClamp(11) }}
+                                style={{
+                                    cursor: 'pointer',
+                                    color: '#005FAF',
+                                    marginRight: generateClamp(11),
+                                }}
                             >
                                 <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                     <path
@@ -178,7 +349,14 @@ export default function DetailReview() {
                         cursor: hasRequests ? 'pointer' : 'default',
                     }}
                 >
-                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(12) }}>
+                    <Box
+                        style={{
+                            width: generateClamp(20),
+                            display: 'flex',
+                            alignItems: 'center',
+                            marginLeft: generateClamp(12),
+                        }}
+                    >
                         {hasRequests && (
                             <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
                                 <path
@@ -195,7 +373,14 @@ export default function DetailReview() {
                             </svg>
                         )}
                     </Box>
-                    <Box style={{ color: '#151515', fontSize: generateClamp(14), fontWeight: '500', marginLeft: generateClamp(16) }}>
+                    <Box
+                        style={{
+                            color: '#151515',
+                            fontSize: generateClamp(14),
+                            fontWeight: '500',
+                            marginLeft: generateClamp(16),
+                        }}
+                    >
                         {monthItem.name}
                     </Box>
                 </Box>
@@ -206,33 +391,21 @@ export default function DetailReview() {
         );
     };
 
-    const filteredTreeData = useMemo(() => {
-        if (!searchTerm.trim()) return treeData;
-        const term = searchTerm.toLowerCase();
-        return treeData
-            .map((category) => ({
-                ...category,
-                month_items: category.month_items
-                    .map((monthItem) => ({
-                        ...monthItem,
-                        requests: monthItem.requests.filter(
-                            (req) =>
-                                req.name?.toLowerCase().includes(term) ||
-                                req.name_request?.toLowerCase().includes(term)
-                        ),
-                    }))
-                    .filter((mi) => mi.requests.length > 0),
-            }))
-            .filter((cat) => cat.month_items.length > 0);
-    }, [treeData, searchTerm]);
-
     return (
         <MainLayout>
             <Box className='detail-review-wrapper'>
                 {/* Header */}
                 <Box style={{ marginBottom: generateClamp(24) }}>
-                    <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}>
-                        <Box style={{ color: '#151515', fontSize: generateClamp(24), fontWeight: '600' }}>
+                    <Box
+                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}
+                    >
+                        <Box
+                            style={{
+                                color: '#151515',
+                                fontSize: generateClamp(24),
+                                fontWeight: '600',
+                            }}
+                        >
                             Giao việc chi tiết
                         </Box>
                         {showDraftStatus && (
@@ -273,7 +446,9 @@ export default function DetailReview() {
                             minWidth: generateClamp(753),
                             background: 'white',
                             borderRadius: '12px',
-                            padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(14)}`,
+                            padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(
+                                14
+                            )}`,
                             display: 'flex',
                             flexDirection: 'column',
                         }}
@@ -329,6 +504,7 @@ export default function DetailReview() {
                                     placeholder='Từ khoá tìm kiếm'
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
+                                    onKeyDown={handleSearchKeyDown}
                                     style={{
                                         flex: 1,
                                         border: 'none',
@@ -341,7 +517,13 @@ export default function DetailReview() {
                         </Box>
 
                         {/* Column Headers */}
-                        <Box style={{ display: 'flex', marginBottom: '15px', paddingLeft: generateClamp(4) }}>
+                        <Box
+                            style={{
+                                display: 'flex',
+                                marginBottom: '15px',
+                                paddingLeft: generateClamp(4),
+                            }}
+                        >
                             <Box
                                 style={{
                                     width: generateClamp(354),
@@ -385,7 +567,7 @@ export default function DetailReview() {
                         </Box>
 
                         {/* Tree List */}
-                        <Box 
+                        <Box
                             ref={leftPanelRef}
                             style={{ flex: 1, overflowY: 'auto' }}
                             onScroll={(e) => {
@@ -394,9 +576,9 @@ export default function DetailReview() {
                                 }
                             }}
                         >
-                            {filteredTreeData.map((category) => (
+                            {requestList.map((category) => (
                                 <Box key={category.id}>
-                                    {category.month_items.map((monthItem) =>
+                                    {category.month_items?.map((monthItem) =>
                                         renderMonthItem(monthItem)
                                     )}
                                 </Box>
@@ -407,7 +589,9 @@ export default function DetailReview() {
                     {/* Right Panel - Gantt Chart */}
                     <Box
                         style={{
-                            width: selectedStaff ? generateClamp(677) : `calc(100% - ${generateClamp(753)})`,
+                            width: selectedStaff?.value
+                                ? generateClamp(677)
+                                : `calc(100% - ${generateClamp(753)})`,
                             display: 'flex',
                             flexDirection: 'column',
                             background: 'white',
@@ -417,13 +601,13 @@ export default function DetailReview() {
                     >
                         <Box className='gantt-chart-only'>
                             <GanttPreview
-                                treeData={filteredTreeData}
-                                planPeriod={planPeriod}
+                                treeData={requestList}
+                                planPeriod={dynamicPlanPeriod}
                                 showDetailView={true}
                                 selectedStaff={selectedStaff}
                                 onStaffChange={(value, label) => {
                                     setSelectedStaff(value);
-                                    setSelectedStaffName(label);
+                                    setSelectedStaffName(value.label);
                                 }}
                                 expandedState={expandedItems}
                                 onExpandChange={setExpandedItems}
@@ -439,7 +623,7 @@ export default function DetailReview() {
                     </Box>
 
                     {/* Workload Control Panel */}
-                    {selectedStaff && (
+                    {selectedStaff?.value && (
                         <Box
                             style={{
                                 width: generateClamp(288),
@@ -455,18 +639,38 @@ export default function DetailReview() {
                                 marginLeft: generateClamp(12),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16), fontWeight: '600', color: '#151515' }}>
+                            <Box
+                                style={{
+                                    fontSize: generateClamp(16),
+                                    fontWeight: '600',
+                                    color: '#151515',
+                                }}
+                            >
                                 Kiểm soát khối lượng công việc
                             </Box>
 
-                            <Box style={{ display: 'flex', gap: generateClamp(6), alignItems: 'center' }}>
+                            <Box
+                                style={{
+                                    display: 'flex',
+                                    gap: generateClamp(6),
+                                    alignItems: 'center',
+                                }}
+                            >
                                 <img
-                                    style={{ width: generateClamp(38), height: generateClamp(38), borderRadius: '50%' }}
+                                    style={{
+                                        width: generateClamp(38),
+                                        height: generateClamp(38),
+                                        borderRadius: '50%',
+                                    }}
                                     src='https://flagcdn.com/w320/vn.png'
                                     alt='avatar'
                                 />
                                 <Box
-                                    style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(4) }}
+                                    style={{
+                                        display: 'flex',
+                                        flexDirection: 'column',
+                                        gap: generateClamp(4),
+                                    }}
                                 >
                                     <Box
                                         style={{
@@ -475,15 +679,21 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {selectedStaffName || 'Nhân viên'}
+                                        {selectedStaffName}
                                     </Box>
                                     <Box style={{ fontSize: generateClamp(12), color: '#1C2D44' }}>
-                                        Nhân viên
+                                        {selectedStaff?.position}
                                     </Box>
                                 </Box>
                             </Box>
 
-                            <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(16) }}>
+                            <Box
+                                style={{
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: generateClamp(16),
+                                }}
+                            >
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
                                         Tổng số công việc
@@ -499,7 +709,13 @@ export default function DetailReview() {
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                    <Box style={{ fontSize: generateClamp(14), color: '#151515', width: generateClamp(159) }}>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(14),
+                                            color: '#151515',
+                                            width: generateClamp(159),
+                                        }}
+                                    >
                                         Định mức công việc chuyên môn
                                     </Box>
                                     <Box
@@ -509,7 +725,7 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {workloadData.professionalWorkRate}%
+                                        {selectedStaff?.proWorkStandard}%
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -523,7 +739,10 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {`${Math.floor(workloadData.plannedWorkload / 60)}h${String(workloadData.plannedWorkload % 60).padStart(2, '0')}p`}
+                                        {/* {`${Math.floor(workloadData.plannedWorkload / 60)}h${String(
+                                            workloadData.plannedWorkload % 60
+                                        ).padStart(2, '0')}p`} */}
+                                        {selectedStaff?.jobStandard}
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -537,7 +756,10 @@ export default function DetailReview() {
                                             color: '#005FAF',
                                         }}
                                     >
-                                        {`${Math.floor(workloadData.actualWorkload / 60)}h${String(workloadData.actualWorkload % 60).padStart(2, '0')}p`}
+                                        {/* {`${Math.floor(workloadData.actualWorkload / 60)}h${String(
+                                            workloadData.actualWorkload % 60
+                                        ).padStart(2, '0')}p`} */}
+                                        {selectedStaff?.actualStandard}
                                     </Box>
                                 </Box>
                                 <Box
@@ -560,13 +782,28 @@ export default function DetailReview() {
                                             style={{
                                                 fontSize: generateClamp(16),
                                                 fontWeight: '600',
-                                                color: workloadData.actualWorkload > workloadData.plannedWorkload ? '#EE0000' : '#005FAF',
+                                                color:
+                                                    workloadData.actualWorkload >
+                                                    workloadData.plannedWorkload
+                                                        ? '#EE0000'
+                                                        : '#005FAF',
                                             }}
                                         >
-                                            {Math.round((workloadData.actualWorkload / workloadData.plannedWorkload) * 100)}%
+                                            {/* {Math.round(
+                                                (workloadData.actualWorkload /
+                                                    workloadData.plannedWorkload) *
+                                                    100
+                                            )} */}
+                                            {selectedStaff?.standardPercent}%
                                         </Box>
-                                        {workloadData.actualWorkload > workloadData.plannedWorkload && (
-                                            <Box style={{ fontSize: generateClamp(14), color: '#EE0000' }}>
+                                        {workloadData.actualWorkload >
+                                            workloadData.plannedWorkload && (
+                                            <Box
+                                                style={{
+                                                    fontSize: generateClamp(14),
+                                                    color: '#EE0000',
+                                                }}
+                                            >
                                                 Quá tải
                                             </Box>
                                         )}
@@ -589,16 +826,45 @@ export default function DetailReview() {
                         alignItems: 'center',
                     }}
                 >
-                    <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(4) }}>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: generateClamp(24) }}>
-                            <Box style={{ fontSize: generateClamp(16), width: generateClamp(130) }}>Tổng định mức</Box>
-                            <Box style={{ color: '#005FAF', fontSize: generateClamp(18), fontWeight: '600' }}>
-                                {`${Math.floor(totalSummaryData.totalPlannedWorkload / 60)}h${String(totalSummaryData.totalPlannedWorkload % 60).padStart(2, '0')}p`}
+                    <Box
+                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(4) }}
+                    >
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: generateClamp(24),
+                            }}
+                        >
+                            <Box style={{ fontSize: generateClamp(16), width: generateClamp(130) }}>
+                                Tổng định mức
+                            </Box>
+                            <Box
+                                style={{
+                                    color: '#005FAF',
+                                    fontSize: generateClamp(18),
+                                    fontWeight: '600',
+                                }}
+                            >
+                                {`${Math.floor(
+                                    totalSummaryData.totalPlannedWorkload / 60
+                                )}h${String(totalSummaryData.totalPlannedWorkload % 60).padStart(
+                                    2,
+                                    '0'
+                                )}p`}
                             </Box>
                         </Box>
-                        <Box style={{ display: 'flex', alignItems: 'center', gap: generateClamp(24) }}>
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: generateClamp(24),
+                            }}
+                        >
                             <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % định mức</Box>
-                            <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>{totalSummaryData.totalPercentage.toFixed(2)}%</Box>
+                            <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
+                                {totalSummaryData.totalPercentage.toFixed(2)}%
+                            </Box>
                         </Box>
                     </Box>
                     <Box style={{ display: 'flex', gap: generateClamp(18) }}>
@@ -655,6 +921,7 @@ export default function DetailReview() {
 
                 <AddTaskMenu
                     anchorEl={addTaskMenuAnchor}
+                    taskId={selectedTaskId}
                     onClose={() => setAddTaskMenuAnchor(null)}
                     onSelect={handleMenuSelect}
                 />

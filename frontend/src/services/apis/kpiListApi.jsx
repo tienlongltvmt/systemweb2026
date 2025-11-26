@@ -27,7 +27,10 @@ import {
     API_UPDATE_ASSIGN,
     API_ASINGN_CREATE_REQUEST,
     API_ASIGN_CREATE_NEW_VERSION,
-    API_ASIGN_DELETE
+    API_ASIGN_DELETE,
+    API_GET_REQUEST_LIST,
+    API_GET_EMPLOYEE_LIST,
+    API_GET_KPI_EMPLOYEE_LIST
 } from '@services/types/apiEndPoint';
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
@@ -147,4 +150,16 @@ export const createNewVersionApi = (data) => {
 // Xóa bảng giao
 export const deleteAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_ASIGN_DELETE, data);
-}
+};
+
+export const getRequestListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_REQUEST_LIST, data);
+};
+
+export const getEmployeeListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_EMPLOYEE_LIST, data);
+};
+
+export const getKPIEmployeeListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_KPI_EMPLOYEE_LIST, data);
+};

@@ -16,6 +16,7 @@ const HeaderSearch = (props) => {
 
     useEffect(() => {
         const handleEnterKey = (event) => {
+            console.log(event)
             if (event.code === 'Enter' || event.code === 'NumpadEnter') {
                 const target = event.target;
                 const isTextarea = target.tagName === 'TEXTAREA';
