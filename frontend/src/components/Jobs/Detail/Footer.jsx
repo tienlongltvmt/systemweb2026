@@ -135,7 +135,10 @@ const Footer = (props) => {
         if (action === 'adjust_sla') {
             return openDialog(action);
         }
-        if (action && id) setReload(true);
+        // Chỉ reload khi action === true (thành công) - không reload khi click "Hủy" (action = undefined)
+        if (action === true && id) {
+            setReload(true);
+        }
     };
 
     const openDialog = (key, name) => {
