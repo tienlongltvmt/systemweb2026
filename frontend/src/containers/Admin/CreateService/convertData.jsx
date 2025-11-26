@@ -51,6 +51,7 @@ export const convertData = (data) => {
         name_request: `${_.get(data, 'name_request', '')}`, // tieu de,
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'request_text_html', ''), //mo ta cong viec,
+        expect_work_result: `${_.get(data, 'expect_work_result', '')}`, // ket qua can dat duoc
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),

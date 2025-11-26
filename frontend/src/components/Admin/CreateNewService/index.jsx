@@ -474,6 +474,11 @@ const NewServiceComponent = (props) => {
                 setValue('request_text', oldRequestTextValidate);
                 setValue('request_text_validate', oldRequestTextValidate);
             }
+            // Set expect_work_result từ dataClone
+            const expectWorkResult = dataClone?.expect_work_result || dataClone?.clone_request?.expect_work_result;
+            if (expectWorkResult) {
+                setValue('expect_work_result', expectWorkResult);
+            }
             setValue('isUnitCode', requireUnitCode);
 
             // init urgency/impact from clone
