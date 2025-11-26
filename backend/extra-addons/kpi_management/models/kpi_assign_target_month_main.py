@@ -295,11 +295,11 @@ class KPIAssignTargetMonthMain(models.Model):
             'records': employee_list_data,
         }
 
-    def get_kpi_employee_list(self, kpi_employee_id, employee_id,
+    def get_kpi_employee_list(self, kpi_employee_id, user_id,
                               obj_month_item_id):
         assign_employee_items = self.env[
             'kpi.assign.employee.month.item'].search(
-            [('employee_id', '=', employee_id),
+            [('employee_id.user_id', '=', user_id),
              ('kpi_employee_id', '=', kpi_employee_id),
              ('objective_month_item_id', '=', obj_month_item_id)])
         data = []

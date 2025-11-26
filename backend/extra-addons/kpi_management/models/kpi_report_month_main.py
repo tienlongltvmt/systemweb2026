@@ -3,6 +3,8 @@
 from odoo import fields, models, api, _
 from odoo.exceptions import ValidationError
 from odoo.osv import expression
+from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class KPIReportMonthMain(models.Model):
@@ -35,11 +37,11 @@ class KPIReportMonthMain(models.Model):
         [('employee', 'Cá nhân'), ('department', 'Đơn vị')],
         string='Loại báo cáo', required=True)
     kpi_assign_target_id = fields.Many2one('kpi.assign.target.month.main',
-                                       string='Bảng giao việc chi tiết',
-                                       index=True)
-    kpi_assign_employee_id = fields.Many2one('kpi.assign.employee.month.main',
-                                           string='Bảng phân bổ chỉ tiêu cá nhân',
+                                           string='Bảng giao việc chi tiết',
                                            index=True)
+    kpi_assign_employee_id = fields.Many2one('kpi.assign.employee.month.main',
+                                             string='Bảng phân bổ chỉ tiêu cá nhân',
+                                             index=True)
 
     request_item_ids = fields.One2many('kpi.report.request.month.item',
                                        'kpi_report_id',
@@ -53,6 +55,13 @@ class KPIReportMonthMain(models.Model):
                                        self)._get_published_model_action()
         published_model_action.extend([
             'check_create_employee_report',
+            'create_employee_report',
+            'get_detail',
+            'action_delete',
+            'action_submit',
+            'action_approve',
+            'action_update',
+            'get_list',
         ])
         return published_model_action
 
@@ -61,6 +70,20 @@ class KPIReportMonthMain(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'check_create_employee_report': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'create_employee_report': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'get_detail': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_delete': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_submit': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_approve': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_update': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'get_list': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -106,16 +129,17 @@ class KPIReportMonthMain(models.Model):
             )
             requests_data = self.get_employee_requests(assign_target.id,
                                                        employee.user_id.id,
-                                                       prev_period, current_period,
+                                                       prev_period,
+                                                       current_period,
                                                        next_period)
-            employee_kpi_data = self.get_employee_kpi(assign_employee.id,
-                                                           employee.id)
+            kpi_data = self.get_kpi_list(assign_employee.id,
+                                         employee.id)
             data = {
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
                 'kpi_assign_employee_id': assign_employee.id,
                 'requests_data': requests_data,
-                'employee_kpi_data': employee_kpi_data,
+                'kpi_data': kpi_data,
             }
         else:
             if exist_record.state == 'draft':
@@ -159,7 +183,7 @@ class KPIReportMonthMain(models.Model):
              ('report_period_id', 'in', report_period_ids),
              ('request_id.request_progress', '<', 100)])
 
-        objective_month_item_data = {}  # cache report period data
+        objective_month_item_data = {}  # cache objective item data
         prev_period_requests = []
         current_period_requests = []
         next_period_requests = []
@@ -193,8 +217,8 @@ class KPIReportMonthMain(models.Model):
             'next_period': next_period_requests,
         }
 
-    def get_employee_kpi(self, kpi_assign_employee_id, employee_id):
-        employee_kpi_data = {'professional': []}
+    def get_kpi_list(self, kpi_assign_employee_id, employee_id):
+        kpi_data = {'professional': []}
         assign_employee_items = self.env[
             'kpi.assign.employee.month.item'].search(
             [('kpi_employee_id', '=', kpi_assign_employee_id),
@@ -209,14 +233,14 @@ class KPIReportMonthMain(models.Model):
                         'id': item.kpi_id.kpi_unit_id.id,
                         'name': item.kpi_id.kpi_unit_id.name,
                     }
-                employee_kpi_data['professional'].append({
+                kpi_data['professional'].append({
                     'id': item.kpi_id.id,
                     'name': item.kpi_id.kpi_name or '',
                     'code': item.kpi_id.kpi_code or '',
                     'assign_ratio': 0,  # todo compute Trọng số
                     'target_amount': 0,  # todo compute Chỉ tiêu giao
                     'assign_amount': item.assign_amount,
-                    'system_amount': 0,  # todo compute tgiá trị hệ thống
+                    'system_amount': 0,  # todo compute giá trị hệ thống
                     'progress': 0,  # todo compute tiến độ CV
                     'completion_rate': 0,  # todo compute % hoàn thành
                     'uom': kpi_unit_data[item.kpi_id.kpi_unit_id.id]
@@ -225,19 +249,19 @@ class KPIReportMonthMain(models.Model):
                 has_employee_kpi = item.is_employee_kpi
                 has_manager_kpi = item.is_manager_kpi
         if has_employee_kpi:
-            employee_kpi_data['personal'] = []
+            kpi_data['personal'] = []
             employee_kpi_records = self.env['kpi.masterdata.kpi'].search(
                 [('kpi_category_id.category_type', '=', 'employee')])
             for kpi in employee_kpi_records:
-                employee_kpi_data['personal'].append(self.prepare_kpi_data(kpi))
+                kpi_data['personal'].append(self.prepare_kpi_data(kpi))
         if has_manager_kpi:
-            employee_kpi_data['management'] = []
+            kpi_data['management'] = []
             management_kpi_records = self.env['kpi.masterdata.kpi'].search(
                 [('kpi_category_id.category_type', '=', 'management')])
             for kpi in management_kpi_records:
-                employee_kpi_data['management'].append(
+                kpi_data['management'].append(
                     self.prepare_kpi_data(kpi))
-        return employee_kpi_data
+        return kpi_data
 
     def prepare_kpi_data(self, kpi):
         return {
@@ -246,4 +270,313 @@ class KPIReportMonthMain(models.Model):
             'code': kpi.kpi_code or '',
             'ratio': kpi.ratio,
             'completion_rate': 0,  # todo compute % hoàn thành
+        }
+
+    def create_employee_report(self, data, submit=False):
+        report_period_id = data.get('report_period_id', False)
+        employee_id = data.get('employee_id', False)
+        action_case = self.check_create_employee_report(employee_id,
+                                                        report_period_id)
+        if action_case.get('case', 0) != 3:
+            raise ValidationError('Không thể tạo mới Bảng phân bổ chỉ tiêu!')
+        create_val = {
+            'code': data.get('code', False),
+            'name': data.get('name', False),
+            'report_type': 'employee',
+            'report_period_id': report_period_id,
+            'kpi_assign_target_id': data.get('kpi_assign_target_id', False),
+            'kpi_assign_employee_id': data.get('kpi_assign_employee_id', False),
+            'employee_id': employee_id,
+        }
+        request_vals = []
+        kpi_vals = []
+        requests_data = data.get('requests_data', [])
+        kpi_data = data.get('kpi_data', [])
+        for request_item in requests_data:
+            item_val = {
+                'request_id': request_item.get('request_id', False),
+                'objective_month_item_id': request_item.get(
+                    'objective_month_item_id', False),
+                'report_period_id': request_item.get('report_period_id', False),
+                'note': request_item.get('note', False),
+            }
+            request_vals.append((0, 0, item_val))
+        for kpi_item in kpi_data:
+            item_val = {
+                'kpi_id': kpi_item.get('kpi_id', False),
+                'actual_amount': kpi_item.get('actual_amount', 0),
+                'note': kpi_item.get('note', False),
+            }
+            kpi_vals.append((0, 0, item_val))
+        create_val['request_item_ids'] = request_vals
+        create_val['kpi_item_ids'] = kpi_vals
+        record = self.create(create_val)
+        if submit:
+            record.action_submit()
+        return {
+            'record': record.get_detail()
+        }
+
+    def get_general_data(self):
+        result = {
+            'id': self.id,
+            'state': self.state or '',
+            'name': self.name or '',
+            'code': self.code or '',
+            'report_type': self.report_type,
+            'report_period_id': self.report_period_id.get_detail(),
+            'monthly_period_id': self.monthly_period_id.get_detail(),
+            'yearly_period_id': self.monthly_period_id.yearly_period_id.get_detail(),
+            'create_date': self.create_date or '',
+            'create_uid': {
+                'id': self.create_uid.id or 0,
+                'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
+            'department_id': {
+                'id': self.department_id.id if self.department_id else 0,
+                'name': self.department_id.name if self.department_id else '',
+                'code': self.department_id.code if self.department_id else '',
+            },
+            'employee_id': {
+                'id': self.employee_id.id if self.employee_id else 0,
+                'name': self.employee_id.name if self.employee_id else '',
+                'code': self.employee_id.barcode if self.employee_id else '',
+            },
+            'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
+            'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,
+        }
+        return result
+
+    def get_detail(self):
+        data = self.get_general_data()
+
+        self.request_item_ids.mapped('request_id')
+        self.request_item_ids.mapped('objective_month_item_id')
+        self.request_item_ids.mapped('report_period_id')
+        self.kpi_item_ids.mapped('kpi_id')
+
+        current_period = self.report_period_id
+        prev_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '<', current_period.sequence)],
+            order='sequence desc',
+            limit=1
+        )
+        next_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '>', current_period.sequence)],
+            order='sequence asc',
+            limit=1
+        )
+        objective_month_item_data = {}  # cache objective item data
+        prev_period_requests = []
+        current_period_requests = []
+        next_period_requests = []
+        for request_item in self.request_item_ids:
+            if request_item.objective_month_item_id.id not in objective_month_item_data:
+                objective_month_item_data[
+                    request_item.objective_month_item_id.id] = {
+                    'id': request_item.objective_month_item_id.id,
+                    'name': request_item.objective_month_item_id.month_objective_name or '',
+                    'code': request_item.objective_month_item_id.month_objective_code or '',
+                }
+            item_data = {
+                'request_id': self._get_request_general_data(
+                    request_item.request_id),
+                'objective_month_item_id': objective_month_item_data[
+                    request_item.objective_month_item_id.id],
+                'note': request_item.note or '',
+                'item_id': request_item.id,
+            }
+            if request_item.report_period_id.id == current_period.id:
+                current_period_requests.append(item_data)
+            elif request_item.report_period_id.id == prev_period.id:
+                prev_period_requests.append(item_data)
+            elif request_item.report_period_id.id == next_period.id:
+                next_period_requests.append(item_data)
+        data['requests_data'] = {
+            "prev_period": prev_period_requests,
+            "current_period": current_period_requests,
+            "next_period": next_period_requests,
+        }
+        professional_kpi_data = []
+        personal_kpi_data = []
+        management_kpi_data = []
+        kpi_unit_data = {}  # cache kpi unit
+        for kpi_item in self.kpi_item_ids:
+            if kpi_item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
+                kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id] = {
+                    'id': kpi_item.kpi_id.kpi_unit_id.id,
+                    'name': kpi_item.kpi_id.kpi_unit_id.name,
+                }
+            if kpi_item.kpi_id.kpi_category_id.category_type == 'professional':
+                professional_kpi_data.append({
+                    'item_id': kpi_item.id,
+                    'id': kpi_item.kpi_id.id,
+                    'name': kpi_item.kpi_id.kpi_name or '',
+                    'code': kpi_item.kpi_id.kpi_code or '',
+                    'assign_ratio': 0,  # todo compute Trọng số
+                    'target_amount': 0,  # todo compute Chỉ tiêu giao
+                    'assign_amount': 0,  # todo compute giá trị giao
+                    'system_amount': 0,  # todo compute giá trị hệ thống
+                    'progress': 0,  # todo compute tiến độ CV
+                    'completion_rate': 0,  # todo compute % hoàn thành
+                    'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
+                    'actual_amount': kpi_item.actual_amount,
+                    'note': kpi_item.note or '',
+                })
+            elif kpi_item.kpi_id.kpi_category_id.category_type in ['employee',
+                                                                   'management']:
+                kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)
+                kpi_data['actual_amount'] = kpi_item.actual_amount
+                kpi_data['note'] = kpi_item.note or ''
+                kpi_data['item_id'] = kpi_item.id
+                if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
+                    personal_kpi_data.append(kpi_data)
+                else:
+                    management_kpi_data.append(kpi_data)
+
+        data['kpi_data'] = {
+            "professional": professional_kpi_data,
+            "personal": personal_kpi_data,
+            "management": management_kpi_data,
+        }
+        return data
+
+    def action_delete(self, record_id):
+        """
+            Delete a draft record.
+            Uses browse() instead of search() for better performance.
+        """
+        if not record_id:
+            raise ValidationError('Thiếu dữ liệu ID bản ghi!')
+
+        record = self.browse(record_id)
+        if not record.exists():
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if record.state != 'draft':
+            raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
+
+        record.unlink()
+        return record_id
+
+    def action_submit(self):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể Trình duyệt bản ghi ở trạng thái đang soạn thảo!')
+
+        self.write({
+            'state': 'sent',
+        })
+        return self.id
+
+    def action_approve(self):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'sent':
+            raise ValidationError(
+                'Chỉ có thể Duyệt bản ghi ở trạng thái Chờ duyệt!')
+
+        self.write({
+            'state': 'approve',
+        })
+        return self.id
+
+    def action_update(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể chỉnh sửa bản ghi ở trạng thái đang soạn thảo!')
+        requests_data_vals = data.get('requests_data', [])
+        kpi_data_vals = data.get('kpi_data', [])
+
+        request_item_records = {item.id: item for item in self.request_item_ids}
+        kpi_item_records = {item.id: item for item in self.kpi_item_ids}
+        request_items_to_update = []
+        kpi_items_to_update = []
+
+        for request_item_val in requests_data_vals:
+            item_id = request_item_val.get('item_id', False)
+            item_update_val = {
+                'note': request_item_val.get('note', False)
+            }
+            request_items_to_update.append((item_id, item_update_val))
+        for kpi_item_val in kpi_data_vals:
+            item_id = kpi_item_val.get('item_id', False)
+            item_update_val = {
+                'actual_amount': kpi_item_val.get('actual_amount', 0),
+                'note': kpi_item_val.get('note', False),
+            }
+            kpi_items_to_update.append((item_id, item_update_val))
+
+        for r_item_id, vals in request_items_to_update:
+            request_item_records[r_item_id].write(vals)
+        for k_item_id, vals in kpi_items_to_update:
+            kpi_item_records[k_item_id].write(vals)
+
+        if submit:
+            self.action_confirm()
+        return {
+            'record': self.get_detail()
+        }
+
+    def get_list(self, filter_conditions, limit=20, page=1,
+                 sort='create_date DESC'):
+        keyword = filter_conditions.get('keyword', False)
+        department_ids = filter_conditions.get('department_ids', False)
+        employee_ids = filter_conditions.get('employee_ids', False)
+        report_period_ids = filter_conditions.get('report_period_ids', False)
+        state_list = filter_conditions.get('state_list', False)
+        report_type = filter_conditions.get('report_type', False)
+        from_date_str = filter_conditions.get('from_date', False)
+        to_date_str = filter_conditions.get('to_date', False)
+        create_uid = filter_conditions.get('create_uid', [])
+        domain = []
+        if keyword:
+            domain.extend(
+                ['|', ('code', 'ilike', keyword.strip()),
+                 ('name', 'ilike', keyword.strip())])
+        if department_ids:
+            domain.extend(['|', ('department_id', 'in', department_ids),
+                           ('employee_id.department_id', 'in', department_ids)])
+        if employee_ids:
+            domain.extend([('employee_id', 'in', employee_ids)])
+        if report_type:
+            domain.extend([('report_type', '=', report_type)])
+        if report_period_ids:
+            domain.extend([('report_period_id', 'in', report_period_ids)])
+        if state_list:
+            domain.extend([('state', 'in', state_list)])
+        if create_uid:
+            domain.extend([('create_uid', 'in', create_uid)])
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        if from_date_str:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
+            domain.extend([('create_date', '>=', from_date)])
+        if to_date_str:
+            to_date = datetime.strptime(to_date_str,
+                                        '%Y-%m-%d') + relativedelta(
+                days=1) - diff_tz
+            domain.extend([('create_date', '<', to_date)])
+        offset = limit * (page - 1)
+        records = self.search(domain, offset=offset, limit=limit, order=sort)
+        total_record = self.search_count(domain)
+
+        records.mapped('department_id')
+        records.mapped('employee_id')
+        records.mapped('report_period_id')
+        records.mapped('create_uid')
+
+        data = []
+        for record in records:
+            record_data = record.get_general_data()
+            data.append(record_data)
+        return {
+            'records': data,
+            'total_record': total_record,
         }
