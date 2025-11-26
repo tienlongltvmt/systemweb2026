@@ -133,7 +133,7 @@ import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentRepo
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
-import RequestAssignList from '@components/Admin/Review/TargetList';
+import RequestAssignList from '@components/Admin/Review/RequestAssignList';
 export const ADMIN_ROUTES = [
     {
         id: 1026,
@@ -1178,7 +1178,7 @@ export const ADMIN_ROUTES = [
         component: VideosList,
     },
     {
-        id: 2000,
+        id: 804,
         pathRoute: PATH_ROUTE.requestAssignConfig,
         name: 'Bảng giao việc chi tiết',
         exact: true,
