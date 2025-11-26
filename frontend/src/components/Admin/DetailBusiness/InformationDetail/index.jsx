@@ -136,7 +136,7 @@ const InfoDetailComponent = (props) => {
                     budgetInfo?.length > 0 &&
                     budgetInfo[0] &&
                     budgetInfo[0]?.fund_id.name !== budgetInfo[0]?.request_id?.name && (
-                      <ItemInfo title="Tờ trình liên quan" valueText={budgetInfo[0]?.fund_id?.name} />
+                      <ItemInfo title="Tờ trình liên quan" valueText={budgetInfo[0]?.fund_id?.name} /> 
                     )}
                 </Grid>
                 {processWork?.can_edit_fund && <ButtonAccept title={'Chỉnh sửa'} styleCustom={styleCustomSubmit} onClick={handleChangeEditPage} />}
