@@ -293,7 +293,7 @@ const TableCustomDynamic = (props) => {
                       <TableCell align="right">
                         <NumericInputField
                           isNoLabel
-                          title="Giá trị tạm ứng của hồ sơ liên quan"
+                          title="Giá trị tạm ứng của tờ trình liên quan"
                           control={control}
                           type="number"
                           readOnly={true}
