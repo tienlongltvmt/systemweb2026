@@ -288,47 +288,35 @@ export default function GoalTableView(props) {
         // Build data cho từng function/task
         const result = [];
         
-        // Duyệt qua tất cả function/task có trong listMissionFunction
-        const flattenTasks = (tasks, level = 0) => {
-            const flattened = [];
-            (tasks || []).forEach(task => {
-                flattened.push(task);
-                // API mới dùng type_data thay vì children
-                if (task.type_data && task.type_data.length > 0) {
-                    flattened.push(...flattenTasks(task.type_data, level + 1));
-                } else if (task.children && task.children.length > 0) {
-                    // Fallback cho API cũ
-                    flattened.push(...flattenTasks(task.children, level + 1));
-                }
-            });
-            return flattened;
+        // Helper: Tính số lượng mục tiêu năm cho task (giống logic ở màn create/edit)
+        // - Nếu task là CHA và có type_data: count = tổng count của các CON
+        // - Nếu task là CHA và không có type_data: count = số mục tiêu năm của chính nó
+        // - Nếu task là CON: count = số mục tiêu năm của chính nó
+        const calculateObjectiveCount = (taskId) => {
+            return (groupedByType[taskId] || []).length;
         };
         
-        const allTasks = flattenTasks(listMissionFunction);
-        
-        // Helper: Tính số lượng mục tiêu năm cho task (bao gồm cả children)
-        const calculateCount = (task) => {
-            let count = (groupedByType[task.id] || []).length;
-            
-            // Nếu task có type_data (children), cộng thêm count của children
-            if (task.type_data && task.type_data.length > 0) {
-                task.type_data.forEach(child => {
-                    count += calculateCount(child);
-                });
-            } else if (task.children && task.children.length > 0) {
-                task.children.forEach(child => {
-                    count += calculateCount(child);
-                });
+        const calculateCount = (task, isParent = false) => {
+            // Nếu là CHA và có type_data (children)
+            if (isParent && task.type_data && task.type_data.length > 0) {
+                // Tổng count của tất cả CON
+                return task.type_data.reduce((sum, child) => {
+                    return sum + calculateObjectiveCount(child.id);
+                }, 0);
+            } else if (isParent && task.children && task.children.length > 0) {
+                // Fallback cho API cũ
+                return task.children.reduce((sum, child) => {
+                    return sum + calculateObjectiveCount(child.id);
+                }, 0);
             }
-            
-            return count;
+            // Nếu là CHA không có con hoặc là CON: đếm chính nó
+            return calculateObjectiveCount(task.id);
         };
         
-        allTasks.forEach(task => {
+        // Helper: Transform year goals cho một task
+        const transformYearGoals = (task) => {
             const yearGoals = groupedByType[task.id] || [];
-            
-            // Transform year goals
-            const transformedYearGoals = yearGoals.map(yearObj => {
+            return yearGoals.map(yearObj => {
                 // Transform month data
                 const monthsData = {};
                 (yearObj.detail_data || []).forEach(monthPeriod => {
@@ -351,18 +339,55 @@ export default function GoalTableView(props) {
                     months: monthsData
                 };
             });
+        };
+        
+        // Helper: Duyệt qua tasks và hiển thị cả cha và con (trải ra)
+        const processTasks = (tasks, level = 0) => {
+            if (!tasks || !Array.isArray(tasks)) return;
             
-            // Tính số lượng giống TaskList (bao gồm cả children nếu có)
-            const taskCount = calculateCount(task);
-            
-            // Chỉ thêm vào result nếu có year goals HOẶC cần hiển thị tất cả tasks
-            // Để giống ảnh mẫu, hiển thị tất cả tasks kể cả khi không có year goals
-            result.push({
-                cnnv: `[${task.code}] ${task.name}`,
-                yearGoal: transformedYearGoals,
-                yearGoalCount: taskCount // Số lượng tổng (bao gồm cả children)
+            tasks.forEach(task => {
+                if (!task) return;
+                
+                // Kiểm tra xem task này có phải là CHA không (có type_data hoặc children)
+                const isParent = (task.type_data && task.type_data.length > 0) || (task.children && task.children.length > 0);
+                
+                // Hiển thị task hiện tại (cả cha và con) - LUÔN hiển thị, kể cả khi không có year goals
+                const transformedYearGoals = transformYearGoals(task);
+                const taskCount = calculateCount(task, isParent);
+                
+                // Hiển thị tất cả tasks kể cả khi không có year goals
+                result.push({
+                    cnnv: `[${task.code || ''}] ${task.name || ''}`,
+                    yearGoal: transformedYearGoals,
+                    yearGoalCount: taskCount,
+                    level: level, // Thêm level để có thể style khác nhau nếu cần
+                    taskId: task.id // Thêm taskId để debug
+                });
+                
+                // Nếu có type_data (children), duyệt tiếp để hiển thị children
+                if (task.type_data && task.type_data.length > 0) {
+                    processTasks(task.type_data, level + 1);
+                } else if (task.children && task.children.length > 0) {
+                    // Fallback cho API cũ
+                    processTasks(task.children, level + 1);
+                }
             });
-        });
+        };
+        
+        // Duyệt qua tất cả function/task có trong listMissionFunction (trải cả cha và con)
+        // Đảm bảo listMissionFunction là mảng và có data
+        if (listMissionFunction && Array.isArray(listMissionFunction) && listMissionFunction.length > 0) {
+            // listMissionFunction có cấu trúc: [{id, name, code, type_data: [...]}, ...]
+            // Mỗi item là một service, và type_data chứa các request_types (CHA)
+            // Mỗi request_type trong type_data có thể có children (type_data hoặc children)
+            listMissionFunction.forEach(serviceItem => {
+                if (serviceItem && serviceItem.type_data && Array.isArray(serviceItem.type_data)) {
+                    // Duyệt qua tất cả request_types (CHA) trong service này
+                    // Sử dụng processTasks để duyệt đệ quy cả CHA và CON
+                    processTasks(serviceItem.type_data, 0);
+                }
+            });
+        }
         
         return result.length > 0 ? result : data; // Fallback về data tĩnh nếu không có
     }, [objectiveData, listMissionFunction, targetMonthList]);
@@ -508,6 +533,7 @@ export default function GoalTableView(props) {
 
                     <TableBody>
                         {transformedData.map((row, i) => {
+                            // LUÔN hiển thị tất cả tasks, kể cả khi không có year goals
                             const goals = Array.isArray(row.yearGoal) && row.yearGoal.length > 0
                                 ? row.yearGoal
                                 : [{ title: '', code: '', months: {} }];
@@ -528,7 +554,7 @@ export default function GoalTableView(props) {
                                     }
                                 });
                                 
-                                // Nếu không có mục tiêu tháng, vẫn tạo 1 row để hiển thị mục tiêu năm
+                                // Nếu không có mục tiêu tháng, vẫn tạo 1 row để hiển thị mục tiêu năm (hoặc row trống nếu không có)
                                 if (monthGoalsList.length === 0) {
                                     flattenedRows.push({
                                         goal: goal,
@@ -537,7 +563,6 @@ export default function GoalTableView(props) {
                                     });
                                 } else {
                                     // Mỗi mục tiêu tháng = 1 row
-                                    // Chỉ tạo row nếu có ít nhất 1 mục tiêu tháng
                                     monthGoalsList.forEach((item) => {
                                         flattenedRows.push({
                                             goal: goal,
@@ -548,19 +573,9 @@ export default function GoalTableView(props) {
                                 }
                             });
                             
-                            // Loại bỏ các row trống (không có mục tiêu tháng và không có mục tiêu năm)
-                            // Chỉ giữ lại row nếu có ít nhất 1 mục tiêu tháng hoặc có mục tiêu năm hợp lệ
-                            const validFlattenedRows = flattenedRows.filter(flatRow => {
-                                // Có mục tiêu tháng
-                                if (flatRow.monthGoalsList && flatRow.monthGoalsList.length > 0) {
-                                    return true;
-                                }
-                                // Có mục tiêu năm hợp lệ (có title hoặc code)
-                                if (flatRow.goal && (flatRow.goal.title || flatRow.goal.code)) {
-                                    return true;
-                                }
-                                return false;
-                            });
+                            // HIỂN THỊ TẤT CẢ ROWS, kể cả khi không có mục tiêu năm hoặc mục tiêu tháng
+                            // Không filter bất kỳ row nào để đảm bảo hiển thị tất cả tasks (CHA và CON)
+                            const validFlattenedRows = flattenedRows;
                             
                             // Tính rowSpan cho CNNV (tổng số row của CNNV này)
                             const cnnvRowSpan = validFlattenedRows.length;

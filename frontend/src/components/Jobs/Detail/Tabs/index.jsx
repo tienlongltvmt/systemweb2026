@@ -320,7 +320,7 @@ const Tabs = (props, ref) => {
                   }}
                   >
                     <img src={icons?.EmptyListReturn}/>
-                    Không có hồ sơ liên quan
+                    Không có Tờ trình liên quan 
                   </div>
                 } */}
                 </>

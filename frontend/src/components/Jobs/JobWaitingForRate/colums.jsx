@@ -60,7 +60,7 @@ export const columns =
         },
         {
             id: 4,
-            title: 'Mã tờ trình/Công việc',
+            title: 'Mã tờ trình',
             key: 'name',
             minWidth: 200,
             render: (row) => {

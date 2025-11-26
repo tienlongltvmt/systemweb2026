@@ -459,8 +459,8 @@ const ProfileInfomation = (props) => {
                     <Grid md={4} xs={12} className={classes.GridFiled}>
                         <TextFieldDefault
                             isNoLabel={false}
-                            title="Hồ sơ liên quan"
-                            placeholder="Nhập mã tờ trình liên quan"
+                            title="Tờ trình liên quan"
+                            placeholder="Nhập mã tờ trình liên quan" 
                             control={control}
                             name="related_fund_id"
                             disabled={isReadOnly}
