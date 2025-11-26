@@ -166,10 +166,13 @@ export default function ObjectiveDetailView() {
             }
             
             // Load list mission function
+            // Cần truyền objective_id để lấy đầy đủ data (bao gồm cả CON)
             if (serviceId) {
                 const params = {
                     login: userInfo.login,
                     params: {
+                        objective_id: id && id !== 'null' ? Number(id) : false,
+                        include_objectives: true,
                         filter_conditions: {
                             keyword: '',
                             service_ids: serviceIds,

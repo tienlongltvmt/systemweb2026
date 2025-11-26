@@ -1,0 +1,664 @@
+import React, { useEffect, useState, useMemo, useRef } from 'react';
+import { Box } from '@material-ui/core';
+import MainLayout from '@commons/MainLayout';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { useDispatch } from 'react-redux';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { planPeriod, treeData, workloadData, totalSummaryData } from './mockData';
+import AddTaskMenu from './AddTaskMenu';
+import './index.scss';
+import { generateClamp } from './constant';
+import GanttPreview from './CustomeGanttTimeline/GanttPreview';
+
+const ROW_HEIGHT = 36; // Shared row height in pixels
+
+export default function DetailReview() {
+    const dispatch = useDispatch();
+    const [expandedItems, setExpandedItems] = useState(() => {
+        const initialState = {};
+        treeData.forEach((category) => {
+            initialState[category.id] = true;
+            category.month_items?.forEach((monthItem) => {
+                initialState[monthItem.id] = true;
+                monthItem.requests?.forEach((request) => {
+                    initialState[request.id] = true;
+                });
+            });
+        });
+        return initialState;
+    });
+    const [searchTerm, setSearchTerm] = useState('');
+    const [selectedStaff, setSelectedStaff] = useState('');
+    const [selectedStaffName, setSelectedStaffName] = useState('');
+    const [showDraftStatus, setShowDraftStatus] = useState(false);
+    const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
+    const leftPanelRef = useRef(null);
+    const ganttRef = useRef(null);
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWH', path: '/home-page' },
+                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.planConfig },
+                { label: 'Giao chỉ tiêu theo công việc' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
+    const toggleExpand = (id) => {
+        setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
+
+    const handleAddTask = (e, request) => {
+        e.stopPropagation();
+        setAddTaskMenuAnchor(e.currentTarget);
+        console.log('Add task clicked for:', request);
+    };
+
+    const handleMenuSelect = (menuId) => {
+        console.log('Menu selected:', menuId);
+    };
+
+    const renderRequest = (request, level = 0) => {
+        const isExpanded = expandedItems[request.id];
+        const hasChildren = request.children && request.children.length > 0;
+        const isCmsType = request.type === 'cms';
+
+        return (
+            <React.Fragment key={request.id}>
+                <Box
+                    onClick={() => hasChildren && toggleExpand(request.id)}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: 0,
+                        height: `${ROW_HEIGHT}px`,
+                        boxSizing: 'border-box',
+                        marginBottom: '8px',
+                        cursor: hasChildren ? 'pointer' : 'default',
+                    }}
+                >
+                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(16) }}>
+                        {hasChildren && (
+                            <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                                <path
+                                    d={
+                                        isExpanded
+                                            ? 'M5.33 8L10 12.67L14.67 8'
+                                            : 'M8 5.33L12.67 10L8 14.67'
+                                    }
+                                    stroke='#151515'
+                                    strokeWidth='1.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        )}
+                    </Box>
+                    <Box
+                        style={{
+                            width: generateClamp(304),
+                            color: '#005FAF',
+                            fontSize: generateClamp(14),
+                            fontWeight: '400',
+                            marginLeft: generateClamp(16),
+                        }}
+                    >
+                        {request.name_request || request.name}
+                    </Box>
+                    <Box style={{ width: generateClamp(121), color: '#151515', fontSize: generateClamp(14) }}>
+                        {!isCmsType && '20h00p'}
+                    </Box>
+                    <Box style={{ width: generateClamp(90), color: '#151515', fontSize: generateClamp(14) }}>
+                        {request.deadline_date
+                            ? new Date(request.deadline_date).toLocaleDateString('vi-VN')
+                            : ''}
+                    </Box>
+                    <Box
+                        style={{
+                            flex: 1,
+                            color: '#677383',
+                            fontSize: generateClamp(14),
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                        }}
+                    >
+                        <Box>{!isCmsType && (request.expect_work_result || 'Hoàn thiện SRS')}</Box>
+                        {isCmsType && !selectedStaff && (
+                            <Box 
+                                onClick={(e) => handleAddTask(e, request)}
+                                style={{ cursor: 'pointer', color: '#005FAF', marginRight: generateClamp(11) }}
+                            >
+                                <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                                    <path
+                                        d='M12 5V19'
+                                        stroke='#005FAF'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                    />
+                                    <path
+                                        d='M5 12H19'
+                                        stroke='#005FAF'
+                                        strokeWidth='2'
+                                        strokeLinecap='round'
+                                    />
+                                </svg>
+                            </Box>
+                        )}
+                    </Box>
+                </Box>
+                {hasChildren &&
+                    isExpanded &&
+                    request.children.map((child) => renderRequest(child, level + 1))}
+            </React.Fragment>
+        );
+    };
+
+    const renderMonthItem = (monthItem) => {
+        const isExpanded = expandedItems[monthItem.id];
+        const hasRequests = monthItem.requests && monthItem.requests.length > 0;
+
+        return (
+            <Box key={monthItem.id}>
+                <Box
+                    onClick={() => hasRequests && toggleExpand(monthItem.id)}
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        padding: 0,
+                        background: '#F2F6FA',
+                        borderRadius: '12px',
+                        height: `${ROW_HEIGHT}px`,
+                        boxSizing: 'border-box',
+                        marginBottom: '8px',
+                        cursor: hasRequests ? 'pointer' : 'default',
+                    }}
+                >
+                    <Box style={{ width: generateClamp(20), display: 'flex', alignItems: 'center', marginLeft: generateClamp(12) }}>
+                        {hasRequests && (
+                            <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                                <path
+                                    d={
+                                        isExpanded
+                                            ? 'M5.33 8L10 12.67L14.67 8'
+                                            : 'M8 5.33L12.67 10L8 14.67'
+                                    }
+                                    stroke='#151515'
+                                    strokeWidth='1.5'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        )}
+                    </Box>
+                    <Box style={{ color: '#151515', fontSize: generateClamp(14), fontWeight: '500', marginLeft: generateClamp(16) }}>
+                        {monthItem.name}
+                    </Box>
+                </Box>
+                {hasRequests && isExpanded && (
+                    <Box>{monthItem.requests.map((request) => renderRequest(request, 0))}</Box>
+                )}
+            </Box>
+        );
+    };
+
+    const filteredTreeData = useMemo(() => {
+        if (!searchTerm.trim()) return treeData;
+        const term = searchTerm.toLowerCase();
+        return treeData
+            .map((category) => ({
+                ...category,
+                month_items: category.month_items
+                    .map((monthItem) => ({
+                        ...monthItem,
+                        requests: monthItem.requests.filter(
+                            (req) =>
+                                req.name?.toLowerCase().includes(term) ||
+                                req.name_request?.toLowerCase().includes(term)
+                        ),
+                    }))
+                    .filter((mi) => mi.requests.length > 0),
+            }))
+            .filter((cat) => cat.month_items.length > 0);
+    }, [treeData, searchTerm]);
+
+    return (
+        <MainLayout>
+            <Box className='detail-review-wrapper'>
+                {/* Header */}
+                <Box style={{ marginBottom: generateClamp(24) }}>
+                    <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}>
+                        <Box style={{ color: '#151515', fontSize: generateClamp(24), fontWeight: '600' }}>
+                            Giao việc chi tiết
+                        </Box>
+                        {showDraftStatus && (
+                            <Box
+                                style={{
+                                    padding: `${generateClamp(6)} ${generateClamp(12)}`,
+                                    background: '#F6F6F6',
+                                    borderRadius: '8px',
+                                    display: 'inline-flex',
+                                    alignSelf: 'flex-start',
+                                }}
+                            >
+                                <Box style={{ color: '#758598', fontSize: generateClamp(14) }}>
+                                    Đang soạn thảo
+                                </Box>
+                            </Box>
+                        )}
+                    </Box>
+                </Box>
+
+                {/* Main Content */}
+                <Box
+                    className='detail-review-container'
+                    style={{
+                        display: 'flex',
+                        gap: '2px',
+                        background: '#F6F6F6',
+                        borderRadius: '16px',
+                        padding: `${generateClamp(16)} 0 ${generateClamp(16)} ${generateClamp(16)}`,
+                        minHeight: generateClamp(600),
+                        height: '100%',
+                        borderBottom: '1px solid #E3E3E3',
+                    }}
+                >
+                    {/* Left Panel */}
+                    <Box
+                        style={{
+                            minWidth: generateClamp(753),
+                            background: 'white',
+                            borderRadius: '12px',
+                            padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(14)}`,
+                            display: 'flex',
+                            flexDirection: 'column',
+                        }}
+                    >
+                        {/* Search and Headers */}
+                        <Box
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                marginBottom: generateClamp(18),
+                            }}
+                        >
+                            <Box
+                                style={{
+                                    color: '#677383',
+                                    fontSize: generateClamp(12),
+                                    fontWeight: '500',
+                                    paddingLeft: generateClamp(4),
+                                }}
+                            >
+                                Mục tiêu/Công việc
+                            </Box>
+                            <Box
+                                style={{
+                                    padding: `${generateClamp(8)} ${generateClamp(12)}`,
+                                    background: 'white',
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: '8px',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    gap: generateClamp(12),
+                                    width: generateClamp(291),
+                                }}
+                            >
+                                <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
+                                    <circle
+                                        cx='11'
+                                        cy='11'
+                                        r='7'
+                                        stroke='#7C8694'
+                                        strokeWidth='1.5'
+                                    />
+                                    <path
+                                        d='M20 20L17 17'
+                                        stroke='#7C8694'
+                                        strokeWidth='1.5'
+                                        strokeLinecap='round'
+                                    />
+                                </svg>
+                                <input
+                                    type='text'
+                                    placeholder='Từ khoá tìm kiếm'
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    style={{
+                                        flex: 1,
+                                        border: 'none',
+                                        outline: 'none',
+                                        fontSize: generateClamp(14),
+                                        color: '#151515',
+                                    }}
+                                />
+                            </Box>
+                        </Box>
+
+                        {/* Column Headers */}
+                        <Box style={{ display: 'flex', marginBottom: '15px', paddingLeft: generateClamp(4) }}>
+                            <Box
+                                style={{
+                                    width: generateClamp(354),
+                                    color: '#151515',
+                                    fontSize: generateClamp(14),
+                                    fontWeight: '500',
+                                }}
+                            >
+                                Công việc/Mục tiêu
+                            </Box>
+                            <Box
+                                style={{
+                                    width: generateClamp(121),
+                                    color: '#151515',
+                                    fontSize: generateClamp(14),
+                                    fontWeight: '500',
+                                }}
+                            >
+                                Định mức
+                            </Box>
+                            <Box
+                                style={{
+                                    width: generateClamp(90),
+                                    color: '#151515',
+                                    fontSize: generateClamp(14),
+                                    fontWeight: '500',
+                                }}
+                            >
+                                Deadline
+                            </Box>
+                            <Box
+                                style={{
+                                    flex: 1,
+                                    color: '#151515',
+                                    fontSize: generateClamp(14),
+                                    fontWeight: '500',
+                                }}
+                            >
+                                Kết quả cần đạt
+                            </Box>
+                        </Box>
+
+                        {/* Tree List */}
+                        <Box 
+                            ref={leftPanelRef}
+                            style={{ flex: 1, overflowY: 'auto' }}
+                            onScroll={(e) => {
+                                if (ganttRef.current) {
+                                    ganttRef.current.scrollTop = e.target.scrollTop;
+                                }
+                            }}
+                        >
+                            {filteredTreeData.map((category) => (
+                                <Box key={category.id}>
+                                    {category.month_items.map((monthItem) =>
+                                        renderMonthItem(monthItem)
+                                    )}
+                                </Box>
+                            ))}
+                        </Box>
+                    </Box>
+
+                    {/* Right Panel - Gantt Chart */}
+                    <Box
+                        style={{
+                            width: selectedStaff ? generateClamp(677) : `calc(100% - ${generateClamp(753)})`,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            background: 'white',
+                            borderRadius: '12px',
+                            overflow: 'hidden',
+                        }}
+                    >
+                        <Box className='gantt-chart-only'>
+                            <GanttPreview
+                                treeData={filteredTreeData}
+                                planPeriod={planPeriod}
+                                showDetailView={true}
+                                selectedStaff={selectedStaff}
+                                onStaffChange={(value, label) => {
+                                    setSelectedStaff(value);
+                                    setSelectedStaffName(label);
+                                }}
+                                expandedState={expandedItems}
+                                onExpandChange={setExpandedItems}
+                                rowHeight={ROW_HEIGHT}
+                                ganttBodyRef={ganttRef}
+                                onGanttScroll={(scrollTop) => {
+                                    if (leftPanelRef.current) {
+                                        leftPanelRef.current.scrollTop = scrollTop;
+                                    }
+                                }}
+                            />
+                        </Box>
+                    </Box>
+
+                    {/* Workload Control Panel */}
+                    {selectedStaff && (
+                        <Box
+                            style={{
+                                width: generateClamp(288),
+                                background: 'white',
+                                borderTopLeftRadius: 12,
+                                borderTopRightRadius: 0,
+                                borderBottomRightRadius: 0,
+                                borderBottomLeftRadius: 12,
+                                padding: `${generateClamp(22)} ${generateClamp(17)}`,
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: generateClamp(24),
+                                marginLeft: generateClamp(12),
+                            }}
+                        >
+                            <Box style={{ fontSize: generateClamp(16), fontWeight: '600', color: '#151515' }}>
+                                Kiểm soát khối lượng công việc
+                            </Box>
+
+                            <Box style={{ display: 'flex', gap: generateClamp(6), alignItems: 'center' }}>
+                                <img
+                                    style={{ width: generateClamp(38), height: generateClamp(38), borderRadius: '50%' }}
+                                    src='https://flagcdn.com/w320/vn.png'
+                                    alt='avatar'
+                                />
+                                <Box
+                                    style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(4) }}
+                                >
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(14),
+                                            fontWeight: '500',
+                                            color: '#151515',
+                                        }}
+                                    >
+                                        {selectedStaffName || 'Nhân viên'}
+                                    </Box>
+                                    <Box style={{ fontSize: generateClamp(12), color: '#1C2D44' }}>
+                                        Nhân viên
+                                    </Box>
+                                </Box>
+                            </Box>
+
+                            <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(16) }}>
+                                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
+                                        Tổng số công việc
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(18),
+                                            fontWeight: '600',
+                                            color: '#151515',
+                                        }}
+                                    >
+                                        {workloadData.totalTasks}
+                                    </Box>
+                                </Box>
+                                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515', width: generateClamp(159) }}>
+                                        Định mức công việc chuyên môn
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#151515',
+                                        }}
+                                    >
+                                        {workloadData.professionalWorkRate}%
+                                    </Box>
+                                </Box>
+                                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
+                                        Định mức công việc
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#151515',
+                                        }}
+                                    >
+                                        {`${Math.floor(workloadData.plannedWorkload / 60)}h${String(workloadData.plannedWorkload % 60).padStart(2, '0')}p`}
+                                    </Box>
+                                </Box>
+                                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
+                                        Định mức thực tế
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#005FAF',
+                                        }}
+                                    >
+                                        {`${Math.floor(workloadData.actualWorkload / 60)}h${String(workloadData.actualWorkload % 60).padStart(2, '0')}p`}
+                                    </Box>
+                                </Box>
+                                <Box
+                                    style={{
+                                        display: 'flex',
+                                        justifyContent: 'space-between',
+                                    }}
+                                >
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
+                                        Tỷ lệ % định mức
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            display: 'flex',
+                                            flexDirection: 'column',
+                                            alignItems: 'flex-end',
+                                        }}
+                                    >
+                                        <Box
+                                            style={{
+                                                fontSize: generateClamp(16),
+                                                fontWeight: '600',
+                                                color: workloadData.actualWorkload > workloadData.plannedWorkload ? '#EE0000' : '#005FAF',
+                                            }}
+                                        >
+                                            {Math.round((workloadData.actualWorkload / workloadData.plannedWorkload) * 100)}%
+                                        </Box>
+                                        {workloadData.actualWorkload > workloadData.plannedWorkload && (
+                                            <Box style={{ fontSize: generateClamp(14), color: '#EE0000' }}>
+                                                Quá tải
+                                            </Box>
+                                        )}
+                                    </Box>
+                                </Box>
+                            </Box>
+                        </Box>
+                    )}
+                </Box>
+
+                {/* Footer */}
+                <Box
+                    style={{
+                        marginTop: generateClamp(28),
+                        paddingBottom: generateClamp(28),
+                        paddingLeft: generateClamp(26),
+                        paddingRight: generateClamp(20),
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                    }}
+                >
+                    <Box style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(4) }}>
+                        <Box style={{ display: 'flex', alignItems: 'center', gap: generateClamp(24) }}>
+                            <Box style={{ fontSize: generateClamp(16), width: generateClamp(130) }}>Tổng định mức</Box>
+                            <Box style={{ color: '#005FAF', fontSize: generateClamp(18), fontWeight: '600' }}>
+                                {`${Math.floor(totalSummaryData.totalPlannedWorkload / 60)}h${String(totalSummaryData.totalPlannedWorkload % 60).padStart(2, '0')}p`}
+                            </Box>
+                        </Box>
+                        <Box style={{ display: 'flex', alignItems: 'center', gap: generateClamp(24) }}>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % định mức</Box>
+                            <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>{totalSummaryData.totalPercentage.toFixed(2)}%</Box>
+                        </Box>
+                    </Box>
+                    <Box style={{ display: 'flex', gap: generateClamp(18) }}>
+                        <Box
+                            onClick={() => {
+                                console.log('Đóng clicked');
+                            }}
+                            style={{
+                                padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                borderRadius: '50px',
+                                cursor: 'pointer',
+                                fontSize: generateClamp(16),
+                                fontWeight: '600',
+                                color: '#005FAF',
+                            }}
+                        >
+                            Đóng
+                        </Box>
+                        <Box
+                            onClick={() => {
+                                console.log('Lưu nháp clicked');
+                                setShowDraftStatus(true);
+                            }}
+                            style={{
+                                padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                                cursor: 'pointer',
+                                fontSize: generateClamp(16),
+                                fontWeight: '600',
+                                color: '#005FAF',
+                            }}
+                        >
+                            Lưu nháp
+                        </Box>
+                        <Box
+                            onClick={() => {
+                                console.log('Xác nhận clicked');
+                            }}
+                            style={{
+                                padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                borderRadius: '50px',
+                                background: '#005FAF',
+                                cursor: 'pointer',
+                                fontSize: generateClamp(16),
+                                fontWeight: '600',
+                                color: 'white',
+                            }}
+                        >
+                            Xác nhận
+                        </Box>
+                    </Box>
+                </Box>
+
+                <AddTaskMenu
+                    anchorEl={addTaskMenuAnchor}
+                    onClose={() => setAddTaskMenuAnchor(null)}
+                    onSelect={handleMenuSelect}
+                />
+            </Box>
+        </MainLayout>
+    );
+}

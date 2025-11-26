@@ -35,6 +35,7 @@ export const convertData = (data) => {
         name_request:  `${_.get(data, 'request_name', '')}` , // tieu de
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'description', ''), //mo ta cong viec,
+        expect_work_result: `${_.get(data, 'expect_work_result', '')}`, // ket qua can dat duoc
         s_user_id: _.get(data, 'presiding_user_id.id', false) ? ({
             id: _.get(data, 'presiding_user_id.id', false),
             value: _.get(data, 'presiding_user_id.id', false),
@@ -92,17 +93,23 @@ export const convertDataWork = (data) => {
         service_id: _.get(data, 'service_id', false) ? ({
             id: _.get(data, 'service_id', false),
             value: _.get(data, 'service_id', false),
-            label:  _.get(data, 'service_name', ''),
+            label: _.get(data, 'service_code', false) && _.get(data, 'service_name', false)
+                ? `[${_.get(data, 'service_code', '')}] - ${_.get(data, 'service_name', '')}`
+                : _.get(data, 'service_name', ''),
         }) : false, // nhom chuc nang
         type_id: _.get(data, 'type_id', false) ? ({
             id: _.get(data, 'type_id', false),
             value: _.get(data, 'type_id', false),
-            label:  _.get(data, 'type_name', ''),
+            label: _.get(data, 'type_code', false) && _.get(data, 'type_name', false)
+                ? `${_.get(data, 'type_code', '')} - ${_.get(data, 'type_name', '')}`
+                : _.get(data, 'type_name', ''),
         }) : false, // chu de
         category_id:  _.get(data, 'category_id', false) ? ({
             id: _.get(data, 'category_id', false),
             value: _.get(data, 'category_id', false),
-            label:  _.get(data, 'category_name', ''),
+            label: _.get(data, 'category_code', false) && _.get(data, 'category_name', false)
+                ? `[${_.get(data, 'category_code', '')}] - ${_.get(data, 'category_name', '')}`
+                : _.get(data, 'category_name', ''),
         }) : false, // loai cong viec
         user_id: _.get(data, 'user_id', false) ? ({
             id: _.get(data, 'user_id', false),
@@ -113,6 +120,7 @@ export const convertDataWork = (data) => {
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'request_text', ''), // mo ta cong viec
         request_text_html: _.get(data, 'request_text_html', ''), // mo ta cong viec
+        expect_work_result: `${_.get(data, 'expect_work_result', '')}`, // ket qua can dat duoc
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),
@@ -135,13 +143,17 @@ export const convertDataWork = (data) => {
         attributes:  !_.isEmpty(data?.list_attribute_id) 
             ? _.get(data, 'list_attribute_id', []).map((attr) => {
                 const convertNewAttr = {
-                    attribute_id: {id: attr.id, value: attr.id, label: attr.name },
+                    attribute_id: {
+                        id: attr.id, 
+                        value: attr.id, 
+                        label: attr.code && attr.name ? `[${attr.code}] - ${attr.name}` : attr.name 
+                    },
                     attribute_value: _.isEmpty(attr?.attribute_value) 
                         ? [] 
                         : attr.attribute_value.map((attrValue) => {
                             const dataItem = {
                                 attribute_value_id: attrValue.id,
-                                attribute_value: attrValue.name,
+                                attribute_value: attrValue.code && attrValue.name ? `[${attrValue.code}] - ${attrValue.name}` : attrValue.name,
                                 attribute_id: attr.id,
                                 select: attrValue.select
                             };

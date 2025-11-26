@@ -188,7 +188,7 @@ const ApproveProfileDialog = (props) => {
                             <div className={classes.rootUpload}>
                                 {listFile.length > 0 && (
                                     <Typography className={classes.heading}>
-                                        File đính kèm
+                                        Tệp đính kèm
                                     </Typography>
                                 )}
                                 <ItemFile

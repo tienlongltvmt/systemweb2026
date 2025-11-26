@@ -168,6 +168,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_kpi_assigned': item.get('is_kpi_assigned', False),
                 'is_manager_kpi': item.get('is_manager_kpi', False),
                 'is_employee_kpi': item.get('is_employee_kpi', False),
+                'job_standard': item.get('job_standard', 0),
             }
             items_data.append((0, 0, item_val))
         create_val['item_ids'] = items_data
@@ -207,6 +208,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_kpi_assigned': item_val.get('is_kpi_assigned', False),
                 'is_manager_kpi': item_val.get('is_manager_kpi', False),
                 'is_employee_kpi': item_val.get('is_employee_kpi', False),
+                'job_standard': item_val.get('job_standard', 0),
             }
             
             item_id = item_val.get('item_id', False)
@@ -286,6 +288,15 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'code': self.code or '',
             'active_date': self.active_date or '',
             'inactive_date': self.inactive_date or '',
+            'monthly_period_id': self.monthly_period_id.get_detail(),
+            'yearly_period_id': self.monthly_period_id.yearly_period_id.get_detail(),
+            'create_date': self.create_date or '',
+            'create_uid': {
+                'id': self.create_uid.id or 0,
+                'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
             'department_id': {
                 'id': self.department_id.id if self.department_id else 0,
                 'name': self.department_id.name if self.department_id else '',
@@ -347,6 +358,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_kpi_assigned': item.is_kpi_assigned,
                 'is_manager_kpi': item.is_manager_kpi,
                 'is_employee_kpi': item.is_employee_kpi,
+                'job_standard': item.job_standard,
             })
         data['items'] = items_data
         return data

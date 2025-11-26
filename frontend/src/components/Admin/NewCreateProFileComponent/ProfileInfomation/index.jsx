@@ -192,17 +192,34 @@ const ProfileInfomation = (props) => {
 
     useEffect(() => {
         if (typePage === 'schedule' && dataDetail && !_.isEmpty(dataDetail)) {
-            setValue('service_id', convertDataOptionTrueFormat(dataDetail.service), {
+            // Format service_id với code: [service_code] - service_name
+            const serviceData = convertDataOptionTrueFormat(dataDetail.service);
+            if (dataDetail.service?.code && dataDetail.service?.name) {
+                serviceData.label = `[${dataDetail.service.code}] - ${dataDetail.service.name}`;
+            }
+            setValue('service_id', serviceData, {
                 shouldDirty: false,
                 shouldValidate: false,
                 shouldTouch: false,
             }); // shouldDirty, shouldValidate, shouldTouch tránh trigger validate/dirtiness không cần thiết
-            setValue('type_id', convertDataOptionTrueFormat(dataDetail.request_type), {
+            
+            // Format type_id với code: type_code - type_name
+            const typeData = convertDataOptionTrueFormat(dataDetail.request_type);
+            if (dataDetail.request_type?.code && dataDetail.request_type?.name) {
+                typeData.label = `${dataDetail.request_type.code} - ${dataDetail.request_type.name}`;
+            }
+            setValue('type_id', typeData, {
                 shouldDirty: false,
                 shouldValidate: false,
                 shouldTouch: false,
             });
-            setValue('category_id', convertDataOptionTrueFormat(dataDetail.category), {
+            
+            // Format category_id với code: [category_code] - category_name
+            const categoryData = convertDataOptionTrueFormat(dataDetail.category);
+            if (dataDetail.category?.code && dataDetail.category?.name) {
+                categoryData.label = `[${dataDetail.category.code}] - ${dataDetail.category.name}`;
+            }
+            setValue('category_id', categoryData, {
                 shouldDirty: false,
                 shouldValidate: false,
                 shouldTouch: false,
@@ -213,11 +230,17 @@ const ProfileInfomation = (props) => {
                 shouldTouch: false,
             });
             const attrs = Array.isArray(dataDetail.attributes)
-                ? dataDetail.attributes.map((item) => ({
-                    attribute: convertDataOptionTrueFormat(
-                        item?.attribute_value ? item?.attribute_value : item
-                    ),
-                }))
+                ? dataDetail.attributes.map((item) => {
+                    const attrValue = item?.attribute_value ? item?.attribute_value : item;
+                    const convertedAttr = convertDataOptionTrueFormat(attrValue);
+                    // Format attribute value với code: [code] - name
+                    if (attrValue?.code && attrValue?.name) {
+                        convertedAttr.label = `[${attrValue.code}] - ${attrValue.name}`;
+                    }
+                    return {
+                        attribute: convertedAttr,
+                    };
+                })
                 : [];
             setValue('attributes', attrs, {
                 shouldDirty: false,
@@ -240,9 +263,25 @@ const ProfileInfomation = (props) => {
             category_id,
             user_id = {},
         } = data;
+        
+        // Format service_id với code: [service_code] - service_name
         const detailService = convertObjectValue(service_id, true);
+        if (detailService && service_id?.code && service_id?.name) {
+            detailService.label = `[${service_id.code}] - ${service_id.name}`;
+        }
+        
+        // Format type_id với code: type_code - type_name
         const detailType = convertObjectValue(request_type, true);
+        if (detailType && request_type?.code && request_type?.name) {
+            detailType.label = `${request_type.code} - ${request_type.name}`;
+        }
+        
+        // Format category_id với code: [category_code] - category_name
         const detailCategory = convertObjectValue(category_id, true);
+        if (detailCategory && category_id?.code && category_id?.name) {
+            detailCategory.label = `[${category_id.code}] - ${category_id.name}`;
+        }
+        
         setValue('service_id', detailService);
         setValue('type_id', detailType);
         setValue('category_id', detailCategory);
@@ -269,7 +308,12 @@ const ProfileInfomation = (props) => {
             listAttribute.map((item, index) => {
                 const detail = attribute_value_ids?.find((att) => att?.attribute?.id === item?.id);
                 if (_.isEmpty(detail)) return;
-                setValue(`attributes.${index}.attribute`, convertObjectValue(detail, true));
+                const convertedDetail = convertObjectValue(detail, true);
+                // Format attribute value với code: [code] - name
+                if (convertedDetail && detail?.code && detail?.name) {
+                    convertedDetail.label = `[${detail.code}] - ${detail.name}`;
+                }
+                setValue(`attributes.${index}.attribute`, convertedDetail);
             });
         }
         // time out handler refresh data clone cms
@@ -757,8 +801,6 @@ const ProfileInfomation = (props) => {
             // setValue('deadline_date', '');
         }
     };
-    console.log('getValues()', getValues());
-    console.log('getValues(service_id)', getValues('service_id'));
     const handleChangeAttribute = async (index, event, item) => {
         handleChangeFilterProfile('attributes', {
             position: index,

@@ -359,7 +359,7 @@ const CommentAndAttachComponent = (props) => {
                     //                 <Typography style={{
                     //                     fontSize: 14, fontWeight: 'bold',
                     //                     color: colors?.skyGray
-                    //                 }}>Không có file đính kèm</Typography>
+                    //                 }}>Không có Tệp đính kèm</Typography>
                     //             </Box>
                     //         }
                     //     </React.Fragment>

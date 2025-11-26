@@ -180,7 +180,7 @@ const createMarkup=(string, buttonShow)=> {
                     <Box  className={classes.boxDetail} >
                     <img src={icons.iconFileModal} alt ="" className={classes.uploadFileImage}/>
                     <Typography className={classes.textFile} onClick={onClickShowListFile}>
-                        Xem file đính kèm
+                        Xem Tệp đính kèm
                     </Typography>
                     </Box>
                 }

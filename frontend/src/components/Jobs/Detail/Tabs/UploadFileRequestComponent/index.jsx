@@ -153,10 +153,10 @@ const UploadFileRequestComponent = (props) => {
     const notFoundFile = (addFile = false) => {
         return <div className={classes.notFoundFileContainer}>
             <img src={icons.notFoundFileIcon} alt="" />
-            <p className={classes.notFoundFileText}>Chưa có file đính kèm</p>
+            <p className={classes.notFoundFileText}>Chưa có Tệp đính kèm</p>
             {/* {addFile && (
                 <Button className={classes.buttonUpload} size='medium' onClick={() => handleAddFile()}>
-                    Bổ sung File đính kèm
+                    Bổ sung Tệp đính kèm
                 </Button>
             )} */}
         </div>;

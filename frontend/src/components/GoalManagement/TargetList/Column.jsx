@@ -86,7 +86,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
                     {/* <ButtonIcon
                         iconSvg={icons?.ExportExcelV2}
-                        titleTooltip='Xuất Excel'
+                        titleTooltip='Xuất tệp'
                         onClick={() => handleExportExcel(row)}
                     /> */}
                 </Box>
