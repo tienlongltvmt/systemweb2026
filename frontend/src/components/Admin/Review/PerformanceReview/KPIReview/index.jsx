@@ -9,7 +9,7 @@ import KPITable from '../components/KPITable';
 import PopupOverview from '../components/PopupOverview';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { divisionEvaluationData, departmentOptions } from './mockData';
+import { divisionEvaluationData, departmentOptions, personalOptions } from './mockData';
 import { generateClamp } from '../utils';
 import './index.scss';
 
@@ -21,6 +21,7 @@ const KPIReview = () => {
     const [expandedMembers, setExpandedMembers] = useState({ emp_1: true });
     const [expandedGroups, setExpandedGroups] = useState({ g_emp1_1: true, g_emp1_2: true });
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
+    const [selectedPerson, setSelectedPerson] = useState(null);
 
     const currentRound = data.evaluationInfo.currentEvaluationRound;
     const isRound2 = currentRound === 2;
@@ -42,7 +43,7 @@ const KPIReview = () => {
         ...(isRound3 ? [{ key: 'phase2Score', label: 'ĐG.Lần 2', width: generateClamp(90) }] : []),
         {
             key: 'evaluatedValue',
-            label: 'Giá trị đánh giá',
+            label: `Giá trị đánh giá lần ${currentRound}`,
             width: generateClamp(147),
             isInput: true,
         },
@@ -122,6 +123,35 @@ const KPIReview = () => {
                                                 DATA: {
                                                     records: departmentOptions,
                                                     total_record: departmentOptions.length,
+                                                },
+                                            },
+                                        },
+                                    }),
+                                }}
+                            />
+                        </Box>
+                        <p className='select-label'>Tìm theo cá nhân</p>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                name='personalId'
+                                control={control}
+                                value={selectedPerson}
+                                setValue={setSelectedPerson}
+                                placeholder='Chọn cá nhân'
+                                isNoLabel={true}
+                                isClearable={false}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    transformData: () => personalOptions,
+                                    buildParams: () => ({}),
+                                    customApi: async () => ({
+                                        data: {
+                                            result: {
+                                                DATA: {
+                                                    records: personalOptions,
+                                                    total_record: personalOptions.length,
                                                 },
                                             },
                                         },

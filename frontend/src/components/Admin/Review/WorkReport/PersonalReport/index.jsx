@@ -9,6 +9,7 @@ import './index.scss';
 import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import PersonalPerformanceReport from '../PersonalPerformanceReport';
+import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 
 // ========== TABLE CONFIGURATION ONLY ==========
 const TABLE_HEADERS = [
@@ -20,14 +21,6 @@ const TABLE_HEADERS = [
         dataKey: 'name',
         hasInput: false,
         marginLeft: '36px'
-    },
-    { 
-        key: 'estimate',
-        label: 'Định mức giao', 
-        width: '120px',
-        align: 'center',
-        dataKey: 'estimatedTime',
-        hasInput: false,
     },
     { 
         key: 'deadline',
@@ -52,6 +45,14 @@ const TABLE_HEADERS = [
         align: 'center',
         dataKey: 'progress',
         hasInput: false
+    },
+    { 
+        key: 'estimate',
+        label: 'Định mức giao', 
+        width: '120px',
+        align: 'center',
+        dataKey: 'estimatedTime',
+        hasInput: false,
     },
     { 
         key: 'actual',
@@ -120,6 +121,29 @@ export default function PersonalReport() {
         }));
     };
 
+    // Hàm tính tổng thời gian cho tất cả tasks
+    const calculateTotalTime = (timeType) => {
+        let totalMinutes = 0;
+        
+        // Duyệt qua tất cả sections
+        Object.values(mockData).forEach(section => {
+            if (Array.isArray(section)) {
+                section.forEach(milestone => {
+                    if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                        milestone.tasks.forEach(task => {
+                            const timeValue = task[timeType];
+                            if (timeValue && timeValue !== '0') {
+                                totalMinutes += parseTimeToMinutes(timeValue);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        
+        return formatMinutesToTimeString(totalMinutes);
+    };
+
     const tableSections = [
         { id: 'backlogTasks', title: 'Công việc tồn đọng kỳ trước', data: mockData.backlogTasks },
         { id: 'currentTasks', title: 'Công việc kỳ này', data: mockData.currentTasks },
@@ -128,11 +152,11 @@ export default function PersonalReport() {
 
     const summaryItems = [
         { className: 'summary-label', content: 'Tổng định mức' },
-        { className: 'summary-value', content: '35h30' },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
         { className: 'summary-progress', content: null },
-        { className: 'summary-actual', content: '22h00p' },
+        { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
+        { className: 'summary-actual', content: calculateTotalTime('actualTime') },
         { className: 'summary-note', content: null }
     ];
 
@@ -169,10 +193,11 @@ export default function PersonalReport() {
                                 headers={TABLE_HEADERS}
                                 onToggleMilestone={toggleMilestone}
                                 onInputChange={handleInputChange}
+                                hideCode={true}
                             />
                         </TableContainer>
                         <Box className='footer-actions'>
-                            <Box className='btn-cancel'>Hủy</Box>
+                            <Box className='btn-cancel'>Đóng</Box>
                             <Box className='btn-draft'>Lưu nháp</Box>
                             <Box className='btn-submit'>Tiếp tục</Box>
                         </Box>

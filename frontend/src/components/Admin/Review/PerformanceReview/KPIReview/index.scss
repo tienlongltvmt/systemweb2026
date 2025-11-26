@@ -37,8 +37,7 @@
       }
 
       .select-field-search {
-        width: generateClamp(263) !important;
-        min-width: generateClamp(220) !important;
+        width: generateClamp(200) !important;
 
         .MuiOutlinedInput-root {
           height: generateClamp(40) !important;
@@ -50,8 +49,7 @@
         }
 
         .MuiFormControl-root {
-          width: generateClamp(263) !important;
-          min-width: generateClamp(220) !important;
+          width: generateClamp(200) !important;
         }
       }
 

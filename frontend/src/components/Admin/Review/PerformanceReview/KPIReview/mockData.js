@@ -9,6 +9,18 @@ export const departmentOptions = [
   { value: 7, label: 'Bộ phận QA/QC' },
 ];
 
+// Danh sách cá nhân cho dropdown tìm kiếm
+export const personalOptions = [
+  { value: 1, label: 'Nguyễn Văn A' },
+  { value: 2, label: 'Trần Thị B' },
+  { value: 3, label: 'Lê Văn C' },
+  { value: 4, label: 'Phạm Thị D' },
+  { value: 5, label: 'Hoàng Văn E' },
+  { value: 6, label: 'Trần Thị Tú Lan' },
+  { value: 7, label: 'Nguyễn Thị Phương' },
+  { value: 8, label: 'Phương Anh' },
+];
+
 export const divisionEvaluationData = {
   reportTitle: "Đánh giá chỉ tiêu khối Công nghệ",
   evaluationInfo: {
@@ -386,7 +398,7 @@ export const divisionEvaluationData = {
 export const kpiPopupDetailData = {
   columns: [
     { key: "kpiName", label: "Chỉ tiêu", isFixed: true, width: "30%" },
-    { key: "total", label: "Tổng", align: "center", isBold: true, width: "10%" },
+    { key: "total", label: "% Hoàn thành", align: "center", isBold: true, width: "10%" },
     { key: "emp_1", label: "Nguyễn Lan Anh", align: "center" },
     { key: "emp_2", label: "Trần Tuấn Minh", align: "center" },
     { key: "emp_3", label: "Nguyễn Ngọc Ánh", align: "center" },

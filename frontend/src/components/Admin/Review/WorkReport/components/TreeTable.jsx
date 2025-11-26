@@ -4,6 +4,7 @@ import { Box } from '@material-ui/core';
 import './TreeTable.scss';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
+import { formatTimeDisplay } from '../utils/timeUtils';
 
 const CustomTooltip = styled(({ className, ...props }) => (
     <Tooltip {...props} arrow classes={{ popper: className }} />
@@ -34,7 +35,7 @@ const CustomTooltip = styled(({ className, ...props }) => (
     },
 }));
 
-const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
+const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false }) => {
     const generateClamp = (widthStr) => {
         const value = parseFloat(widthStr);
         const min = value * 0.5;
@@ -114,7 +115,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                     />
                                 </svg>
                                 <span>
-                                    {milestone.code} - {milestone.name}
+                                    {hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
                                 </span>
                             </Box>
 
@@ -124,9 +125,14 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                 milestone.tasks.map((task) => (
                                     <Box key={task.id} className='task-row'>
                                         {headers.map((header, idx) => {
-                                            const cellContent = header.key === 'work' 
+                                            let cellContent = header.key === 'work' 
                                                 ? `${task.code} - ${task.name}`
                                                 : task[header.dataKey];
+
+                                            // Áp dụng format thời gian cho các cột thời gian
+                                            if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                cellContent = formatTimeDisplay(cellContent);
+                                            }
 
                                             return (
                                                 <Box
@@ -232,6 +238,7 @@ TreeTable.propTypes = {
     headers: PropTypes.array.isRequired,
     onToggleMilestone: PropTypes.func.isRequired,
     onInputChange: PropTypes.func,
+    hideCode: PropTypes.bool,
 };
 
 export default TreeTable;

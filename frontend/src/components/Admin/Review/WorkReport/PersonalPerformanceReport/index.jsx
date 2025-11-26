@@ -75,7 +75,7 @@ const PersonalPerformanceReport = ({ isEmbedded = false }) => {
         },
         {
             key: 'value',
-            title: 'Giá trị',
+            title: 'Giá trị giao',
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
@@ -239,9 +239,9 @@ const PersonalPerformanceReport = ({ isEmbedded = false }) => {
                     </Typography>
                 </Box>
                 <Box style={{ display: 'flex', gap: generateClamp(18) }}>
-                    <button className="btn-secondary">Hủy</button>
+                    <button className="btn-secondary">Đóng</button>
                     <button className="btn-outlined">Lưu nháp</button>
-                    <button className="btn-primary">Trình duyệt</button>
+                    <button className="btn-primary">Gửi duyệt</button>
                 </Box>
             </Box>
         </Box>
