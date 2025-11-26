@@ -1028,7 +1028,7 @@ const CreateSubRequestComponent = (props) => {
                                             <SelectWithPagination
                                                 require
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
-                                                label={t('Nhóm chức năng/nhiệm vụ')}
+                                                label={t('nhom_chuc_nang')}
                                                 handleChange={onChangeService}
                                                 control={control}
                                                 name='service_id'
@@ -1160,6 +1160,7 @@ const CreateSubRequestComponent = (props) => {
                                                 handleChangeDate={handleChangeDeadline}
                                                 defaultValue={getValues().date_assigned}
                                                 minDate={minDeadline}
+                                                selectTimeStamp={true}
                                                 textFieldStyle={{
                                                     minHeight: 40,
                                                     height: 40,

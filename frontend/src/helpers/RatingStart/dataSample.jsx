@@ -58,7 +58,7 @@ export const dataSample = {
         ]
     },
     attribute: {
-        title: 'Thái độ nhân sự',
+        title: 'Tiến độ công việc',
         dataItems: [
             {
                 id: 1,

@@ -1195,7 +1195,7 @@ const NewWorkComponent = (props) => {
                                             <SelectWithPagination
                                                 id='service_id'
                                                 require
-                                                label={t('Nhóm chức năng/nhiệm vụ')}
+                                                label={t('nhom_chuc_nang')}
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                 handleChange={onChangeService}
                                                 value={watch('service_id')}

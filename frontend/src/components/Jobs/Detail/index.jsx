@@ -65,7 +65,7 @@ export const tabKeys = {
     // fund_tab: 'fund_tab', //Thông tin ngân sách
     history_SLA_tab: 'history_SLA_tab', //Lịch sử SLA
     rating_tab: 'rating_tab', //Đánh giá
-    cms_related_tab: 'cms_related_tab', // hồ sơ liên quan
+    cms_related_tab: 'cms_related_tab', // Tờ trình liên quan
     history_tab: 'history_tab', // nhật ký
 };
 
