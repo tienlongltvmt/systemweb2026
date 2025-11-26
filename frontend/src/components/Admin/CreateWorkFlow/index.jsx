@@ -1012,7 +1012,7 @@ const CreateWorkFlowComponent = (props) => {
                                     </Grid>
                                 </Grid>
                                 {/* mảng select dynamic */}
-                                {selectFields.map((selectField, index) => {
+                                {Array.isArray(selectFields) && selectFields.map((selectField, index) => {
                                     return (
                                         <DynamicAttribute
                                             selectField={selectField}
