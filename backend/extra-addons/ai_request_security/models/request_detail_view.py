@@ -154,7 +154,7 @@ CMS_CONFIG_VIEW_ELEMENT_VISIBLE = {
         'show_conditions': [
             {
                 'required': [
-                    'bool(request.root_request_id.related_request_ids.ids)'
+                    'bool(request.related_request_ids.ids)'
                 ],
                 'options': []
             }
