@@ -189,6 +189,11 @@ const ListInfo = (props) => {
         if (dataCreateProfile?.note && dataCreateProfile?.note !== '') {
             setValue(`note`, dataCreateProfile?.note);
         }
+
+        // Set expect_work_result từ dataCreateProfile
+        if (dataCreateProfile?.expect_work_result) {
+            setValue('expect_work_result', dataCreateProfile.expect_work_result);
+        }
     }, [dataCreateProfile]);
 
     useEffect(() => {

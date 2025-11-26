@@ -35,6 +35,7 @@ export const convertData = (data) => {
         name_request:  `${_.get(data, 'request_name', '')}` , // tieu de
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'description', ''), //mo ta cong viec,
+        expect_work_result: `${_.get(data, 'expect_work_result', '')}`, // ket qua can dat duoc
         s_user_id: _.get(data, 'presiding_user_id.id', false) ? ({
             id: _.get(data, 'presiding_user_id.id', false),
             value: _.get(data, 'presiding_user_id.id', false),
@@ -119,6 +120,7 @@ export const convertDataWork = (data) => {
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
         request_text: _.get(data, 'request_text', ''), // mo ta cong viec
         request_text_html: _.get(data, 'request_text_html', ''), // mo ta cong viec
+        expect_work_result: `${_.get(data, 'expect_work_result', '')}`, // ket qua can dat duoc
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),

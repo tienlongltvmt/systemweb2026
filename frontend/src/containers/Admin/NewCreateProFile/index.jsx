@@ -125,6 +125,7 @@ const NewCreateProFileContainer = (props) => {
     const [processWorkFlow, setProcessWorkFlow] = useState(false);
     const [idClone, setIdClone] = useState(null);
     const [statusWork, setStatusWork] = useState(false);
+    const [savedDataCloneWork, setSavedDataCloneWork] = useState(null);
     const [channelIDs, setChannelIds] = useState([]);
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
@@ -278,6 +279,10 @@ const NewCreateProFileContainer = (props) => {
         // get data clone TODO
         const { isCloneWork } = workStatus;
         if (isCloneWork) {
+            // Lưu dataCloneWork vào state local trước khi reset
+            if (dataCloneWork && Object.keys(dataCloneWork).length > 0) {
+                setSavedDataCloneWork(dataCloneWork);
+            }
             setBiddingRequest(dataCloneWork?.bid_forwarding_request_id);
             getWorkDetail(state && state?.id ? state?.id : idClone ? +idClone : null);
             workActionCreators.resetWork();
@@ -329,6 +334,22 @@ const NewCreateProFileContainer = (props) => {
         if (processWork && Object.keys(processWork).length > 0)
             return convertDataDetail(processWork);
     }, [processWork]);
+
+    // Set expect_work_result từ savedDataCloneWork khi có dữ liệu clone
+    useEffect(() => {
+        if (savedDataCloneWork?.expect_work_result) {
+            const expectWorkResult = savedDataCloneWork.expect_work_result;
+            // Cập nhật dataCreateProfile nếu chưa có expect_work_result
+            if (dataCreateProfile && (!dataCreateProfile.expect_work_result || dataCreateProfile.expect_work_result === '')) {
+                setDataCreateProfile((prev) => ({
+                    ...prev,
+                    expect_work_result: expectWorkResult,
+                }));
+            }
+            // Set vào form
+            setValue('expect_work_result', expectWorkResult);
+        }
+    }, [savedDataCloneWork]);
     const convertDataDetail = (data) => {
         setServiceId(data?.service_id?.id);
         setTypeId(data?.request_type?.id);
@@ -341,6 +362,12 @@ const NewCreateProFileContainer = (props) => {
             data?.default_urgency?.length > 0
                 ? data?.default_urgency?.find((i) => i.active)?.code
                 : '1';
+        // Lấy expect_work_result từ processWork, nếu không có thì lấy từ savedDataCloneWork (đã lưu trước khi reset)
+        // Sử dụng savedDataCloneWork thay vì dataCloneWork vì dataCloneWork đã bị reset thành {}
+        const cloneData = savedDataCloneWork || dataCloneWork;
+        const expectWorkResult = data?.expect_work_result 
+            || cloneData?.expect_work_result 
+            || '';
         setDataCreateProfile({
             ...dataCreateProfile,
             service_id: data?.service_id.id,
@@ -351,7 +378,12 @@ const NewCreateProFileContainer = (props) => {
             short_name: data?.short_name,
             fund_reason: data?.fund_reason,
             urgency_reason: data?.urgency_reason || '',
+            expect_work_result: expectWorkResult,
         });
+        // Set giá trị vào form để hiển thị trong input
+        if (expectWorkResult) {
+            setValue('expect_work_result', expectWorkResult);
+        }
     };
 
     // set isFund
