@@ -25,6 +25,7 @@
             <tree editable="bottom">
                 <field name="code"/>
                 <field name="name"/>
+                <field name="category_type"/>
                 <field name="valid_from"/>
                 <field name="valid_to"/>
             </tree>
