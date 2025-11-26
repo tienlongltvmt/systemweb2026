@@ -31,7 +31,8 @@ import {
     API_GET_REQUEST_LIST,
     API_GET_EMPLOYEE_LIST,
     API_GET_KPI_EMPLOYEE_LIST,
-    API_GET_REQUEST_ASSIGN_LIST
+    API_GET_REQUEST_ASSIGN_LIST,
+    API_CHECK_CREATE_OBJECTIVE_MONTH
 } from '@services/types/apiEndPoint';
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
@@ -167,4 +168,8 @@ export const getKPIEmployeeListApi = (data) => {
 
 export const getRequestAssignListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_REQUEST_ASSIGN_LIST, data);
+};
+
+export const checkCreateObjectiveApi = (data) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_OBJECTIVE_MONTH, data);
 };

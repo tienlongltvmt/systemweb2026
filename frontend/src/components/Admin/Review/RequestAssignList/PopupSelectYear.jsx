@@ -85,7 +85,9 @@ export default function PopupSelectYear(props) {
                 yearly_period_id: Number(term.id),
                 yearly_period_year: term.data?.year || new Date().getFullYear(),
                 yearly_period_description: term.label || term.data?.description, // Thêm description
-                monthly_period_id: monthly_period_id,
+                monthly_period_id: Number(monthly_period_id.id),
+                monthly_period_description:
+                    monthly_period_id.label || monthly_period_id.data?.description,
             });
 
         // Đóng dialog hiện tại

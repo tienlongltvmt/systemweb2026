@@ -301,4 +301,26 @@ export const getRequestAssignListFailed = (error) => ({
     },
 });
 
+export const checkCreateObjective = (params, callback) => ({
+    type: kpiListTypes.CHECK_CREATE_OBJECTIVE,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const checkCreateObjectiveSuccess = (params) => ({
+    type: kpiListTypes.CHECK_CREATE_OBJECTIVE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const checkCreateObjectiveFailed = (error) => ({
+    type: kpiListTypes.CHECK_CREATE_OBJECTIVE_FAILED,
+    payload: {
+        error,
+    },
+});
+
 

@@ -19,7 +19,6 @@ import {
     createObjective,
     deleteTargetAction,
     getTargetListAction,
-    checkCreateObjective,
     createNewVersion,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
@@ -33,27 +32,10 @@ import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
-import { getRequestAssignListAction } from '@services/actions/kpiList';
+import { checkCreateObjective, getRequestAssignListAction } from '@services/actions/kpiList';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';
-
-
-// Helper function để convert service_ids sang string cho URL
-const convertServiceIdsToString = (serviceIds) => {
-    if (!serviceIds) return '';
-    
-    if (Array.isArray(serviceIds)) {
-        // Nếu phần tử đầu tiên là object, extract .id
-        if (serviceIds.length > 0 && typeof serviceIds[0] === 'object') {
-            return serviceIds.map(s => s.id || s).join(',');
-        }
-        // Mảng số thuần
-        return serviceIds.join(',');
-    }
-    
-    return String(serviceIds);
-};
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -112,7 +94,7 @@ export default function RequestAssignList() {
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [idEdit, setIdEdit] = useState(null);
     const [paramUrlEdit, setParamUrlEdit] = useState({
-        service_id: null,
+        monthly_period_id: null,
         yearly_period_id: null,
         department_id: null,
         department_name: null,
@@ -145,25 +127,25 @@ export default function RequestAssignList() {
             monthly_period_id,
         } = data;
 
-        // Tạo params để gọi API với yearly_period_id fix cứng là 1
         const params = {
             login: userInfo.login,
             params: {
                 department_id: department_id,
-                yearly_period_id: yearly_period_id,
+                monthly_period_id: monthly_period_id,
             },
         };
 
         // Callback sau khi call API thành công
         const callback = (responseData) => {
             let caseCheck = responseData.case;
+            console.log(responseData, 'OKKK')
 
             switch (caseCheck) {
                 case 1:
                     setOpenConfirmModal1(true);
                     setIdEdit(responseData.record_id.id);
                     setParamUrlEdit({
-                        service_ids, // Lưu mảng
+                        monthly_period_id,
                         yearly_period_id,
                         department_id,
                         department_name,
@@ -178,10 +160,7 @@ export default function RequestAssignList() {
                     setOpenConfirmModal2(true);
                     break;
                 case 3:
-                    // Xóa draft cũ từ localStorage trước khi navigate đến màn create
-                    // service_ids là mảng từ popup, join thành string cho URL
-                    const serviceIdStr = service_ids.join(',');
-                    const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
+                    const draftKey = `draft_objective_${monthly_period_id}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
                     } catch (error) {
@@ -240,11 +219,9 @@ export default function RequestAssignList() {
     };
 
     const handleOpenConfirm1 = () => {
-        const serviceIdStr = convertServiceIdsToString(paramUrlEdit.service_ids);
-
         history.push({
             pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
-            search: `?service_id=${serviceIdStr}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            search: `?monthly_period_id=${paramUrlEdit.monthly_period_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -260,11 +237,8 @@ export default function RequestAssignList() {
 
     const handleEditTargets = (event) => {
         setIdEdit(event.id);
-
-        const serviceIdStr = convertServiceIdsToString(event.service_ids);
-
         setParamUrlEdit({
-            service_ids: event.service_ids, // Lưu mảng (giữ nguyên format)
+            monthly_period_id: event.monthly_period_id,
             yearly_period_id: event.yearly_period_id.id,
             department_id: event.department_id.id,
             department_name: event.department_id.name,
@@ -274,7 +248,7 @@ export default function RequestAssignList() {
 
         history.push({
             pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
-            search: `?service_id=${serviceIdStr}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
+            search: `?monthly_period_id=${event.monthly_period_id.id}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -288,12 +262,10 @@ export default function RequestAssignList() {
     };
 
     const handleClickVersion = (row) => {
-        const serviceIdStr = convertServiceIdsToString(row.service_ids);
-
         // Navigate đến màn preview
         history.push({
             pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
-            search: `?service_id=${serviceIdStr}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
+            search: `?monthly_period_id=${row.monthly_period_id?.id}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
             state: {
                 backUrl: PATH_ROUTE.targetList,
             },
@@ -326,11 +298,9 @@ export default function RequestAssignList() {
     // Handler tạo version mới
     const handleCreateNewVersion = (upgradeData) => {
         const callback = (responseData) => {
-            const serviceIdStr = convertServiceIdsToString(responseData.record.service_ids);
-
             history.push({
                 pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
-                search: `?service_id=${serviceIdStr}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
+                search: `?monthly_period_id=${responseData.record.monthly_period_id.id}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
                     editType: upgradeData.params.edit_type, // Lưu loại chỉnh sửa
@@ -528,12 +498,10 @@ export default function RequestAssignList() {
 
     const handleClickRow = (id, request_id, row) => {
         console.log('[TargetList] handleClickRow - row:', row);
-        const serviceIdStr = convertServiceIdsToString(row.service_ids);
-
         // Navigate đến màn preview
         history.push({
             pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
-            search: `?service_id=${serviceIdStr}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
+            search: `?monthly_period_id=${row.monthly_period_id?.id}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
             state: {
                 backUrl: PATH_ROUTE.targetList,
             },

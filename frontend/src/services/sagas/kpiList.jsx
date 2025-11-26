@@ -2,6 +2,8 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import { UNIT_TYPE } from '@components/KPIBoardManagement/constant';
 import { fetchError } from '@services/actions/common';
 import {
+    checkCreateObjectiveFailed,
+    checkCreateObjectiveSuccess,
   createAssignedTargetsFailed,
   createAssignedTargetsSuccess,
   createAssignmentTableFailed,
@@ -29,6 +31,7 @@ import {
 } from '@services/actions/kpiList';
 import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
+    checkCreateObjectiveApi,
   createAssignedTargetsApi,
   createAssignmentTableApi,
   deleteApi,
@@ -49,6 +52,7 @@ import {
 } from '@services/apis/kpiListApi';
 import { fetchListKpiDashboardApi } from '@services/apis/teamLeaderKpiApi';
 import {
+    CHECK_CREATE_OBJECTIVE,
   CREATE_ASSIGNED_TARGETS,
   CREATE_ASSIGNMENT_TABLE,
   DELETE_KPI,
@@ -438,6 +442,27 @@ function* actionGetRequestAssignList(action) {
     }
 }
 
+function* actionCheckCreateObjective(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(checkCreateObjectiveApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(data?.result?.DATA);
+                yield put(checkCreateObjectiveSuccess(data.result));
+            } else {
+                console.log('Saga - API failed:', data.result);
+                yield put(checkCreateObjectiveFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        console.error('Saga - Error:', error);
+        yield put(checkCreateObjectiveFailed(error));
+        yield put(fetchError(error));
+    }
+}
 
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
@@ -454,4 +479,5 @@ export function* watchKpiList() {
     yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
     yield takeLatest(SUBMIT_PROFILE_KPI, asubmitProfileKpi);
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
+    yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
 }
