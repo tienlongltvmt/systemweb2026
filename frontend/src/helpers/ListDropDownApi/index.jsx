@@ -233,24 +233,23 @@ function AddWorkPopover(props) {
     return (
         <div>
             <LoadingHelper openDialog={isLoadingUpdate} />
-            <Tooltip title={'Thông báo'}>
-                <IconButton
-                    edge='end'
-                    aria-label='account of current user'
-                    aria-haspopup='true'
-                    className={clsx(classes.iconNotificationStyles, {
-                        [classes.iconChecked]: anchorEl,
-                    })}
-                    onClick={handleClick}
-                >
-                    <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
-                          {/* <NotificationsIcon style={{
-                              color:'#007FFF'
-                          }}/> */}
-                        <img src={iconMenu.ICON_BELL} width={30} height={30} />
-                    </Badge>
-                </IconButton>
-            </Tooltip>
+            <IconButton
+                edge='end'
+                aria-label='account of current user'
+                aria-haspopup='true'
+                className={clsx(classes.iconNotificationStyles, {
+                    [classes.iconChecked]: anchorEl,
+                })}
+                onClick={handleClick}
+                title={'Thông báo'}
+            >
+                <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
+                        {/* <NotificationsIcon style={{
+                            color:'#007FFF'
+                        }}/> */}
+                    <img src={iconMenu.ICON_BELL} width={30} height={30} />
+                </Badge>
+            </IconButton>
             <Popover
                 id={id}
                 open={open}
