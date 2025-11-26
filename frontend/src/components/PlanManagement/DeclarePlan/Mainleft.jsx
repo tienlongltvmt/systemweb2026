@@ -136,17 +136,56 @@ export default function Mainleft(props) {
 
         const searchTermLower = searchText.toLowerCase().trim();
 
-        // Filter tree data - chỉ tìm trong name của monthItem (mục tiêu cấp 2)
+        // Helper: lọc requests theo keyword, đồng thời kiểm tra match ở level thấp nhất
+        const filterRequestsBySearch = (requests) => {
+            if (!Array.isArray(requests)) return [];
+            return requests.reduce((acc, req) => {
+                const code = (req?.name || '').toLowerCase();
+                const title = (req?.name_request || '').toLowerCase();
+                const childFiltered = filterRequestsBySearch(req.children || []);
+                const isMatch =
+                    (code && code.includes(searchTermLower)) ||
+                    (title && title.includes(searchTermLower));
+                if (isMatch || childFiltered.length > 0) {
+                    acc.push({
+                        ...req,
+                        children: childFiltered,
+                    });
+                }
+                return acc;
+            }, []);
+        };
+
+        // Filter tree data - tìm trong name của category, monthItem và các request
         return mergedTreeData
             .map(category => {
-                // Filter month_items - chỉ check name của monthItem
-                const filteredMonthItems = (category.month_items || [])
-                    .filter(monthItem => {
-                        const monthItemNameMatch = monthItem?.name?.toLowerCase().includes(searchTermLower);
-                        return monthItemNameMatch;
-                    });
+                const categoryNameMatch = (category?.name || '')
+                    .toLowerCase()
+                    .includes(searchTermLower);
+
+                const filteredMonthItems = (category.month_items || []).reduce((acc, monthItem) => {
+                    const monthItemNameMatch = monthItem?.name
+                        ?.toLowerCase()
+                        .includes(searchTermLower);
+                    const filteredRequests = filterRequestsBySearch(monthItem?.requests || []);
+                    if (monthItemNameMatch) {
+                        acc.push(monthItem); // Giữ nguyên toàn bộ khi tên monthItem match
+                    } else if (filteredRequests.length > 0) {
+                        acc.push({
+                            ...monthItem,
+                            requests: filteredRequests,
+                        });
+                    }
+                    return acc;
+                }, []);
                 
-                // Giữ lại category nếu có monthItems match
+                if (categoryNameMatch) {
+                    return {
+                        ...category,
+                        month_items: category.month_items || [],
+                    };
+                }
+
                 if (filteredMonthItems.length > 0) {
                     return {
                         ...category,
