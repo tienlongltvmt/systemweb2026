@@ -448,6 +448,15 @@ export default function CreateKPI() {
         return '';
     };
 
+    // Kiểm tra xem có KPI nào đã được kéo sang chưa
+    const hasAnyKpi = () => {
+        return objectivesData.some(category => 
+            category?.obj_month_items?.some(monthItem => 
+                Array.isArray(monthItem?.kpi_data) && monthItem.kpi_data.length > 0
+            )
+        );
+    };
+
     // Kiểm tra tổng trọng số phải bằng 100%
     const validateTotalWeight = (formValues = []) => {
         if (!Array.isArray(formValues) || formValues.length === 0) {
@@ -470,6 +479,11 @@ export default function CreateKPI() {
 
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = (formValues) => {
+        // Kiểm tra nếu ở mode CREATE và chưa có KPI nào được kéo sang
+        if (componentType === COMPONENT_TYPE.CREATE && !hasAnyKpi()) {
+            toastFail('Bạn chưa gán mục tiêu');
+            return;
+        }
         // Kiểm tra tổng trọng số trước khi lưu
         if (!validateTotalWeight(formValues)) {
             return;
@@ -604,6 +618,12 @@ export default function CreateKPI() {
         }
 
         // Mode CREATE và EDIT: cần validate form và lưu nháp trước
+        // Kiểm tra nếu ở mode CREATE và chưa có KPI nào được kéo sang
+        if (componentType === COMPONENT_TYPE.CREATE && !hasAnyKpi()) {
+            toastFail('Bạn chưa gán mục tiêu');
+            return;
+        }
+        
         if (!zoneLeftRef?.current) {
             setIsLoading(false);
             return;
