@@ -7,6 +7,7 @@ import React, {
     useImperativeHandle,
     useCallback,
 } from 'react';
+import { Box } from '@material-ui/core';
 import GroupChannelRocketComponent from './GroupChannelRocket';
 import HistorySLAComponent from './HistorySLAComponent';
 import ListRating from './ListRatingComponent';
@@ -319,7 +320,7 @@ const Tabs = (props, ref) => {
                   }}
                   >
                     <img src={icons?.EmptyListReturn}/>
-                    Không có hồ sơ liên quan
+                    Không có Tờ trình liên quan 
                   </div>
                 } */}
                 </>

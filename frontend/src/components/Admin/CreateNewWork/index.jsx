@@ -713,6 +713,11 @@ const NewWorkComponent = (props) => {
               const type = listOptionAction.find(item => item.value === dataClone.type);
               setValue('frequency', type);
           }
+            // Set expect_work_result từ dataClone
+            const expectWorkResult = dataClone?.expect_work_result || dataClone?.clone_request?.expect_work_result;
+            if (expectWorkResult) {
+                setValue('expect_work_result', expectWorkResult);
+            }
         }
     }, [dataClone]);
 
@@ -1195,7 +1200,7 @@ const NewWorkComponent = (props) => {
                                             <SelectWithPagination
                                                 id='service_id'
                                                 require
-                                                label={t('Nhóm chức năng/nhiệm vụ')}
+                                                label={t('nhom_chuc_nang')}
                                                 placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
                                                 handleChange={onChangeService}
                                                 value={watch('service_id')}

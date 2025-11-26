@@ -136,15 +136,7 @@ const JobLookup = props => {
     const ids = getIdTasksSummary();
     const filter_conditions = {
         ...filters,
-        status: !params?.redirectSummary ? [
-            'started',
-            'need_receive',
-            'waiting_done',
-            'doing',
-            'refuse_done',
-            'draft',
-            'save_request_request'
-        ] : undefined,
+        status: !params?.redirectSummary ? [] : undefined,
         ...filterCondition,
         request_ids: params && params?.redirectSummary ? ids || [] : undefined,
         redirectSummary: params?.redirectSummary ? true : undefined

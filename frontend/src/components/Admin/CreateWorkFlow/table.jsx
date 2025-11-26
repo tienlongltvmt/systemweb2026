@@ -316,39 +316,50 @@ function TableStep(props) {
   };
   const handleClickItem = (data) => {
     const { action = {} } = data;
-    if (action === 'view-mapping') {
-      window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.mapping.slice(1)}?categoryID=${valueStage?.category_id?.id}&departmentID=${valueStage?.department_id?.id}&requestTypeID=${getValues('type_id')?.id}&redirectEditWF=true`, '_blank')
-    }
-    if (action === 'view-workflow') {
-      window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.workFlowDeclaration.slice(1)}?serviceID=${getValues('service_id')?.id}&categoryID=${valueStage?.category_id?.id}&departmentID=${valueStage?.department_id?.id}&requestTypeID=${getValues('type_id')?.id}&redirectEditWF=true`, '_blank')
-    }
-    if (action === 'create-workflow') {
-      setTab(0);
-      setType('null');
-      setValue('category_id',valueStage?.category_id);
-      setValue('assign_department_id',valueStage?.department_id);
-      setSelectFields(valueStage?.atrributes?.length > 0 ? valueStage?.atrributes : { attribute_id: "", value_ids: [] });
-      setStageFileds([{
-        stage: {
-          id: "",
-          label: "",
-          value: "",
-        },
-        steps: [
-          {
-            step: 1,
-            group: null,
-            category_id: null,
-            department_id: null,
-            atrributes: [
-              {
-                attribute_id: "",
-                value_ids: [],
-              },
-            ],
+    try {
+      if (action === 'view-mapping') {
+        const url = `${process.env.REDIRECT_URL}${PATH_ROUTE.mapping.slice(1)}?categoryID=${valueStage?.category_id?.id}&departmentID=${valueStage?.department_id?.id}&requestTypeID=${getValues('type_id')?.id}&redirectEditWF=true`;
+        window.open(url, '_blank');
+      }
+      if (action === 'view-workflow') {
+        const url = `${process.env.REDIRECT_URL}${PATH_ROUTE.workFlowDeclaration.slice(1)}?serviceID=${getValues('service_id')?.id}&categoryID=${valueStage?.category_id?.id}&departmentID=${valueStage?.department_id?.id}&requestTypeID=${getValues('type_id')?.id}&redirectEditWF=true`;
+        window.open(url, '_blank');
+      }
+      if (action === 'create-workflow') {
+        setTab(0);
+        setType('null');
+        setValue('category_id',valueStage?.category_id);
+        setValue('assign_department_id',valueStage?.department_id);
+        // Đảm bảo selectFields luôn là một array
+        setSelectFields(Array.isArray(valueStage?.atrributes) && valueStage?.atrributes?.length > 0 
+          ? valueStage?.atrributes 
+          : [{ attribute_id: "", value_ids: [] }]);
+        setStageFileds([{
+          stage: {
+            id: "",
+            label: "",
+            value: "",
           },
-        ],
-      }]);
+          steps: [
+            {
+              step: 1,
+              group: null,
+              category_id: null,
+              department_id: null,
+              atrributes: [
+                {
+                  attribute_id: "",
+                  value_ids: [],
+                },
+              ],
+            },
+          ],
+        }]);
+      }
+      handleClose(); // Đóng menu sau khi click
+    } catch (error) {
+      console.error('Error in handleClickItem:', error);
+      handleClose(); // Đóng menu ngay cả khi có lỗi
     }
   };
 

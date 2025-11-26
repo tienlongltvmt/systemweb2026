@@ -134,7 +134,16 @@ import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/Perso
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
+import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 export const ADMIN_ROUTES = [
+    {
+        id: 1026,
+        pathRoute: PATH_ROUTE.employeeAssignConfig,
+        name: 'Bảng phân bổ chỉ tiêu cá nhân',
+        exact: true,
+        module: 'admin',
+        component: EmployeeAssignConfigList,
+    },
     {
         id: 1027,
         pathRoute: PATH_ROUTE.kpiReview,
@@ -144,7 +153,7 @@ export const ADMIN_ROUTES = [
         component: KPIReview,
     },
     {
-        id: 1026,
+        id: 1028,
         pathRoute: PATH_ROUTE.personalReview,
         name: 'Kết quả đánh giá cá nhân',
         exact: true,
@@ -248,13 +257,13 @@ export const ADMIN_ROUTES = [
     },
 
     {
-      id: 1010,
-      pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
-      name: 'Bảng giao KPI Trưởng bộ phận',
-      exact: true,
-      module: 'admin',
-      component: KpiList,
-  },
+        id: 1010,
+        pathRoute: PATH_ROUTE.kpiBoardDepartmentHead,
+        name: 'Bảng giao KPI Trưởng bộ phận',
+        exact: true,
+        module: 'admin',
+        component: KpiList,
+    },
 
     {
         id: 1015,
@@ -274,13 +283,13 @@ export const ADMIN_ROUTES = [
         component: CreateTeamLeadKPI,
     },
     {
-      id: 1015,
-      pathRoute: PATH_ROUTE.createDepartmentHeadKPI,
-      name: 'Thêm mới bảng giao khối',
-      exact: true,
-      module: 'admin',
-      component: CreateDepHeadKPI,
-  },
+        id: 1015,
+        pathRoute: PATH_ROUTE.createDepartmentHeadKPI,
+        name: 'Thêm mới bảng giao khối',
+        exact: true,
+        module: 'admin',
+        component: CreateDepHeadKPI,
+    },
 
     {
         id: 1002,

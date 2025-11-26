@@ -34,11 +34,11 @@ const colunms = [
     minWidth: 137,
   },
   {
-    title: 'Giá trị ngân sách của hồ sơ liên quan (VNĐ)',
+    title: 'Giá trị ngân sách của tờ trình liên quan (VNĐ)', 
     minWidth: 150,
   },
   {
-    title: 'Giá trị tạm ứng của hồ sơ liên quan (VNĐ)',
+    title: 'Giá trị tạm ứng của tờ trình liên quan (VNĐ)', 
     minWidth: 150,
   },
   {
@@ -324,7 +324,7 @@ const TableCustomDynamic = (props) => {
                       <TableCell align="left">
                         <NumericInputField
                           isNoLabel
-                          title="Giá trị tạm ứng của hồ sơ liên quan"
+                          title="Giá trị tạm ứng của tờ trình liên quan" 
                           control={control}
                           type="number"
                           readOnly={true}

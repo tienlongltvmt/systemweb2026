@@ -856,7 +856,7 @@ const ProfileInfomation = (props) => {
                                 <SelectWithPagination
                                     require
                                     placeholder={t('chon_nhom_chuc_nang_nhiem_vu')}
-                                    label='Nhóm chức năng/nhiệm vụ'
+                                    label={t('nhom_chuc_nang')}
                                     handleChange={handleChangeService}
                                     control={control}
                                     name='service_id'

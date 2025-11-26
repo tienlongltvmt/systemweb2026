@@ -70,7 +70,7 @@ class RequestRequestV2(models.Model):
                 user_id_email = employee_assign.work_email
         type_label_dict = dict(self._fields['type']._description_selection(self.env))
         returned_requests = []
-        for returned_request in rec.root_request_id.related_request_ids:
+        for returned_request in rec.returned_request_ids:
             returned_requests.append({
                 "id": returned_request.id,
                 "name": returned_request.name,
