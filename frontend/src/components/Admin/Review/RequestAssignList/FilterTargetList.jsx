@@ -25,6 +25,7 @@ import {
     convertDataListDetail,
     convertDataListDescriptionYear
 } from '@constants/shared';
+import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 
 export default function FilterTargetList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
@@ -155,7 +156,7 @@ export default function FilterTargetList(props) {
         setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
-            service: val,
+            monthlyPeriod: val,
         });
     };
 
@@ -359,10 +360,10 @@ export default function FilterTargetList(props) {
                                         limit: limit,
                                         page: page,
                                         filter_conditions: {
-                                            keyword: search ? search : ''
-                                        }
+                                            keyword: search ? search : '',
+                                        },
                                     }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm',
                                 }}
                             />
                         </Box>
@@ -370,28 +371,27 @@ export default function FilterTargetList(props) {
                         <Box>
                             <SelectWithPagination
                                 name='service_id'
-                                id="service_id"
+                                id='service_id'
                                 error={errors?.group_cnnv?.message || ''}
                                 control={control}
-                                label='Nhóm CNNV'
+                                label='Kỳ kế hoạch'
                                 placeholder='Tất cả'
-                                value={searchParams.service}
+                                value={searchParams.monthlyPeriod}
                                 handleChange={onChangeService}
                                 labelMarginBottom={12}
                                 apiConfig={{
-                                    customApi: getServiceInfoApi,
+                                    customApi: getMonthlyPeriodListApi,
                                     transformData: (response) => {
-                                        const records = response?.data?.result?.list_service || [];
-                                        return convertDataList(records);
+                                        const records = response?.data?.result?.DATA.records || [];
+                                        return convertDataListDescriptionYear(records);
                                     },
-                                    buildParams: (page, limit, search) => ({
+                                    buildParams: () => ({
                                         login: userInfo.login,
-                                        limit,
-                                        page,
-                                        department_id: userInfo?.department_id,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
+                                        params: {
+                                            yearly_period_id: searchParams.term?.id,
+                                        },
                                     }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV',
                                 }}
                             />
                         </Box>
@@ -411,16 +411,16 @@ export default function FilterTargetList(props) {
                         </Box>
                     </Box>
 
-                    <Box className='group-action' style={{width: 150}}>
+                    <Box className='group-action' style={{ width: 150 }}>
                         <div ref={filterButtonRef}>
                             <ButtonIcon
                                 iconSvg={icons.iconFilterHl}
                                 onClick={handleClick}
-                                titleTooltip="Bộ lọc nâng cao"
-                                buttonStyles={{ 
-                                    width: 40, 
-                                    height: 40, 
-                                    borderRadius: '50%', 
+                                titleTooltip='Bộ lọc nâng cao'
+                                buttonStyles={{
+                                    width: 40,
+                                    height: 40,
+                                    borderRadius: '50%',
                                     border: '1px solid #005FAF',
                                     flexShrink: 0,
                                 }}
@@ -428,7 +428,7 @@ export default function FilterTargetList(props) {
                                 total={activeFiltersTotal}
                             />
                         </div>
-                        
+
                         <ButtonContainer
                             onClick={handleSearch}
                             styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
@@ -455,11 +455,15 @@ export default function FilterTargetList(props) {
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                 minWidth={groupWidth || 500}
                 marginTop={6}
-                paperPadding="28px 24px"
+                paperPadding='28px 24px'
                 onGroupWidthChange={handleGroupWidthChange}
             >
                 <Box sx={{ width: '100%' }}>
-                    <Box display="flex" alignItems="start" style={{ gap: '16px', marginBottom: '16px' }}>
+                    <Box
+                        display='flex'
+                        alignItems='start'
+                        style={{ gap: '16px', marginBottom: '16px' }}
+                    >
                         <Box flex={1}>
                             {/* <SelectFieldSearch
                                 name='unit'
@@ -497,27 +501,27 @@ export default function FilterTargetList(props) {
                                     buildParams: (page, limit, search) => ({
                                         limit,
                                         page,
-                                        filter_conditions : {
+                                        filter_conditions: {
                                             keyword: search ? search : '',
-                                            org_level: 3
-                                        }
+                                            org_level: 3,
+                                        },
                                     }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
                                 }}
                             />
                         </Box>
 
                         <Box flex={1}>
                             <Controller
-                                name="createUser"
+                                name='createUser'
                                 control={control}
                                 render={({ field }) => (
                                     <SelectSearch
                                         {...field}
                                         control={control}
                                         isMulti
-                                        label="Người tạo"
-                                        placeholder="Tất cả"
+                                        label='Người tạo'
+                                        placeholder='Tất cả'
                                         value={searchParams.createUser}
                                         dataOption={createUsersData}
                                         handleChange={(val) => {
@@ -538,15 +542,17 @@ export default function FilterTargetList(props) {
                         </Box>
                     </Box>
 
-                    <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
+                    <Box display='flex' alignItems='start' style={{ gap: '16px' }}>
                         <Box flex={1}>
-                            <Typography style={{ 
-                                fontSize: '14px', 
-                                fontWeight: 500, 
-                                color: '#151515',
-                                marginBottom: '12px',
-                                lineHeight: 1.5,
-                            }}>
+                            <Typography
+                                style={{
+                                    fontSize: '14px',
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    marginBottom: '12px',
+                                    lineHeight: 1.5,
+                                }}
+                            >
                                 Ngày tạo
                             </Typography>
                             <RangeDatePicker
@@ -557,34 +563,32 @@ export default function FilterTargetList(props) {
                                         createDate: v,
                                     });
                                 }}
-                                placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
+                                placeHolder='dd/mm/yyyy ~ dd/mm/yyyy'
                             />
                         </Box>
 
-                        <Box flex={1}>
-                            {/* Placeholder để giữ layout cân đối */}
-                        </Box>
+                        <Box flex={1}>{/* Placeholder để giữ layout cân đối */}</Box>
                     </Box>
 
-                    <Box 
-                        display="flex" 
-                        alignItems="start" 
-                        justifyContent="center" 
+                    <Box
+                        display='flex'
+                        alignItems='start'
+                        justifyContent='center'
                         style={{ marginTop: '28px', gap: '16px' }}
                     >
-                        <Button 
-                            size="small" 
-                            variant="outline" 
-                            width={105} 
+                        <Button
+                            size='small'
+                            variant='outline'
+                            width={105}
                             onClick={handleReset}
                             disabled={activeFiltersTotal === 0}
                         >
                             <p style={{ fontSize: '14px', fontWeight: 500 }}>Làm mới</p>
                         </Button>
-                        <Button 
-                            size="small" 
-                            width={105} 
-                            backgroundColor="#669FCF" 
+                        <Button
+                            size='small'
+                            width={105}
+                            backgroundColor='#669FCF'
                             onClick={handleApplyAdvancedFilter}
                             disabled={activeFiltersTotal === 0}
                         >

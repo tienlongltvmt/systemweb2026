@@ -27,6 +27,7 @@ import {
   submitProfileFailed,
   submitProfileSuccess
 } from '@services/actions/kpiList';
+import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
   createAssignedTargetsApi,
   createAssignmentTableApi,
@@ -41,6 +42,7 @@ import {
   getKpiListApi,
   getListUnitApi,
   getMemberGroupKpiApi,
+  getRequestAssignListApi,
   submitAssignedTargetsApi,
   submitProfileApi,
   updateAssignedTargetsApi
@@ -56,6 +58,7 @@ import {
   FETCH_GROUP_KPI_LIST,
   FETCH_KPI_LIST,
   FETCH_MEMBER_GROUP_KPI_LIST,
+  FETCH_REQUEST_ASSIGN_LIST,
   FETCH_UNIT_LIST,
   GET_CLONE_KPI,
   GET_DETAIL_KPI,
@@ -417,6 +420,24 @@ function* asubmitProfileKpi(action) {
     }
 }
 
+function* actionGetRequestAssignList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestAssignListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getTargetListSuccess(data.result));
+            } else {
+                yield put(getTargetListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
@@ -432,4 +453,5 @@ export function* watchKpiList() {
     yield takeLatest(DETAIL_KPI, actionDetailKpi);
     yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
     yield takeLatest(SUBMIT_PROFILE_KPI, asubmitProfileKpi);
+    yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
 }

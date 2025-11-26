@@ -12,9 +12,10 @@ import {
     convertDataList,
     convertDataListDescription,
     convertDataListDetail,
-    convertDataListDescriptionYear
+    convertDataListDescriptionYear,
 } from '@constants/shared';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
+import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onOpenConfirm, onSubmit } = props;
@@ -22,19 +23,24 @@ export default function PopupSelectYear(props) {
 
     // Validation schema
     const schema = yup.object().shape({
-        term: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ năm', (value) => {
-            return value !== null && value !== undefined;
-        }),
-        unit: yup.mixed().nullable().test('required', 'Vui lòng chọn đơn vị', (value) => {
-            return value !== null && value !== undefined;
-        }),
-        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm CNNV', (value) => {
-            // Hỗ trợ cả single và multi select
-            if (Array.isArray(value)) {
-                return value.length > 0;
-            }
-            return value !== null && value !== undefined;
-        }),
+        term: yup
+            .mixed()
+            .nullable()
+            .test('required', 'Vui lòng chọn kỳ năm', (value) => {
+                return value !== null && value !== undefined;
+            }),
+        unit: yup
+            .mixed()
+            .nullable()
+            .test('required', 'Vui lòng chọn đơn vị', (value) => {
+                return value !== null && value !== undefined;
+            }),
+        monthly_period_id: yup
+            .mixed()
+            .nullable()
+            .test('required', 'Vui lòng chọn kỳ kế hoạch', (value) => {
+                return value !== null && value !== undefined;
+            }),
     });
 
     const {
@@ -51,7 +57,7 @@ export default function PopupSelectYear(props) {
         defaultValues: {
             term: null,
             unit: null,
-            service_id: null
+            monthly_period_id: null,
         },
     });
 
@@ -61,53 +67,37 @@ export default function PopupSelectYear(props) {
         reset({
             term: null,
             unit: null,
-            service_id: null
+            monthly_period_id: null,
         });
         onClose && onClose();
     };
 
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
-
-        const { term, unit, service_id } = data;
-
-        // service_id có thể là mảng (multi select) hoặc object (single select)
-        console.log('[PopupSelectYear] handleCreate - service_id from form:', service_id);
-        
-        let serviceIds = [];
-        if (Array.isArray(service_id)) {
-            // Multi select: [{id: 1, label: 'A'}, {id: 2, label: 'B'}]
-            serviceIds = service_id.map(item => Number(item.id));
-        } else if (service_id?.id) {
-            // Single select: {id: 1, label: 'A'}
-            serviceIds = [Number(service_id.id)];
-        }
-        
-        console.log('[PopupSelectYear] handleCreate - serviceIds parsed:', serviceIds);
+        const { term, unit, monthly_period_id } = data;
 
         // Truyền đầy đủ thông tin về component cha để generate code/name/version
-        onSubmit && onSubmit({
-            department_id: Number(unit.id),
-            department_name: unit.data?.name || unit.label || unit.name,
-            department_code: unit.data?.code || unit.code || 'CNTT',
-            yearly_period_id: Number(term.id),
-            yearly_period_year: term.data?.year || new Date().getFullYear(),
-            yearly_period_description: term.label || term.data?.description, // Thêm description
-            service_ids: serviceIds, // Gửi mảng
-        });
+        onSubmit &&
+            onSubmit({
+                department_id: Number(unit.id),
+                department_name: unit.data?.name || unit.label || unit.name,
+                department_code: unit.data?.code || unit.code || 'CNTT',
+                yearly_period_id: Number(term.id),
+                yearly_period_year: term.data?.year || new Date().getFullYear(),
+                yearly_period_description: term.label || term.data?.description, // Thêm description
+                monthly_period_id: monthly_period_id,
+            });
 
         // Đóng dialog hiện tại
         handleCloseDialog();
     };
-
-
 
     return (
         <CommonDialog
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
-            title=""
+            title=''
             maxWidth='xs'
             paddingTitle='20px'
             contentPadding='0px 20px 20px 20px'
@@ -150,10 +140,10 @@ export default function PopupSelectYear(props) {
                             page: page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                get_past: false
-                            }
+                                get_past: false,
+                            },
                         }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm',
                     }}
                 />
 
@@ -184,44 +174,36 @@ export default function PopupSelectYear(props) {
                         buildParams: (page, limit, search) => ({
                             limit,
                             page,
-                            filter_conditions : {
+                            filter_conditions: {
                                 keyword: search ? search : '',
-                                org_level: 3
-                            }
+                                org_level: 3,
+                            },
                         }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                        errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
                     }}
                 />
 
                 <SelectWithPagination
                     require
-                    name='service_id'
-                    id="service_id"
-                    error={errors?.service_id || ''}
+                    name='monthly_period_id'
+                    error={errors?.monthly_period_id || ''}
                     control={control}
-                    label='Nhóm CNNV'
-                    placeholder='Chọn nhóm CNNV'
+                    label='Chọn kỳ kế hoạch'
+                    placeholder='Chọn kỳ kế hoạch'
                     labelMarginBottom={12}
-                    isMulti={true}
-                    // menuPortalTarget={document.body}
-                    // menuPosition="fixed"
-                    // styles={{
-                    //     menuPortal: (base) => ({ ...base, zIndex: 99999 })
-                    // }}
                     apiConfig={{
-                        customApi: getServiceInfoApi,
+                        customApi: getMonthlyPeriodListApi,
                         transformData: (response) => {
-                            const records = response?.data?.result?.list_service || [];
-                            return convertDataList(records);
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertDataListDescriptionYear(records);
                         },
-                        buildParams: (page, limit, search) => ({
+                        buildParams: () => ({
                             login: userInfo.login,
-                            limit,
-                            page,
-                            department_id: userInfo?.department_id,
-                            ...(search ? { key_word: search, keyword: search } : {}),
+                            params: {
+                                yearly_period_id: getValues('term')?.id,
+                            },
                         }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
                     }}
                 />
             </Box>

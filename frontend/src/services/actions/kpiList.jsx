@@ -282,6 +282,23 @@ export const submitProfileFailed = (error) => ({
     },
 });
 
-
+export const getRequestAssignListAction = (params) => ({
+    type: kpiListTypes.FETCH_REQUEST_ASSIGN_LIST,
+    payload: {
+        params,
+    },
+});
+export const getRequestAssignListSuccess = (params) => ({
+    type: kpiListTypes.FETCH_REQUEST_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getRequestAssignListFailed = (error) => ({
+    type: kpiListTypes.FETCH_REQUEST_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
 
 

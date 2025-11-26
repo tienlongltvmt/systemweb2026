@@ -33,6 +33,7 @@ import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
+import { getRequestAssignListAction } from '@services/actions/kpiList';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';
@@ -141,13 +142,8 @@ export default function RequestAssignList() {
             yearly_period_id,
             yearly_period_year,
             yearly_period_description,
-            service_ids,
+            monthly_period_id,
         } = data;
-
-        console.log(
-            '[TargetList] handleSubmitPopupSelectYear - service_ids received:',
-            service_ids
-        );
 
         // Tạo params để gọi API với yearly_period_id fix cứng là 1
         const params = {
@@ -354,7 +350,7 @@ export default function RequestAssignList() {
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        service: '',
+        monthlyPeriod: '',
         yearlyPeriod: '',
         term: '', // Kỳ năm từ SelectWithPagination
         status: '',
@@ -393,8 +389,8 @@ export default function RequestAssignList() {
                     yearly_period_ids: searchParams.term?.id
                         ? [Number(searchParams.term?.id || '')]
                         : null,
-                    service_ids: searchParams.service?.id
-                        ? [Number(searchParams.service?.id || '')]
+                    monthly_period_ids: searchParams.monthlyPeriod?.id
+                        ? [Number(searchParams.monthlyPeriod?.id || '')]
                         : null,
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
@@ -421,7 +417,7 @@ export default function RequestAssignList() {
                 limit,
             },
         };
-        dispatch(getTargetListAction(params));
+        dispatch(getRequestAssignListAction(params));
     };
 
     const clickDeleteButton = (selectedId) => {
@@ -644,60 +640,6 @@ export default function RequestAssignList() {
                 onCreateNewVersion={handleCreateNewVersion}
                 // onOpenConfirm={handleOpenPopupChooseEditType}
             />
-
-            {/* Modal theem mục tiêu */}
-            {/* <CommonDialog
-                open={openNewTargetModal}
-                onClose={setOpenNewTargetModal}
-                nameDialog='Năm lập mục tiêu'
-                title=''
-                maxWidth='sm'
-                paddingTitle='40px 44px 0 44px'
-                contentPadding='16px 44px'
-                actionsPadding='0 24px 40px 24px'
-                titleStyle={{
-                    margin: '20px 0 10px 0',
-                }}
-                primaryButton={{
-                    text: 'Tiếp tục',
-                    variant: 'contained',
-                    onClick: handleSubmit(handleContinue),
-                    width: '128px',
-                }}
-                secondaryButton={{
-                    text: 'Đóng',
-                    variant: 'outlined',
-                    onClick: setOpenNewTargetModal,
-                    width: '128px',
-                }}
-            >
-                <Box style={{ textAlign: 'center' }}>
-                    <TextFieldDefault
-                        title='Nhập năm'
-                        control={control}
-                        name='yearlyGoal'
-                        value={watch('yearlyGoal')}
-                        setValue={(val, fieldName) => setFormValue(fieldName, val)}
-                        type='number'
-                        inputProps={{
-                            min: currentYear,
-                        }}
-                        maxLength={4}
-                        handleOnBlur={handleYearBlur}
-                        labelMarginBottom={8}
-                        error={_.get(errors, 'yearlyGoal', '')}
-                        customTitleStyle={{ fontWeight: 500, color: '#151515', fontSize: 14 }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '3px 16px',
-                            height: 40,
-                            minHeight: 40,
-                        }}
-                        titleWrapperStyle={{ marginBottom: 12 }}
-                    />
-                </Box>
-            </CommonDialog> */}
 
             {/* Modal xác nhận xóa mục tiêu */}
             <CommonDialog

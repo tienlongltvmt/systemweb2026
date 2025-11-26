@@ -11,7 +11,13 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode) => [
+export const columns = (
+    clickDeleteButton,
+    targetList,
+    handleEditTargets,
+    handleClickVersion,
+    submissionCode
+) => [
     {
         id: 1,
         title: '',
@@ -51,13 +57,13 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
                 clickDeleteButton(event.id);
             };
 
-             const getRootElement = (data, id) => {
+            const getRootElement = (data, id) => {
                 return data.find((item) => item.id === id) || null;
             };
 
             const handleExportExcel = (event) => {
                 const el = getRootElement(targetList, event.id);
-                
+
                 const fileName = `MucTieu_${el?.version}`;
                 const params = {
                     login: userInfo.login,
@@ -101,11 +107,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         minWidth: 250,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box>
-                    {row?.name ?? ''}
-                </Box>
-            );
+            return <Box>{row?.name ?? ''}</Box>;
         },
     },
 
@@ -116,11 +118,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box>
-                    {row?.code ?? ''}
-                </Box>
-            );
+            return <Box>{row?.code ?? ''}</Box>;
         },
     },
 
@@ -132,13 +130,14 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         isSortable: false,
         render: (row) => {
             return (
-                <Box 
-                    onClick={() => handleClickVersion && handleClickVersion(row)} 
-                        style={{ 
-                            color: '#005FAF',
-                            cursor: 'pointer',
-                            fontWeight: 500,
-                        }}>
+                <Box
+                    onClick={() => handleClickVersion && handleClickVersion(row)}
+                    style={{
+                        color: '#005FAF',
+                        cursor: 'pointer',
+                        fontWeight: 500,
+                    }}
+                >
                     {row?.version ? row.version : ''}
                 </Box>
             );
@@ -147,29 +146,13 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
     {
         id: 16,
-        title: 'Mã tờ trình',
-        key: 'request_id',
-        minWidth: 140,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period_id',
+        minWidth: 120,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return (
-                <Box 
-                    onClick={(e) => {
-                        e.stopPropagation(); // Ngăn chặn event bubble lên row click
-                        if (submissionCode && row?.request_id?.id) {
-                            submissionCode(e, row);
-                        }
-                    }} 
-                    style={{ 
-                        color: '#005FAF',
-                        cursor: row?.request_id?.id ? 'pointer' : 'default',
-                        fontWeight: 500,
-                    }}
-                >
-                    {row?.request_id?.name ?? ''}
-                </Box>
-            );
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
         },
     },
 
@@ -181,11 +164,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return (
-                <Box>
-                    {row?.yearly_period_id?.description ?? ''}
-                </Box>
-            );
+            return <Box>{row?.yearly_period_id?.description ?? ''}</Box>;
         },
     },
 
@@ -198,13 +177,14 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         render: (row) => {
             return (
                 <Box>
-                    {row?.department_id?.code ? `[${row.department_id.code}] - ${row.department_id.name}` : ''}
+                    {row?.department_id?.code
+                        ? `[${row.department_id.code}] - ${row.department_id.name}`
+                        : ''}
                 </Box>
             );
         },
     },
 
- 
     {
         id: 4,
         title: 'Trạng thái',
@@ -216,7 +196,6 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
             return <BoxStatus status={row?.state} />;
         },
     },
-    
 
     {
         id: 8,
@@ -253,7 +232,13 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'DD/MM/YYYY HH:mm') : ''}</>;
+            return (
+                <>
+                    {row?.create_date
+                        ? convertDateStringToLocal(row?.create_date, 'DD/MM/YYYY HH:mm')
+                        : ''}
+                </>
+            );
         },
     },
 ];

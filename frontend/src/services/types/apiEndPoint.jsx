@@ -448,3 +448,6 @@ export const API_KPI_ACTION_UPDATE = `${API_END_POINT}/v2/common/kpi.assign.targ
 
 // Xác nhận bảng giao việc
 export const API_KPI_ACTION_CONFIRM = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_confirm`;
+
+// Danh sách bảng giao việc
+export const API_GET_REQUEST_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_list`;
