@@ -331,6 +331,7 @@ class KPIAssignTargetMonthMain(models.Model):
         for item in items:
             item_val = {
                 'kpi_id': item.get('kpi_id', False),
+                'report_period_id': item.get('report_period_id', False),
                 'objective_month_item_id': item.get('objective_month_item_id',
                                                     False),
                 'request_id': item.get('request_id', False),
@@ -358,6 +359,7 @@ class KPIAssignTargetMonthMain(models.Model):
         for item_val in items_vals:
             item_update_val = {
                 'kpi_id': item_val.get('kpi_id', False),
+                'report_period_id': item_val.get('report_period_id', False),
                 'objective_month_item_id': item_val.get(
                     'objective_month_item_id',
                     False),
@@ -467,6 +469,7 @@ class KPIAssignTargetMonthMain(models.Model):
 
         kpi_details_data = {}  # cache kpi detail data
         obj_month_item_data = {}  # cache objective month item data
+        report_period_data = {}  # cache report period data
 
         items_data = []
         for item in self.item_ids:
@@ -479,12 +482,15 @@ class KPIAssignTargetMonthMain(models.Model):
                     'name': item.objective_month_item_id.month_objective_name or '',
                     'code': item.objective_month_item_id.month_objective_code or '',
                 }
+            if item.report_period_id.id not in report_period_data:
+                report_period_data[item.report_period_id.id] = item.report_period_id.get_detail()
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],
                 'objective_month_item_id': obj_month_item_data[
                     item.objective_month_item_id.id],
                 'request_id': self._get_request_general_data(item.request_id),
+                'report_period_id': report_period_data[item.report_period_id.id],
             })
         data['items'] = items_data
         return data
