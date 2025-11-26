@@ -39,7 +39,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { commonApi } from '@services/apis/common';
-import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { SIDEBAR_TYPE, PAGE_ROOT, COMPONENT_TYPE } from '@components/PlanManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 
 const NewCreateProFileContainer = (props) => {
@@ -125,6 +125,7 @@ const NewCreateProFileContainer = (props) => {
     const [processWorkFlow, setProcessWorkFlow] = useState(false);
     const [idClone, setIdClone] = useState(null);
     const [statusWork, setStatusWork] = useState(false);
+    const [savedDataCloneWork, setSavedDataCloneWork] = useState(null);
     const [channelIDs, setChannelIds] = useState([]);
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
@@ -197,6 +198,7 @@ const NewCreateProFileContainer = (props) => {
     const location = useLocation();
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
+    const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
 
     useEffect(() => {
         if (id) {
@@ -277,6 +279,10 @@ const NewCreateProFileContainer = (props) => {
         // get data clone TODO
         const { isCloneWork } = workStatus;
         if (isCloneWork) {
+            // Lưu dataCloneWork vào state local trước khi reset
+            if (dataCloneWork && Object.keys(dataCloneWork).length > 0) {
+                setSavedDataCloneWork(dataCloneWork);
+            }
             setBiddingRequest(dataCloneWork?.bid_forwarding_request_id);
             getWorkDetail(state && state?.id ? state?.id : idClone ? +idClone : null);
             workActionCreators.resetWork();
@@ -328,6 +334,22 @@ const NewCreateProFileContainer = (props) => {
         if (processWork && Object.keys(processWork).length > 0)
             return convertDataDetail(processWork);
     }, [processWork]);
+
+    // Set expect_work_result từ savedDataCloneWork khi có dữ liệu clone
+    useEffect(() => {
+        if (savedDataCloneWork?.expect_work_result) {
+            const expectWorkResult = savedDataCloneWork.expect_work_result;
+            // Cập nhật dataCreateProfile nếu chưa có expect_work_result
+            if (dataCreateProfile && (!dataCreateProfile.expect_work_result || dataCreateProfile.expect_work_result === '')) {
+                setDataCreateProfile((prev) => ({
+                    ...prev,
+                    expect_work_result: expectWorkResult,
+                }));
+            }
+            // Set vào form
+            setValue('expect_work_result', expectWorkResult);
+        }
+    }, [savedDataCloneWork]);
     const convertDataDetail = (data) => {
         setServiceId(data?.service_id?.id);
         setTypeId(data?.request_type?.id);
@@ -340,6 +362,12 @@ const NewCreateProFileContainer = (props) => {
             data?.default_urgency?.length > 0
                 ? data?.default_urgency?.find((i) => i.active)?.code
                 : '1';
+        // Lấy expect_work_result từ processWork, nếu không có thì lấy từ savedDataCloneWork (đã lưu trước khi reset)
+        // Sử dụng savedDataCloneWork thay vì dataCloneWork vì dataCloneWork đã bị reset thành {}
+        const cloneData = savedDataCloneWork || dataCloneWork;
+        const expectWorkResult = data?.expect_work_result 
+            || cloneData?.expect_work_result 
+            || '';
         setDataCreateProfile({
             ...dataCreateProfile,
             service_id: data?.service_id.id,
@@ -350,7 +378,12 @@ const NewCreateProFileContainer = (props) => {
             short_name: data?.short_name,
             fund_reason: data?.fund_reason,
             urgency_reason: data?.urgency_reason || '',
+            expect_work_result: expectWorkResult,
         });
+        // Set giá trị vào form để hiển thị trong input
+        if (expectWorkResult) {
+            setValue('expect_work_result', expectWorkResult);
+        }
     };
 
     // set isFund
@@ -526,6 +559,10 @@ const NewCreateProFileContainer = (props) => {
         if (key === 'name_request') {
             const currentData = { ...dataCreateProfile };
             setDataCreateProfile({ ...currentData, name_request: value });
+        }
+        if (key === 'expect_work_result') {
+            const currentData = { ...dataCreateProfile };
+            setDataCreateProfile({ ...currentData, expect_work_result: value });
         }
         if (key === 'refreshAdvance') {
             const currentData = { ...dataCreateProfile };
@@ -844,6 +881,7 @@ const NewCreateProFileContainer = (props) => {
                     po_code: params?.po_code,
                     type: id ? processWork.type : 'cms',
                     name_request: params?.name_request,
+                    expect_work_result: params?.expect_work_result,
                     request_text: params?.request_text,
                     short_name: params?.short_name,
                     reason_id: params.reason_id?.value || false,
@@ -939,16 +977,55 @@ const NewCreateProFileContainer = (props) => {
                     getWorkStartApi(payload)
                         .then((res) => {
                           if (res?.data?.result?.RESULT === 'SUCCESS') {
-                                history.push({
-                                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-                                  state: {
-                                      componentType: state.componentType,
-                                      pageRoot: state.pageRoot,
-                                      planId: idPlanConfig,
-                                      monthItemId: state.monthItemId,
-                                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-                                  },
-                              });
+                                const searchParams = new URLSearchParams();
+                                if (id) {
+                                    searchParams.set('jobId', id);
+                                }
+                                // Truyền targetId vào URL nếu có (từ URL query params hoặc state)
+                                const targetIdToPass = targetId || state?.monthItemId;
+                                if (targetIdToPass) {
+                                    searchParams.set('targetId', targetIdToPass);
+                                }
+                                
+                                // Xử lý cả trường hợp có idPlanConfig và không có idPlanConfig (CREATE mode)
+                                if (idPlanConfig) {
+                                    // Case: Có idPlanConfig → redirect đến URL có id
+                                    history.push({
+                                      pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                                      search: searchParams.toString(),
+                                      state: {
+                                          componentType: state.componentType,
+                                          pageRoot: state.pageRoot,
+                                          planId: idPlanConfig,
+                                          monthItemId: targetIdToPass || state.monthItemId,
+                                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                                      },
+                                    });
+                                } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                                    // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
+                                    // Lấy query params ban đầu và thêm jobId, targetId
+                                    const originalParams = new URLSearchParams();
+                                    Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                                        originalParams.set(key, value);
+                                    });
+                                    if (id) {
+                                        originalParams.set('jobId', id);
+                                    }
+                                    if (targetIdToPass) {
+                                        originalParams.set('targetId', targetIdToPass);
+                                    }
+                                    
+                                    history.push({
+                                      pathname: PATH_ROUTE.createPlanConfig,
+                                      search: originalParams.toString(),
+                                      state: {
+                                          componentType: state.componentType || COMPONENT_TYPE.CREATE,
+                                          pageRoot: state.pageRoot,
+                                          monthItemId: targetIdToPass || state.monthItemId,
+                                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                                      },
+                                    });
+                                }
                             } else {
                                 toastFail(res?.data?.result?.reason);
                             }
@@ -1033,6 +1110,7 @@ const NewCreateProFileContainer = (props) => {
             ],
             is_allow_pass: false,
             name_request: '', //tieu de
+            expect_work_result: '', // ket qua can dat duoc
             request_text: '', // mo ta cong viec
             date_created: '',
             short_name: '',

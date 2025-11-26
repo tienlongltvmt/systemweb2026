@@ -430,12 +430,54 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             reset(dataClone);
+            
+            // Fix service_id và category_id để hiển thị đúng format [code] - name
+            // Sử dụng setTimeout để đảm bảo list đã được tạo sau khi reset
+            setTimeout(() => {
+                // Fix service_id
+                if (dataClone?.service_id?.id) {
+                    const serviceList = listConvertDataSearchService?.length > 0 
+                        ? listConvertDataSearchService 
+                        : listConvertConfig;
+                    if (serviceList?.length > 0) {
+                        const foundService = serviceList.find(
+                            (item) => item.id === dataClone.service_id.id || 
+                                      item.value === dataClone.service_id.id
+                        );
+                        if (foundService) {
+                            setValue('service_id', foundService);
+                        }
+                    }
+                }
+                
+                // Fix category_id
+                if (dataClone?.category_id?.id) {
+                    const categoryList = listConvertDataSearchCategory?.length > 0 
+                        ? listConvertDataSearchCategory 
+                        : listConvertCategory;
+                    if (categoryList?.length > 0) {
+                        const foundCategory = categoryList.find(
+                            (item) => item.id === dataClone.category_id.id || 
+                                      item.value === dataClone.category_id.id
+                        );
+                        if (foundCategory) {
+                            setValue('category_id', foundCategory);
+                        }
+                    }
+                }
+            }, 0);
+            
             if (oldNameRequest && oldNameRequest.trim() !== '') {
                 setValue('name_request', oldNameRequest);
             }
             if (oldRequestTextValidate && oldRequestTextValidate.trim() !== '') {
                 setValue('request_text', oldRequestTextValidate);
                 setValue('request_text_validate', oldRequestTextValidate);
+            }
+            // Set expect_work_result từ dataClone
+            const expectWorkResult = dataClone?.expect_work_result || dataClone?.clone_request?.expect_work_result;
+            if (expectWorkResult) {
+                setValue('expect_work_result', expectWorkResult);
             }
             setValue('isUnitCode', requireUnitCode);
 
@@ -455,6 +497,12 @@ const NewServiceComponent = (props) => {
     }, [dataClone]);
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        // Nếu đang clone, giữ nguyên giá trị từ dataClone
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         if (!_.isEmpty(listAssignDepartment)) {
             setValue('assign_department_id', listConvertAssignDepartment[0]);
             setValue('user_id', {
@@ -472,9 +520,14 @@ const NewServiceComponent = (props) => {
             clearErrors('assign_department_id');
             clearErrors('user_id');
         }
-    }, [listAssignDepartment]);
+    }, [listAssignDepartment, dataClone]);
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         if (listUserAssign.length > 0) {
             const dataDetail = listUserAssign?.find((i) => i.is_admin === true);
             if (dataDetail) {
@@ -485,7 +538,7 @@ const NewServiceComponent = (props) => {
                 });
             }
         }
-    }, [listUserAssign]);
+    }, [listUserAssign, dataClone]);
 
     useEffect(() => {
         if (!isLoading && createSuccess) {
@@ -517,7 +570,7 @@ const NewServiceComponent = (props) => {
                 'bas_from_date',
                 convertDateStringToLocal(dataBasFromDate, 'DD/MM/YYYY HH:mm:ss')
             );
-            setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
+            // setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
         }
@@ -653,6 +706,11 @@ const NewServiceComponent = (props) => {
     };
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         const { isGetDefaultAssign } = statusPeronal;
         if (isGetDefaultAssign && dataDefaultAssignUser && !getValues('user_id')) {
             const { user_id = false } = dataDefaultAssignUser;
@@ -662,7 +720,7 @@ const NewServiceComponent = (props) => {
                 dispatch(actionResetAssignUser());
             }
         }
-    }, [statusPeronal]);
+    }, [statusPeronal, dataClone]);
 
     const userID = watch('user_id');
 
@@ -939,7 +997,7 @@ const NewServiceComponent = (props) => {
                                                             !!getValues().date_assigned &&
                                                             isDisabledDateAssign
                                                         }
-                                                        selectTimeStamp
+                                                        selectTimeStamp={true}
                                                         customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}

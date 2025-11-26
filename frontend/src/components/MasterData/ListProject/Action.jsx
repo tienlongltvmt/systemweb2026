@@ -29,7 +29,7 @@ const Action = (props) => {
                         isLoading={loadingExportExcell}
                         onClick={handExportExcell}
                         style={{ backgroundColor: '#D8D8D8', width: 150, color: '#D8D8D8', fontWeight: 500, fontSize: '14px' }}
-                        title="Xuất file excel"
+                        title="Xuất tệp"
                     />
                 </Box>
                 <DiaLogActive selected={selected} reset={actionSearchProject} setSelected={setSelected} />

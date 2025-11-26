@@ -787,7 +787,7 @@ const Footer = (props) => {
                                     margin: '0 4px',
                                 }}
                             >
-                                Xem trước
+                                Xem tổng quan
                             </Button>
                         ) : null}
                         
@@ -843,7 +843,7 @@ const Footer = (props) => {
                                     ].includes(item.key);
 
                                     // TODO: phát triển trong tương lai
-                                    if (item.key === 'edit') return null;
+                                    // if (item.key === 'edit') return null;
 
                                     return (
                                         <Button

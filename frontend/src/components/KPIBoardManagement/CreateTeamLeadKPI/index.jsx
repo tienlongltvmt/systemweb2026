@@ -108,7 +108,7 @@ export default function CreateTeamLeadKPI() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Bảng giao KPI khối', path: PATH_ROUTE.kpiBoardTeamLead },
                 { label: title },
             ])

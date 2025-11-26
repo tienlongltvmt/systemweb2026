@@ -94,7 +94,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         unitType !=='assign-config' && (
                         <ButtonIcon
                             iconSvg={icons?.ExportExcelV2}
-                            titleTooltip="Xuất Excel"
+                            titleTooltip="Xuất tệp"
                             onClick={() => handleExportExcel(row)}
                         />
                     )
@@ -228,7 +228,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         minWidth: 150,
         isSortable: false,
         render: (row) => {
-            return <>{row?.create_date ? convertDateStringToLocal24h(row?.create_date, 'MM/DD/YYYY') : ''}</>;
+            return <>{row?.create_date ? convertDateStringToLocal(row?.create_date, 'DD/MM/YYYY HH:mm') : ''}</>;
         },
     },
 ].filter(Boolean);

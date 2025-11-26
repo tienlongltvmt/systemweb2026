@@ -1,0 +1,103 @@
+import React from 'react';
+import { Box, TextField, makeStyles } from '@material-ui/core';
+import { useController } from 'react-hook-form';
+
+const useStyles = makeStyles(() => ({
+    inputBase: {
+        fontSize: 14,
+        fontFamily: 'Inter',
+        fontStyle: 'normal',
+        '&::placeholder': {
+            fontStyle: 'normal',
+            fontSize: '13px'
+        },
+    },
+}));
+
+// Component wrapper đơn giản chỉ dùng cho ZoneLeft
+const NumberField = ({
+    name,
+    control,
+    error,
+    type = 'number',
+    center,
+    placeholder = '',
+    disabled = false,
+    defaultValue = '',
+}) => {
+    const classes = useStyles();
+
+    const {
+        field: { ref, ...inputProps },
+    } = useController({
+        name,
+        control,
+        defaultValue: defaultValue ?? '',
+    });
+
+    const isError = Boolean(error);
+
+    return (
+        <Box
+            style={{
+                width: '100%',
+                border: isError 
+                    ? '1px solid #f44336' 
+                    : disabled 
+                        ? 'none' 
+                        : '1px solid #e3e3e3',
+                borderRadius: 8,
+                backgroundColor: disabled ? 'transparent' : '#FFFFFF',
+                minHeight: 30,
+                height: 30,
+                padding: '0px 8px',
+                display: 'flex',
+                alignItems: 'center',
+                cursor: disabled ? 'auto' : 'text',
+            }}
+            onFocus={(e) => {
+                if (!isError && !disabled) {
+                    e.currentTarget.style.borderColor = '#80AFD7';
+                }
+            }}
+            onBlur={(e) => {
+                if (!isError && !disabled) {
+                    e.currentTarget.style.borderColor = '#e3e3e3';
+                }
+            }}
+        >
+            <TextField
+                {...inputProps}
+                inputRef={ref}
+                type={type}
+                placeholder={disabled ? '' : placeholder}  
+                error={isError}
+                disabled={disabled}
+                fullWidth
+                InputProps={{
+                    disableUnderline: true,
+                    classes: {
+                        input: classes.inputBase,
+                    },
+                }}
+                inputProps={{
+                    style: {
+                        textAlign: center ? 'center' : 'left',
+                        cursor: disabled ? 'auto' : 'text',
+                    },
+                }}
+                style={{
+                    border: 'none',
+                }}
+            />
+        </Box>
+    );
+};
+
+export default NumberField;
+
+
+
+
+
+

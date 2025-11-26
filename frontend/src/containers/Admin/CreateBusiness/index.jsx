@@ -38,7 +38,7 @@ import * as scheduleAction from '@actions/scheduleRequest';
 import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
 import { LoadingHelper } from '@helpers/';
-import { SIDEBAR_TYPE } from '@components/PlanManagement/constant';
+import { SIDEBAR_TYPE, PAGE_ROOT, COMPONENT_TYPE } from '@components/PlanManagement/constant';
 import { useHistory, useLocation } from 'react-router';
 
 function CreateBusiness(props) {
@@ -64,6 +64,7 @@ function CreateBusiness(props) {
     const location = useLocation();
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
+    const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
     const statusConfigGruation = useSelector((state) => state.configTopic.status);
     const [dataClone, setDataClone] = useState(null);
     const [serviceId, setServiceId] = useState(null);
@@ -180,6 +181,7 @@ function CreateBusiness(props) {
                 ...dataCreateReq,
                 login: userInfoAruze?.login,
                 title: params.name_request,
+                expect_work_result: params?.expect_work_result,
                 request_text: params.request_text,
                 service_id: Number(params.service_id?.value),
                 category_id: Number(params.category_id?.value),
@@ -238,18 +240,56 @@ function CreateBusiness(props) {
                 paramcreate.number_of_artifacts = params.number_of_artifacts;
             }
 
-            if(idPlanConfig) {
-              paramcreate.callback = () => {
-                history.push({
-                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-                  state: {
-                      componentType: state.componentType,
-                      pageRoot: state.pageRoot,
-                      planId: idPlanConfig,
-                      monthItemId: state.monthItemId,
-                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-                  },
-                });
+            // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
+            if(idPlanConfig || (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams)) {
+              paramcreate.callback = (request_id) => {
+                const searchParams = new URLSearchParams();
+                if (request_id) {
+                    searchParams.set('jobId', request_id);
+                }
+                // Truyền targetId vào URL nếu có (từ URL query params hoặc state)
+                const targetIdToPass = targetId || state?.monthItemId;
+                if (targetIdToPass) {
+                    searchParams.set('targetId', targetIdToPass);
+                }
+                
+                if (idPlanConfig) {
+                    // Case: Có idPlanConfig → redirect đến URL có id
+                    history.push({
+                      pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                      search: searchParams.toString(),
+                      state: {
+                          componentType: state.componentType,
+                          pageRoot: state.pageRoot,
+                          planId: idPlanConfig,
+                          monthItemId: targetIdToPass || state.monthItemId,
+                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                      },
+                    });
+                } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                    // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
+                    const originalParams = new URLSearchParams();
+                    Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                        originalParams.set(key, value);
+                    });
+                    if (request_id) {
+                        originalParams.set('jobId', request_id);
+                    }
+                    if (targetIdToPass) {
+                        originalParams.set('targetId', targetIdToPass);
+                    }
+                    
+                    history.push({
+                      pathname: PATH_ROUTE.createPlanConfig,
+                      search: originalParams.toString(),
+                      state: {
+                          componentType: state.componentType || COMPONENT_TYPE.CREATE,
+                          pageRoot: state.pageRoot,
+                          monthItemId: targetIdToPass || state.monthItemId,
+                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                      },
+                    });
+                }
               };
             }
 
@@ -271,6 +311,7 @@ function CreateBusiness(props) {
                 type_id: Number(params.type_id?.value), // chu de
                 user_id: Number(params?.user_id?.value), // nguoi thuc hien
                 name_request: params.name_request, // tieu de
+                expect_work_result: params?.expect_work_result, // ket qua can dat duoc
                 request_text: params.request_text, // mo ta cong viec
                 s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false, // nguoi chu tri
                 date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
@@ -317,18 +358,56 @@ function CreateBusiness(props) {
             }
 
             let callback = null;
-            if(idPlanConfig) {
-              callback = () => {
-                history.push({
-                  pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
-                  state: {
-                      componentType: state.componentType,
-                      pageRoot: state.pageRoot,
-                      planId: idPlanConfig,
-                      monthItemId: state.monthItemId,
-                      typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
-                  },
-                });
+            // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
+            if(idPlanConfig || (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams)) {
+              callback = (request_id) => {
+                const searchParams = new URLSearchParams();
+                if (request_id) {
+                    searchParams.set('jobId', request_id);
+                }
+                // Truyền targetId vào URL nếu có (từ URL query params hoặc state)
+                const targetIdToPass = targetId || state?.monthItemId;
+                if (targetIdToPass) {
+                    searchParams.set('targetId', targetIdToPass);
+                }
+                
+                if (idPlanConfig) {
+                    // Case: Có idPlanConfig → redirect đến URL có id
+                    history.push({
+                      pathname: `${PATH_ROUTE.createPlanConfig}/${idPlanConfig}`,
+                      search: searchParams.toString(),
+                      state: {
+                          componentType: state.componentType,
+                          pageRoot: state.pageRoot,
+                          planId: idPlanConfig,
+                          monthItemId: targetIdToPass || state.monthItemId,
+                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                      },
+                    });
+                } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                    // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
+                    const originalParams = new URLSearchParams();
+                    Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                        originalParams.set(key, value);
+                    });
+                    if (request_id) {
+                        originalParams.set('jobId', request_id);
+                    }
+                    if (targetIdToPass) {
+                        originalParams.set('targetId', targetIdToPass);
+                    }
+                    
+                    history.push({
+                      pathname: PATH_ROUTE.createPlanConfig,
+                      search: originalParams.toString(),
+                      state: {
+                          componentType: state.componentType || COMPONENT_TYPE.CREATE,
+                          pageRoot: state.pageRoot,
+                          monthItemId: targetIdToPass || state.monthItemId,
+                          typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
+                      },
+                    });
+                }
               };
             }
 
@@ -524,7 +603,6 @@ function CreateBusiness(props) {
                     ),
                 };
             }
-            // console.log(payload,"payload");
             // userActionCreators.getAssignUser(
             //     payload
             // );

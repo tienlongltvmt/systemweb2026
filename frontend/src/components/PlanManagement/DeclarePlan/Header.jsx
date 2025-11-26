@@ -40,16 +40,13 @@ export default function Header(props) {
     useEffect(() => {
         if (detailData && id) {
             // Case 1: Có id và detailData từ API get_detail
-            // Kỳ năm: Lấy từ monthly_period_id.yearly_period_id.description hoặc code
-            const yearlyPeriod = detailData?.monthly_period_id?.yearly_period_id?.description 
-                || detailData?.monthly_period_id?.yearly_period_id?.code 
-                || '';
+            // Kỳ năm: Lấy từ yearly_period_id.description
+            const yearlyPeriod = detailData?.yearly_period_id?.description || '';
             setValue('yearlyPeriod', yearlyPeriod);
             
-            // Kỳ lập kế hoạch: Format MM/YYYY từ start_date
-            const startDate = detailData?.monthly_period_id?.start_date;
-            const formattedPlanning = startDate ? moment(startDate).format('MM/YYYY') : '';
-            setValue('planning', formattedPlanning);
+            // Kỳ lập kế hoạch: Lấy từ monthly_period_id.description (VD: "Tháng 11")
+            const monthlyPeriodDescription = detailData?.monthly_period_id?.description || '';
+            setValue('planning', monthlyPeriodDescription);
             
             // Mã version: Lấy từ version
             setValue('oldVersion', detailData?.version || '');

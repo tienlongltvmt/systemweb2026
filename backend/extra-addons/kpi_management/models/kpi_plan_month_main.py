@@ -171,6 +171,7 @@ class KpiPlanMonthMain(models.Model):
         for item in items:
             item_val = {
                 'request_id': item.get('request_id', False),
+                'source_item_id': item.get('source_item_id', False),
                 'objective_month_item_id': item.get('objective_month_item_id', False),
                 'objective_year_item_id': item.get('objective_year_item_id', False),
             }
@@ -209,6 +210,7 @@ class KpiPlanMonthMain(models.Model):
                     'code': department.code or '',
                 },
                 'plan_state': '',
+                'plan_id': 0,
             }
             child_department_plan = self.search(
                 [('department_id', '=', department.id),
@@ -224,6 +226,7 @@ class KpiPlanMonthMain(models.Model):
                     if oyi not in objective_year_item_list:
                         objective_year_item_list.append(oyi)
                 department_val['plan_state'] = child_department_plan.state
+                department_val['plan_id'] = child_department_plan.id
                 child_department_plans_summary['has_plan'].append(
                     department_val)
                 if child_department_plan.state == 'active':
@@ -252,6 +255,7 @@ class KpiPlanMonthMain(models.Model):
             for item in self.item_ids:
                 item_val = {
                     'request_id': item.request_id.id,
+                    'source_item_id': item.source_item_id.id,
                     'objective_month_item_id': item.objective_month_item_id.id
                 }
                 items_data.append((0, 0, item_val))
@@ -264,14 +268,19 @@ class KpiPlanMonthMain(models.Model):
             item_group_by_data = {}
             for item in child_department_plan_items:
                 if item.objective_month_item_id.id not in item_group_by_data:
-                    item_group_by_data[item.objective_month_item_id.id] = [item.request_id.id]
+                    item_group_by_data[item.objective_month_item_id.id] = {
+                        'request_ids': [item.request_id.id],
+                        'details': {item.request_id.id: item.id}
+                    }
                 else:
-                    if item.request_id.id not in item_group_by_data[item.objective_month_item_id.id]:
-                        item_group_by_data[item.objective_month_item_id.id].append(item.request_id.id)
+                    if item.request_id.id not in item_group_by_data[item.objective_month_item_id.id]['request_ids']:
+                        item_group_by_data[item.objective_month_item_id.id]['request_ids'].append(item.request_id.id)
+                        item_group_by_data[item.objective_month_item_id.id]['details'][item.request_id.id] = item.id
             for objective_month_item_id in item_group_by_data:
-                for request_id in item_group_by_data[objective_month_item_id]:
+                for request_id in item_group_by_data[objective_month_item_id]['details']:
                     item_val = {
                         'request_id': request_id,
+                        'source_item_id': item_group_by_data[objective_month_item_id]['details'][request_id],
                         'objective_month_item_id': objective_month_item_id
                     }
                     items_data.append((0, 0, item_val))
@@ -434,17 +443,22 @@ class KpiPlanMonthMain(models.Model):
                         'code': objective_month_item.month_objective_code or '',
                         'requests': []
                     }
+                    obj_request_ids = []
                     for plan_item in items:
                         if plan_item.objective_year_item_id == objective_year_item and plan_item.objective_month_item_id == objective_month_item:
+                            if plan_item.request_id.id in obj_request_ids:
+                                continue
+                            obj_request_ids.append(plan_item.request_id.id)
                             request_val = {
                                 'id': plan_item.request_id.id,
                                 'item_id': plan_item.id,
+                                'source_item_id': plan_item.source_item_id.id,
                                 'item_create_uid': {
                                     'id': plan_item.create_uid.id,
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
-                                'date_assigned': plan_item.request_id.date_assigned or '',
+                                'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
                                 "assign_department": {
@@ -991,6 +1005,8 @@ class KpiPlanMonthMain(models.Model):
 
     # Tạo tờ trình
     def create_request(self):
+        if not self.item_ids:
+            raise ValidationError('Chưa gán công việc nào cho mục tiêu của Kế hoạch!')
         local_date = self.get_local_date()
         if self.monthly_period_id and self.monthly_period_id.modify_deadline and local_date > self.monthly_period_id.modify_deadline:
             raise ValidationError(
@@ -1001,7 +1017,7 @@ class KpiPlanMonthMain(models.Model):
              ('id', '!=', self.id),
              ('department_id', '=', self.department_id.id)])
         if to_do_plans > 0:
-            raise ValidationError('Bạn đang có kế hoạch chưa được duyệt, vui lòng kiểm tra lại!')
+            raise ValidationError('Vẫn còn tờ trình phiên bản kế hoạch trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
         if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'cancel':
             raise ValidationError('Phiên bản mục tiêu tương ứng đã bị huỷ!')
         if self.state != 'draft':
@@ -1032,7 +1048,7 @@ class KpiPlanMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         plan_request_ids = self.env['kpi.plan.month.item'].search(
             [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
-        domain = [('id', 'not in', plan_request_ids), ('type', 'in', ['task', 'service_desk']), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
+        domain = [('id', 'not in', plan_request_ids), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
                              ('assign_department', '=', False),
                              ('assign_department', '=', department_id)]
@@ -1066,7 +1082,7 @@ class KpiPlanMonthMain(models.Model):
             'id': request.id,
             'name': request.name or '',
             'name_request': request.name_request or '',
-            'date_assigned': request.date_assigned or '',
+            'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',

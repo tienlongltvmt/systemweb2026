@@ -156,7 +156,7 @@ const FileComponent = (props) => {
                         <label htmlFor="raised-button-file">
                             <Box className={classes.boxFile}>
                                 <fieldset className={classes.fieldsetCustom}>
-                                    <legend className={classes.titleLegend}>File đính kèm</legend>
+                                    <legend className={classes.titleLegend}>Tệp đính kèm</legend>
                                     <Box className={classes.boxAttachment}>
                                         <Box className={classes.titleChooseFile}>
                                             Chọn file

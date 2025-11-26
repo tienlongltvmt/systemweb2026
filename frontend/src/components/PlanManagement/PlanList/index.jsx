@@ -228,7 +228,7 @@ export default function PlanList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Kế hoạch công việc', path: PATH_ROUTE.planConfig },
             ])
         );
@@ -337,7 +337,7 @@ export default function PlanList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa công việc này không?
+                        Bạn có muốn xóa kế hoạch này không?
                     </Typography>
                 </Box>
             </CommonDialog>

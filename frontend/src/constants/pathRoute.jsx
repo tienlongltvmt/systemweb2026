@@ -1,4 +1,6 @@
 export const PATH_ROUTE = {
+    employeeAssignConfig: '/request/employee-assign-config',
+    targetAllocation: '/request/target-allocation',
     createKPI: '/request/create-assign-config',
     // SUAP-1074
     createPersonalKPI: '/request/create-personal-kpi-evaluation',
@@ -127,5 +129,10 @@ export const PATH_ROUTE = {
     configurationKPI: '/request/config-request-kpi',
     configCriteriaKPI: '/request/config-criteria-kpi',
     homePage: '/home-page',
+    detailReview: '/request/detail-review',
+    personalReport: '/request/personal-report',
+    departmentReport: '/request/department-report',
+    personalPerformanceReport: '/request/personal-performance-report',
+    departmentPerformanceReport: '/request/department-performance-report',
     /*Product detail page */
 };

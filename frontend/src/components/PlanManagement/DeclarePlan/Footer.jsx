@@ -63,6 +63,8 @@ const FooterCpn = ({
         
         // Callback để gọi create_request sau khi có planId
         const createRequestCallback = (planId) => {
+            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+            
             const params = {
                 login: userInfo.login,
                 id: Number(planId),
@@ -86,10 +88,12 @@ const FooterCpn = ({
         };
         
         // Gọi handleSubmitForApproval (sẽ tự động xử lý create_plan nếu cần)
+        // Không set loading ở đây, để handleSubmitForApproval tự quản lý
         if (handleSubmitForApproval) {
             handleSubmitForApproval(createRequestCallback, errorCallback);
         } else {
             // Fallback nếu không có handleSubmitForApproval
+            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
             createRequestCallback(id || detailData?.id);
         }
     }, 2000);
@@ -127,7 +131,7 @@ const FooterCpn = ({
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Cập nhật kế hoạch thành công!');
                     setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                    // Chuyển sang VIEW mode thay vì reload
+                    // Sau khi lưu thành công, chuyển sang VIEW mode
                     handleAfterSave && handleAfterSave();
                 } else {
                     toastFail('Cập nhật kế hoạch thất bại!');
@@ -152,7 +156,7 @@ const FooterCpn = ({
             const callback = (planId) => {
                 setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                 toastSuccess('Lưu kế hoạch thành công!');
-                // Redirect to edit page with planId
+                // Sau khi tạo thành công, redirect và chuyển sang VIEW mode
                 if (planId) {
                     history.push({
                         pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,
@@ -246,10 +250,16 @@ const FooterCpn = ({
                     />
                 }
 
-                {/* Button "Trình hiệu lực" - Ẩn khi state = 'wait' hoặc preview mode */}
-                {[COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.CREATE].includes(componentType) 
-                    && (!id || detailData?.state !== 'wait') 
-                    && !isPreviewMode && (
+                {/* Button "Trình hiệu lực" - Hiển thị khi:
+                    1. componentType là EDIT/CLONE/CREATE và state !== 'wait', hoặc
+                    2. state = 'draft' (đang soạn thảo) - Ẩn khi preview mode hoặc state = 'wait' */}
+                {(
+                    (
+                        [COMPONENT_TYPE.EDIT, COMPONENT_TYPE.CLONE, COMPONENT_TYPE.CREATE].includes(componentType) 
+                        && (!id || detailData?.state !== 'wait')
+                    ) || 
+                    detailData?.state === STATE.DRAFF
+                ) && !isPreviewMode && (
                     <ButtonContainer
                         styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                         style={{

@@ -2293,6 +2293,7 @@ class RequestRequest(models.Model):
             'request_type': {
                 'id': rec.type_id.id or 0,
                 'name': rec.type_id.name or '',
+                'code': rec.type_id.code or '',
                 'undefined': rec.type_id.undefined
             },
             'project_management_id': {

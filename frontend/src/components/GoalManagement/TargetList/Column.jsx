@@ -86,7 +86,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
                     {/* <ButtonIcon
                         iconSvg={icons?.ExportExcelV2}
-                        titleTooltip='Xuất Excel'
+                        titleTooltip='Xuất tệp'
                         onClick={() => handleExportExcel(row)}
                     /> */}
                 </Box>
@@ -117,29 +117,10 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         isSortable: false,
         render: (row) => {
             return (
-                <Box 
-                    onClick={() => handleClickVersion && handleClickVersion(row)} 
-                    style={{ 
-                        color: '#005FAF',
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                    }}
-                >
+                <Box>
                     {row?.code ?? ''}
                 </Box>
             );
-        },
-    },
-
-    {
-        id: 4,
-        title: 'Trạng thái',
-        key: 'state',
-        minWidth: 150,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return <BoxStatus status={row?.state} />;
         },
     },
 
@@ -151,7 +132,13 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         isSortable: false,
         render: (row) => {
             return (
-                <Box style={{ color: '#151515' }}>
+                <Box 
+                    onClick={() => handleClickVersion && handleClickVersion(row)} 
+                        style={{ 
+                            color: '#005FAF',
+                            cursor: 'pointer',
+                            fontWeight: 500,
+                        }}>
                     {row?.version ? row.version : ''}
                 </Box>
             );
@@ -159,15 +146,28 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
     },
 
     {
-        id: 6,
-        title: 'Đơn vị',
-        key: 'department_id',
-        minWidth: 250,
+        id: 16,
+        title: 'Mã tờ trình',
+        key: 'request_id',
+        minWidth: 140,
+        align: 'center',
         isSortable: false,
         render: (row) => {
             return (
-                <Box>
-                    {row?.department_id?.code ? `[${row.department_id.code}] - ${row.department_id.name}` : ''}
+                <Box 
+                    onClick={(e) => {
+                        e.stopPropagation(); // Ngăn chặn event bubble lên row click
+                        if (submissionCode && row?.request_id?.id) {
+                            submissionCode(e, row);
+                        }
+                    }} 
+                    style={{ 
+                        color: '#005FAF',
+                        cursor: row?.request_id?.id ? 'pointer' : 'default',
+                        fontWeight: 500,
+                    }}
+                >
+                    {row?.request_id?.name ?? ''}
                 </Box>
             );
         },
@@ -190,32 +190,33 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
     },
 
     {
-        id: 16,
-        title: 'Mã tờ trình',
-        key: 'request_id',
-        minWidth: 140,
-        align: 'center',
+        id: 6,
+        title: 'Đơn vị',
+        key: 'department_id',
+        minWidth: 250,
         isSortable: false,
         render: (row) => {
             return (
-                <Box 
-                    onClick={() => submissionCode && submissionCode(row)} 
-                    style={{ 
-                        color: '#005FAF',
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                    }}
-                >
-                    {row?.request_id?.name ?? ''}
-                </Box>
-            );
-            return (
                 <Box>
-                    {row?.request_id?.name ?? ''}
+                    {row?.department_id?.code ? `[${row.department_id.code}] - ${row.department_id.name}` : ''}
                 </Box>
             );
         },
     },
+
+ 
+    {
+        id: 4,
+        title: 'Trạng thái',
+        key: 'state',
+        minWidth: 150,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return <BoxStatus status={row?.state} />;
+        },
+    },
+    
 
     {
         id: 8,

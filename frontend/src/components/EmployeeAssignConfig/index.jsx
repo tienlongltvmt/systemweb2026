@@ -1,0 +1,305 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import MainLayout from '@commons/MainLayout';
+import FilterPlan from './FilterPlan';
+import ActionsComponent from './ActionsComponent';
+import CustomizedGroupTable from '@commons/CustomizedGroupTable';
+import { columns } from './Column';
+import CustomizePagination from '@commons/CustomizePagination';
+import { useDispatch, useSelector } from 'react-redux';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import {
+    deleteEmployeeAssignAction,
+    getEmployeeAssignListAction,
+} from '@services/actions/employeeAssignConfig';
+import { LoadingHelper } from '@helpers/index';
+import './index.scss';
+import { useHistory } from 'react-router-dom';
+import { getUserInfoAruze } from '@commons/storage';
+import useToggle from '@newCommon/useToggle';
+import { icons } from '@assets/index';
+import CommonDialog from '@newCommon/Dialog';
+import { Box, Typography } from '@material-ui/core';
+
+export default function EmployeeAssignConfigList() {
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const history = useHistory();
+
+    // -------- Filter --------
+    const [searchParams, setSearchParams] = useState({
+        searchText: '',
+        unit: '',
+        status: '',
+        term: null, // Kỳ năm
+        plan: null, // Kỳ kế hoạch khai báo
+        createDate: [], // ngày tạo (range)
+        createUser: [], // người tạo (multi select)
+    });
+
+    // -------- Paging --------
+    const [limit, setLimit] = useState(20);
+    const [page, setPage] = useState(1);
+    const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
+
+    // Table
+    const [selected, setSelected] = useState([]);
+
+    const totalDataTable = useSelector((state) => state?.employeeAssignConfig?.totalData);
+    const employeeAssignList = useSelector((state) => state?.employeeAssignConfig?.employeeAssignList);
+    const isLoadingSearch = useSelector((state) => state?.employeeAssignConfig?.status?.isLoading);
+
+    // Handle click row
+    const handleClickRow = (id) => {
+        const isValidPlan = employeeAssignList?.find(item => item.id === id);
+        if(isValidPlan){
+            // TODO: Navigate to detail page
+            // history.push({
+            //     pathname: `${PATH_ROUTE.employeeAssignConfig}/${id}`,
+            // });
+        }
+    };
+
+    const handleClickEdit = (id) => {
+        // TODO: Navigate to edit page
+        // history.push({
+        //     pathname: `${PATH_ROUTE.employeeAssignConfig}/${id}/edit`,
+        // });
+    };
+
+    const handleSearch = ()=> {
+        if(page !== 1){
+            setPage(1);
+        }else{
+            fetchDataList();
+        }
+    };
+
+    const fetchDataList = () => {
+        // Lấy monthly_period_ids từ plan (có thể là array hoặc single object)
+        let monthly_period_ids = null;
+        if (searchParams.plan) {
+            if (Array.isArray(searchParams.plan)) {
+                monthly_period_ids = searchParams.plan
+                    .map(p => p?.id || p?.value)
+                    .filter(id => id != null);
+            } else {
+                const planId = searchParams.plan?.id || searchParams.plan?.value;
+                if (planId) {
+                    monthly_period_ids = [planId];
+                }
+            }
+        }
+
+        // Lấy yearly_period_id từ term (kỳ năm)
+        let yearly_period_id = null;
+        if (searchParams.term) {
+            const termId = searchParams.term?.id || searchParams.term?.value || null;
+            if (termId) {
+                yearly_period_id = termId;
+            }
+        }
+
+        // Lấy state_list từ status
+        let state_list = null;
+        if (searchParams.status) {
+            const statusCode = searchParams.status?.code || searchParams.status;
+            if (statusCode) {
+                state_list = [String(statusCode)];
+            }
+        }
+
+        const req = {
+            login: userInfo.login,
+            params: {
+                filter_conditions: {
+                    keyword: searchParams.searchText || '',
+                    department_ids: searchParams?.unit?.id ? [searchParams.unit.id] : null,
+                    monthly_period_ids: monthly_period_ids && monthly_period_ids.length > 0 ? monthly_period_ids : null,
+                    yearly_period_id: yearly_period_id || null,
+                    state_list: state_list,
+                    create_uid: Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0
+                        ? searchParams.createUser.map(user => user.id)
+                        : null,
+                    from_date: 
+                        searchParams.createDate && 
+                        searchParams.createDate.length > 0 && 
+                        searchParams.createDate[0]
+                            ? searchParams.createDate[0].format('YYYY-MM-DD')
+                            : null,
+                    to_date: 
+                        searchParams.createDate && 
+                        searchParams.createDate.length > 1 && 
+                        searchParams.createDate[1]
+                            ? searchParams.createDate[1].format('YYYY-MM-DD')
+                            : null,
+                },
+                page,
+                limit,
+            },
+        };
+        dispatch(getEmployeeAssignListAction(req));
+    };
+
+    const [openDeleteModal, setOpenDeleteModal] = useToggle();
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
+
+    const handleConfirmDelete = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                record_id: itemIdToDelete,
+            },
+        };
+
+        const callback = () => {
+            handleSearch();
+            setOpenDeleteModal();
+        };
+        dispatch(deleteEmployeeAssignAction(params, callback));
+    };
+
+    const clickDeleteButton = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeleteModal();
+    };
+    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit, employeeAssignList), [employeeAssignList]);
+
+    useEffect(() => {
+            const handleKeyPress = (event) => {
+                if (event.key === 'Enter' && !event.shiftKey) {
+                    const target = event.target;
+                    const isTextarea = target.tagName === 'TEXTAREA';
+                    const isMultilineInput = target.getAttribute('aria-multiline') === 'true';
+                    
+                    if (!isTextarea && !isMultilineInput) {
+                        event.preventDefault();
+                        handleSearch();
+                    }
+                }
+            };
+    
+            document.addEventListener('keydown', handleKeyPress);
+    
+            return () => {
+                document.removeEventListener('keydown', handleKeyPress);
+            };
+        }, [handleSearch]);
+
+    // Call API lần đầu khi vào màn (không có filter default)
+    useEffect(() => {
+        fetchDataList();
+    }, [page, limit]);
+
+    useEffect(() => {
+        if(canSearchWhenSelectOption){
+            handleSearch();
+        }
+    }, [
+        searchParams.unit, 
+        searchParams.status, 
+        searchParams.term, 
+        searchParams.plan, 
+        searchParams.createUser, 
+        searchParams.createDate
+    ]);
+
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWG', path: '/home-page' },
+                { label: 'Danh sách phân bổ chỉ tiêu cá nhân', path: PATH_ROUTE.employeeAssignConfig },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
+    return (
+        <MainLayout showFooter>
+            <LoadingHelper openDialog={isLoadingSearch} />
+            <FilterPlan
+                handleSearch={handleSearch}
+                searchParams={searchParams}
+                setSearchParams={setSearchParams}
+                setCanSearchWhenSelectOption={setCanSearchWhenSelectOption}
+            />
+
+            <ActionsComponent />
+
+            <CustomizedGroupTable
+                defaultCollapse
+                hideExpandIcon={true}
+                handleClickRow={handleClickRow}
+                isHasCheckbox={false}
+                selected={selected}
+                setSelected={setSelected}
+                columns={cols}
+                dataSource={employeeAssignList}
+                checkboxHeaderAlign='center'
+                checkboxCellAlign='center'
+                checkboxHeaderWidth='56px'
+                checkboxCellWidth='56px'
+                checkboxHeaderStyle={{ padding: 0 }}
+                checkboxCellStyle={{ padding: 0 }}
+                {...(Array.isArray(employeeAssignList) && employeeAssignList.length > 0 && {
+                  styleScrollX: {
+                      overflowX: 'auto',
+                      overflowY: 'auto',
+                      xl: { overflowX: 'auto' },
+                  }
+              })}
+            />
+
+            <CustomizePagination
+                limit={limit}
+                setLimit={setLimit}
+                setPage={setPage}
+                page={page}
+                total={totalDataTable}
+            />
+
+            <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa bảng phân bổ chỉ tiêu cá nhân này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+        </MainLayout>
+    );
+}
+

@@ -59,7 +59,8 @@ export default function KpiList() {
         searchText: "",
         unit: "",
         status: "",
-        planning: null, // Không filter mặc định
+        term: null, // Kỳ năm
+        plan: null, // Kỳ kế hoạch
         createDate: [], // ngày tạo (range)
         createUser: [], // người tạo (multi select)
     });
@@ -131,33 +132,90 @@ export default function KpiList() {
         return { year: null, month: null };
     };
 
-    const { year, month } = getYearMonthFromPlanning(searchParams.planning);
+    // Tính toán year và month từ term và plan để truyền vào ActionsComponent
+    // (backward compatible với planning cũ)
+    const { year, month } = useMemo(() => {
+        // Fallback về planning cũ nếu có
+        if (searchParams.planning) {
+            return getYearMonthFromPlanning(searchParams.planning);
+        }
+        // Nếu không có planning, return null (ActionsComponent chỉ dùng để comment)
+        return { year: null, month: null };
+    }, [searchParams.planning]);
+
     // ===================== SEARCH LIST =====================
     const handleSearch = useCallback((params) => {
         // Sử dụng params truyền vào hoặc lấy từ state hiện tại
         const currentParams = params || searchParams;
-        const { year, month } = getYearMonthFromPlanning(currentParams.planning);
+        
+        // Lấy monthly_period_ids từ plan (có thể là array hoặc single object)
+        let monthly_period_ids = null;
+        if (currentParams.plan) {
+            if (Array.isArray(currentParams.plan)) {
+                // Nếu là array (multi-select)
+                monthly_period_ids = currentParams.plan
+                    .map(p => p?.id || p?.value)
+                    .filter(id => id != null);
+            } else {
+                // Nếu là single object
+                const planId = currentParams.plan?.id || currentParams.plan?.value;
+                if (planId) {
+                    monthly_period_ids = [planId];
+                }
+            }
+        }
+
+        // Lấy yearly_period_id từ term (kỳ năm)
+        let yearly_period_id = null;
+        if (currentParams.term) {
+            const termId = currentParams.term?.id || currentParams.term?.value || null;
+            if (termId) {
+                yearly_period_id = termId;
+            }
+        }
+
+        // Fallback về planning cũ nếu không có term/plan (để backward compatible)
+        let year = null;
+        let month = null;
+        if (!currentParams.term && !currentParams.plan && currentParams.planning) {
+            const { year: y, month: m } = getYearMonthFromPlanning(currentParams.planning);
+            year = y;
+            month = m;
+        }
+
+        const filterConditions = {
+            keyword: currentParams.searchText || '',
+            department_ids: currentParams.unit?.id ? [currentParams.unit.id] : null,
+            state_list: currentParams.status?.code ? [String(currentParams.status.code)] : null,
+            // Thêm filter nâng cao
+            create_uid: Array.isArray(currentParams.createUser) && currentParams.createUser.length > 0
+                ? currentParams.createUser.map(user => user.id)
+                : null,
+            from_date: currentParams.createDate && currentParams.createDate.length > 0 && currentParams.createDate[0]
+                ? currentParams.createDate[0].format('YYYY-MM-DD')
+                : null,
+            to_date: currentParams.createDate && currentParams.createDate.length > 1 && currentParams.createDate[1]
+                ? currentParams.createDate[1].format('YYYY-MM-DD')
+                : null,
+        };
+
+        // Dùng monthly_period_ids nếu có, ngược lại dùng year/month (backward compatible)
+        if (monthly_period_ids && monthly_period_ids.length > 0) {
+            filterConditions.monthly_period_ids = monthly_period_ids;
+        } else if (year && month && unitType !== UNIT_TYPE.DEPARTMENT_HEAD) {
+            filterConditions.year = year;
+            filterConditions.month = month;
+        }
+
+        // Truyền yearly_period_id khi chọn kỳ năm
+        if (yearly_period_id) {
+            filterConditions.yearly_period_id = yearly_period_id;
+        }
 
         const req = {
             login: userInfo.login,
             params: {
-                filter_conditions: {
-                    keyword: currentParams.searchText || "",
-                    department_ids: (currentParams.unit?.id && unitType !='assign-config') ? [currentParams.unit.id] : null,
-                    year: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !year) ? null : year,
-                    month: (unitType === UNIT_TYPE.DEPARTMENT_HEAD || !month) ? null : month,
-                    state_list: currentParams.status?.code ? [String(currentParams.status.code)] : null,
-                    // Thêm filter nâng cao
-                    create_uid: Array.isArray(currentParams.createUser) && currentParams.createUser.length > 0
-                        ? currentParams.createUser.map(user => user.id)
-                        : null,
-                    from_date: currentParams.createDate && currentParams.createDate.length > 0 && currentParams.createDate[0]
-                        ? currentParams.createDate[0].format('YYYY-MM-DD')
-                        : null,
-                    to_date: currentParams.createDate && currentParams.createDate.length > 1 && currentParams.createDate[1]
-                        ? currentParams.createDate[1].format('YYYY-MM-DD')
-                        : null,
-                },
+                filter_conditions: filterConditions,
                 page,
                 limit,
             },
@@ -234,10 +292,8 @@ export default function KpiList() {
 
     const handleClickLink = useCallback((event) => {
         if(!event?.request_id?.id) return;
-        history.push(
-            history.push(`${PATH_ROUTE.detailRequestNew}/${event?.request_id?.id}`)
-        );
-    }, [unitType]);
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${event.request_id.id}`, '_blank');
+    }, []);
 
 
     // ===================== DELETE KPI =====================
@@ -333,14 +389,14 @@ export default function KpiList() {
                 }
             } else {
                 // Nếu tồn tại bản ghi bảng giao KPI đơn vị con đang ở trạng thái ĐANG SOẠN THẢO => hệ thống thông báo lỗi và quay về màn hình danh sách bảng giao
-                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi tạo version mới';
+                const errorMessage = result?.MESSAGE || 'Đã có lỗi khi tạo Phiên bản mới';
                 toastFail(errorMessage);
                 // Đóng popup
                 setOpenConfirm2();
             }
         } catch (error) {
             console.error('[KpiList] createNewVersionApi error:', error);
-            toastFail('Đã có lỗi khi tạo version mới');
+            toastFail('Đã có lỗi khi tạo Phiên bản mới');
         } finally {
             setIsLoading(false);
         }
@@ -448,8 +504,6 @@ export default function KpiList() {
                     monthly_period_id: Number(monthlyPeriodId),
                 },
             });
-
-            console.log('response', response)
 
             const result = response?.data?.result;
             const apiData = result?.DATA;
@@ -574,7 +628,7 @@ export default function KpiList() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: label, path: breadcrumbPath },
             ])
         );

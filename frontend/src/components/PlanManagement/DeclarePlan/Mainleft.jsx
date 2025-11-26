@@ -20,7 +20,7 @@
  *       - Children (GV.25.002065)
  */
 
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useCallback } from 'react';
 import { Box, Typography, Collapse } from '@material-ui/core';
 import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
@@ -31,6 +31,7 @@ import { deleteJobsAction } from '@services/actions/planList';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import moment from 'moment';
 
 export default function Mainleft(props) {
     const {
@@ -46,7 +47,9 @@ export default function Mainleft(props) {
         draftRequests = {},
         draftRequestIds = new Set(),
         treeDataProp, // TreeData từ parent (mappedTreeData)
+        removedFromMainleft = new Set(), // Set IDs đã bị kéo về ListWork
         onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
+        objectivesWithoutWorkIds = [], // Danh sách IDs mục tiêu chưa gắn công việc (để highlight)
     } = props;
     
     // Ở CREATE mode (không có id), cho phép kéo tất cả items
@@ -74,10 +77,22 @@ export default function Mainleft(props) {
      * draftRequests: Object { [monthItemId]: [request1, request2, ...] }
      * - Merge draft requests với existing requests
      * - Tránh duplicate bằng cách check ID
-     * - Return: treeData đã merge với draft
+     * - Filter removedFromMainleft để ẩn các requests đã kéo về ListWork
+     * - Return: treeData đã merge với draft và filter removedFromMainleft
      */
     const mergedTreeData = React.useMemo(() => {
         if (!treeData || !Array.isArray(treeData)) return treeData;
+
+        // Helper: Filter removedFromMainleft đệ quy
+        const filterRemovedRequests = (requests) => {
+            return requests.filter(req => {
+                if (removedFromMainleft.has(req.id)) return false;
+                if (req.children && req.children.length > 0) {
+                    req.children = filterRemovedRequests(req.children);
+                }
+                return true;
+            });
+        };
 
         const merged = treeData.map((category) => ({
             ...category,
@@ -85,21 +100,63 @@ export default function Mainleft(props) {
                 const draftRequestsForMonth = draftRequests[monthItem.id] || [];
                 const existingRequests = monthItem.requests || [];
                 
+                // Filter removedFromMainleft cho draftRequests
+                const filteredDraftRequests = filterRemovedRequests(draftRequestsForMonth);
+                
                 // Merge draft requests với existing requests, tránh duplicate
                 const existingIds = new Set(existingRequests.map((r) => r.id));
-                const newDraftRequests = draftRequestsForMonth.filter(
+                const newDraftRequests = filteredDraftRequests.filter(
                     (dr) => !existingIds.has(dr.id)
                 );
                 
+                // Filter removedFromMainleft cho existingRequests (đã được filter trong mappedTreeData, nhưng filter lại để chắc chắn)
+                const filteredExistingRequests = filterRemovedRequests(existingRequests);
+                
                 return {
                     ...monthItem,
-                    requests: [...existingRequests, ...newDraftRequests],
+                    requests: [...filteredExistingRequests, ...newDraftRequests],
                 };
             }),
         }));
 
         return merged;
-    }, [treeData, draftRequests]);
+    }, [treeData, draftRequests, removedFromMainleft]);
+
+    /**
+     * Filter tree data dựa trên searchText (client-side search)
+     * Chỉ search theo mục tiêu cấp 2 (monthItem), không search theo công việc (request)
+     * Nếu tìm thấy match ở monthItem, giữ lại toàn bộ cấu trúc (category, monthItem, và tất cả requests)
+     */
+    const filteredTreeData = React.useMemo(() => {
+        if (!searchText || !searchText.trim()) {
+            return mergedTreeData;
+        }
+
+        if (!mergedTreeData || !Array.isArray(mergedTreeData)) return mergedTreeData;
+
+        const searchTermLower = searchText.toLowerCase().trim();
+
+        // Filter tree data - chỉ tìm trong name của monthItem (mục tiêu cấp 2)
+        return mergedTreeData
+            .map(category => {
+                // Filter month_items - chỉ check name của monthItem
+                const filteredMonthItems = (category.month_items || [])
+                    .filter(monthItem => {
+                        const monthItemNameMatch = monthItem?.name?.toLowerCase().includes(searchTermLower);
+                        return monthItemNameMatch;
+                    });
+                
+                // Giữ lại category nếu có monthItems match
+                if (filteredMonthItems.length > 0) {
+                    return {
+                        ...category,
+                        month_items: filteredMonthItems
+                    };
+                }
+                return null;
+            })
+            .filter(category => category !== null);
+    }, [mergedTreeData, searchText]);
 
     // Expose mergedTreeData lên parent để dùng cho GanttPreview
     useEffect(() => {
@@ -129,6 +186,11 @@ export default function Mainleft(props) {
         }
     }, [selectedMonthItemId, treeData, countUpdateJobs]);
 
+    // Handler khi onChange search text - logic giống GanttSidebar (chỉ update state, không gọi API)
+    const handleSearchChange = React.useCallback((val) => {
+        setSearchText(val || '');
+    }, []);
+
     const toggleCategory = (category) => {
         const hasChildren = Array.isArray(category?.month_items) && category.month_items.length > 0;
         if (!hasChildren) return;
@@ -151,30 +213,68 @@ export default function Mainleft(props) {
         });
     };
 
-    // get data init
+    /**
+     * Hàm chung để expand tất cả các cấp
+     */
+    const expandAll = React.useCallback(() => {
+        if (!mergedTreeData || !Array.isArray(mergedTreeData)) return;
+        
+        // Expand tất cả categories
+        const allCategoryIds = mergedTreeData.map(cat => cat.id);
+        setExpandedCategories(allCategoryIds);
+        
+        // Expand tất cả monthItems
+        const allMonthItemIds = [];
+        mergedTreeData.forEach(cat => {
+            cat.month_items?.forEach(month => {
+                allMonthItemIds.push(month.id);
+            });
+        });
+        setExpandedMonthItems(allMonthItemIds);
+        
+        // Expand tất cả requests có children
+        const allRequestsWithChildren = {};
+        const findRequestsWithChildren = (requests) => {
+            requests?.forEach(req => {
+                if (req.children && req.children.length > 0) {
+                    allRequestsWithChildren[req.id] = true;
+                    // Đệ quy cho children
+                    findRequestsWithChildren(req.children);
+                }
+            });
+        };
+        mergedTreeData.forEach(cat => {
+            cat.month_items?.forEach(month => {
+                findRequestsWithChildren(month.requests);
+            });
+        });
+        setExpandedRequests(allRequestsWithChildren);
+        setIsAllExpanded(true);
+    }, [mergedTreeData]);
+
+    /**
+     * Hàm chung để collapse tất cả các cấp
+     */
+    const collapseAll = React.useCallback(() => {
+        setExpandedCategories([]);
+        setExpandedMonthItems([]);
+        setExpandedRequests({});
+        setIsAllExpanded(false);
+    }, []);
+
+    // Tự động mở tất cả items khi vào màn hình lần đầu
     useEffect(() => {
-        if (Array.isArray(treeData) && treeData.length > 0) {
-            const firstCategory = treeData[0];
-            const firstMonthItem = firstCategory?.month_items?.[0];
+        // Chỉ chạy 1 lần khi mergedTreeData có data lần đầu tiên
+        if (hasInitialized.current || !mergedTreeData || 
+            !Array.isArray(mergedTreeData) || mergedTreeData.length === 0) return;
+        
+        // Sau khi thêm mới/xóa => tăng countUpdateJobs => ko set lại
+        if (countUpdateJobs > 0) return;
 
-            // sau khi thêm mới/xóa => tăng countUpdateJobs => ko set lại first category 
-            if(countUpdateJobs > 0) return;
-
-            // Chỉ chạy logic init 1 lần đầu tiên khi có data
-            // Không chạy lại khi treeData thay đổi do drag-drop
-            if (hasInitialized.current) return;
-
-            //trường hợp mới load lần đầu => auto chọn first
-            if (firstMonthItem) {
-                setExpandedCategories((prev) =>
-                    prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
-                );
-
-                toggleMonthItem(firstMonthItem);
-                hasInitialized.current = true; // Mark đã init
-            }
-        }
-    }, [treeData, countUpdateJobs]);
+        // Dùng hàm chung expandAll để đảm bảo đồng nhất
+        expandAll();
+        hasInitialized.current = true;
+    }, [mergedTreeData, countUpdateJobs, expandAll]);
 
     const getDetailWork = (job) => {
         if (typeof onGetDetailWork === 'function') {
@@ -192,51 +292,15 @@ export default function Mainleft(props) {
         }));
     };
 
+
     /**
      * Toggle expand/collapse tất cả các cấp
      */
     const toggleExpandAll = () => {
         if (isAllExpanded) {
-            // Collapse all
-            setExpandedCategories([]);
-            setExpandedMonthItems([]);
-            setExpandedRequests({});
-            setIsAllExpanded(false);
+            collapseAll();
         } else {
-            // Expand all
-            if (!mergedTreeData || !Array.isArray(mergedTreeData)) return;
-            
-            // Expand tất cả categories
-            const allCategoryIds = mergedTreeData.map(cat => cat.id);
-            setExpandedCategories(allCategoryIds);
-            
-            // Expand tất cả monthItems
-            const allMonthItemIds = [];
-            mergedTreeData.forEach(cat => {
-                cat.month_items?.forEach(month => {
-                    allMonthItemIds.push(month.id);
-                });
-            });
-            setExpandedMonthItems(allMonthItemIds);
-            
-            // Expand tất cả requests có children
-            const allRequestsWithChildren = {};
-            mergedTreeData.forEach(cat => {
-                cat.month_items?.forEach(month => {
-                    const findRequestsWithChildren = (requests) => {
-                        requests?.forEach(req => {
-                            if (req.children && req.children.length > 0) {
-                                allRequestsWithChildren[req.id] = true;
-                                // Đệ quy cho children
-                                findRequestsWithChildren(req.children);
-                            }
-                        });
-                    };
-                    findRequestsWithChildren(month.requests);
-                });
-            });
-            setExpandedRequests(allRequestsWithChildren);
-            setIsAllExpanded(true);
+            expandAll();
         }
     };
 
@@ -344,6 +408,52 @@ export default function Mainleft(props) {
     };
 
     /**
+     * Format tooltip text cho task
+     * Format: "Mã công việc - Deadline: dd/mm/yyyy - Đơn vị thực hiện: xxxxxxxxxxxxxxxxxxxxxxxxxx"
+     * @param {Object} job - Request/task object
+     * @returns {string} - Tooltip text
+     */
+    const formatTaskTooltip = (job) => {
+        if (!job) return '';
+        
+        // Mã công việc
+        const taskCode = job?.name || '';
+        
+        // Deadline
+        let deadlineText = '';
+        if (job?.deadline_date) {
+            const deadline = moment(job.deadline_date);
+            if (deadline.isValid()) {
+                deadlineText = `Deadline: ${deadline.format('DD/MM/YYYY')}`;
+            }
+        }
+        
+        // Đơn vị thực hiện
+        let unitText = '';
+        // Lấy từ assign_department.name
+        const unitName = job?.assign_department?.name || '';
+        if (unitName) {
+            unitText = `Đơn vị thực hiện: ${unitName}`;
+        }
+        
+        // Kết hợp các phần theo format: "Mã công việc - Deadline: dd/mm/yyyy - Đơn vị thực hiện: ..."
+        const result = [];
+        if (taskCode && deadlineText) {
+            result.push(`${taskCode} - ${deadlineText}`);
+        } else if (taskCode) {
+            result.push(taskCode);
+        } else if (deadlineText) {
+            result.push(deadlineText);
+        }
+        
+        if (unitText) {
+            result.push(unitText);
+        }
+        
+        return result.join(' - ');
+    };
+
+    /**
      * Render request (task) với khả năng kéo thả và hiển thị children đệ quy
      * @param {Object} job - Request/task cần render
      * @param {number} childId - ID của month_item chứa request này
@@ -388,6 +498,8 @@ export default function Mainleft(props) {
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         const isDisabled = isParentDisabled || (!isCreateMode && !isCreatedByCurrentUser);
 
+        const tooltipText = formatTaskTooltip(job);
+        
         return (
             <React.Fragment key={job.id || idx}>
                 <Box
@@ -396,6 +508,7 @@ export default function Mainleft(props) {
                         paddingLeft: level > 0 ? `${level * 24}px` : '0',
                         cursor: isDisabled ? 'not-allowed' : 'default'
                     }}
+                    title={tooltipText}
                     draggable={!isDisabled}
                     onDragStart={(e) => {
                         if (isDisabled) {
@@ -658,13 +771,16 @@ export default function Mainleft(props) {
                 }}>
                     <Box style={{ flex: 1 }}>
                         <InputSearchOutline
-                            // value={searchText}
-                            // setValue={setSearchText}
-                            // handleSearch={() => { handleGetDataTreeList(searchText); }}
+                            value={searchText || ''}
+                            setValue={(val) => handleSearchChange && handleSearchChange(val)}
+                            handleOnChange={(val) => handleSearchChange && handleSearchChange(val)}
+                            handleSearch={() => { 
+                                if (handleGetDataTreeList) {
+                                    handleGetDataTreeList(searchText);
+                                }
+                            }}
                             placeholder='Chi tiết kế hoạch/Mục tiêu/Công việc'
-                          readonly
-                          cursor='auto'
-                          isShowSearchIcon={false}
+                            isShowSearchIcon={true}
                         />
                     </Box>
                     
@@ -693,30 +809,36 @@ export default function Mainleft(props) {
                     className='list-item'
                     style={{
                         height: '100%',
-                        maxHeight: 480,
+                        maxHeight: 560,
                         overflowY: 'auto',
                     }}
                 >
-                    {mergedTreeData?.map((item) => {
+                    {filteredTreeData?.map((item) => {
                         const categoryDisplay = extractDisplayName(item.name);
+                        const hasMonthItems = Array.isArray(item?.month_items) && item.month_items.length > 0;
                         return (
                         <Box className='parent-item' key={item.id}>
                             <Typography
                                 className='title flex-title'
                                 onClick={() => toggleCategory(item)}
                             >
-                                {expandedCategories.includes(item.id) ? (
-                                    <img
-                                        src={icons?.ArrowDownBlack}
-                                        className='arrow-icon'
-                                        alt='arrow down'
-                                    />
-                                ) : (
-                                    <img
-                                        src={icons?.altArrowRight}
-                                        className='arrow-icon'
-                                        alt='arrow right'
-                                    />
+                                {hasMonthItems && (
+                                    expandedCategories.includes(item.id) ? (
+                                        <img
+                                            src={icons?.ArrowDownBlack}
+                                            className='arrow-icon'
+                                            alt='arrow down'
+                                        />
+                                    ) : (
+                                        <img
+                                            src={icons?.altArrowRight}
+                                            className='arrow-icon'
+                                            alt='arrow right'
+                                        />
+                                    )
+                                )}
+                                {!hasMonthItems && (
+                                    <Box style={{ width: '24px', flexShrink: 0 }} />
                                 )}
                                 <span
                                     style={{
@@ -742,6 +864,7 @@ export default function Mainleft(props) {
                                     const requests = Array.isArray(child?.requests)
                                         ? child.requests
                                         : [];
+                                    const hasRequests = requests.length > 0;
                                     const isOpen = expandedMonthItems.includes(child.id);
                                     const monthItemDisplay = extractDisplayName(child.name);
                                     return (
@@ -759,19 +882,42 @@ export default function Mainleft(props) {
                                             <Typography
                                                 className='child-item flex-title'
                                                 onClick={() => toggleMonthItem(child)}
+                                                style={{
+                                                    backgroundColor: selectedMonthItemId === child.id 
+                                                        ? '#005FAF' 
+                                                        : (objectivesWithoutWorkIds.includes(child.id) ? '#FFF3CD' : undefined),
+                                                    color: selectedMonthItemId === child.id ? '#fff' : undefined,
+                                                    borderRadius: selectedMonthItemId === child.id ? '12px' : undefined,
+                                                    padding: selectedMonthItemId === child.id ? '11px 12px' : undefined,
+                                                    border: objectivesWithoutWorkIds.includes(child.id) && selectedMonthItemId !== child.id
+                                                        ? '2px solid #FFC107' 
+                                                        : undefined,
+                                                    transition: 'all 0.2s ease'
+                                                }}
                                             >
-                                                {isOpen ? (
-                                                    <img
-                                                        src={icons?.ArrowDownBlack}
-                                                        className='arrow-icon'
-                                                        alt='arrow down'
-                                                    />
-                                                ) : (
-                                                    <img
-                                                        src={icons?.altArrowRight}
-                                                        className='arrow-icon'
-                                                        alt='arrow right'
-                                                    />
+                                                {hasRequests && (
+                                                    isOpen ? (
+                                                        <img
+                                                            src={icons?.ArrowDownBlack}
+                                                            className='arrow-icon'
+                                                            alt='arrow down'
+                                                            style={{
+                                                                filter: selectedMonthItemId === child.id ? 'brightness(0) invert(1)' : 'none'
+                                                            }}
+                                                        />
+                                                    ) : (
+                                                        <img
+                                                            src={icons?.altArrowRight}
+                                                            className='arrow-icon'
+                                                            alt='arrow right'
+                                                            style={{
+                                                                filter: selectedMonthItemId === child.id ? 'brightness(0) invert(1)' : 'none'
+                                                            }}
+                                                        />
+                                                    )
+                                                )}
+                                                {!hasRequests && (
+                                                    <Box style={{ width: '24px', flexShrink: 0 }} />
                                                 )}
                                                 <span
                                                     style={{

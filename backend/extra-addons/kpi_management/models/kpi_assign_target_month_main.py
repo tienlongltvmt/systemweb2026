@@ -1,0 +1,559 @@
+# -*- coding:utf-8 -*-
+
+from odoo import fields, models, api, _
+from odoo.exceptions import ValidationError
+from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
+from odoo.osv import expression
+
+
+class KPIAssignTargetMonthMain(models.Model):
+    _name = 'kpi.assign.target.month.main'
+    _rec_name = 'version'
+    _description = 'Bảng giao việc chi tiết'
+    _order = 'create_date DESC, id DESC'
+
+    kpi_plan_id = fields.Many2one('kpi.plan.month.main',
+                                  'Bảng kế hoạch công việc', index=True)
+    kpi_employee_id = fields.Many2one('kpi.assign.employee.month.main',
+                                      'Bảng giao chỉ tiêu cá nhân', index=True)
+    old_version_id = fields.Many2one('kpi.assign.target.month.main',
+                                     'Phiên bản cũ',
+                                     index=True)
+    version = fields.Char(string='Version')
+    state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
+                                        ('active', _('Hiệu lực')),
+                                        ('inactive', _('Hết hiệu lực'))],
+                             default='draft', index=True,
+                             string=_('Trạng thái'))
+    item_ids = fields.One2many('kpi.assign.target.month.item',
+                               'kpi_assign_target_id',
+                               string="Chi tiết")
+    name = fields.Char(string="Tên", required=True)
+    monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
+                                        string='Kỳ kế hoạch', required=True,
+                                        index=True)
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
+                                       string='Kỳ năm',
+                                       related='monthly_period_id.yearly_period_id',
+                                       store=True, index=True)
+    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True,
+                                    index=True)
+    code = fields.Char(string='Mã', required=True)
+    active_date = fields.Datetime(string="Ngày bắt đầu hiệu lực")
+    inactive_date = fields.Datetime(string="Ngày hết hiệu lực")
+
+    def _get_published_model_action(self):
+        published_model_action = super(KPIAssignTargetMonthMain,
+                                       self)._get_published_model_action()
+        published_model_action.extend([
+            'check_create',
+            'action_create',
+            'action_update',
+            'action_delete',
+            'action_confirm',
+            'get_kpi_employee_list',
+            'get_detail',
+            'get_list',
+            'get_employee_list',
+            'get_request_list',
+        ])
+        return published_model_action
+
+    def _get_model_action_permissions(self):
+        published_action_permissions = super(KPIAssignTargetMonthMain,
+                                             self)._get_model_action_permissions()
+        published_action_permissions.update({
+            'check_create': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'action_create': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'action_update': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'action_delete': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'action_confirm': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_kpi_employee_list': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_detail': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_list': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_employee_list': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_request_list': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+        })
+        return published_action_permissions
+
+    def check_create(self, department_id=False, monthly_period_id=False):
+        """
+        Check existence of KPI Target Assignment record.
+
+        Args:
+            department_id: Department ID
+            monthly_period_id: Monthly period ID
+
+        Returns:
+            dict: Case information
+                case 1: Draft record exists => Redirect to edit screen
+                case 2: Active/Inactive record exists => Version upgrade flow
+                case 3: No record exists => Create new
+        """
+        if not department_id or not monthly_period_id:
+            raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
+        exist_record = self.search([('state', 'not in', ['cancel']),
+                                    ('department_id', '=', department_id),
+                                    ('monthly_period_id', '=',
+                                     monthly_period_id)], limit=1,
+                                   order='create_date DESC')
+        active_domain = [('state', '=', 'active'),
+                         ('department_id', '=', department_id),
+                         ('monthly_period_id', '=', monthly_period_id)]
+        active_assign_employee_record = self.env[
+            'kpi.assign.employee.month.main'].search(
+            active_domain,
+            order='create_date DESC', limit=1)
+        active_plan_record = self.env['kpi.plan.month.main'].search(
+            active_domain,
+            order='create_date DESC', limit=1)
+        if not active_assign_employee_record:
+            raise ValidationError(
+                'Chưa có Bảng giao chỉ tiêu cá nhân hiệu lực!')
+        if not active_plan_record:
+            raise ValidationError(
+                'Chưa có Bảng kế hoạch công việc của đơn vị hiệu lực!')
+        if not exist_record:
+            inprogress_domain = [('state', 'in', ['draft', 'wait']),
+                                 ('department_id', '=', department_id),
+                                 ('monthly_period_id', '=', monthly_period_id)]
+            inprogress_assign_record = self.env[
+                'kpi.assign.employee.month.main'].search(
+                inprogress_domain,
+                order='create_date DESC', limit=1)
+            inprogress_plan_record = self.env['kpi.plan.month.main'].search(
+                inprogress_domain,
+                order='create_date DESC', limit=1)
+            data = {
+                'case': 3,
+                'kpi_employee_id': active_assign_employee_record.id or 0,
+                'kpi_plan_id': active_plan_record.id or 0,
+                'inprogress_assign_record': self.prepare_inprogress_data(
+                    inprogress_assign_record),
+                'inprogress_plan_record': self.prepare_inprogress_data(
+                    inprogress_plan_record),
+            }
+        else:
+            if exist_record.state == 'draft':
+                data = {'case': 1, 'record_id': exist_record.get_detail()}
+            else:
+                data = {
+                    'case': 2,
+                    'kpi_employee_id': active_assign_employee_record.id or 0,
+                    'kpi_plan_id': active_plan_record.id or 0,
+                    'current_version_data': exist_record.get_detail()
+                }
+        return data
+
+    def prepare_inprogress_data(self, record):
+        return {
+            'id': record.id or 0,
+            'name': record.name or '',
+            'code': record.code or '',
+            'version': record.version or '',
+            'monthly_period_id': record.monthly_period_id.get_detail(),
+            'yearly_period_id': record.yearly_period_id.get_detail(),
+        }
+
+    def get_request_list(self, filter_conditions):
+        kpi_plan_id = filter_conditions.get('kpi_plan_id', False)
+        user_id = filter_conditions.get('user_id', False)
+        assign_department_id = filter_conditions.get('assign_department_id',
+                                                     False)
+        keyword = filter_conditions.get('keyword', False)
+        plan = self.env['kpi.plan.month.main'].browse(kpi_plan_id)
+        if not plan:
+            raise ValidationError('Thiếu dữ liệu ID kế hoạch công việc!')
+        plan_obj_month_item_data = {}
+        plan_request_obj_month_item_rel = {}
+        plan_request_ids = []
+        plan.item_ids.mapped('objective_month_item_id')
+        for item in plan.item_ids:
+            plan_request_ids.append(item.request_id.id)
+            plan_request_obj_month_item_rel[
+                item.request_id.id] = item.objective_month_item_id.id
+            if item.objective_month_item_id.id not in plan_obj_month_item_data:
+                plan_obj_month_item_data[item.objective_month_item_id.id] = {
+                    'name': item.objective_month_item_id.month_objective_name,
+                    'code': item.objective_month_item_id.month_objective_code,
+                    'requests_data': []
+                }
+        # danh sách công việc của đơn vị và nằm trong kế hoạch công việc của đơn vị
+        domain = ['&', ('assign_department', '=', assign_department_id), '|',
+                  ('id', 'in', plan_request_ids),
+                  ('parent_id', 'in', plan_request_ids)]
+        if keyword:
+            keyword = keyword.strip()
+            domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
+                                              ('name_request', 'ilike',
+                                               keyword)]])
+        if user_id:
+            domain = expression.AND([domain, [('user_id', '=', user_id)]])
+        request_records = self.env['request.request'].search(domain)
+        parent_request_data_cache = {}
+        request_records.mapped('user_id')
+        for request in request_records:
+            request_data = self._get_request_general_data(request)
+            if request.parent_id.id not in parent_request_data_cache:
+                parent_request_data_cache[request.parent_id.id] = {
+                    'id': request.parent_id.id,
+                    'name': request.parent_id.name,
+                    'name_request': request.parent_id.name_request,
+                }
+            request_data['parent'] = parent_request_data_cache[
+                request.parent_id.id]
+            if request.id in plan_request_obj_month_item_rel:
+                plan_obj_month_item_data[
+                    plan_request_obj_month_item_rel[request.id]][
+                    'requests_data'].append(request_data)
+            elif request.paren_id.id in plan_request_obj_month_item_rel:
+                plan_obj_month_item_data[
+                    plan_request_obj_month_item_rel[request.paren_id.id]][
+                    'requests_data'].append(request_data)
+        data = []
+        for obj_month_item_id in plan_obj_month_item_data:
+            data.append({
+                'obj_month_item_id': obj_month_item_id,
+                'obj_month_item_name':
+                    plan_obj_month_item_data[obj_month_item_id]['name'],
+                'obj_month_item_code':
+                    plan_obj_month_item_data[obj_month_item_id]['code'],
+                'requests_data': plan_obj_month_item_data[obj_month_item_id][
+                    'requests_data']
+            })
+        return data
+
+    def _get_request_general_data(self, request):
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'name_request': request.name_request or '',
+            'date_assigned': request.date_assigned or request.create_date,
+            'deadline_date': request.deadline_date or '',
+            'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
+            'request_progress': request.request_progress,
+            'state': request.get_style_by_status(),
+            'job_standard': 0,  # todo compute job_standard
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+                'email': request.user_id.email or '',
+            },
+            'display_type': request.display_type or '',
+        }
+
+    def get_employee_list(self, filter_conditions, sort='name ASC'):
+        keyword = filter_conditions.get('keyword', False)
+        department_id = filter_conditions.get('department_id', False)
+
+        if not department_id:
+            raise ValidationError('Thiếu dữ liệu ID đơn vị!')
+
+        # Build domain for employee search
+        domain = [('department_id', '=', department_id)]
+        if keyword:
+            domain.extend(['|', ('name', 'ilike', keyword.strip()),
+                           ('work_email', 'ilike', keyword.strip())])
+
+        employee_list = self.env['hr.employee'].search(domain, order=sort)
+
+        # Prefetch job_id for all employees at once to avoid N+1 queries
+        employee_list.mapped('job_id')
+        employee_list.mapped('user_id')
+
+        employee_list_data = []
+        for employee in employee_list:
+            employee_info = {
+                'id': employee.id,
+                'name': employee.name or '',
+                'code': employee.barcode or '',
+                'employee_user_id': employee.user_id.id or 0,
+                'position': {
+                    'id': employee.job_id.id or 0,
+                    'name': employee.job_id.name or '',
+                    'code': employee.job_id.code or '',
+                },
+                'professional_work_standard': 0,  # todo Định mức CV chuyên môn
+                'job_standard': 0,  # todo Định mức công việc
+                'actual_standard': 0,  # todo Định mức thực tế
+                'standard_ratio_percent': 0,  # todo Tỷ lệ % định mức
+            }
+            employee_list_data.append(employee_info)
+        return {
+            'records': employee_list_data,
+        }
+
+    def get_kpi_employee_list(self, kpi_employee_id, employee_id,
+                              obj_month_item_id):
+        assign_employee_items = self.env[
+            'kpi.assign.employee.month.item'].search(
+            [('employee_id', '=', employee_id),
+             ('kpi_employee_id', '=', kpi_employee_id),
+             ('objective_month_item_id', '=', obj_month_item_id)])
+        data = []
+        kpi_ids = []
+        for item in assign_employee_items:
+            if item.kpi_id and item.kpi_id.id not in kpi_ids:
+                kpi_ids.append(item.kpi_id.id)
+                data.append(item.kpi_id.get_detail())
+        return data
+
+    def action_create(self, data, submit=False):
+        monthly_period_id = data.get('monthly_period_id', False)
+        department_id = data.get('department_id', False)
+        action_case = self.check_create(department_id, monthly_period_id)
+        if action_case.get('case', 0) != 3:
+            raise ValidationError('Không thể tạo mới Bảng giao việc chi tiết!')
+        create_val = {
+            'code': data.get('code', False),
+            'name': data.get('name', False),
+            'old_version_id': data.get('old_version_id', False),
+            'version': data.get('version', False),
+            'monthly_period_id': monthly_period_id,
+            'kpi_plan_id': data.get('kpi_plan_id', False),
+            'kpi_employee_id': data.get('kpi_employee_id', False),
+            'department_id': data.get('department_id', False),
+        }
+        items_data = []
+        items = data.get('items', [])
+        for item in items:
+            item_val = {
+                'kpi_id': item.get('kpi_id', False),
+                'objective_month_item_id': item.get('objective_month_item_id',
+                                                    False),
+                'request_id': item.get('request_id', False),
+            }
+            items_data.append((0, 0, item_val))
+        create_val['item_ids'] = items_data
+        record = self.create(create_val)
+        if submit:
+            record.action_confirm()
+        return {
+            'record': record.get_detail()
+        }
+
+    def action_update(self, data, submit=False):
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể chỉnh sửa bản ghi ở trạng thái đang soạn thảo!')
+        items_vals = data.get('items', [])
+
+        existing_items = {item.id: item for item in self.item_ids}
+        item_ids = []
+        items_to_create = []
+        items_to_update = []
+
+        for item_val in items_vals:
+            item_update_val = {
+                'kpi_id': item_val.get('kpi_id', False),
+                'objective_month_item_id': item_val.get(
+                    'objective_month_item_id',
+                    False),
+                'request_id': item_val.get('request_id', False),
+            }
+
+            item_id = item_val.get('item_id', False)
+            if item_id and item_id in existing_items:
+                # Update existing item
+                item_ids.append(item_id)
+                items_to_update.append((item_id, item_update_val))
+            else:
+                # Create new item
+                item_update_val['kpi_assign_target_id'] = self.id
+                items_to_create.append(item_update_val)
+
+        # Batch update existing items
+        for item_id, vals in items_to_update:
+            existing_items[item_id].write(vals)
+
+        # Batch create new items
+        if items_to_create:
+            new_items = self.env['kpi.assign.target.month.item'].create(
+                items_to_create)
+            item_ids.extend(new_items.ids)
+
+        # Delete items not in the updated list (batch operation)
+        items_to_delete = self.env['kpi.assign.target.month.item'].search(
+            [('kpi_assign_target_id', '=', self.id),
+             ('id', 'not in', item_ids)])
+        if items_to_delete:
+            items_to_delete.unlink()
+        if submit:
+            self.action_confirm()
+        return {
+            'record': self.get_detail()
+        }
+
+    def action_confirm(self):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
+
+        now = datetime.now()
+
+        self.write({
+            'state': 'active',
+            'active_date': now,
+        })
+
+        to_update_records = self.search([
+            ('state', '=', 'active'),
+            ('monthly_period_id', '=', self.monthly_period_id.id),
+            ('department_id', '=', self.department_id.id),
+            ('id', '!=', self.id)
+        ])
+
+        if to_update_records:
+            to_update_records.write({
+                'state': 'inactive',
+                'inactive_date': now - timedelta(minutes=1),
+            })
+
+        return self.get_detail()
+
+    def get_general_data(self):
+        result = {
+            'id': self.id,
+            'version': self.version or '',
+            'state': self.state or '',
+            'name': self.name or '',
+            'code': self.code or '',
+            'active_date': self.active_date or '',
+            'inactive_date': self.inactive_date or '',
+            'monthly_period_id': self.monthly_period_id.get_detail(),
+            'yearly_period_id': self.monthly_period_id.yearly_period_id.get_detail(),
+            'create_date': self.create_date or '',
+            'create_uid': {
+                'id': self.create_uid.id or 0,
+                'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
+            'department_id': {
+                'id': self.department_id.id if self.department_id else 0,
+                'name': self.department_id.name if self.department_id else '',
+                'code': self.department_id.code if self.department_id else '',
+            },
+            'kpi_employee_id': self.kpi_employee_id.id if self.kpi_employee_id else 0,
+            'kpi_plan_id': self.kpi_plan_id.id if self.kpi_plan_id else 0,
+        }
+        return result
+
+    def get_detail(self):
+        """
+        Get detailed information of the record with optimized prefetching.
+        """
+        data = self.get_general_data()
+
+        # Prefetch related fields to avoid N+1 queries
+        self.item_ids.mapped('kpi_id')
+        self.item_ids.mapped('objective_month_item_id')
+        self.item_ids.mapped('request_id')
+
+        kpi_details_data = {}  # cache kpi detail data
+        obj_month_item_data = {}  # cache objective month item data
+
+        items_data = []
+        for item in self.item_ids:
+            kpi_id = item.kpi_id.id
+            if kpi_id not in kpi_details_data:
+                kpi_details_data[kpi_id] = item.kpi_id.get_detail()
+            if item.objective_month_item_id.id not in obj_month_item_data:
+                obj_month_item_data[item.objective_month_item_id.id] = {
+                    'id': item.objective_month_item_id.id or 0,
+                    'name': item.objective_month_item_id.month_objective_name or '',
+                    'code': item.objective_month_item_id.month_objective_code or '',
+                }
+            items_data.append({
+                'id': item.id or 0,
+                'kpi_id': kpi_details_data[kpi_id],
+                'objective_month_item_id': obj_month_item_data[
+                    item.objective_month_item_id.id],
+                'request_id': self._get_request_general_data(item.request_id),
+            })
+        data['items'] = items_data
+        return data
+
+    def get_list(self, filter_conditions, limit=20, page=1,
+                 sort='create_date DESC'):
+        keyword = filter_conditions.get('keyword', False)
+        department_ids = filter_conditions.get('department_ids', False)
+        monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        state_list = filter_conditions.get('state_list', False)
+        from_date_str = filter_conditions.get('from_date', False)
+        to_date_str = filter_conditions.get('to_date', False)
+        create_uid = filter_conditions.get('create_uid', [])
+        domain = []
+        if keyword:
+            domain.extend(
+                ['|', ('version', 'ilike', keyword.strip()),
+                 ('name', 'ilike', keyword.strip())])
+        if department_ids:
+            domain.extend([('department_id', 'in', department_ids)])
+        if monthly_period_ids:
+            domain.extend([('monthly_period_id', 'in', monthly_period_ids)])
+        if state_list:
+            domain.extend([('state', 'in', state_list)])
+        if create_uid:
+            domain.extend([('create_uid', 'in', create_uid)])
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        if from_date_str:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
+            domain.extend([('create_date', '>=', from_date)])
+        if to_date_str:
+            to_date = datetime.strptime(to_date_str,
+                                        '%Y-%m-%d') + relativedelta(
+                days=1) - diff_tz
+            domain.extend([('create_date', '<', to_date)])
+        offset = limit * (page - 1)
+        records = self.search(domain, offset=offset, limit=limit, order=sort)
+        total_record = self.search_count(domain)
+
+        # Prefetch related fields for all records at once
+        records.mapped('department_id')
+        records.mapped('monthly_period_id')
+        records.mapped('old_version_id')
+        records.mapped('create_uid')
+
+        data = []
+        for record in records:
+            record_data = record.get_general_data()
+            data.append(record_data)
+        return {
+            'records': data,
+            'total_record': total_record,
+        }
+
+    def action_delete(self, record_id):
+        """
+            Delete a draft record.
+            Uses browse() instead of search() for better performance.
+        """
+        if not record_id:
+            raise ValidationError('Thiếu dữ liệu ID bản ghi!')
+
+        record = self.browse(record_id)
+        if not record.exists():
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if record.state != 'draft':
+            raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
+
+        record.unlink()
+        return record_id

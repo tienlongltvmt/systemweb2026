@@ -37,29 +37,56 @@ const Content = React.memo((props) => {
             <Box className={classes.boxSecond}>
                 <Grid item container className={classes.listInfomation}>
                     {!id && (
-                        <Grid md={12} xs={12}>
-                            <Box className={classes.boxMargin}>
-                                <TextFieldDefault
-                                    isNoLabel={false}
-                                    title={t('tieu_de')}
-                                    placeholder={t('nhap_tieu_de')}
-                                    control={control}
-                                    name='name_request'
-                                    error={_.get(errors, 'name_request', '')}
-                                    require
-                                    requireSignal
-                                    disabled={!isDisabled && id}
-                                    isCountLength={true}
-                                    textDefault={getValues().name_request}
-                                    maxLength={150}
-                                    handleOnChange={handleOnChange}
-                                    textFieldStyle={{
-                                        marginTop: 12,
-                                        minHeight: 40,
-                                    }}
-                                />
-                            </Box>
-                        </Grid>
+                        <>
+                            <Grid md={12} xs={12}>
+                                <Box className={classes.boxMargin}>
+                                    <TextFieldDefault
+                                        isNoLabel={false}
+                                        title={t('tieu_de')}
+                                        placeholder={t('nhap_tieu_de')}
+                                        control={control}
+                                        name='name_request'
+                                        error={_.get(errors, 'name_request', '')}
+                                        require
+                                        requireSignal
+                                        disabled={!isDisabled && id}
+                                        isCountLength={true}
+                                        textDefault={getValues().name_request}
+                                        maxLength={150}
+                                        handleOnChange={handleOnChange}
+                                        textFieldStyle={{
+                                            minHeight: 40,
+                                        }}
+                                    />
+                                </Box>
+                            </Grid>
+                            <Grid md={12} xs={12}>
+                                <Box className={classes.boxMargin}>
+                                    <TextFieldDefault
+                                        isNoLabel={false}
+                                        title='Kết quả cần đạt được'
+                                        placeholder='Nhập kết quả cần đạt được'
+                                        control={control}
+                                        name='expect_work_result'
+                                        error={_.get(errors, 'expect_work_result', '')}
+                                        require
+                                        requireSignal
+                                        disabled={!isDisabled && id}
+                                        isCountLength={true}
+                                        textDefault={getValues().expect_work_result}
+                                        maxLength={100}
+                                        handleOnChange={(e, val) => {
+                                            setValue('expect_work_result', val);
+                                            handleChangeFilterProfile('expect_work_result', val);
+                                            clearErrors('expect_work_result');
+                                        }}
+                                        textFieldStyle={{
+                                            minHeight: 40,
+                                        }}
+                                    />
+                                </Box>
+                            </Grid>
+                        </>
                     )}
 
                     <Grid md={12} xs={12}>

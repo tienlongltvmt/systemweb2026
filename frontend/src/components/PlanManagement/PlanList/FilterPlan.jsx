@@ -227,7 +227,7 @@ export default function FilterPlan(props) {
                     login: userInfo.login,
                     params: {
                         name: inputValue,
-                        limit: 50,
+                        limit: 20,
                         page: 1,
                     },
                 },
@@ -409,7 +409,7 @@ export default function FilterPlan(props) {
                         name="plan"
                         error={errors?.plan || ''}
                         control={control}
-                        label='Kỳ kế hoạch khai báo'
+                        label='Kỳ kế hoạch'
                         placeholder='Tất cả'
                         labelMarginBottom={12}
                         handleChange={onChangePlan}

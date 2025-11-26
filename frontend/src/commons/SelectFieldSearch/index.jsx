@@ -72,7 +72,7 @@ function SelectFieldSearch(props) {
         id,
         isLoadMore,
         checkBoxDepartment,
-        value,
+        value: externalValue, // SUAP-1568
         setValue,
         dataOption,
         label,
@@ -102,14 +102,14 @@ function SelectFieldSearch(props) {
         endOfListLabel = 'Đã tải hết dữ liệu',
     } = props;
     const {
-        field: { ref, ...inputProps },
+        field: { ref, value: controllerValue, ...inputProps }, // SUAP-1568
         fieldState: { invalid, isTouched, isDirty },
         formState: { touchedFields, dirtyFields },
     } = useController({
         name,
         control,
         rules: { required: require },
-        defaultValue: value,
+        defaultValue: externalValue ?? null, // SUAP-1568
     });
 
     const { t } = useTranslation();
@@ -253,15 +253,32 @@ function SelectFieldSearch(props) {
 
     const formatOptionLabel = ({ description, label, isDisabled, text }) => {
         const newLabel = typeof label === 'string' ? label?.split('==') : [];
+        const displayLabel = newLabel?.length > 0 ? t(newLabel[0]) : t(label);
+        const displayDesc = description ? t(description) : '';
+
+        const ellipsisStyle = {
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            display: 'block',
+            maxWidth: '100%',
+        };
 
         return (
-            <div style={{ zIndex: 100000 }}>
+            <div style={{ zIndex: 100000, overflow: 'hidden' }}>
                 {isDisabled ? (
-                    <div>{t(text)}</div>
+                    <div style={ellipsisStyle} title={t(text)}>{t(text)}</div>
                 ) : (
-                    <div>{newLabel?.length > 0 ? t(newLabel[0]) : t(label)}</div>
+                    <div style={ellipsisStyle} title={displayLabel}>{displayLabel}</div>
                 )}
-                {description ? <div style={{ color: '#a29d9d' }}>{t(description)}</div> : <></>}
+                {description ? (
+                    <div 
+                        style={{ ...ellipsisStyle, color: '#a29d9d' }} 
+                        title={displayDesc}
+                    >
+                        {displayDesc}
+                    </div>
+                ) : <></>}
             </div>
         );
     };
@@ -337,6 +354,9 @@ function SelectFieldSearch(props) {
             paddingBottom: 10,
             paddingLeft: 12,
             paddingRight: 12,
+            display: 'block', 
+            width: '100%',
+            // ----------------------------------------------------
         }),
         menuPortal: (base) => ({ ...base, zIndex: 9999 }),
         menuList: (base) => ({
@@ -352,6 +372,13 @@ function SelectFieldSearch(props) {
                 fontSize: 14,
                 fontWeight: 400,
                 color: '#333333',
+                maxWidth: 'calc(100% - 10px)',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                position: 'absolute',
+                top: '50%',
+                transform: 'translateY(-50%)',
                 ...externalSingle,
             };
         },
@@ -388,7 +415,7 @@ function SelectFieldSearch(props) {
                 <Select
                     styles={{ ...customStyles, ...styles }}
                     isDisabled={isDisable}
-                    value={value}
+                    value={externalValue !== undefined ? externalValue : controllerValue} // SUAP-1568
                     isMulti={isMulti}
                     formatOptionLabel={formatOptionLabel}
                     onFocus={(val) => (handleFocus ? handleFocus(val) : val)}
@@ -411,6 +438,12 @@ function SelectFieldSearch(props) {
                             }
                         } else if (action === 'set-value' || action === 'input-blur' || action === 'menu-close') {
                             setSearchInput('');
+                        }
+                    }}
+                    onKeyDown={(e) => {
+                        // Nếu nhấn SPACE và input đang trống -> chặn lại
+                        if (e.key === ' ' && searchInput.trim() === '') {
+                            e.preventDefault();
                         }
                     }}
                     noOptionsMessage={() =>
