@@ -159,7 +159,7 @@
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
                 <div class="page systemz-request-report">
-                    <img class="systemz-logo" t-att-src="o.get_company_logo()"/>
+<!--                    <img class="systemz-logo" t-att-src="o.get_company_logo()"/>-->
                     <div class="systemz-title text-center">
                         PHÊ DUYỆT HỒ SƠ
                     </div>
@@ -233,22 +233,22 @@
                                 <td class="text-bold" width="30%">MÃ PO</td>
                                 <td class="text-bold" width="70%">: <span t-field="o.po_code"/></td>
                             </tr>
-                            <tr>
-                                <td class="text-bold">TRẠNG THÁI HỒ SƠ</td>
-                                <td class="text-bold">:
-                                    <span t-if="o.started"> Bản nháp</span>
-                                    <span t-elif="o.flag_reject"> Bị từ chối</span>
-                                    <span t-elif="o.flag_cancel"> Đã hủy</span>
-                                    <span t-elif="o.closed">
-                                        <span t-if="o.flag_closed_change_status == 'approved_request_request'"> Đã duyệt</span>
-                                        <span t-elif="o.flag_closed_change_status == 'refuse_request_request'"> Không duyệt</span>
-                                        <span t-elif="o.flag_closed_change_status == 'save_request_request'"> Lưu hồ sơ</span>
-                                        <span t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"> Hủy sau duyệt</span>
-                                        <span t-else=""> Đã duyệt</span>
-                                    </span>
-                                    <span t-else=""> Đang thực hiện</span>
-                                </td>
-                            </tr>
+<!--                            <tr>-->
+<!--                                <td class="text-bold">TRẠNG THÁI HỒ SƠ</td>-->
+<!--                                <td class="text-bold">:-->
+<!--                                    <span t-if="o.started"> Bản nháp</span>-->
+<!--                                    <span t-elif="o.flag_reject"> Bị từ chối</span>-->
+<!--                                    <span t-elif="o.flag_cancel"> Đã hủy</span>-->
+<!--                                    <span t-elif="o.closed">-->
+<!--                                        <span t-if="o.flag_closed_change_status == 'approved_request_request'"> Đã duyệt</span>-->
+<!--                                        <span t-elif="o.flag_closed_change_status == 'refuse_request_request'"> Không duyệt</span>-->
+<!--                                        <span t-elif="o.flag_closed_change_status == 'save_request_request'"> Lưu hồ sơ</span>-->
+<!--                                        <span t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"> Hủy sau duyệt</span>-->
+<!--                                        <span t-else=""> Đã duyệt</span>-->
+<!--                                    </span>-->
+<!--                                    <span t-else=""> Đang thực hiện</span>-->
+<!--                                </td>-->
+<!--                            </tr>-->
                             <tr>
                                 <td class="text-bold">TÊN HỒ SƠ</td>
                                 <td class="text-bold">: <span t-field="o.name_request"/></td>
@@ -258,7 +258,7 @@
                                 <td class="text-bold">: <span t-esc="o.author_department_id.name"/></td>
                             </tr>
                             <tr>
-                                <td class="text-bold">CHỨC NĂNG</td>
+                                <td class="text-bold">NHÓM CHỨC NĂNG</td>
                                 <td class="text-bold">: <span t-esc="o.service_id.name"/></td>
                             </tr>
                             <tr>
@@ -292,7 +292,7 @@
                     <div class="border-full msgr-session">
                         <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>
                         <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>
-                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT:</div>
+                        <div class="text-bold session-title-2">PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
                         <t t-foreach="requests" t-as="req">
                             <t t-foreach="req.action_reason_ids" t-as="request_reason">
                                 <div t-if="request_reason.is_done_reason">
@@ -322,7 +322,7 @@
                             <tr>
                                 <th width="25%">Người cho ý kiến</th>
                                 <th width="25%">Phòng/ban</th>
-                                <th width="50%">Nội dung</th>
+                                <th width="50%">Nội dung thẩm định</th>
                             </tr>
                             <tr t-foreach="o.get_report_step_info() - last_subrequest" t-as="step" t-if="not step.is_protected_action_reason()">
                                 <td><span t-field="step.user_id"/></td>

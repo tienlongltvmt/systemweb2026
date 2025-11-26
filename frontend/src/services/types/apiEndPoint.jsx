@@ -380,6 +380,11 @@ export const API_TREE_LIST_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.mai
 export const API_CLONE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/clone_plan`;
 export const API_CHECK_CREATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.main/check_create`;
 
+// employee assign config
+export const API_GET_EMPLOYEE_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/get_list`;
+export const API_DELETE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_delete`;
+export const API_CHECK_CREATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/check_create`;
+
 export const API_GET_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_list`;
 export const API_EXPORT_EXCEL_KPI = `${API_END_POINT}/v2/common/kpi.assign.month.main/export_assign`;
 export const API_GET_DETAIL_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.month.main/get_employee_assign_detail`;

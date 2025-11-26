@@ -58,7 +58,7 @@ import TextField from '@newCommon/TextField';
 export const tabKeys = {
     cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
     process_result: 'process_result', //Kết quả xử lý
-    attachments_tab: 'attachments_tab', //File đính kèm
+    attachments_tab: 'attachments_tab', //Tệp đính kèm
     discuss_content_tab: 'discuss_content_tab', //Nội dung nhóm trao đổi
     addition_info_tab: 'addition_info_tab', //Thông tin bổ sung
     discuss_group_tab: 'discuss_group_tab', //Nhóm trao đổi
@@ -930,7 +930,7 @@ function Detail(props) {
                                                         setDataForEdit={setDataForEdit}
                                                         getValues={getValues}
                                                     />
-                                                    <Box style={{ marginTop: 8 }}>
+                                                    {/* <Box style={{ marginTop: 24, marginBottom: 24 }}>
                                                         <UrgencyImpact
                                                             dataSource={dataSource}
                                                             setChangeDataCustom={setChangeDataCustom}
@@ -942,7 +942,7 @@ function Detail(props) {
                                                             setIsShow={setIsShowReasonUrgency}
                                                             isShow={isShowReasonUrgency}
                                                         />
-                                                    </Box>
+                                                    </Box> */}
                                                 </>
                                             ) : (
                                                 <InfomationForView
@@ -961,7 +961,7 @@ function Detail(props) {
                                           : null
                                         }
                                     </Box>
-                                    <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3}>
+                                    <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3} pt={3}>
                                         {loadingTab && (
                                             <div
                                                 style={{

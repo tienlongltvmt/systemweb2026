@@ -156,7 +156,7 @@ const renderListFileUploaded = (deleteFile,deleteFileError) => {
             );
           })
           : <div style={{display:'flex',justifyContent:'center',width:'100%'}}>
-            Không có file đính kèm
+            Không có Tệp đính kèm
           </div>
           }
       </>

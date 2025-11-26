@@ -26,6 +26,7 @@ const CustomizedHeaderTable = (props) => {
         onClickResizeColumn,
         customToolBar,
         hideExpandIcon = false,
+        disableResize = false,
         // Customizable props for the checkbox header cell
         checkboxHeaderWidth = '80px',
         checkboxHeaderAlign = '',
@@ -121,24 +122,26 @@ const CustomizedHeaderTable = (props) => {
                               sortDirection,
                               title = '',
                               minWidth,
+                              width,
                               isSortable = false,
                               key,
                               sticky,
                           } = item;
+                          const cellWidth = width || minWidth;
                           return (
                               <>
                                   {sticky ? (
                                       <TableCell
-                                          width={minWidth}
-                                          style={{ ...styleHead, minWidth: minWidth }}
+                                          width={cellWidth}
+                                          style={{ ...styleHead, width: cellWidth, minWidth: minWidth }}
                                       ></TableCell>
                                   ) : (
                                       <TableCell
                                           key={id}
                                           align={align}
                                           sortDirection={sortDirection}
-                                          style={{ ...styleHead, minWidth: minWidth }}
-                                          width={minWidth}
+                                          style={{ ...styleHead, width: cellWidth, minWidth: minWidth }}
+                                          width={cellWidth}
                                       >
                                           {isSortable ? (
                                               <TableSortLabel
@@ -157,11 +160,13 @@ const CustomizedHeaderTable = (props) => {
                                           ) : (
                                               title
                                           )}
-                                          <div
-                                              onMouseDown={() => onClickResizeColumn(colIndex)}
-                                              ref={columnRefs[colIndex]}
-                                              className={'resizeLine'}
-                                          />
+                                          {!disableResize && (
+                                              <div
+                                                  onMouseDown={() => onClickResizeColumn(colIndex)}
+                                                  ref={columnRefs[colIndex]}
+                                                  className={'resizeLine'}
+                                              />
+                                          )}
                                       </TableCell>
                                   )}
                               </>

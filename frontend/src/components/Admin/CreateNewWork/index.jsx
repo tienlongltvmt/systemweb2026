@@ -530,13 +530,11 @@ const NewWorkComponent = (props) => {
         setIsUserChangeDeadline(true);
     };
     const handleChangeDateCreate = (date) => {
-        const dateCreate = moment(date).format('YYYY-MM-DD HH:mm:ss');
         handleDateCreate(date);
         if (moment(date) < moment(new Date())) {
             const min = moment(new Date()).format('YYYY-MM-DD HH:mm:ss');
             setDefaultDate(new Date());
-            setMinDeadline(dateCreate);
-        } else setMinDeadline(dateCreate);
+        }
     };
     const userInfoAruze = getUserInfoAruze();
     const dispatch = useDispatch();
@@ -715,6 +713,11 @@ const NewWorkComponent = (props) => {
               const type = listOptionAction.find(item => item.value === dataClone.type);
               setValue('frequency', type);
           }
+            // Set expect_work_result từ dataClone
+            const expectWorkResult = dataClone?.expect_work_result || dataClone?.clone_request?.expect_work_result;
+            if (expectWorkResult) {
+                setValue('expect_work_result', expectWorkResult);
+            }
         }
     }, [dataClone]);
 
@@ -738,7 +741,7 @@ const NewWorkComponent = (props) => {
                 'bas_from_date',
                 convertDateStringToLocal(dataBasFromDate, 'DD/MM/YYYY HH:mm:ss')
             );
-            if (!isPlanned) setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
+            if (!isPlanned) setMinDeadline(new Date());
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
             // deadline auto-filled from BE suggestion
@@ -755,6 +758,12 @@ const NewWorkComponent = (props) => {
         setValue('counter_unit_name', counter_unit_name ? counter_unit_name : '');
     }, [sla_normal, performance_standard, counter_unit_name]);
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        // Nếu đang clone, giữ nguyên giá trị từ dataClone
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         if (!_.isEmpty(listAssignDepartment)) {
             // nguoi thuc hien
             setValue('assign_department_id', listConvertAssignDepartment[0]);
@@ -773,7 +782,7 @@ const NewWorkComponent = (props) => {
             clearErrors('assign_department_id');
             clearErrors('user_id');
         }
-    }, [listAssignDepartment]);
+    }, [listAssignDepartment, dataClone]);
     //     useEffect(() => {
     //         if(listUserAssign?.length > 0) {
     //             const dataDetail = listUserAssign?.find((i)=>i.is_admin === true)
@@ -788,15 +797,25 @@ const NewWorkComponent = (props) => {
     //    }, [isGetDefaultAssign, listUserAssign])
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         if (listUserAssign?.length > 0) {
             const adminUserInfo = listUserAssign.find((item) => item.is_admin);
             if (!_.isEmpty(adminUserInfo)) {
                 setValue('user_id', convertObjectValue(adminUserInfo, true));
             }
         }
-    }, [listUserAssign]);
+    }, [listUserAssign, dataClone]);
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         const { isGetDefaultAssign } = statusPerson;
         if (isGetDefaultAssign && dataDefaultAssignUser) {
             const { user_id = false } = dataDefaultAssignUser;
@@ -806,9 +825,14 @@ const NewWorkComponent = (props) => {
                 clearErrors('user_id');
             }
         }
-    }, [statusPerson]);
+    }, [statusPerson, dataClone]);
 
     useEffect(() => {
+        // Chỉ set user_id nếu không có dataClone (không phải đang clone)
+        if (!_.isEmpty(dataClone?.name_request)) {
+            return; // Đang clone, không override user_id
+        }
+        
         const { isGetDefaultAssign } = statusPeronal;
         if (isGetDefaultAssign && dataDefaultAssignUser && !getValues('user_id')) {
             const { user_id = false } = dataDefaultAssignUser;
@@ -818,7 +842,7 @@ const NewWorkComponent = (props) => {
                 dispatch(actionResetAssignUser());
             }
         }
-    }, [statusPeronal]);
+    }, [statusPeronal, dataClone]);
 
     useEffect(() => {
         setValue('attributes', listAttribute);

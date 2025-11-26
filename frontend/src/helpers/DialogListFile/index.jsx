@@ -11,7 +11,7 @@ const DiaLogListFile = (props) => {
     <DialogComponent
       openDialog={openDialog}
       onCloseDialog={onCloseDialog}
-      dialogTitle="Danh sách File đính kèm"
+      dialogTitle="Danh sách Tệp đính kèm"
       children={<ItemFile {...props}/>}
       actionBottom={false}
       width={806}

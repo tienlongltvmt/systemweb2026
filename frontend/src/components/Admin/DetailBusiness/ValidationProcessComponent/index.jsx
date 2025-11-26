@@ -276,7 +276,7 @@ const ItemsProcess = (props) => {
           <Box className={classes.groupBox} style={{marginLeft:24}}>
           <img src={icons.iconFileModal} alt="" className={classes.uploadFileImage} />
           <Typography className={classes.textFile} onClick={() => onClickShowListFile(id)}>
-            Xem file đính kèm
+            Xem Tệp đính kèm
           </Typography>
         </Box>
         }

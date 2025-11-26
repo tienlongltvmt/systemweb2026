@@ -11,7 +11,6 @@ import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { DatePickerHelper } from '@helpers/';
 import { UNIT_TYPE } from '../constant';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
 import CustomPopover from '@newCommon/CustomPopover';
@@ -20,6 +19,11 @@ import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import { useTranslation } from 'react-i18next';
 import SelectSearch from './SelectSearch';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import {
+    convertDataListDescriptionYear,
+    convertPlanningPeriod
+} from '@constants/shared';
 import useStyles from './FilterKpi.styles';
 
 export default function FilterKpi(props) {
@@ -28,14 +32,33 @@ export default function FilterKpi(props) {
         handleSubmit,
         control,
         reset,
+        watch,
+        setValue,
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
-            planning: null,
+            term: null,
+            plan: null,
             createDate: [],
             createUser: [],
         },
     });
+    
+    // Lấy giá trị term đã chọn để truyền vào yearly_period_id
+    const selectedTerm = watch('term');
+    
+    // Memoize buildParams cho plan để tránh re-render không cần thiết
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedTerm?.value || selectedTerm?.id || selectedTerm;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedTerm?.value, selectedTerm?.id]);
 
     const { handleSearch, searchParams, setSearchParams, unitType } = props;
     const { t } = useTranslation();
@@ -51,7 +74,7 @@ export default function FilterKpi(props) {
     const [createUsersPage, setCreateUsersPage] = useState(1);
     const [createUsersHasMore, setCreateUsersHasMore] = useState(true);
     const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
-    const [createUserQuery, setCreateUserQuery] = useState("");
+    const [createUserQuery, setCreateUserQuery] = useState('');
     const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
     
     // Popover states
@@ -59,7 +82,7 @@ export default function FilterKpi(props) {
     const [anchorEl, setAnchorEl] = useState(null);
     const [groupWidth, setGroupWidth] = useState(undefined);
     const open = Boolean(anchorEl);
-    const id = open ? "filter-kpi-advanced" : undefined;
+    const id = open ? 'filter-kpi-advanced' : undefined;
     
     // Callback để nhận groupWidth từ CustomPopover
     const handleGroupWidthChange = (width) => {
@@ -123,8 +146,8 @@ export default function FilterKpi(props) {
                 login: userInfo.login,
                 params: { limit: 20, page: 1 },
             },
-            key: "res.users",
-            method: "get_users",
+            key: 'res.users',
+            method: 'get_users',
         };
         commonApi(payloadUsers).then((res) => {
             const records = res?.data?.result?.DATA?.records || [];
@@ -179,13 +202,22 @@ export default function FilterKpi(props) {
         });
     };
 
-    // Handler cho kỳ khai báo
-    const onChangePlanning = (date) => {
-        setSearchParams(prev => {
-            const newParams = { ...prev, planning: date };
-            handleSearch(newParams);
-            return newParams;
-        });
+    // Handler cho kỳ năm
+    const onChangeTerm = (val) => {
+        const newParams = { ...searchParams, term: val, plan: null }; // Reset plan khi đổi term
+        setSearchParams(newParams);
+        // Reset plan trong form
+        setValue('plan', null);
+        // Gọi search với params mới
+        handleSearch(newParams);
+    };
+
+    // Handler cho kỳ kế hoạch
+    const onChangePlan = (val) => {
+        const newParams = { ...searchParams, plan: val };
+        setSearchParams(newParams);
+        // Gọi search với params mới
+        handleSearch(newParams);
     };
 
     // Hàm xử lý tìm kiếm
@@ -196,13 +228,13 @@ export default function FilterKpi(props) {
 
     const onChangeSearchUnit = ({inputValue})=>{
         getDepartments(inputValue);
-    }
+    };
 
     // Handler tìm kiếm người tạo
     const onChangeSearchHandler = async ({ fieldName, inputValue }) => {
-        if (!inputValue || inputValue.trim() === "") {
-            if (fieldName === "createUser") {
-                setCreateUserQuery("");
+        if (!inputValue || inputValue.trim() === '') {
+            if (fieldName === 'createUser') {
+                setCreateUserQuery('');
                 setCreateUsersPage(1);
                 setCreateUsersHasMore(true);
                 loadInitialUsers();
@@ -220,8 +252,8 @@ export default function FilterKpi(props) {
                         page: 1,
                     },
                 },
-                key: "res.users",
-                method: "get_users",
+                key: 'res.users',
+                method: 'get_users',
             };
             const res = await commonApi(payload);
             const records = res?.data?.result?.DATA?.records || [];
@@ -230,7 +262,7 @@ export default function FilterKpi(props) {
                 value: val.id,
                 label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
             }));
-            if (fieldName === "createUser") {
+            if (fieldName === 'createUser') {
                 setCreateUsersData(lst);
                 setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
                 setCreateUserQuery(inputValue.trim());
@@ -238,19 +270,19 @@ export default function FilterKpi(props) {
                 setCreateUsersHasMore(records.length >= 50);
             }
         } catch (err) {
-            console.error("Search user error:", err);
+            console.error('Search user error:', err);
         }
         setIsSearching(false);
     };
 
     // Load more users khi scroll
     const handleLoadMoreUsers = async (fieldName) => {
-        if (fieldName === "createUser") {
+        if (fieldName === 'createUser') {
             if (createUsersLoadingMore || !createUsersHasMore) return;
             setCreateUsersLoadingMore(true);
             try {
                 const nextPage = createUsersPage + 1;
-                const hasQuery = createUserQuery && createUserQuery.trim() !== "";
+                const hasQuery = createUserQuery && createUserQuery.trim() !== '';
                 const payload = {
                     data: {
                         login: userInfo.login,
@@ -260,8 +292,8 @@ export default function FilterKpi(props) {
                             page: nextPage,
                         },
                     },
-                    key: "res.users",
-                    method: "get_users",
+                    key: 'res.users',
+                    method: 'get_users',
                 };
                 const res = await commonApi(payload);
                 const records = res?.data?.result?.DATA?.records || [];
@@ -277,9 +309,9 @@ export default function FilterKpi(props) {
                     return Array.from(map.values());
                 });
                 setCreateUsersPage(nextPage);
-                setCreateUsersHasMore(records.length >= limit);
+                setCreateUsersHasMore(records.length >= 20);
             } catch (e) {
-                console.error("Load more createUser error:", e);
+                console.error('Load more createUser error:', e);
             }
             setCreateUsersLoadingMore(false);
         }
@@ -311,7 +343,8 @@ export default function FilterKpi(props) {
     const handleReset = () => {
         const resetParams = {
             searchText: '',
-            planning: null,
+            term: null,
+            plan: null,
             unit: null,
             status: null,
             createDate: [],
@@ -325,7 +358,8 @@ export default function FilterKpi(props) {
         // Reset form sử dụng react-hook-form reset method
         reset({
             contentSearch: '',
-            planning: null,
+            term: null,
+            plan: null,
             unit: null,
             status: null,
             createDate: [],
@@ -343,8 +377,15 @@ export default function FilterKpi(props) {
     // Tính tổng số filter đang active
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
-        if (Array.isArray(searchParams.createDate) && searchParams.createDate.length === 2 && searchParams.createDate[0] && searchParams.createDate[1]) total += 1;
-        if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
+        if (Array.isArray(searchParams.createDate) && 
+            searchParams.createDate.length === 2 && 
+            searchParams.createDate[0] && 
+            searchParams.createDate[1]) {
+            total += 1;
+        }
+        if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) {
+            total += 1;
+        }
         return total;
     }, [searchParams.createDate, searchParams.createUser]);
 
@@ -367,29 +408,51 @@ export default function FilterKpi(props) {
                     />
 
                    
-                    <DatePickerHelper
-                        preventClear={false}
-                        title='Kỳ kế hoạch'
+                    <SelectWithPagination
+                        name="term"
+                        error={errors?.term}
                         control={control}
-                        name='planning'
-                        error=''
+                        label='Chọn kỳ năm'
                         placeholder='Tất cả'
-                        FormatDateConfig="MM/YYYY"
                         labelMarginBottom={12}
-                        defaultValue={searchParams.planning || null}
-                        onlyMonthPicker
-                        isShowIcon={true}
-                        disablePast={false}
-                        handleChangeDate={onChangePlanning}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
+                        handleChange={onChangeTerm}
+                        apiConfig={{
+                            key: 'kpi.masterdata.yearly.period',
+                            method: 'get_list',
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA.records || [];
+                                return convertDataListDescriptionYear(records);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit: limit,
+                                page: page,
+                                filter_conditions: {
+                                    keyword: search ? search : ''
+                                }
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
                         }}
-                        styleTitle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            lineHeight: 1.5,
+                    />
+                    
+                    <SelectWithPagination
+                        key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
+                        name="plan"
+                        error={errors?.plan || ''}
+                        control={control}
+                        label='Kỳ kế hoạch'
+                        placeholder='Tất cả'
+                        labelMarginBottom={12}
+                        handleChange={onChangePlan}
+                        disabled={!selectedTerm}
+                        apiConfig={{
+                            key: 'kpi.masterdata.monthly.period',
+                            method: 'get_list',
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA.records || [];
+                                return convertPlanningPeriod(records);
+                            },
+                            buildParams: buildPlanParams,
+                            errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch'
                         }}
                     />
 
@@ -425,8 +488,8 @@ export default function FilterKpi(props) {
                         <ButtonIcon
                             iconSvg={icons.iconFilterHl}
                             onClick={handleClick}
-                            titleTooltip="Bộ lọc nâng cao"
-                            buttonStyles={{ width: 40, height: 40, borderRadius: "50%", border: "1px solid #005FAF" }}
+                            titleTooltip='Bộ lọc nâng cao'
+                            buttonStyles={{ width: 40, height: 40, borderRadius: '50%', border: '1px solid #005FAF' }}
                             iconStyles={{ width: 20, height: 20 }}
                             total={activeFiltersTotal}
                             labelMarginBottom={12}
@@ -454,15 +517,15 @@ export default function FilterKpi(props) {
                 open={open}
                 anchorEl={anchorEl}
                 onClose={handleClose}
-                anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
-                transformOrigin={{ vertical: "top", horizontal: "left" }}
+                anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
+                transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                 minWidth={groupWidth || 500}
                 marginTop={6}
                 paperPadding="28px 24px"
                 onGroupWidthChange={handleGroupWidthChange}
             >
-                <Box sx={{ width: "100%" }}>
-                    <Box display="flex" alignItems="start" style={{ gap: "16px" }}>
+                <Box sx={{ width: '100%' }}>
+                    <Box display='flex' alignItems='start' style={{ gap: '16px' }}>
                         <Box flex={1}>
                             <Controller
                                 name="createUser"
@@ -508,10 +571,15 @@ export default function FilterKpi(props) {
                         </Box>
                     </Box>
 
-                    <Box display="flex" alignItems="start" justifyContent="center" style={{ marginTop: "28px", gap: "16px" }}>
+                    <Box 
+                        display='flex' 
+                        alignItems='start' 
+                        justifyContent='center' 
+                        style={{ marginTop: '28px', gap: '16px' }}
+                    >
                         <Button 
-                            size="small" 
-                            variant="outline" 
+                            size='small' 
+                            variant='outline' 
                             width={105} 
                             onClick={handleReset}
                             disabled={activeFiltersTotal === 0}
@@ -519,9 +587,9 @@ export default function FilterKpi(props) {
                             <p className={classes.textSearchButton}>Làm mới</p>
                         </Button>
                         <Button 
-                            size="small" 
+                            size='small' 
                             width={105} 
-                            backgroundColor="#669FCF" 
+                            backgroundColor='#669FCF' 
                             onClick={handleApplyAdvancedFilter}
                             disabled={activeFiltersTotal === 0}
                         >
@@ -531,5 +599,5 @@ export default function FilterKpi(props) {
                 </Box>
             </CustomPopover>
         </>
-    )
+    );
 }

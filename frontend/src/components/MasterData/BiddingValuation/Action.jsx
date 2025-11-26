@@ -72,7 +72,7 @@ const Action = (props) => {
                         isLoading={loadingExportExcell}
                         onClick={handExportExcell}
                         style={{ backgroundColor: '#D8D8D8', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px', marginRight: 8 }}
-                        title='Xuất excel' />
+                        title='Xuất tệp' />
                 </Grid>
             </Box>
             <CreateBidingValidationDialog openDialog={openDialog} closeDialog={closeDialog} filterEdit={filterEdit} setFilterEdit={setFilterEdit}/>
