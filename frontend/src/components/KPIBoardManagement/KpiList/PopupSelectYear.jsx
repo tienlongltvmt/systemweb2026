@@ -121,6 +121,8 @@ export default function PopupSelectYear(props) {
                             return convertDataListDescription(dataDepartment);
                         },
                         buildParams: (page, limit, search) => ({
+                            limit,
+                            page,
                             filter_conditions : {
                                 keyword: search ? search : '',
                             }
