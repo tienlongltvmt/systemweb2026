@@ -57,5 +57,13 @@
             <field name="name">Báo cáo công việc: Quyền cấu hình dữ liệu</field>
             <field name="code">KPI_REPORT_CONFIG</field>
         </record>
+        <record id="res_permissions_kpi_assessment_user" model="res.permissions">
+            <field name="name">Đánh giá chỉ tiêu: Quyền xem dữ liệu</field>
+            <field name="code">KPI_ASSESSMENT_USER</field>
+        </record>
+        <record id="res_permissions_kpi_assessment_setting" model="res.permissions">
+            <field name="name">Đánh giá chỉ tiêu: Quyền cấu hình dữ liệu</field>
+            <field name="code">KPI_ASSESSMENT_CONFIG</field>
+        </record>
     </data>
 </odoo>
