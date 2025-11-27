@@ -21,6 +21,7 @@ import {
     convertDataListDescription,
     convertDataListDescriptionYear,
     convertPlanningPeriod,
+    convertReportPeriod,
 } from '@constants/shared';
 
 // Mock data cho loại báo cáo và trạng thái
@@ -306,7 +307,7 @@ export default function FilterWorkReportList(props) {
     }, [searchParams.status, searchParams.unit, searchParams.createDate, searchParams.createUser]);
 
     const buildPlanParams = useMemo(() => {
-        const yearlyPeriodId = selectedTerm?.value || selectedTerm?.id || selectedTerm;
+        const yearlyPeriodId = searchParams.yearPeriod?.value || searchParams.yearPeriod?.id;
         return (page, limit, search) => {
             if (!yearlyPeriodId) {
                 return null;
@@ -315,10 +316,10 @@ export default function FilterWorkReportList(props) {
                 yearly_period_id: yearlyPeriodId,
             };
         };
-    }, [selectedTerm?.value, selectedTerm?.id]);
+    }, [searchParams.yearPeriod?.value, searchParams.yearPeriod?.id]);
 
     const buildReportParams = useMemo(() => {
-        const monthlyPeriodId = searchParams.planPeriod?.value || searchParams.planPeriod?.id || searchParams.planPeriod;
+        const monthlyPeriodId = searchParams.planPeriod?.value || searchParams.planPeriod?.id;
         return (page, limit, search) => {
             if (!monthlyPeriodId) {
                 return null;
@@ -327,7 +328,7 @@ export default function FilterWorkReportList(props) {
                 monthly_period_id: monthlyPeriodId,
             };
         };
-    }, [searchParams.planPeriod?.value, searchParams.planPeriod?.id, searchParams.planPeriod]);
+    }, [searchParams.planPeriod?.value, searchParams.planPeriod?.id]);
 
     return (
         <>
@@ -392,7 +393,7 @@ export default function FilterWorkReportList(props) {
 
                         <Box>
                             <SelectWithPagination
-                                key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
+                                key={searchParams.yearPeriod?.value || searchParams.yearPeriod?.id || 'no-year-selected'}
                                 name='plan'
                                 error={errors?.plan || ''}
                                 control={control}
@@ -400,7 +401,7 @@ export default function FilterWorkReportList(props) {
                                 placeholder='Tất cả'
                                 labelMarginBottom={12}
                                 handleChange={onChangePlanPeriod}
-                                disabled={!selectedTerm}
+                                disabled={!searchParams.yearPeriod}
                                 apiConfig={{
                                     key: 'kpi.masterdata.monthly.period',
                                     method: 'get_list',
@@ -431,7 +432,7 @@ export default function FilterWorkReportList(props) {
                                     method: 'get_list',
                                     transformData: (response) => {
                                         const records = response?.data?.result?.DATA?.records || [];
-                                        return convertDataListDescription(records);
+                                        return convertReportPeriod(records);
                                     },
                                     buildParams: buildReportParams,
                                     errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
@@ -526,7 +527,13 @@ export default function FilterWorkReportList(props) {
                                     transformData: (response) => {
                                         const { data = {} } = response;
                                         const dataDepartment = data?.result?.DATA?.records || [];
-                                        return convertDataListDescription(dataDepartment);
+                                        // Chỉ hiển thị [code] - name, không hiển thị parent department
+                                        return dataDepartment.map((item) => ({
+                                            id: item.id,
+                                            value: item.id,
+                                            label: `[${item.code}] - ${item.name}`,
+                                            data: item,
+                                        }));
                                     },
                                     buildParams: (page, limit, search) => ({
                                         limit,

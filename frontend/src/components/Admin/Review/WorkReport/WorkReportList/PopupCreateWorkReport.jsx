@@ -12,6 +12,8 @@ import {
     convertDataListDescription,
     convertDataListDescriptionYear,
     convertPlanningPeriod,
+    convertReportPeriod,
+    convertEmployeeList,
 } from '@constants/shared';
 import { getReportPeriodListApi } from '@services/apis/workReport';
 
@@ -80,19 +82,32 @@ export default function PopupCreateWorkReport(props) {
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
 
-    // Build params cho API getReportPeriodListApi dựa vào yearPeriod và planPeriod
+    // Build params cho Kỳ kế hoạch (monthly period) - theo format FilterKpi.jsx
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedYearPeriod?.value || selectedYearPeriod?.id;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedYearPeriod?.value, selectedYearPeriod?.id]);
+
+    // Build params cho API kpi.masterdata.report.period dựa vào planPeriod
     const buildReportParams = useMemo(() => {
-        if (!selectedPlanPeriod?.id) return null;
+        const monthlyPeriodId = selectedPlanPeriod?.value || selectedPlanPeriod?.id;
         
-        return (page, limit, search) => ({
-            limit,
-            page,
-            filter_conditions: {
-                keyword: search || '',
-                monthly_period_id: Number(selectedPlanPeriod.id),
-            },
-        });
-    }, [selectedPlanPeriod]);
+        return (page, limit, search) => {
+            if (!monthlyPeriodId) {
+                return null;
+            }
+            return {
+                monthly_period_id: monthlyPeriodId,
+            };
+        };
+    }, [selectedPlanPeriod?.value, selectedPlanPeriod?.id]);
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
@@ -181,6 +196,7 @@ export default function PopupCreateWorkReport(props) {
 
                 {/* Dropdown 2: Kỳ báo cáo */}
                 <SelectWithPagination
+                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
                     name='reportPeriod'
                     error={errors?.reportPeriod || ''}
                     control={control}
@@ -188,20 +204,17 @@ export default function PopupCreateWorkReport(props) {
                     placeholder='Chọn kỳ báo cáo'
                     require
                     labelMarginBottom={12}
-                    isDisabled={!selectedPlanPeriod}
-                    apiConfig={
-                        selectedPlanPeriod
-                            ? {
-                                  customApi: getReportPeriodListApi,
-                                  transformData: (response) => {
-                                      const records = response?.data?.result?.DATA?.records || [];
-                                      return convertDataList(records);
-                                  },
-                                  buildParams: buildReportParams,
-                                  errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
-                              }
-                            : null
-                    }
+                    disabled={!selectedPlanPeriod}
+                    apiConfig={{
+                        key: 'kpi.masterdata.report.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA?.records || [];
+                            return convertReportPeriod(records);
+                        },
+                        buildParams: buildReportParams,
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
+                    }}
                 />
 
                 {/* Dropdown 3: Kỳ năm */}
@@ -234,6 +247,7 @@ export default function PopupCreateWorkReport(props) {
 
                 {/* Dropdown 4: Kỳ kế hoạch */}
                 <SelectWithPagination
+                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
                     name='planPeriod'
                     error={errors?.planPeriod || ''}
                     control={control}
@@ -241,28 +255,17 @@ export default function PopupCreateWorkReport(props) {
                     placeholder='Chọn kỳ kế hoạch'
                     require
                     labelMarginBottom={12}
-                    isDisabled={!selectedYearPeriod}
-                    apiConfig={
-                        selectedYearPeriod
-                            ? {
-                                  key: 'kpi.masterdata.monthly.period',
-                                  method: 'get_list',
-                                  transformData: (response) => {
-                                      const records = response?.data?.result?.DATA.records || [];
-                                      return convertPlanningPeriod(records);
-                                  },
-                                  buildParams: (page, limit, search) => ({
-                                      limit,
-                                      page,
-                                      filter_conditions: {
-                                          keyword: search || '',
-                                          yearly_period_id: Number(selectedYearPeriod.id),
-                                      },
-                                  }),
-                                  errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
-                              }
-                            : null
-                    }
+                    disabled={!selectedYearPeriod}
+                    apiConfig={{
+                        key: 'kpi.masterdata.monthly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertPlanningPeriod(records);
+                        },
+                        buildParams: buildPlanParams,
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
+                    }}
                 />
 
                 {/* Dropdown 5: Đơn vị (chỉ hiển thị khi chọn loại báo cáo "Đơn vị") */}
@@ -284,7 +287,13 @@ export default function PopupCreateWorkReport(props) {
                             transformData: (response) => {
                                 const { data = {} } = response;
                                 const dataDepartment = data?.result?.DATA?.records || [];
-                                return convertDataListDescription(dataDepartment);
+                                // Chỉ hiển thị [code] - name, không hiển thị parent department
+                                return dataDepartment.map((item) => ({
+                                    id: item.id,
+                                    value: item.id,
+                                    label: `[${item.code}] - ${item.name}`,
+                                    data: item,
+                                }));
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,
@@ -314,7 +323,7 @@ export default function PopupCreateWorkReport(props) {
                             method: 'get_list',
                             transformData: (response) => {
                                 const records = response?.data?.result?.DATA?.records || [];
-                                return convertDataListDescription(records);
+                                return convertEmployeeList(records);
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,
