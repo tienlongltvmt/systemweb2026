@@ -3,7 +3,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import CustomPopover from '@newCommon/CustomPopover';
 import React, { useRef, useEffect, useMemo, useState, useCallback  } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import useStyles from './styles';
 import { commonApi } from '@services/apis/common';
 import { getUserInfoAruze } from '@commons/storage';
@@ -32,6 +32,11 @@ import { statusOptions,
 } from '@constants/options';
 import CheckListField from '@newCommon/CheckListField';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { useLocation } from 'react-router';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { axiosBodyToAPI } from '@services/axiosServices';
+import { API_END_POINT } from '@services/types/apiEndPoint';
 
 // Mapping giữa column ID và filter field
 const COLUMN_FILTER_MAP = {
@@ -56,6 +61,8 @@ const FilterJobLookup = props => {
     const classes = useStyles();
     const {t } = useTranslation();
     const userInfo = getUserInfoAruze();
+    const location = useLocation();
+    const isKpiRequests = location.pathname === PATH_ROUTE.kpiRequests;
     
     // Kiểm tra xem filter có nên hiển thị không dựa vào cột được chọn
     const isFilterVisible = (filterName) => {
@@ -102,39 +109,106 @@ const FilterJobLookup = props => {
         excludedIds: [6, 8, 9, 12, 13, 14]
     };
 
-    const initialFilters = (isRedirectSummary, stateOptions) => ({
-        contentSearch: '',
-        criticalLevel: '',
-        workType: '',
-        // primity: '',
-        createDate: [],
-        // processDate: [],
-        deadline: [],
-        departmentApprove: [],
-        departmentImplement: [],
-        assign: '',
-        implement: '',
-        typeId: '',
-        project: [],
-        nature: '',
-        status: '',
-        state: !isRedirectSummary
-            ? []
-            : []
-    });
+    const initialFilters = (isRedirectSummary, stateOptions, isKpiRequests = false) => {
+        // Tìm option "Chờ tiếp nhận" (id: 1, key: 'started')
+        // Tìm trong stateOptions hoặc stateWorkOptions (vì cả 2 đều có option này)
+        const waitingReceiveOption = stateOptions.find(opt => opt.id === 1 && opt.key === 'started') 
+            || stateWorkOptions.find(opt => opt.id === 1 && opt.key === 'started');
+        
+        return {
+            contentSearch: '',
+            criticalLevel: '',
+            workType: '',
+            // primity: '',
+            createDate: [],
+            // processDate: [],
+            deadline: [],
+            departmentApprove: [],
+            departmentImplement: [],
+            assign: '',
+            implement: '',
+            typeId: '',
+            project: [],
+            nature: '',
+            status: '',
+            state: isKpiRequests && waitingReceiveOption
+                ? [waitingReceiveOption] // Mặc định "Chờ tiếp nhận" khi isKpiRequests = true
+                : !isRedirectSummary
+                    ? []
+                    : [],
+            categoryId: null, // Filter cho KPI requests
+        };
+    };
 
-    const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions));
+    const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions, isKpiRequests));
+    const [allCategoryIds, setAllCategoryIds] = useState([]); // Lưu tất cả category IDs mặc định
 
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
     };
 
     const resetFilters = () => {
-        setFilters(initialFilters(isRedirectSummary, stateOptions));
+        setFilters(initialFilters(isRedirectSummary, stateOptions, isKpiRequests));
         // Khôi phục danh sách người dùng đầy đủ sau khi làm mới
         setUsersDataAssgin(usersDataAssignAll);
         setUsersDataImplement(usersDataImplementAll);
     };
+
+    // API function để lấy danh sách category cho KPI - memoize để tránh re-create
+    const getCategoryListForKpi = useCallback(async (payload) => {
+        return axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/request.category/get_list_for_kpi`, payload);
+    }, []);
+
+    // Memoize apiConfig để tránh re-create mỗi lần render
+    const categoryApiConfig = useMemo(() => ({
+        customApi: getCategoryListForKpi,
+        transformData: (response) => {
+            const records = response?.data?.result?.DATA || [];
+            return records.map(item => ({
+                id: item.id,
+                value: item.id,
+                label: item.code ? `[${item.code}] - ${item.name}` : item.name,
+                data: item
+            }));
+        },
+        buildParams: (page, limit, search) => ({
+            login: userInfo?.login,
+            params: {
+                sort: "name asc",
+                filter_conditions: search ? { keyword: search } : {}
+            }
+        }),
+        errorMessage: 'Đã có lỗi khi lấy danh sách loại công việc'
+    }), [getCategoryListForKpi, userInfo?.login]);
+
+    // Fetch toàn bộ category IDs khi mount (chỉ khi isKpiRequests = true)
+    useEffect(() => {
+        if (isKpiRequests) {
+            const fetchAllCategoryIds = async () => {
+                try {
+                    const payload = {
+                        login: userInfo?.login,
+                        params: {
+                            sort: "name asc",
+                            filter_conditions: {}
+                        }
+                    };
+                    const response = await getCategoryListForKpi(payload);
+                    const records = response?.data?.result?.DATA || [];
+                    const ids = records.map(item => item.id);
+                    setAllCategoryIds(ids);
+                } catch (error) {
+                    console.error('Error fetching category list:', error);
+                    setAllCategoryIds([]);
+                }
+            };
+            fetchAllCategoryIds();
+        } else {
+            // Reset khi không phải KPI requests
+            setAllCategoryIds([]);
+        }
+    }, [isKpiRequests, userInfo?.login]);
+
 
     useEffect(() => {
         const condition = {
@@ -155,8 +229,32 @@ const FilterJobLookup = props => {
             project_id: filters.project?.length > 0 ? filters.project.map(i => +i.id) : undefined,
             request_type_id: filters.typeId ? filters.typeId.id : undefined,
         };
+
+        // Chỉ thêm category_id và category_ids khi isKpiRequests = true
+        if (isKpiRequests) {
+            // Giữ nguyên category_id (single)
+            condition.category_id = filters.categoryId ? (filters.categoryId.id || filters.categoryId.value) : undefined;
+            
+            // Bổ sung thêm category_ids (array)
+            // 1. Khi user chọn category: category_ids = [id được chọn] (chỉ 1 ID) - ƯU TIÊN CAO NHẤT
+            // Kiểm tra cả null và undefined để đảm bảo chính xác
+            const hasSelectedCategory = filters.categoryId !== null && 
+                                       filters.categoryId !== undefined && 
+                                       (filters.categoryId.id || filters.categoryId.value);
+            
+            if (hasSelectedCategory) {
+                const selectedId = filters.categoryId.id || filters.categoryId.value;
+                condition.category_ids = [selectedId];
+            } 
+            // 2. Khi load lần đầu (chưa chọn): category_ids = allCategoryIds (tất cả IDs từ API)
+            // Chỉ set allCategoryIds khi chưa chọn category và đã fetch xong
+            else if (allCategoryIds.length > 0) {
+                condition.category_ids = allCategoryIds;
+            }
+        }
+
         setFilterCondition(condition);
-    }, [filters]);
+    }, [filters, isKpiRequests, allCategoryIds]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -564,6 +662,22 @@ const FilterJobLookup = props => {
                                     isLoading={false}
                                     label={t('trang_thai')}
                                     labelProps={{ marginBottom: 12 }}
+                                />
+                            </Grid>
+                        )}
+
+                        {isKpiRequests && (
+                            <Grid item xs={12} sm={6} md={6} lg={3}>
+                                <SelectWithPagination
+                                    name="categoryId"
+                                    control={control}
+                                    label="Loại công việc"
+                                    placeholder="Chọn loại công việc"
+                                    value={filters.categoryId}
+                                    setValue={(val) => updateFilter('categoryId', val)}
+                                    apiConfig={categoryApiConfig}
+                                    immediate={false}
+                                    labelMarginBottom={12}
                                 />
                             </Grid>
                         )}                        
