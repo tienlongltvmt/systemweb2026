@@ -1,13 +1,17 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
+import { createReviewDetailAction, updateReviewDetailAction } from '@actions/reviewDetail';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
-import { staffOptions, planPeriodInfo } from '@components/Admin/Review/DetailReview/mockData';
-import { getEmployeeListApi } from '@services/apis/kpiListApi';
+import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
+import { getEmployeeListApi, getRequestAssignDetailApi, getRequestListApi } from '@services/apis/kpiListApi';
+import { toastFail } from '@commons/utils';
+import { getUserInfoAruze } from '@commons/storage';
 
 export const GanttTimeline = ({
     tree = [],
@@ -18,19 +22,48 @@ export const GanttTimeline = ({
     rowHeight = 49,
     ganttBodyRef = null,
     onGanttScroll = null,
+    departmentInfo = null,
 }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
     const { id } = useParams();
-    const isCreate = id === null;
+    const dispatch = useDispatch();
+    const isCreate = !id;
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
+    const [newTaskList, setNewTaskList] = useState([]);
     const [tasks, setTasks] = useState(tree);
+    const [requestAssignDetail, setRequestAssignDetail] = useState([]);
+    const userInfo = getUserInfoAruze();
+
+    const getRequestAssignDetail = async () => {
+        try {
+            const response = await getRequestAssignDetailApi({
+                login: userInfo?.login,
+                id: id,
+            });
+
+            const apiData = response?.data?.result?.DATA;
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                setRequestAssignDetail(apiData?.items);
+            } else {
+                toastFail(response?.data?.result?.MESSAGE || 'Đã có lỗi khi lấy chi tiết bảng giao việc');
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi lấy chi tiết bảng giao việc');
+        }
+    };
 
     useEffect(() => {
         setTasks(tree);
     }, [tree]);
+
+    useEffect(() => {
+        if (id !== 'null') {
+            getRequestAssignDetail();
+        }
+    }, []);
 
     // --- Header luôn là ngày ---
     const normalizeDate = (d) => {
@@ -252,7 +285,7 @@ export const GanttTimeline = ({
                     >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
                             <Tooltip
-                                title={staffValue?.value ? planPeriodInfo.fullDescription : ''}
+                                title={staffValue?.value ? departmentInfo?.monthly_period_description : ''}
                                 arrow
                             >
                                 <div
@@ -267,7 +300,7 @@ export const GanttTimeline = ({
                                         width: '100%',
                                     }}
                                 >
-                                    {planPeriodInfo.fullDescription || '--'}
+                                    {departmentInfo?.monthly_period_description || '--'}
                                 </div>
                             </Tooltip>
                         </div>
@@ -545,7 +578,27 @@ export const GanttTimeline = ({
             {/* Task Dialog */}
             <TaskDialog
                 open={openTaskDialog}
-                onClose={() => setOpenTaskDialog(false)}
+                onClose={(data) => {
+                    setOpenTaskDialog(false);
+                    const findTopParent = (nodes, taskId, parent = null) => {
+                        for (const node of nodes) {
+                            if (node.task?.id === taskId) return parent || node;
+                            if (node.children) {
+                                const found = findTopParent(node.children, taskId, parent || node);
+                                if (found) return found;
+                            }
+                        }
+                        return null;
+                    };
+                    const topParent = findTopParent(tasks, data.id);
+                    const newObj = {
+                        request_id: data.request_id,
+                        kpi_id: data.target,
+                        report_period_id: data.period,
+                        objective_month_item_id: topParent?.id,
+                    };
+                    dispatch(createReviewDetailAction(newObj));
+                }}
                 taskData={selectedTask}
                 isCreate={false}
                 onTaskUpdate={(updatedTask) => {

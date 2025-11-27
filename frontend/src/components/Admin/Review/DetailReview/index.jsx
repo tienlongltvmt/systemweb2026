@@ -2,7 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { planPeriod, workloadData, totalSummaryData } from './mockData';
@@ -422,9 +422,12 @@ export default function DetailReview() {
         );
     };
 
+    const reviewDetails = useSelector(state => state.reviewDetail.reviewDetails);
+
     const handleSave = async () => {
         try {
-            const code = 'GV' + departmentInfo.yearly_period_id + departmentInfo.monthly_period_id.slice(-2);
+            const items = Object.values(reviewDetails);
+            const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
             const response = await createRequestAssignApi({
                 login: userInfo?.login,
                 params: {
@@ -436,90 +439,13 @@ export default function DetailReview() {
                         kpi_employee_id: kpi_employee_id,
                         kpi_plan_id: kpi_plan_id,
                         department_id: departmentInfo.department_id,
-                        items: [
-                            {
-                                kpi_id: 2,
-                                report_period_id: 1,
-                                objective_month_item_id: 129,
-                                request_id: 684292,
-                            },
-                            {
-                                kpi_id: 2,
-                                report_period_id: 2,
-                                objective_month_item_id: 129,
-                                request_id: 684345,
-                            },
-                        ],
-                        reassign_data: [
-                            {
-                                request_id: 1,
-                                user_id: 2,
-                            },
-                            {
-                                request_id: 3,
-                                user_id: 4,
-                            },
-                        ],
+                        items,
+                        reassign_data: [],
                     },
                 },
             });
-
-            const apiData = response?.data?.result?.DATA;
-            if (apiData && Array.isArray(apiData)) {
-                const mapData = [
-                    {
-                        id: 'category-1',
-                        month_items: apiData.map((item) => {
-                            const groupedRequests = groupDataByParentId(item.requests_data);
-
-                            // Calculate month item dates from all requests
-                            const allDates = [];
-                            groupedRequests.forEach((req) => {
-                                if (req.date_assigned && req.deadline_date) {
-                                    allDates.push(
-                                        new Date(req.date_assigned),
-                                        new Date(req.deadline_date),
-                                    );
-                                }
-                                req.children?.forEach((child) => {
-                                    if (child.date_assigned && child.deadline_date) {
-                                        allDates.push(
-                                            new Date(child.date_assigned),
-                                            new Date(child.deadline_date),
-                                        );
-                                    }
-                                });
-                            });
-
-                            return {
-                                id: item.obj_month_item_id,
-                                name: item.obj_month_item_name,
-                                requests: groupedRequests,
-                                date_assigned:
-                                    allDates.length > 0
-                                        ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
-                                deadline_date:
-                                    allDates.length > 0
-                                        ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
-                            };
-                        }),
-                    },
-                ];
-                // Auto-expand all items
-                const newExpandedState = {};
-                mapData.forEach((category) => {
-                    newExpandedState[category.id] = true;
-                    category.month_items?.forEach((monthItem) => {
-                        newExpandedState[monthItem.id] = true;
-                        monthItem.requests?.forEach((request) => {
-                            newExpandedState[request.id] = true;
-                        });
-                    });
-                });
-                setExpandedItems(newExpandedState);
-                setRequestList(mapData);
+            if (response?.data?.result?.RESULT === 'ERROR') {
+                toastFail('Đã có lỗi khi lưu giao việc chi tiết');
             }
         } catch (error) {
             toastFail('Đã có lỗi khi lưu giao việc chi tiết');
@@ -753,6 +679,7 @@ export default function DetailReview() {
                                         leftPanelRef.current.scrollTop = scrollTop;
                                     }
                                 }}
+                                departmentInfo={departmentInfo}
                             />
                         </Box>
                     </Box>
@@ -1036,8 +963,49 @@ export default function DetailReview() {
                             Lưu nháp
                         </Box>
                         <Box
-                            onClick={() => {
-                                console.log('Xác nhận clicked');
+                            onClick={async () => {
+                                const items = [];
+                                requestList.forEach(category => {
+                                    category.month_items?.forEach(monthItem => {
+                                        monthItem.requests?.forEach(request => {
+                                            if (request.children?.length > 0) {
+                                                request.children.forEach(child => {
+                                                    items.push({
+                                                        kpi_id: child.target?.id || child.kpi_id,
+                                                        report_period_id: child.period?.id || 1,
+                                                        objective_month_item_id: monthItem.id,
+                                                        request_id: child.id
+                                                    });
+                                                });
+                                            } else if (request.type !== 'cms') {
+                                                items.push({
+                                                    kpi_id: request.target?.id || request.kpi_id,
+                                                    report_period_id: request.period?.id || 1,
+                                                    objective_month_item_id: monthItem.id,
+                                                    request_id: request.id
+                                                });
+                                            }
+                                        });
+                                    });
+                                });
+
+                                const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
+                                await createRequestAssignApi({
+                                    login: userInfo?.login,
+                                    params: {
+                                        data: {
+                                            code,
+                                            name: code,
+                                            version: code,
+                                            monthly_period_id: departmentInfo.monthly_period_id,
+                                            kpi_employee_id,
+                                            kpi_plan_id,
+                                            department_id: departmentInfo.department_id,
+                                            items,
+                                            reassign_data: []
+                                        }
+                                    }
+                                });
                             }}
                             style={{
                                 padding: `${generateClamp(8)} ${generateClamp(16)}`,

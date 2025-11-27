@@ -51,7 +51,7 @@ function DialogComponent(props) {
         reset, dialogTitle, children, isDialogSize,actionExit, closeDialog,actionOnlySave,onClickAdd,
         onClickLeft,bottomLeftTitle,bottomRightTitle, componentChild, noDialogHeader,getStatisticalDetail,onClickRight,
         isDisableSubmit, isDraggable, actionWithoutSubmit,handleRating,styleButtonLeft,styleButtonRight,styleReRating,
-        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating, maxWidth, hideOverFlowY,
+        rating,titleReRating,height,width,loading,loadingNode,styleCustom,handleClearData, type, hidebutton, titleCancel, styleCancel, isPopUpRating, maxWidth, hideOverFlowY, onBackdropClick,
     } = props;
     
     const handleCloseDialog = () => {
@@ -66,6 +66,7 @@ function DialogComponent(props) {
             maxWidth={isDialogSize ? 'xs' : 'xl'}
             // aria-labelledby="dialogAdd"
             open={openDialog}
+            onBackdropClick={onBackdropClick || handleCloseDialog}
             className={isDialogSize ? classes.boxDialogS : classes.boxDialog}
             scroll='paper'
             PaperComponent={PaperComponent}

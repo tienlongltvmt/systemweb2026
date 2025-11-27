@@ -1,6 +1,8 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
+import * as yup from 'yup';
 import DialogComponent from '@helpers/DialogComponent';
 import { generateClamp } from './constant';
 import { useTranslation } from 'react-i18next';
@@ -11,58 +13,138 @@ import { getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/kpiListA
 import { useLocation } from 'react-router-dom';
 
 export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate }) {
+    const schema = yup.object().shape({
+        assignee: yup
+            .mixed()
+            .nullable()
+            .test('check-target', 'Vui lòng chọn người thực hiện', function (value) {
+                const { target } = this.parent;
+                if (target && !value) return false;
+                return true;
+            }),
+        target: yup
+            .mixed()
+            .nullable()
+            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function (value) {
+                const { assignee } = this.parent;
+                if (assignee && !value) return false;
+                return true;
+            }),
+    });
+
     const {
         control,
         handleSubmit,
         formState: { errors },
         watch,
-    } = useForm();
+        setValue,
+        reset,
+    } = useForm({
+        mode: 'onSubmit',
+        resolver: yupResolver(schema),
+        defaultValues: {
+            assignee: null,
+            target: null,
+        },
+    });
     const [assignee, setAssignee] = useState(null);
     const [period, setPeriod] = useState(null);
     const [target, setTarget] = useState(null);
+    const [initialAssignee, setInitialAssignee] = useState(null);
+    const [initialPeriod, setInitialPeriod] = useState(null);
+    const [initialTarget, setInitialTarget] = useState(null);
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
     const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
     const { departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
 
     useEffect(() => {
-        if (taskData?.assigneeId && taskData?.assignee) {
-            setAssignee({
+        if (open && taskData) {
+            const assigneeData = taskData?.assigneeId && taskData?.assignee ? {
                 id: taskData.assigneeId,
                 value: taskData.assigneeId,
                 label: taskData.assignee,
-            });
+            } : null;
+            
+            const targetData = taskData?.target ? {
+                id: taskData.target,
+                value: taskData.target,
+                label: taskData.targetLabel || '',
+            } : null;
+            
+            const periodData = taskData?.period ? {
+                id: taskData.period,
+                value: taskData.period,
+                label: taskData.periodLabel || '',
+            } : null;
+            
+            setAssignee(assigneeData);
+            setInitialAssignee(assigneeData);
+            setValue('assignee', assigneeData);
+            
+            setTarget(targetData);
+            setInitialTarget(targetData);
+            setValue('target', targetData);
+            
+            setPeriod(periodData);
+            setInitialPeriod(periodData);
         }
-    }, [taskData]);
+    }, [open, taskData?.id, setValue]);
     const { t } = useTranslation();
     const userRef = useRef();
     const userInfo = getUserInfoAruze();
 
     const userID = watch('user_id');
 
-    const onSubmit = (data) => {
-        if (assignee && onTaskUpdate) {
-            onTaskUpdate({
-                ...taskData,
-                assigneeId: assignee.id,
-                assignee: assignee.label,
-            });
+    const onSubmit = (data, e) => {
+        e?.preventDefault();
+        setInitialAssignee(assignee);
+        setInitialPeriod(period);
+        setInitialTarget(target);
+        
+        const updatedData = {
+            ...taskData,
+            assigneeId: assignee?.id || null,
+            assignee: assignee?.label || null,
+            period: period?.id || null,
+            periodLabel: period?.label || null,
+            target: target?.id || null,
+            targetLabel: target?.label || null,
+        };
+        
+        if (onTaskUpdate) {
+            onTaskUpdate(updatedData);
         }
-        onClose();
+        onClose({
+            ...updatedData,
+            request_id: taskData?.id,
+        });
     };
 
     const handleClickAsignee = (d) => {
         setAssignee(d);
+        setValue('assignee', d);
     };
 
     const handleClickPeriod = (d) => {
         setPeriod(d);
     };
 
+    const handleClose = () => {
+        setAssignee(initialAssignee);
+        setPeriod(initialPeriod);
+        setTarget(initialTarget);
+        reset({
+            assignee: initialAssignee,
+            target: initialTarget,
+        });
+        onClose(taskData);
+    };
+
     return (
         <DialogComponent
             openDialog={open}
-            onCloseDialog={onClose}
+            onCloseDialog={handleClose}
             dialogTitle=""
             noDialogHeader={true}
             maxWidth="400px"
@@ -417,6 +499,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                     control={control}
                                     value={assignee}
                                     setValue={handleClickAsignee}
+                                    error={errors?.assignee || ''}
                                     label="Người thực hiện"
                                     placeholder="Chọn"
                                     isClearable={false}
@@ -491,7 +574,11 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                 name="target"
                                 control={control}
                                 value={target}
-                                setValue={setTarget}
+                                setValue={(d) => {
+                                    setTarget(d);
+                                    setValue('target', d);
+                                }}
+                                error={errors?.target || ''}
                                 label="Chỉ tiêu"
                                 placeholder="Chọn"
                                 isClearable={false}

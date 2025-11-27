@@ -35,6 +35,7 @@ import {
     API_CHECK_CREATE_OBJECTIVE_MONTH, API_GET_PERIOD_LIST, API_GET_REQUEST_DETAIL, API_GET_REQUEST_ASSIGN_DETAIL,
     API_KPI_ACTION_CREATE, API_KPI_ACTION_UPDATE, API_KPI_ACTION_CONFIRM,
 } from '@services/types/apiEndPoint';
+
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
 };
@@ -71,13 +72,13 @@ export const createAssignmentTableApi = (data) => {
 };
 export const createAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_ASSIGNED_TARGET, data);
-}
+};
 export const updateAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_ASSIGNED_TARGET, data);
-}
+};
 export const submitAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_ASSIGNED_TARGET, data);
-}
+};
 export const getMemberGroupKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_MEMBER_GROUP_KPI_LIST, data);
 };
@@ -122,33 +123,33 @@ export const checkCreateKpiAssignApi = (data) => {
 // Danh sách KPI
 export const getListKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_LIST_KPI, data);
-}
+};
 
 // Tạo bảng giao
 export const createAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_ASSIGN, data);
-}
+};
 
 // Chi tiết bảng giao
 export const getDetailAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_ASSIGN_DETAIL, data);
-}
+};
 
 // Cập nhật bảng giao
 export const updateAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_ASSIGN, data);
-}
+};
 
 // Trình hiệu lực
 export const createRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_ASINGN_CREATE_REQUEST, data);
-}
+};
 
 
 // Tạo version mới
 export const createNewVersionApi = (data) => {
     return axiosBodyToAPI('POST', API_ASIGN_CREATE_NEW_VERSION, data);
-}
+};
 
 // Xóa bảng giao
 export const deleteAssignApi = (data) => {
