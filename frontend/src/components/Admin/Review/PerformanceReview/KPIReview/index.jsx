@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, Tooltip } from '@material-ui/core';
 import { Publish } from '@material-ui/icons';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
@@ -44,7 +44,7 @@ const KPIReview = () => {
         {
             key: 'evaluatedValue',
             label: `Giá trị đánh giá lần ${currentRound}`,
-            width: generateClamp(147),
+            width: generateClamp(154),
             isInput: true,
         },
         {
@@ -101,9 +101,13 @@ const KPIReview = () => {
         <MainLayout showFooter={true}>
             <Box className='kpi-review-container'>
                 <Box className='kpi-review-header'>
-                    <Typography variant='h5'>{data.reportTitle}</Typography>
+                    <Tooltip title={data.reportTitle || ''} arrow>
+                        <Typography variant='h5' className='report-title'>{data.reportTitle}</Typography>
+                    </Tooltip>
                     <Box className='header-actions'>
-                        <p className='select-label'>Tìm theo đơn vị</p>
+                        <Tooltip title='Tìm theo đơn vị' arrow>
+                            <p className='select-label'>Tìm theo đơn vị</p>
+                        </Tooltip>
                         <Box className='select-field-search'>
                             <SelectWithPagination
                                 name='departmentId'
@@ -130,7 +134,9 @@ const KPIReview = () => {
                                 }}
                             />
                         </Box>
-                        <p className='select-label'>Tìm theo cá nhân</p>
+                        <Tooltip title='Tìm theo cá nhân' arrow>
+                            <p className='select-label'>Tìm theo cá nhân</p>
+                        </Tooltip>
                         <Box className='select-field-search'>
                             <SelectWithPagination
                                 name='personalId'

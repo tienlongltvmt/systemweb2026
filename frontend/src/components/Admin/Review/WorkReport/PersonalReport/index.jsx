@@ -42,7 +42,7 @@ const TABLE_HEADERS = [
         key: 'progress',
         label: 'Tiến độ', 
         width: '100px',
-        align: 'center',
+        align: 'left',
         dataKey: 'progress',
         hasInput: false
     },

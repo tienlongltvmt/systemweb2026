@@ -18,6 +18,19 @@
     justify-content: space-between;
     align-items: center;
     padding-bottom: generateClamp(16);
+    gap: generateClamp(12);
+
+    .report-title {
+      font-size: generateClamp(24);
+      font-weight: 600;
+      color: #151515;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
 
     h5 {
       font-size: generateClamp(24);
@@ -34,22 +47,52 @@
         font-size: generateClamp(14);
         font-weight: 500;
         color: #151515;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        max-width: generateClamp(150);
       }
 
       .select-field-search {
         width: generateClamp(200) !important;
 
         .MuiOutlinedInput-root {
-          height: generateClamp(40) !important;
           background: white;
-        }
-
-        .MuiInputBase-root {
-          height: generateClamp(40) !important;
         }
 
         .MuiFormControl-root {
           width: generateClamp(200) !important;
+        }
+
+        // Text truncation for select values and placeholders
+        .css-1wa3eu0-placeholder,
+        .css-1uccc91-singleValue,
+        [class*="-placeholder"],
+        [class*="-singleValue"] {
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          max-width: 100% !important;
+        }
+
+        // Additional wrapper truncation
+        [class*="-ValueContainer"],
+        [class*="-Input"] {
+          overflow: hidden !important;
+          
+          > div {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+        }
+
+        // Input element truncation
+        input {
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
         }
       }
 
