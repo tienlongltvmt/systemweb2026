@@ -22,7 +22,7 @@ export const departmentReportData = {
           systemValue: 120,
           actualValue: 120,
           completionRate: 90,
-          explanation: ""
+          explanation: "Cần rà soát lại quy trình bảo mật"
         },
         {
           id: "kpi_2",
@@ -36,7 +36,7 @@ export const departmentReportData = {
           systemValue: 0,
           actualValue: 0,
           completionRate: 80,
-          explanation: ""
+          explanation: "Hệ thống hoạt động ổn định"
         },
         {
           id: "kpi_3",
@@ -50,7 +50,7 @@ export const departmentReportData = {
           systemValue: 0,
           actualValue: 80,
           completionRate: 80,
-          explanation: ""
+          explanation: "Chậm tiến độ do chờ phê duyệt"
         },
         {
           id: "kpi_4",
@@ -64,7 +64,7 @@ export const departmentReportData = {
           systemValue: 0,
           actualValue: 80,
           completionRate: 80,
-          explanation: ""
+          explanation: "Hoàn thành đúng tiến độ"
         }
       ]
     },
@@ -85,7 +85,7 @@ export const departmentReportData = {
           systemValue: null,
           actualValue: 5,
           completionRate: 5,
-          explanation: ""
+          explanation: "Đã hoàn thành đúng thời hạn"
         },
         {
           id: "kpi_6",
@@ -99,7 +99,7 @@ export const departmentReportData = {
           systemValue: null,
           actualValue: 6,
           completionRate: 6,
-          explanation: ""
+          explanation: "Triển khai theo đúng kế hoạch"
         },
         {
           id: "kpi_7",
@@ -113,7 +113,7 @@ export const departmentReportData = {
           systemValue: null,
           actualValue: 7,
           completionRate: 7,
-          explanation: ""
+          explanation: "Quản lý hiệu quả"
         },
         {
           id: "kpi_8",
@@ -127,7 +127,7 @@ export const departmentReportData = {
           systemValue: null,
           actualValue: 2,
           completionRate: 2,
-          explanation: ""
+          explanation: "Đánh giá chi tiết và chính xác"
         },
         {
           id: "kpi_9",
@@ -141,7 +141,7 @@ export const departmentReportData = {
           systemValue: null,
           actualValue: 5,
           completionRate: 5,
-          explanation: ""
+          explanation: "Báo cáo đầy đủ, kịp thời"
         }
       ]
     }

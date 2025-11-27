@@ -134,5 +134,8 @@ export const PATH_ROUTE = {
     departmentReport: '/request/department-report',
     personalPerformanceReport: '/request/personal-performance-report',
     departmentPerformanceReport: '/request/department-performance-report',
+    kpiRequests: '/request/kpi-requests',
+    personalReview: '/request/personal-review',
+    kpiReview: '/request/kpi-review',
     /*Product detail page */
 };
