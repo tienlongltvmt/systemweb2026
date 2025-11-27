@@ -1196,6 +1196,14 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: VideosList,
     },
+    {
+        id: 802,
+        pathRoute: PATH_ROUTE.kpiRequests,
+        name: '',
+        exact: true,
+        module: 'admin',
+        component: JobLookup,
+    },
 ];
 
 export const DEFAULT_ROUTES = [
