@@ -33,6 +33,7 @@ const JobLookup = props => {
     const [loadingExportExcell, setLoadingExportExcell] = useState(false);
     const location = useLocation();
     const schedule_id = new URLSearchParams(location.search).get('schedule_id');
+    const isKpiRequests = location.pathname === PATH_ROUTE.kpiRequests;
 
     // Param dùng trong redirect tư công việc chung
     const params = queryString.parse(location?.search);
@@ -105,8 +106,26 @@ const JobLookup = props => {
     const cols = React.useMemo(() => {
         const fixedCols = allColumns.filter(col => fixedColumnIds.includes(col.id));
         const selectedCols = allColumns.filter(col => selectedColumnIds.includes(col.id));
-        return [...fixedCols, ...selectedCols];
-    }, [allColumns, selectedColumnIds, fixedColumnIds]);
+        let result = [...fixedCols, ...selectedCols];
+        
+        // Nếu isKpiRequests = true, sắp xếp lại để cột "Người thực hiện" (id: 21) đứng sau cột "Loại công việc" (id: 6)
+        if (isKpiRequests) {
+            const categoryColIndex = result.findIndex(col => col.id === 6); // Loại công việc
+            const implementColIndex = result.findIndex(col => col.id === 21); // Người thực hiện
+            
+            if (categoryColIndex !== -1 && implementColIndex !== -1 && implementColIndex !== categoryColIndex + 1) {
+                // Lấy cột "Người thực hiện" ra
+                const implementCol = result[implementColIndex];
+                result = result.filter((_, index) => index !== implementColIndex);
+                
+                // Chèn vào sau cột "Loại công việc"
+                const newCategoryColIndex = result.findIndex(col => col.id === 6);
+                result.splice(newCategoryColIndex + 1, 0, implementCol);
+            }
+        }
+        
+        return result;
+    }, [allColumns, selectedColumnIds, fixedColumnIds, isKpiRequests]);
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -225,7 +244,20 @@ const JobLookup = props => {
         setLoading(false);
     }, [statusWork]);
 
+    // Ref để đánh dấu đã gọi API lần đầu cho KPI requests
+    const hasCalledInitialFetchForKpi = React.useRef(false);
+    
     useEffect(() => {
+        // Nếu là màn KPI requests và category_ids chưa có, đợi category_ids được set
+        if (isKpiRequests && !filterCondition.category_ids && !hasCalledInitialFetchForKpi.current) {
+            return; // Bỏ qua lần gọi đầu tiên, đợi category_ids được set
+        }
+        
+        // Đánh dấu đã gọi API lần đầu cho KPI requests
+        if (isKpiRequests && filterCondition.category_ids && !hasCalledInitialFetchForKpi.current) {
+            hasCalledInitialFetchForKpi.current = true;
+        }
+        
         fetData();
     }, [limit, page, orderBy, order]);
 
@@ -254,6 +286,35 @@ const JobLookup = props => {
         prevWorkType.current = filterCondition.type;
         prevStatus.current = filterCondition.status;
     }, [filterCondition.default_impact, filterCondition.type, filterCondition.status]);
+
+    // Tự động gọi search khi category_ids thay đổi (cho KPI requests)
+    // Chỉ gọi khi category_ids thay đổi từ undefined/null sang có giá trị (lần đầu)
+    const prevCategoryIds = React.useRef(undefined);
+    const isFirstCategoryIdsSet = React.useRef(true);
+    useEffect(() => {
+        if (!isKpiRequests) return;
+        
+        const currentCategoryIds = filterCondition.category_ids;
+        
+        // Lần đầu category_ids được set (từ undefined sang có giá trị)
+        if (isFirstCategoryIdsSet.current) {
+            if (currentCategoryIds && Array.isArray(currentCategoryIds) && currentCategoryIds.length > 0) {
+                isFirstCategoryIdsSet.current = false;
+                prevCategoryIds.current = currentCategoryIds;
+                // Gọi search lần đầu khi category_ids được set
+                handSearch();
+            }
+            return;
+        }
+        
+        // Các lần sau: chỉ gọi khi category_ids thay đổi (user chọn category khác)
+        const categoryIdsChanged = JSON.stringify(prevCategoryIds.current) !== JSON.stringify(currentCategoryIds);
+        if (categoryIdsChanged && currentCategoryIds && Array.isArray(currentCategoryIds) && currentCategoryIds.length > 0) {
+            handSearch();
+        }
+        
+        prevCategoryIds.current = currentCategoryIds;
+    }, [filterCondition.category_ids, isKpiRequests]);
 
     // Set Breadcrumb
     useEffect(() => {
@@ -373,7 +434,7 @@ const JobLookup = props => {
                     handleOpenColumnSelector={handleOpenColumnSelector}
                 />
                 <CustomizedTable columns={cols}
-                    defaultCollapse
+                    defaultCollapse={!isKpiRequests}
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
