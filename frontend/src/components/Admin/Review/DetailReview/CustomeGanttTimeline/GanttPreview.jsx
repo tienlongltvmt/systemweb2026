@@ -101,7 +101,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                         assignee: assigneeText,
                         assigneeId: request.user_id?.id,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
-                        canCheckDetail: !!request?.user_id?.id,
+                        canCheckDetail: !hasChildren,
                         stateName: request?.state?.name || '',
                         stateCode: request?.state?.code || '',
                         stateLabelColor: request?.state?.light_mode?.label_color || '',

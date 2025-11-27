@@ -20,7 +20,7 @@ export default function PopupConfirm2(props) {
     };
 
     // Extract thông tin từ existingData
-    const year = existingData?.yearly_period_id?.year || '...';
+    const month = existingData?.monthly_period_id?.description || '...';
     const version = existingData?.version || '...';
     const departmentCode = existingData?.department_id?.code || '...';
     const departmentName = existingData?.department_id?.name || '...';
@@ -31,7 +31,7 @@ export default function PopupConfirm2(props) {
             open={open}
             onClose={handleCloseDialog}
             nameDialog=''
-            title="Thông báo"
+            title='Thông báo'
             icon={icons?.bigNoti}
             maxWidth='sm'
             paddingTitle='18px 20px 0px 20px'
@@ -43,31 +43,36 @@ export default function PopupConfirm2(props) {
                 width: '160px',
             }}
             primaryButton={{
-                text: 'Nâng cấp',
+                text: 'Đồng ý',
                 variant: 'contained',
                 onClick: handleEdit,
                 width: '160px',
             }}
         >
-            <Typography style={{
-                fontSize: '16px',
-                fontWeight: 400,
-                lineHeight: '150%',
-                color: '#151515',
-                maxWidth: '408px',
-                textAlign: 'center',
-                margin: '0 auto'
-            }}>
-                Đã tồn tại bảng mục tiêu kỳ năm{' '}
-                <Typography component={'span'} style={{
+            <Typography
+                style={{
                     fontSize: '16px',
-                    fontWeight: 600,
+                    fontWeight: 400,
                     lineHeight: '150%',
                     color: '#151515',
-                }}>
-                    {year} - Phiên bản {version} của đơn vị [{departmentCode}] - {departmentName}
+                    maxWidth: '408px',
+                    textAlign: 'center',
+                    margin: '0 auto',
+                }}
+            >
+                Đã tồn tại bảng giao việc chi tiết của đơn vị{' '}
+                <Typography
+                    component={'span'}
+                    style={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        lineHeight: '150%',
+                        color: '#151515',
+                    }}
+                >
+                    {departmentName} kỳ {month} - Phiên bản {version}
                 </Typography>
-                , bạn có muốn tạo phiên bản mục tiêu mới không?
+                , bạn có muốn tạo phiên bản mới không?
             </Typography>
         </CommonDialog>
     );

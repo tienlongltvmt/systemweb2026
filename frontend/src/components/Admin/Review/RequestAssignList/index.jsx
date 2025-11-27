@@ -18,7 +18,6 @@ import './index.scss';
 import {
     createObjective,
     deleteTargetAction,
-    getTargetListAction,
     createNewVersion,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
@@ -27,15 +26,10 @@ import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { convertDataList } from '@constants/shared';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
-import PopupChooseEditType from './PopupChooseEditType';
 import { checkCreateObjective, getRequestAssignListAction } from '@services/actions/kpiList';
-
-
-// import TextFieldDefault from '@commons/TextFieldDefault';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -125,6 +119,7 @@ export default function RequestAssignList() {
             yearly_period_year,
             yearly_period_description,
             monthly_period_id,
+            monthly_period_description
         } = data;
 
         const params = {
@@ -137,8 +132,10 @@ export default function RequestAssignList() {
 
         // Callback sau khi call API thành công
         const callback = (responseData) => {
+            // Đóng dialog và reset form khi API thành công
+            setOpenSelectYearModal(false);
+
             let caseCheck = responseData.case;
-            console.log(responseData, 'OKKK')
 
             switch (caseCheck) {
                 case 1:
@@ -158,6 +155,15 @@ export default function RequestAssignList() {
                     // Lưu thông tin mục tiêu đã tồn tại
                     setExistingObjectiveData(responseData.current_version_data || null);
                     setOpenConfirmModal2(true);
+                    setParamUrlEdit({
+                        monthly_period_id,
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                    });
                     break;
                 case 3:
                     const draftKey = `draft_objective_${monthly_period_id}_${yearly_period_id}_${department_id}`;
@@ -168,40 +174,32 @@ export default function RequestAssignList() {
                     }
 
                     history.push({
-                        pathname: `${PATH_ROUTE.createTarget}/null`, // Luôn dùng 'null' cho case tạo mới
-                        search: `?service_id=${serviceIdStr}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
+                        pathname: `${PATH_ROUTE.createRequestAssign}/null`,
+                        search: `?monthly_period_id=${monthly_period_id}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
                             departmentInfo: {
+                                yearly_period_id,
                                 department_id,
                                 department_name,
                                 department_code,
                                 yearly_period_year,
-                                yearly_period_description, // Thêm description
+                                yearly_period_description,
+                                monthly_period_id,
+                                monthly_period_description
                             },
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
                         },
                     });
                     break;
                 default:
                     break;
             }
-            // Mở dialog xác nhận
-            // setOpenConfirmModal1(true);
         };
 
         // Dispatch action để gọi API
         dispatch(checkCreateObjective({ params, callback }));
-    };
-
-    // Hàm mở dialog xác nhận
-    const handleOpenConfirm = () => {
-        // setOpenConfirmModal1(true);
-    };
-
-    const handleOpenPopupChooseEditType = () => {
-        setOpenConfirmModal2(false);
-        // Không clear existingObjectiveData ở đây vì cần truyền sang popup tiếp theo
-        setOpenPopupChooseEditType(true);
     };
 
     // Hàm đóng dialog xác nhận
@@ -220,10 +218,27 @@ export default function RequestAssignList() {
 
     const handleOpenConfirm1 = () => {
         history.push({
-            pathname: `${PATH_ROUTE.createTarget}/${idEdit}`,
+            pathname: `${PATH_ROUTE.createRequestAssign}/${idEdit}`,
             search: `?monthly_period_id=${paramUrlEdit.monthly_period_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
+                departmentInfo: {
+                    department_id: paramUrlEdit.department_id,
+                    department_name: paramUrlEdit.department_name,
+                    department_code: paramUrlEdit.department_code,
+                    yearly_period_year: paramUrlEdit.yearly_period_year,
+                    yearly_period_description: paramUrlEdit.yearly_period_description, // Thêm description
+                },
+            },
+        });
+    };
+
+    const handleOpenConfirm2 = () => {
+        history.push({
+            pathname: `${PATH_ROUTE.createRequestAssign}/null`,
+            search: `?monthly_period_id=${paramUrlEdit.monthly_period_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            state: {
+                componentType: COMPONENT_TYPE.CREATE,
                 departmentInfo: {
                     department_id: paramUrlEdit.department_id,
                     department_name: paramUrlEdit.department_name,
@@ -247,7 +262,7 @@ export default function RequestAssignList() {
         });
 
         history.push({
-            pathname: `${PATH_ROUTE.createTarget}/${event.id}`,
+            pathname: `${PATH_ROUTE.createRequestAssign}/${event.id}`,
             search: `?monthly_period_id=${event.monthly_period_id.id}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
@@ -286,8 +301,15 @@ export default function RequestAssignList() {
 
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
-        // Không clear data ở đây vì có thể user click "Nâng cấp" để sang popup tiếp theo
-        // Data sẽ được clear ở PopupChooseEditType (popup cuối cùng)
+        setIdEdit(null);
+        setParamUrlEdit({
+            service_id: null,
+            yearly_period_id: null,
+            department_id: null,
+            department_name: null,
+            department_code: null,
+            yearly_period_year: null,
+        });
     };
 
     const handleClosePopupChooseEditType = () => {
@@ -299,7 +321,7 @@ export default function RequestAssignList() {
     const handleCreateNewVersion = (upgradeData) => {
         const callback = (responseData) => {
             history.push({
-                pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
+                pathname: `${PATH_ROUTE.createRequestAssign}/${responseData.record.id}`,
                 search: `?monthly_period_id=${responseData.record.monthly_period_id.id}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
@@ -438,21 +460,7 @@ export default function RequestAssignList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.status, searchParams.term, searchParams.service]); // Auto search khi thay đổi status, term, service
-
-    // Bỏ auto filter đơn vị
-    // useEffect(()=>{
-    //     if(userInfo?.department_id){
-    //         const newData = convertDataList([{id: userInfo?.department_id, code: userProfile?.department_code, name: userProfile?.department_name}]);
-    //         setSearchParams({
-    //             ...searchParams,
-    //             unit: Array.isArray(newData) && newData?.length > 0 ? newData[0] : {},
-    //         });
-    //         setCanSearchWithUnit(true);
-    //     }
-    // },[userInfo?.department_id, userProfile?.department_code]);
-
-    // Trigger fetch khi vào trang lần đầu
+    }, [searchParams.status, searchParams.term, searchParams.service]);
     useEffect(() => {
         setCanSearchWithUnit(true);
     }, []);
@@ -467,7 +475,7 @@ export default function RequestAssignList() {
                 (data) => {
                     const callback = (id) => {
                         history.push({
-                            pathname: `${PATH_ROUTE.createTarget}/${id}`,
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
                             state: {
                                 componentType: COMPONENT_TYPE.CREATE,
                                 yearlyGoal: data?.yearlyGoal,
@@ -584,7 +592,6 @@ export default function RequestAssignList() {
             <PopupSelectYear
                 open={openSelectYearModal}
                 onClose={handleCloseSelectYear}
-                onOpenConfirm={handleOpenConfirm}
                 onSubmit={handleSubmitPopupSelectYear}
             />
 
@@ -596,17 +603,8 @@ export default function RequestAssignList() {
             <PopupConfirm2
                 open={openConfirmModal2}
                 onClose={handleCloseConfirm2}
-                onOpenConfirm={handleOpenPopupChooseEditType}
+                onOpenConfirm={handleOpenConfirm2}
                 existingData={existingObjectiveData}
-            />
-
-            <PopupChooseEditType
-                open={openPopupChooseEditType}
-                onClose={handleClosePopupChooseEditType}
-                existingData={existingObjectiveData}
-                userInfo={userInfo}
-                onCreateNewVersion={handleCreateNewVersion}
-                // onOpenConfirm={handleOpenPopupChooseEditType}
             />
 
             {/* Modal xác nhận xóa mục tiêu */}

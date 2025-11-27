@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams } from 'react-router-dom';
 import { Tooltip } from '@material-ui/core';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
@@ -20,6 +21,8 @@ export const GanttTimeline = ({
 }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
+    const { id } = useParams();
+    const isCreate = id === null;
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
@@ -214,7 +217,7 @@ export const GanttTimeline = ({
     ];
 
     const getBackgroundColor = (node) => {
-        if (node?.level > 1) {
+        if (node?.level > 1 || !node?.children) {
             if (node?.task?.stateCode === 'started') {
                 return 'rgba(21, 21, 21, 0.05)';
             }
@@ -303,8 +306,24 @@ export const GanttTimeline = ({
                                     control={control}
                                     value={staffValue}
                                     setValue={(val) => {
-                                        setStaffValue(val);
-                                        onStaffChange(val);
+                                        const countTasksByAssigneeId = (nodes, assigneeId) => {
+                                            let count = 0;
+                                            nodes.forEach(node => {
+                                                if (node?.task?.assigneeId === assigneeId) {
+                                                    count++;
+                                                }
+                                                if (node.children) {
+                                                    count += countTasksByAssigneeId(node.children, assigneeId);
+                                                }
+                                            });
+                                            return count;
+                                        };
+                                        const updatedVal = val?.value ? {
+                                            ...val,
+                                            totalWork: countTasksByAssigneeId(tasks, parseInt(val.value))
+                                        } : val;
+                                        setStaffValue(updatedVal);
+                                        onStaffChange(updatedVal);
                                     }}
                                     placeholder='Tất cả'
                                     isNoLabel={true}
@@ -315,6 +334,7 @@ export const GanttTimeline = ({
                                     apiConfig={{
                                         transformData: (response) => {
                                             const records = response?.data?.result?.DATA?.records || [];
+                                            
                                             const employeeList = records.map((item) => {
                                                 return {
                                                     value: item.id.toString(),
@@ -326,6 +346,7 @@ export const GanttTimeline = ({
                                                     actualStandard: item?.actual_standard,
                                                     standardPercent:
                                                         item?.standard_ratio_percent,
+                                                    totalWork: 0,
                                                 };
                                             });
                                             employeeList.unshift({ value: '', label: 'Tất cả' });
@@ -496,30 +517,6 @@ export const GanttTimeline = ({
                                                 />
                                             )}
 
-                                            {/* Icon cho task bắt đầu trước kỳ */}
-                                            {node.task.isStartedBeforePeriod && (
-                                                <svg
-                                                    width={generateClamp(14)}
-                                                    height={generateClamp(14)}
-                                                    viewBox='0 0 14 14'
-                                                    fill='none'
-                                                    style={{
-                                                        flexShrink: 0,
-                                                        position: 'relative',
-                                                        zIndex: 1,
-                                                    }}
-                                                    title='Task đã bắt đầu từ trước kỳ kế hoạch'
-                                                >
-                                                    <path
-                                                        d='M2 7L12 7M12 7L8 3M12 7L8 11'
-                                                        stroke='#000000'
-                                                        strokeWidth='2'
-                                                        strokeLinecap='round'
-                                                        strokeLinejoin='round'
-                                                    />
-                                                </svg>
-                                            )}
-
                                             <div
                                                 style={{
                                                     fontWeight: 400,
@@ -550,7 +547,7 @@ export const GanttTimeline = ({
                 open={openTaskDialog}
                 onClose={() => setOpenTaskDialog(false)}
                 taskData={selectedTask}
-                isFullKpi={true}
+                isCreate={false}
                 onTaskUpdate={(updatedTask) => {
                     const updateTaskInTree = (nodes) => {
                         return nodes.map(node => {

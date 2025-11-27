@@ -17,13 +17,12 @@ export default function PopupConfirm1(props) {
         onOpenConfirm && onOpenConfirm();
     };
 
-
     return (
         <CommonDialog
             open={open}
             onClose={handleCloseDialog}
             nameDialog=''
-            title="Thông báo"
+            title='Thông báo'
             icon={icons?.bigNoti}
             maxWidth='sm'
             paddingTitle='18px 20px 0px 20px'
@@ -41,21 +40,30 @@ export default function PopupConfirm1(props) {
                 width: '160px',
             }}
         >
-            <Typography style={{
-                fontSize: '16px',
-                fontWeight: 400,
-                lineHeight: '150%',
-                color: '#151515',
-                maxWidth: '408px',
-                textAlign: 'center',
-                margin: '0 auto'
-            }}>
-                Đã tồn tại bảng mục tiêu <Typography component={'span'} style={{
+            <Typography
+                style={{
                     fontSize: '16px',
-                    fontWeight: 600,
+                    fontWeight: 400,
                     lineHeight: '150%',
                     color: '#151515',
-                }}>Đang soạn thảo</Typography>, bạn có chọn để sửa không?
+                    maxWidth: '408px',
+                    textAlign: 'center',
+                    margin: '0 auto',
+                }}
+            >
+                Đang tồn tại Bảng giao việc chi tiết{' '}
+                <Typography
+                    component={'span'}
+                    style={{
+                        fontSize: '16px',
+                        fontWeight: 600,
+                        lineHeight: '150%',
+                        color: '#151515',
+                    }}
+                >
+                    Đang soạn thảo
+                </Typography>
+                , bạn có muốn sửa không?
             </Typography>
         </CommonDialog>
     );

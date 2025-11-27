@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Box } from '@material-ui/core';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
@@ -7,18 +7,22 @@ import * as yup from 'yup';
 
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getServiceInfoApi } from '@services/apis/config';
 import {
-    convertDataList,
     convertDataListDescription,
-    convertDataListDetail,
     convertDataListDescriptionYear,
+    convertPlanningPeriod,
 } from '@constants/shared';
-import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
-import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
+import { getUserInfoAruze } from '@commons/storage';
+import { toastFail } from '@commons/utils';
+import { checkCreateObjectiveApi } from '@services/apis/kpiListApi';
+import useToggle from '@newCommon/useToggle';
+import { LoadingHelper } from '@helpers/index';
+import OvertimeModify from '@components/Admin/Review/RequestAssignList/OvertimeModify';
+import ConfirmEditDraft from '@components/Admin/Review/RequestAssignList/ConfirmEditDraft';
+import ConfirmCreateDraft from './ConfirmCreateDraft';
 
 export default function PopupSelectYear(props) {
-    const { open, onClose, onOpenConfirm, onSubmit } = props;
+    const { open, onClose, onSubmit } = props;
     const userInfo = getUserInfoAruze();
 
     // Validation schema
@@ -50,6 +54,8 @@ export default function PopupSelectYear(props) {
         getValues,
         handleSubmit,
         trigger,
+        watch,
+        setValue,
     } = useForm({
         mode: 'onSubmit',
         reValidateMode: 'onChange',
@@ -61,9 +67,25 @@ export default function PopupSelectYear(props) {
         },
     });
 
+    const selectedTerm = watch('term');
+
+    useEffect(() => {
+        setValue('monthly_period_id', null);
+    }, [selectedTerm, setValue]);
+
+    // Reset form khi dialog đóng
+    // useEffect(() => {
+    //     if (!open) {
+    //         reset({
+    //             term: null,
+    //             unit: null,
+    //             monthly_period_id: null,
+    //         });
+    //     }
+    // }, [open, reset]);
+
     // Hàm đóng dialog
     const handleCloseDialog = () => {
-        // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
             unit: null,
@@ -75,8 +97,6 @@ export default function PopupSelectYear(props) {
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
         const { term, unit, monthly_period_id } = data;
-
-        // Truyền đầy đủ thông tin về component cha để generate code/name/version
         onSubmit &&
             onSubmit({
                 department_id: Number(unit.id),
@@ -89,9 +109,6 @@ export default function PopupSelectYear(props) {
                 monthly_period_description:
                     monthly_period_id.label || monthly_period_id.data?.description,
             });
-
-        // Đóng dialog hiện tại
-        handleCloseDialog();
     };
 
     return (
@@ -125,11 +142,6 @@ export default function PopupSelectYear(props) {
                     placeholder='Chọn kỳ năm'
                     require
                     labelMarginBottom={12}
-                    // menuPortalTarget={document.body}
-                    // menuPosition="fixed"
-                    // styles={{
-                    //     menuPortal: (base) => ({ ...base, zIndex: 99999 })
-                    // }}
                     apiConfig={{
                         key: 'kpi.masterdata.yearly.period',
                         method: 'get_list',
@@ -150,18 +162,43 @@ export default function PopupSelectYear(props) {
                 />
 
                 <SelectWithPagination
+                    key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
+                    name='monthly_period_id'
+                    error={errors?.monthly_period_id || ''}
+                    control={control}
+                    label='Kỳ kế hoạch'
+                    placeholder='Chọn kỳ kế hoạch'
+                    require
+                    labelMarginBottom={12}
+                    apiConfig={{
+                        key: 'kpi.masterdata.monthly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertPlanningPeriod(records);
+                        },
+                        buildParams: (page, limit, search) => {
+                            const yearlyPeriodId =
+                                selectedTerm?.value || selectedTerm?.id || selectedTerm;
+                            if (!yearlyPeriodId) {
+                                return null;
+                            }
+                            return {
+                                yearly_period_id: yearlyPeriodId,
+                            };
+                        },
+                        errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch',
+                    }}
+                />
+
+                <SelectWithPagination
                     name='unit'
-                    error={errors?.unit || ''}
+                    error={errors?.unit}
                     control={control}
                     label='Đơn vị'
                     placeholder='Chọn đơn vị'
                     require
                     labelMarginBottom={12}
-                    // menuPortalTarget={document.body}
-                    // menuPosition="fixed"
-                    // styles={{
-                    //     menuPortal: (base) => ({ ...base, zIndex: 99999 })
-                    // }}
                     filter_conditions={{
                         hierarchy: true,
                     }}
@@ -178,34 +215,9 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                org_level: 3,
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
-                    }}
-                />
-
-                <SelectWithPagination
-                    require
-                    name='monthly_period_id'
-                    error={errors?.monthly_period_id || ''}
-                    control={control}
-                    label='Chọn kỳ kế hoạch'
-                    placeholder='Chọn kỳ kế hoạch'
-                    labelMarginBottom={12}
-                    apiConfig={{
-                        customApi: getMonthlyPeriodListApi,
-                        transformData: (response) => {
-                            const records = response?.data?.result?.DATA.records || [];
-                            return convertDataListDescriptionYear(records);
-                        },
-                        buildParams: () => ({
-                            login: userInfo.login,
-                            params: {
-                                yearly_period_id: getValues('term')?.id,
-                            },
-                        }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
                     }}
                 />
             </Box>

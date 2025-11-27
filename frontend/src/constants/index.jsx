@@ -1213,6 +1213,14 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: RequestAssignList,
     },
+    {
+        id: 805,
+        pathRoute: `${PATH_ROUTE.createRequestAssign}/:id`,
+        name: 'Giao việc chi tiết',
+        exact: true,
+        module: 'admin',
+        component: DetailReview,
+    },
 ];
 
 export const DEFAULT_ROUTES = [

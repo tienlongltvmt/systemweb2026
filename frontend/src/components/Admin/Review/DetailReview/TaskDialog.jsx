@@ -2,36 +2,15 @@ import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import DialogComponent from '@helpers/DialogComponent';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { generateClamp } from './constant';
-import SelectUserAssignment from '@commons/share/SelectUserAssignment';
 import { useTranslation } from 'react-i18next';
-import * as _ from 'lodash';
 import { userForAssignment } from '@services/apis/department';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
-import { getKPIEmployeeListApi } from '@services/apis/kpiListApi';
+import { getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/kpiListApi';
+import { useLocation } from 'react-router-dom';
 
-// Mock data
-const staffOptions = [
-    { value: 'thao-clp', label: 'Thảo CLP' },
-    { value: 'hoang-ngoc-dinh', label: 'Hoàng Ngọc Đỉnh' },
-    { value: 'nguyen-van-linh', label: 'Nguyễn Văn Linh' },
-];
-
-const periodOptions = [
-    { value: 'ky-con-1', label: 'Kỳ con 1' },
-    { value: 'ky-con-2', label: 'Kỳ con 2' },
-    { value: 'ky-con-3', label: 'Kỳ con 3' },
-];
-
-const targetOptions = [
-    { value: 'ty-le-cr', label: 'Tỷ lệ các CRs được hoàn thành đúng tiến độ' },
-    { value: 'ty-le-bug', label: 'Tỷ lệ bug được fix đúng hạn' },
-];
-
-export default function TaskDialog({ open, onClose, taskData, isFullKpi = false, onTaskUpdate }) {
+export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate }) {
     const {
         control,
         handleSubmit,
@@ -40,7 +19,11 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
     } = useForm();
     const [assignee, setAssignee] = useState(null);
     const [period, setPeriod] = useState(null);
-    const [target, setTarget] = useState(targetOptions[0]);
+    const [target, setTarget] = useState(null);
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
+    const { departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
 
     useEffect(() => {
         if (taskData?.assigneeId && taskData?.assignee) {
@@ -80,10 +63,10 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
         <DialogComponent
             openDialog={open}
             onCloseDialog={onClose}
-            dialogTitle=''
+            dialogTitle=""
             noDialogHeader={true}
-            maxWidth='400px'
-            {...(!isFullKpi && {
+            maxWidth="400px"
+            {...(!isCreate && {
                 handleSubmit: handleSubmit,
                 onClickSave: onSubmit,
                 actionOnlySave: true,
@@ -96,7 +79,7 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                     width: generateClamp(370),
                 }}
             >
-                {isFullKpi ? (
+                {isCreate ? (
                     // Demo Mode Content
                     <>
                         {/* Title & Progress */}
@@ -151,18 +134,18 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                                 }}
                             >
                                 <svg
-                                    width='100%'
-                                    height='100%'
-                                    viewBox='0 0 50 50'
+                                    width="100%"
+                                    height="100%"
+                                    viewBox="0 0 50 50"
                                     style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
                                 >
                                     <circle
-                                        cx='25'
-                                        cy='25'
-                                        r='23.5'
-                                        fill='none'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
+                                        cx="25"
+                                        cy="25"
+                                        r="23.5"
+                                        fill="none"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
                                         strokeDasharray={`${
                                             2 *
                                             Math.PI *
@@ -331,18 +314,18 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                                 }}
                             >
                                 <svg
-                                    width='100%'
-                                    height='100%'
-                                    viewBox='0 0 50 50'
+                                    width="100%"
+                                    height="100%"
+                                    viewBox="0 0 50 50"
                                     style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
                                 >
                                     <circle
-                                        cx='25'
-                                        cy='25'
-                                        r='23.5'
-                                        fill='none'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
+                                        cx="25"
+                                        cy="25"
+                                        r="23.5"
+                                        fill="none"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
                                         strokeDasharray={`${
                                             2 *
                                             Math.PI *
@@ -430,12 +413,12 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                         >
                             <Box style={{ flex: 1, zIndex: 10 }}>
                                 <SelectWithPagination
-                                    name='assignee'
+                                    name="assignee"
                                     control={control}
                                     value={assignee}
                                     setValue={handleClickAsignee}
-                                    label='Người thực hiện'
-                                    placeholder='Chọn'
+                                    label="Người thực hiện"
+                                    placeholder="Chọn"
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
@@ -467,18 +450,18 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                             </Box>
                             <Box style={{ flex: 1, zIndex: 10 }}>
                                 <SelectWithPagination
-                                    name='period'
+                                    name="period"
                                     control={control}
                                     value={period}
                                     setValue={handleClickPeriod}
-                                    label='Kỳ kế hoạch'
-                                    placeholder='Chọn'
+                                    label="Kỳ báo cáo"
+                                    placeholder="Chọn"
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
-                                        customApi: getMonthlyPeriodListApi,
+                                        customApi: getPeriodListApi,
                                         transformData: (response) => {
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
@@ -492,10 +475,10 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                                         buildParams: () => ({
                                             login: userInfo.login,
                                             params: {
-                                                yearly_period_id: 1, //TODO
+                                                monthly_period_id: monthlyPeriodId,
                                             },
                                         }),
-                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
                                     }}
                                 />
                             </Box>
@@ -504,12 +487,13 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                         {/* Chỉ tiêu */}
                         <Box style={{ zIndex: 10 }}>
                             <SelectWithPagination
-                                name='target'
+                                key={assignee?.id}
+                                name="target"
                                 control={control}
                                 value={target}
                                 setValue={setTarget}
-                                label='Chỉ tiêu'
-                                placeholder='Chọn'
+                                label="Chỉ tiêu"
+                                placeholder="Chọn"
                                 isClearable={false}
                                 isDisable={false}
                                 isMulti={false}
@@ -528,12 +512,12 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false,
                                     buildParams: () => ({
                                         login: userInfo.login,
                                         params: {
-                                            kpi_employee_id: 3, //TODO
-                                            user_id: assignee.id,
+                                            kpi_employee_id: kpi_employee_id,
+                                            user_id: assignee?.id || null,
                                             obj_month_item_id: taskData?.monthItemId,
                                         },
                                     }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách chỉ tiêu',
                                 }}
                             />
                         </Box>

@@ -3,6 +3,7 @@ import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { planPeriod, workloadData, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
@@ -11,13 +12,13 @@ import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
-import { getRequestListApi } from '@services/apis/kpiListApi';
-import * as _ from 'lodash';
+import { createRequestAssignApi, getRequestListApi } from '@services/apis/kpiListApi';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
 export default function DetailReview() {
     const dispatch = useDispatch();
+    const location = useLocation();
     const [expandedItems, setExpandedItems] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
     const [requestList, setRequestList] = useState([]);
@@ -31,13 +32,12 @@ export default function DetailReview() {
     const userInfo = getUserInfoAruze();
 
     const urlParams = new URLSearchParams(window.location.search);
-    const mode = urlParams.get('mode');
-    const [isCreate, setIsCreate] = useState(mode === 'create');
+
+    // Lấy state từ navigation
+    const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
 
     useEffect(() => {
         const urlParams = new URLSearchParams(window.location.search);
-        const mode = urlParams.get('mode');
-        setIsCreate(mode === 'create');
     }, []);
 
     const groupDataByParentId = (requests) => {
@@ -45,9 +45,10 @@ export default function DetailReview() {
 
         const taskMap = {};
         const parentMap = {};
+        const rootTasks = [];
 
         requests.forEach((task) => {
-            taskMap[task.id] = { ...task, children: [] };
+            taskMap[task.id] = { ...task, children: [], level: 1 };
             if (task.parent?.id && !parentMap[task.parent.id]) {
                 parentMap[task.parent.id] = {
                     id: task.parent.id,
@@ -56,6 +57,7 @@ export default function DetailReview() {
                     type: 'cms',
                     display_type: 'cms',
                     children: [],
+                    level: 0,
                 };
             }
         });
@@ -63,6 +65,8 @@ export default function DetailReview() {
         requests.forEach((task) => {
             if (task.parent?.id) {
                 parentMap[task.parent.id].children.push(taskMap[task.id]);
+            } else {
+                rootTasks.push({ ...taskMap[task.id], level: 0 });
             }
         });
 
@@ -76,13 +80,17 @@ export default function DetailReview() {
                     }));
 
                 if (dates.length > 0) {
-                    parent.date_assigned = new Date(Math.min(...dates.map((d) => d.start))).toISOString();
-                    parent.deadline_date = new Date(Math.max(...dates.map((d) => d.end))).toISOString();
+                    parent.date_assigned = new Date(
+                        Math.min(...dates.map((d) => d.start)),
+                    ).toISOString();
+                    parent.deadline_date = new Date(
+                        Math.max(...dates.map((d) => d.end)),
+                    ).toISOString();
                 }
             }
         });
 
-        return Object.values(parentMap);
+        return [...Object.values(parentMap), ...rootTasks];
     };
 
     const getRequestList = async (keyword = '') => {
@@ -92,49 +100,62 @@ export default function DetailReview() {
                 params: {
                     filter_conditions: {
                         keyword,
-                        kpi_plan_id: 276, //TODO
-                        assign_department_id: 42, //TODO
+                        kpi_plan_id: kpi_plan_id,
+                        assign_department_id: departmentInfo?.department_id,
                     },
                 },
             });
 
             const apiData = response?.data?.result?.DATA;
             if (apiData && Array.isArray(apiData)) {
-                const mapData = [{
-                    id: 'category-1',
-                    month_items: apiData.map((item) => {
-                        const groupedRequests = groupDataByParentId(item.requests_data);
-                        
-                        // Calculate month item dates from all requests
-                        const allDates = [];
-                        groupedRequests.forEach(req => {
-                            if (req.date_assigned && req.deadline_date) {
-                                allDates.push(new Date(req.date_assigned), new Date(req.deadline_date));
-                            }
-                            req.children?.forEach(child => {
-                                if (child.date_assigned && child.deadline_date) {
-                                    allDates.push(new Date(child.date_assigned), new Date(child.deadline_date));
+                const mapData = [
+                    {
+                        id: 'category-1',
+                        month_items: apiData.map((item) => {
+                            const groupedRequests = groupDataByParentId(item.requests_data);
+
+                            // Calculate month item dates from all requests
+                            const allDates = [];
+                            groupedRequests.forEach((req) => {
+                                if (req.date_assigned && req.deadline_date) {
+                                    allDates.push(
+                                        new Date(req.date_assigned),
+                                        new Date(req.deadline_date),
+                                    );
                                 }
+                                req.children?.forEach((child) => {
+                                    if (child.date_assigned && child.deadline_date) {
+                                        allDates.push(
+                                            new Date(child.date_assigned),
+                                            new Date(child.deadline_date),
+                                        );
+                                    }
+                                });
                             });
-                        });
-                        
-                        return {
-                            id: item.obj_month_item_id,
-                            name: item.obj_month_item_name,
-                            requests: groupedRequests,
-                            date_assigned: allDates.length > 0 ? new Date(Math.min(...allDates)).toISOString() : null,
-                            deadline_date: allDates.length > 0 ? new Date(Math.max(...allDates)).toISOString() : null
-                        };
-                    })
-                }];
-                
+
+                            return {
+                                id: item.obj_month_item_id,
+                                name: item.obj_month_item_name,
+                                requests: groupedRequests,
+                                date_assigned:
+                                    allDates.length > 0
+                                        ? new Date(Math.min(...allDates)).toISOString()
+                                        : null,
+                                deadline_date:
+                                    allDates.length > 0
+                                        ? new Date(Math.max(...allDates)).toISOString()
+                                        : null,
+                            };
+                        }),
+                    },
+                ];
                 // Auto-expand all items
                 const newExpandedState = {};
-                mapData.forEach(category => {
+                mapData.forEach((category) => {
                     newExpandedState[category.id] = true;
-                    category.month_items?.forEach(monthItem => {
+                    category.month_items?.forEach((monthItem) => {
                         newExpandedState[monthItem.id] = true;
-                        monthItem.requests?.forEach(request => {
+                        monthItem.requests?.forEach((request) => {
                             newExpandedState[request.id] = true;
                         });
                     });
@@ -149,24 +170,24 @@ export default function DetailReview() {
 
     const dynamicPlanPeriod = useMemo(() => {
         if (!requestList || requestList.length === 0) return planPeriod;
-        
+
         const allDates = [];
-        requestList.forEach(category => {
-            category.month_items?.forEach(monthItem => {
+        requestList.forEach((category) => {
+            category.month_items?.forEach((monthItem) => {
                 if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
                 if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
             });
         });
-        
+
         if (allDates.length === 0) return planPeriod;
-        
+
         const minDate = new Date(Math.min(...allDates));
         const maxDate = new Date(Math.max(...allDates));
-        
+
         return {
             ...planPeriod,
             start_date: minDate.toISOString().split('T')[0],
-            to_date: maxDate.toISOString().split('T')[0]
+            to_date: maxDate.toISOString().split('T')[0],
         };
     }, [requestList]);
 
@@ -180,9 +201,9 @@ export default function DetailReview() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.planConfig },
-                { label: 'Giao chỉ tiêu theo công việc' },
-            ])
+                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
+                { label: 'Giao việc chi tiết' },
+            ]),
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
@@ -214,6 +235,14 @@ export default function DetailReview() {
         const hasChildren = request.children && request.children.length > 0;
         const isCmsType = request.type === 'cms';
 
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const deadlineDate = request.deadline_date ? new Date(request.deadline_date) : null;
+        if (deadlineDate) deadlineDate.setHours(0, 0, 0, 0);
+
+        const isOverdue = deadlineDate && deadlineDate < today;
+        const isToday = deadlineDate && deadlineDate.getTime() === today.getTime();
+
         return (
             <React.Fragment key={request.id}>
                 <Box
@@ -237,31 +266,33 @@ export default function DetailReview() {
                         }}
                     >
                         {hasChildren && (
-                            <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path
                                     d={
                                         isExpanded
                                             ? 'M5.33 8L10 12.67L14.67 8'
                                             : 'M8 5.33L12.67 10L8 14.67'
                                     }
-                                    stroke='#151515'
-                                    strokeWidth='1.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
+                                    stroke="#151515"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
                                 />
                             </svg>
                         )}
-
                     </Box>
                     <Box
                         style={{
                             width: generateClamp(304),
-                            color: '#005FAF',
+                            color: request.level !== 0 ? '#005FAF' : '#1C2D44',
                             fontSize: generateClamp(14),
                             fontWeight: '400',
                             marginLeft: generateClamp(16),
                         }}
                     >
+                        {isOverdue && request.level !== 0 && (
+                            <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
+                        )}
                         {request.name_request || request.name}
                     </Box>
                     <Box
@@ -271,12 +302,12 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                         }}
                     >
-                        {request?.job_standard}
+                        {request?.job_standard ? `${request.job_standard}h` : ''}
                     </Box>
                     <Box
                         style={{
                             width: generateClamp(90),
-                            color: '#151515',
+                            color: isOverdue ? '#EE0000' : isToday ? '#EE6300' : '#151515',
                             fontSize: generateClamp(14),
                         }}
                     >
@@ -304,18 +335,18 @@ export default function DetailReview() {
                                     marginRight: generateClamp(11),
                                 }}
                             >
-                                <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path
-                                        d='M12 5V19'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
-                                        strokeLinecap='round'
+                                        d="M12 5V19"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
                                     />
                                     <path
-                                        d='M5 12H19'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
-                                        strokeLinecap='round'
+                                        d="M5 12H19"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
+                                        strokeLinecap="round"
                                     />
                                 </svg>
                             </Box>
@@ -358,17 +389,17 @@ export default function DetailReview() {
                         }}
                     >
                         {hasRequests && (
-                            <svg width='20' height='20' viewBox='0 0 20 20' fill='none'>
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                 <path
                                     d={
                                         isExpanded
                                             ? 'M5.33 8L10 12.67L14.67 8'
                                             : 'M8 5.33L12.67 10L8 14.67'
                                     }
-                                    stroke='#151515'
-                                    strokeWidth='1.5'
-                                    strokeLinecap='round'
-                                    strokeLinejoin='round'
+                                    stroke="#151515"
+                                    strokeWidth="1.5"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
                                 />
                             </svg>
                         )}
@@ -391,9 +422,113 @@ export default function DetailReview() {
         );
     };
 
+    const handleSave = async () => {
+        try {
+            const code = 'GV' + departmentInfo.yearly_period_id + departmentInfo.monthly_period_id.slice(-2);
+            const response = await createRequestAssignApi({
+                login: userInfo?.login,
+                params: {
+                    data: {
+                        code: code,
+                        name: code,
+                        version: code,
+                        monthly_period_id: departmentInfo.monthly_period_id,
+                        kpi_employee_id: kpi_employee_id,
+                        kpi_plan_id: kpi_plan_id,
+                        department_id: departmentInfo.department_id,
+                        items: [
+                            {
+                                kpi_id: 2,
+                                report_period_id: 1,
+                                objective_month_item_id: 129,
+                                request_id: 684292,
+                            },
+                            {
+                                kpi_id: 2,
+                                report_period_id: 2,
+                                objective_month_item_id: 129,
+                                request_id: 684345,
+                            },
+                        ],
+                        reassign_data: [
+                            {
+                                request_id: 1,
+                                user_id: 2,
+                            },
+                            {
+                                request_id: 3,
+                                user_id: 4,
+                            },
+                        ],
+                    },
+                },
+            });
+
+            const apiData = response?.data?.result?.DATA;
+            if (apiData && Array.isArray(apiData)) {
+                const mapData = [
+                    {
+                        id: 'category-1',
+                        month_items: apiData.map((item) => {
+                            const groupedRequests = groupDataByParentId(item.requests_data);
+
+                            // Calculate month item dates from all requests
+                            const allDates = [];
+                            groupedRequests.forEach((req) => {
+                                if (req.date_assigned && req.deadline_date) {
+                                    allDates.push(
+                                        new Date(req.date_assigned),
+                                        new Date(req.deadline_date),
+                                    );
+                                }
+                                req.children?.forEach((child) => {
+                                    if (child.date_assigned && child.deadline_date) {
+                                        allDates.push(
+                                            new Date(child.date_assigned),
+                                            new Date(child.deadline_date),
+                                        );
+                                    }
+                                });
+                            });
+
+                            return {
+                                id: item.obj_month_item_id,
+                                name: item.obj_month_item_name,
+                                requests: groupedRequests,
+                                date_assigned:
+                                    allDates.length > 0
+                                        ? new Date(Math.min(...allDates)).toISOString()
+                                        : null,
+                                deadline_date:
+                                    allDates.length > 0
+                                        ? new Date(Math.max(...allDates)).toISOString()
+                                        : null,
+                            };
+                        }),
+                    },
+                ];
+                // Auto-expand all items
+                const newExpandedState = {};
+                mapData.forEach((category) => {
+                    newExpandedState[category.id] = true;
+                    category.month_items?.forEach((monthItem) => {
+                        newExpandedState[monthItem.id] = true;
+                        monthItem.requests?.forEach((request) => {
+                            newExpandedState[request.id] = true;
+                        });
+                    });
+                });
+                setExpandedItems(newExpandedState);
+                setRequestList(mapData);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi lưu giao việc chi tiết');
+        }
+    };
+
     return (
         <MainLayout>
-            <Box className='detail-review-wrapper'>
+            <Box className="detail-review-wrapper">
                 {/* Header */}
                 <Box style={{ marginBottom: generateClamp(24) }}>
                     <Box
@@ -428,7 +563,7 @@ export default function DetailReview() {
 
                 {/* Main Content */}
                 <Box
-                    className='detail-review-container'
+                    className="detail-review-container"
                     style={{
                         display: 'flex',
                         gap: '2px',
@@ -447,7 +582,7 @@ export default function DetailReview() {
                             background: 'white',
                             borderRadius: '12px',
                             padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(
-                                14
+                                14,
                             )}`,
                             display: 'flex',
                             flexDirection: 'column',
@@ -484,24 +619,24 @@ export default function DetailReview() {
                                     width: generateClamp(291),
                                 }}
                             >
-                                <svg width='24' height='24' viewBox='0 0 24 24' fill='none'>
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
                                     <circle
-                                        cx='11'
-                                        cy='11'
-                                        r='7'
-                                        stroke='#7C8694'
-                                        strokeWidth='1.5'
+                                        cx="11"
+                                        cy="11"
+                                        r="7"
+                                        stroke="#7C8694"
+                                        strokeWidth="1.5"
                                     />
                                     <path
-                                        d='M20 20L17 17'
-                                        stroke='#7C8694'
-                                        strokeWidth='1.5'
-                                        strokeLinecap='round'
+                                        d="M20 20L17 17"
+                                        stroke="#7C8694"
+                                        strokeWidth="1.5"
+                                        strokeLinecap="round"
                                     />
                                 </svg>
                                 <input
-                                    type='text'
-                                    placeholder='Từ khoá tìm kiếm'
+                                    type="text"
+                                    placeholder="Từ khoá tìm kiếm"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
                                     onKeyDown={handleSearchKeyDown}
@@ -579,7 +714,7 @@ export default function DetailReview() {
                             {requestList.map((category) => (
                                 <Box key={category.id}>
                                     {category.month_items?.map((monthItem) =>
-                                        renderMonthItem(monthItem)
+                                        renderMonthItem(monthItem),
                                     )}
                                 </Box>
                             ))}
@@ -599,7 +734,7 @@ export default function DetailReview() {
                             overflow: 'hidden',
                         }}
                     >
-                        <Box className='gantt-chart-only'>
+                        <Box className="gantt-chart-only">
                             <GanttPreview
                                 treeData={requestList}
                                 planPeriod={dynamicPlanPeriod}
@@ -662,8 +797,8 @@ export default function DetailReview() {
                                         height: generateClamp(38),
                                         borderRadius: '50%',
                                     }}
-                                    src='https://flagcdn.com/w320/vn.png'
-                                    alt='avatar'
+                                    src="https://flagcdn.com/w320/vn.png"
+                                    alt="avatar"
                                 />
                                 <Box
                                     style={{
@@ -705,7 +840,7 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {workloadData.totalTasks}
+                                        {selectedStaff?.totalWork}
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -798,15 +933,15 @@ export default function DetailReview() {
                                         </Box>
                                         {workloadData.actualWorkload >
                                             workloadData.plannedWorkload && (
-                                            <Box
-                                                style={{
-                                                    fontSize: generateClamp(14),
-                                                    color: '#EE0000',
-                                                }}
-                                            >
-                                                Quá tải
-                                            </Box>
-                                        )}
+                                                <Box
+                                                    style={{
+                                                        fontSize: generateClamp(14),
+                                                        color: '#EE0000',
+                                                    }}
+                                                >
+                                                    Quá tải
+                                                </Box>
+                                            )}
                                     </Box>
                                 </Box>
                             </Box>
@@ -847,10 +982,10 @@ export default function DetailReview() {
                                 }}
                             >
                                 {`${Math.floor(
-                                    totalSummaryData.totalPlannedWorkload / 60
+                                    totalSummaryData.totalPlannedWorkload / 60,
                                 )}h${String(totalSummaryData.totalPlannedWorkload % 60).padStart(
                                     2,
-                                    '0'
+                                    '0',
                                 )}p`}
                             </Box>
                         </Box>
@@ -885,8 +1020,8 @@ export default function DetailReview() {
                         </Box>
                         <Box
                             onClick={() => {
-                                console.log('Lưu nháp clicked');
                                 setShowDraftStatus(true);
+                                handleSave();
                             }}
                             style={{
                                 padding: `${generateClamp(8)} ${generateClamp(28)}`,

@@ -382,7 +382,7 @@ export default function FilterTargetList(props) {
                                 apiConfig={{
                                     customApi: getMonthlyPeriodListApi,
                                     transformData: (response) => {
-                                        const records = response?.data?.result?.DATA.records || [];
+                                        const records = response?.data?.result?.DATA?.records || [];
                                         return convertDataListDescriptionYear(records);
                                     },
                                     buildParams: () => ({

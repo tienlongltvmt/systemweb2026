@@ -4,91 +4,90 @@ import { fetchError } from '@services/actions/common';
 import {
     checkCreateObjectiveFailed,
     checkCreateObjectiveSuccess,
-  createAssignedTargetsFailed,
-  createAssignedTargetsSuccess,
-  createAssignmentTableFailed,
-  createAssignmentTableSuccess,
-  deleteKPIV1Failed,
-  deleteKPIV1Success,
-  detailKPIFailed,
-  detailKPISuccess,
-  exportExcelKpiActionFailed,
-  exportExcelKpiActionSuccess,
-  getCloneKpiActionFailed,
-  getCloneKpiActionSuccess,
-  getDetailKpiActionFailed,
-  getDetailKpiActionSuccess,
-  getGroupKpiListFailed,
-  getGroupKpiListSuccess,
-  getKpiListFailed,
-  getKpiListSuccess,
-  getMemberGroupKpiListFailed,
-  getMemberGroupKpiListSuccess,
-  getUnitListFailed,
-  getUnitListSuccess,
-  submitProfileFailed,
-  submitProfileSuccess
+    createAssignedTargetsFailed,
+    createAssignedTargetsSuccess,
+    createAssignmentTableFailed,
+    createAssignmentTableSuccess,
+    deleteKPIV1Failed,
+    deleteKPIV1Success,
+    detailKPIFailed,
+    detailKPISuccess,
+    exportExcelKpiActionFailed,
+    exportExcelKpiActionSuccess,
+    getCloneKpiActionFailed,
+    getCloneKpiActionSuccess,
+    getDetailKpiActionFailed,
+    getDetailKpiActionSuccess,
+    getGroupKpiListFailed,
+    getGroupKpiListSuccess,
+    getKpiListFailed,
+    getKpiListSuccess,
+    getMemberGroupKpiListFailed,
+    getMemberGroupKpiListSuccess,
+    getUnitListFailed,
+    getUnitListSuccess,
+    submitProfileFailed,
+    submitProfileSuccess,
 } from '@services/actions/kpiList';
 import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
     checkCreateObjectiveApi,
-  createAssignedTargetsApi,
-  createAssignmentTableApi,
-  deleteApi,
-  deleteKpiApi,
-  detailApi,
-  exportExcelApi,
-  getCloneKpiApi,
-  getDepartmentGroupKpiApi,
-  getDetailKpiApi,
-  getGroupKpiListApi,
-  getKpiListApi,
-  getListUnitApi,
-  getMemberGroupKpiApi,
-  getRequestAssignListApi,
-  submitAssignedTargetsApi,
-  submitProfileApi,
-  updateAssignedTargetsApi
+    createAssignedTargetsApi,
+    createAssignmentTableApi,
+    deleteApi,
+    deleteKpiApi,
+    detailApi,
+    exportExcelApi,
+    getCloneKpiApi,
+    getDepartmentGroupKpiApi,
+    getDetailKpiApi,
+    getGroupKpiListApi,
+    getKpiListApi,
+    getListUnitApi,
+    getMemberGroupKpiApi,
+    getRequestAssignListApi,
+    submitAssignedTargetsApi,
+    submitProfileApi,
+    updateAssignedTargetsApi,
 } from '@services/apis/kpiListApi';
 import { fetchListKpiDashboardApi } from '@services/apis/teamLeaderKpiApi';
 import {
     CHECK_CREATE_OBJECTIVE,
-  CREATE_ASSIGNED_TARGETS,
-  CREATE_ASSIGNMENT_TABLE,
-  DELETE_KPI,
-  DELETE_V1_KPI,
-  DETAIL_KPI,
-  EXPORT_EXCEL,
-  FETCH_GROUP_KPI_LIST,
-  FETCH_KPI_LIST,
-  FETCH_MEMBER_GROUP_KPI_LIST,
-  FETCH_REQUEST_ASSIGN_LIST,
-  FETCH_UNIT_LIST,
-  GET_CLONE_KPI,
-  GET_DETAIL_KPI,
-  SUBMIT_PROFILE_KPI
+    CREATE_ASSIGNED_TARGETS,
+    CREATE_ASSIGNMENT_TABLE,
+    DELETE_KPI,
+    DELETE_V1_KPI,
+    DETAIL_KPI,
+    EXPORT_EXCEL,
+    FETCH_GROUP_KPI_LIST,
+    FETCH_KPI_LIST,
+    FETCH_MEMBER_GROUP_KPI_LIST,
+    FETCH_REQUEST_ASSIGN_LIST,
+    FETCH_UNIT_LIST,
+    GET_CLONE_KPI,
+    GET_DETAIL_KPI,
+    SUBMIT_PROFILE_KPI,
 } from '@services/types/kpiList';
 import { call, put, select, takeLatest } from 'redux-saga/effects';
-
 
 //TargetList
 function* actionGetKpiList(action) {
     const { params, unitType } = action.payload;
     try {
         switch (unitType) {
-            case 'assign-config':{
-                    const response = yield call(getKpiListApi, params);
-                    const { status, data } = response;
-                    if (status === 200) {
-                        if (data && data.result.RESULT === 'SUCCESS') {
-                            yield put(getKpiListSuccess(data.result));
-                        } else {
-                            yield put(getKpiListFailed(data.result));
-                            yield put(fetchError(data.result));
-                        }
+            case 'assign-config': {
+                const response = yield call(getKpiListApi, params);
+                const { status, data } = response;
+                if (status === 200) {
+                    if (data && data.result.RESULT === 'SUCCESS') {
+                        yield put(getKpiListSuccess(data.result));
+                    } else {
+                        yield put(getKpiListFailed(data.result));
+                        yield put(fetchError(data.result));
                     }
-                    break;
                 }
+                break;
+            }
 
             case UNIT_TYPE.TEAM_LEAD: {
                 const response = yield call(fetchListKpiDashboardApi, params);
@@ -117,11 +116,10 @@ function* actionGetKpiList(action) {
                 }
                 break;
             }
-        
+
             default:
                 break;
         }
-        
     } catch (error) {
         yield put(fetchError(error));
     }
@@ -146,18 +144,21 @@ function* actionGetUnitList(action) {
     }
 }
 
-const base64ToBlob = (base64, mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet') => {
-  const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
-  const byteChars = atob(b64);
-  const sliceSize = 1024;
-  const byteArrays = [];
-  for (let offset = 0; offset < byteChars.length; offset += sliceSize) {
-    const slice = byteChars.slice(offset, offset + sliceSize);
-    const byteNumbers = new Array(slice.length);
-    for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
-    byteArrays.push(new Uint8Array(byteNumbers));
-  }
-  return new Blob(byteArrays, { type: mime });
+const base64ToBlob = (
+    base64,
+    mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+) => {
+    const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
+    const byteChars = atob(b64);
+    const sliceSize = 1024;
+    const byteArrays = [];
+    for (let offset = 0; offset < byteChars.length; offset += sliceSize) {
+        const slice = byteChars.slice(offset, offset + sliceSize);
+        const byteNumbers = new Array(slice.length);
+        for (let i = 0; i < slice.length; i++) byteNumbers[i] = slice.charCodeAt(i);
+        byteArrays.push(new Uint8Array(byteNumbers));
+    }
+    return new Blob(byteArrays, { type: mime });
 };
 
 function* actionExport(action) {
@@ -179,7 +180,6 @@ function* actionExport(action) {
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1000);
                 yield put(exportExcelKpiActionSuccess(data.result));
-                
             } else {
                 yield put(exportExcelKpiActionFailed(data.result));
                 yield put(fetchError(data.result));
@@ -236,7 +236,7 @@ function* actionGetCLoneKpi(action) {
 function* actionDeleteKpi(action) {
     try {
         const { params, callback } = action.payload.params;
-        
+
         const response = yield call(deleteKpiApi, params);
         const { status, data } = response;
         if (status === 200) {
@@ -293,16 +293,14 @@ function* actionCreateAssignmentTable(action) {
                     }
                 }
                 break;
-        
+
             default:
                 break;
         }
-        
     } catch (error) {
         yield put(fetchError(error));
     }
 }
-
 
 function* actionGetMemberGroupKpiList(action) {
     try {
@@ -311,9 +309,9 @@ function* actionGetMemberGroupKpiList(action) {
         // 👇 lấy type từ Redux state thay vì từ payload
         const type = yield select((state) => state.kpiList.type);
         let response;
-        if (type === "employee") {
+        if (type === 'employee') {
             response = yield call(getMemberGroupKpiApi, params);
-        } else if (type === "department") {
+        } else if (type === 'department') {
             response = yield call(getDepartmentGroupKpiApi, params);
         } else {
             throw new Error(`Invalid type in state: ${type}`);
@@ -321,9 +319,9 @@ function* actionGetMemberGroupKpiList(action) {
 
         const { status, data } = response;
         if (status === 200) {
-            if (data && data.result.RESULT === "SUCCESS") {
+            if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getMemberGroupKpiListSuccess(data.result));
-                if (typeof callback === "function") {
+                if (typeof callback === 'function') {
                     yield call(callback);
                 }
             } else {
@@ -339,11 +337,24 @@ function* actionGetMemberGroupKpiList(action) {
 function* actionCreateAssigned(action) {
     try {
         const { params, id, type, hook, callback } = action.payload;
-        const response = yield call(type == 'draff'?  (id ? updateAssignedTargetsApi : createAssignedTargetsApi) : submitAssignedTargetsApi, params);
+        const response = yield call(
+            type == 'draff'
+                ? id
+                    ? updateAssignedTargetsApi
+                    : createAssignedTargetsApi
+                : submitAssignedTargetsApi,
+            params
+        );
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess(type == 'draff' ? (hook ? 'Gửi bảng giao KPI thành công!' : 'Lưu nháp bảng giao KPI thành công!') : 'Gửi bảng giao KPI thành công!');
+                toastSuccess(
+                    type == 'draff'
+                        ? hook
+                            ? 'Gửi bảng giao KPI thành công!'
+                            : 'Lưu nháp bảng giao KPI thành công!'
+                        : 'Gửi bảng giao KPI thành công!'
+                );
                 yield put(createAssignedTargetsSuccess(data.result));
                 if (typeof callback === 'function') {
                     yield call(callback);
@@ -385,7 +396,6 @@ function* actionDeleteV1Kpi(action) {
         const response = yield call(deleteApi, params);
         const { status, data } = response;
         if (status === 200) {
-            
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(deleteKPIV1Success(data.result));
                 toastSuccess('Bỏ giao KPI thành công!');
@@ -408,7 +418,6 @@ function* asubmitProfileKpi(action) {
         const response = yield call(submitProfileApi, params);
         const { status, data } = response;
         if (status === 200) {
-            
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(submitProfileSuccess(data.result));
                 if (typeof callback === 'function') {
@@ -448,7 +457,11 @@ function* actionCheckCreateObjective(action) {
         const response = yield call(checkCreateObjectiveApi, params);
         const { status, data } = response;
         if (status === 200) {
-            if (data && data.result.RESULT === 'SUCCESS') {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(checkCreateObjectiveFailed(data));
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
                 callback && callback(data?.result?.DATA);
                 yield put(checkCreateObjectiveSuccess(data.result));
             } else {
