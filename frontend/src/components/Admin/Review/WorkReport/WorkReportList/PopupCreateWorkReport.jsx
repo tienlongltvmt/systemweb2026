@@ -1,0 +1,333 @@
+import React, { useMemo } from 'react';
+import { Box } from '@material-ui/core';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import * as yup from 'yup';
+import CommonDialog from '@newCommon/Dialog';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import SelectFieldSearch from '@commons/SelectFieldSearch';
+import { getUserInfoAruze } from '@commons/storage';
+import {
+    convertDataList,
+    convertDataListDescription,
+    convertDataListDescriptionYear,
+    convertPlanningPeriod,
+} from '@constants/shared';
+import { getReportPeriodListApi } from '@services/apis/workReport';
+
+// Mock data cho loại báo cáo
+const reportTypes = [
+    { id: 1, value: 'department', label: 'Đơn vị', code: 'department' },
+    { id: 2, value: 'personal', label: 'Cá nhân', code: 'personal' },
+];
+
+export default function PopupCreateWorkReport(props) {
+    const { open, onClose, onSubmit } = props;
+    const userInfo = getUserInfoAruze();
+
+    // Validation schema - dynamic dựa vào loại báo cáo
+    const schema = yup.object().shape({
+        reportType: yup.mixed().nullable().test('required', 'Vui lòng chọn loại báo cáo', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        reportPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ báo cáo', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        yearPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ năm', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        planPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ kế hoạch', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        unit: yup.mixed().nullable().test('required-if-department', 'Vui lòng chọn đơn vị', function(value) {
+            const reportType = this.parent.reportType;
+            if (reportType?.code === 'department') {
+                return value !== null && value !== undefined;
+            }
+            return true;
+        }),
+        employee: yup.mixed().nullable().test('required-if-personal', 'Vui lòng chọn cá nhân', function(value) {
+            const reportType = this.parent.reportType;
+            if (reportType?.code === 'personal') {
+                return value !== null && value !== undefined;
+            }
+            return true;
+        }),
+    });
+
+    const {
+        formState: { errors },
+        control,
+        reset,
+        watch,
+        handleSubmit,
+    } = useForm({
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
+        resolver: yupResolver(schema),
+        defaultValues: {
+            reportType: null,
+            reportPeriod: null,
+            yearPeriod: null,
+            planPeriod: null,
+            unit: null,
+            employee: null,
+        },
+    });
+
+    // Watch các giá trị để tạo dependent dropdowns
+    const selectedReportType = watch('reportType');
+    const selectedYearPeriod = watch('yearPeriod');
+    const selectedPlanPeriod = watch('planPeriod');
+
+    // Build params cho API getReportPeriodListApi dựa vào yearPeriod và planPeriod
+    const buildReportParams = useMemo(() => {
+        if (!selectedPlanPeriod?.id) return null;
+        
+        return (page, limit, search) => ({
+            limit,
+            page,
+            filter_conditions: {
+                keyword: search || '',
+                monthly_period_id: Number(selectedPlanPeriod.id),
+            },
+        });
+    }, [selectedPlanPeriod]);
+
+    // Hàm đóng dialog
+    const handleCloseDialog = () => {
+        // Reset form về giá trị mặc định khi đóng
+        reset({
+            reportType: null,
+            reportPeriod: null,
+            yearPeriod: null,
+            planPeriod: null,
+            unit: null,
+            employee: null,
+        });
+        onClose && onClose();
+    };
+
+    // Hàm xử lý khi click button "Tạo"
+    const handleCreate = async (data) => {
+        const { reportType, reportPeriod, yearPeriod, planPeriod, unit, employee } = data;
+
+        // Truyền đầy đủ thông tin về component cha
+        const submitData = {
+            report_type: reportType.code,
+            report_type_label: reportType.label,
+            report_period_id: Number(reportPeriod.id),
+            report_period_name: reportPeriod.label || reportPeriod.data?.name,
+            yearly_period_id: Number(yearPeriod.id),
+            yearly_period_year: yearPeriod.data?.year,
+            monthly_period_id: Number(planPeriod.id),
+            monthly_period_name: planPeriod.label || planPeriod.data?.name,
+        };
+
+        // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
+        if (reportType.code === 'department' && unit) {
+            submitData.department_id = Number(unit.id);
+            submitData.department_name = unit.label || unit.data?.name;
+            submitData.department_code = unit.data?.code || unit.code;
+        }
+
+        // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"
+        if (reportType.code === 'personal' && employee) {
+            submitData.employee_id = Number(employee.id);
+            submitData.employee_name = employee.label || employee.data?.name;
+            submitData.employee_code = employee.data?.code || employee.code;
+        }
+
+        onSubmit && onSubmit(submitData);
+
+        // Đóng dialog hiện tại
+        handleCloseDialog();
+    };
+
+    return (
+        <CommonDialog
+            open={open}
+            onClose={handleCloseDialog}
+            nameDialog='Thông tin khai báo'
+            title=""
+            maxWidth='xs'
+            paddingTitle='20px'
+            contentPadding='0px 20px 20px 20px'
+            secondaryButton={{
+                text: 'Đóng',
+                variant: 'outlined',
+                onClick: handleCloseDialog,
+                width: '138px',
+            }}
+            primaryButton={{
+                text: 'Tạo',
+                variant: 'contained',
+                onClick: handleSubmit(handleCreate),
+                width: '138px',
+            }}
+        >
+            <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
+                {/* Dropdown 1: Loại báo cáo */}
+                <SelectFieldSearch
+                    name='reportType'
+                    error={errors?.reportType || ''}
+                    control={control}
+                    label='Loại báo cáo'
+                    placeholder='Chọn loại báo cáo'
+                    require
+                    labelMarginBottom={12}
+                    dataOption={reportTypes}
+                />
+
+                {/* Dropdown 2: Kỳ báo cáo */}
+                <SelectWithPagination
+                    name='reportPeriod'
+                    error={errors?.reportPeriod || ''}
+                    control={control}
+                    label='Kỳ báo cáo'
+                    placeholder='Chọn kỳ báo cáo'
+                    require
+                    labelMarginBottom={12}
+                    isDisabled={!selectedPlanPeriod}
+                    apiConfig={
+                        selectedPlanPeriod
+                            ? {
+                                  customApi: getReportPeriodListApi,
+                                  transformData: (response) => {
+                                      const records = response?.data?.result?.DATA?.records || [];
+                                      return convertDataList(records);
+                                  },
+                                  buildParams: buildReportParams,
+                                  errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
+                              }
+                            : null
+                    }
+                />
+
+                {/* Dropdown 3: Kỳ năm */}
+                <SelectWithPagination
+                    name='yearPeriod'
+                    error={errors?.yearPeriod || ''}
+                    control={control}
+                    label='Kỳ năm'
+                    placeholder='Chọn kỳ năm'
+                    require
+                    labelMarginBottom={12}
+                    apiConfig={{
+                        key: 'kpi.masterdata.yearly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertDataListDescriptionYear(records);
+                        },
+                        buildParams: (page, limit, search) => ({
+                            limit: limit,
+                            page: page,
+                            filter_conditions: {
+                                keyword: search ? search : '',
+                                get_past: false,
+                            },
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm',
+                    }}
+                />
+
+                {/* Dropdown 4: Kỳ kế hoạch */}
+                <SelectWithPagination
+                    name='planPeriod'
+                    error={errors?.planPeriod || ''}
+                    control={control}
+                    label='Kỳ kế hoạch'
+                    placeholder='Chọn kỳ kế hoạch'
+                    require
+                    labelMarginBottom={12}
+                    isDisabled={!selectedYearPeriod}
+                    apiConfig={
+                        selectedYearPeriod
+                            ? {
+                                  key: 'kpi.masterdata.monthly.period',
+                                  method: 'get_list',
+                                  transformData: (response) => {
+                                      const records = response?.data?.result?.DATA.records || [];
+                                      return convertPlanningPeriod(records);
+                                  },
+                                  buildParams: (page, limit, search) => ({
+                                      limit,
+                                      page,
+                                      filter_conditions: {
+                                          keyword: search || '',
+                                          yearly_period_id: Number(selectedYearPeriod.id),
+                                      },
+                                  }),
+                                  errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
+                              }
+                            : null
+                    }
+                />
+
+                {/* Dropdown 5: Đơn vị (chỉ hiển thị khi chọn loại báo cáo "Đơn vị") */}
+                {selectedReportType?.code === 'department' && (
+                    <SelectWithPagination
+                        name='unit'
+                        error={errors?.unit || ''}
+                        control={control}
+                        label='Chọn đơn vị'
+                        placeholder='Chọn đơn vị'
+                        require
+                        labelMarginBottom={12}
+                        filter_conditions={{
+                            hierarchy: true,
+                        }}
+                        apiConfig={{
+                            key: 'hr.department',
+                            method: 'get_contact_department_list',
+                            transformData: (response) => {
+                                const { data = {} } = response;
+                                const dataDepartment = data?.result?.DATA?.records || [];
+                                return convertDataListDescription(dataDepartment);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit,
+                                page,
+                                filter_conditions: {
+                                    keyword: search ? search : '',
+                                    org_level: 3,
+                                },
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                        }}
+                    />
+                )}
+
+                {/* Dropdown 6: Cá nhân (chỉ hiển thị khi chọn loại báo cáo "Cá nhân") */}
+                {selectedReportType?.code === 'personal' && (
+                    <SelectWithPagination
+                        name='employee'
+                        error={errors?.employee || ''}
+                        control={control}
+                        label='Cá nhân'
+                        placeholder='Chọn cá nhân'
+                        require
+                        labelMarginBottom={12}
+                        apiConfig={{
+                            key: 'hr.employee',
+                            method: 'get_list',
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA?.records || [];
+                                return convertDataListDescription(records);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit,
+                                page,
+                                filter_conditions: {
+                                    keyword: search ? search : '',
+                                },
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách cá nhân',
+                        }}
+                    />
+                )}
+            </Box>
+        </CommonDialog>
+    );
+}
