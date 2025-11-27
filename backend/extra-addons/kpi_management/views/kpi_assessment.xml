@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_assessment_month_main_tree">
+        <field name="name">kpi_assessment_month_main_tree</field>
+        <field name="model">kpi.assessment.month.main</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="department_id"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="state"/>
+                <field name="yearly_period_id"/>
+                <field name="monthly_period_id"/>
+                <field name="report_period_id"/>
+                <field name="approve_datetime"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_assessment_month_main_form" model="ir.ui.view">
+        <field name="name">kpi_assessment_month_main_form</field>
+        <field name="model">kpi.assessment.month.main</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="department_id"/>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="yearly_period_id"/>
+                        <field name="monthly_period_id"/>
+                        <field name="report_period_id"/>
+                        <field name="approve_datetime"/>
+                    </group>
+                    <notebook>
+                        <page name="item_ids" string="Chi tiết">
+                            <field name="item_ids">
+                                <tree editable="bottom">
+                                    <field name="department_id"/>
+                                    <field name="employee_id"/>
+                                    <field name="kpi_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="round_ids" string="Lần đánh giá">
+                            <field name="round_ids">
+                                <tree editable="bottom">
+                                    <field name="assessment_round_id"/>
+                                    <field name="sequence"/>
+                                    <field name="status"/>
+                                    <field name="user_id"/>
+                                    <field name="assessment_datetime"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="kpi_assessment_kpi_month_item_form" model="ir.ui.view">
+        <field name="name">kpi_assessment_kpi_month_item_form</field>
+        <field name="model">kpi.assessment.kpi.month.item</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="kpi_report_item_id"/>
+                        <field name="department_id"/>
+                        <field name="employee_id"/>
+                        <field name="kpi_id"/>
+                    </group>
+                    <notebook>
+                        <page name="assessment_round_ids" string="Đánh giá">
+                            <field name="assessment_round_ids">
+                                <tree editable="bottom">
+                                    <field name="kpi_round_id"/>
+                                    <field name="assessment_value"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_assessment_month_main">
+        <field name="name">Đánh giá chỉ tiêu</field>
+        <field name="res_model">kpi.assessment.month.main</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_kpi_assessment_month_main"
+              parent="kpi_management.menu_kpi_masterdata_kpi_root"
+              action="action_kpi_assessment_month_main"
+              sequence="55"
+              name="Đánh giá chỉ tiêu"/>
+</odoo>
