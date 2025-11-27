@@ -23,7 +23,8 @@ const FooterCpn = ({
     handleAfterSave,
     isPreviewMode,
     onTogglePreview,
-    handleSubmitForApproval
+    handleSubmitForApproval,
+    hasAnyWork
 }) => {
     const {
         formState: { errors },
@@ -52,6 +53,14 @@ const FooterCpn = ({
 
     // Button "Trình hiệu lực" - Call API create_request (hoặc create_plan + create_request nếu chưa có id)
     const onClickCreateRequest = _.throttle(() => {
+        // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
+        if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
+            toastFail('Bạn chưa gán công việc vào mục tiêu');
+            return;
+        }
+        
+        setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+        
         // Callback để gọi create_request sau khi có planId
         const createRequestCallback = (planId) => {
             setIsLoadingSavePlan && setIsLoadingSavePlan(true);
@@ -91,6 +100,12 @@ const FooterCpn = ({
 
     // Button "Lưu" - Call API create_plan hoặc update_plan
     const onClickSaveDraft = _.throttle(async () => {
+        // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
+        if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
+            toastFail('Bạn chưa gán công việc vào mục tiêu');
+            return;
+        }
+        
         // Collect data từ Mainleft
         const planData = collectPlanData ? collectPlanData() : null;
         

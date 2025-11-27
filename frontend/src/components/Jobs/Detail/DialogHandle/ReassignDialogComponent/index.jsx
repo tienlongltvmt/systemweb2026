@@ -440,7 +440,7 @@ const ReassignDialogComponent = (props) => {
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title={t('phan_cong_lai')}
+            title='Phân công lại'
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}

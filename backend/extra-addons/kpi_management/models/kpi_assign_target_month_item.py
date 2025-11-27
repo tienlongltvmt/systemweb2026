@@ -17,6 +17,9 @@ class KPIAssignTargetMonthItem(models.Model):
                                               required=True)
     kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI', index=True,
                              required=True)
+    report_period_id = fields.Many2one('kpi.masterdata.report.period',
+                                       string='Kỳ báo cáo',
+                                       index=True)
 
     @api.constrains('objective_month_item_id', 'request_id')
     def _check_duplicate_objective_request(self):
