@@ -77,6 +77,8 @@ function App() {
             '/request/personal-report',
             '/request/detail-review',
             '/request/department-report',
+            '/request/personal-review',
+            '/request/kpi-review',
         ];
 
         if (skipPaths.includes(window.location.pathname)) return;

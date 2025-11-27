@@ -4,37 +4,43 @@ import { Box } from '@material-ui/core';
 import './TreeTable.scss';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
+import { formatTimeDisplay } from '../utils/timeUtils';
 
 const CustomTooltip = styled(({ className, ...props }) => (
-    <Tooltip {...props} arrow classes={{ popper: className }} />
+    <Tooltip 
+        {...props} 
+        arrow={false}
+        classes={{ popper: className }} 
+    />
 ))(() => ({
     [`& .${tooltipClasses.tooltip}`]: {
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         backgroundColor: '#96BCE1',
         color: '#ffffff',
         padding: '8px 16px',
-        borderRadius: '12px',
         fontSize: '13px',
         fontWeight: 400,
+        borderRadius: '12px',
+        borderTopLeftRadius: 0, 
+        marginTop: '12px !important', 
+        
+        position: 'relative',
+        overflow: 'visible',
         filter: 'drop-shadow(0px 4px 6px rgba(0, 0, 0, 0.15))',
-        boxShadow: 'none',
-        maxWidth: 'none',
     },
-    [`& .${tooltipClasses.arrow}`]: {
-        color: '#96BCE1',
-        fontSize: '20px !important',
-
-        '&::before': {
-            backgroundColor: '#96BCE1',
-            borderRadius: '3px',
-            border: 'none',
-        },
+    
+    [`& .${tooltipClasses.tooltip}::before`]: {
+        content: '""',
+        position: 'absolute',
+        bottom: '100%',
+        left: 0,
+        width: '18px', 
+        height: '14px', 
+        backgroundColor: '#96BCE1',
+        clipPath: 'path("M 0 0 Q 2 14 18 14 L 0 14 Z")',
     },
 }));
 
-const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
+const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false }) => {
     const generateClamp = (widthStr) => {
         const value = parseFloat(widthStr);
         const min = value * 0.5;
@@ -45,13 +51,10 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
 
     const getColStyle = (width) => ({
         width: generateClamp(width),
-        flexShrink: 1,
+        flexShrink: 0,
         flexGrow: 0,
         boxSizing: 'border-box',
         minWidth: 0,
-        overflow: 'hidden',
-        textOverflow: 'ellipsis',
-        whiteSpace: 'nowrap',
     });
 
     const getAlignClass = (align) => {
@@ -73,9 +76,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                     <Box
                         key={idx}
                         className={`header-col ${getAlignClass(header.align)}`}
-                        style={{
-                            ...getColStyle(header.width),
-                        }}
+                        style={getColStyle(header.width)}
                     >
                         {header.label}
                     </Box>
@@ -114,7 +115,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                     />
                                 </svg>
                                 <span>
-                                    {milestone.code} - {milestone.name}
+                                    {hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
                                 </span>
                             </Box>
 
@@ -124,9 +125,13 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                 milestone.tasks.map((task) => (
                                     <Box key={task.id} className='task-row'>
                                         {headers.map((header, idx) => {
-                                            const cellContent = header.key === 'work' 
+                                            let cellContent = header.key === 'work' 
                                                 ? `${task.code} - ${task.name}`
                                                 : task[header.dataKey];
+
+                                            if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                cellContent = formatTimeDisplay(cellContent);
+                                            }
 
                                             return (
                                                 <Box
@@ -134,15 +139,13 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                                     className={getAlignClass(header.align)}
                                                     style={{
                                                         ...getColStyle(header.width),
-                                                        marginLeft: idx === 0 && header.marginLeft ? generateClamp(header.marginLeft) : undefined
+                                                        paddingLeft: idx === 0 && header.marginLeft ? generateClamp(header.marginLeft) : undefined
                                                     }}
                                                 >
                                                     {header.hasInput ? (
                                                         <input
                                                             type='text'
-                                                            placeholder={
-                                                                header.inputPlaceholder || ''
-                                                            }
+                                                            placeholder={header.inputPlaceholder || ''}
                                                             value={task[header.dataKey] || ''}
                                                             onChange={(e) =>
                                                                 onInputChange &&
@@ -154,10 +157,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange }) => {
                                                                     e.target.value
                                                                 )
                                                             }
-                                                            className={`task-input ${header.inputCenterText
-                                                                    ? 'center-text'
-                                                                    : ''
-                                                                }`}
+                                                            className={`task-input ${header.inputCenterText ? 'center-text' : ''}`}
                                                         />
                                                     ) : (
                                                         <span className='cell-wrapper' title={typeof cellContent === 'string' ? cellContent : ''}>
@@ -232,6 +232,7 @@ TreeTable.propTypes = {
     headers: PropTypes.array.isRequired,
     onToggleMilestone: PropTypes.func.isRequired,
     onInputChange: PropTypes.func,
+    hideCode: PropTypes.bool,
 };
 
 export default TreeTable;
