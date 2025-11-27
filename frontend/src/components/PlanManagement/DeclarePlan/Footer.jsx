@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import { Box, Button } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -51,52 +51,82 @@ const FooterCpn = ({
         setShowFormName(!showFormName);
     };
 
+    // Sử dụng useRef để lưu throttled function, tránh tạo lại mỗi lần render
+    const throttledCreateRequestRef = useRef(null);
+
     // Button "Trình hiệu lực" - Call API create_request (hoặc create_plan + create_request nếu chưa có id)
-    const onClickCreateRequest = _.throttle(() => {
-        // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
-        if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
-            toastFail('Bạn chưa gán công việc vào mục tiêu');
-            return;
+    const onClickCreateRequest = useCallback(() => {
+        // Tạo throttled function chỉ một lần
+        if (!throttledCreateRequestRef.current) {
+            throttledCreateRequestRef.current = _.throttle(() => {
+                try {
+                    // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
+                    if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
+                        toastFail('Bạn chưa gán công việc vào mục tiêu');
+                        return;
+                    }
+                    
+                    // Callback để gọi create_request sau khi có planId
+                    const createRequestCallback = (planId) => {
+                        if (!planId) {
+                            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                            return;
+                        }
+                        
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+                        
+                        const params = {
+                            login: userInfo.login,
+                            id: Number(planId),
+                        };
+
+                        const callback = (data) => {
+                            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                            history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
+                        };
+                        
+                        const errorCallback = () => {
+                            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                        };
+                        
+                        dispatch(createRequestAction({ params, callback, errorCallback }));
+                    };
+
+                    // Error callback chung
+                    const errorCallback = () => {
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                    };
+                    
+                    // Gọi handleSubmitForApproval (sẽ tự động xử lý create_plan nếu cần)
+                    // Không set loading ở đây, để handleSubmitForApproval tự quản lý
+                    if (handleSubmitForApproval) {
+                        handleSubmitForApproval(createRequestCallback, errorCallback);
+                    } else {
+                        // Fallback nếu không có handleSubmitForApproval
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+                        createRequestCallback(id || detailData?.id);
+                    }
+                } catch (error) {
+                    console.error('Error in onClickCreateRequest:', error);
+                    setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                    toastFail('Đã có lỗi xảy ra khi trình hiệu lực');
+                }
+            }, 2000);
         }
         
-        setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-        
-        // Callback để gọi create_request sau khi có planId
-        const createRequestCallback = (planId) => {
-            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-            
-            const params = {
-                login: userInfo.login,
-                id: Number(planId),
-            };
-
-            const callback = (data) => {
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                history.push(`${PATH_ROUTE.detailRequestNew}/${data}`);
-            };
-            
-            const errorCallback = () => {
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-            };
-            
-            dispatch(createRequestAction({ params, callback, errorCallback }));
-        };
-
-        // Error callback chung
-        const errorCallback = () => {
-            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-        };
-        
-        // Gọi handleSubmitForApproval (sẽ tự động xử lý create_plan nếu cần)
-        // Không set loading ở đây, để handleSubmitForApproval tự quản lý
-        if (handleSubmitForApproval) {
-            handleSubmitForApproval(createRequestCallback, errorCallback);
-        } else {
-            // Fallback nếu không có handleSubmitForApproval
-            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-            createRequestCallback(id || detailData?.id);
-        }
-    }, 2000);
+        // Gọi throttled function
+        throttledCreateRequestRef.current();
+    }, [
+        componentType, 
+        id, 
+        hasAnyWork, 
+        setIsLoadingSavePlan, 
+        userInfo.login, 
+        history, 
+        dispatch, 
+        handleSubmitForApproval, 
+        detailData?.id
+    ]);
 
     // Button "Lưu" - Call API create_plan hoặc update_plan
     const onClickSaveDraft = _.throttle(async () => {
@@ -134,12 +164,15 @@ const FooterCpn = ({
                     // Sau khi lưu thành công, chuyển sang VIEW mode
                     handleAfterSave && handleAfterSave();
                 } else {
-                    toastFail('Cập nhật kế hoạch thất bại!');
+                    // Hiển thị toast lỗi với message từ API
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                    toastFail(errorMessage);
                     setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                 }
             } catch (error) {
                 console.error('Update plan error:', error);
-                toastFail('Cập nhật kế hoạch thất bại!');
+                const errorMessage = error?.response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                toastFail(errorMessage);
                 setIsLoadingSavePlan && setIsLoadingSavePlan(false);
             }
         } else {
