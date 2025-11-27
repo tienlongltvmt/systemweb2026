@@ -132,6 +132,8 @@ import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
+import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
+import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 import RequestAssignList from '@components/Admin/Review/RequestAssignList';
 export const ADMIN_ROUTES = [
@@ -142,6 +144,22 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: EmployeeAssignConfigList,
+    },
+    {
+        id: 1027,
+        pathRoute: PATH_ROUTE.kpiReview,
+        name: 'Đánh giá chỉ tiêu KPI',
+        exact: true,
+        module: 'admin',
+        component: KPIReview,
+    },
+    {
+        id: 1028,
+        pathRoute: PATH_ROUTE.personalReview,
+        name: 'Kết quả đánh giá cá nhân',
+        exact: true,
+        module: 'admin',
+        component: PersonalReview,
     },
     {
         id: 1025,
@@ -201,6 +219,7 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: TargetAllocation,
     },
+
 
     {
         id: 1017,
@@ -299,6 +318,7 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: CreateKPIEvaluation,
     },
+
 
     {
         id: 1011,
@@ -1176,6 +1196,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: VideosList,
+    },
+    {
+        id: 802,
+        pathRoute: PATH_ROUTE.kpiRequests,
+        name: '',
+        exact: true,
+        module: 'admin',
+        component: JobLookup,
     },
     {
         id: 804,

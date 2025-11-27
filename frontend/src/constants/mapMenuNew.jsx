@@ -95,7 +95,7 @@ export const MAP_MENU_KEY = {
     ASSIGN_DEPARTMENT_CONFIG: 'ASSIGN_DEPARTMENT_CONFIG',
     ASSIGN_DIVISION_CONFIG: 'ASSIGN_DIVISION_CONFIG',
     EMPLOYEE_ASSIGN_CONFIG: 'EMPLOYEE_ASSIGN_CONFIG', // Bảng phân bổ chỉ tiêu cá nhân
-
+    KPI_REQUESTS: 'KPI_REQUESTS', // Duyệt
     REQUEST_MASTER_DATA: 'REQUEST_MASTER_DATA', // Master data
     REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
     PERSONNEL_PROFILE: 'PERSONNEL_PROFILE', // Hồ sơ nhân sự
@@ -522,5 +522,10 @@ export const MAP_MENU_OBJECT = {
         pathRoute: PATH_ROUTE.employeeAssignConfig,
         label: 'Bảng phân bổ chỉ tiêu cá nhân',
         key: MAP_MENU_KEY.EMPLOYEE_ASSIGN_CONFIG,
+    },
+    [MAP_MENU_KEY.KPI_REQUESTS]: {
+        pathRoute: PATH_ROUTE.kpiRequests,
+        label: 'Duyệt',
+        key: MAP_MENU_KEY.KPI_REQUESTS,
     },
 };

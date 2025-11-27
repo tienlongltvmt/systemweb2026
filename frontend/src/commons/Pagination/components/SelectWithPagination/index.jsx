@@ -60,7 +60,7 @@ import { SELECT_PAGE_SIZE } from '@commons/Pagination/constants/pagination';
  * />
  */
 const SelectWithPagination = (props, ref) => {
-    const { apiConfig, params, filter_conditions, ...other } = props;
+    const { apiConfig, params, filter_conditions, immediate = true, ...other } = props;
     const userInfo = getUserInfoAruze();
 
     const {
@@ -184,19 +184,53 @@ useEffect(() => {
         pageSize: SELECT_PAGE_SIZE,
         onError: handleError,
         mergeKey: 'value',
-        immediate: true, // Auto fetch khi mount
+        immediate, // Có thể tắt auto fetch khi mount
     });
 
     // Auto reload khi params hoặc filter_conditions thay đổi
+    // Chỉ reload khi params hoặc filter_conditions thực sự thay đổi (không phải undefined)
     const paramsKey = useMemo(() => {
+        // Nếu cả params và filter_conditions đều undefined, trả về empty string để không trigger reload
+        if (params === undefined && filter_conditions === undefined) {
+            return '';
+        }
         return JSON.stringify({ params, filter_conditions });
     }, [params, filter_conditions]);
 
+    const prevParamsKeyRef = useRef(paramsKey);
+    const refreshRef = useRef(refresh);
+    const isMountedRef = useRef(false);
+    const hasFetchedRef = useRef(false); // Track xem đã fetch chưa
+    
+    // Luôn cập nhật refreshRef với latest refresh function
+    useEffect(() => {
+        refreshRef.current = refresh;
+    }, [refresh]);
+    
+    // Track khi đã fetch data (khi options có data hoặc khi refresh được gọi)
+    useEffect(() => {
+        if (options.length > 0) {
+            hasFetchedRef.current = true;
+        }
+    }, [options]);
+    
     useEffect(() => {
         // Skip lần đầu (đã có immediate: true)
-        if (paramsKey === '{}') return;
-        refresh();
-    }, [paramsKey, refresh]);
+        if (!isMountedRef.current) {
+            isMountedRef.current = true;
+            prevParamsKeyRef.current = paramsKey;
+            return;
+        }
+        // Nếu paramsKey là empty string (cả params và filter_conditions đều undefined), không refresh
+        if (paramsKey === '') {
+            return;
+        }
+        // Chỉ refresh khi paramsKey thực sự thay đổi (không phải do refresh function thay đổi)
+        if (prevParamsKeyRef.current !== paramsKey) {
+            refreshRef.current();
+            prevParamsKeyRef.current = paramsKey;
+        }
+    }, [paramsKey]);
 
     useImperativeHandle(
         ref,
@@ -216,6 +250,15 @@ useEffect(() => {
         [search]
     );
 
+    // Fetch data khi user focus vào select lần đầu (nếu chưa có data)
+    const handleFocus = useCallback(() => {
+        // Nếu chưa fetch và không đang loading, thì fetch
+        if (!hasFetchedRef.current && !isLoading && options.length === 0 && !immediate) {
+            refreshRef.current();
+            hasFetchedRef.current = true;
+        }
+    }, [isLoading, options.length, immediate]);
+
     //comment
     const handleOnBlur = () => {
         reset();
@@ -233,6 +276,7 @@ useEffect(() => {
             isLoading={isLoading}
             showEndMessage
             onBlur={handleOnBlur}
+            handleFocus={handleFocus}
         />
     );
 };
