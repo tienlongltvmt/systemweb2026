@@ -1,0 +1,185 @@
+@function generateClamp($value) {
+  $min: $value * 0.5;
+  $mid: calc(100vw * #{$value} / 1920);
+  $max: $value;
+  @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
+.kpi-review-container {
+  padding: generateClamp(28);
+  background: #fff;
+  border-radius: 24px 0 0 24px;
+  height: calc(100vh - #{generateClamp(56)});
+  display: flex;
+  flex-direction: column;
+
+  .kpi-review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: generateClamp(16);
+    gap: generateClamp(12);
+
+    .report-title {
+      font-size: generateClamp(24);
+      font-weight: 600;
+      color: #151515;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      flex: 1;
+      min-width: 0;
+    }
+
+    h5 {
+      font-size: generateClamp(24);
+      font-weight: 600;
+      color: #151515;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: generateClamp(12);
+
+      .select-label {
+        font-size: generateClamp(14);
+        font-weight: 500;
+        color: #151515;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        max-width: generateClamp(150);
+      }
+
+      .select-field-search {
+        width: generateClamp(200) !important;
+
+        .MuiOutlinedInput-root {
+          background: white;
+        }
+
+        .MuiFormControl-root {
+          width: generateClamp(200) !important;
+        }
+
+        // Text truncation for select values and placeholders
+        .css-1wa3eu0-placeholder,
+        .css-1uccc91-singleValue,
+        [class*="-placeholder"],
+        [class*="-singleValue"] {
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+          max-width: 100% !important;
+        }
+
+        // Additional wrapper truncation
+        [class*="-ValueContainer"],
+        [class*="-Input"] {
+          overflow: hidden !important;
+          
+          > div {
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+          }
+        }
+
+        // Input element truncation
+        input {
+          white-space: nowrap !important;
+          overflow: hidden !important;
+          text-overflow: ellipsis !important;
+        }
+      }
+
+      .btn-export,
+      .btn-import {
+        display: flex;
+        align-items: center;
+        gap: generateClamp(8);
+        padding: generateClamp(8) generateClamp(24);
+        border-radius: 50px;
+        font-size: generateClamp(14);
+        font-weight: 500;
+        cursor: pointer;
+
+        svg {
+          font-size: generateClamp(20);
+        }
+      }
+
+      .btn-export {
+        background: transparent;
+        color: #005FAF;
+        border: none;
+      }
+
+      .btn-import {
+        background: transparent;
+        color: #005FAF;
+        border: generateClamp(1) solid #005FAF;
+      }
+    }
+  }
+
+  .kpi-review-footer {
+    margin-top: generateClamp(28);
+    padding-top: generateClamp(28);
+    border-top: 1px solid #E3E3E3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .footer-summary {
+      display: flex;
+      flex-direction: column;
+      gap: generateClamp(4);
+
+      p {
+        font-size: generateClamp(16);
+        color: #000;
+
+        strong {
+          font-size: generateClamp(18);
+          font-weight: 600;
+          color: #005FAF;
+        }
+      }
+    }
+
+    .footer-actions {
+      display: flex;
+      gap: generateClamp(18);
+
+      button {
+        padding: generateClamp(8) generateClamp(28);
+        border-radius: 50px;
+        font-size: generateClamp(14);
+        font-weight: 500;
+        cursor: pointer;
+      }
+
+      .btn-cancel {
+        background: transparent;
+        color: #005FAF;
+        border: none;
+      }
+
+      .btn-overview {
+        background: transparent;
+        color: #005FAF;
+        border: generateClamp(1) solid #005FAF;
+      }
+
+      .btn-submit {
+        background: #005FAF;
+        color: #fff;
+        border: none;
+      }
+    }
+  }
+}

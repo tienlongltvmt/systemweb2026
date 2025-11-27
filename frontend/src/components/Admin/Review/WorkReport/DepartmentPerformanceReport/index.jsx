@@ -160,6 +160,29 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.completionRate}</Typography>;
             }
+        },
+        {
+            key: 'explanation',
+            title: 'Giải trình/ghi chú',
+            minWidth: 130,
+            width: generateClamp(130),
+            align: 'center',
+            hasAction: true,
+            render: (row) => {
+                const isParent = data.groups.some(g => g.id === row.id);
+                if (isParent) return null;
+                const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                return (
+                    <TextField
+                        value={row.explanation || ''}
+                        onChange={(e) => handleInputChange(groupId, row.id, 'explanation', e.target.value)}
+                        variant="outlined"
+                        size="small"
+                        style={{ width: '100%' }}
+                        inputProps={{ style: { textAlign: 'center', fontSize: 14 } }}
+                    />
+                );
+            }
         }
     ];
 
@@ -176,6 +199,7 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
         systemValue: '',
         actualValue: '',
         completionRate: '',
+        explanation: '',
         children: group.items
     }));
 
@@ -230,7 +254,7 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
                         </Typography>
                     </Box>
                     <Box style={{ display: 'flex', gap: 18 }}>
-                        <button className="btn-secondary">Hủy</button>
+                        <button className="btn-secondary">Đóng</button>
                         <button className="btn-outlined">Lưu nháp</button>
                         <button className="btn-primary">Trình duyệt</button>
                     </Box>

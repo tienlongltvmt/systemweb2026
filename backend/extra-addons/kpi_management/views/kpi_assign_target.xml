@@ -49,6 +49,7 @@
                                     <field name="request_id"/>
                                     <field name="kpi_id"/>
                                     <field name="objective_month_item_id"/>
+                                    <field name="report_period_id"/>
                                 </tree>
                             </field>
                         </page>

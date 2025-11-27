@@ -3,6 +3,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Box } from '@material-ui/core';
 import './TableContainer.scss';
+import { formatTimeDisplay } from '../utils/timeUtils';
 
 const TableContainer = ({ 
     children,
@@ -25,6 +26,14 @@ const TableContainer = ({
                 <Box className='summary-row'>
                     {summary.map((item, idx) => {
                         const width = headers[idx]?.width;
+                        const header = headers[idx];
+                        
+                        // Áp dụng format thời gian cho các cột thời gian trong summary
+                        let displayContent = item.content;
+                        if (header && (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime')) {
+                            displayContent = formatTimeDisplay(item.content);
+                        }
+                        
                         return (
                             <Box 
                                 key={idx} 
@@ -39,7 +48,7 @@ const TableContainer = ({
                                     textOverflow: 'ellipsis'
                                 }}
                             >
-                                {item.content}
+                                {displayContent}
                             </Box>
                         );
                     })}

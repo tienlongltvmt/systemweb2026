@@ -14,7 +14,12 @@ class RequestRequest(models.Model):
     execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
-    request_progress = fields.Float(string="Tiến độ công việc")
+    request_progress = fields.Float(string="Tiến độ công việc", default=0)
+
+    def get_request_detail_data(self, get_children=False, limit_recs=False):
+        data = super(RequestRequest, self).get_request_detail_data(get_children, limit_recs)
+        data.update(expect_work_result=self.expect_work_result or '')
+        return data
 
     def clone_request(self, source_id, user, **kwargs):
         res = super(RequestRequest, self).clone_request(source_id, user,

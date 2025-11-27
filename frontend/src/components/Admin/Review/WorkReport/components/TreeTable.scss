@@ -7,6 +7,7 @@
 
 .tree-table-wrapper {
     width: 100%;
+    min-width: max-content;
 
     .table-header {
         display: flex;
@@ -21,6 +22,20 @@
         z-index: 10;
         align-items: center;
         box-sizing: border-box;
+        min-width: max-content;
+
+        > div {
+            padding: 0 generateClamp(8);
+            box-sizing: border-box;
+
+            &:first-child {
+                padding-left: 0;
+            }
+
+            &:last-child {
+                padding-right: 0;
+            }
+        }
     }
 
     .section-header {
@@ -51,6 +66,7 @@
             cursor: pointer;
             transition: background-color 0.2s ease;
             background: white;
+            min-width: max-content;min-width: max-content;
 
             svg {
                 flex-shrink: 0;
@@ -62,7 +78,7 @@
             display: flex;
             width: 100%;
             gap: 0;
-            padding: generateClamp(13) generateClamp(20) generateClamp(13) generateClamp(20);
+            padding: generateClamp(13) generateClamp(20);
             align-items: center;
             font-size: generateClamp(14);
             color: #151515;
@@ -70,14 +86,27 @@
             border-bottom: 1px dashed #E3E3E3;
             transition: background-color 0.2s ease;
             box-sizing: border-box;
+            min-width: max-content;
 
             &:last-child {
                 border-bottom: none;
             }
+
+            > div {
+                padding: 0 generateClamp(8);
+                box-sizing: border-box;
+
+                &:first-child {
+                    padding-left: 0;
+                }
+
+                &:last-child {
+                    padding-right: 0;
+                }
+            }
         }
     }
 
-    // ✅ Column alignment classes with ellipsis
     .col-left,
     .col-center,
     .col-right {
@@ -111,17 +140,14 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 0 generateClamp(8);
     }
 
     .col-right {
         display: flex;
         align-items: center;
         justify-content: flex-end;
-        padding: 0 generateClamp(8);
     }
 
-    // Task input styling
     .task-input {
         width: 100%;
         padding: generateClamp(8);

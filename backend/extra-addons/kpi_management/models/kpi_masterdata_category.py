@@ -12,6 +12,9 @@ class KPIMasterDataCategory(models.Model):
 
     code = fields.Char('Code', tracking=True, required=True)
     name = fields.Char('Name', tracking=True, required=True)
+    category_type = fields.Selection(
+        [('employee', 'Cá nhân'), ('management', 'Quản lý'), ('professional', 'Chuyên môn')],
+        string='Loại nhóm chỉ tiêu', default='professional')
     kpi_ids = fields.One2many('kpi.masterdata.kpi', 'kpi_category_id')
 
     @api.constrains('code')
