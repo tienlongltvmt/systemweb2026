@@ -22,6 +22,33 @@ const RequestContentComponent = (props) => {
     return (
         <>
             <Box className={classes.boxRequestConent}>
+                <Box>
+                    <TextFieldDefault
+                        name='expect_work_result'
+                        placeholder='Nhập kết quả cần đạt được'
+                        title='Kết quả cần đạt được'
+                        control={control}
+                        maxLength={100}
+                        textDefault={data?.expect_work_result}
+                        defaultValue={data?.expect_work_result}
+                        disabled={disabled}
+                        require={disabled ? false : true}
+                        error={_.get(errors, 'expect_work_result', '')}
+                        labelMarginBottom={12}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                            background: 'transparent'
+                        }}
+                    />
+                </Box>
+
                 <Grid item container className={classes.content}>
                     {isShowTitle && (
                         <Grid md={12} xs={12}>
