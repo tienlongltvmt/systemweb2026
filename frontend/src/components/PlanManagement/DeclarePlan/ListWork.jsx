@@ -54,29 +54,55 @@ export default function ListWork(props) {
     const buttonContainerRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
-
-    // Tự động mở tất cả items có children mỗi khi filteredWorkList thay đổi
-    useEffect(() => {
-        if (filteredWorkList && filteredWorkList.length > 0) {
-            const getAllItemIdsWithChildren = (items) => {
-                const ids = {};
-                items.forEach(item => {
-                    if (item.children && item.children.length > 0) {
-                        ids[item.id] = true;
-                        // Đệ quy cho children
-                        Object.assign(ids, getAllItemIdsWithChildren(item.children));
-                    }
-                });
-                return ids;
-            };
-
-            const allIds = getAllItemIdsWithChildren(filteredWorkList);
-            if (Object.keys(allIds).length > 0) {
-                // Luôn set tất cả items có children về true (mở)
-                setExpandedItems(allIds);
+    // Helper: Lấy tất cả IDs của items có children (đệ quy)
+    const getAllItemIdsWithChildren = React.useCallback((items) => {
+        const ids = {};
+        if (!items || !Array.isArray(items)) return ids;
+        
+        items.forEach(item => {
+            if (item.children && Array.isArray(item.children) && item.children.length > 0) {
+                ids[item.id] = true;
+                // Đệ quy cho children
+                const childIds = getAllItemIdsWithChildren(item.children);
+                Object.assign(ids, childIds);
             }
+        });
+        return ids;
+    }, []);
+
+    // Tự động mở tất cả items có children
+    // Expand dựa trên cả workListStore gốc và filteredWorkList để đảm bảo tất cả items có children đều được expand
+    useEffect(() => {
+        // Expand từ workListStore gốc (trước khi filter)
+        const sourceList = workListStore || [];
+        let allIds = {};
+        
+        if (sourceList.length > 0) {
+            const sourceIds = getAllItemIdsWithChildren(sourceList);
+            allIds = { ...allIds, ...sourceIds };
         }
-    }, [filteredWorkList]);
+        
+        // Expand từ filteredWorkList (sau khi filter) để đảm bảo items còn lại cũng được expand
+        if (filteredWorkList && filteredWorkList.length > 0) {
+            const filteredIds = getAllItemIdsWithChildren(filteredWorkList);
+            allIds = { ...allIds, ...filteredIds };
+        }
+        
+        // Expand từ returnedToPool (items được kéo về từ Mainleft)
+        if (returnedToPool && Array.isArray(returnedToPool) && returnedToPool.length > 0) {
+            const returnedIds = getAllItemIdsWithChildren(returnedToPool);
+            allIds = { ...allIds, ...returnedIds };
+        }
+        
+        if (Object.keys(allIds).length > 0) {
+            // Merge với expandedItems hiện tại để giữ lại state của user (nếu có)
+            // Nhưng đảm bảo tất cả items có children sẽ được expand
+            setExpandedItems(prev => ({
+                ...prev,
+                ...allIds
+            }));
+        }
+    }, [workListStore, filteredWorkList, returnedToPool, getAllItemIdsWithChildren]);
 
     /**
      * Tự động mở dropdown của parent khi drop child về ListWork
@@ -210,26 +236,45 @@ export default function ListWork(props) {
         const filtered = filterRequests(mergedWorkList);
 
         // Sort: Tasks trong kỳ lập kế hoạch lên đầu
-        const planStartDate = detailData?.monthly_period_id?.start_date;
-        const planEndDate = detailData?.monthly_period_id?.to_date;
+        const planStartDate = detailData?.monthly_period_id?.start_date; // bắt đầu kỳ kế hoạch(2027-01-01)
+        const planEndDate = detailData?.monthly_period_id?.to_date; // kết thúc kỳ kế hoạch(2027-01-31)
 
         if (planStartDate && planEndDate) {
             const start = moment(planStartDate).startOf('day');
             const end = moment(planEndDate).endOf('day');
+            const now = moment();
 
             filtered.sort((a, b) => {
                 const aDeadline = a.deadline_date ? moment(a.deadline_date) : null;
                 const bDeadline = b.deadline_date ? moment(b.deadline_date) : null;
 
-                const aInRange = aDeadline && aDeadline.isBetween(start, end, null, '[]');
-                const bInRange = bDeadline && bDeadline.isBetween(start, end, null, '[]');
+                // Không có deadline → luôn xuống cuối
+                if (!aDeadline && !bDeadline) return 0;
+                if (!aDeadline) return 1;
+                if (!bDeadline) return -1;
 
-                // a trong kỳ, b không → a lên trước
-                if (aInRange && !bInRange) return -1;
-                // b trong kỳ, a không → b lên trước
-                if (!aInRange && bInRange) return 1;
-                // Cả 2 cùng trong hoặc cùng ngoài → giữ nguyên thứ tự
-                return 0;
+                // Kiểm tra nếu một trong hai deadline là null
+                if (!aDeadline || !bDeadline) {
+                    return aDeadline ? -1 : 1; // Nếu a có deadline còn b không thì a lên trước
+                }
+
+                const aInPlanPeriod = aDeadline && aDeadline.isBetween(start, end, null, '[]');
+                const bInPlanPeriod = bDeadline && bDeadline.isBetween(start, end, null, '[]');
+
+                // Nếu cả hai đều nằm trong Kỳ kế hoạch
+                if (aInPlanPeriod && bInPlanPeriod) {
+                    return aDeadline.diff(bDeadline); // Sắp xếp theo deadline_date
+                }
+                // Nếu a nằm trong Kỳ kế hoạch còn b thì không
+                if (aInPlanPeriod && !bInPlanPeriod) return -1;
+                // Nếu b nằm trong Kỳ kế hoạch còn a thì không
+                if (!aInPlanPeriod && bInPlanPeriod) return 1;
+
+                // Sắp xếp tất cả các công việc ở ngoài Kỳ kế hoạch theo ngày hiện tại
+                const aYearDifference = Math.abs(aDeadline.year() - now.year());
+                const bYearDifference = Math.abs(bDeadline.year() - now.year());
+
+                return aYearDifference - bYearDifference; // Sắp xếp theo năm gần nhất với ngày hiện tại.
             });
         }
 
@@ -556,7 +601,6 @@ export default function ListWork(props) {
                             background: isHighlight ? '#FFEB3B' : 'transparent',
                             padding: isHighlight ? '2px 4px' : '0',
                             borderRadius: isHighlight ? '2px' : '0',
-                            lineHeight: '1',
                             display: 'inline-block'
                         }}
                         title={item.name_request || ''}
@@ -606,6 +650,27 @@ export default function ListWork(props) {
                                 +
                             </Typography>
                         )}
+                    </Box>
+                    
+                    <Box
+                        className='txt-implementer'
+                        style={{
+                            width: '115px',
+                            display: 'flex',
+                            flexShrink: 0,
+                        }}
+                        title={item?.user_id?.name}
+                    >
+                        <Typography
+                            style={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                display: 'inline-block'
+                            }}
+                        >
+                            {item?.user_id?.name}
+                        </Typography>
                     </Box>
                 </Box>
 
@@ -793,6 +858,10 @@ export default function ListWork(props) {
 
                     <Typography className='t-col complete-date' style={{ width: '110px', justifyContent: 'center', whiteSpace: 'nowrap' }}>
                         Ngày hoàn thành
+                    </Typography>
+
+                    <Typography className='t-col implementer' style={{}}>
+                        Người thực hiện
                     </Typography>
                 </Box>
 
