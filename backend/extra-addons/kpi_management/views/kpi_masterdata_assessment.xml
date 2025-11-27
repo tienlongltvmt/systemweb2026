@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_masterdata_assessment_round_tree">
+        <field name="name">kpi_masterdata_assessment_round_tree</field>
+        <field name="model">kpi.masterdata.assessment.round</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="department_id"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="sequence"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_masterdata_assessment_round_form" model="ir.ui.view">
+        <field name="name">kpi_masterdata_assessment_round_form</field>
+        <field name="model">kpi.masterdata.assessment.round</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="department_id"/>
+                        <field name="name"/>
+                        <field name="description"/>
+                        <field name="sequence"/>
+                    </group>
+                    <notebook>
+                        <page name="assignment_ids" string="Người đánh giá">
+                            <field name="assignment_ids">
+                                <tree editable="bottom">
+                                    <field name="assignment_code_id"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_masterdata_assessment_round">
+        <field name="name">Bảng cấu hình đánh giá chỉ tiêu</field>
+        <field name="res_model">kpi.masterdata.assessment.round</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_kpi_masterdata_assessment_round"
+              parent="kpi_management.menu_kpi_config"
+              action="action_kpi_masterdata_assessment_round"
+              sequence="55"
+              name="Bảng cấu hình đánh giá chỉ tiêu"/>
+</odoo>
