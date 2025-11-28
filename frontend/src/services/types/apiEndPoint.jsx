@@ -382,6 +382,12 @@ export const API_CHECK_CREATE_PLAN = `${API_END_POINT}/v2/common/kpi.plan.month.
 
 // employee assign config
 export const API_GET_EMPLOYEE_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/get_list`;
+export const API_GET_EMPLOYEE_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/get_detail`;
+export const API_GET_EMPLOYEE_LIST_DATA = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/get_employee_list_data`;
+export const API_GET_EMPLOYEE_ASSIGN_KPI_LIST = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/get_kpi_list`;
+export const API_CREATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_create`;
+export const API_UPDATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_update`;
+export const API_CONFIRM_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_confirm`;
 export const API_DELETE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_delete`;
 export const API_CHECK_CREATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/check_create`;
 
@@ -430,3 +436,8 @@ export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assi
 
 // Xóa bảng giao
 export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
+
+// Báo cáo công việc
+export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
+export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;
+export const API_DELETE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_delete`;
