@@ -17,6 +17,7 @@ import {
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
+import PopupOverview from './PopupOverview';
 
 export default function Footer({ 
     tableRef, 
@@ -37,6 +38,8 @@ export default function Footer({
     const isLoadingConfirm = useSelector((state) => state?.employeeAssignConfig?.status?.isLoadingConfirm);
 
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
+    const [openOverviewModal, setOpenOverviewModal] = useToggle();
+    const [overviewData, setOverviewData] = React.useState(null);
 
     const isViewMode = !!id && !isEditMode;
     
@@ -61,6 +64,14 @@ export default function Footer({
     const handleDelete = () => {
         if (!id) return;
         setOpenDeleteModal();
+    };
+
+    const handleOpenOverview = () => {
+        if (tableRef?.current?.getOverviewData) {
+            const data = tableRef.current.getOverviewData();
+            setOverviewData(data);
+            setOpenOverviewModal();
+        }
     };
 
     const handleConfirmDelete = () => {
@@ -185,6 +196,7 @@ export default function Footer({
         dispatch(createEmployeeAssignAction({
             login: userInfo?.login,
             params: {
+                ...(isUpgrade ? { upgrade: true } : {}),
                 data: {
                     code,
                     name,
@@ -216,6 +228,19 @@ export default function Footer({
     };
 
     const handleConfirm = () => {
+        // Validate trước khi xác nhận (bao gồm check giao chỉ tiêu)
+        if (tableRef?.current?.validateFormData) {
+            const errors = tableRef.current.validateFormData();
+            
+            if (errors.length > 0) {
+                // Hiển thị tất cả các lỗi trong một toast
+                const errorMessages = errors.map((error) => `${error.kpiName}: ${error.message}`);
+                const errorMessage = errorMessages.join('\n');
+                toastFail(errorMessage);
+                return;
+            }
+        }
+
         // Nếu ở mode view, call API confirm
         if (isViewMode && id) {
             const params = {
@@ -232,19 +257,6 @@ export default function Footer({
 
             dispatch(confirmEmployeeAssignAction(params, callback));
             return;
-        }
-
-        // Nếu ở mode create hoặc nâng version (không có id), validate trước
-        if (tableRef?.current?.validateFormData) {
-            const errors = tableRef.current.validateFormData();
-            
-            if (errors.length > 0) {
-                // Hiển thị tất cả các lỗi trong một toast
-                const errorMessages = errors.map((error) => `${error.kpiName}: ${error.message}`);
-                const errorMessage = errorMessages.join('\n');
-                toastFail(errorMessage);
-                return;
-            }
         }
 
         // Nếu không có id (mode tạo mới hoặc nâng version), lưu nháp trước, sau đó confirm
@@ -334,6 +346,7 @@ export default function Footer({
             dispatch(createEmployeeAssignAction({
                 login: userInfo?.login,
                 params: {
+                    ...(isUpgrade ? { upgrade: true } : {}),
                     data: {
                         code,
                         name,
@@ -385,7 +398,7 @@ export default function Footer({
 
     // Render buttons cho mode view
     if (isViewMode) {
-        // Nếu ở trạng thái active, cancel, hoặc inactive, chỉ hiển thị button Đóng
+        // Nếu ở trạng thái active, cancel, hoặc inactive, chỉ hiển thị button Đóng và Xem tổng quan
         if (isReadOnlyState) {
             return (
                 <>
@@ -407,7 +420,31 @@ export default function Footer({
                             title='Đóng'
                             onClick={handleCancel}
                         />
+
+                        <ButtonIconText
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 28px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Xem tổng quan'
+                            onClick={handleOpenOverview}
+                        />
                     </Box>
+                    <PopupOverview
+                        isOpen={openOverviewModal}
+                        onClose={setOpenOverviewModal}
+                        data={overviewData}
+                    />
                 </>
             );
         }
@@ -489,6 +526,25 @@ export default function Footer({
                             fontSize: '16px',
                             fontWeight: '600',
                         }}
+                        title='Xem tổng quan'
+                        onClick={handleOpenOverview}
+                    />
+
+                    <ButtonIconText
+                        style={{
+                            alignTtems: 'center',
+                            width: 'unset',
+                            height: 'unset',
+                            padding: '9px 28px',
+                            background: 'transparent',
+                            borderRadius: '50px',
+                            border: '1px solid #005FAF',
+                        }}
+                        styleTitle={{
+                            color: '#005FAF',
+                            fontSize: '16px',
+                            fontWeight: '600',
+                        }}
                         title='Chỉnh sửa'
                         onClick={handleEdit}
                     />
@@ -525,6 +581,11 @@ export default function Footer({
                         onClick={handleDelete}
                     />
                 </Box>
+                <PopupOverview
+                    isOpen={openOverviewModal}
+                    onClose={setOpenOverviewModal}
+                    data={overviewData}
+                />
             </>
         );
     }
@@ -533,24 +594,24 @@ export default function Footer({
     return (
         <>
             <LoadingHelper openDialog={isLoadingCreate || isLoadingUpdate} />
-            <Box className='footer-area'>
-                <ButtonIconText
-                    style={{
-                        alignTtems: 'center',
-                        width: 'unset',
-                        height: 'unset',
-                        padding: '9px 28px',
-                        background: 'transparent',
-                        borderRadius: '50px',
-                    }}
-                    styleTitle={{
-                        color: '#005FAF',
-                        fontSize: '16px',
-                        fontWeight: '600',
-                    }}
-                    title='Đóng'
-                    onClick={handleCancel}
-                />
+        <Box className='footer-area'>
+            <ButtonIconText
+                style={{
+                    alignTtems: 'center',
+                    width: 'unset',
+                    height: 'unset',
+                    padding: '9px 28px',
+                    background: 'transparent',
+                    borderRadius: '50px',
+                }}
+                styleTitle={{
+                    color: '#005FAF',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                }}
+                title='Đóng'
+                onClick={handleCancel}
+            />
 
                 <ButtonIconText
                     style={{
@@ -567,23 +628,47 @@ export default function Footer({
                         fontSize: '16px',
                         fontWeight: '600',
                     }}
-                    title='Lưu nháp'
-                    onClick={handleSaveDraft}
+                    title='Xem tổng quan'
+                    onClick={handleOpenOverview}
                 />
 
-                <ButtonContainer
-                    styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                    style={{
-                        backgroundColor: '#005FAF',
-                        borderRadius: '50px',
-                        padding: '10px 46px',
-                        height: 'auto',
-                        marginRight: 12,
-                    }}
-                    title='Xác nhận'
-                    onClick={handleConfirm}
-                />
-            </Box>
+            <ButtonIconText
+                style={{
+                    alignTtems: 'center',
+                    width: 'unset',
+                    height: 'unset',
+                    padding: '9px 28px',
+                    background: 'transparent',
+                    borderRadius: '50px',
+                    border: '1px solid #005FAF',
+                }}
+                styleTitle={{
+                    color: '#005FAF',
+                    fontSize: '16px',
+                    fontWeight: '600',
+                }}
+                title='Lưu nháp'
+                onClick={handleSaveDraft}
+            />
+
+            <ButtonContainer
+                styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                style={{
+                    backgroundColor: '#005FAF',
+                    borderRadius: '50px',
+                    padding: '10px 46px',
+                    height: 'auto',
+                    marginRight: 12,
+                }}
+                title='Xác nhận'
+                onClick={handleConfirm}
+            />
+        </Box>
+            <PopupOverview
+                isOpen={openOverviewModal}
+                onClose={setOpenOverviewModal}
+                data={overviewData}
+            />
         </>
     );
 }
