@@ -1,100 +1,410 @@
-import React, { useState } from 'react';
-import { Box } from "@material-ui/core";
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { Box } from '@material-ui/core';
+import { useParams, useLocation, useHistory } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { getUserInfoAruze } from '@commons/storage';
+import { LoadingHelper } from '@helpers/index';
+import { toastFail } from '@commons/utils';
 
-import MainLayout from "@commons/MainLayout";
+import MainLayout from '@commons/MainLayout';
 import Header from './Header';
 import Filter from './Filter';
 import TableTargetAllocation from './TableTargetAllocation';
 import Footer from './Footer';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import * as settingCommonAction from '@services/actions/settingCommon';
+import {
+    getEmployeeAssignDetailAction,
+    getEmployeeListDataAction,
+    getKpiListAction,
+} from '@services/actions/employeeAssignConfig';
+import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
 
 import './index.scss';
 
 export default function TargetAllocation() {
-    const [listKPI, setListKPI] = useState([
-        {
-            "objective_month_item_id": 129,
-            "objective_month_item_name": "Mục tiêu tháng 1_01_update",
-            "objective_month_item_code": "MTT01_01",
-            "kpi_assign_data": [
-                {
-                    "kpi_id": {
-                        "id": 2,
-                        "kpi_code": "kpi6-update1",
-                        "kpi_name": "kpi6-update",
-                        "formula": "Lớn hơn 25_update",
-                        "frequency": "Hằng tháng_update",
-                        "ratio": 23.0,
-                        "kpi_type": "negative",
-                        "kpi_category": {
-                            "id": 2,
-                            "name": "category 10-update",
-                            "code": "c10-update",
-                            "valid_from": "2025-09-09",
-                            "valid_to": "2025-09-18",
-                            "active": false
-                        },
-                        "kpi_unit": {
-                            "id": 3,
-                            "name": "uom 2", // DVT
-                            "valid_from": "2025-09-08",
-                            "valid_to": "2025-09-12",
-                            "active": false
-                        },
-                        "valid_from": "2025-09-24",
-                        "valid_to": "2025-09-25",
-                        "active": true
-                    },
-                    "assign_ratio": 1.0,
-                    "assign_amount": 2.0,
-                    "amount": 3.0
-                }
-            ]
+    const { id } = useParams();
+    const location = useLocation();
+    const history = useHistory();
+    const dispatch = useDispatch();
+    const userInfo = getUserInfoAruze();
+    const employeeAssignDetail = useSelector((state) => state?.employeeAssignConfig?.employeeAssignDetail);
+    const isLoadingDetail = useSelector((state) => state?.employeeAssignConfig?.status?.isLoadingDetail);
+    const employeeListData = useSelector((state) => state?.employeeAssignConfig?.employeeListData);
+    const isLoadingEmployeeList = useSelector((state) => state?.employeeAssignConfig?.status?.isLoadingEmployeeList);
+    const kpiListData = useSelector((state) => state?.employeeAssignConfig?.kpiListData);
+    const isLoadingKpiList = useSelector((state) => state?.employeeAssignConfig?.status?.isLoadingKpiList);
+
+    // Lấy query params từ URL (trường hợp tạo mới - case 3)
+    const queryParams = useMemo(() => {
+        const searchParams = new URLSearchParams(location.search);
+        const departmentNameRaw = decodeURIComponent(searchParams.get('department_name') || '');
+        // Loại bỏ phần code ở đầu (format: "[code] - name" -> chỉ lấy "name")
+        const departmentName = departmentNameRaw.includes(' - ') 
+            ? departmentNameRaw.split(' - ').slice(1).join(' - ') 
+            : departmentNameRaw;
+        
+        return {
+            kpi_assign_id: searchParams.get('kpi_assign_id'),
+            department_id: searchParams.get('department_id'),
+            monthly_period_id: searchParams.get('monthly_period_id'),
+            period_name: decodeURIComponent(searchParams.get('period_name') || ''),
+            department_name: departmentName,
+            isUpgrade: searchParams.get('isUpgrade'),
+        };
+    }, [location.search]);
+
+    // finalQueryParams giờ đơn giản hơn vì kpi_assign_id đã được truyền qua URL
+    const finalQueryParams = queryParams;
+
+    const [listKPI, setListKPI] = useState([]);
+    const [employees, setEmployees] = useState([]);
+    
+    // Kiểm tra query parameter để tự động vào edit mode
+    const shouldAutoEdit = useMemo(() => {
+        const searchParams = new URLSearchParams(location.search);
+        return searchParams.get('edit') === 'true';
+    }, [location.search]);
+    
+    const [isEditMode, setIsEditMode] = useState(shouldAutoEdit);
+    const tableRef = useRef(null);
+    
+    // Tự động set edit mode khi có query parameter edit=true
+    useEffect(() => {
+        if (shouldAutoEdit && id) {
+            setIsEditMode(true);
         }
+    }, [shouldAutoEdit, id]);
+
+    // Call API để lấy chi tiết khi có id
+    useEffect(() => {
+        if (id) {
+            dispatch(getEmployeeAssignDetailAction({
+                login: userInfo?.login,
+                id: Number(id),
+            }));
+        }
+    }, [id, dispatch, userInfo?.login]);
+
+    // Call API để lấy danh sách nhân viên khi có department_id từ URL (trường hợp tạo mới - case 3)
+    useEffect(() => {
+        if (!id && queryParams.department_id) {
+            dispatch(getEmployeeListDataAction({
+                login: userInfo?.login,
+                params: {
+                    filter_conditions: {
+                        department_id: Number(queryParams.department_id),
+                    },
+                },
+            }));
+        }
+    }, [id, queryParams.department_id, dispatch, userInfo?.login]);
+
+    // Call API để lấy danh sách KPI khi có kpi_assign_id từ URL (trường hợp tạo mới - case 3)
+    useEffect(() => {
+        if (!id && finalQueryParams.kpi_assign_id) {
+            dispatch(getKpiListAction({
+                login: userInfo?.login,
+                params: {
+                    filter_conditions: {
+                        kpi_assign_id: Number(finalQueryParams.kpi_assign_id),
+                        keyword: '',
+                    },
+                },
+            }));
+        }
+    }, [id, finalQueryParams.kpi_assign_id, dispatch, userInfo?.login]);
+
+    // Call API check_create khi có isUpgrade=1 (trường hợp tạo phiên bản mới)
+    const [upgradeData, setUpgradeData] = useState(null);
+    const [isLoadingUpgrade, setIsLoadingUpgrade] = useState(false);
+    
+    useEffect(() => {
+        if (!id && queryParams.isUpgrade === '1' && queryParams.department_id && queryParams.monthly_period_id) {
+            const fetchUpgradeData = async () => {
+                setIsLoadingUpgrade(true);
+                try {
+                    const response = await checkCreateEmployeeAssignApi({
+                        login: userInfo?.login,
+                        params: {
+                            department_id: Number(queryParams.department_id),
+                            monthly_period_id: Number(queryParams.monthly_period_id),
+                        }
+                    });
+                    
+                    const result = response?.data?.result;
+                    
+                    if (result?.RESULT === 'SUCCESS' && result?.DATA) {
+                        setUpgradeData(result.DATA);
+                        
+                        // Nếu có current_version_data, lấy items từ đó
+                        if (result.DATA.current_version_data?.items) {
+                            // Call API để lấy danh sách nhân viên và KPI
+                            dispatch(getEmployeeListDataAction({
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        department_id: Number(queryParams.department_id),
+                                    },
+                                },
+                            }));
+                            
+                            // Lấy kpi_assign_id từ current_version_data
+                            const kpiAssignId = result.DATA.current_version_data.kpi_assign_id;
+                            if (kpiAssignId) {
+                                dispatch(getKpiListAction({
+                                    login: userInfo?.login,
+                                    params: {
+                                        filter_conditions: {
+                                            kpi_assign_id: Number(kpiAssignId),
+                                            keyword: '',
+                                        },
+                                    },
+                                }));
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching upgrade data:', error);
+                    toastFail('Không thể tải dữ liệu phiên bản cũ');
+                } finally {
+                    setIsLoadingUpgrade(false);
+                }
+            };
+            
+            fetchUpgradeData();
+        }
+    }, [
+        id,
+        queryParams.isUpgrade,
+        queryParams.department_id,
+        queryParams.monthly_period_id,
+        dispatch,
+        userInfo?.login
     ]);
 
-    const [employees, setEmployees] = useState([
-        {
-            "id": 22124,
-            "name": "An Thị Tú Anh",
-            "code": "VPHN_7322",
-            "is_manager": true,
-            "position": {
-                "id": 6,
-                "name": "Giám đốc khối Công nghệ thông tin",
-                "code": "70000016"
-            }
-        },
-        {
-            "id": 22110,
-            "name": "Chu Minh Châu",
-            "code": "KTXVN_0015",
-            "is_manager": false,
-            "position": {
-                "id": 5,
-                "name": "Chuyên viên phát triển",
-                "code": "70000025"
-            }
+    // Map data từ API response về format listKPI và employees
+    const mappedData = useMemo(() => {
+        // Trường hợp có id: lấy từ employeeAssignDetail
+        if (id && employeeAssignDetail?.items && Array.isArray(employeeAssignDetail.items)) {
+            const items = employeeAssignDetail.items;
+            
+            // Group items theo objective_month_item_id và kpi_id
+            const groupedByObjective = {};
+            items.forEach((item) => {
+                const objectiveId = item.objective_month_item_id?.id;
+                const kpiId = item.kpi_id?.id;
+                if (!objectiveId || !kpiId) return;
+
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
+                        objective_month_item_id: objectiveId,
+                        objective_month_item_name: item.objective_month_item_id?.name || '',
+                        objective_month_item_code: item.objective_month_item_id?.code || '',
+                        kpi_assign_data: [],
+                    };
+                }
+
+                // Kiểm tra xem KPI này đã có trong group chưa
+                const existingKpi = groupedByObjective[objectiveId].kpi_assign_data.find(
+                    (kpi) => kpi.kpi_id?.id === kpiId
+                );
+
+                if (!existingKpi) {
+                    // Tính tổng assign_amount cho KPI này từ tất cả employees
+                    const totalAmount = items
+                        .filter((i) => 
+                            i.objective_month_item_id?.id === objectiveId && 
+                            i.kpi_id?.id === kpiId
+                        )
+                        .reduce((sum, i) => sum + (i.assign_amount || 0), 0);
+
+                    // Thêm KPI mới vào group
+                    groupedByObjective[objectiveId].kpi_assign_data.push({
+                        kpi_id: item.kpi_id || {},
+                        assign_ratio: item.kpi_id?.ratio || 0,
+                        assign_amount: item.kpi_id?.ratio || 0,
+                        amount: totalAmount, // Tổng assign_amount từ tất cả employees
+                    });
+                }
+            });
+
+            // Convert object thành array
+            const listKPI = Object.values(groupedByObjective);
+
+            // Lấy unique employees từ items
+            const employeeMap = new Map();
+            items.forEach((item) => {
+                if (item.employee_id && !employeeMap.has(item.employee_id.id)) {
+                    employeeMap.set(item.employee_id.id, {
+                        id: item.employee_id.id,
+                        name: item.employee_id.name || '',
+                        code: item.employee_id.code || '',
+                        is_manager: item.is_manager_kpi || false,
+                        position: item.employee_id.position || {},
+                    });
+                }
+            });
+            const employees = Array.from(employeeMap.values());
+
+            return { listKPI, employees, items }; // Trả về items để populate vào form
         }
-    ]);
+
+        // Trường hợp không có id (tạo mới): lấy từ kpiListData và employeeListData
+        if (!id) {
+            // Lấy listKPI từ kpiListData (response đã đúng format)
+            const listKPI = (kpiListData && Array.isArray(kpiListData)) ? kpiListData : [];
+
+            // Lấy employees từ employeeListData
+            const employees = (employeeListData && Array.isArray(employeeListData))
+                ? employeeListData.map((emp) => ({
+                    id: emp.id,
+                    name: emp.name || '',
+                    code: emp.code || '',
+                    is_manager: emp.is_manager || false,
+                    position: emp.position || {},
+                }))
+                : [];
+
+            return { listKPI, employees };
+        }
+
+        return { listKPI: [], employees: [] };
+    }, [id, employeeAssignDetail, employeeListData, kpiListData]);
+
+    // Update state khi mappedData thay đổi
+    useEffect(() => {
+        if (mappedData.listKPI.length > 0 || mappedData.employees.length > 0) {
+            setListKPI(mappedData.listKPI);
+            setEmployees(mappedData.employees);
+        }
+    }, [mappedData]);
+
+    // Populate data vào form khi ở mode view (có id và có items từ API)
+    useEffect(() => {
+        if (id && mappedData.items && tableRef?.current?.populateFormData) {
+            tableRef.current.populateFormData(mappedData.items);
+        }
+    }, [id, mappedData.items, tableRef]);
+
+    // Populate data từ upgradeData (isUpgrade=1) vào form
+    useEffect(() => {
+        if (!id && upgradeData?.current_version_data?.items && tableRef?.current?.populateFormData) {
+            // Map items từ upgradeData về format tương tự mappedData.items
+            const upgradeItems = upgradeData.current_version_data.items.map((item) => ({
+                id: item.id,
+                kpi_id: item.kpi_id,
+                objective_month_item_id: item.objective_month_item_id,
+                employee_id: item.employee_id,
+                assign_amount: item.assign_amount,
+                is_kpi_assigned: item.is_kpi_assigned,
+                is_manager_kpi: item.is_manager_kpi,
+                is_employee_kpi: item.is_employee_kpi,
+                job_standard: item.job_standard,
+            }));
+            
+            tableRef.current.populateFormData(upgradeItems);
+        }
+    }, [id, upgradeData, tableRef]);
+
+    // Set breadcrumb dựa trên mode
+    useEffect(() => {
+        const breadcrumbItems = [
+            { label: 'EWG', path: '/home-page' },
+            { label: 'Danh sách', path: PATH_ROUTE.employeeAssignConfig },
+        ];
+
+        if (id) {
+            if (isEditMode) {
+                // Mode chỉnh sửa: bỏ qua "Chi tiết", đi thẳng từ "Danh sách" sang "Chỉnh sửa"
+                breadcrumbItems.push({
+                    label: 'Chỉnh sửa phân bổ chỉ tiêu cá nhân',
+                });
+            } else {
+                // Mode xem chi tiết
+                breadcrumbItems.push({
+                    label: 'Chi tiết phân bổ chỉ tiêu cá nhân',
+                    path: `${PATH_ROUTE.createEmployeeAssignConfig}/${id}`,
+                });
+            }
+        } else {
+            // Mode tạo mới
+            breadcrumbItems.push({
+                label: 'Tạo mới phân bổ chỉ tiêu cá nhân',
+            });
+        }
+
+        dispatch(settingCommonAction.setBreadcrumb(breadcrumbItems));
+
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch, id, isEditMode]);
+
+    // Xác định title cho Header
+    const headerTitle = useMemo(() => {
+        // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
+        if (!id) {
+            return 'Phân bổ chỉ tiêu cá nhân';
+        }
+        // Nếu là view hoặc chỉnh sửa (có id): lấy từ name trong employeeAssignDetail
+        return employeeAssignDetail?.name || 'Phân bổ chỉ tiêu cá nhân';
+    }, [id, employeeAssignDetail?.name]);
 
     return (
         <MainLayout>
+            <LoadingHelper 
+                openDialog={
+                    isLoadingDetail || 
+                    isLoadingEmployeeList || 
+                    isLoadingKpiList || 
+                    isLoadingUpgrade
+                } 
+            />
             <Box className='target-allocation'>
-                <Header title="Phân bổ chỉ tiêu" />
+                <Header 
+                    title={headerTitle} 
+                    status={id ? (employeeAssignDetail?.state || null) : null}
+                />
 
-                <Filter />
+                <Filter 
+                    periodName={
+                        !id 
+                            ? finalQueryParams.period_name 
+                            : (employeeAssignDetail?.monthly_period_id?.description || '')
+                    }
+                    departmentName={
+                        !id 
+                            ? finalQueryParams.department_name 
+                            : (employeeAssignDetail?.department_id?.name || '')
+                    }
+                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.name || '') : ''}
+                    versionCode={id ? (employeeAssignDetail?.version || '') : ''}
+                />
 
                 <Box className='wrap-content'>
                     <Box className='wrap-table'>
                         <TableTargetAllocation
+                            ref={tableRef}
                             listKPI={listKPI}
                             employees={employees}
+                            isViewMode={!!id && !isEditMode}
+                            existingItems={id ? (mappedData.items || []) : []}
                         />
 
-                        <Footer />
+                        <Footer 
+                            tableRef={tableRef}
+                            queryParams={finalQueryParams}
+                            id={id}
+                            history={history}
+                            employeeAssignDetail={employeeAssignDetail}
+                            isEditMode={isEditMode}
+                            setIsEditMode={setIsEditMode}
+                            upgradeData={upgradeData}
+                        />
                     </Box>
                 </Box>
             </Box>
         </MainLayout>
-    )
+    );
 }

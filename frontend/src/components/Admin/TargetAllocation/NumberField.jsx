@@ -84,6 +84,7 @@ const NumberField = ({
                     style: {
                         textAlign: center ? 'center' : 'left',
                         cursor: disabled ? 'auto' : 'text',
+                        color: disabled ? 'black' : '',
                     },
                 }}
                 style={{

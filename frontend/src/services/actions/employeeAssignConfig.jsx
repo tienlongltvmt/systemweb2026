@@ -59,3 +59,134 @@ export const deleteEmployeeAssignActionFailed = (error) => ({
     },
 });
 
+export const getEmployeeAssignDetailAction = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_ASSIGN_DETAIL,
+    payload: {
+        params,
+    },
+});
+
+export const getEmployeeAssignDetailSuccess = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_ASSIGN_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getEmployeeAssignDetailFailed = (error) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_ASSIGN_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getEmployeeListDataAction = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_LIST_DATA,
+    payload: {
+        params,
+    },
+});
+
+export const getEmployeeListDataSuccess = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_LIST_DATA_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getEmployeeListDataFailed = (error) => ({
+    type: employeeAssignConfigTypes.FETCH_EMPLOYEE_LIST_DATA_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getKpiListAction = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_KPI_LIST,
+    payload: {
+        params,
+    },
+});
+
+export const getKpiListSuccess = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_KPI_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getKpiListFailed = (error) => ({
+    type: employeeAssignConfigTypes.FETCH_KPI_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const createEmployeeAssignAction = (params, history, callback) => ({
+    type: employeeAssignConfigTypes.CREATE_EMPLOYEE_ASSIGN,
+    payload: {
+        params,
+        history,
+        callback,
+    },
+});
+
+export const createEmployeeAssignSuccess = (params) => ({
+    type: employeeAssignConfigTypes.CREATE_EMPLOYEE_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const createEmployeeAssignFailed = (error) => ({
+    type: employeeAssignConfigTypes.CREATE_EMPLOYEE_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const updateEmployeeAssignAction = (params, history, callback) => ({
+    type: employeeAssignConfigTypes.UPDATE_EMPLOYEE_ASSIGN,
+    payload: {
+        params,
+        history,
+        callback,
+    },
+});
+
+export const updateEmployeeAssignSuccess = (params) => ({
+    type: employeeAssignConfigTypes.UPDATE_EMPLOYEE_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const updateEmployeeAssignFailed = (error) => ({
+    type: employeeAssignConfigTypes.UPDATE_EMPLOYEE_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const confirmEmployeeAssignAction = (params, callback) => ({
+    type: employeeAssignConfigTypes.CONFIRM_EMPLOYEE_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const confirmEmployeeAssignActionSuccess = (params) => ({
+    type: employeeAssignConfigTypes.CONFIRM_EMPLOYEE_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const confirmEmployeeAssignActionFailed = (error) => ({
+    type: employeeAssignConfigTypes.CONFIRM_EMPLOYEE_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
