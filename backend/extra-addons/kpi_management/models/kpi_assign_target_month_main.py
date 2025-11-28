@@ -310,12 +310,14 @@ class KPIAssignTargetMonthMain(models.Model):
                 data.append(item.kpi_id.get_detail())
         return data
 
-    def action_create(self, data, submit=False):
+    def action_create(self, data, submit=False, upgrade=False):
         monthly_period_id = data.get('monthly_period_id', False)
         department_id = data.get('department_id', False)
         action_case = self.check_create(department_id, monthly_period_id)
-        if action_case.get('case', 0) != 3:
+        if not upgrade and action_case.get('case', 0) != 3:
             raise ValidationError('Không thể tạo mới Bảng giao việc chi tiết!')
+        if upgrade and action_case.get('case', 0) != 2:
+            raise ValidationError('Không thể nâng phiên bản Bảng giao việc chi tiết!')
         create_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
