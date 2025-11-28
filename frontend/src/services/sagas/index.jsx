@@ -44,6 +44,7 @@ import { watchKpiList } from './kpiList';
 import { watchTeamLeaderKpi } from './teamLeaderKpiSaga';
 import { watchEmployeeAssignConfig } from './employeeAssignConfig';
 import { watchReviewDetail } from './reviewDetail';
+import { watchRequestAssign } from './requestAssign';
 
 function* rootSaga() {
     yield fork(watchForgot);
@@ -89,6 +90,7 @@ function* rootSaga() {
     yield fork(watchTeamLeaderKpi);
     yield fork(watchEmployeeAssignConfig);
     yield fork(watchReviewDetail);
+    yield fork(watchRequestAssign);
 }
 
 export default rootSaga;

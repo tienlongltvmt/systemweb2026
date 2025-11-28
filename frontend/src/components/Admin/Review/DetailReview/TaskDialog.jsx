@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { userForAssignment } from '@services/apis/department';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/kpiListApi';
+import { getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/requestAssignApi';
 import { useLocation } from 'react-router-dom';
 
 export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate }) {

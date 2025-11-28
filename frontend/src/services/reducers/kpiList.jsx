@@ -352,16 +352,6 @@ const reducer = (state = initialState, action) => {
                 detailKPI: action.payload.params,
             };
         }
-
-        case kpiListTypes.FETCH_REQUEST_ASSIGN_LIST: {
-            return {
-                ...state,
-                status: {
-                    ...statusDefault,
-                    isLoadingGetList: true,
-                },
-            };
-        }
         default:
             return state;
     }

@@ -65,18 +65,6 @@ export default function PopupSelectYear(props) {
     useEffect(() => {
         setValue('monthly_period_id', null);
     }, [selectedTerm, setValue]);
-
-    // Reset form khi dialog đóng
-    // useEffect(() => {
-    //     if (!open) {
-    //         reset({
-    //             term: null,
-    //             unit: null,
-    //             monthly_period_id: null,
-    //         });
-    //     }
-    // }, [open, reset]);
-
     // Hàm đóng dialog
     const handleCloseDialog = () => {
         reset({

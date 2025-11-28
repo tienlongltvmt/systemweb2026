@@ -1,0 +1,65 @@
+import { toastFail } from '@commons/utils';
+import { fetchError } from '@services/actions/common';
+import {
+    checkCreateObjectiveFailed,
+    checkCreateObjectiveSuccess,
+} from '@services/actions/requestAssign';
+import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
+import {
+    checkCreateObjectiveApi,
+    getRequestAssignListApi,
+} from '@services/apis/requestAssignApi';
+import {
+    CHECK_CREATE_OBJECTIVE,
+    FETCH_REQUEST_ASSIGN_LIST
+} from '@services/types/requestAssign';
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+function* actionGetRequestAssignList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestAssignListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getTargetListSuccess(data.result));
+            } else {
+                yield put(getTargetListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCheckCreateObjective(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(checkCreateObjectiveApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(checkCreateObjectiveFailed(data));
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(data?.result?.DATA);
+                yield put(checkCreateObjectiveSuccess(data.result));
+            } else {
+                console.log('Saga - API failed:', data.result);
+                yield put(checkCreateObjectiveFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        console.error('Saga - Error:', error);
+        yield put(checkCreateObjectiveFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+export function* watchRequestAssign() {
+    yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
+    yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
+}

@@ -282,45 +282,4 @@ export const submitProfileFailed = (error) => ({
     },
 });
 
-export const getRequestAssignListAction = (params) => ({
-    type: kpiListTypes.FETCH_REQUEST_ASSIGN_LIST,
-    payload: {
-        params,
-    },
-});
-export const getRequestAssignListSuccess = (params) => ({
-    type: kpiListTypes.FETCH_REQUEST_ASSIGN_SUCCESS,
-    payload: {
-        params,
-    },
-});
-export const getRequestAssignListFailed = (error) => ({
-    type: kpiListTypes.FETCH_REQUEST_ASSIGN_FAILED,
-    payload: {
-        error,
-    },
-});
-
-export const checkCreateObjective = (params, callback) => ({
-    type: kpiListTypes.CHECK_CREATE_OBJECTIVE,
-    payload: {
-        params,
-        callback,
-    },
-});
-
-export const checkCreateObjectiveSuccess = (params) => ({
-    type: kpiListTypes.CHECK_CREATE_OBJECTIVE_SUCCESS,
-    payload: {
-        params,
-    },
-});
-
-export const checkCreateObjectiveFailed = (error) => ({
-    type: kpiListTypes.CHECK_CREATE_OBJECTIVE_FAILED,
-    payload: {
-        error,
-    },
-});
-
 

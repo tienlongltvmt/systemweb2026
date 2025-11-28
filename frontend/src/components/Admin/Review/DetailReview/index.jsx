@@ -12,7 +12,7 @@ import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
-import { createRequestAssignApi, getRequestListApi } from '@services/apis/kpiListApi';
+import { createRequestAssignApi, getRequestListApi } from '@services/apis/requestAssignApi';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 

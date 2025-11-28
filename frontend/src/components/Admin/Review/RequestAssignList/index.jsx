@@ -12,29 +12,25 @@ import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import _ from 'lodash';
 import * as yup from 'yup';
 import './index.scss';
 import {
-    createObjective,
-    deleteTargetAction,
-    createNewVersion,
+    deleteTargetAction
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
-import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
-import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
+import { getUserInfoAruze } from '@commons/storage';
+import { COMPONENT_TYPE, DELETE_TYPE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
-import { checkCreateObjective, getRequestAssignListAction } from '@services/actions/kpiList';
+import { checkCreateObjective, getRequestAssignListAction } from '@services/actions/requestAssign';
 
 export default function RequestAssignList() {
     const history = useHistory();
     const userInfo = getUserInfoAruze();
-    const userProfile = getUserProfileLogin();
     const dispatch = useDispatch();
     const currentYear = new Date().getFullYear();
     const schema = yup.object().shape({
@@ -51,11 +47,7 @@ export default function RequestAssignList() {
 
     const {
         formState: { errors },
-        handleSubmit,
-        control,
         setValue: setFormValue,
-        getValues,
-        watch,
     } = useForm({
         resolver: yupResolver(schema),
         defaultValues: {
@@ -96,8 +88,6 @@ export default function RequestAssignList() {
         yearly_period_year: null,
     });
     const [existingObjectiveData, setExistingObjectiveData] = useState(null);
-
-    // const [openNewTargetModal, setOpenNewTargetModal] = useToggle(false);
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -312,33 +302,6 @@ export default function RequestAssignList() {
         });
     };
 
-    const handleClosePopupChooseEditType = () => {
-        setOpenPopupChooseEditType(false);
-        setExistingObjectiveData(null);
-    };
-
-    // Handler tạo version mới
-    const handleCreateNewVersion = (upgradeData) => {
-        const callback = (responseData) => {
-            history.push({
-                pathname: `${PATH_ROUTE.createRequestAssign}/${responseData.record.id}`,
-                search: `?monthly_period_id=${responseData.record.monthly_period_id.id}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
-                state: {
-                    componentType: COMPONENT_TYPE.EDIT,
-                    editType: upgradeData.params.edit_type, // Lưu loại chỉnh sửa
-                    departmentInfo: {
-                        department_id: responseData.record.department_id.id,
-                        department_name: responseData.record.department_id.name,
-                        department_code: responseData.record.department_id.code,
-                        yearly_period_year: responseData.record.yearly_period_id.year,
-                    },
-                },
-            });
-        };
-
-        dispatch(createNewVersion({ params: upgradeData, callback }));
-    };
-
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
@@ -465,45 +428,6 @@ export default function RequestAssignList() {
         setCanSearchWithUnit(true);
     }, []);
 
-    const getStateByRootId = (data, id) => {
-        return data.find((item) => item.id === id)?.state || null;
-    };
-
-    const handleContinue = React.useMemo(
-        () =>
-            _.throttle(
-                (data) => {
-                    const callback = (id) => {
-                        history.push({
-                            pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
-                            state: {
-                                componentType: COMPONENT_TYPE.CREATE,
-                                yearlyGoal: data?.yearlyGoal,
-                                state: STATE.DRAFF,
-                            },
-                        });
-
-                        setOpenSelectYearModal(false);
-                        // setOpenNewTargetModal(false);
-                    };
-
-                    const params = {
-                        login: userInfo.login,
-                        params: {
-                            data: {
-                                year: Number(data?.yearlyGoal),
-                                department_id: userInfo.department_id,
-                            },
-                        },
-                    };
-                    dispatch(createObjective({ params, callback }));
-                },
-                2000,
-                { trailing: false }
-            ),
-        []
-    );
-
     const handleClickRow = (id, request_id, row) => {
         console.log('[TargetList] handleClickRow - row:', row);
         // Navigate đến màn preview
@@ -530,13 +454,6 @@ export default function RequestAssignList() {
             handleSearch();
         };
         dispatch(deleteTargetAction({ params, callback }));
-    };
-
-    const handleYearBlur = (fieldName, value) => {
-        const numericValue = Number(value);
-        if (!Number.isNaN(numericValue) && numericValue < currentYear) {
-            setFormValue(fieldName, currentYear);
-        }
     };
 
     return (

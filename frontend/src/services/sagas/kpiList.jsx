@@ -2,8 +2,6 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import { UNIT_TYPE } from '@components/KPIBoardManagement/constant';
 import { fetchError } from '@services/actions/common';
 import {
-    checkCreateObjectiveFailed,
-    checkCreateObjectiveSuccess,
     createAssignedTargetsFailed,
     createAssignedTargetsSuccess,
     createAssignmentTableFailed,
@@ -29,9 +27,7 @@ import {
     submitProfileFailed,
     submitProfileSuccess,
 } from '@services/actions/kpiList';
-import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
-    checkCreateObjectiveApi,
     createAssignedTargetsApi,
     createAssignmentTableApi,
     deleteApi,
@@ -45,14 +41,12 @@ import {
     getKpiListApi,
     getListUnitApi,
     getMemberGroupKpiApi,
-    getRequestAssignListApi,
     submitAssignedTargetsApi,
     submitProfileApi,
     updateAssignedTargetsApi,
 } from '@services/apis/kpiListApi';
 import { fetchListKpiDashboardApi } from '@services/apis/teamLeaderKpiApi';
 import {
-    CHECK_CREATE_OBJECTIVE,
     CREATE_ASSIGNED_TARGETS,
     CREATE_ASSIGNMENT_TABLE,
     DELETE_KPI,
@@ -62,7 +56,6 @@ import {
     FETCH_GROUP_KPI_LIST,
     FETCH_KPI_LIST,
     FETCH_MEMBER_GROUP_KPI_LIST,
-    FETCH_REQUEST_ASSIGN_LIST,
     FETCH_UNIT_LIST,
     GET_CLONE_KPI,
     GET_DETAIL_KPI,
@@ -433,50 +426,6 @@ function* asubmitProfileKpi(action) {
     }
 }
 
-function* actionGetRequestAssignList(action) {
-    try {
-        const { params } = action.payload;
-        const response = yield call(getRequestAssignListApi, params);
-        const { status, data } = response;
-        if (status === 200) {
-            if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getTargetListSuccess(data.result));
-            } else {
-                yield put(getTargetListFailed(data.result));
-                yield put(fetchError(data.result));
-            }
-        }
-    } catch (error) {
-        yield put(fetchError(error));
-    }
-}
-
-function* actionCheckCreateObjective(action) {
-    try {
-        const { params, callback } = action.payload.params;
-        const response = yield call(checkCreateObjectiveApi, params);
-        const { status, data } = response;
-        if (status === 200) {
-            if (data && data.result.RESULT === 'ERROR') {
-                toastFail(data?.result.MESSAGE);
-                yield put(checkCreateObjectiveFailed(data));
-                yield put(fetchError(data));
-            } else if (data && data.result.RESULT === 'SUCCESS') {
-                callback && callback(data?.result?.DATA);
-                yield put(checkCreateObjectiveSuccess(data.result));
-            } else {
-                console.log('Saga - API failed:', data.result);
-                yield put(checkCreateObjectiveFailed(data.result));
-                yield put(fetchError(data.result));
-            }
-        }
-    } catch (error) {
-        console.error('Saga - Error:', error);
-        yield put(checkCreateObjectiveFailed(error));
-        yield put(fetchError(error));
-    }
-}
-
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -491,6 +440,4 @@ export function* watchKpiList() {
     yield takeLatest(DETAIL_KPI, actionDetailKpi);
     yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
     yield takeLatest(SUBMIT_PROFILE_KPI, asubmitProfileKpi);
-    yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
-    yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
 }

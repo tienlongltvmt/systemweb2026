@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { GanttSidebar } from './GanttSidebar';
 import { GanttTimeline } from './GanttTimeline';
 import './index.scss';
@@ -183,10 +183,7 @@ const GanttPreview = ({
 }) => {
     // Transform treeData sang format Gantt
     const tree = useMemo(() => {
-        console.log('GanttPreview expandedState:', expandedState);
-        const result = transformToGanttFormat(treeData, planPeriod, expandedState || {});
-        console.log('GanttPreview transformed tree:', JSON.stringify(result, null, 2));
-        return result;
+        return transformToGanttFormat(treeData, planPeriod, expandedState || {});
     }, [treeData, planPeriod, expandedState]);
     
     const [searchTerm, setSearchTerm] = useState('');

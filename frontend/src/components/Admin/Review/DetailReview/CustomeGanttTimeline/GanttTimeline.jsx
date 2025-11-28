@@ -3,13 +3,13 @@ import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
-import { createReviewDetailAction, updateReviewDetailAction } from '@actions/reviewDetail';
+import { createReviewDetailAction } from '@actions/reviewDetail';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
 import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
-import { getEmployeeListApi, getRequestAssignDetailApi, getRequestListApi } from '@services/apis/kpiListApi';
+import { getEmployeeListApi, getRequestAssignDetailApi } from '@services/apis/requestAssignApi';
 import { toastFail } from '@commons/utils';
 import { getUserInfoAruze } from '@commons/storage';
 
@@ -28,7 +28,6 @@ export const GanttTimeline = ({
     const { control } = useForm();
     const { id } = useParams();
     const dispatch = useDispatch();
-    const isCreate = !id;
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
