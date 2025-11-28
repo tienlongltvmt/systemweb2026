@@ -3,15 +3,23 @@ import { fetchError } from '@services/actions/common';
 import {
     checkCreateObjectiveFailed,
     checkCreateObjectiveSuccess,
+    getRequestListSuccess,
+    getRequestListFailed,
+    createRequestAssignSuccess,
+    createRequestAssignFailed,
 } from '@services/actions/requestAssign';
 import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
     checkCreateObjectiveApi,
     getRequestAssignListApi,
+    getRequestListApi,
+    createRequestAssignApi,
 } from '@services/apis/requestAssignApi';
 import {
     CHECK_CREATE_OBJECTIVE,
-    FETCH_REQUEST_ASSIGN_LIST
+    FETCH_REQUEST_ASSIGN_LIST,
+    GET_REQUEST_LIST,
+    CREATE_REQUEST_ASSIGN
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -59,7 +67,50 @@ function* actionCheckCreateObjective(action) {
     }
 }
 
+function* actionGetRequestList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestListSuccess(data.result.DATA));
+            } else {
+                yield put(getRequestListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(getRequestListFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(createRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(createRequestAssignSuccess(data.result));
+                callback && callback(data.result);
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi lưu giao việc chi tiết');
+                yield put(createRequestAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi lưu giao việc chi tiết');
+        yield put(createRequestAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
+    yield takeLatest(GET_REQUEST_LIST, actionGetRequestList);
+    yield takeLatest(CREATE_REQUEST_ASSIGN, actionCreateRequestAssign);
 }

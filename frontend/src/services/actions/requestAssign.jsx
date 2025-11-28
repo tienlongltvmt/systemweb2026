@@ -38,3 +38,42 @@ export const checkCreateObjectiveFailed = (error) => ({
         error,
     },
 });
+
+export const getRequestList = (params) => ({
+    type: requestAssignTypes.GET_REQUEST_LIST,
+    payload: {
+        params,
+    },
+});
+export const getRequestListSuccess = (data) => ({
+    type: requestAssignTypes.GET_REQUEST_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getRequestListFailed = (error) => ({
+    type: requestAssignTypes.GET_REQUEST_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const createRequestAssign = (params, callback) => ({
+    type: requestAssignTypes.CREATE_REQUEST_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const createRequestAssignSuccess = (data) => ({
+    type: requestAssignTypes.CREATE_REQUEST_ASSIGN_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const createRequestAssignFailed = (error) => ({
+    type: requestAssignTypes.CREATE_REQUEST_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});

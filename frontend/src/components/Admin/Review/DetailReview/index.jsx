@@ -2,6 +2,7 @@ import React, { useEffect, useState, useMemo, useRef } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
+import * as requestAssignAction from '@services/actions/requestAssign';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -11,8 +12,7 @@ import './index.scss';
 import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastFail } from '@commons/utils';
-import { createRequestAssignApi, getRequestListApi } from '@services/apis/requestAssignApi';
+import { toastFail, toastSuccess } from '@commons/utils';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -93,9 +93,11 @@ export default function DetailReview() {
         return [...Object.values(parentMap), ...rootTasks];
     };
 
-    const getRequestList = async (keyword = '') => {
-        try {
-            const response = await getRequestListApi({
+    const requestListData = useSelector((state) => state.requestAssign?.requestListData);
+
+    const getRequestList = (keyword = '') => {
+        dispatch(
+            requestAssignAction.getRequestList({
                 login: userInfo?.login,
                 params: {
                     filter_conditions: {
@@ -104,9 +106,13 @@ export default function DetailReview() {
                         assign_department_id: departmentInfo?.department_id,
                     },
                 },
-            });
+            }),
+        );
+    };
 
-            const apiData = response?.data?.result?.DATA;
+    useEffect(() => {
+        if (requestListData && Array.isArray(requestListData)) {
+            const apiData = requestListData;
             if (apiData && Array.isArray(apiData)) {
                 const mapData = [
                     {
@@ -163,10 +169,8 @@ export default function DetailReview() {
                 setExpandedItems(newExpandedState);
                 setRequestList(mapData);
             }
-        } catch (error) {
-            toastFail('Đã có lỗi khi lấy danh sách công việc');
         }
-    };
+    }, [requestListData]);
 
     const dynamicPlanPeriod = useMemo(() => {
         if (!requestList || requestList.length === 0) return planPeriod;
@@ -424,32 +428,34 @@ export default function DetailReview() {
 
     const reviewDetails = useSelector(state => state.reviewDetail.reviewDetails);
 
-    const handleSave = async () => {
-        try {
-            const items = Object.values(reviewDetails);
-            const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
-            const response = await createRequestAssignApi({
-                login: userInfo?.login,
-                params: {
-                    data: {
-                        code: code,
-                        name: code,
-                        version: code,
-                        monthly_period_id: departmentInfo.monthly_period_id,
-                        kpi_employee_id: kpi_employee_id,
-                        kpi_plan_id: kpi_plan_id,
-                        department_id: departmentInfo.department_id,
-                        items,
-                        reassign_data: [],
+    const handleSave = () => {
+        const items = Object.values(reviewDetails);
+        const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
+        dispatch(
+            requestAssignAction.createRequestAssign(
+                {
+                    login: userInfo?.login,
+                    params: {
+                        data: {
+                            code,
+                            name: code,
+                            version: code,
+                            monthly_period_id: departmentInfo.monthly_period_id,
+                            kpi_employee_id,
+                            kpi_plan_id,
+                            department_id: departmentInfo.department_id,
+                            items,
+                            reassign_data: [],
+                        },
                     },
                 },
-            });
-            if (response?.data?.result?.RESULT === 'ERROR') {
-                toastFail('Đã có lỗi khi lưu giao việc chi tiết');
-            }
-        } catch (error) {
-            toastFail('Đã có lỗi khi lưu giao việc chi tiết');
-        }
+                (result) => {
+                    if (result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Lưu giao việc chi tiết thành công');
+                    }
+                },
+            ),
+        );
     };
 
     return (
@@ -963,49 +969,8 @@ export default function DetailReview() {
                             Lưu nháp
                         </Box>
                         <Box
-                            onClick={async () => {
-                                const items = [];
-                                requestList.forEach(category => {
-                                    category.month_items?.forEach(monthItem => {
-                                        monthItem.requests?.forEach(request => {
-                                            if (request.children?.length > 0) {
-                                                request.children.forEach(child => {
-                                                    items.push({
-                                                        kpi_id: child.target?.id || child.kpi_id,
-                                                        report_period_id: child.period?.id || 1,
-                                                        objective_month_item_id: monthItem.id,
-                                                        request_id: child.id
-                                                    });
-                                                });
-                                            } else if (request.type !== 'cms') {
-                                                items.push({
-                                                    kpi_id: request.target?.id || request.kpi_id,
-                                                    report_period_id: request.period?.id || 1,
-                                                    objective_month_item_id: monthItem.id,
-                                                    request_id: request.id
-                                                });
-                                            }
-                                        });
-                                    });
-                                });
-
-                                const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
-                                await createRequestAssignApi({
-                                    login: userInfo?.login,
-                                    params: {
-                                        data: {
-                                            code,
-                                            name: code,
-                                            version: code,
-                                            monthly_period_id: departmentInfo.monthly_period_id,
-                                            kpi_employee_id,
-                                            kpi_plan_id,
-                                            department_id: departmentInfo.department_id,
-                                            items,
-                                            reassign_data: []
-                                        }
-                                    }
-                                });
+                            onClick={() => {
+                                console.log('Xác nhận clicked');
                             }}
                             style={{
                                 padding: `${generateClamp(8)} ${generateClamp(16)}`,

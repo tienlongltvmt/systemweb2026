@@ -18,6 +18,7 @@ const initialState = {
     detailKPI: {},
     type: '',
     updateDetail: {},
+    requestListData: [],
 };
 const statusDefault = {
     isLoading: false,
@@ -33,6 +34,36 @@ const reducer = (state = initialState, action) => {
                     ...statusDefault,
                     isLoadingGetList: true,
                 },
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_LIST: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+                requestListData: [],
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_LIST_SUCCESS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                requestListData: action.payload?.data,
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_LIST_FAILED: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                errors: action.payload.error,
             };
         }
         default:
