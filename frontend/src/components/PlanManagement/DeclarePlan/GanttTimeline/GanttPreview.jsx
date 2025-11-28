@@ -84,9 +84,9 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                 }
 
                 const hasChildren = request.children && request.children.length > 0;
-                // Build assignee text với user_id.email
-                const assigneeText = request.user_id?.email 
-                    ? `${request.name_request || request.name} - ${request.user_id.email}`
+                // Build assignee text với user_id.name
+                const assigneeText = request.user_id?.name 
+                    ? `${request.name_request || request.name} - ${request.user_id.name}`
                     : (request.name_request || request.name);
 
                 const node = {
@@ -100,6 +100,10 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                         title: `${request.name} - ${request.name_request}`,
                         startDate: startDate.format('YYYY-MM-DD'),
                         endDate: endDate.format('YYYY-MM-DD'),
+                        // Lưu date_assigned gốc
+                        date_assigned: request.date_assigned 
+                            ? moment(request.date_assigned).format('YYYY-MM-DD') 
+                            : null,
                         assignee: assigneeText,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
                     }

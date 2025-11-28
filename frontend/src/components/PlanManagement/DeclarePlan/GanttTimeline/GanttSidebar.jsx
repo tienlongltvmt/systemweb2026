@@ -31,7 +31,7 @@ export const GanttSidebar = ({
     // Format dates cho level >= 2 (cấp 3 trở đi)
     const formatDate = (dateStr) => {
       if (!dateStr) return '';
-      return moment(dateStr).format('DD/MM');
+      return moment(dateStr).format('DD/MM/YYYY');
     };
 
     const showDates = level >= 2;
