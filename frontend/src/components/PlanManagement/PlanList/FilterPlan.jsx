@@ -18,7 +18,6 @@ import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import { useTranslation } from 'react-i18next';
-import SelectSearch from './SelectSearch';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import {
     convertDataListDescriptionYear,
@@ -65,15 +64,6 @@ export default function FilterPlan(props) {
         };
     }, [selectedTerm?.value, selectedTerm?.id]);
     
-    // Advanced filter states
-    const [createUsersData, setCreateUsersData] = useState([]);
-    const [isSearching, setIsSearching] = useState(false);
-    const [createUsersPage, setCreateUsersPage] = useState(1);
-    const [createUsersHasMore, setCreateUsersHasMore] = useState(true);
-    const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
-    const [createUserQuery, setCreateUserQuery] = useState('');
-    const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
-    
     // Popover states
     const filterButtonRef = useRef(null);
     const [anchorEl, setAnchorEl] = useState(null);
@@ -88,8 +78,18 @@ export default function FilterPlan(props) {
 
     useEffect(() => {
         getDepartments();
-        loadInitialUsers();
     }, []);
+
+    // Đồng bộ searchParams.createUser với form value khi component mount hoặc khi searchParams thay đổi từ bên ngoài
+    useEffect(() => {
+        if (searchParams.createUser !== undefined) {
+            const currentFormValue = watch('createUser');
+            // Chỉ cập nhật nếu giá trị khác nhau để tránh vòng lặp
+            if (JSON.stringify(currentFormValue) !== JSON.stringify(searchParams.createUser)) {
+                setValue('createUser', searchParams.createUser);
+            }
+        }
+    }, [searchParams.createUser, setValue, watch]);
 
     useEffect(() => {
         if (Array.isArray(unitData)) {
@@ -116,29 +116,28 @@ export default function FilterPlan(props) {
         }
     }, [unitData]);
 
-    // Load initial user list
-    const loadInitialUsers = () => {
-        const payloadUsers = {
-            data: {
-                login: userInfo.login,
-                params: { limit: 100, page: 1 },
-            },
-            key: 'res.users',
-            method: 'get_users',
+    // Build params cho createUser API - luôn load 20 records mỗi lần
+    const buildCreateUserParams = useMemo(() => {
+        return (page, limit, search) => {
+            return {
+                limit: 20, // Luôn load 20 records
+                page: page,
+                ...(search ? { name: search } : {}), // Thêm name nếu có search
+            };
         };
-        commonApi(payloadUsers).then((res) => {
-            const records = res?.data?.result?.DATA?.records || [];
-            const lst = records.map((val) => ({
+    }, []);
+
+    // Transform data cho createUser
+    const transformCreateUserData = useMemo(() => {
+        return (response) => {
+            const records = response?.data?.result?.DATA?.records || [];
+            return records.map((val) => ({
                 id: val.id,
                 value: val.id,
                 label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
             }));
-            setCreateUsersData(lst);
-            setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-            setCreateUsersPage(1);
-            setCreateUsersHasMore(records.length >= 100);
-        });
-    };
+        };
+    }, []);
 
     const getDepartments = (inputValue) => {
         const params = {
@@ -210,101 +209,16 @@ export default function FilterPlan(props) {
         getDepartments(inputValue);
     };
 
-    // Handler tìm kiếm người tạo
-    const onChangeSearchHandler = async ({ fieldName, inputValue }) => {
-        if (!inputValue || inputValue.trim() === '') {
-            if (fieldName === 'createUser') {
-                setCreateUserQuery('');
-                setCreateUsersPage(1);
-                setCreateUsersHasMore(true);
-            }
-            return;
-        }
-        setIsSearching(true);
-        try {
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        name: inputValue,
-                        limit: 20,
-                        page: 1,
-                    },
-                },
-                key: 'res.users',
-                method: 'get_users',
-            };
-            const res = await commonApi(payload);
-            const records = res?.data?.result?.DATA?.records || [];
-            const lst = records.map((val) => ({
-                id: val.id,
-                value: val.id,
-                label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
-            }));
-            if (fieldName === 'createUser') {
-                setCreateUsersData(lst);
-                setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-                setCreateUserQuery(inputValue.trim());
-                setCreateUsersPage(1);
-                setCreateUsersHasMore(records.length >= 50);
-            }
-        } catch (err) {
-            console.error('Search user error:', err);
-        }
-        setIsSearching(false);
+    // Handler cho người tạo - SelectWithPagination sẽ tự quản lý search và pagination
+    const onChangeCreateUser = (val) => {
+        setCanSearchWhenSelectOption(true);
+        setSearchParams((prev) => ({
+            ...prev,
+            createUser: val,
+        }));
+        // Đồng bộ với form value
+        setValue('createUser', val);
     };
-
-    // Load more users khi scroll
-    const handleLoadMoreUsers = async (fieldName) => {
-        if (fieldName === 'createUser') {
-            if (createUsersLoadingMore || !createUsersHasMore) return;
-            setCreateUsersLoadingMore(true);
-            try {
-                const nextPage = createUsersPage + 1;
-                const hasQuery = createUserQuery && createUserQuery.trim() !== '';
-                const limit = hasQuery ? 50 : 100;
-                const payload = {
-                    data: {
-                        login: userInfo.login,
-                        params: {
-                            ...(hasQuery ? { name: createUserQuery } : {}),
-                            limit,
-                            page: nextPage,
-                        },
-                    },
-                    key: 'res.users',
-                    method: 'get_users',
-                };
-                const res = await commonApi(payload);
-                const records = res?.data?.result?.DATA?.records || [];
-                setTotalRecordCreateUser(res?.data?.result?.DATA?.total_records || 0);
-                const more = records.map((val) => ({
-                    id: val.id,
-                    value: val.id,
-                    label: val.name && val.work_email ? `${val.name} (${val.work_email})` : val.name,
-                }));
-                setCreateUsersData((prev) => {
-                    const map = new Map(prev.map((u) => [u.id, u]));
-                    more.forEach((u) => map.set(u.id, u));
-                    return Array.from(map.values());
-                });
-                setCreateUsersPage(nextPage);
-                setCreateUsersHasMore(records.length >= limit);
-            } catch (e) {
-                console.error('Load more createUser error:', e);
-            }
-            setCreateUsersLoadingMore(false);
-        }
-    };
-
-    // Handler scroll với throttle
-    const onScrollLoadMore = _.throttle((fieldName, distance) => {
-        if (distance <= 12) {
-            handleLoadMoreUsers(fieldName);
-        }
-    }, 400);
-
-    const debouncedOnChangeSearch = useMemo(() => _.debounce(onChangeSearchHandler, 500), [userInfo.login]);
 
     // Popover handlers
     const handleClick = () => {
@@ -344,6 +258,7 @@ export default function FilterPlan(props) {
         };
         setValue('term', null);
         setValue('plan', null);
+        setValue('createUser', []);
     };
 
     const handleApplyAdvancedFilter = () => {
@@ -496,32 +411,23 @@ export default function FilterPlan(props) {
                 <Box sx={{ width: '100%' }}>
                     <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
                         <Box flex={1}>
-                            <Controller
+                            <SelectWithPagination
                                 name="createUser"
+                                error={errors?.createUser || ''}
                                 control={control}
-                                render={({ field }) => (
-                                    <SelectSearch
-                                        {...field}
-                                        control={control}
-                                        isMulti
-                                        label="Người tạo"
-                                        placeholder="Tất cả"
-                                        value={searchParams.createUser}
-                                        dataOption={createUsersData}
-                                        handleChange={(val) => {
-                                            setSearchParams(prev => ({
-                                                ...prev,
-                                                createUser: val,
-                                            }));
-                                        }}
-                                        onChangeSearch={debouncedOnChangeSearch}
-                                        isSearching={isSearching}
-                                        onScroll={onScrollLoadMore}
-                                        isLoadMore={createUsersLoadingMore}
-                                        labelMarginBottom={12}
-                                        totalRecord={totalRecordCreateUser}
-                                    />
-                                )}
+                                isMulti
+                                label="Người tạo"
+                                placeholder="Tất cả"
+                                value={searchParams.createUser}
+                                handleChange={onChangeCreateUser}
+                                labelMarginBottom={12}
+                                apiConfig={{
+                                    key: 'res.users',
+                                    method: 'get_users',
+                                    transformData: transformCreateUserData,
+                                    buildParams: buildCreateUserParams,
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người tạo'
+                                }}
                             />
                         </Box>
 

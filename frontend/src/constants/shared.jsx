@@ -571,6 +571,23 @@ export const convertPlanningPeriod = (listData = []) =>
         data: item,
 }));
 
+export const convertReportPeriod = (listData = []) =>
+    listData.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: `[${item.code}] - ${item.description}`,
+        data: item,
+}));
+
+export const convertEmployeeList = (listData = []) =>
+    listData.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: item.name,
+        email: item.email,
+        data: item,
+}));
+
 
 export const listDefaultDocumentType = [
     {

@@ -132,10 +132,19 @@ import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
+import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 export const ADMIN_ROUTES = [
+    {
+        id: 1029,
+        pathRoute: PATH_ROUTE.workReportList,
+        name: 'Danh sách báo cáo công việc',
+        exact: true,
+        module: 'admin',
+        component: WorkReportList,
+    },
     {
         id: 1026,
         pathRoute: PATH_ROUTE.employeeAssignConfig,
@@ -203,23 +212,12 @@ export const ADMIN_ROUTES = [
 
     {
         id: 1019,
-        pathRoute: `${PATH_ROUTE.targetAllocation}/:id`,
+        pathRoute: `${PATH_ROUTE.createEmployeeAssignConfig}/:id?`,
         name: 'Chi tiết phân bổ chỉ tiêu',
         exact: true,
         module: 'admin',
         component: TargetAllocation,
     },
-
-    {
-        id: 1020,
-        pathRoute: `${PATH_ROUTE.targetAllocation}`,
-        name: 'Tạo mới phân bổ chỉ tiêu',
-        exact: true,
-        module: 'admin',
-        component: TargetAllocation,
-    },
-
-
     {
         id: 1017,
         pathRoute: PATH_ROUTE.gantChart,

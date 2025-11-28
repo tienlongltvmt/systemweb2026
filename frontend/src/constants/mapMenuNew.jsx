@@ -30,6 +30,7 @@ import iconMenuChecked from '@assets/IconMenuChecked';
 
 export const MAP_MENU_KEY = {
     CONFIGURATION_BIDDING: 'CONFIGURATION_BIDDING',
+    REQUEST_KPI_REPORT: 'REQUEST_KPI_REPORT',
     CONTACT_LIST: 'CONTACT_LIST', // Danh bạ
     REQUEST_DASHBOARD: 'REQUEST_DASHBOARD', // Thống ke
     REQUEST_LOOKUP: 'REQUEST_LOOKUP', //Tra cứu công việc
@@ -98,6 +99,7 @@ export const MAP_MENU_KEY = {
     REQUEST_MASTER_DATA: 'REQUEST_MASTER_DATA', // Master data
     REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
     PERSONNEL_PROFILE: 'PERSONNEL_PROFILE', // Hồ sơ nhân sự
+    WORK_REPORT_LIST: 'WORK_REPORT_LIST', // Báo cáo công việc
 };
 
 export const MAP_MENU_OBJECT = {
@@ -521,5 +523,12 @@ export const MAP_MENU_OBJECT = {
         pathRoute: PATH_ROUTE.kpiRequests,
         label: 'Duyệt',
         key: MAP_MENU_KEY.KPI_REQUESTS,
+    },
+    [MAP_MENU_KEY.REQUEST_KPI_REPORT]: {
+        pathRoute: PATH_ROUTE.workReportList,
+        label: 'Báo cáo công việc',
+        iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
+        iconDark: iconMenu.ICON_DARK_REPORT,
+        key: MAP_MENU_KEY.REQUEST_KPI_REPORT,
     },
 };
