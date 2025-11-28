@@ -109,10 +109,10 @@ export default makeStyles(() => ({
     maxWidth: '100%',
   },
 
-  // Desktop/Tablet: luôn 2 cột
+  // Desktop/Tablet: luôn 3 cột
   desktopContent: {
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
+    gridTemplateColumns: '1fr 1fr 1fr',
     gap: 20,
   },
 
