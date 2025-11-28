@@ -324,6 +324,24 @@ const TableTargetAllocation = forwardRef(
                 const targetValueNum = parseValue(warningValue);
                 const totalValueNum = parseValue(totalFromEmployees);
 
+                // Validate: Nếu giá trị = 0, phải có ít nhất 1 employee được check "giao chỉ tiêu"
+                if (targetValueNum === 0) {
+                    const hasKpiAssigned = employees?.some((emp) => {
+                        const empId = emp?.id ?? emp?.code;
+                        const isKpiAssignedFieldName = 
+                            `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                        return allFormValues[isKpiAssignedFieldName] === true;
+                    });
+
+                    if (!hasKpiAssigned) {
+                        const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                        errors.push({
+                            kpiName,
+                            message: 'cần chọn giao chỉ tiêu cho ít nhất 1 nhân viên',
+                        });
+                    }
+                }
+
                 // Validate: Giá trị < Tổng giá trị
                 if (targetValueNum > 0 && totalValueNum >= 0 && targetValueNum < totalValueNum) {
                     const kpiName = item?.kpi_id?.kpi_name || 'KPI';
@@ -408,11 +426,91 @@ const TableTargetAllocation = forwardRef(
         });
     };
 
+    // Function để lấy data cho popup tổng quan
+    const getOverviewData = () => {
+        const allFormValues = getValues();
+        const rows = [];
+        const employeeColumns = [];
+
+        // Tạo danh sách columns từ employees
+        employees?.forEach((emp) => {
+            const empId = emp?.id ?? emp?.code;
+            const empName = emp?.name || emp?.code || '';
+            employeeColumns.push({
+                key: `emp_${empId}`,
+                label: empName,
+            });
+        });
+
+        // Duyệt qua tất cả KPI để tạo rows
+        listKPI?.forEach((group) => {
+            const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+
+            kpiAssignData.forEach((item) => {
+                const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
+                const kpiName = item?.kpi_id?.kpi_name || '';
+                const targetValue = item?.amount || 0; // Giá trị từ API
+
+                // Parse giá trị từ API
+                const parseValue = (val) => {
+                    if (!val || val === '') return 0;
+                    const cleanVal = String(val).replace(/%/g, '').trim();
+                    const num = parseFloat(cleanVal);
+                    return Number.isNaN(num) ? 0 : num;
+                };
+
+                const targetValueNum = parseValue(targetValue);
+
+                // Tính tổng giá trị giao từ các input
+                let totalAssigned = 0;
+                const rowData = {
+                    id: `kpi_${itemKey}`,
+                    kpiName: kpiName,
+                };
+
+                employees?.forEach((emp) => {
+                    const empId = emp?.id ?? emp?.code;
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+
+                    const assignAmount = allFormValues[fieldName];
+                    const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
+
+                    if (targetValueNum === 0) {
+                        // Nếu giá trị = 0, hiển thị checkbox (true/false)
+                        rowData[`emp_${empId}`] = isKpiAssigned;
+                    } else {
+                        // Nếu giá trị > 0, hiển thị số lượng giao
+                        const numericAmount = 
+                        assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))
+                            ? Number(assignAmount)
+                            : 0;
+                        rowData[`emp_${empId}`] = numericAmount;
+                        totalAssigned += numericAmount;
+                    }
+                });
+
+                // Lấy giá trị từ cột "Giá trị" (item?.amount) để hiển thị trong cột "% Hoàn thành"
+                // Parse giá trị từ API để hiển thị (giữ nguyên format như trong API)
+                rowData.total = targetValue; // Lấy giá trị từ item?.amount (cột "Giá trị" ở bên trái)
+
+                rows.push(rowData);
+            });
+        });
+
+        return {
+            columns: employeeColumns,
+            rows: rows,
+        };
+    };
+
     // Expose function để parent component có thể gọi
     useImperativeHandle(ref, () => ({
         collectFormData,
         validateFormData,
         populateFormData,
+        getOverviewData,
     }));
 
     const handleToggleGroup = (groupId) => {
