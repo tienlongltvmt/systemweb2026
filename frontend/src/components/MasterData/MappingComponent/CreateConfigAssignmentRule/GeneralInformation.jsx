@@ -5,6 +5,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import _ from "lodash";
 
 import SelectFieldSearch from "@commons/SelectFieldSearch";
+import SelectWithPagination from "@commons/Pagination/components/SelectWithPagination";
 import { TextFieldDefault } from "@helpers/index";
 import { axiosBodyToAPI } from "@services/axiosServices";
 import { API_END_POINT } from "@services/types/apiEndPoint";
@@ -73,8 +74,6 @@ function GeneralInformation(props, ref) {
 
     // ------------------ STATE ------------------
     const [unit, setUnit] = useState("");
-    const [units, setUnits] = useState([]);
-    const [unitOrigins, setUnitOrigins] = useState([]);
 
     const [functionTask, setFunctionTask] = useState("");
     const [functionTasks, setFunctionTasks] = useState([]);
@@ -110,14 +109,6 @@ function GeneralInformation(props, ref) {
             page: 1,
             limit: 100,
         };
-        const departmentParam = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: { keyword: "" },
-                page: 1,
-                limit: 100,
-            },
-        };
         const counterUnitIdParam = {
             login: userInfo.login,
             params: {
@@ -128,18 +119,13 @@ function GeneralInformation(props, ref) {
         };
 
         const topicRequest = axiosBodyToAPI("POST", `${API_END_POINT}/v2/request_types/list`, topicParam);
-        const departmentRequest = axiosBodyToAPI(
-            "POST",
-            `${API_END_POINT}/v2/common/hr.department/get_contact_department_list`,
-            departmentParam,
-        );
         const counterUnitRequest = axiosBodyToAPI(
             "POST",
             `${API_END_POINT}/v2/common/request.artifact.counter.unit/get_list`,
             counterUnitIdParam,
         );
 
-        Promise.all([topicRequest, departmentRequest, counterUnitRequest])
+        Promise.all([topicRequest, counterUnitRequest])
             .then((res) => {
                 if (res[0]?.data?.result?.RESULT === "SUCCESS") {
                     const data = convertDataList(res[0]?.data?.result?.DATA || []);
@@ -148,11 +134,6 @@ function GeneralInformation(props, ref) {
                 }
                 if (res[1]?.data?.result?.RESULT === "SUCCESS") {
                     const data = convertDataList(res[1]?.data?.result?.DATA?.records || []);
-                    setUnits(data);
-                    setUnitOrigins(data);
-                }
-                if (res[2]?.data?.result?.RESULT === "SUCCESS") {
-                    const data = convertDataList(res[2]?.data?.result?.DATA?.records || []);
                     setValueCounterUnitId(data);
                     setValueCounterUnitIdOrigins(data);
                 }
@@ -388,7 +369,7 @@ function GeneralInformation(props, ref) {
                 <Collapse in={isExpanded}>
                     <Grid container spacing={3}>
                         <Grid item xs={12} md={4}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 name="unit"
                                 require
                                 error={_.get(errors, "unit", "")}
@@ -396,9 +377,31 @@ function GeneralInformation(props, ref) {
                                 label="Đơn vị"
                                 placeholder="Chọn đơn vị"
                                 value={unit}
-                                setValue={setUnit}
-                                dataOption={unitOrigins}
+                                handleChange={(val) => {
+                                    setUnit(val);
+                                    setValue("unit", val);
+                                }}
                                 labelMarginBottom={12}
+                                filter_conditions={{
+                                    hierarchy: true,
+                                }}
+                                apiConfig={{
+                                    key: 'hr.department',
+                                    method: 'get_contact_department_list',
+                                    transformData: (response) => {
+                                        const { data = {} } = response;
+                                        const dataDepartment = data?.result?.DATA?.records || [];
+                                        return convertDataList(dataDepartment);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        filter_conditions: {
+                                            keyword: search ? search : '',
+                                        },
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Grid>
 

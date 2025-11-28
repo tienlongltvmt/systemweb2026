@@ -214,7 +214,14 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
               ))}
 
               {chunks.map((chunk, i) => {
-                // Format dates để hiển thị
+                // Format dates để hiển thị trong tooltip (DD/MM/YYYY)
+                const formatDateForTooltip = (dateStr) => {
+                  if (!dateStr) return '';
+                  const d = new Date(dateStr);
+                  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                };
+                
+                // Format dates để hiển thị trên bar (DD/MM)
                 const formatDate = (dateStr) => {
                   if (!dateStr) return '';
                   const d = new Date(dateStr);
@@ -224,6 +231,15 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                 const startDateText = formatDate(node.task.startDate);
                 const endDateText = formatDate(node.task.endDate);
                 const dateRangeText = `${startDateText} - ${endDateText}`;
+                
+                // Format tooltip: "Tên - [DD/MM/YYYY - DD/MM/YYYY]"
+                // Dùng date_assigned nếu có, nếu không thì dùng startDate
+                const dateForTooltip = node.task.date_assigned || node.task.startDate;
+                const startDateTooltip = formatDateForTooltip(dateForTooltip);
+                const endDateTooltip = formatDateForTooltip(node.task.endDate);
+                const tooltipText = node.title 
+                  ? `${node.title} - [${startDateTooltip} - ${endDateTooltip}]`
+                  : `${node.task.title || node.task.assignee} - [${startDateTooltip} - ${endDateTooltip}]`;
                 
                 // Level 0 và 1: Chỉ hiển thị tên
                 // Level 2+: Hiển thị tên + ngày tháng
@@ -247,7 +263,7 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                       lineHeight: showDates ? '1.3' : 'normal',
                       gap: '4px'
                     }}
-                    title={showDates ? `${node.task.assignee} (${dateRangeText})` : node.task.assignee}
+                    title={tooltipText}
                   >
                     {/* Icon cho task bắt đầu trước kỳ */}
                     {node.task.isStartedBeforePeriod && (
