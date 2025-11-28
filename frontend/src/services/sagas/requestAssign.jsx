@@ -7,6 +7,8 @@ import {
     getRequestListFailed,
     createRequestAssignSuccess,
     createRequestAssignFailed,
+    getRequestAssignDetailSuccess,
+    getRequestAssignDetailFailed,
 } from '@services/actions/requestAssign';
 import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
@@ -14,12 +16,14 @@ import {
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
+    getRequestAssignDetailApi,
 } from '@services/apis/requestAssignApi';
 import {
     CHECK_CREATE_OBJECTIVE,
     FETCH_REQUEST_ASSIGN_LIST,
     GET_REQUEST_LIST,
-    CREATE_REQUEST_ASSIGN
+    CREATE_REQUEST_ASSIGN,
+    GET_REQUEST_ASSIGN_DETAIL
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -108,9 +112,31 @@ function* actionCreateRequestAssign(action) {
     }
 }
 
+function* actionGetRequestAssignDetail(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestAssignDetailApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestAssignDetailSuccess(data.result.DATA));
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi lấy chi tiết bảng giao việc');
+                yield put(getRequestAssignDetailFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi lấy chi tiết bảng giao việc');
+        yield put(getRequestAssignDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
     yield takeLatest(GET_REQUEST_LIST, actionGetRequestList);
     yield takeLatest(CREATE_REQUEST_ASSIGN, actionCreateRequestAssign);
+    yield takeLatest(GET_REQUEST_ASSIGN_DETAIL, actionGetRequestAssignDetail);
 }

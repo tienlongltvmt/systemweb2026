@@ -12,11 +12,8 @@ import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
 export const columns = (
-    clickDeleteButton,
     targetList,
-    handleEditTargets,
-    handleClickVersion,
-    submissionCode
+    handleEditTargets
 ) => [
     {
         id: 1,
@@ -53,10 +50,6 @@ export const columns = (
                 handleEditTargets(event);
             };
 
-            const handleDeleteTarget = (event) => {
-                clickDeleteButton(event.id);
-            };
-
             const getRootElement = (data, id) => {
                 return data.find((item) => item.id === id) || null;
             };
@@ -86,15 +79,8 @@ export const columns = (
                     <ButtonIcon
                         iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
                         titleTooltip='Xóa bản ghi'
-                        onClick={() => handleDeleteTarget(row)}
                         isDisabled={isDisabled}
                     />
-
-                    {/* <ButtonIcon
-                        iconSvg={icons?.ExportExcelV2}
-                        titleTooltip='Xuất tệp'
-                        onClick={() => handleExportExcel(row)}
-                    /> */}
                 </Box>
             );
         },
@@ -131,7 +117,6 @@ export const columns = (
         render: (row) => {
             return (
                 <Box
-                    onClick={() => handleClickVersion && handleClickVersion(row)}
                     style={{
                         color: '#005FAF',
                         cursor: 'pointer',

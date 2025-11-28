@@ -3,14 +3,13 @@ import { Box, Typography } from '@material-ui/core';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { statusTarget } from '@constants/options';
+import { statusAssign } from '@constants/options';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { getUnitListActionTarget } from '@services/actions/targetList';
 import _ from 'lodash';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
 import CustomPopover from '@newCommon/CustomPopover';
@@ -18,22 +17,18 @@ import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import SelectSearch from './SelectSearch';
-import { getServiceInfoApi } from '@services/apis/config';
 import {
-    convertDataList,
     convertDataListDescription,
-    convertDataListDetail,
     convertDataListDescriptionYear
 } from '@constants/shared';
 import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 
-export default function FilterTargetList(props) {
+export default function FilterAssignList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const userInfo = getUserInfoAruze();
     
     const {
         formState: { errors },
-        handleSubmit,
         control,
     } = useForm({
         resolver: yupResolver({}),
@@ -42,12 +37,8 @@ export default function FilterTargetList(props) {
             createUser: [],
         },
     });
-    const dispatch = useDispatch();
     const unitData = useSelector((state) => state?.targetList?.unitData);
-    const [page, setPage] = useState(1);
     const [listDataUnit, setListDataUnit] = useState([]);
-    const [listDataService, setListDataService] = useState([]);
-    const [listDataYearlyPeriod, setListDataYearlyPeriod] = useState([]);
     
     // Advanced filter states
     const [createUsersData, setCreateUsersData] = useState([]);
@@ -404,7 +395,7 @@ export default function FilterTargetList(props) {
                                 label='Trạng thái'
                                 placeholder='Tất cả'
                                 value={searchParams.status}
-                                dataOption={statusTarget}
+                                dataOption={statusAssign}
                                 labelMarginBottom={12}
                                 handleChange={onChangeStatus}
                             />

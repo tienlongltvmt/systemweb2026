@@ -16,7 +16,6 @@ const HeaderSearch = (props) => {
 
     useEffect(() => {
         const handleEnterKey = (event) => {
-            console.log(event)
             if (event.code === 'Enter' || event.code === 'NumpadEnter') {
                 const target = event.target;
                 const isTextarea = target.tagName === 'TEXTAREA';
@@ -27,7 +26,7 @@ const HeaderSearch = (props) => {
                 event.preventDefault();
 
                 if (typeof actionSearchAttribute === 'function') {
-                  actionSearchAttribute();
+                    actionSearchAttribute();
                 }
             }
         };
@@ -46,11 +45,11 @@ const HeaderSearch = (props) => {
             <Grid container className={classes.headerSelect}>
                 <Box>
                     <InputSearchComponent
-                    title="Thuộc tính"
-                    placeholder="Nhập mã hoặc tên" 
-                    isShowIconSearch={false} 
-                    handleOnChange={_.debounce(handleOnChange,100)}
-                    labelMarginBottom={12}
+                        title="Thuộc tính"
+                        placeholder="Nhập mã hoặc tên"
+                        isShowIconSearch={false}
+                        handleOnChange={_.debounce(handleOnChange,100)}
+                        labelMarginBottom={12}
                     />
                 </Box>
                 <SelectFieldSearch

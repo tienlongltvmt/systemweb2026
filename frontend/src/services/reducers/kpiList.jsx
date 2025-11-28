@@ -19,7 +19,7 @@ const initialState = {
     unitData: [],
     detailKPI: {},
     type: '',
-    updateDetail: {},
+    updateDetail: {}
 };
 const statusDefault = {
     isLoading: false,
@@ -27,6 +27,7 @@ const statusDefault = {
     isLoadingChild: false,
 };
 const reducer = (state = initialState, action) => {
+
     switch (action.type) {
         case kpiListTypes.SET_ASSIGN_TYPE: {
             return {
@@ -36,6 +37,7 @@ const reducer = (state = initialState, action) => {
         }
         //target list
         case kpiListTypes.FETCH_KPI_LIST: {
+
             return {
                 ...state,
                 status: {
@@ -89,6 +91,7 @@ const reducer = (state = initialState, action) => {
                 unitData: [],
             };
         }
+
 
         case kpiListTypes.EXPORT_EXCEL: {
             return {
@@ -168,6 +171,7 @@ const reducer = (state = initialState, action) => {
                 kpiGroupList: [],
             };
         }
+
 
         case kpiListTypes.CREATE_ASSIGNMENT_TABLE: {
             return {
@@ -308,6 +312,7 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.DELETE_V1_KPI_SUCCESS: {
+
             return {
                 ...state,
                 status: statusDefault,
@@ -332,6 +337,7 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.SUBMIT_PROFILE_KPI_SUCCESS: {
+
             return {
                 ...state,
                 status: statusDefault,

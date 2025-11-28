@@ -1,7 +1,7 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import { createReviewDetailAction } from '@actions/reviewDetail';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
@@ -9,9 +9,9 @@ import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
 import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
-import { getEmployeeListApi, getRequestAssignDetailApi } from '@services/apis/requestAssignApi';
-import { toastFail } from '@commons/utils';
+import { getEmployeeListApi } from '@services/apis/requestAssignApi';
 import { getUserInfoAruze } from '@commons/storage';
+import * as requestAssignAction from '@services/actions/requestAssign';
 
 export const GanttTimeline = ({
     tree = [],
@@ -33,30 +33,28 @@ export const GanttTimeline = ({
     const [selectedTask, setSelectedTask] = useState(null);
     const [newTaskList, setNewTaskList] = useState([]);
     const [tasks, setTasks] = useState(tree);
-    const [requestAssignDetail, setRequestAssignDetail] = useState([]);
     const userInfo = getUserInfoAruze();
+    const requestAssignDetailData = useSelector((state) => state.requestAssign?.requestAssignDetail);
+    const [requestAssignDetail, setRequestAssignDetail] = useState([]);
 
-    const getRequestAssignDetail = async () => {
-        try {
-            const response = await getRequestAssignDetailApi({
+    const getRequestAssignDetail = () => {
+        dispatch(
+            requestAssignAction.getRequestAssignDetail({
                 login: userInfo?.login,
                 id: id,
-            });
-
-            const apiData = response?.data?.result?.DATA;
-            if (response?.data?.result?.RESULT === 'SUCCESS') {
-                setRequestAssignDetail(apiData?.items);
-            } else {
-                toastFail(response?.data?.result?.MESSAGE || 'Đã có lỗi khi lấy chi tiết bảng giao việc');
-            }
-        } catch (error) {
-            toastFail('Đã có lỗi khi lấy chi tiết bảng giao việc');
-        }
+            }),
+        );
     };
 
     useEffect(() => {
         setTasks(tree);
     }, [tree]);
+
+    useEffect(() => {
+        if (requestAssignDetailData) {
+            setRequestAssignDetail(requestAssignDetailData?.items || []);
+        }
+    }, [requestAssignDetailData]);
 
     useEffect(() => {
         if (id !== 'null') {

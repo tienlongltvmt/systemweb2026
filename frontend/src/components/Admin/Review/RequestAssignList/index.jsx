@@ -1,25 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { useHistory } from 'react-router-dom';
-import { Box, Typography } from '@material-ui/core';
-import FilterTargetList from './FilterTargetList';
-import ActionTargetList from './ActionTargetList';
+import FilterAssignList from './FilterAssignList';
+import ActionAssignList from './ActionAssignList';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import CommonDialog from '@newCommon/Dialog';
-import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as yup from 'yup';
 import './index.scss';
-import {
-    deleteTargetAction
-} from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE, DELETE_TYPE } from '../constant';
+import { COMPONENT_TYPE } from '../constant';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
@@ -72,12 +66,9 @@ export default function RequestAssignList() {
     const [page, setPage] = React.useState(1);
     const [selected, setSelected] = useState([]);
 
-    const [openDeleteTargetModal, setOpenDeleteTargetModal] = useToggle(false);
     const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
     const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
     const [openConfirmModal2, setOpenConfirmModal2] = useToggle(false);
-    const [openPopupChooseEditType, setOpenPopupChooseEditType] = useToggle(false);
-    const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [idEdit, setIdEdit] = useState(null);
     const [paramUrlEdit, setParamUrlEdit] = useState({
         monthly_period_id: null,
@@ -142,7 +133,6 @@ export default function RequestAssignList() {
                     });
                     break;
                 case 2:
-                    // Lưu thông tin mục tiêu đã tồn tại
                     setExistingObjectiveData(responseData.current_version_data || null);
                     setOpenConfirmModal2(true);
                     setParamUrlEdit({
@@ -156,7 +146,7 @@ export default function RequestAssignList() {
                     });
                     break;
                 case 3:
-                    const draftKey = `draft_objective_${monthly_period_id}_${yearly_period_id}_${department_id}`;
+                    const draftKey = `draft_assign_${monthly_period_id}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
                     } catch (error) {
@@ -266,29 +256,6 @@ export default function RequestAssignList() {
         });
     };
 
-    const handleClickVersion = (row) => {
-        // Navigate đến màn preview
-        history.push({
-            pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
-            search: `?monthly_period_id=${row.monthly_period_id?.id}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
-            state: {
-                backUrl: PATH_ROUTE.targetList,
-            },
-        });
-    };
-
-    const submissionCode = (e, row) => {
-        e.stopPropagation();
-        if (row?.request_id?.id) {
-            window.open(
-                `${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${
-                    row.request_id.id
-                }`,
-                '_blank'
-            );
-        }
-    };
-
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
         setIdEdit(null);
@@ -375,21 +342,13 @@ export default function RequestAssignList() {
         dispatch(getRequestAssignListAction(params));
     };
 
-    const clickDeleteButton = (selectedId) => {
-        setItemIdToDelete(selectedId);
-        setOpenDeleteTargetModal();
-    };
-
     const cols = React.useMemo(
         () =>
             columns(
-                clickDeleteButton,
                 targetList,
                 handleEditTargets,
-                handleClickVersion,
-                submissionCode
             ),
-        [targetList, handleEditTargets, handleClickVersion, submissionCode]
+        [targetList, handleEditTargets]
     );
 
     useEffect(() => {
@@ -428,55 +387,25 @@ export default function RequestAssignList() {
         setCanSearchWithUnit(true);
     }, []);
 
-    const handleClickRow = (id, request_id, row) => {
-        console.log('[TargetList] handleClickRow - row:', row);
-        // Navigate đến màn preview
-        history.push({
-            pathname: `${PATH_ROUTE.previewTarget}/${row.id}`,
-            search: `?monthly_period_id=${row.monthly_period_id?.id}&yearly_period_id=${row.yearly_period_id?.id}&department_id=${row.department_id?.id}`,
-            state: {
-                backUrl: PATH_ROUTE.targetList,
-            },
-        });
-    };
-
-    const handleConfirmDeleteTarget = () => {
-        setOpenDeleteTargetModal();
-        const params = {
-            login: userInfo.login,
-            params: {
-                ids: [Number(itemIdToDelete)],
-                model_env: DELETE_TYPE.TARGET_NODE,
-            },
-        };
-
-        const callback = () => {
-            handleSearch();
-        };
-        dispatch(deleteTargetAction({ params, callback }));
-    };
-
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper
                 openDialog={loading || isLoadingClone || isLoadingGetList || isLoadingCreateTarget}
             />
-            <FilterTargetList
+            <FilterAssignList
                 handleSearch={handleSearch}
                 searchParams={searchParams}
                 setSearchParams={setSearchParams}
                 setCanSearchWhenSelectOption={setCanSearchWhenSelectOption}
             />
 
-            <ActionTargetList
-                title='Danh sách mục tiêu'
+            <ActionAssignList
+                title='Danh sách bảng giao việc'
                 handAddNew={handleOpenSelectYear}
-                // handAddNew={setOpenNewTargetModal}
             />
 
             <CustomizedGroupTable
                 defaultCollapse
-                handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
                 setSelected={setSelected}
@@ -523,47 +452,6 @@ export default function RequestAssignList() {
                 onOpenConfirm={handleOpenConfirm2}
                 existingData={existingObjectiveData}
             />
-
-            {/* Modal xác nhận xóa mục tiêu */}
-            <CommonDialog
-                open={openDeleteTargetModal}
-                onClose={setOpenDeleteTargetModal}
-                nameDialog=''
-                title='Thông báo'
-                icon={icons?.bigNoti}
-                maxWidth='xs'
-                paddingTitle='16px 16px 0 16px'
-                contentPadding='0'
-                actionsPadding='0 24px 20px 24px'
-                titleStyle={{
-                    margin: '20px 0 10px 0',
-                }}
-                primaryButton={{
-                    text: 'Xoá',
-                    variant: 'contained',
-                    onClick: handleConfirmDeleteTarget,
-                    width: '128px',
-                }}
-                secondaryButton={{
-                    text: 'Không',
-                    variant: 'outlined',
-                    onClick: setOpenDeleteTargetModal,
-                    width: '128px',
-                }}
-            >
-                <Box style={{ textAlign: 'center' }}>
-                    <Typography
-                        style={{
-                            color: '#151515',
-                            fontSize: '16px',
-                            fontWeight: 400,
-                            marginBottom: '16px',
-                        }}
-                    >
-                        Bạn có muốn xóa mục tiêu này không?
-                    </Typography>
-                </Box>
-            </CommonDialog>
         </MainLayout>
     );
 }

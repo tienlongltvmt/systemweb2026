@@ -77,3 +77,22 @@ export const createRequestAssignFailed = (error) => ({
         error,
     },
 });
+
+export const getRequestAssignDetail = (params) => ({
+    type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL,
+    payload: {
+        params,
+    },
+});
+export const getRequestAssignDetailSuccess = (data) => ({
+    type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getRequestAssignDetailFailed = (error) => ({
+    type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});

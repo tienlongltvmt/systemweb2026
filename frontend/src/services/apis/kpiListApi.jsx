@@ -27,15 +27,8 @@ import {
     API_UPDATE_ASSIGN,
     API_ASINGN_CREATE_REQUEST,
     API_ASIGN_CREATE_NEW_VERSION,
-    API_ASIGN_DELETE,
-    API_GET_REQUEST_LIST,
-    API_GET_EMPLOYEE_LIST,
-    API_GET_KPI_EMPLOYEE_LIST,
-    API_GET_REQUEST_ASSIGN_LIST,
-    API_CHECK_CREATE_OBJECTIVE_MONTH, API_GET_PERIOD_LIST, API_GET_REQUEST_DETAIL, API_GET_REQUEST_ASSIGN_DETAIL,
-    API_KPI_ACTION_CREATE, API_KPI_ACTION_UPDATE, API_KPI_ACTION_CONFIRM,
+    API_ASIGN_DELETE
 } from '@services/types/apiEndPoint';
-
 export const getKpiListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_KPI_LIST, data);
 };
@@ -72,13 +65,13 @@ export const createAssignmentTableApi = (data) => {
 };
 export const createAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_ASSIGNED_TARGET, data);
-};
+}
 export const updateAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_ASSIGNED_TARGET, data);
-};
+}
 export const submitAssignedTargetsApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_ASSIGNED_TARGET, data);
-};
+}
 export const getMemberGroupKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_MEMBER_GROUP_KPI_LIST, data);
 };
@@ -123,75 +116,35 @@ export const checkCreateKpiAssignApi = (data) => {
 // Danh sách KPI
 export const getListKpiApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_LIST_KPI, data);
-};
+}
 
 // Tạo bảng giao
 export const createAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_CREATE_ASSIGN, data);
-};
+}
 
 // Chi tiết bảng giao
 export const getDetailAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_ASSIGN_DETAIL, data);
-};
+}
 
 // Cập nhật bảng giao
 export const updateAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_ASSIGN, data);
-};
+}
 
 // Trình hiệu lực
 export const createRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_ASINGN_CREATE_REQUEST, data);
-};
+}
 
 
 // Tạo version mới
 export const createNewVersionApi = (data) => {
     return axiosBodyToAPI('POST', API_ASIGN_CREATE_NEW_VERSION, data);
-};
+}
 
 // Xóa bảng giao
 export const deleteAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_ASIGN_DELETE, data);
-};
-
-export const getRequestListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_REQUEST_LIST, data);
-};
-
-export const getEmployeeListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_EMPLOYEE_LIST, data);
-};
-
-export const getKPIEmployeeListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_KPI_EMPLOYEE_LIST, data);
-};
-
-export const getRequestAssignListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_REQUEST_ASSIGN_LIST, data);
-};
-
-export const checkCreateObjectiveApi = (data) => {
-    return axiosBodyToAPI('POST', API_CHECK_CREATE_OBJECTIVE_MONTH, data);
-};
-
-export const getPeriodListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_PERIOD_LIST, data);
-};
-
-export const getRequestAssignDetailApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_REQUEST_ASSIGN_DETAIL, data);
-};
-
-export const createRequestAssignApi = (data) => {
-    return axiosBodyToAPI('POST', API_KPI_ACTION_CREATE, data);
-};
-
-export const updateRequestAssignApi = (data) => {
-    return axiosBodyToAPI('POST', API_KPI_ACTION_UPDATE, data);
-};
-
-export const confirmRequestAssignApi = (data) => {
-    return axiosBodyToAPI('POST', API_KPI_ACTION_CONFIRM, data);
-};
+}

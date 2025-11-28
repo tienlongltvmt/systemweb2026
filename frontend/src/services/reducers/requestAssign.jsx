@@ -19,6 +19,7 @@ const initialState = {
     type: '',
     updateDetail: {},
     requestListData: [],
+    requestAssignDetail: null,
 };
 const statusDefault = {
     isLoading: false,
@@ -57,6 +58,36 @@ const reducer = (state = initialState, action) => {
             };
         }
         case requestAssignTypes.GET_REQUEST_LIST_FAILED: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                errors: action.payload.error,
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+                requestAssignDetail: null,
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL_SUCCESS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                requestAssignDetail: action.payload?.data || action.payload,
+            };
+        }
+        case requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL_FAILED: {
             return {
                 ...state,
                 status: {
