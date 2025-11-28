@@ -12,12 +12,38 @@ import {
     getEmployeeAssignListApi,
     getListUnitApi,
     deleteEmployeeAssignApi,
+    getEmployeeAssignDetailApi,
+    getEmployeeListDataApi,
+    getKpiListApi,
+    createEmployeeAssignApi,
+    updateEmployeeAssignApi,
+    confirmEmployeeAssignApi,
 } from '@services/apis/employeeAssignConfigApi';
 import {
     FETCH_EMPLOYEE_ASSIGN_LIST,
     FETCH_UNIT_LIST_EMPLOYEE_ASSIGN,
     DELETE_EMPLOYEE_ASSIGN,
+    FETCH_EMPLOYEE_ASSIGN_DETAIL,
+    FETCH_EMPLOYEE_LIST_DATA,
+    FETCH_KPI_LIST,
+    CREATE_EMPLOYEE_ASSIGN,
+    UPDATE_EMPLOYEE_ASSIGN,
+    CONFIRM_EMPLOYEE_ASSIGN,
 } from '@services/types/employeeAssignConfig';
+import {
+    getEmployeeAssignDetailSuccess,
+    getEmployeeAssignDetailFailed,
+    getEmployeeListDataSuccess,
+    getEmployeeListDataFailed,
+    getKpiListSuccess,
+    getKpiListFailed,
+    createEmployeeAssignSuccess,
+    createEmployeeAssignFailed,
+    updateEmployeeAssignSuccess,
+    updateEmployeeAssignFailed,
+    confirmEmployeeAssignActionSuccess,
+    confirmEmployeeAssignActionFailed,
+} from '@services/actions/employeeAssignConfig';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
 // Employee Assign List
@@ -96,9 +122,231 @@ function* actionDeleteEmployeeAssign(action) {
     }
 }
 
+// Get Employee Assign Detail
+function* actionGetEmployeeAssignDetail(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getEmployeeAssignDetailApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getEmployeeAssignDetailFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getEmployeeAssignDetailSuccess(data.result));
+            } else {
+                yield put(getEmployeeAssignDetailFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            yield put(getEmployeeAssignDetailFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        yield put(getEmployeeAssignDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+// Get Employee List Data
+function* actionGetEmployeeListData(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getEmployeeListDataApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getEmployeeListDataFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getEmployeeListDataSuccess(data.result));
+            } else {
+                yield put(getEmployeeListDataFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            yield put(getEmployeeListDataFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        yield put(getEmployeeListDataFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+// Get KPI List
+function* actionGetKpiList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getKpiListApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getKpiListFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getKpiListSuccess(data.result));
+            } else {
+                yield put(getKpiListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            yield put(getKpiListFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        yield put(getKpiListFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+// Create Employee Assign
+function* actionCreateEmployeeAssign(action) {
+    try {
+        const { params, history, callback } = action.payload;
+        const response = yield call(createEmployeeAssignApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(createEmployeeAssignFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Lưu nháp thành công');
+                const recordId = data?.result?.DATA?.record?.id;
+                yield put(createEmployeeAssignSuccess(data.result));
+                
+                // Nếu có callback, gọi callback với recordId
+                if (callback) {
+                    callback(recordId);
+                } else if (recordId && history) {
+                    // Nếu không có callback, redirect đến mode view với id
+                    history.push(`/request/create-employee-assign-config/${recordId}`);
+                }
+            } else {
+                const errorMsg = data?.result?.MESSAGE || 'Có lỗi xảy ra khi tạo bảng phân bổ chỉ tiêu';
+                toastFail(errorMsg);
+                yield put(createEmployeeAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            toastFail('Có lỗi xảy ra khi tạo bảng phân bổ chỉ tiêu');
+            yield put(createEmployeeAssignFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        const errorMsg = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra khi tạo bảng phân bổ chỉ tiêu';
+        toastFail(errorMsg);
+        yield put(createEmployeeAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+// Update Employee Assign
+function* actionUpdateEmployeeAssign(action) {
+    try {
+        const { params, history, callback } = action.payload;
+        const response = yield call(updateEmployeeAssignApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(updateEmployeeAssignFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Lưu nháp thành công');
+                yield put(updateEmployeeAssignSuccess(data.result));
+                
+                // Gọi callback nếu có (để chuyển sang mode view)
+                if (callback) {
+                    callback();
+                }
+            } else {
+                const errorMsg = data?.result?.MESSAGE || 'Có lỗi xảy ra khi cập nhật bảng phân bổ chỉ tiêu';
+                toastFail(errorMsg);
+                yield put(updateEmployeeAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            toastFail('Có lỗi xảy ra khi cập nhật bảng phân bổ chỉ tiêu');
+            yield put(updateEmployeeAssignFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        const errorMsg = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra khi cập nhật bảng phân bổ chỉ tiêu';
+        toastFail(errorMsg);
+        yield put(updateEmployeeAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+// Confirm Employee Assign
+function* actionConfirmEmployeeAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(confirmEmployeeAssignApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(confirmEmployeeAssignActionFailed(response || { error: 'Network error' }));
+            yield put(fetchError(response || { error: 'Network error' }));
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xác nhận thành công');
+                yield put(confirmEmployeeAssignActionSuccess(data.result));
+                
+                if (callback) {
+                    callback();
+                }
+            } else {
+                const errorMsg = data?.result?.MESSAGE || 'Có lỗi xảy ra khi xác nhận';
+                toastFail(errorMsg);
+                yield put(confirmEmployeeAssignActionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        } else {
+            toastFail('Có lỗi xảy ra khi xác nhận');
+            yield put(confirmEmployeeAssignActionFailed({ error: `HTTP ${status}` }));
+            yield put(fetchError({ error: `HTTP ${status}` }));
+        }
+    } catch (error) {
+        const errorMsg = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra khi xác nhận';
+        toastFail(errorMsg);
+        yield put(confirmEmployeeAssignActionFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchEmployeeAssignConfig() {
     yield takeLatest(FETCH_EMPLOYEE_ASSIGN_LIST, actionGetEmployeeAssignList);
     yield takeLatest(FETCH_UNIT_LIST_EMPLOYEE_ASSIGN, actionGetUnitList);
     yield takeLatest(DELETE_EMPLOYEE_ASSIGN, actionDeleteEmployeeAssign);
+    yield takeLatest(FETCH_EMPLOYEE_ASSIGN_DETAIL, actionGetEmployeeAssignDetail);
+    yield takeLatest(FETCH_EMPLOYEE_LIST_DATA, actionGetEmployeeListData);
+    yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
+    yield takeLatest(CREATE_EMPLOYEE_ASSIGN, actionCreateEmployeeAssign);
+    yield takeLatest(UPDATE_EMPLOYEE_ASSIGN, actionUpdateEmployeeAssign);
+    yield takeLatest(CONFIRM_EMPLOYEE_ASSIGN, actionConfirmEmployeeAssign);
 }
 
