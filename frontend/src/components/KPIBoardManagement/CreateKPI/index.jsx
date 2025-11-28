@@ -806,6 +806,14 @@ export default function CreateKPI() {
 
     /* Hàm xử lý tổng quan */
     const handleOverview = () => {
+        // Lấy dữ liệu mới nhất từ form trước khi hiển thị tổng quan
+        if (zoneLeftRef?.current) {
+            const formValues = zoneLeftRef.current.getFormValues();
+            if (formValues && Array.isArray(formValues) && formValues.length > 0) {
+                // Cập nhật objectivesData với dữ liệu mới nhất từ form
+                updateObjectivesDataWithFormValues(formValues);
+            }
+        }
         setIsOverview(true);
     }
 
