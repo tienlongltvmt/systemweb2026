@@ -27,6 +27,8 @@
         'views/kpi_employee.xml',
         'views/kpi_assign_target.xml',
         'views/kpi_report.xml',
+        'views/kpi_masterdata_assessment.xml',
+        'views/kpi_assessment.xml',
     ],
     'installable': True,
     'auto_install': False,

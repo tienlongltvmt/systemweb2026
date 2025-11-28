@@ -1,0 +1,51 @@
+/* Filter area styles */
+.filter-arrea {
+    margin-bottom: 16px;
+
+    .wrap-elm {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+
+        .group-input {
+            display: flex;
+            flex: 1;
+            gap: 12px;
+            align-items: flex-end;
+
+            > div {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+
+        .group-action {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-shrink: 0;
+        }
+    }
+}
+
+/* Header action styles */
+.header-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+
+    .block-title {
+        font-size: 24px;
+        font-weight: 600;
+        color: #151515;
+        margin: 0;
+    }
+
+    .action-ctrl {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+}

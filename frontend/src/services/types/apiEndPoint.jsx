@@ -430,3 +430,8 @@ export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assi
 
 // Xóa bảng giao
 export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
+
+// Báo cáo công việc
+export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
+export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;
+export const API_DELETE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_delete`;
