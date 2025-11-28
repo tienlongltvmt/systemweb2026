@@ -164,23 +164,20 @@ const ProfileComponent = (props) => {
                     <div className={classes.P16}>{dataUserProfile?.user_name}</div>
                   </div>
 
-                  <div className={classes.infoCard}>
-                    <div className={classes.P14}>Giới tính</div>
-                    <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
-                  </div>
+                  
 
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Email</div>
                     <div className={classes.P16}>{dataUserProfile?.work_email}</div>
                   </div>
 
-                  {
+                  {/* {
                     dataUserProfile?.user_code && 
                     <div className={classes.infoCard}>
                       <div className={classes.P14}>Mã nhân viên</div>
                       <div className={classes.P16}>{dataUserProfile?.user_code}</div>
                     </div>
-                  }
+                  } */}
                   {
                     dataUserProfile?.address && 
                     <div className={classes.infoCard}>
@@ -190,7 +187,7 @@ const ProfileComponent = (props) => {
                   }
                 </div>
 
-                {/* Cột phải */}
+                {/* Cột giữa */}
                 <div className={classes.infoGroup}>
                   <div className={classes.infoCard}>
                     <div className={classes.P14}>Ngày sinh</div>
@@ -203,6 +200,22 @@ const ProfileComponent = (props) => {
                     <div className={classes.P14}>SĐT cá nhân</div>
                     <div className={classes.P16}>{dataUserProfile?.mobile_phone}</div>
                   </div>
+
+                  {
+                    dataUserProfile?.personal_address && 
+                    <div className={classes.infoCard}>
+                      <div className={classes.P14}>Tạm trú trú</div>
+                      <div className={classes.P16}>{dataUserProfile?.personal_address}</div>
+                    </div>
+                  }
+                </div>
+                
+                {/* Cột phải */}
+                <div className={classes.infoGroup}>
+                    <div className={classes.infoCard}>
+                        <div className={classes.P14}>Giới tính</div>
+                        <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
+                    </div>
                 </div>
               </div>
 

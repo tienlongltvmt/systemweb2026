@@ -1116,7 +1116,7 @@ const NewWorkComponent = (props) => {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWH', path: '/home-page' },
-                { label: 'Giao việc', path: PATH_ROUTE.dashboard },
+                { label: 'Công việc', path: PATH_ROUTE.dashboard },
                 { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
             ])
         );
