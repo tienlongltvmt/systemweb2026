@@ -53,15 +53,23 @@ export default function EmployeeAssignConfigList() {
     const handleClickRow = (id) => {
         const isValidPlan = employeeAssignList?.find(item => item.id === id);
         if(isValidPlan){
-            // TODO: Navigate to detail page
-            // history.push({
-            //     pathname: `${PATH_ROUTE.employeeAssignConfig}/${id}`,
-            // });
+            // Navigate to detail page
+            history.push({
+                pathname: `${PATH_ROUTE.createEmployeeAssignConfig}/${id}`,
+            });
         }
     };
 
     const handleClickEdit = (id) => {
-        // TODO: Navigate to edit page
+        // Navigate to detail page với edit mode
+        const isValidPlan = employeeAssignList?.find(item => item.id === id);
+        if(isValidPlan){
+            // Navigate to detail page với query parameter edit=true để tự động vào edit mode
+            history.push({
+                pathname: `${PATH_ROUTE.createEmployeeAssignConfig}/${id}`,
+                search: '?edit=true',
+            });
+        }
         // history.push({
         //     pathname: `${PATH_ROUTE.employeeAssignConfig}/${id}/edit`,
         // });

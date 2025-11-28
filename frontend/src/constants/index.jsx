@@ -212,23 +212,12 @@ export const ADMIN_ROUTES = [
 
     {
         id: 1019,
-        pathRoute: `${PATH_ROUTE.targetAllocation}/:id`,
+        pathRoute: `${PATH_ROUTE.createEmployeeAssignConfig}/:id?`,
         name: 'Chi tiết phân bổ chỉ tiêu',
         exact: true,
         module: 'admin',
         component: TargetAllocation,
     },
-
-    {
-        id: 1020,
-        pathRoute: `${PATH_ROUTE.targetAllocation}`,
-        name: 'Tạo mới phân bổ chỉ tiêu',
-        exact: true,
-        module: 'admin',
-        component: TargetAllocation,
-    },
-
-
     {
         id: 1017,
         pathRoute: PATH_ROUTE.gantChart,
