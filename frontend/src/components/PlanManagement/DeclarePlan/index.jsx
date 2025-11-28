@@ -43,6 +43,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { useHistory } from 'react-router-dom';
 import { checkCreatePlanApi, updatePlanApi } from '@services/apis/planListApi';
+import { toastFail } from '@commons/utils';
 import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 import GanttPreview from './GanttTimeline/GanttPreview';
 import CommonDialog from '@newCommon/Dialog';
@@ -1008,10 +1009,16 @@ export default function DeclarePlan() {
                         }));
                         setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                     } else {
+                        // Hiển thị toast lỗi với message từ API
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                        toastFail(errorMessage);
                         setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                     }
                 })
                 .catch((error) => {
+                    console.error('Update plan error:', error);
+                    const errorMessage = error?.response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                    toastFail(errorMessage);
                     setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                 });
         } else if (isCreateMode) {
@@ -2139,6 +2146,25 @@ export default function DeclarePlan() {
     };
 
     /**
+     * Kiểm tra xem có thay đổi gì không (có công việc được kéo sang hoặc kéo về)
+     * @returns {boolean} true nếu có thay đổi, false nếu không có thay đổi
+     */
+    const hasAnyChanges = () => {
+        // Kiểm tra draftRequests có dữ liệu không (có công việc được kéo sang từ ListWork)
+        const hasDraftRequests = Object.keys(draftRequests).length > 0 && 
+            Object.values(draftRequests).some(requests => requests && requests.length > 0);
+        
+        // Kiểm tra removedFromMainleft có dữ liệu không (có công việc được kéo về ListWork)
+        const hasRemovedFromMainleft = removedFromMainleft && removedFromMainleft.size > 0;
+        
+        // Chỉ cần kiểm tra 2 điều kiện trên vì:
+        // - draftRequests: công việc mới được kéo sang (thay đổi mới)
+        // - removedFromMainleft: công việc được kéo về (thay đổi mới)
+        // movedRequestIds có thể chứa IDs từ data gốc, không phải thay đổi mới
+        return hasDraftRequests || hasRemovedFromMainleft;
+    };
+
+    /**
      * Tiếp tục trình hiệu lực sau khi user xác nhận trong popup cảnh báo
      */
     const continueSubmitForApproval = async (createRequestCallback, errorCallback) => {
@@ -2179,29 +2205,43 @@ export default function DeclarePlan() {
             // Dispatch create_plan action
             dispatch(addPlanAction({ params, callback, errorCallback: createPlanErrorCallback }));
         } else {
-            // Case: Đã có id → Gọi update_plan trước, sau đó gọi create_request
-            const params = {
-                login: userInfo.login,
-                id: Number(id),
-                params: {
-                    data: {
-                        items: planData.items // Chỉ gửi items khi update
+            // Case: Đã có id → Kiểm tra xem có thay đổi gì không
+            const hasChanges = hasAnyChanges();
+            
+            if (!hasChanges) {
+                // Không có thay đổi → Gọi create_request trực tiếp, không cần update_plan
+                createRequestCallback(id);
+            } else {
+                // Có thay đổi → Gọi update_plan trước, sau đó gọi create_request
+                const params = {
+                    login: userInfo.login,
+                    id: Number(id),
+                    params: {
+                        data: {
+                            items: planData.items // Chỉ gửi items khi update
+                        }
                     }
-                }
-            };
+                };
 
-            try {
-                const response = await updatePlanApi(params);
-                if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    // Sau khi update thành công, gọi create_request
-                    createRequestCallback(id);
-                } else {
+                try {
+                    const response = await updatePlanApi(params);
+                    if (response?.data?.result?.RESULT === 'SUCCESS') {
+                        // Sau khi update thành công, gọi create_request
+                        createRequestCallback(id);
+                    } else {
+                        // Hiển thị toast lỗi với message từ API
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                        toastFail(errorMessage);
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                        errorCallback && errorCallback();
+                    }
+                } catch (error) {
+                    console.error('Update plan error:', error);
+                    const errorMessage = error?.response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                    toastFail(errorMessage);
                     setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                     errorCallback && errorCallback();
                 }
-            } catch (error) {
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                errorCallback && errorCallback();
             }
         }
     };

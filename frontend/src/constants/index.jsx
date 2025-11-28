@@ -132,11 +132,20 @@ import PersonalReport from '@components/Admin/Review/WorkReport/PersonalReport'
 import DepartmentReport from '@components/Admin/Review/WorkReport/DepartmentReport'
 import PersonalPerformanceReport from '@components/Admin/Review/WorkReport/PersonalPerformanceReport'
 import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/DepartmentPerformanceReport'
+import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 import RequestAssignList from '@components/Admin/Review/RequestAssignList';
 export const ADMIN_ROUTES = [
+    {
+        id: 1029,
+        pathRoute: PATH_ROUTE.workReportList,
+        name: 'Danh sách báo cáo công việc',
+        exact: true,
+        module: 'admin',
+        component: WorkReportList,
+    },
     {
         id: 1026,
         pathRoute: PATH_ROUTE.employeeAssignConfig,

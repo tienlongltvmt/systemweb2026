@@ -92,5 +92,18 @@
                    eval="[(4, ref('kpi_management.res_permissions_kpi_report_user')),
                    (4, ref('kpi_management.res_permissions_kpi_report_setting'))]"/>
         </record>
+        <record id="res_permissions_kpi_assessment_user" model="res.roles">
+            <field name="name">Đánh giá chỉ tiêu: Quyền xem dữ liệu</field>
+            <field name="code">KPI_ASSESSMENT_USER</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_assessment_user'))]"/>
+        </record>
+        <record id="res_permissions_kpi_assessment_setting" model="res.roles">
+            <field name="name">Đánh giá chỉ tiêu: Quyền cấu hình dữ liệu</field>
+            <field name="code">KPI_ASSESSMENT_CONFIG</field>
+            <field name="permission_ids"
+                   eval="[(4, ref('kpi_management.res_permissions_kpi_assessment_user')),
+                   (4, ref('kpi_management.res_permissions_kpi_assessment_setting'))]"/>
+        </record>
     </data>
 </odoo>
