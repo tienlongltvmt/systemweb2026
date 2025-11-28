@@ -111,6 +111,32 @@
                eval="[(4, ref('kpi_management.res_permissions_kpi_assign_target_user')),
                (4, ref('kpi_management.res_permissions_kpi_assign_target_setting'))]"/>
     </record>
+    <record id="systemz_menu_request_kpi_report" model="access.menu">
+        <field name="name">Báo cáo công việc</field>
+        <field name="url">REQUEST_KPI_REPORT</field>
+        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="55"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">request-kpi-report</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_report_user')),
+               (4, ref('kpi_management.res_permissions_kpi_report_setting'))]"/>
+    </record>
+    <record id="systemz_menu_request_kpi_assessment" model="access.menu">
+        <field name="name">Đánh giá chỉ tiêu</field>
+        <field name="url">REQUEST_KPI_ASSESSMENT</field>
+        <field name="parent_id" ref="systemz_menu_request_plan_config"/>
+        <field name="application_id"
+               ref="ai_request_security.systemz_application_request"/>
+        <field name="sequence" eval="56"/>
+        <field name="is_active" eval="True"/>
+        <field name="path">request-kpi-assessment</field>
+        <field name="permission_ids"
+               eval="[(4, ref('kpi_management.res_permissions_kpi_assessment_user')),
+               (4, ref('kpi_management.res_permissions_kpi_assessment_setting'))]"/>
+    </record>
     <record id="systemz_menu_request_kpi_need_approve_list" model="access.menu">
         <field name="name">Duyệt</field>
         <field name="url">KPI_REQUESTS</field>

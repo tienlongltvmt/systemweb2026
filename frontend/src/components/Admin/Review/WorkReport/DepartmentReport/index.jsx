@@ -11,6 +11,7 @@ import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import DepartmentPerformanceReport from '../DepartmentPerformanceReport';
+import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 
 const TABLE_HEADERS = [
     {
@@ -35,7 +36,7 @@ const TABLE_HEADERS = [
         key: 'estimate',
         label: 'Định mức giao',
         width: '126px',
-        align: 'center',
+        align: 'left',
         dataKey: 'estimatedTime',
         hasInput: false,
     },
@@ -43,7 +44,7 @@ const TABLE_HEADERS = [
         key: 'deadline',
         label: 'Deadline',
         width: '120px',
-        align: 'center',
+        align: 'left',
         dataKey: 'deadline',
         hasInput: false,
     },
@@ -51,7 +52,7 @@ const TABLE_HEADERS = [
         key: 'result',
         label: 'Kết quả cần đạt được',
         width: '178px',
-        align: 'center',
+        align: 'left',
         dataKey: 'result',
         hasInput: false,
     },
@@ -59,7 +60,7 @@ const TABLE_HEADERS = [
         key: 'progress',
         label: 'Tiến độ',
         width: '100px',
-        align: 'center',
+        align: 'left',
         dataKey: 'progress',
         hasInput: false,
     },
@@ -67,7 +68,7 @@ const TABLE_HEADERS = [
         key: 'actual',
         label: 'Định mức thực tế',
         width: '147px',
-        align: 'center',
+        align: 'left',
         dataKey: 'actualTime',
         hasInput: false,
     },
@@ -122,6 +123,29 @@ export default function DepartmentReport() {
         }));
     };
 
+    // Hàm tính tổng thời gian cho tất cả tasks
+    const calculateTotalTime = (timeType) => {
+        let totalMinutes = 0;
+        
+        // Duyệt qua tất cả sections
+        Object.values(mockData).forEach(section => {
+            if (Array.isArray(section)) {
+                section.forEach(milestone => {
+                    if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                        milestone.tasks.forEach(task => {
+                            const timeValue = task[timeType];
+                            if (timeValue && timeValue !== '0') {
+                                totalMinutes += parseTimeToMinutes(timeValue);
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        
+        return formatMinutesToTimeString(totalMinutes);
+    };
+
     const tableSections = [
         { id: 'backlogTasks', title: 'Công việc tồn đọng kỳ trước', data: mockData.backlogTasks },
         { id: 'currentTasks', title: 'Công việc kỳ này', data: mockData.currentTasks },
@@ -131,16 +155,16 @@ export default function DepartmentReport() {
     const summaryItems = [
         { className: 'summary-label', content: 'Tổng định mức' },
         { className: 'summary-spacer', content: null },
-        { className: 'summary-value', content: '35h30' },
+        { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
         { className: 'summary-progress', content: null },
-        { className: 'summary-actual', content: '33h42p' },
+        { className: 'summary-actual', content: calculateTotalTime('actualTime') },
         { className: 'summary-note', content: null },
     ];
 
     return (
-        <MainLayout>
+        <MainLayout showFooter={true}>
             <Box className='department-report-wrapper'>
                 <Box className='department-report-header'>
                     <Box className='title'>Báo cáo công việc Bp Hạ tầng</Box>
@@ -209,7 +233,7 @@ export default function DepartmentReport() {
                 )}
 
                 <Box className='footer-actions'>
-                    <Box className='btn-cancel'>Hủy</Box>
+                    <Box className='btn-cancel'>Đóng</Box>
                     <Box className='btn-draft'>Lưu nháp</Box>
                     <Box className='btn-submit'>Tiếp tục</Box>
                 </Box>

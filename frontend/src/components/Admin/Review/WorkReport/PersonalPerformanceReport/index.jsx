@@ -75,7 +75,7 @@ const PersonalPerformanceReport = ({ isEmbedded = false }) => {
         },
         {
             key: 'value',
-            title: 'Giá trị',
+            title: 'Giá trị giao',
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
@@ -231,17 +231,17 @@ const PersonalPerformanceReport = ({ isEmbedded = false }) => {
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: 16, marginBottom: 4 }}>
-                        Tổng định mức giao: <span style={{ color: '#005FAF', fontWeight: 600, fontSize: 18 }}>{data.totalAssignedQuota}%</span>
+                    <Typography style={{ fontSize: generateClamp(16), marginBottom: generateClamp(4) }}>
+                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: generateClamp(18) }}>{data.totalAssignedQuota}%</span>
                     </Typography>
-                    <Typography style={{ fontSize: 16 }}>
-                        Tổng định mức thực tế: <span style={{ color: '#EE0000', fontWeight: 500, fontSize: 18 }}>{data.totalActualQuota}%</span>
+                    <Typography style={{ fontSize: generateClamp(16) }}>
+                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: generateClamp(18) }}>{data.totalActualQuota}%</span>
                     </Typography>
                 </Box>
-                <Box style={{ display: 'flex', gap: 18 }}>
-                    <button className="btn-secondary">Hủy</button>
+                <Box style={{ display: 'flex', gap: generateClamp(18) }}>
+                    <button className="btn-secondary">Đóng</button>
                     <button className="btn-outlined">Lưu nháp</button>
-                    <button className="btn-primary">Trình duyệt</button>
+                    <button className="btn-primary">Gửi duyệt</button>
                 </Box>
             </Box>
         </Box>

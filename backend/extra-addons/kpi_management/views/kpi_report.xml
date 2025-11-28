@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="kpi_report_month_main_tree">
+        <field name="name">kpi_report_month_main_tree</field>
+        <field name="model">kpi.report.month.main</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="yearly_period_id"/>
+                <field name="monthly_period_id"/>
+                <field name="report_period_id"/>
+                <field name="department_id"/>
+                <field name="employee_id"/>
+                <field name="state"/>
+                <field name="report_type"/>
+                <field name="kpi_assign_target_id" optional="hide"/>
+                <field name="kpi_assign_employee_id" optional="hide"/>
+            </tree>
+        </field>
+    </record>
+    <record id="kpi_report_month_main_form" model="ir.ui.view">
+        <field name="name">kpi_report_month_main_form</field>
+        <field name="model">kpi.report.month.main</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="code"/>
+                        <field name="yearly_period_id"/>
+                        <field name="monthly_period_id"/>
+                        <field name="report_period_id"/>
+                        <field name="department_id"/>
+                        <field name="employee_id"/>
+                        <field name="report_type"/>
+                        <field name="kpi_assign_target_id"/>
+                        <field name="kpi_assign_employee_id"/>
+                    </group>
+                    <notebook>
+                        <page name="request" string="Công việc">
+                            <field name="request_item_ids">
+                                <tree>
+                                    <field name="request_id"/>
+                                    <field name="objective_month_item_id"/>
+                                    <field name="report_period_id"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="kpi" string="Chỉ tiêu">
+                            <field name="kpi_item_ids">
+                                <tree>
+                                    <field name="kpi_id"/>
+                                    <field name="actual_amount"/>
+                                    <field name="note"/>
+                                </tree>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record model="ir.actions.act_window"
+            id="action_kpi_report_month_main">
+        <field name="name">Báo cáo công việc</field>
+        <field name="res_model">kpi.report.month.main</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <menuitem id="menu_kpi_report"
+              parent="kpi_management.menu_kpi_masterdata_kpi_root"
+              action="action_kpi_report_month_main"
+              sequence="55"
+              name="Báo cáo công việc"/>
+</odoo>

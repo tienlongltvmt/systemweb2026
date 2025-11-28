@@ -24,3 +24,12 @@ from . import kpi_employee_month_item
 from . import kpi_masterdata_report_period
 from . import kpi_assign_target_month_main
 from . import kpi_assign_target_month_item
+from . import kpi_report_month_main
+from . import kpi_report_request_month_item
+from . import kpi_report_kpi_month_item
+from . import kpi_masterdata_assessment_round
+from . import kpi_masterdata_assessment_assignment
+from . import kpi_assessment_kpi_month_item
+from . import kpi_assessment_kpi_month_item_round
+from . import kpi_assessment_month_main
+from . import kpi_assessment_month_round
