@@ -163,17 +163,6 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
     {
         id: 6,
-        title: 'Đơn vị',
-        key: 'department',
-        minWidth: 200,
-        isSortable: false,
-        render: (row) => {
-            return <Box>{row?.department_id?.name ?? ''}</Box>;
-        },
-    },
-
-    {
-        id: 7,
         title: 'Kỳ kế hoạch',
         key: 'monthly_period',
         minWidth: 180,
@@ -182,7 +171,16 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
             return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
         },
     },
-
+    {
+        id: 7,
+        title: 'Đơn vị',
+        key: 'department',
+        minWidth: 200,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.department_id?.name ?? ''}</Box>;
+        },
+    },
     {
         id: 8,
         title: 'Trạng thái',
