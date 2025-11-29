@@ -81,3 +81,4 @@ grpcio==1.62.3
 grpcio-tools==1.48.2
 numpy
 zxcvbn
+firebase-admin
