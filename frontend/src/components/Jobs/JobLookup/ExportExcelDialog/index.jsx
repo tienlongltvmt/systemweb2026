@@ -146,7 +146,7 @@ const ExportExcelDialog = (props) => {
             onClose={handleClose}
             title=''
             maxWidth={'md'}
-            nameDialog={'Xuất file'}
+            nameDialog={'Xuất tệp'}
             paddingTitle={'24px'}
             appendDialogContentStyle={classes.overFlowVisible}
             appendPaperStyle={classes.overFlowVisible}

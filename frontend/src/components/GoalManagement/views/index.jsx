@@ -355,7 +355,7 @@ export default function ObjectiveDetailView() {
         dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
     };
 
-    // Handle xuất file
+    // Handle Xuất tệp
     const handleExportFile = async () => {
         setIsExporting(true);
         try {
@@ -397,16 +397,16 @@ export default function ObjectiveDetailView() {
                     document.body.removeChild(link);
                     window.URL.revokeObjectURL(url);
                     
-                    toastSuccess('Xuất file thành công');
+                    toastSuccess('Xuất tệp thành công');
                 } else {
-                    toastFail('Không có dữ liệu xuất file');
+                    toastFail('Không có dữ liệu xuất tệp');
                 }
             } else {
-                toastFail('Xuất file thất bại');
+                toastFail('Xuất tệp thất bại');
             }
         } catch (error) {
             console.error('[Export] Error:', error);
-            toastFail('Có lỗi xảy ra khi xuất file');
+            toastFail('Có lỗi xảy ra khi xuất tệp');
         } finally {
             setIsExporting(false);
         }
@@ -463,7 +463,7 @@ export default function ObjectiveDetailView() {
                         {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
                     </Typography>
                     
-                    {/* Button Xuất file - Chỉ hiển thị khi có ID */}
+                    {/* Button Xuất tệp - Chỉ hiển thị khi có ID */}
                     {id && id !== 'null' && (
                         <Button
                             onClick={handleExportFile}
@@ -481,7 +481,7 @@ export default function ObjectiveDetailView() {
                                 cursor: isExporting ? 'not-allowed' : 'pointer',
                             }}
                         >
-                            {isExporting ? 'Đang xuất...' : 'Xuất file'}
+                            {isExporting ? 'Đang xuất...' : 'Xuất tệp'}
                         </Button>
                     )}
                 </Box>
