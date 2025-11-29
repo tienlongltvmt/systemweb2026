@@ -203,7 +203,6 @@ export default function DeclarePlan() {
                                 children: []
                             });
                         });
-                        
                         // Build tree: add children vào parent
                         const rootRequests = [];
                         allRequests.forEach(req => {
@@ -315,6 +314,7 @@ export default function DeclarePlan() {
         
         return treeData || [];
     }, [id, treeData, detailData?.items, planDataFromQuery, removedFromMainleft]);
+    // console.log('mappedTreeData', mappedTreeData);
     /**
      * State lưu draft requests chưa save API
      * Format: { 
@@ -622,7 +622,8 @@ export default function DeclarePlan() {
         const parentJob = findParentOfJob(workListStore, jobIdFromUrl);
         
         // Tạo payload tương tự drag-drop từ ListWork sang Mainleft
-        const requestToAdd = { ...job };
+        // Đánh dấu isNewJobDrag = true vì task này được kéo từ ListWork
+        const requestToAdd = { ...job, isNewJobDrag: true };
         const targetMonthId = Number(targetId);
         
         // Helper: Check xem request đã tồn tại trong mappedTreeData hoặc draftRequests
@@ -1590,10 +1591,11 @@ export default function DeclarePlan() {
         try {
             const payload = JSON.parse(e.dataTransfer.getData('application/json'));
             if (!payload || !payload.request) return;
-            const { source, request, monthId: sourceMonthId, isDraft, parentRequest } = payload;
+            const { source, request, monthId: sourceMonthId, isDraft, parentRequest, isNewJobDrag } = payload;
 
             if (source === 'pool') {
-                const requestToAdd = { ...request };
+                // Lưu isNewJobDrag vào request để biết task này được kéo từ ListWork
+                const requestToAdd = { ...request, isNewJobDrag: isNewJobDrag || false };
 
                 // Helper: Check xem request đã tồn tại trong mappedTreeData hoặc draftRequests
                 const checkRequestExists = (requestId, monthId) => {
