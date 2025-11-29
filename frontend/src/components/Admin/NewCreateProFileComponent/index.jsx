@@ -1540,6 +1540,7 @@ function NewCreateProFile(props) {
                                             watch={watch}
                                             register={register}
                                             handleChangeFilterProfile={handleChangeFilterProfile}
+                                            clearErrors={clearErrors}
                                         />
                                     </CollapseTaskComponent>
                                 )}
