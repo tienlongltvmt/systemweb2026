@@ -51,6 +51,8 @@ export default function TargetAllocation() {
             period_name: decodeURIComponent(searchParams.get('period_name') || ''),
             department_name: departmentName,
             isUpgrade: searchParams.get('isUpgrade'),
+            yearly_period_name: decodeURIComponent(searchParams.get('yearly_period_name') || ''),
+            yearly_period_id: searchParams.get('yearly_period_id'),
         };
     }, [location.search]);
 
@@ -378,7 +380,7 @@ export default function TargetAllocation() {
                             ? finalQueryParams.department_name 
                             : (employeeAssignDetail?.department_id?.name || '')
                     }
-                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.name || '') : ''}
+                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.version || '') : ''}
                     versionCode={id ? (employeeAssignDetail?.version || '') : ''}
                 />
 
