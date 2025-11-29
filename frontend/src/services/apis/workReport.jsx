@@ -1,5 +1,14 @@
 import { axiosBodyToAPI } from '@services/axiosServices';
-import { API_GET_REPORT_PERIOD_LIST, API_GET_REPORT_LIST, API_DELETE_REPORT } from '@services/types/apiEndPoint';
+import {
+    API_GET_REPORT_PERIOD_LIST,
+    API_GET_REPORT_LIST,
+    API_GET_REPORT_DETAIL,
+    API_DELETE_REPORT,
+    API_CHECK_CREATE_DEPARTMENT_REPORT,
+    API_CHECK_CREATE_EMPLOYEE_REPORT,
+    API_CREATE_REPORT,
+    API_UPDATE_REPORT
+} from '@services/types/apiEndPoint';
 
 const getReportPeriodListApi = (params) => {
     return axiosBodyToAPI('POST', API_GET_REPORT_PERIOD_LIST, params);
@@ -9,8 +18,37 @@ const getReportListApi = (params) => {
     return axiosBodyToAPI('POST', API_GET_REPORT_LIST, params);
 };
 
+const getReportDetailApi = (params) => {
+    return axiosBodyToAPI('POST', API_GET_REPORT_DETAIL, params);
+};
+
 const deleteReportApi = (params) => {
     return axiosBodyToAPI('POST', API_DELETE_REPORT, params);
 };
 
-export { getReportPeriodListApi, getReportListApi, deleteReportApi };
+const checkCreateDepartmentReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_DEPARTMENT_REPORT, params);
+};
+
+const checkCreateEmployeeReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_CHECK_CREATE_EMPLOYEE_REPORT, params);
+};
+
+const createReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_CREATE_REPORT, params);
+};
+
+const updateReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_UPDATE_REPORT, params);
+};
+
+export {
+    getReportPeriodListApi,
+    getReportListApi,
+    getReportDetailApi,
+    deleteReportApi,
+    checkCreateDepartmentReportApi,
+    checkCreateEmployeeReportApi,
+    createReportApi,
+    updateReportApi
+};

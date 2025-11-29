@@ -1,3 +1,10 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
 .personal-performance-report {
     .report-header {
         margin-bottom: 16px;
@@ -79,52 +86,91 @@
         }
     }
 
-    .btn-secondary {
-        padding: 8px 28px;
-        border-radius: 50px;
-        border: none;
-        background: transparent;
-        color: #005FAF;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        height: 48px;
+    .performance-footer-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: generateClamp(18);
+        padding: generateClamp(28) generateClamp(20);
+        background: white;
+        flex-shrink: 0;
 
-        &:hover {
-            background: rgba(0, 95, 175, 0.05);
+        .btn-cancel {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: #005FAF;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover:not(.disabled) {
+                background: rgba(0, 95, 175, 0.05);
+            }
+
+            &:active:not(.disabled) {
+                background: rgba(0, 95, 175, 0.1);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
         }
-    }
 
-    .btn-outlined {
-        padding: 8px 28px;
-        border-radius: 50px;
-        border: 1px solid #005FAF;
-        background: transparent;
-        color: #005FAF;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        height: 48px;
+        .btn-draft {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            border: 1px solid #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: #005FAF;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
 
-        &:hover {
-            background: rgba(0, 95, 175, 0.05);
+            &:hover:not(.disabled) {
+                background: rgba(0, 95, 175, 0.1);
+            }
+
+            &:active:not(.disabled) {
+                background: rgba(0, 95, 175, 0.15);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
         }
-    }
 
-    .btn-primary {
-        padding: 8px 16px;
-        border-radius: 50px;
-        border: none;
-        background: #005FAF;
-        color: white;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        width: 162px;
-        height: 48px;
+        .btn-submit {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            background: #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
 
-        &:hover {
-            background: #004a8f;
+            &:hover:not(.disabled) {
+                background: #004080;
+                box-shadow: 0 2px 8px rgba(0, 95, 175, 0.3);
+            }
+
+            &:active:not(.disabled) {
+                background: #003060;
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
         }
     }
 }

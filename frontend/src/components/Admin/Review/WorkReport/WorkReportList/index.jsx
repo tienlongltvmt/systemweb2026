@@ -18,9 +18,10 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, deleteReportApi } from '@services/apis/workReport';
+import { getReportListApi, getReportDetailApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import { commonApi } from '@services/apis/common';
+import { toastFail } from '@commons/utils';
 
 export default function WorkReportList() {
     const history = useHistory();
@@ -59,7 +60,9 @@ export default function WorkReportList() {
 
     const [openDeleteModal, setOpenDeleteModal] = useToggle(false);
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
+    const [openConfirmEditModal, setOpenConfirmEditModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [editConfirmData, setEditConfirmData] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -152,14 +155,206 @@ export default function WorkReportList() {
         setOpenDeleteModal();
     };
 
-    const handleEditReport = (event) => {
-        // TODO: Navigate to edit page
-        console.log('Edit report:', event);
+    const handleEditReport = async (reportId) => {
+        try {
+            setLoading(true);
+            console.log('Edit report ID:', reportId);
+
+            // Gọi API get_detail
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            console.log('Get report detail API params:', params);
+            const response = await getReportDetailApi(params);
+            console.log('Get report detail response:', response);
+
+            const result = response?.data?.result?.RESULT;
+
+            if (result === 'ERROR') {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin báo cáo';
+                toastFail(errorMessage);
+                return;
+            }
+
+            if (result === 'SUCCESS') {
+                const reportDetailData = response?.data?.result?.DATA;
+                const reportType = reportDetailData?.report_type;
+
+                console.log('Report type:', reportType);
+                console.log('Report detail data:', reportDetailData);
+
+                // Chuẩn bị dữ liệu để truyền sang màn hình edit
+                const reportData = {
+                    // Thông tin từ API detail
+                    detailData: reportDetailData,
+                    // Mapping công việc (đúng với cấu trúc get_detail)
+                    workData: {
+                        prev_period: reportDetailData?.requests_data?.prev_period || [],
+                        current_period: reportDetailData?.requests_data?.current_period || [],
+                        next_period: reportDetailData?.requests_data?.next_period || []
+                    },
+                    // Dữ liệu KPI từ get_detail (đã có actual_amount và note)
+                    kpiData: reportDetailData?.kpi_data || {},
+                    // Thông tin bổ sung từ response
+                    kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                    kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                    // Thêm checkResponseData để tương thích với PersonalPerformanceReport
+                    checkResponseData: {
+                        kpi_data: reportDetailData?.kpi_data || {},
+                        kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                        kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                        kpi_professional_percent: 0, // Không có trong get_detail, set default
+                        kpi_personal_percent: 0,
+                        kpi_management_percent: 0
+                    },
+                    // Thông tin form để edit (lấy từ đúng fields trong response)
+                    formData: {
+                        report_id: reportDetailData?.id,
+                        report_type: reportType === 'employee' ? 'personal' : 'department',
+                        report_period_id: reportDetailData?.report_period_id?.id,
+                        employee_id: reportDetailData?.employee_id?.id,
+                        department_id: reportDetailData?.department_id?.id || null,
+                        employee_name: reportDetailData?.employee_id?.name,
+                        employee_code: reportDetailData?.employee_id?.code,
+                        department_name: reportDetailData?.department_id?.name
+                    }
+                };
+
+                // Redirect tới màn hình edit tương ứng với report_type
+                if (reportType === 'employee') {
+                    // Báo cáo cá nhân - redirect tới personal-report với dữ liệu edit
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportData: reportData,
+                            isFromEdit: true,
+                            editId: reportId
+                        }
+                    });
+                } else if (reportType === 'department') {
+                    // Báo cáo đơn vị - redirect tới department-report với dữ liệu edit
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: {
+                            reportData: reportData,
+                            isFromEdit: true,
+                            editId: reportId
+                        }
+                    });
+                } else {
+                    toastFail('Loại báo cáo không được hỗ trợ');
+                }
+            }
+
+        } catch (error) {
+            console.error('Error getting report detail:', error);
+            toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
+        } finally {
+            setLoading(false);
+        }
     };
 
-    const handleClickRow = (id, request_id, row) => {
-        // TODO: Navigate to detail/preview page
-        console.log('Click row:', row);
+    const handleClickRow = async (id, request_id, row) => {
+        try {
+            setLoading(true);
+            console.log('View detail report ID:', id);
+
+            // Gọi API get_detail
+            const params = {
+                login: userInfo.login,
+                id: Number(id)
+            };
+
+            console.log('Get report detail API params:', params);
+            const response = await getReportDetailApi(params);
+            console.log('Get report detail response:', response);
+
+            const result = response?.data?.result?.RESULT;
+
+            if (result === 'ERROR') {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin báo cáo';
+                toastFail(errorMessage);
+                return;
+            }
+
+            if (result === 'SUCCESS') {
+                const reportDetailData = response?.data?.result?.DATA;
+                const reportType = reportDetailData?.report_type;
+
+                console.log('Report type:', reportType);
+                console.log('Report detail data:', reportDetailData);
+
+                // Chuẩn bị dữ liệu để truyền sang màn hình detail
+                const reportData = {
+                    // Thông tin từ API detail
+                    detailData: reportDetailData,
+                    // Mapping công việc (đúng với cấu trúc get_detail)
+                    workData: {
+                        prev_period: reportDetailData?.requests_data?.prev_period || [],
+                        current_period: reportDetailData?.requests_data?.current_period || [],
+                        next_period: reportDetailData?.requests_data?.next_period || []
+                    },
+                    // Dữ liệu KPI từ get_detail (đã có actual_amount và note)
+                    kpiData: reportDetailData?.kpi_data || {},
+                    // Thông tin bổ sung từ response
+                    kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                    kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                    // Thêm checkResponseData để tương thích với PersonalPerformanceReport
+                    checkResponseData: {
+                        kpi_data: reportDetailData?.kpi_data || {},
+                        kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                        kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                        kpi_professional_percent: 0, // Không có trong get_detail, set default
+                        kpi_personal_percent: 0,
+                        kpi_management_percent: 0
+                    },
+                    // Thông tin form để detail (lấy từ đúng fields trong response)
+                    formData: {
+                        report_id: reportDetailData?.id,
+                        report_type: reportType === 'employee' ? 'personal' : 'department',
+                        report_period_id: reportDetailData?.report_period_id?.id,
+                        employee_id: reportDetailData?.employee_id?.id,
+                        department_id: reportDetailData?.department_id?.id || null,
+                        employee_name: reportDetailData?.employee_id?.name,
+                        employee_code: reportDetailData?.employee_id?.code,
+                        department_name: reportDetailData?.department_id?.name
+                    }
+                };
+
+                // Redirect tới màn hình detail tương ứng với report_type
+                if (reportType === 'employee') {
+                    // Báo cáo cá nhân - redirect tới personal-report với dữ liệu detail
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportData: reportData,
+                            isFromDetail: true,
+                            detailId: id
+                        }
+                    });
+                } else if (reportType === 'department') {
+                    // Báo cáo đơn vị - redirect tới department-report với dữ liệu detail
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: {
+                            reportData: reportData,
+                            isFromDetail: true,
+                            detailId: id
+                        }
+                    });
+                } else {
+                    toastFail('Loại báo cáo không được hỗ trợ');
+                }
+            }
+
+        } catch (error) {
+            console.error('Error getting report detail:', error);
+            toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const cols = React.useMemo(
@@ -276,17 +471,131 @@ export default function WorkReportList() {
         setOpenCreateModal(false);
     };
 
-    const handleSubmitCreate = (data) => {
-        // TODO: Navigate to create/edit page with params
-        console.log('Create work report with data:', data);
-        // history.push({
-        //     pathname: `${PATH_ROUTE.createWorkReport}/null`,
-        //     search: `?report_type=${data.report_type}&report_period_id=${data.report_period_id}&yearly_period_id=${data.yearly_period_id}&monthly_period_id=${data.monthly_period_id}`,
-        //     state: {
-        //         componentType: 'CREATE',
-        //         reportInfo: data,
-        //     },
-        // });
+    const handleSubmitCreate = async (data) => {
+        try {
+            setLoading(true);
+
+            // Chuẩn bị params cho API
+            const apiParams = {
+                login: userInfo.login,
+                params: {
+                    report_period_id: data.report_period_id,
+                },
+            };
+
+            let res;
+
+            // Gọi API tương ứng với loại báo cáo
+            if (data.report_type === 'personal') {
+                // Báo cáo cá nhân - gọi API check_create_employee_report
+                apiParams.params.employee_id = data.employee_id;
+                console.log('Check create employee report API params:', apiParams);
+                res = await checkCreateEmployeeReportApi(apiParams);
+            } else if (data.report_type === 'department') {
+                // Báo cáo đơn vị - gọi API check_create_department_report
+                apiParams.params.department_id = data.department_id;
+                console.log('Check create department report API params:', apiParams);
+                res = await checkCreateDepartmentReportApi(apiParams);
+            }
+
+            console.log('Check create report response:', res);
+
+            // Kiểm tra response từ API
+            const result = res?.data?.result?.RESULT;
+
+            if (result === 'ERROR') {
+                // Hiển thị thông báo lỗi và dừng logic
+                const errorMessage = res?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi tạo báo cáo';
+                toastFail(errorMessage);
+                return;
+            }
+
+            if (result === 'SUCCESS') {
+                // Lấy data từ response
+                const responseData = res?.data?.result?.DATA;
+                const caseValue = responseData?.case;
+
+                // Kiểm tra case và xử lý tương ứng
+                if (caseValue === 1) {
+                    // Lưu data để sử dụng khi user confirm edit
+                    setEditConfirmData({
+                        recordId: responseData?.record_id?.id,
+                        reportType: data.report_type
+                    });
+                    // Hiển thị modal xác nhận edit
+                    setOpenConfirmEditModal(true);
+                } else if (caseValue === 2) {
+                    toastFail('Đã tồn tại bảng báo cáo Chờ duyệt!');
+                } else if (caseValue === 3) {
+                    // Đóng modal trước khi redirect
+                    handleCloseCreateModal();
+
+                    // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
+                    const reportData = {
+                        // Thông tin form
+                        formData: data,
+                        // Dữ liệu từ API check
+                        checkResponseData: responseData,
+                        // Mapping công việc theo yêu cầu
+                        workData: {
+                            prev_period: responseData?.requests_data?.prev_period || [],      // Công việc tồn đọng kỳ trước
+                            current_period: responseData?.requests_data?.current_period || [], // Công việc kỳ này
+                            next_period: responseData?.requests_data?.next_period || []       // Công việc kỳ sau
+                        },
+                        // Dữ liệu KPI
+                        kpiData: responseData?.kpi_data || {},
+                        // Thông tin bổ sung
+                        kpi_assign_target_id: responseData?.kpi_assign_target_id,
+                        kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                    };
+
+                    // Redirect tới màn hình tương ứng với dữ liệu
+                    if (data.report_type === 'personal') {
+                        // Báo cáo cá nhân - redirect tới personal-report
+                        history.push({
+                            pathname: '/request/personal-report',
+                            state: {
+                                reportData: reportData,
+                                isFromCreate: true
+                            }
+                        });
+                    } else if (data.report_type === 'department') {
+                        // Báo cáo đơn vị - redirect tới department-report
+                        history.push({
+                            pathname: '/request/department-report',
+                            state: {
+                                reportData: reportData,
+                                isFromCreate: true
+                            }
+                        });
+                    }
+                }
+            }
+
+        } catch (error) {
+            console.error('Error checking create report:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleConfirmEdit = async () => {
+        setOpenConfirmEditModal(false);
+
+        if (editConfirmData?.recordId) {
+            // Gọi handleEditReport với record ID từ response
+            await handleEditReport(editConfirmData.recordId);
+        }
+
+        // Reset data
+        setEditConfirmData(null);
+    };
+
+    const handleCancelEdit = () => {
+        setOpenConfirmEditModal(false);
+        setEditConfirmData(null);
+        // Đóng popup create modal
+        handleCloseCreateModal();
     };
 
     return (
@@ -376,6 +685,47 @@ export default function WorkReportList() {
                         }}
                     >
                         Bạn có muốn xóa báo cáo này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận sửa báo cáo tồn tại */}
+            <CommonDialog
+                open={openConfirmEditModal}
+                onClose={setOpenConfirmEditModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmEdit,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelEdit,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?
                     </Typography>
                 </Box>
             </CommonDialog>
