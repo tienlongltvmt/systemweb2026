@@ -72,7 +72,7 @@ const ActionJobLookup = props => {
                             alt="fileXcel"
                         />
                     }
-                    title={'Xuất file'}>
+                    title={'Xuất tệp'}>
 
                 </ButtonContainer>
                 <>

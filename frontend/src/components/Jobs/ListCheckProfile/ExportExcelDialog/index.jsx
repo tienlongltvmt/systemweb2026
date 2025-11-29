@@ -160,7 +160,7 @@ const ExportExcelDialog = (props) => {
                             marginLeft: 8,
                             height: 36,
                         }}
-                        title="Xuất file"
+                        title="Xuất tệp"
                     ></ButtonContainer>
                 </Box>
             }
