@@ -301,7 +301,6 @@ export default function PopupSelectYear(props) {
     // Xử lý khi click "Không" trong PopupConfirm1
     const handleCancelConfirm = () => {
         setOpenConfirm1(); // Đóng PopupConfirm1
-        handleCloseDialog(); // Đóng PopupSelectYear
     };
 
     // Xử lý khi click "Đồng ý" từ PopupConfirm2
@@ -360,7 +359,6 @@ export default function PopupSelectYear(props) {
                     
                     // Đóng cả 2 popup
                     setOpenConfirm2();
-                    handleCloseDialog();
                 } else {
                     toastFail('Tạo phiên bản mới thất bại!');
                 }
@@ -380,14 +378,12 @@ export default function PopupSelectYear(props) {
 
             // Đóng cả 2 popup
             setOpenConfirm2();
-            handleCloseDialog();
         }
     };
 
     // Xử lý khi click "Không" trong PopupConfirm2
     const handleCancelConfirm2 = () => {
         setOpenConfirm2(); // Đóng PopupConfirm2
-        handleCloseDialog(); // Đóng PopupSelectYear
     };
 
     // Xử lý khi đóng PopupConfirm3 (đơn vị cấp dưới chưa khai báo)
