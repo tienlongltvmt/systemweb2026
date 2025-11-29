@@ -1,5 +1,5 @@
 import React from 'react';
-import { Dialog, DialogContent, IconButton } from '@material-ui/core';
+import { Dialog, DialogContent, IconButton, Box } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
 import './PopupOverview.scss';
 
@@ -9,10 +9,39 @@ export default function PopupOverview({ isOpen, onClose, data }) {
     }
 
     const { columns, rows } = data;
+
+    // Hàm helper để kiểm tra và trả về message warning
+    const getWarningMessage = (targetValue, totalValue) => {
+        const parseValue = (val) => {
+            if (!val || val === '') return 0;
+            const cleanVal = String(val).replace(/%/g, '').trim();
+            const num = parseFloat(cleanVal);
+            return Number.isNaN(num) ? 0 : num;
+        };
+
+        const targetValueNum = parseValue(targetValue);
+        const totalValueNum = parseValue(totalValue);
+
+        if (targetValueNum > 0 && totalValueNum >= 0) {
+            if (targetValueNum < totalValueNum) {
+                return 'Giá trị hiện tại đang cao hơn Giá trị giao';
+            }
+            if (targetValueNum > totalValueNum) {
+                return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
+            }
+        }
+
+        return null;
+    };
+
+    // Hàm helper để kiểm tra nếu có warning
+    const shouldShowWarning = (targetValue, totalValue) => {
+        return getWarningMessage(targetValue, totalValue) !== null;
+    };
     
     const fixedColumns = [
         { key: 'kpiName', label: 'Chỉ tiêu' },
-        { key: 'total', label: '% Hoàn thành' },
+        { key: 'total', label: 'Tổng giá trị' },
         ...columns.filter(col => col.key !== 'kpiName' && col.key !== 'total')
     ];
     
@@ -63,13 +92,23 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') {
                                     displayValue = cellValue || '';
                                 } else if (col.key === 'total') {
-                                    // Hiển thị giá trị từ cột "Giá trị" (không thêm %)
-                                    displayValue = cellValue != null && cellValue !== '' ? String(cellValue) : '0';
+                                    // Hiển thị tổng giá trị, nếu rỗng thì để trống
+                                    // (cho row "Định mức công việc chuyên môn")
+                                    if (cellValue === '' || cellValue === null || cellValue === undefined) {
+                                        displayValue = '';
+                                    } else {
+                                        displayValue = String(cellValue);
+                                    }
                                 } else {
                                     // Employee columns
                                     if (cellValue === true) {
                                         displayValue = '✓';
-                                    } else if (cellValue === false || cellValue === null || cellValue === undefined) {
+                                    } else if (
+                                        cellValue === false || 
+                                        cellValue === null || 
+                                        cellValue === undefined || 
+                                        cellValue === ''
+                                    ) {
                                         displayValue = '';
                                     } else {
                                         displayValue = `${cellValue}`;
@@ -81,9 +120,74 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'total') cellClass += ' total-value';
                                 if (col.key !== 'kpiName') cellClass += ' text-center';
 
+                                // Kiểm tra warning cho cột "Tổng giá trị" (chỉ cho KPI rows, không phải special rows)
+                                const showWarning = col.key === 'total' && 
+                                    row.targetValue && 
+                                    row.id && 
+                                    row.id.startsWith('kpi_') &&
+                                    shouldShowWarning(row.targetValue, cellValue);
+
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
-                                        {displayValue}
+                                        {col.key === 'total' && showWarning ? (
+                                            <Box
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                    gap: '6px'
+                                                }}
+                                            >
+                                                <span>{displayValue}</span>
+                                                <Box
+                                                    title={getWarningMessage(row.targetValue, cellValue)}
+                                                    style={{ transform: 'translateY(3px)' }}
+                                                >
+                                                    <svg
+                                                        width='18'
+                                                        height='18'
+                                                        viewBox='0 0 18 18'
+                                                        fill='none'
+                                                        xmlns='http://www.w3.org/2000/svg'
+                                                    >
+                                                        <path
+                                                            d={
+                                                                'M4.98703 8.25699C6.73804 5.1524 '
+                                                                + '7.61355 3.6001 9 3.6001'
+                                                                + 'C10.3864 3.6001 11.262 5.15239 '
+                                                                + '13.013 8.25699L13.2312 8.64386'
+                                                                + 'C14.6863 11.2238 '
+                                                                + '15.4138 12.5137 '
+                                                                + '14.7562 13.4569C14.0987 14.4001 '
+                                                                + '12.4719 14.4001 9.2182 14.4001'
+                                                                + 'H8.7818C5.52814 14.4001 '
+                                                                + '3.9013 14.4001 3.24375 13.4569'
+                                                                + 'C2.58621 12.5137 '
+                                                                + '3.31375 11.2238 4.76883 8.64386'
+                                                                + 'L4.98703 8.25699Z'
+                                                            }
+                                                            stroke='#EE0000'
+                                                            strokeWidth='1.5'
+                                                        />
+                                                        <path
+                                                            d='M9 6.6001V9.6001'
+                                                            stroke='#EE0000'
+                                                            strokeWidth='1.5'
+                                                            strokeLinecap='round'
+                                                        />
+                                                        <ellipse
+                                                            cx='9.00039'
+                                                            cy='11.4'
+                                                            rx='0.6'
+                                                            ry='0.6'
+                                                            fill='#EE0000'
+                                                        />
+                                                    </svg>
+                                                </Box>
+                                            </Box>
+                                        ) : (
+                                            displayValue
+                                        )}
                                     </div>
                                 );
                             })}
