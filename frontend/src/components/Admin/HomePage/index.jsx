@@ -456,82 +456,84 @@ const ProfileComponent = (props) => {
                                 </div>
                             </div>
                         </div>
+                        {(() => {
+                            const today = moment().format("MM-DD");
+                            const loginUid = getUserInfoAruze()?.uid?.toString();
 
-                        <div className={`${classes.dashboardCardBirthdayGroup} card-brithday-group`}>
-                            <div className={classes.birthdayHeader}>
-                                <div className={classes.heading4}>Sinh nhật tháng {new Date().getMonth() + 1}</div>
-                                <div
-                                    style={{
-                                        display: "flex",
-                                        alignItems: "center",
-                                        gap: "4px",
-                                        color: "#005FAF",
-                                        fontSize: "14px",
-                                        cursor: "pointer",
-                                    }}
-                                    onClick={() => setShowBirthdayPopup(true)}
-                                >
-                                    Xem tất cả
-                                    <SvgIcon icon="arrowRight" width={16} height={16} />
-                                </div>
-                            </div>
-                            <div className={classes.dashboardCardBirthdayCard}>
-                                <div className={classes.birthdayScroll}>
-                                    {(() => {
-                                        const today = moment().format("MM-DD");
-                                        const loginUid = getUserInfoAruze()?.uid?.toString();
+                            // Các user khác
+                            const otherBirthdays = birthDay.filter(
+                                (u) => !(moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid),
+                            );
 
-                                        // Các user khác
-                                        const otherBirthdays = birthDay.filter(
-                                            (u) => !(moment(u.birthday).format("MM-DD") === today && u.code?.toString() === loginUid),
-                                        );
+                            const list = [...otherBirthdays];
 
-                                        const list = [...otherBirthdays];
+                            // Chỉ hiển thị card nếu có dữ liệu sinh nhật
+                            if (list.length === 0) {
+                                return null;
+                            }
 
-                                        if (list.length === 0) {
-                                            return <div style={{ color: "#888" }}>Không có sinh nhật</div>;
-                                        }
+                            return (
+                                <div className={`${classes.dashboardCardBirthdayGroup} card-brithday-group`}>
+                                    <div className={classes.birthdayHeader}>
+                                        <div className={classes.heading4}>Sinh nhật tháng {new Date().getMonth() + 1}</div>
+                                        <div
+                                            style={{
+                                                display: "flex",
+                                                alignItems: "center",
+                                                gap: "4px",
+                                                color: "#005FAF",
+                                                fontSize: "14px",
+                                                cursor: "pointer",
+                                            }}
+                                            onClick={() => setShowBirthdayPopup(true)}
+                                        >
+                                            Xem tất cả
+                                            <SvgIcon icon="arrowRight" width={16} height={16} />
+                                        </div>
+                                    </div>
+                                    <div className={classes.dashboardCardBirthdayCard}>
+                                        <div className={classes.birthdayScroll}>
+                                            {list.map((u, idx) => {
+                                                const isLogin = u.code?.toString() === loginUid?.toString();
+                                                const isToday = moment(u.birthday).format("MM-DD") === today;
 
-                                        return list.map((u, idx) => {
-                                            const isLogin = u.code?.toString() === loginUid?.toString();
-                                            const isToday = moment(u.birthday).format("MM-DD") === today;
-
-                                            // Các trường hợp còn lại
-                                            return (
-                                                <div key={u.uid || idx} className={classes.birthdayItem}>
-                                                    <div className={classes.birthdayUser}>
-                                                        <img
-                                                            src={u.avatar || "Avatar.png"}
-                                                            alt={u.name}
-                                                            className={classes.birthdayAvatar}
-                                                            style={{ borderRadius: "50%" }}
-                                                        />
-                                                        <div className={classes.birthdayNameWrapper}>
-                                                            <Tooltip title={u.name || ""} placement="top">
-                                                                <div className={classes.birthdayName}>
-                                                                    {u.name}
-                                                                    {isLogin ? <b> (Bạn)</b> : null}
-                                                                </div>
-                                                            </Tooltip>
-                                                            {/* Thêm dòng code/mã nhân sự ở đây */}
-                                                            <Tooltip title={getMeta(u) || ""} placement="top">
-                                                                <div className={classes.birthdayCode}>{getMeta(u)}</div>
-                                                            </Tooltip>
+                                                // Các trường hợp còn lại
+                                                return (
+                                                    <div key={u.uid || idx} className={classes.birthdayItem}>
+                                                        <div className={classes.birthdayUser}>
+                                                            <img
+                                                                src={u.avatar || "Avatar.png"}
+                                                                alt={u.name}
+                                                                className={classes.birthdayAvatar}
+                                                                style={{ borderRadius: "50%" }}
+                                                            />
+                                                            <div className={classes.birthdayNameWrapper}>
+                                                                <Tooltip title={u.name || ""} placement="top">
+                                                                    <div className={classes.birthdayName}>
+                                                                        {u.name}
+                                                                        {isLogin ? <b> (Bạn)</b> : null}
+                                                                    </div>
+                                                                </Tooltip>
+                                                                {/* Thêm dòng code/mã nhân sự ở đây */}
+                                                                <Tooltip title={getMeta(u) || ""} placement="top">
+                                                                    <div className={classes.birthdayCode}>{getMeta(u)}</div>
+                                                                </Tooltip>
+                                                            </div>
                                                         </div>
-                                                    </div>
 
-                                                    {isToday ? (
-                                                        <button className={classes.birthdayBtn}>Gửi lời chúc</button>
-                                                    ) : (
-                                                        <div className={classes.birthdayDate}>{moment(u.birthday).format("DD/MM")}</div>
-                                                    )}
-                                                </div>
-                                            );
-                                        });
-                                    })()}
+                                                        {isToday ? (
+                                                            <button className={classes.birthdayBtn}>Gửi lời chúc</button>
+                                                        ) : (
+                                                            <div className={classes.birthdayDate}>{moment(u.birthday).format("DD/MM")}</div>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
+                                    </div>
                                 </div>
-                            </div>
-                        </div>
+                            );
+                        })()}
                     </div>
                 </div>
 

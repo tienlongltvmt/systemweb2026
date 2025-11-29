@@ -246,7 +246,7 @@ const TreeBusiness = (props) => {
                             }}
                             >
                               <img src={icons?.exportExcel} alt="export" />
-                              <span>Xuất file</span>
+                              <span>Xuất tệp</span>
                             </Typography>
                             {/* <ButtonContainer
                                 isLoading={loadingExportExcell}

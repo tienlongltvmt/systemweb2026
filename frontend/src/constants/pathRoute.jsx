@@ -1,5 +1,6 @@
 export const PATH_ROUTE = {
     employeeAssignConfig: '/request/employee-assign-config',
+    createEmployeeAssignConfig: '/request/create-employee-assign-config',
     targetAllocation: '/request/target-allocation',
     createKPI: '/request/create-assign-config',
     // SUAP-1074

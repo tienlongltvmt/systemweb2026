@@ -531,11 +531,26 @@ export default function Mainleft(props) {
                                        !job.item_create_uid.id || 
                                        job.item_create_uid.id === userInfo?.uid;
         
+        // Logic kéo thả dựa trên source_item_id và isNewJobDrag:
+        // - Nếu isNewJobDrag = true => luôn cho phép kéo (task được kéo từ ListWork)
+        // - Nếu source_item_id khác false => không cho kéo thả
+        // - Nếu source_item_id là false:
+        //   + Nếu user hiện tại là item_create_uid => cho kéo thả
+        //   + Nếu user hiện tại không phải item_create_uid => không cho kéo thả
+        const isNewJobDrag = job.isNewJobDrag === true; // Task được kéo từ ListWork (bên phải)
+        const sourceItemIdIsFalse = job.source_item_id === false;
+        const hasSourceItemId = !sourceItemIdIsFalse;
+        
         // Disable kéo thả nếu:
         // 1. Parent bị disabled HOẶC
-        // 2. Không phải CREATE mode VÀ không phải người tạo
+        // 2. (KHÔNG phải isNewJobDrag) VÀ (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
-        const isDisabled = isParentDisabled || (!isCreateMode && !isCreatedByCurrentUser);
+        // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
+        const isDisabled = isParentDisabled || 
+                          (!isNewJobDrag && (
+                              hasSourceItemId || 
+                              (sourceItemIdIsFalse && !isCreateMode && !isCreatedByCurrentUser)
+                          ));
 
         const tooltipText = formatTaskTooltip(job);
         

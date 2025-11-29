@@ -1,40 +1,65 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
 import { Box } from '@material-ui/core';
 
-import { DatePickerHelper, TextFieldDefault } from '@helpers/index';
+import { TextFieldDefault } from '@helpers/index';
 
-export default function Filter() {
+export default function Filter({ 
+    periodName = '', 
+    departmentName = '', 
+    copyVersion = '', 
+    versionCode = '' 
+}) {
     const { control, setValue, getValues } = useForm({
         resolver: yupResolver(),
-        defaultValues: {},
+        defaultValues: {
+            planning: periodName,
+            department: departmentName,
+            copyVersion: copyVersion,
+            versionCode: versionCode,
+        },
     });
+
+    // Set giá trị từ props khi component mount hoặc props thay đổi
+    useEffect(() => {
+        if (periodName) {
+            setValue('planning', periodName);
+        }
+        if (departmentName) {
+            setValue('department', departmentName);
+        }
+        if (copyVersion) {
+            setValue('copyVersion', copyVersion);
+        }
+        if (versionCode) {
+            setValue('versionCode', versionCode);
+        }
+    }, [periodName, departmentName, copyVersion, versionCode, setValue]);
 
     return (
         <Box className='filter-area'>
             <Box flex={1}>
-                <DatePickerHelper
+                <TextFieldDefault
                     title='Kỳ kế hoạch'
                     control={control}
                     name='planning'
-                    FormatDateConfig='MM/YYYY'
-                    labelMarginBottom={8}
                     defaultValue={''}
-                    onlyMonthPicker
-                    isShowIcon={true}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: '8px',
-                        paddingLeft: '12px',
-                    }}
-                    styleTitle={{
+                    labelMarginBottom={8}
+                    customTitleStyle={{
                         fontWeight: 500,
                         color: '#151515',
-                        lineHeight: 1.5,
+                        fontSize: 14,
                     }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                    }}
+                    error={''}
                     disabled
+                    titleWrapperStyle={{ marginBottom: 8 }}
                 />
             </Box>
 
