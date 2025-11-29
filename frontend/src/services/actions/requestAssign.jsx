@@ -1,4 +1,6 @@
 import * as requestAssignTypes from '@types/requestAssign';
+import * as planListTypes from '@types/planList';
+import { DELETE_ASSIGN, DELETE_REQUEST_ASSIGN } from '@types/requestAssign';
 
 export const getRequestAssignListAction = (params) => ({
     type: requestAssignTypes.FETCH_REQUEST_ASSIGN_LIST,
@@ -92,6 +94,28 @@ export const getRequestAssignDetailSuccess = (data) => ({
 });
 export const getRequestAssignDetailFailed = (error) => ({
     type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
+//DELETE
+export const deleteRequestAssign = (params, callback) => ({
+    type: requestAssignTypes.DELETE_REQUEST_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const deleteRequestAssignSuccess = (params) => ({
+    type: requestAssignTypes.DELETE_REQUEST_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const deleteRequestAssignFailed = (error) => ({
+    type: requestAssignTypes.DELETE_REQUEST_ASSIGN_FAILED,
     payload: {
         error,
     },

@@ -19,17 +19,18 @@ import Button from '@newCommon/Button';
 import SelectSearch from './SelectSearch';
 import {
     convertDataListDescription,
-    convertDataListDescriptionYear
+    convertDataListDescriptionYear, convertPlanningPeriod,
 } from '@constants/shared';
-import { getMonthlyPeriodListApi } from '@services/apis/targetListApi';
 
 export default function FilterAssignList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const userInfo = getUserInfoAruze();
-    
+
     const {
         formState: { errors },
         control,
+        watch,
+        setValue,
     } = useForm({
         resolver: yupResolver({}),
         defaultValues: {
@@ -39,7 +40,7 @@ export default function FilterAssignList(props) {
     });
     const unitData = useSelector((state) => state?.targetList?.unitData);
     const [listDataUnit, setListDataUnit] = useState([]);
-    
+
     // Advanced filter states
     const [createUsersData, setCreateUsersData] = useState([]);
     const [isSearching, setIsSearching] = useState(false);
@@ -48,25 +49,36 @@ export default function FilterAssignList(props) {
     const [createUsersLoadingMore, setCreateUsersLoadingMore] = useState(false);
     const [createUserQuery, setCreateUserQuery] = useState('');
     const [totalRecordCreateUser, setTotalRecordCreateUser] = useState(0);
-    
+
     // Popover states
     const filterButtonRef = useRef(null);
     const [anchorEl, setAnchorEl] = useState(null);
     const [groupWidth, setGroupWidth] = useState(undefined);
     const open = Boolean(anchorEl);
     const id = open ? 'filter-target-advanced' : undefined;
-    
+
+    const selectedTerm = watch('term');
+
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedTerm?.value || selectedTerm?.id || selectedTerm;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedTerm?.value, selectedTerm?.id]);
+
     // Callback để nhận groupWidth từ CustomPopover
     const handleGroupWidthChange = (width) => {
         setGroupWidth(width);
     };
-    
+
     useEffect(() => {
         loadInitialUsers();
     }, []);
-
-    // groupWidth sẽ được cập nhật từ CustomPopover thông qua callback
-
 
     useEffect(() => {
         if (Array.isArray(unitData)) {
@@ -79,7 +91,7 @@ export default function FilterAssignList(props) {
                 // Loại trùng theo id
                 const unique = merged.filter(
                     (item, index, self) =>
-                        index === self.findIndex((t) => t.id === item.id)
+                        index === self.findIndex((t) => t.id === item.id),
                 );
 
                 // Giới hạn tối đa 20 record
@@ -117,6 +129,9 @@ export default function FilterAssignList(props) {
         });
     };
 
+    const handleSearchClick = () => {
+        handleSearch(searchParams);
+    };
 
     const onChangeUnit = (val) => {
         setCanSearchWhenSelectOption(true);
@@ -134,21 +149,23 @@ export default function FilterAssignList(props) {
         });
     };
 
-
     const onChangeTerm = (val) => {
         setCanSearchWhenSelectOption(true);
-        setSearchParams({
-            ...searchParams,
+        setSearchParams((prev) => ({
+            ...prev,
             term: val,
-        });
+            plan: null, // Reset plan khi đổi term
+        }));
+        // Reset plan trong form
+        setValue('plan', null);
     };
 
-    const onChangeService = (val) => {
+    const onChangePlan = (val) => {
         setCanSearchWhenSelectOption(true);
-        setSearchParams({
-            ...searchParams,
-            monthlyPeriod: val,
-        });
+        setSearchParams((prev) => ({
+            ...prev,
+            plan: val,
+        }));
     };
 
     const onChangeTextSearch = (val) => {
@@ -264,38 +281,39 @@ export default function FilterAssignList(props) {
             }
         }
     };
-    
+
     const handleClose = () => setAnchorEl(null);
 
     const handleReset = () => {
         // Reset tất cả search params
         setSearchParams({
             searchText: '',
-            unit: null,
-            service: null,
-            yearlyPeriod: null,
             term: null,
+            plan: null,
+            unit: null,
             status: null,
             createDate: [],
             createUser: [],
         });
-        
+
         // Reset form trong group-input
         control._formValues = {
             contentSearch: '',
-            unit: null,
-            service: null,
-            yearlyPeriod: null,
             term: null,
+            plan: null,
+            unit: null,
             status: null,
             createDate: [],
             createUser: [],
         };
+        setValue('term', null);
+        setValue('plan', null);
+        setValue('createUser', []);
     };
 
     const handleApplyAdvancedFilter = () => {
         handleClose();
-        handleSearch();
+        handleSearch(searchParams);
     };
 
     // Tính tổng số filter đang active - CHỈ tính các filter trong popup "tìm kiếm nâng cao"
@@ -303,9 +321,9 @@ export default function FilterAssignList(props) {
         let total = 0;
         // Tính các filter trong popup: unit, createDate và createUser
         if (searchParams.unit?.id) total += 1;
-        const hasCreateDate = Array.isArray(searchParams.createDate) 
-            && searchParams.createDate.length === 2 
-            && searchParams.createDate[0] 
+        const hasCreateDate = Array.isArray(searchParams.createDate)
+            && searchParams.createDate.length === 2
+            && searchParams.createDate[0]
             && searchParams.createDate[1];
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
@@ -314,16 +332,16 @@ export default function FilterAssignList(props) {
 
     return (
         <>
-            <Box className='filter-arrea'>
-                <Box className='wrap-elm'>
-                    <Box className='group-input'>
+            <Box className="filter-arrea">
+                <Box className="wrap-elm">
+                    <Box className="group-input">
                         <Box>
                             <InputSearchComponent
-                                name='contentSearch'
-                                error=''
+                                name="contentSearch"
+                                error=""
                                 control={control}
-                                title='Từ khoá tìm kiếm'
-                                placeholder='Từ khoá tìm kiếm'
+                                title="Từ khoá tìm kiếm"
+                                placeholder="Từ khoá tìm kiếm"
                                 value={searchParams.searchText}
                                 handleOnChange={onChangeTextSearch}
                                 labelMarginBottom={12}
@@ -332,12 +350,11 @@ export default function FilterAssignList(props) {
 
                         <Box>
                             <SelectWithPagination
-                                name='term'
+                                name="term"
                                 error={errors?.term?.message || ''}
                                 control={control}
-                                label='Kỳ năm'
-                                placeholder='Tất cả'
-                                value={searchParams.term}
+                                label="Kỳ năm"
+                                placeholder="Tất cả"
                                 handleChange={onChangeTerm}
                                 labelMarginBottom={12}
                                 apiConfig={{
@@ -361,39 +378,35 @@ export default function FilterAssignList(props) {
 
                         <Box>
                             <SelectWithPagination
-                                name='service_id'
-                                id='service_id'
-                                error={errors?.group_cnnv?.message || ''}
+                                key={selectedTerm?.value || selectedTerm?.id || 'no-term-selected'}
+                                name="plan"
+                                error={errors?.plan?.message || ''}
                                 control={control}
-                                label='Kỳ kế hoạch'
-                                placeholder='Tất cả'
-                                value={searchParams.monthlyPeriod}
-                                handleChange={onChangeService}
+                                label="Kỳ kế hoạch"
+                                placeholder="Tất cả"
+                                handleChange={onChangePlan}
+                                disabled={!selectedTerm}
                                 labelMarginBottom={12}
                                 apiConfig={{
-                                    customApi: getMonthlyPeriodListApi,
+                                    key: 'kpi.masterdata.monthly.period',
+                                    method: 'get_list',
                                     transformData: (response) => {
-                                        const records = response?.data?.result?.DATA?.records || [];
-                                        return convertDataListDescriptionYear(records);
+                                        const records = response?.data?.result?.DATA.records || [];
+                                        return convertPlanningPeriod(records);
                                     },
-                                    buildParams: () => ({
-                                        login: userInfo.login,
-                                        params: {
-                                            yearly_period_id: searchParams.term?.id,
-                                        },
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV',
+                                    buildParams: buildPlanParams,
+                                    errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch',
                                 }}
                             />
                         </Box>
 
                         <Box>
                             <SelectFieldSearch
-                                name='status'
-                                error=''
+                                name="status"
+                                error=""
                                 control={control}
-                                label='Trạng thái'
-                                placeholder='Tất cả'
+                                label="Trạng thái"
+                                placeholder="Tất cả"
                                 value={searchParams.status}
                                 dataOption={statusAssign}
                                 labelMarginBottom={12}
@@ -402,12 +415,12 @@ export default function FilterAssignList(props) {
                         </Box>
                     </Box>
 
-                    <Box className='group-action' style={{ width: 150 }}>
+                    <Box className="group-action" style={{ width: 150 }}>
                         <div ref={filterButtonRef}>
                             <ButtonIcon
                                 iconSvg={icons.iconFilterHl}
                                 onClick={handleClick}
-                                titleTooltip='Bộ lọc nâng cao'
+                                titleTooltip="Bộ lọc nâng cao"
                                 buttonStyles={{
                                     width: 40,
                                     height: 40,
@@ -421,7 +434,7 @@ export default function FilterAssignList(props) {
                         </div>
 
                         <ButtonContainer
-                            onClick={handleSearch}
+                            onClick={handleSearchClick}
                             styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
                             style={{
                                 backgroundColor: '#669FCF',
@@ -430,7 +443,7 @@ export default function FilterAssignList(props) {
                                 height: 'auto',
                                 width: '100%',
                             }}
-                            title='Tìm kiếm'
+                            title="Tìm kiếm"
                         />
                     </Box>
                 </Box>
@@ -446,13 +459,13 @@ export default function FilterAssignList(props) {
                 transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                 minWidth={groupWidth || 500}
                 marginTop={6}
-                paperPadding='28px 24px'
+                paperPadding="28px 24px"
                 onGroupWidthChange={handleGroupWidthChange}
             >
                 <Box sx={{ width: '100%' }}>
                     <Box
-                        display='flex'
-                        alignItems='start'
+                        display="flex"
+                        alignItems="start"
                         style={{ gap: '16px', marginBottom: '16px' }}
                     >
                         <Box flex={1}>
@@ -470,11 +483,11 @@ export default function FilterAssignList(props) {
                             /> */}
 
                             <SelectWithPagination
-                                name='unit'
+                                name="unit"
                                 error={errors?.unit?.message || ''}
                                 control={control}
-                                label='Đơn vị'
-                                placeholder='Tất cả'
+                                label="Đơn vị"
+                                placeholder="Tất cả"
                                 value={searchParams.unit}
                                 handleChange={onChangeUnit}
                                 labelMarginBottom={12}
@@ -504,15 +517,15 @@ export default function FilterAssignList(props) {
 
                         <Box flex={1}>
                             <Controller
-                                name='createUser'
+                                name="createUser"
                                 control={control}
                                 render={({ field }) => (
                                     <SelectSearch
                                         {...field}
                                         control={control}
                                         isMulti
-                                        label='Người tạo'
-                                        placeholder='Tất cả'
+                                        label="Người tạo"
+                                        placeholder="Tất cả"
                                         value={searchParams.createUser}
                                         dataOption={createUsersData}
                                         handleChange={(val) => {
@@ -533,7 +546,7 @@ export default function FilterAssignList(props) {
                         </Box>
                     </Box>
 
-                    <Box display='flex' alignItems='start' style={{ gap: '16px' }}>
+                    <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
                         <Box flex={1}>
                             <Typography
                                 style={{
@@ -554,7 +567,7 @@ export default function FilterAssignList(props) {
                                         createDate: v,
                                     });
                                 }}
-                                placeHolder='dd/mm/yyyy ~ dd/mm/yyyy'
+                                placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                             />
                         </Box>
 
@@ -562,14 +575,14 @@ export default function FilterAssignList(props) {
                     </Box>
 
                     <Box
-                        display='flex'
-                        alignItems='start'
-                        justifyContent='center'
+                        display="flex"
+                        alignItems="start"
+                        justifyContent="center"
                         style={{ marginTop: '28px', gap: '16px' }}
                     >
                         <Button
-                            size='small'
-                            variant='outline'
+                            size="small"
+                            variant="outline"
                             width={105}
                             onClick={handleReset}
                             disabled={activeFiltersTotal === 0}
@@ -577,9 +590,9 @@ export default function FilterAssignList(props) {
                             <p style={{ fontSize: '14px', fontWeight: 500 }}>Làm mới</p>
                         </Button>
                         <Button
-                            size='small'
+                            size="small"
                             width={105}
-                            backgroundColor='#669FCF'
+                            backgroundColor="#669FCF"
                             onClick={handleApplyAdvancedFilter}
                             disabled={activeFiltersTotal === 0}
                         >

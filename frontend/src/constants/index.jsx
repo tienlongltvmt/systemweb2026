@@ -137,6 +137,7 @@ import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalR
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 import RequestAssignList from '@components/Admin/Review/RequestAssignList';
+import AssignDetailList from '@components/Admin/Review/AssignDetailList';
 export const ADMIN_ROUTES = [
     {
         id: 1029,

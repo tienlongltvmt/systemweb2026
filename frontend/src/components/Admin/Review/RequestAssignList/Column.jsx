@@ -4,16 +4,11 @@ import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { exportExcelTarget, getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
-import { useDispatch } from 'react-redux';
-import { getUserInfoAruze } from '@commons/storage';
-import { PATH_ROUTE } from '@constants/pathRoute';
-import { COMPONENT_TYPE } from '../constant';
-import { useHistory } from 'react-router-dom';
 
 export const columns = (
-    targetList,
-    handleEditTargets
+    requestAssignList,
+    handleClickEdit,
+    handleClickDelete
 ) => [
     {
         id: 1,
@@ -22,47 +17,12 @@ export const columns = (
         minWidth: 130,
         isClickRow: false,
         render: (row) => {
-            const dispatch = useDispatch();
-            const userInfo = getUserInfoAruze();
-            const history = useHistory();
-
-            const cloneTarget = (id) => {
-                const params = {
-                    login: userInfo.login,
-                    id,
-                };
-                const callback = (newId) => {
-                    history.push({
-                        pathname: `${PATH_ROUTE.createTarget}/${newId}`,
-                        state: {
-                            componentType: COMPONENT_TYPE.COPPY,
-                        },
-                    });
-                };
-                dispatch(getCloneTarget({ params, callback }));
+            const handleEdit = (event) => {
+                handleClickEdit(event);
             };
 
-            const handleCloneTarget = (event) => {
-                cloneTarget(event.id);
-            };
-
-            const handleEditTarget = (event) => {
-                handleEditTargets(event);
-            };
-
-            const getRootElement = (data, id) => {
-                return data.find((item) => item.id === id) || null;
-            };
-
-            const handleExportExcel = (event) => {
-                const el = getRootElement(targetList, event.id);
-
-                const fileName = `MucTieu_${el?.version}`;
-                const params = {
-                    login: userInfo.login,
-                    id: event.id,
-                };
-                dispatch(exportExcelTarget({ params, fileName }));
+            const handleDelete = (event) => {
+                handleClickDelete(event.id);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -72,13 +32,14 @@ export const columns = (
                     <ButtonIcon
                         iconSvg={isDisabled ? icons?.editDisable : icons?.iconPen2}
                         titleTooltip='Sửa bản ghi'
-                        onClick={() => handleEditTarget(row)}
+                        onClick={() => handleEdit(row)}
                         isDisabled={isDisabled}
                     />
 
                     <ButtonIcon
                         iconSvg={isDisabled ? icons?.deleteDisable : icons?.iconTrash2}
                         titleTooltip='Xóa bản ghi'
+                        onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
                     />
                 </Box>
@@ -115,17 +76,7 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return (
-                <Box
-                    style={{
-                        color: '#005FAF',
-                        cursor: 'pointer',
-                        fontWeight: 500,
-                    }}
-                >
-                    {row?.version ? row.version : ''}
-                </Box>
-            );
+            return <Box>{row?.version ? row.version : ''}</Box>;
         },
     },
 

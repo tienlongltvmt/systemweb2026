@@ -20,7 +20,11 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
-import { checkCreateObjective, getRequestAssignListAction } from '@services/actions/requestAssign';
+import { checkCreateObjective, deleteRequestAssign, getRequestAssignListAction } from '@services/actions/requestAssign';
+import { getYearMonthFromPlanning } from '@components/Admin/Review/AssignDetailList/helper';
+import { icons } from '@assets/index';
+import { Box, Typography } from '@material-ui/core';
+import CommonDialog from '@newCommon/Dialog';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -54,7 +58,7 @@ export default function RequestAssignList() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Giao việc chi tiết', path: PATH_ROUTE.requestAssignConfig },
-            ])
+            ]),
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
@@ -79,6 +83,8 @@ export default function RequestAssignList() {
         yearly_period_year: null,
     });
     const [existingObjectiveData, setExistingObjectiveData] = useState(null);
+    const [openDeleteModal, setOpenDeleteModal] = useToggle();
+    const [itemIdToDelete, setItemIdToDelete] = useState('');
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -100,7 +106,7 @@ export default function RequestAssignList() {
             yearly_period_year,
             yearly_period_description,
             monthly_period_id,
-            monthly_period_description
+            monthly_period_description,
         } = data;
 
         const params = {
@@ -166,7 +172,7 @@ export default function RequestAssignList() {
                                 yearly_period_year,
                                 yearly_period_description,
                                 monthly_period_id,
-                                monthly_period_description
+                                monthly_period_description,
                             },
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
@@ -230,7 +236,7 @@ export default function RequestAssignList() {
         });
     };
 
-    const handleEditTargets = (event) => {
+    const handleClickEdit = (event) => {
         setIdEdit(event.id);
         setParamUrlEdit({
             monthly_period_id: event.monthly_period_id,
@@ -272,23 +278,20 @@ export default function RequestAssignList() {
     const [searchParams, setSearchParams] = useState({
         searchText: '',
         unit: '',
-        monthlyPeriod: '',
-        yearlyPeriod: '',
-        term: '', // Kỳ năm từ SelectWithPagination
+        plan: '',
+        term: '',
         status: '',
-        createDate: [], // ngày tạo (range)
-        createUser: [], // người tạo (multi select)
+        createDate: [],
+        createUser: [],
     });
     const [canSearchWithUnit, setCanSearchWithUnit] = useState(false);
     const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
 
-    const totalDataTable = useSelector((state) => state?.targetList?.totalData);
-    const targetList = useSelector((state) => state?.targetList?.targetList);
-    const loading = useSelector((state) => state?.targetList?.status?.isLoading);
-    const isLoadingGetList = useSelector((state) => state?.targetList?.status?.isLoadingGetList);
-    const isLoadingClone = useSelector((state) => state?.targetList?.status?.isLoadingClone);
+    const totalDataTable = useSelector((state) => state?.requestAssign?.totalData);
+    const requestAssignList = useSelector((state) => state?.requestAssign?.requestAssignList);
+    const loading = useSelector((state) => state?.requestAssign?.status?.isLoading);
     const isLoadingCreateTarget = useSelector(
-        (state) => state?.targetList?.status?.isLoadingCreateTarget
+        (state) => state?.targetList?.status?.isLoadingCreateTarget,
     );
 
     const handleSearch = () => {
@@ -300,6 +303,38 @@ export default function RequestAssignList() {
     };
 
     const fetchDataList = () => {
+        let monthly_period_ids = null;
+        if (searchParams.plan) {
+            if (Array.isArray(searchParams.plan)) {
+                // Nếu là array (multi-select)
+                monthly_period_ids = searchParams.plan
+                    .map(p => p?.id || p?.value)
+                    .filter(id => id != null);
+            } else {
+                // Nếu là single object
+                const planId = searchParams.plan?.id || searchParams.plan?.value;
+                if (planId) {
+                    monthly_period_ids = [planId];
+                }
+            }
+        }
+
+        let yearly_period_id = null;
+        if (searchParams.term) {
+            const termId = searchParams.term?.id || searchParams.term?.value || null;
+            if (termId) {
+                yearly_period_id = termId;
+            }
+        }
+
+        let year = null;
+        let month = null;
+        if (!searchParams.term && !searchParams.plan && searchParams.planning) {
+            const result = getYearMonthFromPlanning(searchParams.planning);
+            year = result.year;
+            month = result.month;
+        }
+
         const params = {
             login: userInfo.login,
             params: {
@@ -308,12 +343,11 @@ export default function RequestAssignList() {
                     department_ids: searchParams.unit?.id
                         ? [Number(searchParams.unit?.id || '')]
                         : null,
-                    yearly_period_ids: searchParams.term?.id
-                        ? [Number(searchParams.term?.id || '')]
-                        : null,
-                    monthly_period_ids: searchParams.monthlyPeriod?.id
-                        ? [Number(searchParams.monthlyPeriod?.id || '')]
-                        : null,
+                    ...(monthly_period_ids && monthly_period_ids.length > 0
+                        ? { monthly_period_ids }
+                        : (year && month ? { year, month } : {})),
+                    // Truyền yearly_period_id khi chọn kỳ năm
+                    ...(yearly_period_id ? { yearly_period_id } : {}),
                     state_list: searchParams.status?.code
                         ? [String(searchParams.status?.code || '')]
                         : null,
@@ -342,14 +376,48 @@ export default function RequestAssignList() {
         dispatch(getRequestAssignListAction(params));
     };
 
+    const handleClickDelete = (selectedId) => {
+        setItemIdToDelete(selectedId);
+        setOpenDeleteModal();
+    };
+
+    const handleConfirmDelete = () => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                record_id: itemIdToDelete,
+            },
+        };
+
+        const callback = () => {
+            handleSearch();
+            setOpenDeleteModal();
+        };
+        dispatch(deleteRequestAssign({ params, callback }));
+    };
+
     const cols = React.useMemo(
         () =>
             columns(
-                targetList,
-                handleEditTargets,
+                requestAssignList,
+                handleClickEdit,
+                handleClickDelete,
             ),
-        [targetList, handleEditTargets]
+        [requestAssignList],
     );
+
+    const handleClickRow = (id) => {
+        const isValidAssign = requestAssignList?.find(item => item.id === id);
+        if (isValidAssign) {
+            // TODO
+            // history.push({
+            //     pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
+            //     state: {
+            //         componentType: COMPONENT_TYPE.VIEW_DETAIL,
+            //     },
+            // });
+        }
+    };
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -382,7 +450,11 @@ export default function RequestAssignList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.status, searchParams.term, searchParams.service]);
+    }, [searchParams.status, searchParams.term, searchParams.plan]);
+    useEffect(() => {
+        fetchDataList();
+    }, [page, limit]);
+
     useEffect(() => {
         setCanSearchWithUnit(true);
     }, []);
@@ -390,7 +462,7 @@ export default function RequestAssignList() {
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper
-                openDialog={loading || isLoadingClone || isLoadingGetList || isLoadingCreateTarget}
+                openDialog={loading || isLoadingCreateTarget}
             />
             <FilterAssignList
                 handleSearch={handleSearch}
@@ -400,25 +472,26 @@ export default function RequestAssignList() {
             />
 
             <ActionAssignList
-                title='Danh sách bảng giao việc'
+                title="Danh sách bảng giao việc"
                 handAddNew={handleOpenSelectYear}
             />
 
             <CustomizedGroupTable
                 defaultCollapse
-                // isHasCheckbox={true}
+                handleClickRow={handleClickRow}
+                isHasCheckbox={false}
                 selected={selected}
                 setSelected={setSelected}
                 columns={cols}
-                dataSource={targetList}
+                dataSource={requestAssignList}
                 checkboxHeaderAlign={'center'}
                 checkboxCellAlign={'center'}
                 checkboxHeaderWidth={'56px'}
                 checkboxCellWidth={'56px'}
                 checkboxHeaderStyle={{ padding: '0' }}
                 checkboxCellStyle={{ padding: '0' }}
-                {...(Array.isArray(targetList) &&
-                    targetList.length > 0 && {
+                {...(Array.isArray(requestAssignList) &&
+                    requestAssignList.length > 0 && {
                         styleScrollX: {
                             overflowX: 'auto',
                             overflowY: 'auto',
@@ -452,6 +525,46 @@ export default function RequestAssignList() {
                 onOpenConfirm={handleOpenConfirm2}
                 existingData={existingObjectiveData}
             />
+
+            <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=""
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth="xs"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="0"
+                actionsPadding="0 24px 20px 24px"
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa bảng giao việc này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

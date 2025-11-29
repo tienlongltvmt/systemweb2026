@@ -19,6 +19,7 @@ const initialState = {
     type: '',
     updateDetail: {},
     requestListData: [],
+    requestAssignList: [],
     requestAssignDetail: null,
 };
 const statusDefault = {
@@ -33,10 +34,27 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 status: {
                     ...statusDefault,
-                    isLoadingGetList: true,
+                    isLoading: true,
                 },
             };
         }
+        case requestAssignTypes.FETCH_REQUEST_ASSIGN_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                requestAssignList: action.payload.params.DATA?.records || [],
+                totalData: action.payload.params.DATA?.total_record || 0,
+            };
+        }
+        case requestAssignTypes.FETCH_REQUEST_ASSIGN_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
+            };
+        }
+
         case requestAssignTypes.GET_REQUEST_LIST: {
             return {
                 ...state,

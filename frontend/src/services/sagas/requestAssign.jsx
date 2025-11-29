@@ -1,4 +1,4 @@
-import { toastFail } from '@commons/utils';
+import { toastFail, toastSuccess } from '@commons/utils';
 import { fetchError } from '@services/actions/common';
 import {
     checkCreateObjectiveFailed,
@@ -8,22 +8,21 @@ import {
     createRequestAssignSuccess,
     createRequestAssignFailed,
     getRequestAssignDetailSuccess,
-    getRequestAssignDetailFailed,
+    getRequestAssignDetailFailed, getRequestAssignListSuccess, getRequestAssignListFailed,
 } from '@services/actions/requestAssign';
-import { getTargetListFailed, getTargetListSuccess } from '@services/actions/targetList';
 import {
     checkCreateObjectiveApi,
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
-    getRequestAssignDetailApi,
+    getRequestAssignDetailApi, deleteRequestAssignApi,
 } from '@services/apis/requestAssignApi';
 import {
     CHECK_CREATE_OBJECTIVE,
     FETCH_REQUEST_ASSIGN_LIST,
     GET_REQUEST_LIST,
     CREATE_REQUEST_ASSIGN,
-    GET_REQUEST_ASSIGN_DETAIL
+    GET_REQUEST_ASSIGN_DETAIL, DELETE_REQUEST_ASSIGN,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -34,9 +33,9 @@ function* actionGetRequestAssignList(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getTargetListSuccess(data.result));
+                yield put(getRequestAssignListSuccess(data.result));
             } else {
-                yield put(getTargetListFailed(data.result));
+                yield put(getRequestAssignListFailed(data.result));
                 yield put(fetchError(data.result));
             }
         }
@@ -133,10 +132,32 @@ function* actionGetRequestAssignDetail(action) {
     }
 }
 
+function* actionDeleteRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload.params;
+
+        const response = yield call(deleteRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa bảng giao việc thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
     yield takeLatest(GET_REQUEST_LIST, actionGetRequestList);
     yield takeLatest(CREATE_REQUEST_ASSIGN, actionCreateRequestAssign);
     yield takeLatest(GET_REQUEST_ASSIGN_DETAIL, actionGetRequestAssignDetail);
+    yield takeLatest(DELETE_REQUEST_ASSIGN, actionDeleteRequestAssign);
 }
