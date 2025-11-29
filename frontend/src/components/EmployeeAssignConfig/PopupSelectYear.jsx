@@ -161,10 +161,25 @@ export default function PopupSelectYear(props) {
                 const periodName = currentVersion?.monthly_period_id?.description || '';
                 const versionName = currentVersion?.version || '';
                 
+                // Lấy thông tin kỳ năm từ form
+                // label thường là code (ví dụ: "2025.01")
+                // Ưu tiên lấy từ data.code nếu có, sau đó từ label hoặc code
+                const yearlyPeriodName = 
+                    term?.data?.code || term?.code || term?.label || term?.name || term?.description || '';
+                const yearlyPeriodId = term?.id || term?.value || term?.data?.id || '';
                 setIsLoading(false);
                 // Lưu apiData và formData để sử dụng sau khi xác nhận
                 setSavedApiData(apiData);
-                setSavedFormData({ unit, plan, departmentName, periodName, versionName });
+                setSavedFormData({ 
+                    unit, 
+                    plan, 
+                    term, 
+                    departmentName, 
+                    periodName, 
+                    versionName, 
+                    yearlyPeriodName, 
+                    yearlyPeriodId 
+                });
                 setOpenConfirmNewVersion(); // Mở popup xác nhận
                 return; // Dừng lại để chờ người dùng xác nhận
             }
@@ -178,6 +193,12 @@ export default function PopupSelectYear(props) {
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.label || unit?.name || '';
                 
+                // Lấy thông tin kỳ năm từ form
+                // label thường là code (ví dụ: "2025.01")
+                // Ưu tiên lấy từ data.code nếu có, sau đó từ label hoặc code
+                const yearlyPeriodName = 
+                    term?.data?.code || term?.code || term?.label || term?.name || term?.description || '';
+                const yearlyPeriodId = term?.id || term?.value || term?.data?.id || '';
                 // Tạo query params
                 const queryParams = new URLSearchParams({
                     kpi_assign_id: apiData.kpi_assign_id,
@@ -191,6 +212,14 @@ export default function PopupSelectYear(props) {
                 }
                 if (departmentName) {
                     queryParams.append('department_name', departmentName);
+                }
+                
+                // Thêm tên kỳ năm và id kỳ năm nếu có (cho case tạo mới)
+                if (yearlyPeriodName) {
+                    queryParams.append('yearly_period_name', yearlyPeriodName);
+                }
+                if (yearlyPeriodId) {
+                    queryParams.append('yearly_period_id', String(yearlyPeriodId));
                 }
                 
                 // Đóng popup
@@ -398,6 +427,8 @@ export default function PopupSelectYear(props) {
                         const monthlyPeriodId = savedFormData.plan?.id || '';
                         const periodName = savedFormData.periodName || '';
                         const departmentName = savedFormData.departmentName || '';
+                        const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
+                        const yearlyPeriodId = savedFormData.yearlyPeriodId || '';
                         
                         // Lấy kpi_assign_id từ API response
                         // Ưu tiên từ DATA.kpi_assign_id, sau đó từ current_version_data.kpi_assign_id
@@ -423,6 +454,14 @@ export default function PopupSelectYear(props) {
                         }
                         if (departmentName) {
                             queryParams.append('department_name', departmentName);
+                        }
+                        
+                        // Thêm tên kỳ năm và id kỳ năm nếu có (cho case nâng version)
+                        if (yearlyPeriodName) {
+                            queryParams.append('yearly_period_name', yearlyPeriodName);
+                        }
+                        if (yearlyPeriodId) {
+                            queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
                         
                         // Đóng popup chính
