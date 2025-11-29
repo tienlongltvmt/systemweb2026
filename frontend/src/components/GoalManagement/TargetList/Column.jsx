@@ -96,57 +96,6 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
     {
         id: 2,
-        title: 'Tiêu đề bảng mục tiêu',
-        key: 'name',
-        minWidth: 250,
-        isSortable: false,
-        render: (row) => {
-            return (
-                <Box>
-                    {row?.name ?? ''}
-                </Box>
-            );
-        },
-    },
-
-    {
-        id: 3,
-        title: 'Mã bảng mục tiêu',
-        key: 'code',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return (
-                <Box>
-                    {row?.code ?? ''}
-                </Box>
-            );
-        },
-    },
-
-    {
-        id: 5,
-        title: 'Mã phiên bản',
-        key: 'version',
-        minWidth: 180,
-        isSortable: false,
-        render: (row) => {
-            return (
-                <Box 
-                    onClick={() => handleClickVersion && handleClickVersion(row)} 
-                        style={{ 
-                            color: '#005FAF',
-                            cursor: 'pointer',
-                            fontWeight: 500,
-                        }}>
-                    {row?.version ? row.version : ''}
-                </Box>
-            );
-        },
-    },
-
-    {
-        id: 16,
         title: 'Mã tờ trình',
         key: 'request_id',
         minWidth: 140,
@@ -173,25 +122,26 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         },
     },
 
+
     {
-        id: 7,
-        title: 'Kỳ năm',
-        key: 'yearly_period_id',
-        minWidth: 120,
-        align: 'center',
+        id: 3,
+        title: 'Tên tờ trình',
+        key: 'name',
+        minWidth: 250,
         isSortable: false,
         render: (row) => {
             return (
                 <Box>
-                    {row?.yearly_period_id?.description ?? ''}
+                    {row?.request_id?.name_request ?? ''}
                 </Box>
             );
         },
     },
 
+
     {
-        id: 6,
-        title: 'Đơn vị',
+        id: 4,
+        title: 'Đơn vị trình',
         key: 'department_id',
         minWidth: 250,
         isSortable: false,
@@ -204,9 +154,8 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
         },
     },
 
- 
     {
-        id: 4,
+        id: 5,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 150,
@@ -216,10 +165,10 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
             return <BoxStatus status={row?.state} />;
         },
     },
-    
+
 
     {
-        id: 8,
+        id: 6,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 250,
@@ -247,7 +196,75 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
     },
 
     {
+        id: 7,
+        title: 'Mã bảng mục tiêu',
+        key: 'code',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.code ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 8,
+        title: 'Tên bảng mục tiêu',
+        key: 'name',
+        minWidth: 250,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.name ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
         id: 9,
+        title: 'Mã phiên bản',
+        key: 'version',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box 
+                    onClick={() => handleClickVersion && handleClickVersion(row)} 
+                        style={{ 
+                            color: '#005FAF',
+                            cursor: 'pointer',
+                            fontWeight: 500,
+                        }}>
+                    {row?.version ? row.version : ''}
+                </Box>
+            );
+        },
+    },
+
+
+    {
+        id: 10,
+        title: 'Kỳ năm',
+        key: 'yearly_period_id',
+        minWidth: 120,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.yearly_period_id?.description ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 11,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 180,
