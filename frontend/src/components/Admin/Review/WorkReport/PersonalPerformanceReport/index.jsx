@@ -151,7 +151,6 @@ const PersonalPerformanceReport = ({
     useEffect(() => {
         if (kpiData) {
             const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData);
-            console.log('Transformed KPI data with existing form data:', transformedData);
             setData(transformedData);
 
             // Gọi callback ngay sau khi transform data nếu cần thiết
@@ -179,7 +178,6 @@ const PersonalPerformanceReport = ({
                 });
 
                 if (hasChanges || kpiFormData.length === 0) {
-                    console.log('Sending updated KPI form data to parent:', kpiFormDataResult);
                     onKpiDataChange(kpiFormDataResult);
                 }
             }

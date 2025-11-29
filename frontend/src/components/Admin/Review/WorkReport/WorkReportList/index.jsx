@@ -158,7 +158,6 @@ export default function WorkReportList() {
     const handleEditReport = async (reportId) => {
         try {
             setLoading(true);
-            console.log('Edit report ID:', reportId);
 
             // Gọi API get_detail
             const params = {
@@ -166,9 +165,7 @@ export default function WorkReportList() {
                 id: Number(reportId)
             };
 
-            console.log('Get report detail API params:', params);
             const response = await getReportDetailApi(params);
-            console.log('Get report detail response:', response);
 
             const result = response?.data?.result?.RESULT;
 
@@ -182,8 +179,6 @@ export default function WorkReportList() {
                 const reportDetailData = response?.data?.result?.DATA;
                 const reportType = reportDetailData?.report_type;
 
-                console.log('Report type:', reportType);
-                console.log('Report detail data:', reportDetailData);
 
                 // Chuẩn bị dữ liệu để truyền sang màn hình edit
                 const reportData = {
@@ -259,7 +254,6 @@ export default function WorkReportList() {
     const handleClickRow = async (id, request_id, row) => {
         try {
             setLoading(true);
-            console.log('View detail report ID:', id);
 
             // Gọi API get_detail
             const params = {
@@ -267,9 +261,7 @@ export default function WorkReportList() {
                 id: Number(id)
             };
 
-            console.log('Get report detail API params:', params);
             const response = await getReportDetailApi(params);
-            console.log('Get report detail response:', response);
 
             const result = response?.data?.result?.RESULT;
 
@@ -283,8 +275,6 @@ export default function WorkReportList() {
                 const reportDetailData = response?.data?.result?.DATA;
                 const reportType = reportDetailData?.report_type;
 
-                console.log('Report type:', reportType);
-                console.log('Report detail data:', reportDetailData);
 
                 // Chuẩn bị dữ liệu để truyền sang màn hình detail
                 const reportData = {
@@ -489,16 +479,13 @@ export default function WorkReportList() {
             if (data.report_type === 'personal') {
                 // Báo cáo cá nhân - gọi API check_create_employee_report
                 apiParams.params.employee_id = data.employee_id;
-                console.log('Check create employee report API params:', apiParams);
                 res = await checkCreateEmployeeReportApi(apiParams);
             } else if (data.report_type === 'department') {
                 // Báo cáo đơn vị - gọi API check_create_department_report
                 apiParams.params.department_id = data.department_id;
-                console.log('Check create department report API params:', apiParams);
                 res = await checkCreateDepartmentReportApi(apiParams);
             }
 
-            console.log('Check create report response:', res);
 
             // Kiểm tra response từ API
             const result = res?.data?.result?.RESULT;

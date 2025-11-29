@@ -293,7 +293,6 @@ export default function PersonalReport() {
         const isFromDetail = location.state?.isFromDetail;
 
         if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
-            console.log('Received report data:', { stateData, isFromEdit, isFromCreate, isFromDetail });
             setReportData(stateData);
 
             let transformedData;
@@ -302,7 +301,6 @@ export default function PersonalReport() {
             if (isFromEdit || isFromDetail) {
                 // Xử lý dữ liệu từ edit/detail (API get_detail)
                 transformedData = transformEditDataToComponentFormat(stateData);
-                console.log('Transformed edit/detail data:', transformedData);
 
                 // Xử lý dữ liệu KPI từ detail
                 processedKpiData = {
@@ -313,7 +311,6 @@ export default function PersonalReport() {
             } else {
                 // Xử lý dữ liệu từ create (API check_create)
                 transformedData = transformApiDataToComponentFormat(stateData);
-                console.log('Transformed create data:', transformedData);
 
                 // Xử lý dữ liệu KPI từ check_create
                 const kpiResponseData = stateData?.checkResponseData?.kpi_data || stateData?.kpiData || {};
@@ -330,10 +327,8 @@ export default function PersonalReport() {
             // Khởi tạo kpiFormData với flag để biết là edit hay create
             const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail);
             setKpiFormData(initialFormData);
-            console.log('Initialized KPI form data:', initialFormData);
         } else {
             // Không có dữ liệu reportData -> redirect về danh sách báo cáo
-            console.warn('No report data found, redirecting to work report list');
             history.replace('/request/work-report-list');
             return;
         }
@@ -414,7 +409,6 @@ export default function PersonalReport() {
 
     // Callback để nhận dữ liệu KPI từ PersonalPerformanceReport
     const handleKpiDataChange = (newKpiFormData) => {
-        console.log('Received KPI form data from PersonalPerformanceReport:', newKpiFormData);
 
         // Merge dữ liệu mới với dữ liệu hiện tại để preserve input values
         setKpiFormData(prevData => {
@@ -435,7 +429,6 @@ export default function PersonalReport() {
                 }
             });
 
-            console.log('Merged KPI form data:', mergedData);
             return mergedData;
         });
     };
@@ -453,8 +446,8 @@ export default function PersonalReport() {
                     department_id: false,
                     report_type: 'employee',
                     report_period_id: reportData?.formData?.report_period_id || reportData?.checkResponseData?.report_period_id,
-                    name: `BC${reportData?.formData?.employee_id}`,
-                    code: `BC${reportData?.formData?.employee_id}`,
+                    name: `BCCV${reportData?.formData?.employee_id}`,
+                    code: `BCCV${reportData?.formData?.employee_id}`,
                     kpi_assign_target_id: reportData?.checkResponseData?.kpi_assign_target_id || false,
                     kpi_assign_employee_id: reportData?.checkResponseData?.kpi_assign_employee_id || false,
                 }
@@ -523,9 +516,6 @@ export default function PersonalReport() {
                 note: item.explanation || ''
             }));
 
-        console.log('KPI Form Data for update:', kpiFormData);
-        console.log('Filtered KPI Data for API:', kpi_data);
-
         return {
             login: userInfo.login,
             id: Number(reportId),
@@ -547,10 +537,8 @@ export default function PersonalReport() {
             if (isFromEdit) {
                 // Edit mode - gọi API update
                 const params = buildUpdateReportParams(false);
-                console.log('Save draft (edit) params:', params);
 
                 const response = await updateReportApi(params);
-                console.log('Save draft (edit) response:', response);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
@@ -562,10 +550,8 @@ export default function PersonalReport() {
             } else {
                 // Create mode - gọi API create
                 const params = buildCreateReportParams(false);
-                console.log('Save draft (create) params:', params);
 
                 const response = await createReportApi(params);
-                console.log('Save draft (create) response:', response);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
@@ -591,10 +577,8 @@ export default function PersonalReport() {
             if (isFromEdit) {
                 // Edit mode - gọi API update với submit = true
                 const params = buildUpdateReportParams(true);
-                console.log('Submit (edit) params:', params);
 
                 const response = await updateReportApi(params);
-                console.log('Submit (edit) response:', response);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -606,10 +590,8 @@ export default function PersonalReport() {
             } else {
                 // Create mode - gọi API create với submit = true
                 const params = buildCreateReportParams(true);
-                console.log('Submit (create) params:', params);
 
                 const response = await createReportApi(params);
-                console.log('Submit (create) response:', response);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
