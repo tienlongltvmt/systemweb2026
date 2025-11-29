@@ -167,11 +167,11 @@ export default function PopupCreatePerformance(props) {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
                 params: {
-                    // department_id: Number(block.id),
-                    department_id: 666,
+                    department_id: Number(block.id),
+                    // department_id: 666,
                     name: `Đánh giá ${block.data?.name || ''}`,
-                    // code: block.data?.code || '',
-                    code: 'DG001',
+                    code: block.data?.code || '',
+                    // code: 'DG001',
                     report_period_id: Number(reportPeriod.id)
                 }
             };

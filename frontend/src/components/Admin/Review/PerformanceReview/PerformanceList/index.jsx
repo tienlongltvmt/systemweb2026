@@ -285,6 +285,7 @@ export default function PerformanceList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 selected={selected}
                 setSelected={setSelected}

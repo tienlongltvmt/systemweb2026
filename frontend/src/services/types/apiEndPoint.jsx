@@ -448,3 +448,4 @@ export const API_DELETE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment
 export const API_CHECK_CREATE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/check_create`;
 export const API_GET_CHILD_DEPARTMENT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_child_department`;
 export const API_GET_DETAIL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
+export const API_GET_PERSONAL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_employee_assessment`;
