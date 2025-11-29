@@ -45,13 +45,13 @@ export default function PopupConfirm2(props) {
             paddingTitle='18px 20px 0px 20px'
             contentPadding='0px 20px 20px 20px'
             secondaryButton={{
-                text: 'Không đồng ý',
+                text: 'Không',
                 variant: 'outlined',
                 onClick: handleCancel,
                 width: '160px',
             }}
             primaryButton={{
-                text: 'Đồng ý',
+                text: 'Nâng cấp',
                 variant: 'contained',
                 onClick: handleAgree,
                 width: '160px',
