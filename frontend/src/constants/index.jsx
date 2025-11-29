@@ -135,6 +135,7 @@ import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/Dep
 import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
+import PerformanceList from '@components/Admin/Review/PerformanceReview/PerformanceList'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 export const ADMIN_ROUTES = [
     {
@@ -144,6 +145,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: WorkReportList,
+    },
+    {
+        id: 1030,
+        pathRoute: PATH_ROUTE.performanceList,
+        name: 'Danh sách bảng đánh giá chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: PerformanceList,
     },
     {
         id: 1026,

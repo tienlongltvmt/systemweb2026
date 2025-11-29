@@ -441,3 +441,10 @@ export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.mai
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
 export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;
 export const API_DELETE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_delete`;
+
+// Đánh giá chỉ tiêu
+export const API_GET_PERFORMANCE_LIST = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_list`;
+export const API_DELETE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_delete`;
+export const API_CHECK_CREATE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/check_create`;
+export const API_GET_CHILD_DEPARTMENT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_child_department`;
+export const API_GET_DETAIL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;

@@ -1,29 +1,177 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { Box, Typography, Tooltip } from '@material-ui/core';
 import { Publish } from '@material-ui/icons';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
+import { useLocation } from 'react-router-dom';
 import MainLayout from '@commons/MainLayout';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import KPITable from '../components/KPITable';
 import PopupOverview from '../components/PopupOverview';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { divisionEvaluationData, departmentOptions, personalOptions } from './mockData';
+import { getChilđDepartmentApi } from '@services/apis/performanceReview';
+import { personalOptions } from './mockData';
 import { generateClamp } from '../utils';
 import './index.scss';
+
+// Hàm chuyển đổi dữ liệu từ API sang cấu trúc của component
+const transformKPIData = (apiData) => {
+    if (!apiData) return null;
+
+    // Tìm vòng đánh giá hiện tại (vòng đầu tiên chưa đánh giá hoặc đang chờ đánh giá)
+    const currentAssessmentRound = apiData.assessment_rounds.find(
+        round => round.status === 'to_assessment'
+    ) || apiData.assessment_rounds[apiData.assessment_rounds.length - 1];
+
+    const currentRoundIndex = apiData.assessment_rounds.findIndex(
+        round => round.id === currentAssessmentRound.id
+    );
+
+    // Chuyển đổi KPI items
+    const transformKPIItems = (kpiArray) => {
+        return kpiArray.map(kpi => {
+            const assessmentData = {};
+            kpi.assessment_ids.forEach((assessment, index) => {
+                assessmentData[`phase${index + 1}Score`] = assessment.assessment_value;
+                assessmentData[`phase${index + 1}Note`] = assessment.note;
+            });
+
+            return {
+                id: `kpi_${kpi.kpi_id.id}`,
+                kpiName: kpi.kpi_id.name,
+                weight: kpi.assign_ratio,
+                targetValue: kpi.target_amount,
+                value: kpi.assign_amount,
+                unit: kpi.kpi_id.uom?.name || '',
+                progress: kpi.progress,
+                systemValue: kpi.system_amount,
+                actualValue: kpi.actual_amount,
+                completionRate: kpi.completion_rate,
+                ...assessmentData,
+                evaluatedValue: kpi.assessment_ids[currentRoundIndex]?.assessment_value || 0,
+                evaluatedNote: kpi.assessment_ids[currentRoundIndex]?.note || ''
+            };
+        });
+    };
+
+    // Chuyển đổi dữ liệu departments
+    const departments = apiData.report_data.map(dept => {
+        const allKPIs = [
+            ...(dept.kpi_data.management || []),
+            ...(dept.kpi_data.professional || [])
+        ];
+
+        // Chuyển đổi employee data
+        const members = (dept.employee_data || []).map(emp => {
+            const employeeKPIs = [
+                ...(emp.kpi_data.management || []),
+                ...(emp.kpi_data.professional || []),
+                ...(emp.kpi_data.personal || [])
+            ];
+
+            // Nhóm KPI theo loại
+            const professionalKPIs = [
+                ...(emp.kpi_data.professional || []),
+                ...(emp.kpi_data.management || [])
+            ];
+            const personalKPIs = emp.kpi_data.personal || [];
+
+            const groups = [];
+            if (professionalKPIs.length > 0) {
+                groups.push({
+                    id: `g_emp_${emp.employee_id.id}_professional`,
+                    groupName: 'Chỉ tiêu Chuyên môn',
+                    items: transformKPIItems(professionalKPIs)
+                });
+            }
+            if (personalKPIs.length > 0) {
+                groups.push({
+                    id: `g_emp_${emp.employee_id.id}_personal`,
+                    groupName: 'Chỉ tiêu Cá nhân',
+                    items: transformKPIItems(personalKPIs)
+                });
+            }
+
+            return {
+                id: `emp_${emp.employee_id.id}`,
+                name: emp.employee_id.name,
+                type: 'employee',
+                totalAssignedQuota: emp.assign_standard,
+                totalActualQuota: emp.actual_standard,
+                hasReportLink: true,
+                reportId: emp.report_id,
+                groups
+            };
+        });
+
+        return {
+            id: `dept_${dept.department_id.id}`,
+            name: dept.department_id.name,
+            type: 'department',
+            directItems: transformKPIItems(allKPIs),
+            members,
+            assignStandard: dept.assign_standard,
+            actualStandard: dept.actual_standard
+        };
+    });
+
+    // Lấy tên bộ phận đầu tiên để tạo title
+    const departmentName = apiData.report_data[0]?.department_id?.name || '';
+    const reportTitle = departmentName ? `Đánh giá chỉ tiêu ${departmentName}` : 'Đánh giá chỉ tiêu';
+
+    return {
+        reportTitle,
+        evaluationInfo: {
+            period: 'Tháng 9',
+            phase: currentAssessmentRound.name,
+            currentEvaluationRound: currentRoundIndex + 1,
+            totalAssignedQuota: apiData.total_assign_standard,
+            totalActualQuota: apiData.total_actual_standard
+        },
+        assessmentRounds: apiData.assessment_rounds,
+        departments
+    };
+};
 
 const KPIReview = () => {
     const dispatch = useDispatch();
     const { control } = useForm();
-    const [data] = useState(divisionEvaluationData);
-    const [expandedDepts, setExpandedDepts] = useState({ dept_infra: true });
-    const [expandedMembers, setExpandedMembers] = useState({ emp_1: true });
-    const [expandedGroups, setExpandedGroups] = useState({ g_emp1_1: true, g_emp1_2: true });
+    const location = useLocation();
+    const kpiReviewData = location.state?.kpiReviewData;
+    const data = useMemo(() => transformKPIData(kpiReviewData), [kpiReviewData]);
+    const [expandedDepts, setExpandedDepts] = useState({});
+    const [expandedMembers, setExpandedMembers] = useState({});
+    const [expandedGroups, setExpandedGroups] = useState({});
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
     const [selectedPerson, setSelectedPerson] = useState(null);
 
-    const currentRound = data.evaluationInfo.currentEvaluationRound;
+    // Expand tất cả tree khi data được load
+    useEffect(() => {
+        if (data?.departments) {
+            const depts = {};
+            const members = {};
+            const groups = {};
+
+            data.departments.forEach(dept => {
+                depts[dept.id] = true;
+                
+                dept.members?.forEach(member => {
+                    members[member.id] = true;
+                    
+                    member.groups?.forEach(group => {
+                        groups[group.id] = true;
+                    });
+                });
+            });
+
+            setExpandedDepts(depts);
+            setExpandedMembers(members);
+            setExpandedGroups(groups);
+        }
+    }, [data]);
+
+    const currentRound = data?.evaluationInfo.currentEvaluationRound || 1;
     const isRound2 = currentRound === 2;
     const isRound3 = currentRound === 3;
 
@@ -101,8 +249,8 @@ const KPIReview = () => {
         <MainLayout showFooter={true}>
             <Box className='kpi-review-container'>
                 <Box className='kpi-review-header'>
-                    <Tooltip title={data.reportTitle || ''} arrow>
-                        <Typography variant='h5' className='report-title'>{data.reportTitle}</Typography>
+                    <Tooltip title={data?.reportTitle || ''} arrow>
+                        <Typography variant='h5' className='report-title'>{data?.reportTitle}</Typography>
                     </Tooltip>
                     <Box className='header-actions'>
                         <Tooltip title='Tìm theo đơn vị' arrow>
@@ -119,18 +267,32 @@ const KPIReview = () => {
                                 isMulti={false}
                                 menuPosition='absolute'
                                 apiConfig={{
-                                    transformData: () => departmentOptions,
-                                    buildParams: () => ({}),
-                                    customApi: async () => ({
-                                        data: {
-                                            result: {
-                                                DATA: {
-                                                    records: departmentOptions,
-                                                    total_record: departmentOptions.length,
-                                                },
-                                            },
-                                        },
-                                    }),
+                                    transformData: (response) => {
+                                        const departments = response?.data?.result?.DATA?.records || [];
+                                        return departments.map(dept => ({
+                                            value: dept.id,
+                                            label: dept.name
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => {
+                                        const departmentId = kpiReviewData?.report_data?.[0]?.department_id?.id || 666;
+                                        const filterConditions = {
+                                            department_id: departmentId
+                                        };
+                                        
+                                        if (search && typeof search === 'string' && search.trim() !== '') {
+                                            filterConditions.keyword = search.trim();
+                                        }
+                                        
+                                        return {
+                                            params: {
+                                                filter_conditions: filterConditions
+                                            }
+                                        };
+                                    },
+                                    customApi: async (params) => {
+                                        return await getChilđDepartmentApi(params);
+                                    },
                                 }}
                             />
                         </Box>
@@ -204,19 +366,21 @@ const KPIReview = () => {
                     </Box>
                 </Box>
 
-                <KPITable
-                    data={data}
-                    columns={columns}
-                    currentRound={currentRound}
-                    expandedDepts={expandedDepts}
-                    expandedMembers={expandedMembers}
-                    expandedGroups={expandedGroups}
-                    toggleDept={toggleDept}
-                    toggleMember={toggleMember}
-                    toggleGroup={toggleGroup}
-                    handleInputChange={handleInputChange}
-                    handleViewReport={handleViewReport}
-                />
+                {data && (
+                    <KPITable
+                        data={data}
+                        columns={columns}
+                        currentRound={currentRound}
+                        expandedDepts={expandedDepts}
+                        expandedMembers={expandedMembers}
+                        expandedGroups={expandedGroups}
+                        toggleDept={toggleDept}
+                        toggleMember={toggleMember}
+                        toggleGroup={toggleGroup}
+                        handleInputChange={handleInputChange}
+                        handleViewReport={handleViewReport}
+                    />
+                )}
 
                 <Box className='kpi-review-footer'>
                     <Box
@@ -240,7 +404,7 @@ const KPIReview = () => {
                                     color: '#005FAF',
                                 }}
                             >
-                                {data.evaluationInfo.totalAssignedQuota}
+                                {data?.evaluationInfo.totalAssignedQuota} giờ
                             </p>
                         </Box>
                         <Box
@@ -260,7 +424,7 @@ const KPIReview = () => {
                                     color: '#151515',
                                 }}
                             >
-                                {data.evaluationInfo.totalActualQuota}
+                                {data?.evaluationInfo.totalActualQuota} giờ
                             </p>
                         </Box>
                     </Box>

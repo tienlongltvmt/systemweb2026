@@ -203,10 +203,10 @@ const KPITable = ({
                 </Box>
                 <Box className='member-stats'>
                     <Typography>
-                        Định mức giao: <strong>{member.totalAssignedQuota}%</strong>
+                        Định mức giao: <strong>{member.totalAssignedQuota} giờ</strong>
                     </Typography>
                     <Typography>
-                        Định mức thực tế: <strong>{member.totalActualQuota}%</strong>
+                        Định mức thực tế: <strong>{member.totalActualQuota} giờ</strong>
                     </Typography>
                     {member.hasReportLink && (
                         <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.id); }}>
