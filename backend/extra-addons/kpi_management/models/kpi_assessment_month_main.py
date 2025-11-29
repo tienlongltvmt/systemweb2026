@@ -369,9 +369,10 @@ class KPIAssessmentMonthMain(models.Model):
                         self._prepare_kpi_item_data(item))
         for department_id in department_data:
             employee_data = []
-            for employee_id in department_employee_data[department_id]:
-                employee_data.append(
-                    department_employee_data[department_id][employee_id])
+            if department_id in department_employee_data:
+                for employee_id in department_employee_data[department_id]:
+                    employee_data.append(
+                        department_employee_data[department_id][employee_id])
             department_info = department_data[department_id]
             department_info['employee_data'] = employee_data
             report_data.append(department_info)

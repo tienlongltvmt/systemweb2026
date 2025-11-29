@@ -459,6 +459,7 @@ class KpiObjectiveYearMain(models.Model):
                     objective_year_val = {
                         'kpi_objective_year_main_id': self.id,
                         'type_id': objective_year.get('type_id', False),
+                        'applied_for_months': objective_year.get('applied_for_months', False),
                         'year_objective_code': objective_year.get('code', False),
                         'year_objective_name': objective_year.get('name', False),
                     }
@@ -1024,6 +1025,7 @@ class KpiObjectiveYearMain(models.Model):
             'request_id': {
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
