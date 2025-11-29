@@ -122,12 +122,13 @@ export const getKpiListFailed = (error) => ({
     },
 });
 
-export const createEmployeeAssignAction = (params, history, callback) => ({
+export const createEmployeeAssignAction = (params, history, callback, skipDraftToast = false) => ({
     type: employeeAssignConfigTypes.CREATE_EMPLOYEE_ASSIGN,
     payload: {
         params,
         history,
         callback,
+        skipDraftToast,
     },
 });
 

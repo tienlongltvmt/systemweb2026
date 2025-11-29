@@ -215,7 +215,7 @@ function* actionGetKpiList(action) {
 // Create Employee Assign
 function* actionCreateEmployeeAssign(action) {
     try {
-        const { params, history, callback } = action.payload;
+        const { params, history, callback, skipDraftToast } = action.payload;
         const response = yield call(createEmployeeAssignApi, params);
         
         if (!response || response instanceof Error || !response.status) {
@@ -227,7 +227,10 @@ function* actionCreateEmployeeAssign(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Lưu nháp thành công');
+                // Chỉ hiển thị toast "Lưu nháp thành công" nếu không skip (không ở flow xác nhận)
+                if (!skipDraftToast) {
+                    toastSuccess('Lưu nháp thành công');
+                }
                 const recordId = data?.result?.DATA?.record?.id;
                 yield put(createEmployeeAssignSuccess(data.result));
                 
