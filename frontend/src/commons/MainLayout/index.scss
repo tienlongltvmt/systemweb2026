@@ -4,7 +4,7 @@
     justify-content: space-between;
     width: 100%;
     min-height: calc(100% - 100px);
-    // min-height: calc(100vh - 100px);
+    height: calc(100vh - 100px); // Add explicit height for proper calculation with auto scale
     // background: #25364D;
     margin-top: 100px;
     overflow-y: auto;
@@ -16,6 +16,7 @@
         flex-direction: column;
         flex: 1;
         justify-items: flex-end;
+        // Removed height: 100% to prevent footer positioning issues in other screens
         
         @media (max-width: 1199px) {
             padding: 0 24px;

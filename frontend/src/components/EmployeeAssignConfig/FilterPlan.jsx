@@ -27,7 +27,8 @@ import { getUnitListAction } from '@services/actions/employeeAssignConfig';
 // Trạng thái cho employee assign config: Đang soạn thảo, Đã xác nhận
 const statusEmployeeAssign = [
     { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
-    { id: 2, value: 1, label: 'Đã xác nhận', key: 'active', code: 'active' },
+    { id: 2, value: 1, label: 'Hiệu lực', key: 'active', code: 'active' },
+    { id: 3, value: 2, label: 'Hết hiệu lực', key: 'inactive', code: 'inactive' },
 ];
 
 export default function FilterPlan(props) {

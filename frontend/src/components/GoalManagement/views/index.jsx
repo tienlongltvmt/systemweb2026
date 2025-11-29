@@ -355,7 +355,7 @@ export default function ObjectiveDetailView() {
         dispatch(submitObjectiveRequest({ id: Number(id), callback: submitCallback }));
     };
 
-    // Handle xuất file
+    // Handle Xuất tệp
     const handleExportFile = async () => {
         setIsExporting(true);
         try {
@@ -397,16 +397,16 @@ export default function ObjectiveDetailView() {
                     document.body.removeChild(link);
                     window.URL.revokeObjectURL(url);
                     
-                    toastSuccess('Xuất file thành công');
+                    toastSuccess('Xuất tệp thành công');
                 } else {
-                    toastFail('Không có dữ liệu xuất file');
+                    toastFail('Không có dữ liệu xuất tệp');
                 }
             } else {
-                toastFail('Xuất file thất bại');
+                toastFail('Xuất tệp thất bại');
             }
         } catch (error) {
             console.error('[Export] Error:', error);
-            toastFail('Có lỗi xảy ra khi xuất file');
+            toastFail('Có lỗi xảy ra khi xuất tệp');
         } finally {
             setIsExporting(false);
         }
@@ -447,198 +447,218 @@ export default function ObjectiveDetailView() {
         <MainLayout>
             <LoadingHelper openDialog={isLoadingMission || isLoadingDetail || isLoadingSubmit || isExporting} />
             
-            {/* Header Section */}
-            <Box style={{ marginBottom: '24px' }}>
-                <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
-                    <Typography
-                        style={{
-                            fontFamily: 'Inter',
-                            fontSize: '24px',
-                            fontWeight: 700,
-                            color: '#000000',
-                            lineHeight: '150%',
-                            letterSpacing: '0px',
-                        }}
-                    >
-                        {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
-                    </Typography>
-                    
-                    {/* Button Xuất file - Chỉ hiển thị khi có ID */}
-                    {id && id !== 'null' && (
-                        <Button
-                            onClick={handleExportFile}
-                            disabled={isExporting}
-                            variant="outlined"
+            <Box style={{
+                display: 'flex',
+                flexDirection: 'column',
+                height: '100%',
+                minHeight: '100%',
+            }}>
+                {/* Header Section - Fixed */}
+                <Box style={{ marginBottom: '16px', flexShrink: 0 }}>
+                    <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                        <Typography
                             style={{
-                                color: isExporting ? '#ccc' : '#005FAF',
-                                borderColor: isExporting ? '#ccc' : '#005FAF',
-                                borderRadius: '50px',
-                                padding: '8px 24px',
-                                textTransform: 'none',
-                                fontWeight: 600,
-                                fontSize: '14px',
-                                whiteSpace: 'nowrap',
-                                cursor: isExporting ? 'not-allowed' : 'pointer',
+                                fontFamily: 'Inter',
+                                fontSize: '24px',
+                                fontWeight: 700,
+                                color: '#000000',
+                                lineHeight: '150%',
+                                letterSpacing: '0px',
                             }}
                         >
-                            {isExporting ? 'Đang xuất...' : 'Xuất file'}
-                        </Button>
-                    )}
-                </Box>
-
-                <Box style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: '24px' }}>
-                    <BoxStatus status={detailData?.state || 'draft'} />
-
-                    {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
-                    { 
-                     detailData?.state == 'wait' && detailData?.request_id?.id && (
-                        <Box display="flex" alignItems="center">
-                            <Typography
-                                style={{ 
-                                    fontFamily: 'Inter',
-                                    color: '#677383', 
-                                    fontWeight: 400, 
-                                    fontSize: '14px',
-                                    lineHeight: '150%',
-                                    marginRight: 4 
-                                }}
-                            >
-                                Mã tờ trình:
-                            </Typography>
-                            <Typography
-                                onClick={() => {
-                                    if (detailData?.request_id?.id) {
-                                        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData.request_id.id}`, '_blank');
-                                    }
-                                }}
+                            {objectiveData?.name || 'Mục tiêu Khối Công nghệ thông tin 2025'}
+                        </Typography>
+                        
+                        {/* Button Xuất tệp - Chỉ hiển thị khi có ID */}
+                        {id && id !== 'null' && (
+                            <Button
+                                onClick={handleExportFile}
+                                disabled={isExporting}
+                                variant="outlined"
                                 style={{
-                                    fontFamily: 'Inter',
-                                    color: '#005FAF',
+                                    color: isExporting ? '#ccc' : '#005FAF',
+                                    borderColor: isExporting ? '#ccc' : '#005FAF',
+                                    borderRadius: '50px',
+                                    padding: '8px 24px',
+                                    textTransform: 'none',
                                     fontWeight: 600,
                                     fontSize: '14px',
-                                    lineHeight: '150%',
-                                    cursor: detailData?.request_id?.id ? 'pointer' : 'default',
+                                    whiteSpace: 'nowrap',
+                                    cursor: isExporting ? 'not-allowed' : 'pointer',
                                 }}
                             >
-                                {detailData.request_id.name}
-                            </Typography>
-                        </Box>
-                    )}
+                                {isExporting ? 'Đang xuất...' : 'Xuất tệp'}
+                            </Button>
+                        )}
+                    </Box>
 
-                    {objectiveData?.version && (
-                        <Box display="flex" alignItems="center">
-                            <Typography
-                                style={{ 
-                                    fontFamily: 'Inter',
-                                    color: '#677383', 
-                                    fontWeight: 400, 
-                                    fontSize: '14px',
-                                    lineHeight: '150%',
-                                    marginRight: 4 
-                                }}
-                            >
-                                Mã phiên bản:
-                            </Typography>
-                            <Typography
-                                style={{
-                                    fontFamily: 'Inter',
-                                    color: '#005FAF',
-                                    fontWeight: 600,
-                                    fontSize: '14px',
-                                    lineHeight: '150%',
-                                }}
-                            >
-                                {objectiveData.version}
-                            </Typography>
-                        </Box>
-                    )}
+                    <Box style={{ display: 'flex', gap: 16, alignItems: 'center', marginBottom: '16px' }}>
+                        <BoxStatus status={detailData?.state || 'draft'} />
+
+                        {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
+                        { 
+                         detailData?.state == 'wait' && detailData?.request_id?.id && (
+                            <Box display="flex" alignItems="center">
+                                <Typography
+                                    style={{ 
+                                        fontFamily: 'Inter',
+                                        color: '#677383', 
+                                        fontWeight: 400, 
+                                        fontSize: '14px',
+                                        lineHeight: '150%',
+                                        marginRight: 4 
+                                    }}
+                                >
+                                    Mã tờ trình:
+                                </Typography>
+                                <Typography
+                                    onClick={() => {
+                                        if (detailData?.request_id?.id) {
+                                            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData.request_id.id}`, '_blank');
+                                        }
+                                    }}
+                                    style={{
+                                        fontFamily: 'Inter',
+                                        color: '#005FAF',
+                                        fontWeight: 600,
+                                        fontSize: '14px',
+                                        lineHeight: '150%',
+                                        cursor: detailData?.request_id?.id ? 'pointer' : 'default',
+                                    }}
+                                >
+                                    {detailData.request_id.name}
+                                </Typography>
+                            </Box>
+                        )}
+
+                        {objectiveData?.version && (
+                            <Box display="flex" alignItems="center">
+                                <Typography
+                                    style={{ 
+                                        fontFamily: 'Inter',
+                                        color: '#677383', 
+                                        fontWeight: 400, 
+                                        fontSize: '14px',
+                                        lineHeight: '150%',
+                                        marginRight: 4 
+                                    }}
+                                >
+                                    Mã phiên bản:
+                                </Typography>
+                                <Typography
+                                    style={{
+                                        fontFamily: 'Inter',
+                                        color: '#005FAF',
+                                        fontWeight: 600,
+                                        fontSize: '14px',
+                                        lineHeight: '150%',
+                                    }}
+                                >
+                                    {objectiveData.version}
+                                </Typography>
+                            </Box>
+                        )}
+                    </Box>
+
+                    {/* Filter Versions - Giống màn create/edit */}
+                    <Box>
+                        <FilterVersions 
+                            componentType={COMPONENT_TYPE.DETAIL} 
+                            dataTargetSubmenu={null}
+                            objectiveData={objectiveData}
+                            departmentInfo={departmentInfo}
+                        />
+                    </Box>
                 </Box>
+                
+                {/* Scrollable Table Section - Takes most of the viewport */}
+                <Box style={{
+                    flex: 1,
+                    display: 'flex',
+                    flexDirection: 'column',
+                    minHeight: 0,
+                    overflow: 'hidden',
+                }}>
+                    <Box style={{
+                        background: '#f6f6f6',
+                        padding: '12px',
+                        borderRadius: '16px 16px 0 0',
+                        flex: 1,
+                        overflowY: 'auto',
+                        overflowX: 'hidden',
+                        paddingRight: '8px',
+                    }}>
+                        {/* Bảng view chi tiết */}
+                        <GoalTableView 
+                            objectiveData={objectiveData}
+                            listMissionFunction={listMissionFunction}
+                            targetMonthList={targetMonthList}
+                        />
+                    </Box>
 
-                {/* Filter Versions - Giống màn create/edit */}
-                <Box>
-                    <FilterVersions 
-                        componentType={COMPONENT_TYPE.DETAIL} 
-                        dataTargetSubmenu={null}
-                        objectiveData={objectiveData}
-                        departmentInfo={departmentInfo}
-                    />
-                </Box>
-            </Box>
-            
-            <Box style={{
-                background: '#f6f6f6',
-                padding: '12px',
-                paddingBottom: '0',
-                borderRadius: '16px 16px 0 0',
-            }}>
-                {/* Bảng view chi tiết */}
-                <GoalTableView 
-                    objectiveData={objectiveData}
-                    listMissionFunction={listMissionFunction}
-                    targetMonthList={targetMonthList}
-                />
-
-                {/* Footer - Fixed bottom */}
-                <Box
-                    style={{
-                        display: 'flex',
-                        justifyContent: 'flex-end',
-                        alignItems: 'center',
-                        gap: '16px',
-                        padding: '24px 18px',
-                        background: '#fff',
-                        borderTop: '1px solid #e3e3e3',
-                    }}
-                >
-                    {/* Button Đóng - Luôn hiển thị */}
-                    <Button
-                        onClick={handleClose}
+                    {/* Footer - Always visible in viewport */}
+                    <Box
                         style={{
-                            padding: '0',
-                            background: 'transparent',
-                            color: '#005FAF',
-                            fontSize: '16px',
-                            fontWeight: '600',
-                            minWidth: 'unset',
-                            textTransform: 'capitalize',
+                            display: 'flex',
+                            justifyContent: 'flex-end',
+                            alignItems: 'center',
+                            gap: '16px',
+                            padding: '24px 18px',
+                            background: '#fff',
+                            borderTop: '1px solid #e3e3e3',
+                            flexShrink: 0,
                         }}
                     >
-                        Đóng
-                    </Button>
-                    
-                    {/* Button Chỉnh sửa - Chỉ hiển thị khi từ list và state = draft */}
-                    {showEditButton && (
-                        <ButtonContainer
-                            onClick={handleEdit}
-                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                        {/* Button Đóng - Luôn hiển thị */}
+                        <Button
+                            onClick={handleClose}
                             style={{
-                                backgroundColor: 'transparent',
-                                border: '1px solid #005FAF',
-                                borderRadius: '50px',
-                                padding: '10px 32px',
-                                height: 'auto',
+                                padding: '0',
+                                background: 'transparent',
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                                minWidth: 'unset',
+                                textTransform: 'capitalize',
                             }}
-                            title='Chỉnh sửa'
-                        />
-                    )}
-                    
-                    {/* Button Trình hiệu lực - Chỉ hiển thị khi từ list và state = draft */}
-                    {showSubmitButton && (
-                        <ButtonContainer
-                            onClick={handleSubmit}
-                            disabled={isLoadingSubmit}
-                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                            style={{
-                                backgroundColor: '#005FAF',
-                                borderRadius: '50px',
-                                padding: '10px 32px',
-                                height: 'auto',
-                                opacity: isLoadingSubmit ? 0.6 : 1,
-                                cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
-                            }}
-                            title='Trình hiệu lực'
-                        />
-                    )}
+                        >
+                            Đóng
+                        </Button>
+                        
+                        {/* Button Chỉnh sửa - Chỉ hiển thị khi từ list và state = draft */}
+                        {showEditButton && (
+                            <ButtonContainer
+                                onClick={handleEdit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#005FAF' }}
+                                style={{
+                                    backgroundColor: 'transparent',
+                                    border: '1px solid #005FAF',
+                                    borderRadius: '50px',
+                                    padding: '10px 32px',
+                                    height: 'auto',
+                                }}
+                                title='Chỉnh sửa'
+                            />
+                        )}
+                        
+                        {/* Button Trình hiệu lực - Chỉ hiển thị khi từ list và state = draft */}
+                        {showSubmitButton && (
+                            <ButtonContainer
+                                onClick={handleSubmit}
+                                disabled={isLoadingSubmit}
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                                style={{
+                                    backgroundColor: '#005FAF',
+                                    borderRadius: '50px',
+                                    padding: '10px 32px',
+                                    height: 'auto',
+                                    opacity: isLoadingSubmit ? 0.6 : 1,
+                                    cursor: isLoadingSubmit ? 'not-allowed' : 'pointer',
+                                }}
+                                title='Trình hiệu lực'
+                            />
+                        )}
+                    </Box>
                 </Box>
             </Box>
         </MainLayout>

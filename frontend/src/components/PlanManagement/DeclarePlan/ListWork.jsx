@@ -465,7 +465,8 @@ export default function ListWork(props) {
                             JSON.stringify({
                                 source: 'pool',
                                 request: item,
-                                parentRequest: parentItem // Pass parent info
+                                parentRequest: parentItem, // Pass parent info
+                                isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
                             })
                         );
                     }}
@@ -475,6 +476,7 @@ export default function ListWork(props) {
                             source: 'pool',
                             request: item,
                             parentRequest: parentItem,
+                            isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
                         });
                         e.target.setAttribute('data-drag', dragData);
                         e.target.style.opacity = '0.5';
