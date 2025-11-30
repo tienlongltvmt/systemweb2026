@@ -1108,7 +1108,7 @@ class KpiObjectiveYearMain(models.Model):
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
-        name_request = f"Tờ trình phê duyệt {self.name}"
+        name_request = f"Phê duyệt Mục tiêu {self.department_id.name} {self.yearly_period_id.description}"
         request_vals['name_request'] = name_request
         request_vals['kpi_objective_year_main_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)

@@ -685,7 +685,7 @@ class KPIReportMonthMain(models.Model):
             kpi_item_records[k_item_id].write(vals)
 
         if submit:
-            self.action_confirm()
+            self.action_submit()
         return {
             'record': self.get_detail()
         }

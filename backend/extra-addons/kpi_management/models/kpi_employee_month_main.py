@@ -332,12 +332,20 @@ class KPIAssignEmployeeMonthMain(models.Model):
         self.item_ids.mapped('employee_id.job_id')
 
         kpi_details_data = {}  # cache kpi detail data
-        
+        kpi_assign_ratio_data = {}  # cache kpi assign_ratio
+
+        if self.kpi_assign_id:
+            for kpi_assign_item in self.kpi_assign_id.item_ids:
+                if kpi_assign_item.kpi_id.id not in kpi_assign_ratio_data:
+                    kpi_assign_ratio_data[kpi_assign_item.kpi_id.id] = kpi_assign_item.assign_ratio
+
         items_data = []
         for item in self.item_ids:
             kpi_id = item.kpi_id.id
             if kpi_id not in kpi_details_data:
                 kpi_details_data[kpi_id] = item.kpi_id.get_detail()
+                # Trọng số lấy từ Bảng giao chỉ tiêu đơn vị
+                kpi_details_data[kpi_id]['ratio'] = kpi_assign_ratio_data.get(kpi_id, 0)
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],
@@ -513,6 +521,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'id': employee.id,
                 'name': employee.name or '',
                 'code': employee.barcode or '',
+                'work_email': employee.work_email or '',
                 'is_manager': employee.id == manager_id,
                 'position': {
                     'id': employee.job_id.id or 0,
