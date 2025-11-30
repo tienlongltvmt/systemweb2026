@@ -14,6 +14,7 @@
                 <field name="employee_id"/>
                 <field name="state"/>
                 <field name="report_type"/>
+                <field name="old_version_id" optional="hide"/>
                 <field name="kpi_assign_target_id" optional="hide"/>
                 <field name="kpi_assign_employee_id" optional="hide"/>
             </tree>
@@ -37,6 +38,7 @@
                         <field name="department_id"/>
                         <field name="employee_id"/>
                         <field name="report_type"/>
+                        <field name="old_version_id"/>
                         <field name="kpi_assign_target_id"/>
                         <field name="kpi_assign_employee_id"/>
                     </group>
@@ -56,6 +58,7 @@
                                 <tree>
                                     <field name="kpi_id"/>
                                     <field name="actual_amount"/>
+                                    <field name="completion_rate"/>
                                     <field name="note"/>
                                 </tree>
                             </field>
