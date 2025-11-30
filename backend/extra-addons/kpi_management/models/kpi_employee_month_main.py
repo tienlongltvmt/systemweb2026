@@ -121,6 +121,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
             data = {
                 'case': 3,
                 'kpi_assign_id': active_assign_record.id or 0,
+                'kpi_assign_data': {
+                    'id': active_assign_record.id or 0,
+                    'name': active_assign_record.name or '',
+                    'code': active_assign_record.code or '',
+                    'version': active_assign_record.version or '',
+                },
                 'inprogress_assign_record': {
                     'id': inprogress_assign_record.id or 0,
                     'name': inprogress_assign_record.name or '',
@@ -305,6 +311,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'code': self.department_id.code if self.department_id else '',
             },
             'kpi_assign_id': self.kpi_assign_id.id if self.kpi_assign_id else 0,
+            'kpi_assign_data': {
+                'id': self.kpi_assign_id.id or 0,
+                'name': self.kpi_assign_id.name or '',
+                'code': self.kpi_assign_id.code or '',
+                'version': self.kpi_assign_id.version or '',
+            },
         }
         
         # Only access old_version_id if it exists to avoid unnecessary query
@@ -358,6 +370,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'id': item.employee_id.id or 0,
                     'name': item.employee_id.name or '',
                     'code': item.employee_id.barcode or '',
+                    'work_email': item.employee_id.work_email or '',
                     'position': {
                         'id': item.employee_id.job_id.id or 0,
                         'name': item.employee_id.job_id.name or '',
