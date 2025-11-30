@@ -685,7 +685,7 @@ class KPIReportMonthMain(models.Model):
             kpi_item_records[k_item_id].write(vals)
 
         if submit:
-            self.action_confirm()
+            self.action_submit()
         return {
             'record': self.get_detail()
         }
@@ -696,6 +696,8 @@ class KPIReportMonthMain(models.Model):
         department_ids = filter_conditions.get('department_ids', False)
         employee_ids = filter_conditions.get('employee_ids', False)
         report_period_ids = filter_conditions.get('report_period_ids', False)
+        monthly_period_id = filter_conditions.get('monthly_period_id', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         report_type = filter_conditions.get('report_type', False)
         from_date_str = filter_conditions.get('from_date', False)
@@ -713,6 +715,11 @@ class KPIReportMonthMain(models.Model):
             domain.extend([('employee_id', 'in', employee_ids)])
         if report_type:
             domain.extend([('report_type', '=', report_type)])
+        if yearly_period_id:
+            domain.extend(
+                [('report_period_id.monthly_period_id.yearly_period_id', '=', yearly_period_id)])
+        if monthly_period_id:
+            domain.extend([('report_period_id.monthly_period_id', '=', monthly_period_id)])
         if report_period_ids:
             domain.extend([('report_period_id', 'in', report_period_ids)])
         if state_list:
