@@ -20,6 +20,9 @@ class KPIReportMonthMain(models.Model):
                              string=_('Trạng thái'))
     name = fields.Char(string="Tên", required=True)
     code = fields.Char(string='Mã', required=True)
+    old_version_id = fields.Many2one('kpi.report.month.main',
+                                     'Phiên bản cũ',
+                                     index=True)
     report_period_id = fields.Many2one('kpi.masterdata.report.period',
                                        string='Kỳ báo cáo', required=True,
                                        index=True)
@@ -140,6 +143,9 @@ class KPIReportMonthMain(models.Model):
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
                 'kpi_assign_employee_id': assign_employee.id,
+                'kpi_personal_percent': 10, #todo
+                'kpi_management_percent': 10, #todo
+                'kpi_professional_percent': 80, #todo
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
             }
@@ -281,6 +287,9 @@ class KPIReportMonthMain(models.Model):
                 'case': 3,
                 'case_type': case_type,
                 'employee_reports_summary': employee_reports_summary,
+                'kpi_personal_percent': 10,  # todo
+                'kpi_management_percent': 10,  # todo
+                'kpi_professional_percent': 80,  # todo
                 'requests_data': {
                     'prev_period': prev_period_requests,
                     'current_period': current_period_requests,
@@ -313,11 +322,12 @@ class KPIReportMonthMain(models.Model):
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',
-            'request_progress': request.request_progress,
+            'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
-            'job_standard': 0,  # todo compute job_standard
-            'actual_standard': 0,  # todo compute actual_standard
+            'job_standard': 10,  # todo compute job_standard
+            'actual_standard': 10,  # todo compute actual_standard
             'display_type': request.display_type or '',
+            'unplanned': False, #todo compute unplanned
         }
 
     def get_employee_requests(self, kpi_assign_target_id, user_id, prev_period,
@@ -422,7 +432,7 @@ class KPIReportMonthMain(models.Model):
             'completion_rate': 0,  # todo compute % hoàn thành
         }
 
-    def create_report(self, data, submit=False):
+    def create_report(self, data, submit=False, upgrade=False):
         report_period_id = data.get('report_period_id', False)
         employee_id = data.get('employee_id', False)
         department_id = data.get('department_id', False)
@@ -433,20 +443,25 @@ class KPIReportMonthMain(models.Model):
             department_id = False
             action_case = self.check_create_employee_report(employee_id,
                                                             report_period_id)
-            if action_case.get('case', 0) != 3:
+            if not upgrade and action_case.get('case', 0) != 3:
                 raise ValidationError(
                     'Không thể tạo mới Báo cáo công việc cá nhân!')
+            if upgrade and action_case.get('case', 0) != 2:
+                raise ValidationError('Không thể nâng phiên bản!')
         else:
             employee_id = False
             action_case = self.check_create_department_report(department_id,
                                                               report_period_id)
-            if action_case.get('case', 0) != 3 or action_case.get('case_type',
+            if not upgrade and action_case.get('case', 0) != 3 or action_case.get('case_type',
                                                                   '') != 'create':
                 raise ValidationError(
                     'Không thể tạo mới Báo cáo công việc đơn vị!')
+            if upgrade and action_case.get('case', 0) != 2:
+                raise ValidationError('Không thể nâng phiên bản!')
         create_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
+            'old_version_id': data.get('old_version_id', False),
             'report_type': report_type,
             'report_period_id': report_period_id,
             'kpi_assign_target_id': data.get('kpi_assign_target_id', False),
@@ -471,6 +486,7 @@ class KPIReportMonthMain(models.Model):
             item_val = {
                 'kpi_id': kpi_item.get('kpi_id', False),
                 'actual_amount': kpi_item.get('actual_amount', 0),
+                'completion_rate': kpi_item.get('completion_rate', 0),
                 'note': kpi_item.get('note', False),
             }
             kpi_vals.append((0, 0, item_val))
@@ -513,6 +529,15 @@ class KPIReportMonthMain(models.Model):
             'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
             'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,
         }
+        if self.old_version_id:
+            result['old_version_id'] = {
+                'id': self.old_version_id.id,
+                'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
+                'code': self.old_version_id.code or '',
+            }
+        else:
+            result['old_version_id'] = {'id': 0, 'version': '', 'name': '', 'code': ''}
         return result
 
     def get_detail(self):
@@ -586,7 +611,7 @@ class KPIReportMonthMain(models.Model):
                     'assign_amount': 0,  # todo compute giá trị giao
                     'system_amount': 0,  # todo compute giá trị hệ thống
                     'progress': 0,  # todo compute tiến độ CV
-                    'completion_rate': 0,  # todo compute % hoàn thành
+                    'completion_rate': kpi_item.completion_rate,
                     'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
                     'actual_amount': kpi_item.actual_amount,
                     'note': kpi_item.note or '',
@@ -607,6 +632,9 @@ class KPIReportMonthMain(models.Model):
             "personal": personal_kpi_data,
             "management": management_kpi_data,
         }
+        data['kpi_personal_percent'] = 10 #todo
+        data['kpi_management_percent'] = 10 #todo
+        data['kpi_professional_percent'] = 80 #todo
         return data
 
     def action_delete(self, record_id):
