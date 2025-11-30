@@ -672,6 +672,7 @@ class KPIAssignMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         assign_target = filter_conditions.get('assign_target', False)
         from_date_str = filter_conditions.get('from_date', False)
@@ -691,6 +692,9 @@ class KPIAssignMonthMain(models.Model):
         if assign_target:
             domain.extend(
                 [('assign_target', '=', assign_target)])
+        if yearly_period_id:
+            domain.extend(
+                [('monthly_period_id.yearly_period_id', '=', yearly_period_id)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
         if create_uid:
