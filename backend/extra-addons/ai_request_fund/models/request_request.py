@@ -339,11 +339,12 @@ class RequestRequest(models.Model):
             'related_fund_id': self.related_fund_id.id,
             'fund_reason_id': self.fund_reason_id.id,
             'category_id': fund_advance_category.id,
-            'deadline_date': False,
+            # 'deadline_date': False,
             'assign_department': self.assign_department.id,
             'attribute_ids': [(6, 0, attributes.ids)],
             'attribute_value_ids': [(6, 0, attribute_values.ids)],
-            'project_task_timesheet_ids': False,
+            # 'project_task_timesheet_ids': False,
+            'bas_from_date': self.bas_from_date,
             'is_fund_advance_approval': True,
             'attachment_ids': [(0, 0, at_vals) for at_vals in attachments]
         }
