@@ -21,7 +21,7 @@ import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import { checkCreateObjective, deleteRequestAssign, getRequestAssignListAction } from '@services/actions/requestAssign';
-import { getYearMonthFromPlanning } from '@components/Admin/Review/AssignDetailList/helper';
+import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';

@@ -48,14 +48,14 @@ export default function DetailReview() {
         const rootTasks = [];
 
         requests.forEach((task) => {
-            taskMap[task.id] = { ...task, children: [], level: 1 };
+            taskMap[task.id] = { ...task, children: [], level: 1, kpi_id: null, report_id: null };
             if (task.parent?.id && !parentMap[task.parent.id]) {
                 parentMap[task.parent.id] = {
                     id: task.parent.id,
                     name: task.parent.name,
                     name_request: task.parent.name_request,
-                    type: 'cms',
-                    display_type: 'cms',
+                    type: task.type,
+                    display_type: task.display_type,
                     children: [],
                     level: 0,
                 };
@@ -114,58 +114,52 @@ export default function DetailReview() {
         if (requestListData && Array.isArray(requestListData)) {
             const apiData = requestListData;
             if (apiData && Array.isArray(apiData)) {
-                const mapData = [
-                    {
-                        id: 'category-1',
-                        month_items: apiData.map((item) => {
-                            const groupedRequests = groupDataByParentId(item.requests_data);
+                const mapData = apiData.map((item) => {
+                    const groupedRequests = groupDataByParentId(item.requests_data);
 
-                            // Calculate month item dates from all requests
-                            const allDates = [];
-                            groupedRequests.forEach((req) => {
-                                if (req.date_assigned && req.deadline_date) {
-                                    allDates.push(
-                                        new Date(req.date_assigned),
-                                        new Date(req.deadline_date),
-                                    );
-                                }
-                                req.children?.forEach((child) => {
-                                    if (child.date_assigned && child.deadline_date) {
-                                        allDates.push(
-                                            new Date(child.date_assigned),
-                                            new Date(child.deadline_date),
-                                        );
-                                    }
-                                });
-                            });
+                    // Calculate month item dates from all requests
+                    const allDates = [];
+                    groupedRequests.forEach((req) => {
+                        if (req.date_assigned && req.deadline_date) {
+                            allDates.push(
+                                new Date(req.date_assigned),
+                                new Date(req.deadline_date),
+                            );
+                        }
+                        req.children?.forEach((child) => {
+                            if (child.date_assigned && child.deadline_date) {
+                                allDates.push(
+                                    new Date(child.date_assigned),
+                                    new Date(child.deadline_date),
+                                );
+                            }
+                        });
+                    });
 
-                            return {
-                                id: item.obj_month_item_id,
-                                name: item.obj_month_item_name,
-                                requests: groupedRequests,
-                                date_assigned:
-                                    allDates.length > 0
-                                        ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
-                                deadline_date:
-                                    allDates.length > 0
-                                        ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
-                            };
-                        }),
-                    },
-                ];
+                    return {
+                        obj_month_item_id: item.obj_month_item_id,
+                        obj_month_item_name: item.obj_month_item_name,
+                        requests: groupedRequests,
+                        date_assigned:
+                            allDates.length > 0
+                                ? new Date(Math.min(...allDates)).toISOString()
+                                : null,
+                        deadline_date:
+                            allDates.length > 0
+                                ? new Date(Math.max(...allDates)).toISOString()
+                                : null,
+                    };
+                });
+
                 // Auto-expand all items
                 const newExpandedState = {};
                 mapData.forEach((category) => {
-                    newExpandedState[category.id] = true;
-                    category.month_items?.forEach((monthItem) => {
-                        newExpandedState[monthItem.id] = true;
-                        monthItem.requests?.forEach((request) => {
-                            newExpandedState[request.id] = true;
-                        });
+                    newExpandedState[category.obj_month_item_id] = true;
+                    category.requests?.forEach((request) => {
+                        newExpandedState[request.id] = true;
                     });
                 });
+                console.log('OKKK', mapData);
                 setExpandedItems(newExpandedState);
                 setRequestList(mapData);
             }
@@ -176,11 +170,9 @@ export default function DetailReview() {
         if (!requestList || requestList.length === 0) return planPeriod;
 
         const allDates = [];
-        requestList.forEach((category) => {
-            category.month_items?.forEach((monthItem) => {
-                if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
-                if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
-            });
+        requestList.forEach((monthItem) => {
+            if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
+            if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
         });
 
         if (allDates.length === 0) return planPeriod;
@@ -365,13 +357,13 @@ export default function DetailReview() {
     };
 
     const renderMonthItem = (monthItem) => {
-        const isExpanded = expandedItems[monthItem.id];
+        const isExpanded = expandedItems[monthItem.obj_month_item_id];
         const hasRequests = monthItem.requests && monthItem.requests.length > 0;
 
         return (
-            <Box key={monthItem.id}>
+            <Box key={monthItem.obj_month_item_id}>
                 <Box
-                    onClick={() => hasRequests && toggleExpand(monthItem.id)}
+                    onClick={() => hasRequests && toggleExpand(monthItem.obj_month_item_id)}
                     style={{
                         display: 'flex',
                         alignItems: 'center',
@@ -416,7 +408,7 @@ export default function DetailReview() {
                             marginLeft: generateClamp(16),
                         }}
                     >
-                        {monthItem.name}
+                        {monthItem.obj_month_item_name}
                     </Box>
                 </Box>
                 {hasRequests && isExpanded && (
@@ -643,13 +635,11 @@ export default function DetailReview() {
                                 }
                             }}
                         >
-                            {requestList.map((category) => (
-                                <Box key={category.id}>
-                                    {category.month_items?.map((monthItem) =>
-                                        renderMonthItem(monthItem),
-                                    )}
-                                </Box>
-                            ))}
+                            <Box>
+                                {requestList.map((monthItem) =>
+                                    renderMonthItem(monthItem),
+                                )}
+                            </Box>
                         </Box>
                     </Box>
 

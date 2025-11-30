@@ -56,7 +56,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
     const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
-    const { departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
+    const { kpi_employee_id } = location.state || {};
 
     useEffect(() => {
         if (open && taskData) {
@@ -90,11 +90,12 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
             setInitialPeriod(periodData);
         }
     }, [open, taskData?.id, setValue]);
-    const { t } = useTranslation();
-    const userRef = useRef();
     const userInfo = getUserInfoAruze();
 
-    const userID = watch('user_id');
+    const selectedAssignee = watch('assignee');
+    useEffect(() => {
+        setValue('target', null);
+    }, [selectedAssignee, setValue]);
 
     const onSubmit = (data, e) => {
         e?.preventDefault();
@@ -512,10 +513,8 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
                                             return records.map((item) => ({
-                                                id: item.id,
                                                 value: item.id,
-                                                label: `${item.name} (${item.work_email})`,
-                                                data: item,
+                                                label: item.name
                                             }));
                                         },
                                         buildParams: (page, limit, search) => ({
@@ -570,7 +569,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                         {/* Chỉ tiêu */}
                         <Box style={{ zIndex: 10 }}>
                             <SelectWithPagination
-                                key={assignee?.id}
+                                key={selectedAssignee?.value || selectedAssignee?.id || 'no-assignee-selected'}
                                 name="target"
                                 control={control}
                                 value={target}
@@ -596,14 +595,22 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                             data: item,
                                         }));
                                     },
-                                    buildParams: () => ({
-                                        login: userInfo.login,
-                                        params: {
-                                            kpi_employee_id: kpi_employee_id,
-                                            user_id: assignee?.id || null,
-                                            obj_month_item_id: taskData?.monthItemId,
-                                        },
-                                    }),
+                                    buildParams: () => {
+                                        const userId =
+                                            selectedAssignee?.value || selectedAssignee?.id || selectedAssignee;
+                                        if (!userId) {
+                                            return null;
+                                        }
+
+                                        return {
+                                            login: userInfo.login,
+                                            params: {
+                                                kpi_employee_id: kpi_employee_id,
+                                                user_id: userId,
+                                                obj_month_item_id: taskData?.monthItemId,
+                                            }
+                                        };
+                                    },
                                     errorMessage: 'Đã có lỗi khi lấy danh sách chỉ tiêu',
                                 }}
                             />
