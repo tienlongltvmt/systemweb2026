@@ -458,6 +458,7 @@ class KpiPlanMonthMain(models.Model):
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
+                                'state': plan_item.request_id.get_style_by_status(),
                                 'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
@@ -943,6 +944,7 @@ class KpiPlanMonthMain(models.Model):
             'request_id': {
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -1035,7 +1037,7 @@ class KpiPlanMonthMain(models.Model):
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
-        request_vals['name_request'] = f"Tờ trình phê duyệt {self.name}"
+        request_vals['name_request'] = f"Phê duyệt Kế hoạch {self.department_id.name} {self.monthly_period_id.description}/{self.yearly_period_id.description}"
         request_vals['kpi_plan_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
         request.action_start()
