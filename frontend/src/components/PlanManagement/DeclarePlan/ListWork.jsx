@@ -28,9 +28,11 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useSelector } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { PAGE_ROOT } from '../constant';
+import { PAGE_ROOT, COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 import moment from 'moment';
+import CommonDialog from '@newCommon/Dialog';
+import useToggle from '@newCommon/useToggle';
 
 export default function ListWork(props) {
     const {
@@ -54,6 +56,7 @@ export default function ListWork(props) {
     const buttonContainerRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
+    const [openWarningDialog, setOpenWarningDialog] = useToggle(false);
     // Helper: Lấy tất cả IDs của items có children (đệ quy)
     const getAllItemIdsWithChildren = React.useCallback((items) => {
         const ids = {};
@@ -347,7 +350,40 @@ export default function ListWork(props) {
     }, [openDropdown]);
 
 
+    /**
+     * Kiểm tra xem có draftRequests không (có công việc đã kéo thả chưa lưu)
+     * @returns {boolean} true nếu có draftRequests
+     */
+    const hasDraftRequests = () => {
+        if (!draftRequests || typeof draftRequests !== 'object') return false;
+        
+        // Kiểm tra xem có ít nhất 1 monthItemId có requests không
+        return Object.keys(draftRequests).some(monthItemId => {
+            const monthRequests = draftRequests[monthItemId];
+            return Array.isArray(monthRequests) && monthRequests.length > 0;
+        });
+    };
+
     const handleAddWork = (route) => {
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không navigate
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
+        navigateToAddWork(route);
+    };
+
+    /**
+     * Navigate đến màn hình thêm công việc
+     * @param {string} route - Route cần navigate
+     */
+    const navigateToAddWork = (route) => {
         // Tạo query string với idPlanConfig và targetId (nếu có)
         const searchParams = new URLSearchParams();
         if (id) {
@@ -375,6 +411,7 @@ export default function ListWork(props) {
             },
         });
     };
+
 
     /**
      * Navigate sang màn tạo sub-request
@@ -884,6 +921,35 @@ export default function ListWork(props) {
                         filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
             </Box>
+
+            {/* Dialog cảnh báo khi có draftRequests */}
+            <CommonDialog
+                open={openWarningDialog}
+                onClose={setOpenWarningDialog}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px 24px 24px'
+                actionsPadding='0'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn cần lưu các thao tác kéo công việc vào mục tiêu đã thực hiện trước khi chuyển sang Màn hình Thêm công việc
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </>
     );
 }

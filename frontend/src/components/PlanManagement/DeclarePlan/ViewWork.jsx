@@ -7,7 +7,6 @@ import ImpactComponent from '@newCommon/ImpactComponent';
 
 export default function ViewWork(props) {
     const { dataDetail } = props;
-
     const concatKpiNames = () => {
         if (!Array.isArray(dataDetail?.kpi_data?.kpi_criteria_id)) return '';
 
