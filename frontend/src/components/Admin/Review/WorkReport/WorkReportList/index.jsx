@@ -506,21 +506,69 @@ export default function WorkReportList() {
                     // Lưu data để sử dụng khi user confirm edit
                     setEditConfirmData({
                         recordId: responseData?.record_id?.id,
-                        reportType: data.report_type
+                        reportType: data.report_type,
+                        confirmMessage: 'Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?'
                     });
                     // Hiển thị modal xác nhận edit
                     setOpenConfirmEditModal(true);
                 } else if (caseValue === 2) {
-                    toastFail('Đã tồn tại bảng báo cáo Chờ duyệt!');
+                    const currentVersionData = responseData?.current_version_data;
+                    const reportState = currentVersionData?.state;
+
+                    // Kiểm tra trạng thái của báo cáo hiện tại
+                    if (reportState === 'sent' || reportState === 'approve') {
+                        // Tạo message với thông tin nhân viên hoặc đơn vị
+                        let message = '';
+                        if (data.report_type === 'personal') {
+                            const employeeCode = currentVersionData?.employee_id?.code || '';
+                            const employeeName = currentVersionData?.employee_id?.name || '';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} đã ${statusText}`;
+                        } else if (data.report_type === 'department') {
+                            const departmentCode = currentVersionData?.department_id?.code || '';
+                            const departmentName = currentVersionData?.department_id?.name || '';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} đã ${statusText}`;
+                        }
+                        toastFail(message);
+                        return;
+                    } else {
+                        // Hiển thị popup xác nhận tạo phiên bản mới
+                        const getStateDisplayName = (state) => {
+                            switch(state) {
+                                case 'reject': return 'từ chối';
+                                case 'cancel': return 'hủy bỏ';
+                                default: return state || 'không xác định';
+                            }
+                        };
+
+                        const stateDisplayName = getStateDisplayName(reportState);
+                        const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
+
+                        // Lưu data để sử dụng khi user confirm tạo version mới
+                        setEditConfirmData({
+                            isNewVersion: true,
+                            reportType: data.report_type,
+                            formData: data,
+                            responseData: responseData,
+                            confirmMessage: `Đã tồn tại bản báo cáo ${reportTypeText} trước đó bị ${stateDisplayName}, bạn có muốn tạo phiên bản mới không?`
+                        });
+
+                        // Hiển thị modal xác nhận
+                        setOpenConfirmEditModal(true);
+                        return;
+                    }
                 } else if (caseValue === 3) {
                     // Kiểm tra employee_reports_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
                         const employeeReportsSummary = responseData?.employee_reports_summary || [];
+                        const caseType = responseData?.case_type;
 
-                        // Kiểm tra xem có object nào có report_id = 0 không
+                        // Kiểm tra case_type === "error" hoặc có object nào có report_id = 0
                         const hasUncompletedReports = employeeReportsSummary.some(emp => emp.report_id === 0);
+                        const isErrorCase = caseType === 'error';
 
-                        if (hasUncompletedReports) {
+                        if (isErrorCase || hasUncompletedReports) {
                             // Phân chia nhân viên thành 2 nhóm cho PopupWarnWorkReportDepartment
                             const unCompletedEmploy = employeeReportsSummary
                                 .filter(emp => emp.report_id === 0)
@@ -565,7 +613,6 @@ export default function WorkReportList() {
                             return;
                         }
 
-                        // Nếu tất cả object đều có report_id > 0, tiếp tục redirect
                     }
 
                     // Đóng modal trước khi redirect
@@ -616,8 +663,56 @@ export default function WorkReportList() {
     const handleConfirmEdit = async () => {
         setOpenConfirmEditModal(false);
 
-        if (editConfirmData?.recordId) {
-            // Gọi handleEditReport với record ID từ response
+        if (editConfirmData?.isNewVersion) {
+            // Trường hợp tạo phiên bản mới (case 2)
+            handleCloseCreateModal();
+
+            const { formData, responseData } = editConfirmData;
+
+            // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
+            const reportData = {
+                formData: formData,
+                checkResponseData: {
+                    ...responseData,
+                    kpi_data: responseData?.current_version_data?.kpi_data || {},
+                    kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                    kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                    kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                    kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                },
+                workData: {
+                    prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                    current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                    next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                },
+                kpiData: responseData?.current_version_data?.kpi_data || {},
+                kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
+            };
+
+            // Redirect tới màn hình tương ứng
+            if (formData.report_type === 'personal') {
+                history.push({
+                    pathname: '/request/personal-report',
+                    state: {
+                        reportData: reportData,
+                        isFromCreate: true,
+                        isNewVersion: true
+                    }
+                });
+            } else if (formData.report_type === 'department') {
+                history.push({
+                    pathname: '/request/department-report',
+                    state: {
+                        reportData: reportData,
+                        isFromCreate: true,
+                        isNewVersion: true
+                    }
+                });
+            }
+        } else if (editConfirmData?.recordId) {
+            // Trường hợp edit báo cáo tồn tại (case 1)
             await handleEditReport(editConfirmData.recordId);
         }
 
@@ -764,7 +859,7 @@ export default function WorkReportList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?
+                        {editConfirmData?.confirmMessage || 'Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?'}
                     </Typography>
                 </Box>
             </CommonDialog>
