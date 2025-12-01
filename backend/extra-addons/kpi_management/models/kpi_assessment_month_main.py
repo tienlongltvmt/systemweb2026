@@ -246,6 +246,8 @@ class KPIAssessmentMonthMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         from_date_str = filter_conditions.get('from_date', False)
         to_date_str = filter_conditions.get('to_date', False)
+        monthly_period_id = filter_conditions.get('monthly_period_id', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         create_uid = filter_conditions.get('create_uid', [])
         domain = []
         if keyword:
@@ -258,6 +260,11 @@ class KPIAssessmentMonthMain(models.Model):
             domain.extend([('report_period_id', 'in', report_period_ids)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
+        if yearly_period_id:
+            domain.extend(
+                [('report_period_id.monthly_period_id.yearly_period_id', '=', yearly_period_id)])
+        if monthly_period_id:
+            domain.extend([('report_period_id.monthly_period_id', '=', monthly_period_id)])
         if create_uid:
             domain.extend([('create_uid', 'in', create_uid)])
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -369,9 +376,10 @@ class KPIAssessmentMonthMain(models.Model):
                         self._prepare_kpi_item_data(item))
         for department_id in department_data:
             employee_data = []
-            for employee_id in department_employee_data[department_id]:
-                employee_data.append(
-                    department_employee_data[department_id][employee_id])
+            if department_id in department_employee_data:
+                for employee_id in department_employee_data[department_id]:
+                    employee_data.append(
+                        department_employee_data[department_id][employee_id])
             department_info = department_data[department_id]
             department_info['employee_data'] = employee_data
             report_data.append(department_info)
