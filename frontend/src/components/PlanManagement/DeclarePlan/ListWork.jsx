@@ -20,7 +20,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, Tooltip } from '@material-ui/core';
 import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -473,6 +473,66 @@ export default function ListWork(props) {
     };
 
     /**
+     * Component hiển thị text với tooltip (chỉ khi bị cắt)
+     */
+    const TextWithTooltip = ({ workName, workCode, implementer, isHighlight }) => {
+        const textRef = useRef(null);
+        const [showTooltip, setShowTooltip] = useState(false);
+
+        // Logic hiển thị: chỉ nối với " - " nếu cả hai đều có giá trị
+        const displayParts = [];
+        if (workName) displayParts.push(workName);
+        if (implementer) displayParts.push(implementer);
+        const displayText = displayParts.join(' - ');
+
+        // Tooltip: workName - workCode - implementer (chỉ nối những phần có giá trị)
+        const tooltipParts = [];
+        if (workName) tooltipParts.push(workName);
+        if (workCode) tooltipParts.push(workCode);
+        if (implementer) tooltipParts.push(implementer);
+        const tooltipText = tooltipParts.join(' - ');
+
+        // Check xem text có bị overflow không
+        useEffect(() => {
+            if (textRef.current) {
+                const isOverflowing = textRef.current.scrollWidth > textRef.current.clientWidth;
+                setShowTooltip(isOverflowing);
+            }
+        }, [displayText]);
+
+        const textContent = (
+            <Typography
+                ref={textRef}
+                className='txt-code-work'
+                style={{
+                    marginLeft: '4px',
+                    background: isHighlight ? '#FFEB3B' : 'transparent',
+                    padding: isHighlight ? '2px 4px' : '0',
+                    borderRadius: isHighlight ? '2px' : '0',
+                    lineHeight: '1',
+                    display: 'inline-block',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                    maxWidth: '150px'
+                }}
+            >
+                {displayText}
+            </Typography>
+        );
+
+        return showTooltip ? (
+            <Tooltip
+                title={tooltipText}
+                arrow
+                placement="top"
+            >
+                {textContent}
+            </Tooltip>
+        ) : textContent;
+    };
+
+    /**
      * Render task item đệ quy (cả parent và children)
      * @param {Object} item - Task cần render
      * @param {number} level - Cấp độ (0: root, 1: con, ...)
@@ -606,25 +666,12 @@ export default function ListWork(props) {
                                 <Box style={{ width: '16px', flexShrink: 0 }} />
                             )}
 
-                            <Typography
-                                className='txt-code-work'
-                                style={{
-                                    marginLeft: '4px',
-                                    background: isHighlight ? '#FFEB3B' : 'transparent',
-                                    padding: isHighlight ? '2px 4px' : '0',
-                                    borderRadius: isHighlight ? '2px' : '0',
-                                    lineHeight: '1',
-                                    display: 'inline-flex',
-                                    alignItems: 'center'
-                                }}
-                            >
-                                <img
-                                    src={getIconByType(item?.type)}
-                                    alt={item?.type || '#'}
-                                    style={{ marginRight: '4px' }}
-                                />
-                                {item.name}
-                            </Typography>
+                            <TextWithTooltip 
+                                workName={item.name_request || ''}
+                                workCode={item.name || ''}
+                                implementer={item?.user_id?.name || ''}
+                                isHighlight={isHighlight}
+                            />
                         </Box>
                     </Box>
 
