@@ -458,6 +458,7 @@ class KpiPlanMonthMain(models.Model):
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
+                                'state': plan_item.request_id.get_style_by_status(),
                                 'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',

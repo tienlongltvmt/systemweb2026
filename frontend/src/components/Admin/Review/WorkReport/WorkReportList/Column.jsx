@@ -16,7 +16,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
-                handleEditReport(event);
+                handleEditReport(event.id);
             };
 
             const handleDelete = (event) => {
