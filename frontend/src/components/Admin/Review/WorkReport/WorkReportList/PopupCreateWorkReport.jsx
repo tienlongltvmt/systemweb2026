@@ -16,6 +16,7 @@ import {
     convertEmployeeList,
 } from '@constants/shared';
 import { getReportPeriodListApi } from '@services/apis/workReport';
+import { makeStyles } from '@material-ui/styles';
 
 // Mock data cho loại báo cáo
 const reportTypes = [
@@ -23,9 +24,16 @@ const reportTypes = [
     { id: 2, value: 'personal', label: 'Cá nhân', code: 'personal' },
 ];
 
+const useStyles = makeStyles(() => ({
+    overFlowVisible:{
+        overflow: 'visible !important',
+    },
+}));
+
 export default function PopupCreateWorkReport(props) {
     const { open, onClose, onSubmit } = props;
     const userInfo = getUserInfoAruze();
+    const classes = useStyles();
 
     // Validation schema - dynamic dựa vào loại báo cáo
     const schema = yup.object().shape({
@@ -180,9 +188,11 @@ export default function PopupCreateWorkReport(props) {
                 onClick: handleSubmit(handleCreate),
                 width: '138px',
             }}
+            appendDialogContentStyle={classes.overFlowVisible}
+            appendPaperStyle={classes.overFlowVisible}
         >
             <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
-                {/* Dropdown 1: Loại báo cáo */}
+                {/* Loại báo cáo */}
                 <SelectFieldSearch
                     name='reportType'
                     error={errors?.reportType || ''}
@@ -194,30 +204,7 @@ export default function PopupCreateWorkReport(props) {
                     dataOption={reportTypes}
                 />
 
-                {/* Dropdown 2: Kỳ báo cáo */}
-                <SelectWithPagination
-                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
-                    name='reportPeriod'
-                    error={errors?.reportPeriod || ''}
-                    control={control}
-                    label='Kỳ báo cáo'
-                    placeholder='Chọn kỳ báo cáo'
-                    require
-                    labelMarginBottom={12}
-                    disabled={!selectedPlanPeriod}
-                    apiConfig={{
-                        key: 'kpi.masterdata.report.period',
-                        method: 'get_list',
-                        transformData: (response) => {
-                            const records = response?.data?.result?.DATA?.records || [];
-                            return convertReportPeriod(records);
-                        },
-                        buildParams: buildReportParams,
-                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
-                    }}
-                />
-
-                {/* Dropdown 3: Kỳ năm */}
+                {/* Kỳ năm */}
                 <SelectWithPagination
                     name='yearPeriod'
                     error={errors?.yearPeriod || ''}
@@ -245,7 +232,7 @@ export default function PopupCreateWorkReport(props) {
                     }}
                 />
 
-                {/* Dropdown 4: Kỳ kế hoạch */}
+                {/* Kỳ kế hoạch */}
                 <SelectWithPagination
                     key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
                     name='planPeriod'
@@ -268,7 +255,30 @@ export default function PopupCreateWorkReport(props) {
                     }}
                 />
 
-                {/* Dropdown 5: Đơn vị (chỉ hiển thị khi chọn loại báo cáo "Đơn vị") */}
+                {/* Kỳ báo cáo */}
+                <SelectWithPagination
+                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
+                    name='reportPeriod'
+                    error={errors?.reportPeriod || ''}
+                    control={control}
+                    label='Kỳ báo cáo'
+                    placeholder='Chọn kỳ báo cáo'
+                    require
+                    labelMarginBottom={12}
+                    disabled={!selectedPlanPeriod}
+                    apiConfig={{
+                        key: 'kpi.masterdata.report.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA?.records || [];
+                            return convertReportPeriod(records);
+                        },
+                        buildParams: buildReportParams,
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
+                    }}
+                />
+
+                {/* Đơn vị (chỉ hiển thị khi chọn loại báo cáo "Đơn vị") */}
                 {selectedReportType?.code === 'department' && (
                     <SelectWithPagination
                         name='unit'
@@ -300,7 +310,7 @@ export default function PopupCreateWorkReport(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    org_level: 3,
+                                    // org_level: 3,
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
@@ -308,7 +318,7 @@ export default function PopupCreateWorkReport(props) {
                     />
                 )}
 
-                {/* Dropdown 6: Cá nhân (chỉ hiển thị khi chọn loại báo cáo "Cá nhân") */}
+                {/* Cá nhân (chỉ hiển thị khi chọn loại báo cáo "Cá nhân") */}
                 {selectedReportType?.code === 'personal' && (
                     <SelectWithPagination
                         name='employee'
