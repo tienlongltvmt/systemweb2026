@@ -839,6 +839,22 @@ export const showPlanStatus = (key) => {
                 value: 'cancel'
             };
 
+        case 'sent':
+            return {
+                label: 'Chờ phê duyệt',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'sent'
+            };
+
+        case 'approve':
+            return {
+                label: 'Đã duyệt',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'approve'
+            };
+
         default:
             break;
     }

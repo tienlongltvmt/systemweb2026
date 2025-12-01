@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
+import { useLocation, useHistory } from 'react-router-dom';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { mockData as initialMockData } from './mockData';
+import { getUserInfoAruze } from '@commons/storage';
+import { createReportApi, updateReportApi } from '@services/apis/workReport';
+import { approveReportApi, denyReportApi } from '@services/apis/workReport';
+import { toastFail, toastSuccess } from '@commons/utils';
+import { LoadingHelper } from '@helpers/index';
 import './index.scss';
 import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
@@ -76,10 +81,313 @@ const TABLE_HEADERS = [
 
 export default function PersonalReport() {
     const dispatch = useDispatch();
+    const location = useLocation();
+    const history = useHistory();
     const [activeTab, setActiveTab] = useState('work');
-    const [mockData, setMockData] = useState(initialMockData);
+    const [reportData, setReportData] = useState(null);
+    const [reportWorkData, setReportWorkData] = useState({
+        backlogTasks: [],
+        currentTasks: [],
+        futureTasks: []
+    });
+    const [kpiData, setKpiData] = useState({
+        professional: [],
+        personal: [],
+        management: []
+    });
+    const [kpiFormData, setKpiFormData] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [canApprove, setCanApprove] = useState(false);
+
+    // Hàm khởi tạo kpiFormData từ kpiData
+    const initializeKpiFormData = (kpiData, isFromEdit = false) => {
+        const initialData = [];
+
+        // Professional KPI
+        if (kpiData.professional && kpiData.professional.length > 0) {
+            kpiData.professional.forEach(item => {
+                initialData.push({
+                    id: item.id,
+                    kpi_id: item.id,
+                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
+                    explanation: isFromEdit ? (item.note || '') : '',
+                    groupId: 'professional',
+                    item_id: item.item_id || null // Thêm item_id cho edit
+                });
+            });
+        }
+
+        // Personal KPI
+        if (kpiData.personal && kpiData.personal.length > 0) {
+            kpiData.personal.forEach(item => {
+                initialData.push({
+                    id: item.id,
+                    kpi_id: item.id,
+                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
+                    explanation: isFromEdit ? (item.note || '') : '',
+                    groupId: 'personal',
+                    item_id: item.item_id || null
+                });
+            });
+        }
+
+        // Management KPI
+        if (kpiData.management && kpiData.management.length > 0) {
+            kpiData.management.forEach(item => {
+                initialData.push({
+                    id: item.id,
+                    kpi_id: item.id,
+                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
+                    explanation: isFromEdit ? (item.note || '') : '',
+                    groupId: 'management',
+                    item_id: item.item_id || null
+                });
+            });
+        }
+
+        return initialData;
+    };
+
+    // Hàm chuyển đổi dữ liệu API thành format cho component
+    const transformApiDataToComponentFormat = (apiData) => {
+        const transformRequestsToTasks = (requests) => {
+            if (!requests || !Array.isArray(requests)) return [];
+
+            return requests.map((item) => {
+                const request = item.request_id;
+                const objective = item.objective_month_item_id;
+
+                return {
+                    id: request?.id,
+                    name: request?.name_request,
+                    code: request?.name,
+                    deadline: request?.deadline_date || '',
+                    result: request?.expect_work_result || '',
+                    progress: `${request?.request_progress || 0}%`,
+                    estimatedTime: request?.job_standard || '0',
+                    actualTime: request?.actual_standard || '0',
+                    note: item.note || '',
+                    type: request?.type || 'task',
+                    state: request?.state || {},
+                    unplanned: request?.unplanned || false,
+                    objectiveId: objective?.id || null,
+                    objectiveCode: objective?.code || '',
+                    objectiveName: objective?.name || ''
+                };
+            });
+        };
+
+        const createMilestoneFromTasks = (tasks, sectionTitle) => {
+            if (!tasks || tasks.length === 0) return [];
+
+            // Nhóm tasks theo objective_month_item_id
+            const groupedByObjective = tasks.reduce((acc, task) => {
+                const objectiveId = task.objectiveId || 'default';
+                if (!acc[objectiveId]) {
+                    acc[objectiveId] = {
+                        id: objectiveId,
+                        name: task.objectiveName || '',
+                        code: task.objectiveCode || '',
+                        expanded: true,
+                        tasks: []
+                    };
+                }
+                acc[objectiveId].tasks.push(task);
+                return acc;
+            }, {});
+
+            return Object.values(groupedByObjective);
+        };
+
+        const workData = apiData?.workData || {};
+
+        return {
+            backlogTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.prev_period),
+                'Công việc tồn đọng kỳ trước'
+            ),
+            currentTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.current_period),
+                'Công việc kỳ này'
+            ),
+            futureTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.next_period),
+                'Công việc kỳ sau'
+            )
+        };
+    };
+
+    // Hàm transform dữ liệu edit từ API get_detail
+    const transformEditDataToComponentFormat = (editData) => {
+        const transformRequestsToTasks = (requests) => {
+            if (!requests || !Array.isArray(requests)) return [];
+
+            return requests.map((item) => {
+                const request = item.request_id || item;
+                const objective = item.objective_month_item_id || {};
+
+                return {
+                    id: request?.id || request,
+                    name: request?.name_request || request?.name || 'N/A',
+                    code: request?.name || request?.name_request || '',
+                    deadline: request?.deadline_date || '',
+                    result: request?.expect_work_result || '',
+                    progress: `${request?.request_progress || 0}%`,
+                    estimatedTime: request?.job_standard || '0',
+                    actualTime: request?.actual_standard || '0',
+                    note: item.note || '',
+                    type: request?.type || 'task',
+                    state: request?.state || {},
+                    unplanned: request?.unplanned || false,
+                    objectiveId: objective?.id || null,
+                    objectiveCode: objective?.code || '',
+                    objectiveName: objective?.name || '',
+                    item_id: item.item_id || null
+                };
+            });
+        };
+
+        const createMilestoneFromTasks = (tasks, sectionTitle) => {
+            if (!tasks || tasks.length === 0) return [];
+
+            // Nhóm tasks theo objective_month_item_id
+            const groupedByObjective = tasks.reduce((acc, task) => {
+                const objectiveId = task.objectiveId || 'default';
+                if (!acc[objectiveId]) {
+                    acc[objectiveId] = {
+                        id: objectiveId,
+                        name: task.objectiveName || '',
+                        code: task.objectiveCode || '',
+                        expanded: true,
+                        tasks: []
+                    };
+                }
+                acc[objectiveId].tasks.push(task);
+                return acc;
+            }, {});
+
+            return Object.values(groupedByObjective);
+        };
+
+        const workData = editData?.workData || {};
+
+        return {
+            backlogTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.prev_period),
+                'Công việc tồn đọng kỳ trước'
+            ),
+            currentTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.current_period),
+                'Công việc kỳ này'
+            ),
+            futureTasks: createMilestoneFromTasks(
+                transformRequestsToTasks(workData.next_period),
+                'Công việc kỳ sau'
+            )
+        };
+    };
 
     useEffect(() => {
+        // Nhận dữ liệu từ state nếu có
+        let stateData = location.state?.reportData;
+        let isFromEdit = location.state?.isFromEdit;
+        let isFromCreate = location.state?.isFromCreate;
+        let isFromDetail = location.state?.isFromDetail;
+
+        // Kiểm tra nếu có stateKey trong URL (từ tab mới)
+        const urlParams = new URLSearchParams(window.location.search);
+        const stateKey = urlParams.get('stateKey');
+
+        if (stateKey && !stateData) {
+            // Lấy dữ liệu từ sessionStorage
+            const sessionData = sessionStorage.getItem(stateKey);
+            if (sessionData) {
+                try {
+                    const parsedData = JSON.parse(sessionData);
+                    // Cập nhật location.state để sử dụng logic hiện tại
+                    history.replace({
+                        pathname: location.pathname,
+                        state: parsedData
+                    });
+
+                    // Xóa dữ liệu khỏi sessionStorage sau khi sử dụng
+                    sessionStorage.removeItem(stateKey);
+
+                    // Sử dụng dữ liệu từ session và cập nhật flags
+                    stateData = parsedData.reportData;
+                    isFromEdit = parsedData.isFromEdit;
+                    isFromCreate = parsedData.isFromCreate;
+                    isFromDetail = parsedData.isFromDetail;
+
+                    // Cập nhật URL để loại bỏ stateKey
+                    const newUrl = window.location.pathname;
+                    window.history.replaceState({}, '', newUrl);
+                } catch (error) {
+                    // Lỗi parse JSON, redirect về danh sách
+                    history.replace('/request/work-report-list');
+                    return;
+                }
+            } else {
+                // Không có sessionData với stateKey này, redirect về danh sách
+                history.replace('/request/work-report-list');
+                return;
+            }
+        }
+
+        if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
+            setReportData(stateData);
+
+            let transformedData;
+            let processedKpiData;
+
+            if (isFromEdit || isFromDetail) {
+                // Xử lý dữ liệu từ edit/detail (API get_detail)
+                transformedData = transformEditDataToComponentFormat(stateData);
+
+                // Xử lý dữ liệu KPI từ detail
+                processedKpiData = {
+                    professional: stateData?.kpiData?.professional || [],
+                    personal: stateData?.kpiData?.personal || [],
+                    management: stateData?.kpiData?.management || []
+                };
+            } else {
+                // Xử lý dữ liệu từ create (API check_create)
+                transformedData = transformApiDataToComponentFormat(stateData);
+
+                // Xử lý dữ liệu KPI từ check_create
+                const kpiResponseData = stateData?.checkResponseData?.kpi_data || stateData?.kpiData || {};
+                processedKpiData = {
+                    professional: kpiResponseData.professional || [],
+                    personal: kpiResponseData.personal || [],
+                    management: kpiResponseData.management || []
+                };
+            }
+
+            setReportWorkData(transformedData);
+            setKpiData(processedKpiData);
+
+            // Khởi tạo kpiFormData với flag để biết là edit hay create
+            const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail);
+            setKpiFormData(initialFormData);
+
+            // Kiểm tra quyền approve/deny cho detail mode
+            if (isFromDetail) {
+                const userInfo = getUserInfoAruze();
+                const reportState = stateData?.detailData?.state || stateData?.formData?.state;
+                const approverIds = stateData?.detailData?.approver_ids || [];
+
+                // Kiểm tra nếu state = "sent" và user có trong approver_ids
+                const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                setCanApprove(userCanApprove);
+            } else {
+                setCanApprove(false);
+            }
+        } else {
+            // Không có dữ liệu reportData -> redirect về danh sách báo cáo
+            history.replace('/request/work-report-list');
+            return;
+        }
+
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
@@ -87,13 +395,14 @@ export default function PersonalReport() {
                 { label: 'Báo cáo công việc cá nhân' },
             ])
         );
+
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch]);
+    }, [dispatch, location.pathname, location.state, history]); // Thêm location.pathname để detect URL changes
 
     const toggleMilestone = (section, milestoneId) => {
-        setMockData(prev => ({
+        setReportWorkData(prev => ({
             ...prev,
             [section]: prev[section].map(milestone => 
                 milestone.id === milestoneId 
@@ -104,7 +413,7 @@ export default function PersonalReport() {
     };
 
     const handleInputChange = (section, milestoneId, taskId, dataKey, value) => {
-        setMockData(prev => ({
+        setReportWorkData(prev => ({
             ...prev,
             [section]: prev[section].map(milestone =>
                 milestone.id === milestoneId
@@ -125,30 +434,304 @@ export default function PersonalReport() {
     const calculateTotalTime = (timeType) => {
         let totalMinutes = 0;
         
-        // Duyệt qua tất cả sections
-        Object.values(mockData).forEach(section => {
+        try {
+            // Duyệt qua tất cả sections
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                const timeValue = task[timeType];
+
+                                // Kiểm tra và validate timeValue trước khi parse
+                                if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
+                                    try {
+                                        const minutes = parseTimeToMinutes(timeValue);
+                                        totalMinutes += minutes;
+                                    } catch (error) {
+                                        // Bỏ qua task có lỗi parse
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        } catch (error) {
+            return '0h0p'; // Return default value on error
+        }
+
+        return formatMinutesToTimeString(totalMinutes);
+    };
+
+    // Hàm xử lý các button actions
+    const handleCancel = () => {
+        history.push('/request/work-report-list');
+    };
+
+    const handleApprove = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await approveReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Duyệt báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi duyệt báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi duyệt báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeny = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await denyReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Từ chối báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi từ chối báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi từ chối báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleContinue = () => {
+        setActiveTab('target');
+    };
+
+    // Callback để nhận dữ liệu KPI từ PersonalPerformanceReport
+    const handleKpiDataChange = (newKpiFormData) => {
+
+        // Merge dữ liệu mới với dữ liệu hiện tại để preserve input values
+        setKpiFormData(prevData => {
+            const mergedData = [...prevData];
+
+            newKpiFormData.forEach(newItem => {
+                const existingIndex = mergedData.findIndex(item => item.id === newItem.id);
+                if (existingIndex >= 0) {
+                    // Cập nhật item hiện có, giữ lại actualValue và explanation nếu có
+                    mergedData[existingIndex] = {
+                        ...newItem,
+                        actualValue: newItem.actualValue !== undefined ? newItem.actualValue : mergedData[existingIndex].actualValue,
+                        explanation: newItem.explanation !== undefined ? newItem.explanation : mergedData[existingIndex].explanation
+                    };
+                } else {
+                    // Thêm item mới
+                    mergedData.push(newItem);
+                }
+            });
+
+            return mergedData;
+        });
+    };
+
+    const buildCreateReportParams = (isSubmit = false) => {
+        const userInfo = getUserInfoAruze();
+
+        // Chuẩn bị dữ liệu cho API create_report
+        const params = {
+            login: userInfo.login,
+            params: {
+                submit: isSubmit,
+                data: {
+                    employee_id: reportData?.formData?.employee_id,
+                    department_id: false,
+                    report_type: 'employee',
+                    report_period_id: reportData?.formData?.report_period_id || reportData?.checkResponseData?.report_period_id,
+                    name: `BCCV${reportData?.formData?.employee_id}`,
+                    code: `BCCV${reportData?.formData?.employee_id}`,
+                    kpi_assign_target_id: reportData?.checkResponseData?.kpi_assign_target_id || false,
+                    kpi_assign_employee_id: reportData?.checkResponseData?.kpi_assign_employee_id || false,
+                }
+            }
+        };
+
+        // Chuẩn bị requests_data từ reportWorkData
+        const requests_data = [];
+        Object.values(reportWorkData).forEach(section => {
             if (Array.isArray(section)) {
                 section.forEach(milestone => {
                     if (milestone.tasks && Array.isArray(milestone.tasks)) {
                         milestone.tasks.forEach(task => {
-                            const timeValue = task[timeType];
-                            if (timeValue && timeValue !== '0') {
-                                totalMinutes += parseTimeToMinutes(timeValue);
+                            requests_data.push({
+                                request_id: task.id,
+                                objective_month_item_id: task.objectiveId,
+                                report_period_id: reportData?.formData?.report_period_id || reportData?.checkResponseData?.report_period_id,
+                                note: task.note || ''
+                            });
+                        });
+                    }
+                });
+            }
+        });
+        params.params.data.requests_data = requests_data;
+
+        // Chuẩn bị kpi_data từ PersonalPerformanceReport component
+        params.params.data.kpi_data = kpiFormData.map(item => ({
+            kpi_id: item.kpi_id || item.id,
+            actual_amount: item.actualValue || item.actual_amount || 0,
+            note: item.explanation || item.note || ''
+        }));
+
+        return params;
+    };
+
+    const buildUpdateReportParams = (isSubmit = false) => {
+        const userInfo = getUserInfoAruze();
+        const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+        // Chuẩn bị requests_data chỉ với item_id và note cho update
+        const requests_data = [];
+        Object.values(reportWorkData).forEach(section => {
+            if (Array.isArray(section)) {
+                section.forEach(milestone => {
+                    if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                        milestone.tasks.forEach(task => {
+                            if (task.item_id) { // Chỉ include task có item_id (từ edit)
+                                requests_data.push({
+                                    item_id: task.item_id,
+                                    note: task.note || ''
+                                });
                             }
                         });
                     }
                 });
             }
         });
-        
-        return formatMinutesToTimeString(totalMinutes);
+
+        // Chuẩn bị kpi_data cho update - lấy tất cả items từ kpiFormData
+        const kpi_data = kpiFormData
+            .filter(item => item.item_id !== null && item.item_id !== undefined) // Include item có item_id
+            .map(item => ({
+                item_id: item.item_id,
+                actual_amount: Number(item.actualValue) || 0,
+                note: item.explanation || ''
+            }));
+
+        return {
+            login: userInfo.login,
+            id: Number(reportId),
+            params: {
+                submit: isSubmit,
+                data: {
+                    requests_data,
+                    kpi_data
+                }
+            }
+        };
+    };
+
+    const handleSaveDraft = async () => {
+        try {
+            setLoading(true);
+            const isFromEdit = location.state?.isFromEdit;
+
+            if (isFromEdit) {
+                // Edit mode - gọi API update
+                const params = buildUpdateReportParams(false);
+
+                const response = await updateReportApi(params);
+
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess('Lưu nháp thành công');
+                    history.push('/request/work-report-list');
+                } else {
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
+                    toastFail(errorMessage);
+                }
+            } else {
+                // Create mode - gọi API create
+                const params = buildCreateReportParams(false);
+
+                const response = await createReportApi(params);
+
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess('Lưu nháp thành công');
+                    history.push('/request/work-report-list');
+                } else {
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
+                    toastFail(errorMessage);
+                }
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi lưu nháp');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleSubmit = async () => {
+        try {
+            setLoading(true);
+            const isFromEdit = location.state?.isFromEdit;
+
+            if (isFromEdit) {
+                // Edit mode - gọi API update với submit = true
+                const params = buildUpdateReportParams(true);
+
+                const response = await updateReportApi(params);
+
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess('Gửi duyệt thành công');
+                    history.push('/request/work-report-list');
+                } else {
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                    toastFail(errorMessage);
+                }
+            } else {
+                // Create mode - gọi API create với submit = true
+                const params = buildCreateReportParams(true);
+
+                const response = await createReportApi(params);
+
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    toastSuccess('Gửi duyệt thành công');
+                    history.push('/request/work-report-list');
+                } else {
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                    toastFail(errorMessage);
+                }
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi gửi duyệt');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const tableSections = [
-        { id: 'backlogTasks', title: 'Công việc tồn đọng kỳ trước', data: mockData.backlogTasks },
-        { id: 'currentTasks', title: 'Công việc kỳ này', data: mockData.currentTasks },
-        { id: 'futureTasks', title: 'Công việc kỳ sau', data: mockData.futureTasks }
-    ];
+        { id: 'backlogTasks', title: 'Công việc tồn đọng kỳ trước', data: reportWorkData.backlogTasks },
+        { id: 'currentTasks', title: 'Công việc kỳ này', data: reportWorkData.currentTasks },
+        { id: 'futureTasks', title: 'Công việc kỳ sau', data: reportWorkData.futureTasks }
+    ].filter(section => section.data && section.data.length > 0); // Chỉ hiển thị sections có dữ liệu
 
     const summaryItems = [
         { className: 'summary-label', content: 'Tổng định mức' },
@@ -160,11 +743,24 @@ export default function PersonalReport() {
         { className: 'summary-note', content: null }
     ];
 
+    // Lấy thông tin để hiển thị trong tiêu đề
+    const getReportTitle = () => {
+        const isFromEdit = location.state?.isFromEdit;
+
+        if (isFromEdit) {
+            const employeeName = reportData?.formData?.employee_name || '';
+            return `Báo cáo công việc cá nhân ${employeeName}`.trim();
+        } else {
+            return `Báo cáo công việc cá nhân ${reportData?.formData?.employee_name || ''}`;
+        }
+    };
+
     return (
         <MainLayout showFooter={true}>
+            <LoadingHelper openDialog={loading} />
             <Box className='personal-report-wrapper'>
                 <Box className='personal-report-header'>
-                    <Box className='title'>Báo cáo công việc cá nhân Nguyễn Thị Diệu 1220</Box>
+                    <Box className='title'>{getReportTitle()}</Box>
                 </Box>
 
                 <Box className='tabs-container'>
@@ -184,26 +780,93 @@ export default function PersonalReport() {
 
                 {activeTab === 'work' ? (
                     <>
-                        <TableContainer 
-                            summary={summaryItems}
-                            headers={TABLE_HEADERS}
-                        >
-                            <TreeTable 
-                                sections={tableSections}
+                        {tableSections.length > 0 ? (
+                            <TableContainer
+                                summary={summaryItems}
                                 headers={TABLE_HEADERS}
-                                onToggleMilestone={toggleMilestone}
-                                onInputChange={handleInputChange}
-                                hideCode={true}
-                            />
-                        </TableContainer>
+                            >
+                                <TreeTable
+                                    sections={tableSections}
+                                    headers={TABLE_HEADERS}
+                                    onToggleMilestone={toggleMilestone}
+                                    onInputChange={handleInputChange}
+                                    hideCode={false}
+                                    isFromDetail={location.state?.isFromDetail || false}
+                                />
+                            </TableContainer>
+                        ) : (
+                            <Box className='no-work-data'>
+                                <Box className='no-data-message'>
+                                    Không có dữ liệu công việc
+                                </Box>
+                            </Box>
+                        )}
                         <Box className='footer-actions'>
-                            <Box className='btn-cancel'>Đóng</Box>
-                            <Box className='btn-draft'>Lưu nháp</Box>
-                            <Box className='btn-submit'>Tiếp tục</Box>
+                            <Box
+                                className={`btn-cancel ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : handleCancel}
+                            >
+                                {location.state?.isFromDetail ? 'Quay lại' : 'Hủy'}
+                            </Box>
+                            {!location.state?.isFromDetail && (
+                                <>
+                                    <Box
+                                        className={`btn-draft ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleSaveDraft}
+                                    >
+                                        {loading ? 'Đang lưu...' : 'Lưu nháp'}
+                                    </Box>
+                                    <Box
+                                        className={`btn-submit ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleContinue}
+                                    >
+                                        Tiếp tục
+                                    </Box>
+                                </>
+                            )}
+                            {location.state?.isFromDetail && canApprove && (
+                                <>
+                                    <Box
+                                        className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleDeny}
+                                    >
+                                        {loading ? 'Đang xử lý...' : 'Từ chối'}
+                                    </Box>
+                                    <Box
+                                        className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleApprove}
+                                    >
+                                        {loading ? 'Đang duyệt...' : 'Duyệt'}
+                                    </Box>
+                                </>
+                            )}
                         </Box>
                     </>
                 ) : (
-                    <PersonalPerformanceReport isEmbedded={true} />
+                    <>
+                        {(kpiData.professional.length > 0 || kpiData.personal.length > 0 || kpiData.management.length > 0) ? (
+                            <PersonalPerformanceReport
+                                isEmbedded={true}
+                                kpiData={kpiData}
+                                reportData={reportData}
+                                kpiFormData={kpiFormData}
+                                onKpiDataChange={handleKpiDataChange}
+                                onCancel={handleCancel}
+                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
+                                onSubmit={!location.state?.isFromDetail ? handleSubmit : null}
+                                onApprove={location.state?.isFromDetail && canApprove ? handleApprove : null}
+                                onDeny={location.state?.isFromDetail && canApprove ? handleDeny : null}
+                                loading={loading}
+                                isFromDetail={location.state?.isFromDetail || false}
+                            />
+                        ) : (
+                            <Box className='no-kpi-data'>
+                                <Box className='no-data-message'>
+                                    Không có dữ liệu chỉ tiêu
+                                </Box>
+                            </Box>
+                        )}
+                    </>
                 )}
             </Box>
         </MainLayout>
