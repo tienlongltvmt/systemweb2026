@@ -26,17 +26,17 @@ export default function DetailReview() {
     const [requestList, setRequestList] = useState([]);
     const [selectedStaff, setSelectedStaff] = useState('');
     const [selectedStaffName, setSelectedStaffName] = useState('');
-    const [showDraftStatus, setShowDraftStatus] = useState(false);
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
     const [selectedTaskId, setSelectedTaskId] = useState(null);
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
     const userInfo = getUserInfoAruze();
     const { id } = useParams();
+    const searchParams = new URLSearchParams(location.search);
+    const mode = searchParams.get('mode');
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
-    const [mode, setMode] = useState(null);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -54,7 +54,6 @@ export default function DetailReview() {
                 kpi_plan_id,
                 kpi_employee_id,
             });
-            setMode('create');
         }
     }, []);
 
@@ -66,12 +65,6 @@ export default function DetailReview() {
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
-            if (componentType === COMPONENT_TYPE.EDIT) {
-                setMode('edit');
-            }
-            if (componentType === COMPONENT_TYPE.DETAIL) {
-                setMode('detail');
-            }
             getRequestAssignDetail();
         }
     }, []);
@@ -197,6 +190,7 @@ export default function DetailReview() {
                 );
 
                 if (targetRequest) {
+                    targetRequest.taskId = item.id;
                     targetRequest.user_id = item.request_id.user_id;
                     targetRequest.kpiData = {
                         id: item.kpi_id.id,
@@ -363,12 +357,6 @@ export default function DetailReview() {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, [dispatch]);
-
-    // useEffect(() => {
-    //     if (userInfo?.login) {
-    //         getRequestList('');
-    //     }
-    // }, [userInfo?.login]);
 
     const toggleExpand = (id) => {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -584,15 +572,13 @@ export default function DetailReview() {
 
     const reviewDetails = useSelector(state => state.requestAssign.reviewDetails);
 
-    const handleSave = () => {
-        if (!reqAssignData) return;
-        const items = Object.values(reviewDetails);
-        const reassign_data = Object.values(reviewDetails).map(data => {
-            return {
-                request_id: data?.request_id,
-                user_id: data?.user_id
-            };
-        });
+    const handleCreate = () => {
+        const items = Object.values(reviewDetails).map(detail => detail.data);
+        const reassign_data = Object.values(reviewDetails).map(detail => ({
+            request_id: detail.data?.request_id,
+            user_id: detail.user_id
+        }));
+        console.log(reqAssignData);
         const code = 'GV' + reqAssignData?.departmentInfo?.yearly_period_id +
             String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2);
         const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
@@ -625,6 +611,42 @@ export default function DetailReview() {
         );
     };
 
+    const handleEdit = () => {
+        const items = Object.values(reviewDetails).map(detail => detail.data);
+        const reassign_data = Object.values(reviewDetails).map(detail => ({
+            request_id: detail.data?.request_id,
+            user_id: detail.user_id
+        }));
+        dispatch(
+            requestAssignAction.updateRequestAssign(
+                {
+                    login: userInfo?.login,
+                    id: id,
+                    params: {
+                        data: {
+                            items,
+                            reassign_data,
+                        },
+                    },
+                },
+                (result) => {
+                    if (result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Cập nhật giao việc chi tiết thành công');
+                    }
+                },
+            ),
+        );
+    };
+
+    const handleSave = () => {
+        if (!reqAssignData) return;
+        if (mode === 'create') {
+            handleCreate();
+        } else if (mode === 'edit') {
+            handleEdit();
+        }
+    };
+
     return (
         <MainLayout>
             <Box className="detail-review-wrapper">
@@ -642,21 +664,29 @@ export default function DetailReview() {
                         >
                             Giao việc chi tiết
                         </Box>
-                        {showDraftStatus && (
-                            <Box
-                                style={{
-                                    padding: `${generateClamp(6)} ${generateClamp(12)}`,
-                                    background: '#F6F6F6',
-                                    borderRadius: '8px',
-                                    display: 'inline-flex',
-                                    alignSelf: 'flex-start',
-                                }}
-                            >
-                                <Box style={{ color: '#758598', fontSize: generateClamp(14) }}>
-                                    Đang soạn thảo
+                        {requestAssignDetail?.state && (() => {
+                            const stateConfig = {
+                                draft: { bg: '#F6F6F6', color: '#758598', label: 'Đang soạn thảo' },
+                                active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
+                                inactive: { bg: '#FFEDED', color: '#EE0000', label: 'Hết hiệu lực' },
+                            }[requestAssignDetail.state];
+                            
+                            return stateConfig && (
+                                <Box
+                                    style={{
+                                        padding: `${generateClamp(6)} ${generateClamp(12)}`,
+                                        background: stateConfig.bg,
+                                        borderRadius: '8px',
+                                        display: 'inline-flex',
+                                        alignSelf: 'flex-start',
+                                    }}
+                                >
+                                    <Box style={{ color: stateConfig.color, fontSize: generateClamp(14) }}>
+                                        {stateConfig.label}
+                                    </Box>
                                 </Box>
-                            </Box>
-                        )}
+                            );
+                        })()}
                     </Box>
                 </Box>
 
@@ -1118,7 +1148,6 @@ export default function DetailReview() {
                             <>
                                 <Box
                                     onClick={() => {
-                                        setShowDraftStatus(true);
                                         handleSave();
                                     }}
                                     style={{

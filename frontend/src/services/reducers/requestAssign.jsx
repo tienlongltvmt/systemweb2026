@@ -79,6 +79,17 @@ const reducer = (state = initialState, action) => {
             };
         }
 
+        case requestAssignTypes.CREATE_REQUEST_ASSIGN_SUCCESS: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: false,
+                },
+                requestAssignDetail: action.payload?.data || action.payload,
+            };
+        }
+
         case requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL: {
             return {
                 ...state,
@@ -121,14 +132,14 @@ const reducer = (state = initialState, action) => {
         }
         case requestAssignTypes.CREATE_REVIEW_DETAIL_SUCCESS:
         case requestAssignTypes.UPDATE_REVIEW_DETAIL_SUCCESS: {
-            const data = action.payload.params;
-            const { request_id } = data;
+            const params = action.payload.params;
+            const { request_id } = params.data;
             return {
                 ...state,
                 status: statusDefault,
                 reviewDetails: {
                     ...state.reviewDetails,
-                    [request_id]: data,
+                    [request_id]: params,
                 },
             };
         }
@@ -139,6 +150,12 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 errors: error,
                 status: statusDefault,
+            };
+        }
+        case requestAssignTypes.RESET_REQUEST_ASSIGN_DETAIL: {
+            return {
+                ...state,
+                requestAssignDetail: null,
             };
         }
         default:

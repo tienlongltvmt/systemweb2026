@@ -1,6 +1,4 @@
 import * as requestAssignTypes from '@types/requestAssign';
-import * as planListTypes from '@types/planList';
-import { DELETE_ASSIGN, DELETE_REQUEST_ASSIGN } from '@types/requestAssign';
 
 export const getRequestAssignListAction = (params) => ({
     type: requestAssignTypes.FETCH_REQUEST_ASSIGN_LIST,
@@ -21,21 +19,21 @@ export const getRequestAssignListFailed = (error) => ({
     },
 });
 
-export const checkCreateObjective = (params, callback) => ({
-    type: requestAssignTypes.CHECK_CREATE_OBJECTIVE,
+export const checkCreateRequestAssign = (params, callback) => ({
+    type: requestAssignTypes.CHECK_CREATE_REQUEST_ASSIGN,
     payload: {
         params,
         callback,
     },
 });
-export const checkCreateObjectiveSuccess = (params) => ({
-    type: requestAssignTypes.CHECK_CREATE_OBJECTIVE_SUCCESS,
+export const checkCreateRequestAssignSuccess = (params) => ({
+    type: requestAssignTypes.CHECK_CREATE_REQUEST_ASSIGN_SUCCESS,
     payload: {
         params,
     },
 });
-export const checkCreateObjectiveFailed = (error) => ({
-    type: requestAssignTypes.CHECK_CREATE_OBJECTIVE_FAILED,
+export const checkCreateRequestAssignFailed = (error) => ({
+    type: requestAssignTypes.CHECK_CREATE_REQUEST_ASSIGN_FAILED,
     payload: {
         error,
     },
@@ -75,6 +73,26 @@ export const createRequestAssignSuccess = (data) => ({
 });
 export const createRequestAssignFailed = (error) => ({
     type: requestAssignTypes.CREATE_REQUEST_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const updateRequestAssign = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_REQUEST_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const updateRequestAssignSuccess = (data) => ({
+    type: requestAssignTypes.UPDATE_REQUEST_ASSIGN_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const updateRequestAssignFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_REQUEST_ASSIGN_FAILED,
     payload: {
         error,
     },
@@ -182,4 +200,8 @@ export const confirmRequestAssignFailed = (error) => ({
     payload: {
         error,
     },
+});
+
+export const resetRequestAssignDetail = () => ({
+    type: requestAssignTypes.RESET_REQUEST_ASSIGN_DETAIL,
 });

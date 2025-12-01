@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
 import { createReviewDetailAction } from '@services/actions/requestAssign';
@@ -28,6 +28,9 @@ export const GanttTimeline = ({
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
     const { id } = useParams();
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const mode = searchParams.get('mode');
     const dispatch = useDispatch();
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
@@ -568,7 +571,7 @@ export const GanttTimeline = ({
                 taskData={selectedTask}
                 kpiEmployeeId={reqAssignData?.kpi_employee_id}
                 departmentId={reqAssignData?.departmentInfo.department_id}
-                isCreate={false}
+                isDetail={mode === 'detail'}
                 onTaskUpdate={(updatedTask) => {
                     setOpenTaskDialog(false);
                     const updateTaskInTree = (nodes) => {
@@ -596,10 +599,13 @@ export const GanttTimeline = ({
                     };
                     const topParent = findTopParent(tasks, updatedTask.id);
                     const newObj = {
-                        request_id: updatedTask.id,
-                        kpi_id: updatedTask.kpiId,
-                        report_period_id: updatedTask.reportId,
-                        objective_month_item_id: topParent?.id,
+                        data: {
+                            request_id: updatedTask.id,
+                            kpi_id: updatedTask.kpiId,
+                            report_period_id: updatedTask.reportId,
+                            objective_month_item_id: topParent?.id,
+                            ...(mode === 'edit' && { item_id: selectedTask.taskId })
+                        },
                         user_id: updatedTask.assigneeId
                     };
                     dispatch(createReviewDetailAction(newObj));

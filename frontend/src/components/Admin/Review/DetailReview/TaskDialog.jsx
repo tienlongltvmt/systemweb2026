@@ -18,7 +18,7 @@ export default function TaskDialog({
                                        open,
                                        onClose,
                                        taskData,
-                                       isCreate = false,
+                                       isDetail = false,
                                        onTaskUpdate,
                                        kpiEmployeeId,
                                        departmentId,
@@ -157,7 +157,7 @@ export default function TaskDialog({
             dialogTitle=""
             noDialogHeader={true}
             maxWidth="400px"
-            {...(!isCreate && {
+            {...(!isDetail && {
                 handleSubmit: handleSubmit,
                 onClickSave: onSubmit,
                 actionOnlySave: true,
@@ -170,7 +170,7 @@ export default function TaskDialog({
                     width: generateClamp(370),
                 }}
             >
-                {isCreate ? (
+                {isDetail ? (
                     // Demo Mode Content
                     <>
                         {/* Title & Progress */}
@@ -336,17 +336,9 @@ export default function TaskDialog({
                                         fontWeight: '400',
                                     }}
                                 >
-                                    • Tỷ lệ downtime ngoài kế hoạch máy chủ EWH trong kỳ
+                                    • {taskData?.kpiName}
                                 </Box>
-                                <Box
-                                    style={{
-                                        color: '#151515',
-                                        fontSize: generateClamp(12),
-                                        fontWeight: '400',
-                                    }}
-                                >
-                                    • Tỷ lệ lỗi máy chủ
-                                </Box>
+
                             </Box>
                         </Box>
                     </>
