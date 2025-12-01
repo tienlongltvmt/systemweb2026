@@ -458,7 +458,6 @@ export const API_KPI_ACTION_CONFIRM = `${API_END_POINT}/v2/common/kpi.assign.tar
 // Danh sách bảng giao việc
 export const API_GET_REQUEST_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_list`;
 export const API_CHECK_CREATE_OBJECTIVE_MONTH = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/check_create`;
-export const API_GET_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
 export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_detail`;
 export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
 

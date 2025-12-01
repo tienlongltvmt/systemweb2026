@@ -21,7 +21,7 @@ import {
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
-    getRequestAssignDetailApi, deleteRequestAssignApi,
+    getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi,
 } from '@services/apis/requestAssignApi';
 import {
     CHECK_CREATE_OBJECTIVE,
@@ -31,7 +31,7 @@ import {
     GET_REQUEST_ASSIGN_DETAIL,
     DELETE_REQUEST_ASSIGN,
     CREATE_REVIEW_DETAIL,
-    UPDATE_REVIEW_DETAIL,
+    UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -182,6 +182,27 @@ function* actionUpdateReviewDetail(action) {
     }
 }
 
+function* actionConfirmRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload.params;
+
+        const response = yield call(confirmRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xác nhận bảng giao việc thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
@@ -191,4 +212,5 @@ export function* watchRequestAssign() {
     yield takeLatest(DELETE_REQUEST_ASSIGN, actionDeleteRequestAssign);
     yield takeLatest(CREATE_REVIEW_DETAIL, actionCreateReviewDetail);
     yield takeLatest(UPDATE_REVIEW_DETAIL, actionUpdateReviewDetail);
+    yield takeLatest(CONFIRM_REQUEST_ASSIGN, actionConfirmRequestAssign);
 }

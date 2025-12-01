@@ -6,6 +6,7 @@ import {
     API_GET_REQUEST_ASSIGN_LIST,
     API_CHECK_CREATE_OBJECTIVE_MONTH, API_GET_PERIOD_LIST, API_GET_REQUEST_ASSIGN_DETAIL,
     API_KPI_ACTION_CREATE, API_KPI_ACTION_UPDATE, API_KPI_ACTION_CONFIRM, API_DELETE_REQUEST_ASSIGN,
+    API_GET_REPORT_PERIOD_LIST,
 } from '@services/types/apiEndPoint';
 
 export const getRequestListApi = (data) => {
@@ -28,8 +29,8 @@ export const checkCreateObjectiveApi = (data) => {
     return axiosBodyToAPI('POST', API_CHECK_CREATE_OBJECTIVE_MONTH, data);
 };
 
-export const getPeriodListApi = (data) => {
-    return axiosBodyToAPI('POST', API_GET_PERIOD_LIST, data);
+export const getReportPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_REPORT_PERIOD_LIST, data);
 };
 
 export const getRequestAssignDetailApi = (data) => {

@@ -600,6 +600,7 @@ export const GanttTimeline = ({
                         kpi_id: updatedTask.kpiId,
                         report_period_id: updatedTask.reportId,
                         objective_month_item_id: topParent?.id,
+                        user_id: updatedTask.assigneeId
                     };
                     dispatch(createReviewDetailAction(newObj));
                 }}

@@ -162,3 +162,24 @@ export const updateReviewDetailFailed = (error) => ({
         error,
     },
 });
+
+export const confirmRequestAssign = (params, callback) => ({
+    type: requestAssignTypes.CONFIRM_REQUEST_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const confirmRequestAssignSuccess = (params) => ({
+    type: requestAssignTypes.CONFIRM_REQUEST_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const confirmRequestAssignFailed = (error) => ({
+    type: requestAssignTypes.CONFIRM_REQUEST_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});

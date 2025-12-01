@@ -5,27 +5,37 @@ import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import * as yup from 'yup';
 import DialogComponent from '@helpers/DialogComponent';
 import { generateClamp } from './constant';
-import { useTranslation } from 'react-i18next';
-import { userForAssignment } from '@services/apis/department';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getEmployeeListApi, getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/requestAssignApi';
+import {
+    getEmployeeListApi,
+    getKPIEmployeeListApi,
+    getReportPeriodListApi,
+} from '@services/apis/requestAssignApi';
 import { useLocation } from 'react-router-dom';
 
-export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate, kpiEmployeeId, departmentId }) {
+export default function TaskDialog({
+                                       open,
+                                       onClose,
+                                       taskData,
+                                       isCreate = false,
+                                       onTaskUpdate,
+                                       kpiEmployeeId,
+                                       departmentId,
+                                   }) {
     const schema = yup.object().shape({
         assignee: yup
             .mixed()
             .nullable()
-            .test('check-target', 'Vui lòng chọn người thực hiện', function (value) {
-                const { target } = this.parent;
-                if (target && !value) return false;
+            .test('check-kpi', 'Vui lòng chọn người thực hiện', function(value) {
+                const { kpi } = this.parent;
+                if (kpi && !value) return false;
                 return true;
             }),
-        target: yup
+        kpi: yup
             .mixed()
             .nullable()
-            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function (value) {
+            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function(value) {
                 const { assignee } = this.parent;
                 if (assignee && !value) return false;
                 return true;
@@ -44,15 +54,17 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
         resolver: yupResolver(schema),
         defaultValues: {
             assignee: null,
-            target: null,
+            report: null,
+            kpi: null,
         },
     });
     const [assignee, setAssignee] = useState(null);
-    const [period, setPeriod] = useState(null);
-    const [target, setTarget] = useState(null);
+    const [report, setReport] = useState(null);
+    const [kpi, setKpi] = useState(null);
     const [initialAssignee, setInitialAssignee] = useState(null);
-    const [initialPeriod, setInitialPeriod] = useState(null);
-    const [initialTarget, setInitialTarget] = useState(null);
+    const [initialReport, setInitialReport] = useState(null);
+    const [initialKpi, setInitialKpi] = useState(null);
+    const [isFirstLoad, setIsFirstLoad] = useState(true);
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
     const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
@@ -60,59 +72,63 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
     useEffect(() => {
         if (open && taskData) {
             const assigneeData = taskData?.assigneeId && taskData?.assignee ? {
-                id: taskData.assigneeId,
                 value: taskData.assigneeId,
                 label: taskData.assignee,
             } : null;
-            
-            const targetData = taskData?.kpiId && taskData?.kpiName ? {
-                id: taskData.kpiId,
+
+            const kpiData = taskData?.kpiId && taskData?.kpiName ? {
                 value: taskData.kpiId,
                 label: taskData.kpiName,
             } : null;
-            
-            const periodData = taskData?.reportId && taskData?.reportName ? {
-                id: taskData.reportId,
+
+            const reportData = taskData?.reportId && taskData?.reportName ? {
                 value: taskData.reportId,
                 label: taskData.reportName,
             } : null;
-            
+
             setAssignee(assigneeData);
             setInitialAssignee(assigneeData);
             setValue('assignee', assigneeData);
+
+            setKpi(kpiData);
+            setInitialKpi(kpiData);
+            setValue('kpi', kpiData);
+
+            setReport(reportData);
+            setInitialReport(reportData);
+            setValue('report', reportData);
             
-            setTarget(targetData);
-            setInitialTarget(targetData);
-            setValue('target', targetData);
-            
-            setPeriod(periodData);
-            setInitialPeriod(periodData);
-            setValue('period', periodData);
+            setIsFirstLoad(true);
         }
     }, [open, taskData?.id, setValue]);
     const userInfo = getUserInfoAruze();
 
     const selectedAssignee = watch('assignee');
     useEffect(() => {
-        setValue('target', null);
+        if (!isFirstLoad) {
+            setValue('kpi', null);
+            setKpi(null);
+        } else {
+            setIsFirstLoad(false);
+        }
     }, [selectedAssignee, setValue]);
 
     const onSubmit = (data, e) => {
         e?.preventDefault();
         setInitialAssignee(assignee);
-        setInitialPeriod(period);
-        setInitialTarget(target);
-        
+        setInitialReport(report);
+        setInitialKpi(kpi);
+
         const updatedData = {
             ...taskData,
-            assigneeId: assignee?.id || null,
+            assigneeId: assignee?.value || null,
             assignee: assignee?.label || null,
-            reportId: period?.id || null,
-            reportName: period?.label || null,
-            kpiId: target?.id || null,
-            kpiName: target?.label || null,
+            reportId: report?.value || null,
+            reportName: report?.label || null,
+            kpiId: kpi?.value || null,
+            kpiName: kpi?.label || null,
         };
-        
+
         if (onTaskUpdate) {
             onTaskUpdate(updatedData);
         }
@@ -122,22 +138,14 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
         // });
     };
 
-    const handleClickAsignee = (d) => {
-        setAssignee(d);
-        setValue('assignee', d);
-    };
-
-    const handleClickPeriod = (d) => {
-        setPeriod(d);
-    };
-
     const handleClose = () => {
         setAssignee(initialAssignee);
-        setPeriod(initialPeriod);
-        setTarget(initialTarget);
+        setReport(initialReport);
+        setKpi(initialKpi);
         reset({
             assignee: initialAssignee,
-            target: initialTarget,
+            report: initialReport,
+            kpi: initialKpi,
         });
         onClose(taskData);
     };
@@ -499,7 +507,10 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                     name="assignee"
                                     control={control}
                                     value={assignee}
-                                    setValue={handleClickAsignee}
+                                    setValue={(d) => {
+                                        setAssignee(d);
+                                        setValue('assignee', d);
+                                    }}
                                     error={errors?.assignee || ''}
                                     label="Người thực hiện"
                                     placeholder="Chọn"
@@ -514,13 +525,13 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                                 response?.data?.result?.DATA?.records || [];
                                             return records.map((item) => ({
                                                 value: item.employee_user_id,
-                                                label: item.name
+                                                label: item.name,
                                             }));
                                         },
                                         buildParams: () => ({
                                             params: {
                                                 filter_conditions: {
-                                                    department_id: departmentId
+                                                    department_id: departmentId,
                                                 },
                                             },
                                         }),
@@ -530,10 +541,13 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                             </Box>
                             <Box style={{ flex: 1, zIndex: 10 }}>
                                 <SelectWithPagination
-                                    name="period"
+                                    name="report"
                                     control={control}
-                                    value={period}
-                                    setValue={handleClickPeriod}
+                                    value={report}
+                                    setValue={(d) => {
+                                        setReport(d);
+                                        setValue('report', d);
+                                    }}
                                     label="Kỳ báo cáo"
                                     placeholder="Chọn"
                                     isClearable={false}
@@ -541,7 +555,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
-                                        customApi: getPeriodListApi,
+                                        customApi: getReportPeriodListApi,
                                         transformData: (response) => {
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
@@ -568,14 +582,14 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                         <Box style={{ zIndex: 10 }}>
                             <SelectWithPagination
                                 key={selectedAssignee?.value || selectedAssignee?.id || 'no-assignee-selected'}
-                                name="target"
+                                name="kpi"
                                 control={control}
-                                value={target}
+                                value={kpi}
                                 setValue={(d) => {
-                                    setTarget(d);
-                                    setValue('target', d);
+                                    setKpi(d);
+                                    setValue('kpi', d);
                                 }}
-                                error={errors?.target || ''}
+                                error={errors?.kpi || ''}
                                 label="Chỉ tiêu"
                                 placeholder="Chọn"
                                 isClearable={false}
@@ -606,7 +620,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                                 kpi_employee_id: kpiEmployeeId,
                                                 user_id: userId,
                                                 obj_month_item_id: taskData?.monthItemId,
-                                            }
+                                            },
                                         };
                                     },
                                     errorMessage: 'Đã có lỗi khi lấy danh sách chỉ tiêu',

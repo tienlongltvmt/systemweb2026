@@ -4,7 +4,7 @@ import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import * as requestAssignAction from '@services/actions/requestAssign';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation, useParams } from 'react-router-dom';
+import { useHistory, useLocation, useParams } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { planPeriod, workloadData, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
@@ -18,6 +18,7 @@ import { COMPONENT_TYPE } from '../constant';
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
 export default function DetailReview() {
+    const history = useHistory();
     const dispatch = useDispatch();
     const location = useLocation();
     const [expandedItems, setExpandedItems] = useState({});
@@ -35,6 +36,7 @@ export default function DetailReview() {
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
+    const [mode, setMode] = useState(null);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -52,6 +54,7 @@ export default function DetailReview() {
                 kpi_plan_id,
                 kpi_employee_id,
             });
+            setMode('create');
         }
     }, []);
 
@@ -63,6 +66,12 @@ export default function DetailReview() {
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            if (componentType === COMPONENT_TYPE.EDIT) {
+                setMode('edit');
+            }
+            if (componentType === COMPONENT_TYPE.DETAIL) {
+                setMode('detail');
+            }
             getRequestAssignDetail();
         }
     }, []);
@@ -375,6 +384,12 @@ export default function DetailReview() {
         console.log('Menu selected:', menuId);
     };
 
+    const handleClose = () => {
+        history.push({
+            pathname: `${PATH_ROUTE.requestAssignConfig}`,
+        });
+    };
+
     const renderRequest = (request, level = 0) => {
         const isExpanded = expandedItems[request.id];
         const hasChildren = request.children && request.children.length > 0;
@@ -471,7 +486,7 @@ export default function DetailReview() {
                         }}
                     >
                         <Box>{!isCmsType && request.expect_work_result}</Box>
-                        {isCmsType && !selectedStaff?.value && (
+                        {mode !== 'detail' && isCmsType && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
@@ -572,8 +587,17 @@ export default function DetailReview() {
     const handleSave = () => {
         if (!reqAssignData) return;
         const items = Object.values(reviewDetails);
-        const code = 'GV' + reqAssignData.departmentInfo.yearly_period_id +
-            String(reqAssignData.departmentInfo.monthly_period_id).slice(-2);
+        const reassign_data = Object.values(reviewDetails).map(data => {
+            return {
+                request_id: data?.request_id,
+                user_id: data?.user_id
+            };
+        });
+        const code = 'GV' + reqAssignData?.departmentInfo?.yearly_period_id +
+            String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2);
+        const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
+            reqAssignData?.departmentInfo?.monthly_period_description + ',' +
+            reqAssignData?.departmentInfo?.yearly_period_description;
         dispatch(
             requestAssignAction.createRequestAssign(
                 {
@@ -581,14 +605,14 @@ export default function DetailReview() {
                     params: {
                         data: {
                             code,
-                            name: code,
-                            version: code,
+                            name: name,
+                            version: `${code}_1`,
                             monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
                             kpi_employee_id: reqAssignData?.kpi_employee_id,
                             kpi_plan_id: reqAssignData?.kpi_plan_id,
                             department_id: reqAssignData?.departmentInfo.department_id,
                             items,
-                            reassign_data: [],
+                            reassign_data: reassign_data,
                         },
                     },
                 },
@@ -994,10 +1018,9 @@ export default function DetailReview() {
                                                 fontSize: generateClamp(16),
                                                 fontWeight: '600',
                                                 color:
-                                                    workloadData.actualWorkload >
-                                                    workloadData.plannedWorkload
+                                                    selectedStaff?.standardPercent > 100
                                                         ? '#EE0000'
-                                                        : '#005FAF',
+                                                        : '#000000',
                                             }}
                                         >
                                             {/* {Math.round(
@@ -1007,8 +1030,7 @@ export default function DetailReview() {
                                             )} */}
                                             {selectedStaff?.standardPercent}%
                                         </Box>
-                                        {workloadData.actualWorkload >
-                                            workloadData.plannedWorkload && (
+                                        {selectedStaff?.standardPercent > 100 && (
                                                 <Box
                                                     style={{
                                                         fontSize: generateClamp(14),
@@ -1080,9 +1102,7 @@ export default function DetailReview() {
                     </Box>
                     <Box style={{ display: 'flex', gap: generateClamp(18) }}>
                         <Box
-                            onClick={() => {
-                                console.log('Đóng clicked');
-                            }}
+                            onClick={() => handleClose()}
                             style={{
                                 padding: `${generateClamp(8)} ${generateClamp(28)}`,
                                 borderRadius: '50px',
@@ -1094,39 +1114,43 @@ export default function DetailReview() {
                         >
                             Đóng
                         </Box>
-                        <Box
-                            onClick={() => {
-                                setShowDraftStatus(true);
-                                handleSave();
-                            }}
-                            style={{
-                                padding: `${generateClamp(8)} ${generateClamp(28)}`,
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                                cursor: 'pointer',
-                                fontSize: generateClamp(16),
-                                fontWeight: '600',
-                                color: '#005FAF',
-                            }}
-                        >
-                            Lưu nháp
-                        </Box>
-                        <Box
-                            onClick={() => {
-                                console.log('Xác nhận clicked');
-                            }}
-                            style={{
-                                padding: `${generateClamp(8)} ${generateClamp(16)}`,
-                                borderRadius: '50px',
-                                background: '#005FAF',
-                                cursor: 'pointer',
-                                fontSize: generateClamp(16),
-                                fontWeight: '600',
-                                color: 'white',
-                            }}
-                        >
-                            Xác nhận
-                        </Box>
+                        {mode !== 'detail' && (
+                            <>
+                                <Box
+                                    onClick={() => {
+                                        setShowDraftStatus(true);
+                                        handleSave();
+                                    }}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                        borderRadius: '50px',
+                                        border: '1px solid #005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: '#005FAF',
+                                    }}
+                                >
+                                    Lưu nháp
+                                </Box>
+                                <Box
+                                    onClick={() => {
+                                        console.log('Xác nhận clicked');
+                                    }}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                        borderRadius: '50px',
+                                        background: '#005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: 'white',
+                                    }}
+                                >
+                                    Xác nhận
+                                </Box>
+                            </>
+                        )}
                     </Box>
                 </Box>
 
