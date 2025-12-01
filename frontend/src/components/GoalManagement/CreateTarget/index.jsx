@@ -149,7 +149,7 @@ export default function CreateTarget() {
         const fullDepartmentName = departmentName.startsWith('Ban ') 
             ? departmentName 
             : `Ban ${departmentName}`;
-        return `Mục tiêu ${fullDepartmentName} ${year}`;
+        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${year}`;
     };
 
     // Function sinh mã phiên bản: MT.{Kỳ năm}.001
