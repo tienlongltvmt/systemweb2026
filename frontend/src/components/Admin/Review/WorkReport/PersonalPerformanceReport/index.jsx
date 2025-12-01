@@ -21,6 +21,8 @@ const PersonalPerformanceReport = ({
     onCancel,
     onSaveDraft,
     onSubmit,
+    onApprove,
+    onDeny,
     loading = false,
     isFromDetail = false
 }) => {
@@ -467,7 +469,7 @@ const PersonalPerformanceReport = ({
                         Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: generateClamp(18) }}>{data.totalActualQuota}%</span>
                     </Typography>
                 </Box>
-                {isEmbedded && (onCancel || onSaveDraft || onSubmit) && (
+                {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny) && (
                     <Box className='performance-footer-actions'>
                         {onCancel && (
                             <Box
@@ -491,6 +493,22 @@ const PersonalPerformanceReport = ({
                                 onClick={loading ? null : onSubmit}
                             >
                                 {loading ? 'Đang gửi...' : 'Gửi duyệt'}
+                            </Box>
+                        )}
+                        {isFromDetail && onDeny && (
+                            <Box
+                                className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onDeny}
+                            >
+                                {loading ? 'Đang xử lý...' : 'Từ chối'}
+                            </Box>
+                        )}
+                        {isFromDetail && onApprove && (
+                            <Box
+                                className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onApprove}
+                            >
+                                {loading ? 'Đang duyệt...' : 'Duyệt'}
                             </Box>
                         )}
                     </Box>

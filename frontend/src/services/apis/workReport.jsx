@@ -7,7 +7,9 @@ import {
     API_CHECK_CREATE_DEPARTMENT_REPORT,
     API_CHECK_CREATE_EMPLOYEE_REPORT,
     API_CREATE_REPORT,
-    API_UPDATE_REPORT
+    API_UPDATE_REPORT,
+    API_APPROVE_REPORT,
+    API_DENY_REPORT
 } from '@services/types/apiEndPoint';
 
 const getReportPeriodListApi = (params) => {
@@ -42,6 +44,14 @@ const updateReportApi = (params) => {
     return axiosBodyToAPI('POST', API_UPDATE_REPORT, params);
 };
 
+const approveReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_APPROVE_REPORT, params);
+};
+
+const denyReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_DENY_REPORT, params);
+};
+
 export {
     getReportPeriodListApi,
     getReportListApi,
@@ -50,5 +60,7 @@ export {
     checkCreateDepartmentReportApi,
     checkCreateEmployeeReportApi,
     createReportApi,
-    updateReportApi
+    updateReportApi,
+    approveReportApi,
+    denyReportApi
 };

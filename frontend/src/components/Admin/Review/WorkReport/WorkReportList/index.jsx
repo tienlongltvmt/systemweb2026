@@ -20,6 +20,7 @@ import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { getReportListApi, getReportDetailApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
+import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
 import { toastFail } from '@commons/utils';
 
@@ -61,8 +62,10 @@ export default function WorkReportList() {
     const [openDeleteModal, setOpenDeleteModal] = useToggle(false);
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
     const [openConfirmEditModal, setOpenConfirmEditModal] = useToggle(false);
+    const [openWarnDepartmentModal, setOpenWarnDepartmentModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [editConfirmData, setEditConfirmData] = useState(null);
+    const [warnDepartmentData, setWarnDepartmentData] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -142,7 +145,6 @@ export default function WorkReportList() {
             setWorkReportList(records);
             setTotalDataTable(total);
         } catch (error) {
-            console.error('Error fetching work report list:', error);
             setWorkReportList([]);
             setTotalDataTable(0);
         } finally {
@@ -200,9 +202,9 @@ export default function WorkReportList() {
                         kpi_data: reportDetailData?.kpi_data || {},
                         kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
                         kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                        kpi_professional_percent: 0, // Không có trong get_detail, set default
-                        kpi_personal_percent: 0,
-                        kpi_management_percent: 0
+                        kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
+                        kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
+                        kpi_management_percent: reportDetailData?.kpi_management_percent || 0
                     },
                     // Thông tin form để edit (lấy từ đúng fields trong response)
                     formData: {
@@ -244,7 +246,6 @@ export default function WorkReportList() {
             }
 
         } catch (error) {
-            console.error('Error getting report detail:', error);
             toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
         } finally {
             setLoading(false);
@@ -296,9 +297,9 @@ export default function WorkReportList() {
                         kpi_data: reportDetailData?.kpi_data || {},
                         kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
                         kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                        kpi_professional_percent: 0, // Không có trong get_detail, set default
-                        kpi_personal_percent: 0,
-                        kpi_management_percent: 0
+                        kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
+                        kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
+                        kpi_management_percent: reportDetailData?.kpi_management_percent || 0
                     },
                     // Thông tin form để detail (lấy từ đúng fields trong response)
                     formData: {
@@ -340,7 +341,6 @@ export default function WorkReportList() {
             }
 
         } catch (error) {
-            console.error('Error getting report detail:', error);
             toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
         } finally {
             setLoading(false);
@@ -424,7 +424,6 @@ export default function WorkReportList() {
                     setCanSearchWithUnit(true);
                 }
             } catch (error) {
-                console.error('Error loading default year period:', error);
                 // Vẫn cho phép tìm kiếm ngay cả khi load năm mặc định lỗi
                 setCanSearchWithUnit(true);
             }
@@ -447,7 +446,7 @@ export default function WorkReportList() {
             // Refresh list after delete
             handleSearch();
         } catch (error) {
-            console.error('Delete report error:', error);
+            // Handle delete error silently
         } finally {
             setLoading(false);
         }
@@ -514,31 +513,80 @@ export default function WorkReportList() {
                 } else if (caseValue === 2) {
                     toastFail('Đã tồn tại bảng báo cáo Chờ duyệt!');
                 } else if (caseValue === 3) {
+                    // Kiểm tra employee_reports_summary cho báo cáo đơn vị
+                    if (data.report_type === 'department') {
+                        const employeeReportsSummary = responseData?.employee_reports_summary || [];
+
+                        // Kiểm tra xem có object nào có report_id = 0 không
+                        const hasUncompletedReports = employeeReportsSummary.some(emp => emp.report_id === 0);
+
+                        if (hasUncompletedReports) {
+                            // Phân chia nhân viên thành 2 nhóm cho PopupWarnWorkReportDepartment
+                            const unCompletedEmploy = employeeReportsSummary
+                                .filter(emp => emp.report_id === 0)
+                                .map(emp => ({
+                                    name: `${emp.employee_name} ${emp.employee_code ? `(${emp.employee_code})` : ''}`.trim(),
+                                    id: emp.employee_id
+                                }));
+
+                            const completedEmploy = employeeReportsSummary
+                                .filter(emp => emp.report_id > 0)
+                                .map(emp => ({
+                                    name: `${emp.employee_name} ${emp.employee_code ? `(${emp.employee_code})` : ''}`.trim(),
+                                    id: emp.employee_id,
+                                    status: emp.report_state === 'sent' ? 'pending' : 'approved',
+                                    statusLabel: emp.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                }));
+
+                            // Lưu data để hiển thị trong popup warning
+                            setWarnDepartmentData({
+                                unCompletedEmploy: unCompletedEmploy,
+                                completedEmploy: completedEmploy,
+                                // Lưu reportData để có thể sử dụng sau này nếu cần
+                                reportData: {
+                                    formData: data,
+                                    checkResponseData: responseData,
+                                    workData: {
+                                        prev_period: responseData?.requests_data?.prev_period || [],
+                                        current_period: responseData?.requests_data?.current_period || [],
+                                        next_period: responseData?.requests_data?.next_period || []
+                                    },
+                                    kpiData: responseData?.kpi_data || {},
+                                    kpi_assign_target_id: responseData?.kpi_assign_target_id,
+                                    kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                                }
+                            });
+
+                            // Đóng modal create trước khi hiển thị popup warning
+                            handleCloseCreateModal();
+
+                            // Hiển thị popup warning
+                            setOpenWarnDepartmentModal(true);
+                            return;
+                        }
+
+                        // Nếu tất cả object đều có report_id > 0, tiếp tục redirect
+                    }
+
                     // Đóng modal trước khi redirect
                     handleCloseCreateModal();
 
                     // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
                     const reportData = {
-                        // Thông tin form
                         formData: data,
-                        // Dữ liệu từ API check
                         checkResponseData: responseData,
-                        // Mapping công việc theo yêu cầu
                         workData: {
-                            prev_period: responseData?.requests_data?.prev_period || [],      // Công việc tồn đọng kỳ trước
-                            current_period: responseData?.requests_data?.current_period || [], // Công việc kỳ này
-                            next_period: responseData?.requests_data?.next_period || []       // Công việc kỳ sau
+                            prev_period: responseData?.requests_data?.prev_period || [],
+                            current_period: responseData?.requests_data?.current_period || [],
+                            next_period: responseData?.requests_data?.next_period || []
                         },
-                        // Dữ liệu KPI
                         kpiData: responseData?.kpi_data || {},
-                        // Thông tin bổ sung
                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
                         kpi_assign_employee_id: responseData?.kpi_assign_employee_id
                     };
 
                     // Redirect tới màn hình tương ứng với dữ liệu
                     if (data.report_type === 'personal') {
-                        // Báo cáo cá nhân - redirect tới personal-report
                         history.push({
                             pathname: '/request/personal-report',
                             state: {
@@ -547,7 +595,6 @@ export default function WorkReportList() {
                             }
                         });
                     } else if (data.report_type === 'department') {
-                        // Báo cáo đơn vị - redirect tới department-report
                         history.push({
                             pathname: '/request/department-report',
                             state: {
@@ -560,7 +607,7 @@ export default function WorkReportList() {
             }
 
         } catch (error) {
-            console.error('Error checking create report:', error);
+            // Handle error silently or with toast
         } finally {
             setLoading(false);
         }
@@ -583,6 +630,11 @@ export default function WorkReportList() {
         setEditConfirmData(null);
         // Đóng popup create modal
         handleCloseCreateModal();
+    };
+
+    const handleCloseWarnDepartment = () => {
+        setOpenWarnDepartmentModal(false);
+        setWarnDepartmentData(null);
     };
 
     return (
@@ -716,6 +768,13 @@ export default function WorkReportList() {
                     </Typography>
                 </Box>
             </CommonDialog>
+
+            {/* Modal cảnh báo khi có nhân viên chưa hoàn thành báo cáo */}
+            <PopupWarnWorkReportDepartment
+                open={openWarnDepartmentModal}
+                onClose={handleCloseWarnDepartment}
+                data={warnDepartmentData}
+            />
         </MainLayout>
     );
 }

@@ -7,6 +7,7 @@ import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
 import { createReportApi, updateReportApi } from '@services/apis/workReport';
+import { approveReportApi, denyReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
@@ -96,6 +97,7 @@ export default function PersonalReport() {
     });
     const [kpiFormData, setKpiFormData] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [canApprove, setCanApprove] = useState(false);
 
     // Hàm khởi tạo kpiFormData từ kpiData
     const initializeKpiFormData = (kpiData, isFromEdit = false) => {
@@ -287,10 +289,50 @@ export default function PersonalReport() {
 
     useEffect(() => {
         // Nhận dữ liệu từ state nếu có
-        const stateData = location.state?.reportData;
-        const isFromEdit = location.state?.isFromEdit;
-        const isFromCreate = location.state?.isFromCreate;
-        const isFromDetail = location.state?.isFromDetail;
+        let stateData = location.state?.reportData;
+        let isFromEdit = location.state?.isFromEdit;
+        let isFromCreate = location.state?.isFromCreate;
+        let isFromDetail = location.state?.isFromDetail;
+
+        // Kiểm tra nếu có stateKey trong URL (từ tab mới)
+        const urlParams = new URLSearchParams(window.location.search);
+        const stateKey = urlParams.get('stateKey');
+
+        if (stateKey && !stateData) {
+            // Lấy dữ liệu từ sessionStorage
+            const sessionData = sessionStorage.getItem(stateKey);
+            if (sessionData) {
+                try {
+                    const parsedData = JSON.parse(sessionData);
+                    // Cập nhật location.state để sử dụng logic hiện tại
+                    history.replace({
+                        pathname: location.pathname,
+                        state: parsedData
+                    });
+
+                    // Xóa dữ liệu khỏi sessionStorage sau khi sử dụng
+                    sessionStorage.removeItem(stateKey);
+
+                    // Sử dụng dữ liệu từ session và cập nhật flags
+                    stateData = parsedData.reportData;
+                    isFromEdit = parsedData.isFromEdit;
+                    isFromCreate = parsedData.isFromCreate;
+                    isFromDetail = parsedData.isFromDetail;
+
+                    // Cập nhật URL để loại bỏ stateKey
+                    const newUrl = window.location.pathname;
+                    window.history.replaceState({}, '', newUrl);
+                } catch (error) {
+                    // Lỗi parse JSON, redirect về danh sách
+                    history.replace('/request/work-report-list');
+                    return;
+                }
+            } else {
+                // Không có sessionData với stateKey này, redirect về danh sách
+                history.replace('/request/work-report-list');
+                return;
+            }
+        }
 
         if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
             setReportData(stateData);
@@ -327,6 +369,19 @@ export default function PersonalReport() {
             // Khởi tạo kpiFormData với flag để biết là edit hay create
             const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail);
             setKpiFormData(initialFormData);
+
+            // Kiểm tra quyền approve/deny cho detail mode
+            if (isFromDetail) {
+                const userInfo = getUserInfoAruze();
+                const reportState = stateData?.detailData?.state || stateData?.formData?.state;
+                const approverIds = stateData?.detailData?.approver_ids || [];
+
+                // Kiểm tra nếu state = "sent" và user có trong approver_ids
+                const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                setCanApprove(userCanApprove);
+            } else {
+                setCanApprove(false);
+            }
         } else {
             // Không có dữ liệu reportData -> redirect về danh sách báo cáo
             history.replace('/request/work-report-list');
@@ -344,7 +399,7 @@ export default function PersonalReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.state, history]);
+    }, [dispatch, location.pathname, location.state, history]); // Thêm location.pathname để detect URL changes
 
     const toggleMilestone = (section, milestoneId) => {
         setReportWorkData(prev => ({
@@ -379,28 +434,93 @@ export default function PersonalReport() {
     const calculateTotalTime = (timeType) => {
         let totalMinutes = 0;
         
-        // Duyệt qua tất cả sections
-        Object.values(reportWorkData).forEach(section => {
-            if (Array.isArray(section)) {
-                section.forEach(milestone => {
-                    if (milestone.tasks && Array.isArray(milestone.tasks)) {
-                        milestone.tasks.forEach(task => {
-                            const timeValue = task[timeType];
-                            if (timeValue && timeValue !== '0') {
-                                totalMinutes += parseTimeToMinutes(timeValue);
-                            }
-                        });
-                    }
-                });
-            }
-        });
-        
+        try {
+            // Duyệt qua tất cả sections
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                const timeValue = task[timeType];
+
+                                // Kiểm tra và validate timeValue trước khi parse
+                                if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
+                                    try {
+                                        const minutes = parseTimeToMinutes(timeValue);
+                                        totalMinutes += minutes;
+                                    } catch (error) {
+                                        // Bỏ qua task có lỗi parse
+                                    }
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+        } catch (error) {
+            return '0h0p'; // Return default value on error
+        }
+
         return formatMinutesToTimeString(totalMinutes);
     };
 
     // Hàm xử lý các button actions
     const handleCancel = () => {
         history.push('/request/work-report-list');
+    };
+
+    const handleApprove = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await approveReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Duyệt báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi duyệt báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi duyệt báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleDeny = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await denyReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Từ chối báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi từ chối báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi từ chối báo cáo');
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleContinue = () => {
@@ -562,7 +682,6 @@ export default function PersonalReport() {
                 }
             }
         } catch (error) {
-            console.error('Error saving draft:', error);
             toastFail('Đã có lỗi khi lưu nháp');
         } finally {
             setLoading(false);
@@ -602,7 +721,6 @@ export default function PersonalReport() {
                 }
             }
         } catch (error) {
-            console.error('Error submitting:', error);
             toastFail('Đã có lỗi khi gửi duyệt');
         } finally {
             setLoading(false);
@@ -706,6 +824,22 @@ export default function PersonalReport() {
                                     </Box>
                                 </>
                             )}
+                            {location.state?.isFromDetail && canApprove && (
+                                <>
+                                    <Box
+                                        className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleDeny}
+                                    >
+                                        {loading ? 'Đang xử lý...' : 'Từ chối'}
+                                    </Box>
+                                    <Box
+                                        className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleApprove}
+                                    >
+                                        {loading ? 'Đang duyệt...' : 'Duyệt'}
+                                    </Box>
+                                </>
+                            )}
                         </Box>
                     </>
                 ) : (
@@ -720,6 +854,8 @@ export default function PersonalReport() {
                                 onCancel={handleCancel}
                                 onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
                                 onSubmit={!location.state?.isFromDetail ? handleSubmit : null}
+                                onApprove={location.state?.isFromDetail && canApprove ? handleApprove : null}
+                                onDeny={location.state?.isFromDetail && canApprove ? handleDeny : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                             />
