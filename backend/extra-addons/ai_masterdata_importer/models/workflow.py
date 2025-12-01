@@ -7,6 +7,7 @@ import traceback
 import logging
 import json
 import xlsxwriter
+import openpyxl
 import base64
 
 _logger = logging.getLogger(__name__)
@@ -26,6 +27,7 @@ class RequestKindLine(models.Model):
         published_model_action = super(RequestKindLine, self)._get_published_model_action()
         published_model_action.extend([
             'export_workflow',
+            'import_workflow',
             'get_data_for_detail'
         ])
         return published_model_action
@@ -34,6 +36,7 @@ class RequestKindLine(models.Model):
         published_action_permissions = super(RequestKindLine, self)._get_model_action_permissions()
         published_action_permissions.update({
             'export_workflow': ['ai_masterdata_importer.res_permissions_masterdata_workflow'],
+            'import_workflow': ['ai_masterdata_importer.res_permissions_masterdata_workflow'],
             'create_from_api': ['ai_masterdata_importer.res_permissions_masterdata_workflow'],
             'update_from_api': ['ai_masterdata_importer.res_permissions_masterdata_workflow'],
             'update_from_api_by_values': ['ai_masterdata_importer.res_permissions_masterdata_workflow'],
@@ -245,6 +248,324 @@ class RequestKindLine(models.Model):
         file = self.create_file_excel(data, attrs)
         file_name = 'Danh sách workflow.xlsx'
         return file.read(), file_name
+
+    def _parse_code_name_field(self, value):
+        """Parse field with format '[CODE]-Name' and return code and name"""
+        if not value or not isinstance(value, str):
+            return None, None
+        value = value.strip()
+        if value.startswith('[') and ']-' in value:
+            parts = value.split(']-', 1)
+            code = parts[0][1:]  # Remove leading '['
+            name = parts[1] if len(parts) > 1 else ''
+            return code, name
+        return None, value
+
+    def _parse_multiple_code_name_fields(self, value):
+        """Parse multiple fields with format '[CODE1]-Name1, [CODE2]-Name2'"""
+        if not value or not isinstance(value, str):
+            return []
+        items = []
+        for item in value.split(','):
+            item = item.strip()
+            if item:
+                code, name = self._parse_code_name_field(item)
+                if code:
+                    items.append({'code': code, 'name': name})
+        return items
+
+    def _parse_attribute_values(self, value):
+        """Parse attribute values with format '[CODE1]-Name1; [CODE2]-Name2'"""
+        if not value or not isinstance(value, str):
+            return []
+        items = []
+        for item in value.split(';'):
+            item = item.strip()
+            if item:
+                code, name = self._parse_code_name_field(item)
+                if code:
+                    items.append({'code': code, 'name': name})
+        return items
+
+    def parse_workflow_excel(self, file_content):
+        """Parse Excel file and extract workflow data"""
+        try:
+            # Ensure we have bytes
+            if not isinstance(file_content, bytes):
+                raise ValidationError(_('File content must be bytes'))
+            
+            # Create BytesIO object and verify it's a valid Excel file
+            file_obj = BytesIO(file_content)
+            
+            # Check if it's a valid zip file (Excel files are zip archives)
+            file_obj.seek(0)
+            if file_obj.read(4) not in (b'PK\x03\x04', b'PK\x05\x06', b'PK\x07\x08'):
+                raise ValidationError(_('File không phải là file Excel hợp lệ (.xlsx)! Vui lòng kiểm tra lại định dạng file.'))
+            
+            # Reset to beginning and load workbook
+            file_obj.seek(0)
+            workbook = openpyxl.load_workbook(file_obj, data_only=True)
+            sheet = workbook.active
+
+            # Get attribute columns from header row 6 (index 5)
+            # Attributes start at column I (index 8)
+            attrs = []
+            col_idx = 9  # Column I (0-indexed: 8, but openpyxl is 1-indexed)
+            while True:
+                cell_value = sheet.cell(row=6, column=col_idx).value
+                if not cell_value or 'Đơn vị xử lý' in str(cell_value):
+                    break
+                # Parse attribute code and name from '[CODE]-Name' format
+                code, name = self._parse_code_name_field(str(cell_value))
+                if code:
+                    attrs.append({'code': code, 'name': name, 'col_idx': col_idx})
+                col_idx += 1
+
+            # Parse data rows starting from row 7 (index 6)
+            workflows = {}
+            row_idx = 7
+            while True:
+                service_cell = sheet.cell(row=row_idx, column=2).value
+                if not service_cell:
+                    break
+
+                # Extract data from row
+                service_code, service_name = self._parse_code_name_field(str(service_cell))
+                request_type_code, request_type_name = self._parse_code_name_field(
+                    str(sheet.cell(row=row_idx, column=3).value or ''))
+                categ_line_str = str(sheet.cell(row=row_idx, column=4).value or '')
+                categ_line_items = self._parse_multiple_code_name_fields(categ_line_str)
+                department_code, department_name = self._parse_code_name_field(
+                    str(sheet.cell(row=row_idx, column=5).value or ''))
+                stage_name = str(sheet.cell(row=row_idx, column=6).value or '').strip()
+                step = sheet.cell(row=row_idx, column=7).value
+                category_code, category_name = self._parse_code_name_field(
+                    str(sheet.cell(row=row_idx, column=8).value or ''))
+                
+                # Parse attribute values
+                attr_values = []
+                for attr in attrs:
+                    cell_value = sheet.cell(row=row_idx, column=attr['col_idx']).value
+                    if cell_value:
+                        if 'ALL' == str(cell_value).strip():
+                            values = [{'code': cell_value, 'name': cell_value}]  # Indicate all values selected
+                        else:
+                            values = self._parse_attribute_values(str(cell_value))
+                        if values:
+                            attr_values.append({
+                                'attribute_code': attr['code'],
+                                'values': values
+                            })
+
+                # Department at stage level
+                dept_stage_code, dept_stage_name = self._parse_code_name_field(
+                    str(sheet.cell(row=row_idx, column=9 + len(attrs)).value or ''))
+                create_date_str = str(sheet.cell(row=row_idx, column=10 + len(attrs)).value or '').strip()
+                active_str = str(sheet.cell(row=row_idx, column=11 + len(attrs)).value or '').strip()
+                active = active_str == 'Có hiệu lực'
+
+                # Create unique key for workflow
+                wkf_key = (request_type_code, department_code, tuple(sorted([c['code'] for c in categ_line_items])))
+
+                if wkf_key not in workflows:
+                    workflows[wkf_key] = {
+                        'request_type_code': request_type_code,
+                        'department_code': department_code,
+                        'categ_line_codes': [c['code'] for c in categ_line_items],
+                        'active': active,
+                        'create_date': create_date_str,
+                        'stages': {}
+                    }
+
+                # Add stage information
+                stage_key = stage_name
+                if stage_key not in workflows[wkf_key]['stages']:
+                    workflows[wkf_key]['stages'][stage_key] = {
+                        'stage_name': stage_name,
+                        'steps': []
+                    }
+
+                # Add step information
+                workflows[wkf_key]['stages'][stage_key]['steps'].append({
+                    'step': step,
+                    'category_code': category_code,
+                    'department_code': dept_stage_code,
+                    'attr_values': attr_values
+                })
+
+                row_idx += 1
+
+            return list(workflows.values()), attrs
+
+        except Exception as e:
+            _logger.error("Error parsing workflow Excel file: %s", traceback.format_exc())
+            raise ValidationError(_('Lỗi khi đọc file Excel: %s') % str(e))
+
+    def import_workflow(self, **kwargs):
+        """Import workflows from Excel file"""
+        try:
+            file_content = kwargs.get('file')
+            
+            # Handle different file input types
+            if file_content:
+                # If it's a FileStorage object (from HTTP upload)
+                if hasattr(file_content, 'read'):
+                    file_content = file_content.read()
+                # If it's already bytes, use as is
+                elif not isinstance(file_content, bytes):
+                    raise ValidationError(_('Định dạng file không hợp lệ!'))
+            else:
+                # Try to get base64 encoded data
+                file_data = kwargs.get('file_data')
+                if file_data:
+                    file_content = base64.b64decode(file_data)
+                else:
+                    raise ValidationError(_('Không tìm thấy nội dung file!'))
+
+            # Parse Excel file
+            workflows_data, attrs = self.parse_workflow_excel(file_content)
+
+            created_count = 0
+            updated_count = 0
+            error_count = 0
+            errors = []
+
+            for wkf_data in workflows_data:
+                try:
+                    workflow_data_json = {
+                        'is_private': False,
+                        'atrributes': [],
+                        'stages': []
+                    }
+                    # Find or create request type
+                    request_type = self.env['request.type'].search([
+                        ('code', '=', wkf_data['request_type_code'])
+                    ], limit=1)
+                    
+                    if not request_type:
+                        errors.append(_('Không tìm thấy chủ đề với mã: %s') % wkf_data['request_type_code'])
+                        error_count += 1
+                        continue
+
+                    workflow_data_json['subject_id'] = request_type.id
+                    # Find or create department
+                    department = None
+                    if wkf_data.get('department_code'):
+                        department = self.env['hr.department'].search([
+                            ('code', '=', wkf_data['department_code'])
+                        ], limit=1)
+                        workflow_data_json['department_id'] = department.id
+
+                    # Find or create categories
+                    categ_ids = []
+                    for categ_code in wkf_data.get('categ_line_codes', []):
+                        category = self.env['request.category'].search([
+                            ('code', '=', categ_code)
+                        ], limit=1)
+                        if category:
+                            categ_ids.append(category.id)
+                    workflow_data_json['category_id'] = categ_ids[0] if categ_ids else False
+
+                    # Prepare tag_ids (stages and steps)
+                    tag_vals_list = []
+                    all_attributes_json = []
+                    for stage_data in wkf_data['stages'].values():
+                        # Find stage
+                        stage = self.env['request.stage'].search([
+                            ('name', '=', stage_data['stage_name'])
+                        ], limit=1)
+                        
+                        if not stage:
+                            continue
+
+                        stage_json = {'stage_id': stage.id, 'steps': []}
+
+                        step_idx = 0
+                        for step_data in stage_data['steps']:
+                            step_idx += 1
+                            # Find category for step
+                            step_category = self.env['request.category'].search([
+                                ('code', '=', step_data['category_code'])
+                            ], limit=1)
+
+                            # Find department for step
+                            step_department = None
+                            if step_data.get('department_code'):
+                                step_department = self.env['hr.department'].search([
+                                    ('code', '=', step_data['department_code'])
+                                ], limit=1)
+
+                            # Find attribute values
+                            step_json = {'step': step_idx
+                                , 'group': 0
+                                , 'category_id': step_category.id
+                                , 'department_id': step_department.id if step_department else False
+                                , 'atrributes': []}
+                            for attr_val_data in step_data.get('attr_values', []):
+                                attribute_obj = self.env['bas.attribute'].search([
+                                    ('code', '=', attr_val_data['attribute_code'])
+                                ], limit=1)
+                                if not attribute_obj:
+                                    continue
+                                existing_in_all = False
+                                for aj in all_attributes_json:
+                                    if aj['attribute_id'] == attribute_obj.id:
+                                        existing_in_all = True
+                                        break
+                                if not existing_in_all:
+                                    all_attributes_json.append({
+                                        'attribute_id': attribute_obj.id,
+                                        'value_ids': []
+                                    })
+                                attr_value_ids = []
+                                if len(attr_val_data['values']) == 1 and attr_val_data['values'][0]['code'] == 'ALL':
+                                    attr_value_ids = self.env['bas.attribute.value'].search([('attribute_id', '=', attribute_obj.id)]).ids
+                                else:
+                                    attr_codes = [val['code'] for val in attr_val_data['values']]
+                                    attr_value_ids = self.env['bas.attribute.value'].search([('code', 'in', attr_codes)]).ids
+                                step_json['atrributes'].append({
+                                    'attribute_id': '',
+                                    'value_ids': attr_value_ids
+                                })
+                                for aj in all_attributes_json:
+                                    if aj['attribute_id'] == attribute_obj.id:
+                                        aj['value_ids'].extend(attr_value_ids)
+                                        break
+
+                            stage_json['steps'].append(step_json)
+
+                        workflow_data_json['stages'].append(stage_json)
+
+                    workflow_data_json['atrributes'] = all_attributes_json
+                    self.create_from_api({'general': workflow_data_json})
+                    created_count += 1
+                except Exception as e:
+                    _logger.error("Error importing workflow: %s", traceback.format_exc())
+                    request_type_code  = wkf_data['request_type_code']
+                    errors.append(_(f'Import [{request_type_code}] lỗi: {str(e)}'))
+                    error_count += 1
+
+            result = {
+                'RESULT': 'SUCCESS' if error_count == 0 else 'PARTIAL_SUCCESS',
+                'MESSAGE': _('Import hoàn tất: Tạo mới: %d, Lỗi: %d') % (
+                    created_count, error_count),
+                'created_count': created_count,
+                'error_count': error_count,
+                'errors': errors
+            }
+
+            return result
+
+        except Exception as e:
+            _logger.error("Error in import_workflow: %s", traceback.format_exc())
+            return {
+                'RESULT': 'ERROR',
+                'MESSAGE': _('Lỗi khi import workflow: %s') % str(e),
+                'created_count': 0,
+                'updated_count': 0,
+                'error_count': 1,
+                'errors': [str(e)]
+            }
 
     @api.depends('categ_line_ids.categ_ids.name')
     def _compute_category_name(self):

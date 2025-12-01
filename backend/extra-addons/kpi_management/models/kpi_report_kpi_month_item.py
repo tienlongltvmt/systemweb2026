@@ -12,4 +12,5 @@ class KPIReportKPIMonthItem(models.Model):
     kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI',
                              required=True)
     actual_amount = fields.Float('Gía trị thực hiện')
+    completion_rate = fields.Float('% hoàn thành')
     note = fields.Char('Giải trình')

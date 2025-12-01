@@ -411,7 +411,7 @@ class RequestRequest(models.Model):
         return request
 
     def action_update(self, data):
-        if not self or not (self.status == 'started' and not self.parent_id and self.create_uid == self.env.user and self.type == 'cms'):
+        if not self or not ((self.status == 'started' and not self.parent_id and self.create_uid == self.env.user and self.type == 'cms') or (self.type in ['task', 'service_desk'] and self.status not in ['closed', 'flag_cancel', 'flag_reject'])):
             raise ValidationError('Không thể chỉnh sửa bản ghi!')
         # SUAP-1064: cho phép cập nhật thông tin cơ bản (ko ảnh hưởng Workflow, quy tắc giao việc)
         update_vals = self._prepare_request_update_vals(data)
