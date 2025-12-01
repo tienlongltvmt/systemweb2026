@@ -115,7 +115,7 @@ export default function DepartmentReport() {
     const [canApprove, setCanApprove] = useState(false);
 
     // Hàm khởi tạo kpiFormData từ kpiData
-    const initializeKpiFormData = (kpiData, isFromEdit = false) => {
+    const initializeKpiFormData = (kpiData, isFromEdit = false, isNewVersion = false) => {
         const initialData = [];
 
         // Professional KPI
@@ -124,8 +124,8 @@ export default function DepartmentReport() {
                 initialData.push({
                     id: item.id,
                     kpi_id: item.id,
-                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
-                    explanation: isFromEdit ? (item.note || '') : '',
+                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
+                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
                     groupId: 'professional',
                     item_id: item.item_id || null
                 });
@@ -138,8 +138,8 @@ export default function DepartmentReport() {
                 initialData.push({
                     id: item.id,
                     kpi_id: item.id,
-                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
-                    explanation: isFromEdit ? (item.note || '') : '',
+                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
+                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
                     groupId: 'personal',
                     item_id: item.item_id || null
                 });
@@ -152,8 +152,8 @@ export default function DepartmentReport() {
                 initialData.push({
                     id: item.id,
                     kpi_id: item.id,
-                    actualValue: isFromEdit ? (item.actual_amount || 0) : 0,
-                    explanation: isFromEdit ? (item.note || '') : '',
+                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
+                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
                     groupId: 'management',
                     item_id: item.item_id || null
                 });
@@ -164,7 +164,7 @@ export default function DepartmentReport() {
     };
 
     // Hàm chuyển đổi dữ liệu API thành format cho component
-    const transformApiDataToComponentFormat = (apiData) => {
+    const transformApiDataToComponentFormat = (apiData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
             if (!requests || !Array.isArray(requests)) return [];
 
@@ -182,7 +182,7 @@ export default function DepartmentReport() {
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
                     actualTime: request?.actual_standard || '0',
-                    note: item.note || '',
+                    note: isNewVersion ? '' : (item.note || ''), // Reset note nếu là new version
                     type: request?.type || 'task',
                     state: request?.state || {},
                     unplanned: request?.unplanned || false,
@@ -234,7 +234,7 @@ export default function DepartmentReport() {
     };
 
     // Hàm transform dữ liệu edit từ API get_detail
-    const transformEditDataToComponentFormat = (editData) => {
+    const transformEditDataToComponentFormat = (editData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
             if (!requests || !Array.isArray(requests)) return [];
 
@@ -252,7 +252,7 @@ export default function DepartmentReport() {
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
                     actualTime: request?.actual_standard || '0',
-                    note: item.note || '',
+                    note: isNewVersion ? '' : (item.note || ''), // Reset note nếu là new version
                     type: request?.type || 'task',
                     state: request?.state || {},
                     unplanned: request?.unplanned || false,
@@ -309,6 +309,7 @@ export default function DepartmentReport() {
         const isFromEdit = location.state?.isFromEdit;
         const isFromCreate = location.state?.isFromCreate;
         const isFromDetail = location.state?.isFromDetail;
+        const isNewVersion = location.state?.isNewVersion;
 
         if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
             setReportData(stateData);
@@ -318,7 +319,7 @@ export default function DepartmentReport() {
 
             if (isFromEdit || isFromDetail) {
                 // Xử lý dữ liệu từ edit/detail (API get_detail)
-                transformedData = transformEditDataToComponentFormat(stateData);
+                transformedData = transformEditDataToComponentFormat(stateData, isNewVersion);
 
                 // Xử lý dữ liệu KPI từ detail
                 processedKpiData = {
@@ -328,7 +329,7 @@ export default function DepartmentReport() {
                 };
             } else {
                 // Xử lý dữ liệu từ create (API check_create)
-                transformedData = transformApiDataToComponentFormat(stateData);
+                transformedData = transformApiDataToComponentFormat(stateData, isNewVersion);
 
                 // Xử lý dữ liệu KPI từ check_create
                 const kpiResponseData = stateData?.checkResponseData?.kpi_data || stateData?.kpiData || {};
@@ -343,7 +344,7 @@ export default function DepartmentReport() {
             setKpiData(processedKpiData);
 
             // Khởi tạo kpiFormData với flag để biết là edit hay create
-            const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail);
+            const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
             setKpiFormData(initialFormData);
 
             // Xử lý dropdown personal options từ employee_reports_summary
@@ -462,8 +463,11 @@ export default function DepartmentReport() {
                             form.appendChild(stateInput);
                             document.body.appendChild(form);
 
-                            // Sử dụng sessionStorage để truyền dữ liệu
+                            // Sử dụng cả localStorage và sessionStorage để truyền dữ liệu
                             const stateKey = `personalReport_${Date.now()}_${Math.random()}`;
+
+                            // Lưu vào cả 2 storage để tăng độ tin cậy
+                            localStorage.setItem(stateKey, JSON.stringify(personalReportState));
                             sessionStorage.setItem(stateKey, JSON.stringify(personalReportState));
 
                             // Mở tab mới với URL có chứa stateKey
@@ -653,6 +657,31 @@ export default function DepartmentReport() {
     const buildCreateReportParams = (isSubmit = false) => {
         const userInfo = getUserInfoAruze();
 
+        // Lấy thông tin kỳ báo cáo từ response
+        const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
+        const reportPeriodInfo = reportData?.detailData?.report_period_id || {};
+        const yearlyPeriod = reportData?.detailData?.yearly_period_id || {};
+        const monthlyPeriod = reportData?.detailData?.monthly_period_id || {};
+
+        // Lấy thông tin đơn vị
+        const departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+
+        // Tạo tên báo cáo theo quy tắc mới: Báo cáo + tên đơn vị + từ + ngày bắt đầu - ngày kết thúc
+        let reportName = `Báo cáo ${departmentName}`;
+        if (reportPeriodInfo.start_date && reportPeriodInfo.to_date) {
+            const startDate = new Date(reportPeriodInfo.start_date);
+            const endDate = new Date(reportPeriodInfo.to_date);
+            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        }
+
+        // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
+        const yearCode = yearlyPeriod.code || new Date().getFullYear().toString();
+        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
+        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
+        const reportCode = `BCDV.${yearCode}.${monthlyCode}.${reportSequence}`;
+
         // Chuẩn bị dữ liệu cho API create_report
         const params = {
             login: userInfo.login,
@@ -662,9 +691,9 @@ export default function DepartmentReport() {
                     employee_id: false,
                     department_id: reportData?.formData?.department_id,
                     report_type: 'department',
-                    report_period_id: reportData?.formData?.report_period_id || reportData?.checkResponseData?.report_period_id,
-                    name: `BCDV${reportData?.formData?.department_id}`,
-                    code: `BCDV${reportData?.formData?.department_id}`,
+                    report_period_id: reportPeriod,
+                    name: reportName,
+                    code: reportCode,
                     kpi_assign_target_id: reportData?.checkResponseData?.kpi_assign_target_id || false,
                     kpi_assign_employee_id: reportData?.checkResponseData?.kpi_assign_employee_id || false,
                 }
@@ -681,7 +710,7 @@ export default function DepartmentReport() {
                             requests_data.push({
                                 request_id: task.id,
                                 objective_month_item_id: task.objectiveId,
-                                report_period_id: reportData?.formData?.report_period_id || reportData?.checkResponseData?.report_period_id,
+                                report_period_id: reportPeriod,
                                 note: task.note || ''
                             });
                         });
@@ -758,6 +787,7 @@ export default function DepartmentReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
+                    history.push('/request/work-report-list');
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -769,6 +799,7 @@ export default function DepartmentReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
+                    history.push('/request/work-report-list');
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -978,6 +1009,7 @@ export default function DepartmentReport() {
                                 onDeny={location.state?.isFromDetail && canApprove ? handleDeny : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
+                                isNewVersion={location.state?.isNewVersion || false}
                             />
                         ) : (
                             <Box className='no-kpi-data'>
