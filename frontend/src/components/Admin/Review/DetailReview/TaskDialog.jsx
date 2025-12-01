@@ -9,10 +9,10 @@ import { useTranslation } from 'react-i18next';
 import { userForAssignment } from '@services/apis/department';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
-import { getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/requestAssignApi';
+import { getEmployeeListApi, getKPIEmployeeListApi, getPeriodListApi } from '@services/apis/requestAssignApi';
 import { useLocation } from 'react-router-dom';
 
-export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate }) {
+export default function TaskDialog({ open, onClose, taskData, isCreate = false, onTaskUpdate, kpiEmployeeId, departmentId }) {
     const schema = yup.object().shape({
         assignee: yup
             .mixed()
@@ -56,7 +56,6 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
     const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
-    const { kpi_employee_id } = location.state || {};
 
     useEffect(() => {
         if (open && taskData) {
@@ -66,16 +65,16 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                 label: taskData.assignee,
             } : null;
             
-            const targetData = taskData?.target ? {
-                id: taskData.target,
-                value: taskData.target,
-                label: taskData.targetLabel || '',
+            const targetData = taskData?.kpiId && taskData?.kpiName ? {
+                id: taskData.kpiId,
+                value: taskData.kpiId,
+                label: taskData.kpiName,
             } : null;
             
-            const periodData = taskData?.period ? {
-                id: taskData.period,
-                value: taskData.period,
-                label: taskData.periodLabel || '',
+            const periodData = taskData?.reportId && taskData?.reportName ? {
+                id: taskData.reportId,
+                value: taskData.reportId,
+                label: taskData.reportName,
             } : null;
             
             setAssignee(assigneeData);
@@ -88,6 +87,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
             
             setPeriod(periodData);
             setInitialPeriod(periodData);
+            setValue('period', periodData);
         }
     }, [open, taskData?.id, setValue]);
     const userInfo = getUserInfoAruze();
@@ -107,19 +107,19 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
             ...taskData,
             assigneeId: assignee?.id || null,
             assignee: assignee?.label || null,
-            period: period?.id || null,
-            periodLabel: period?.label || null,
-            target: target?.id || null,
-            targetLabel: target?.label || null,
+            reportId: period?.id || null,
+            reportName: period?.label || null,
+            kpiId: target?.id || null,
+            kpiName: target?.label || null,
         };
         
         if (onTaskUpdate) {
             onTaskUpdate(updatedData);
         }
-        onClose({
-            ...updatedData,
-            request_id: taskData?.id,
-        });
+        // onClose({
+        //     ...updatedData,
+        //     request_id: taskData?.id,
+        // });
     };
 
     const handleClickAsignee = (d) => {
@@ -508,22 +508,20 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
-                                        customApi: userForAssignment,
+                                        customApi: getEmployeeListApi,
                                         transformData: (response) => {
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
                                             return records.map((item) => ({
-                                                value: item.id,
+                                                value: item.employee_user_id,
                                                 label: item.name
                                             }));
                                         },
-                                        buildParams: (page, limit, search) => ({
-                                            login: userInfo.login,
+                                        buildParams: () => ({
                                             params: {
-                                                limit,
-                                                page,
-                                                request_id: null,
-                                                service_ids: null,
+                                                filter_conditions: {
+                                                    department_id: departmentId
+                                                },
                                             },
                                         }),
                                         errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
@@ -605,7 +603,7 @@ export default function TaskDialog({ open, onClose, taskData, isCreate = false, 
                                         return {
                                             login: userInfo.login,
                                             params: {
-                                                kpi_employee_id: kpi_employee_id,
+                                                kpi_employee_id: kpiEmployeeId,
                                                 user_id: userId,
                                                 obj_month_item_id: taskData?.monthItemId,
                                             }

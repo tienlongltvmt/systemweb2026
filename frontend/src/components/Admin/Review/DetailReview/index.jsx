@@ -4,7 +4,7 @@ import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import * as requestAssignAction from '@services/actions/requestAssign';
 import { useDispatch, useSelector } from 'react-redux';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { planPeriod, workloadData, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
@@ -12,7 +12,8 @@ import './index.scss';
 import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastFail, toastSuccess } from '@commons/utils';
+import { toastSuccess } from '@commons/utils';
+import { COMPONENT_TYPE } from '../constant';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -30,15 +31,70 @@ export default function DetailReview() {
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
     const userInfo = getUserInfoAruze();
-
-    const urlParams = new URLSearchParams(window.location.search);
-
-    // Lấy state từ navigation
+    const { id } = useParams();
+    const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
+    const [reqAssignData, setReqAssignData] = useState(null);
+
+    const getRequestAssignDetail = () => {
+        dispatch(
+            requestAssignAction.getRequestAssignDetail({
+                login: userInfo?.login,
+                id: id,
+            }),
+        );
+    };
 
     useEffect(() => {
-        const urlParams = new URLSearchParams(window.location.search);
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            setReqAssignData({
+                departmentInfo,
+                kpi_plan_id,
+                kpi_employee_id,
+            });
+        }
     }, []);
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.CREATE && reqAssignData) {
+            getRequestList('');
+        }
+    }, [reqAssignData]);
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            getRequestAssignDetail();
+        }
+    }, []);
+
+    useEffect(() => {
+        if (requestAssignDetail) {
+            setReqAssignData({
+                departmentInfo: {
+                    department_id: requestAssignDetail.department_id.id,
+                    department_name: requestAssignDetail.department_id.name,
+                    department_code: requestAssignDetail.department_id.code,
+                    yearly_period_year: requestAssignDetail.yearly_period_id.year,
+                    monthly_period_description: requestAssignDetail.monthly_period_id.description
+                },
+                kpi_plan_id: requestAssignDetail.kpi_plan_id,
+                kpi_employee_id: requestAssignDetail.kpi_employee_id,
+            });
+
+            dispatch(
+                requestAssignAction.getRequestList({
+                    login: userInfo?.login,
+                    params: {
+                        filter_conditions: {
+                            keyword: '',
+                            kpi_plan_id: requestAssignDetail?.kpi_plan_id,
+                            assign_department_id: requestAssignDetail?.department_id.id,
+                        },
+                    },
+                }),
+            );
+        }
+    }, [requestAssignDetail]);
 
     const groupDataByParentId = (requests) => {
         if (!requests || requests.length === 0) return [];
@@ -48,7 +104,10 @@ export default function DetailReview() {
         const rootTasks = [];
 
         requests.forEach((task) => {
-            taskMap[task.id] = { ...task, children: [], level: 1, kpi_id: null, report_id: null };
+            taskMap[task.id] = {
+                ...task, children: [], level: 1,
+                kpiData: { id: null, name: null }, reportData: { id: null, name: null },
+            };
             if (task.parent?.id && !parentMap[task.parent.id]) {
                 parentMap[task.parent.id] = {
                     id: task.parent.id,
@@ -96,6 +155,10 @@ export default function DetailReview() {
     const requestListData = useSelector((state) => state.requestAssign?.requestListData);
 
     const getRequestList = (keyword = '') => {
+        const deptId = componentType === COMPONENT_TYPE.CREATE
+            ? departmentInfo?.department_id
+            : reqAssignData?.departmentInfo?.department_id;
+
         dispatch(
             requestAssignAction.getRequestList({
                 login: userInfo?.login,
@@ -103,68 +166,154 @@ export default function DetailReview() {
                     filter_conditions: {
                         keyword,
                         kpi_plan_id: kpi_plan_id,
-                        assign_department_id: departmentInfo?.department_id,
+                        assign_department_id: deptId,
                     },
                 },
             }),
         );
     };
 
-    useEffect(() => {
-        if (requestListData && Array.isArray(requestListData)) {
-            const apiData = requestListData;
-            if (apiData && Array.isArray(apiData)) {
-                const mapData = apiData.map((item) => {
-                    const groupedRequests = groupDataByParentId(item.requests_data);
+    const mergeData = (reqAssignList, reqAssignDetail) => {
+        const itemsToMerge = reqAssignDetail.items || [];
+        itemsToMerge.forEach(item => {
+            const objMonthItemIdToMatch = item.objective_month_item_id.id;
+            const requestIdToMatch = item.request_id.id;
+            const targetObjMonthItem = reqAssignList.find(
+                objItem => objItem.obj_month_item_id === objMonthItemIdToMatch,
+            );
 
-                    // Calculate month item dates from all requests
-                    const allDates = [];
-                    groupedRequests.forEach((req) => {
-                        if (req.date_assigned && req.deadline_date) {
-                            allDates.push(
-                                new Date(req.date_assigned),
-                                new Date(req.deadline_date),
-                            );
-                        }
-                        req.children?.forEach((child) => {
-                            if (child.date_assigned && child.deadline_date) {
+            if (targetObjMonthItem) {
+                const targetRequest = targetObjMonthItem.requests.find(
+                    request => request.id === requestIdToMatch,
+                );
+
+                if (targetRequest) {
+                    targetRequest.user_id = item.request_id.user_id;
+                    targetRequest.kpiData = {
+                        id: item.kpi_id.id,
+                        name: item.kpi_id.kpi_name,
+                    };
+                    targetRequest.reportData = {
+                        id: item.report_period_id.id,
+                        name: item.report_period_id.description,
+                    };
+                }
+            }
+        });
+
+        return reqAssignList;
+    };
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            if (requestListData && Array.isArray(requestListData) && requestAssignDetail) {
+                const apiData = requestListData;
+                if (apiData && Array.isArray(apiData)) {
+                    const mapData = apiData.map((item) => {
+                        const groupedRequests = groupDataByParentId(item.requests_data);
+
+                        // Calculate month item dates from all requests
+                        const allDates = [];
+                        groupedRequests.forEach((req) => {
+                            if (req.date_assigned && req.deadline_date) {
                                 allDates.push(
-                                    new Date(child.date_assigned),
-                                    new Date(child.deadline_date),
+                                    new Date(req.date_assigned),
+                                    new Date(req.deadline_date),
                                 );
                             }
+                            req.children?.forEach((child) => {
+                                if (child.date_assigned && child.deadline_date) {
+                                    allDates.push(
+                                        new Date(child.date_assigned),
+                                        new Date(child.deadline_date),
+                                    );
+                                }
+                            });
+                        });
+
+                        return {
+                            obj_month_item_id: item.obj_month_item_id,
+                            obj_month_item_name: item.obj_month_item_name,
+                            requests: groupedRequests,
+                            date_assigned:
+                                allDates.length > 0
+                                    ? new Date(Math.min(...allDates)).toISOString()
+                                    : null,
+                            deadline_date:
+                                allDates.length > 0
+                                    ? new Date(Math.max(...allDates)).toISOString()
+                                    : null,
+                        };
+                    });
+                    const mergedData = mergeData(mapData, requestAssignDetail);
+                    const newExpandedState = {};
+                    mergedData.forEach((category) => {
+                        newExpandedState[category.obj_month_item_id] = true;
+                        category.requests?.forEach((request) => {
+                            newExpandedState[request.id] = true;
                         });
                     });
-
-                    return {
-                        obj_month_item_id: item.obj_month_item_id,
-                        obj_month_item_name: item.obj_month_item_name,
-                        requests: groupedRequests,
-                        date_assigned:
-                            allDates.length > 0
-                                ? new Date(Math.min(...allDates)).toISOString()
-                                : null,
-                        deadline_date:
-                            allDates.length > 0
-                                ? new Date(Math.max(...allDates)).toISOString()
-                                : null,
-                    };
-                });
-
-                // Auto-expand all items
-                const newExpandedState = {};
-                mapData.forEach((category) => {
-                    newExpandedState[category.obj_month_item_id] = true;
-                    category.requests?.forEach((request) => {
-                        newExpandedState[request.id] = true;
-                    });
-                });
-                console.log('OKKK', mapData);
-                setExpandedItems(newExpandedState);
-                setRequestList(mapData);
+                    setExpandedItems(newExpandedState);
+                    setRequestList(mergedData);
+                }
             }
         }
-    }, [requestListData]);
+    }, [requestListData, requestAssignDetail, componentType]);
+
+    useEffect(() => {
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            if (requestListData && Array.isArray(requestListData)) {
+                const apiData = requestListData;
+                if (apiData && Array.isArray(apiData)) {
+                    let mapData = apiData.map((item) => {
+                        const groupedRequests = groupDataByParentId(item.requests_data);
+
+                        // Calculate month item dates from all requests
+                        const allDates = [];
+                        groupedRequests.forEach((req) => {
+                            if (req.date_assigned && req.deadline_date) {
+                                allDates.push(
+                                    new Date(req.date_assigned),
+                                    new Date(req.deadline_date),
+                                );
+                            }
+                            req.children?.forEach((child) => {
+                                if (child.date_assigned && child.deadline_date) {
+                                    allDates.push(
+                                        new Date(child.date_assigned),
+                                        new Date(child.deadline_date),
+                                    );
+                                }
+                            });
+                        });
+
+                        return {
+                            obj_month_item_id: item.obj_month_item_id,
+                            obj_month_item_name: item.obj_month_item_name,
+                            requests: groupedRequests,
+                            date_assigned:
+                                allDates.length > 0
+                                    ? new Date(Math.min(...allDates)).toISOString()
+                                    : null,
+                            deadline_date:
+                                allDates.length > 0
+                                    ? new Date(Math.max(...allDates)).toISOString()
+                                    : null,
+                        };
+                    });
+                    const newExpandedState = {};
+                    mapData.forEach((category) => {
+                        newExpandedState[category.obj_month_item_id] = true;
+                        category.requests?.forEach((request) => {
+                            newExpandedState[request.id] = true;
+                        });
+                    });
+                    setExpandedItems(newExpandedState);
+                    setRequestList(mapData);
+                }
+            }
+        }
+    }, [requestListData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
         if (!requestList || requestList.length === 0) return planPeriod;
@@ -206,11 +355,11 @@ export default function DetailReview() {
         };
     }, [dispatch]);
 
-    useEffect(() => {
-        if (userInfo?.login) {
-            getRequestList('');
-        }
-    }, [userInfo?.login]);
+    // useEffect(() => {
+    //     if (userInfo?.login) {
+    //         getRequestList('');
+    //     }
+    // }, [userInfo?.login]);
 
     const toggleExpand = (id) => {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -418,11 +567,13 @@ export default function DetailReview() {
         );
     };
 
-    const reviewDetails = useSelector(state => state.reviewDetail.reviewDetails);
+    const reviewDetails = useSelector(state => state.requestAssign.reviewDetails);
 
     const handleSave = () => {
+        if (!reqAssignData) return;
         const items = Object.values(reviewDetails);
-        const code = 'GV' + departmentInfo.yearly_period_id + String(departmentInfo.monthly_period_id).slice(-2);
+        const code = 'GV' + reqAssignData.departmentInfo.yearly_period_id +
+            String(reqAssignData.departmentInfo.monthly_period_id).slice(-2);
         dispatch(
             requestAssignAction.createRequestAssign(
                 {
@@ -432,10 +583,10 @@ export default function DetailReview() {
                             code,
                             name: code,
                             version: code,
-                            monthly_period_id: departmentInfo.monthly_period_id,
-                            kpi_employee_id,
-                            kpi_plan_id,
-                            department_id: departmentInfo.department_id,
+                            monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
+                            kpi_employee_id: reqAssignData?.kpi_employee_id,
+                            kpi_plan_id: reqAssignData?.kpi_plan_id,
+                            department_id: reqAssignData?.departmentInfo.department_id,
                             items,
                             reassign_data: [],
                         },
@@ -657,26 +808,28 @@ export default function DetailReview() {
                         }}
                     >
                         <Box className="gantt-chart-only">
-                            <GanttPreview
-                                treeData={requestList}
-                                planPeriod={dynamicPlanPeriod}
-                                showDetailView={true}
-                                selectedStaff={selectedStaff}
-                                onStaffChange={(value, label) => {
-                                    setSelectedStaff(value);
-                                    setSelectedStaffName(value.label);
-                                }}
-                                expandedState={expandedItems}
-                                onExpandChange={setExpandedItems}
-                                rowHeight={ROW_HEIGHT}
-                                ganttBodyRef={ganttRef}
-                                onGanttScroll={(scrollTop) => {
-                                    if (leftPanelRef.current) {
-                                        leftPanelRef.current.scrollTop = scrollTop;
-                                    }
-                                }}
-                                departmentInfo={departmentInfo}
-                            />
+                            {reqAssignData && (
+                                <GanttPreview
+                                    treeData={requestList}
+                                    planPeriod={dynamicPlanPeriod}
+                                    showDetailView={true}
+                                    selectedStaff={selectedStaff}
+                                    onStaffChange={(value, label) => {
+                                        setSelectedStaff(value);
+                                        setSelectedStaffName(value.label);
+                                    }}
+                                    expandedState={expandedItems}
+                                    onExpandChange={setExpandedItems}
+                                    rowHeight={ROW_HEIGHT}
+                                    ganttBodyRef={ganttRef}
+                                    onGanttScroll={(scrollTop) => {
+                                        if (leftPanelRef.current) {
+                                            leftPanelRef.current.scrollTop = scrollTop;
+                                        }
+                                    }}
+                                    reqAssignData={reqAssignData}
+                                />
+                            )}
                         </Box>
                     </Box>
 

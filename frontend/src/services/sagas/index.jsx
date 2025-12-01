@@ -43,7 +43,6 @@ import { watchPlanList } from './planList';
 import { watchKpiList } from './kpiList';
 import { watchTeamLeaderKpi } from './teamLeaderKpiSaga';
 import { watchEmployeeAssignConfig } from './employeeAssignConfig';
-import { watchReviewDetail } from './reviewDetail';
 import { watchRequestAssign } from './requestAssign';
 
 function* rootSaga() {
@@ -89,7 +88,6 @@ function* rootSaga() {
     yield fork(watchKpiList);
     yield fork(watchTeamLeaderKpi);
     yield fork(watchEmployeeAssignConfig);
-    yield fork(watchReviewDetail);
     yield fork(watchRequestAssign);
 }
 

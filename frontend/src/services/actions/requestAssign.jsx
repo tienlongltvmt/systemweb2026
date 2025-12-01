@@ -120,3 +120,45 @@ export const deleteRequestAssignFailed = (error) => ({
         error,
     },
 });
+
+export const createReviewDetailAction = (params) => ({
+    type: requestAssignTypes.CREATE_REVIEW_DETAIL,
+    payload: {
+        params,
+    },
+});
+
+export const createReviewDetailSuccess = (params) => ({
+    type: requestAssignTypes.CREATE_REVIEW_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const createReviewDetailFailed = (error) => ({
+    type: requestAssignTypes.CREATE_REVIEW_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const updateReviewDetailAction = (params) => ({
+    type: requestAssignTypes.UPDATE_REVIEW_DETAIL,
+    payload: {
+        params,
+    },
+});
+
+export const updateReviewDetailSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_REVIEW_DETAIL_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const updateReviewDetailFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_REVIEW_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});

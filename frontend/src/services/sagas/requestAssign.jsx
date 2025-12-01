@@ -8,7 +8,13 @@ import {
     createRequestAssignSuccess,
     createRequestAssignFailed,
     getRequestAssignDetailSuccess,
-    getRequestAssignDetailFailed, getRequestAssignListSuccess, getRequestAssignListFailed,
+    getRequestAssignDetailFailed,
+    getRequestAssignListSuccess,
+    getRequestAssignListFailed,
+    createReviewDetailSuccess,
+    createReviewDetailFailed,
+    updateReviewDetailSuccess,
+    updateReviewDetailFailed,
 } from '@services/actions/requestAssign';
 import {
     checkCreateObjectiveApi,
@@ -22,7 +28,10 @@ import {
     FETCH_REQUEST_ASSIGN_LIST,
     GET_REQUEST_LIST,
     CREATE_REQUEST_ASSIGN,
-    GET_REQUEST_ASSIGN_DETAIL, DELETE_REQUEST_ASSIGN,
+    GET_REQUEST_ASSIGN_DETAIL,
+    DELETE_REQUEST_ASSIGN,
+    CREATE_REVIEW_DETAIL,
+    UPDATE_REVIEW_DETAIL,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -153,6 +162,26 @@ function* actionDeleteRequestAssign(action) {
     }
 }
 
+function* actionCreateReviewDetail(action) {
+    try {
+        const { params } = action.payload;
+        yield put(createReviewDetailSuccess(params));
+    } catch (error) {
+        yield put(createReviewDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionUpdateReviewDetail(action) {
+    try {
+        const { params } = action.payload;
+        yield put(updateReviewDetailSuccess(params));
+    } catch (error) {
+        yield put(updateReviewDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
@@ -160,4 +189,6 @@ export function* watchRequestAssign() {
     yield takeLatest(CREATE_REQUEST_ASSIGN, actionCreateRequestAssign);
     yield takeLatest(GET_REQUEST_ASSIGN_DETAIL, actionGetRequestAssignDetail);
     yield takeLatest(DELETE_REQUEST_ASSIGN, actionDeleteRequestAssign);
+    yield takeLatest(CREATE_REVIEW_DETAIL, actionCreateReviewDetail);
+    yield takeLatest(UPDATE_REVIEW_DETAIL, actionUpdateReviewDetail);
 }

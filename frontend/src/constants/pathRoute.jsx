@@ -136,7 +136,7 @@ export const PATH_ROUTE = {
     personalPerformanceReport: '/request/personal-performance-report',
     departmentPerformanceReport: '/request/department-performance-report',
     requestAssignConfig: '/request/request-assign-config',
-    createRequestAssign: '/request/create-request-assign-config',
+    createRequestAssign: '/request/create-request-assign',
     requestAssignCreateNewCms: '/request/new-cms',
     requestAssignCreateNewTask: '/request/new-task',
     requestAssignCreateNewService: '/request/new-service',

@@ -43,7 +43,6 @@ import planListReducer from './planList';
 import kpiListReducer from './kpiList';
 import teamLeaderReducer from './teamLeaderReducer';
 import employeeAssignConfigReducer from './employeeAssignConfig';
-import reviewDetailReducer from './reviewDetail';
 import requestAssignReducer from './requestAssign';
 
 const reducer = combineReducers({
@@ -89,7 +88,6 @@ const reducer = combineReducers({
     kpiList: kpiListReducer,
     teamLeader: teamLeaderReducer,
     employeeAssignConfig: employeeAssignConfigReducer,
-    reviewDetail: reviewDetailReducer,
     requestAssign: requestAssignReducer
 });
 

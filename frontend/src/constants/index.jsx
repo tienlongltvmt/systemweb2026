@@ -203,15 +203,6 @@ export const ADMIN_ROUTES = [
         component: PersonalReport,
     },
     {
-        id: 1021,
-        pathRoute: PATH_ROUTE.detailReview,
-        name: 'Giao việc chi tiết',
-        exact: true,
-        module: 'admin',
-        component: DetailReview,
-    },
-
-    {
         id: 1019,
         pathRoute: `${PATH_ROUTE.createEmployeeAssignConfig}/:id?`,
         name: 'Chi tiết phân bổ chỉ tiêu',

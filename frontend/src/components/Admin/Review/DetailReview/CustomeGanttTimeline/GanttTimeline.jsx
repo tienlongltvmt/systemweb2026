@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
-import { createReviewDetailAction } from '@actions/reviewDetail';
+import { createReviewDetailAction } from '@services/actions/requestAssign';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
@@ -14,16 +14,17 @@ import { getUserInfoAruze } from '@commons/storage';
 import * as requestAssignAction from '@services/actions/requestAssign';
 
 export const GanttTimeline = ({
-    tree = [],
-    startDate = '',
-    endDate = '',
-    showDetailView = false,
-    onStaffChange = (value, label) => {},
-    rowHeight = 49,
-    ganttBodyRef = null,
-    onGanttScroll = null,
-    departmentInfo = null,
-}) => {
+                                  tree = [],
+                                  startDate = '',
+                                  endDate = '',
+                                  showDetailView = false,
+                                  onStaffChange = (value, label) => {
+                                  },
+                                  rowHeight = 49,
+                                  ganttBodyRef = null,
+                                  onGanttScroll = null,
+                                  reqAssignData = null,
+                              }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
     const { id } = useParams();
@@ -37,15 +38,6 @@ export const GanttTimeline = ({
     const requestAssignDetailData = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const [requestAssignDetail, setRequestAssignDetail] = useState([]);
 
-    const getRequestAssignDetail = () => {
-        dispatch(
-            requestAssignAction.getRequestAssignDetail({
-                login: userInfo?.login,
-                id: id,
-            }),
-        );
-    };
-
     useEffect(() => {
         setTasks(tree);
     }, [tree]);
@@ -55,12 +47,6 @@ export const GanttTimeline = ({
             setRequestAssignDetail(requestAssignDetailData?.items || []);
         }
     }, [requestAssignDetailData]);
-
-    useEffect(() => {
-        if (id !== 'null') {
-            getRequestAssignDetail();
-        }
-    }, []);
 
     // --- Header luôn là ngày ---
     const normalizeDate = (d) => {
@@ -203,7 +189,7 @@ export const GanttTimeline = ({
         result.push({
             label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
                 2,
-                '0'
+                '0',
             )}, ${currentStart.getFullYear()}`,
             left: 0, // tháng đầu tiên bắt đầu ngay vị trí startDate
             width: ((currentEnd - currentStart) / msPerDay + 1) * 40,
@@ -216,7 +202,7 @@ export const GanttTimeline = ({
             const nextMonthEnd = new Date(
                 currentStart.getFullYear(),
                 currentStart.getMonth() + 1,
-                0
+                0,
             );
             currentEnd = nextMonthEnd < end ? nextMonthEnd : end;
 
@@ -226,7 +212,7 @@ export const GanttTimeline = ({
             result.push({
                 label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
                     2,
-                    '0'
+                    '0',
                 )}, ${currentStart.getFullYear()}`,
                 left,
                 width,
@@ -262,13 +248,13 @@ export const GanttTimeline = ({
 
     return (
         <div
-            className='gantt-main'
+            className="gantt-main"
             style={{
                 borderRadius: showDetailView ? '16px 0 0 16px' : '16px 16px 0 0',
             }}
         >
             {/* --- Header --- */}
-            <div className='gantt-header' ref={headerRef}>
+            <div className="gantt-header" ref={headerRef}>
                 {showDetailView && (
                     <div
                         style={{
@@ -282,7 +268,8 @@ export const GanttTimeline = ({
                     >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
                             <Tooltip
-                                title={staffValue?.value ? departmentInfo?.monthly_period_description : ''}
+                                title={staffValue?.value ?
+                                    reqAssignData?.departmentInfo?.monthly_period_description : ''}
                                 arrow
                             >
                                 <div
@@ -297,7 +284,7 @@ export const GanttTimeline = ({
                                         width: '100%',
                                     }}
                                 >
-                                    {departmentInfo?.monthly_period_description || '--'}
+                                    {reqAssignData?.departmentInfo?.monthly_period_description || '--'}
                                 </div>
                             </Tooltip>
                         </div>
@@ -332,7 +319,7 @@ export const GanttTimeline = ({
                                 }}
                             >
                                 <SelectWithPagination
-                                    name='staff-select'
+                                    name="staff-select"
                                     control={control}
                                     value={staffValue}
                                     setValue={(val) => {
@@ -350,32 +337,32 @@ export const GanttTimeline = ({
                                         };
                                         const updatedVal = val?.value ? {
                                             ...val,
-                                            totalWork: countTasksByAssigneeId(tasks, parseInt(val.value))
+                                            totalWork: countTasksByAssigneeId(tasks, parseInt(val.value)),
                                         } : val;
                                         setStaffValue(updatedVal);
                                         onStaffChange(updatedVal);
                                     }}
-                                    placeholder='Tất cả'
+                                    placeholder="Tất cả"
                                     isNoLabel={true}
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
-                                    menuPosition='fixed'
+                                    menuPosition="fixed"
                                     apiConfig={{
                                         transformData: (response) => {
                                             const records = response?.data?.result?.DATA?.records || [];
-                                            
+
                                             const employeeList = records.map((item) => {
                                                 return {
-                                                    value: item.id.toString(),
+                                                    value: item.employee_user_id.toString(),
                                                     label: item.name,
                                                     position: item?.position?.name,
                                                     proWorkStandard:
-                                                        item?.professional_work_standard,
+                                                    item?.professional_work_standard,
                                                     jobStandard: item?.job_standard,
                                                     actualStandard: item?.actual_standard,
                                                     standardPercent:
-                                                        item?.standard_ratio_percent,
+                                                    item?.standard_ratio_percent,
                                                     totalWork: 0,
                                                 };
                                             });
@@ -385,7 +372,7 @@ export const GanttTimeline = ({
                                         buildParams: () => ({
                                             params: {
                                                 filter_conditions: {
-                                                    department_id: 29 //TODO
+                                                    department_id: reqAssignData?.departmentInfo.department_id
                                                 },
                                             },
                                         }),
@@ -399,11 +386,11 @@ export const GanttTimeline = ({
                 )}
 
                 {!showDetailView && (
-                    <div className='month-header'>
+                    <div className="month-header">
                         {months.map((m, idx) => (
                             <div
                                 key={idx}
-                                className='month-cell'
+                                className="month-cell"
                                 style={{ left: `${m.left}px`, width: `${m.width}px` }}
                             >
                                 {m.label}
@@ -412,7 +399,7 @@ export const GanttTimeline = ({
                     </div>
                 )}
 
-                <div className='timeline-header'>
+                <div className="timeline-header">
                     {days.map((day) => (
                         <div
                             key={day.date.toISOString()}
@@ -425,7 +412,7 @@ export const GanttTimeline = ({
             </div>
 
             {/* --- Body --- */}
-            <div className='gantt-body' ref={bodyRef}>
+            <div className="gantt-body" ref={bodyRef}>
                 {/* Background day cells spanning full height */}
                 <div
                     style={{
@@ -462,7 +449,7 @@ export const GanttTimeline = ({
                         return (
                             <div
                                 key={node.id}
-                                className='gantt-row'
+                                className="gantt-row"
                                 style={{ height: `${rowHeight}px`, position: 'relative' }}
                             >
                                 {chunks.map((chunk, i) => {
@@ -471,7 +458,7 @@ export const GanttTimeline = ({
                                         if (!dateStr) return '';
                                         const d = new Date(dateStr);
                                         return `${String(d.getDate()).padStart(2, '0')}/${String(
-                                            d.getMonth() + 1
+                                            d.getMonth() + 1,
                                         ).padStart(2, '0')}`;
                                     };
 
@@ -483,18 +470,18 @@ export const GanttTimeline = ({
                                     // Level 2+: Hiển thị tên + ngày tháng
                                     const showDates = node.level >= 2;
 
-                                    const showProgressBar = node?.level > 1 && 
-                                        node?.task?.stateCode !== 'started' && 
+                                    const showProgressBar = node?.level > 1 &&
+                                        node?.task?.stateCode !== 'started' &&
                                         node?.task?.stateCode !== 'closed' &&
                                         node?.task?.requestProgress !== undefined;
-                                    const progressWidth = showProgressBar 
-                                        ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%` 
+                                    const progressWidth = showProgressBar
+                                        ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
 
                                     return (
                                         <div
                                             key={i}
-                                            className='task-bar'
+                                            className="task-bar"
                                             onClick={() => {
                                                 if (canClick) {
                                                     setSelectedTask(node.task);
@@ -516,8 +503,8 @@ export const GanttTimeline = ({
                                                 paddingLeft: node.task.isStartedBeforePeriod
                                                     ? '0'
                                                     : showDates
-                                                    ? generateClamp(2)
-                                                    : '0',
+                                                        ? generateClamp(2)
+                                                        : '0',
                                                 fontSize: generateClamp(11),
                                                 lineHeight: showDates ? '1.3' : 'normal',
                                                 gap: generateClamp(4),
@@ -575,30 +562,15 @@ export const GanttTimeline = ({
             {/* Task Dialog */}
             <TaskDialog
                 open={openTaskDialog}
-                onClose={(data) => {
+                onClose={() => {
                     setOpenTaskDialog(false);
-                    const findTopParent = (nodes, taskId, parent = null) => {
-                        for (const node of nodes) {
-                            if (node.task?.id === taskId) return parent || node;
-                            if (node.children) {
-                                const found = findTopParent(node.children, taskId, parent || node);
-                                if (found) return found;
-                            }
-                        }
-                        return null;
-                    };
-                    const topParent = findTopParent(tasks, data.id);
-                    const newObj = {
-                        request_id: data.request_id,
-                        kpi_id: data.target,
-                        report_period_id: data.period,
-                        objective_month_item_id: topParent?.id,
-                    };
-                    dispatch(createReviewDetailAction(newObj));
                 }}
                 taskData={selectedTask}
+                kpiEmployeeId={reqAssignData?.kpi_employee_id}
+                departmentId={reqAssignData?.departmentInfo.department_id}
                 isCreate={false}
                 onTaskUpdate={(updatedTask) => {
+                    setOpenTaskDialog(false);
                     const updateTaskInTree = (nodes) => {
                         return nodes.map(node => {
                             if (node.task?.id === updatedTask.id) {
@@ -611,6 +583,25 @@ export const GanttTimeline = ({
                         });
                     };
                     setTasks(updateTaskInTree(tasks));
+
+                    const findTopParent = (nodes, taskId, parent = null) => {
+                        for (const node of nodes) {
+                            if (node.task?.id === taskId) return parent || node;
+                            if (node.children) {
+                                const found = findTopParent(node.children, taskId, parent || node);
+                                if (found) return found;
+                            }
+                        }
+                        return null;
+                    };
+                    const topParent = findTopParent(tasks, updatedTask.id);
+                    const newObj = {
+                        request_id: updatedTask.id,
+                        kpi_id: updatedTask.kpiId,
+                        report_period_id: updatedTask.reportId,
+                        objective_month_item_id: topParent?.id,
+                    };
+                    dispatch(createReviewDetailAction(newObj));
                 }}
             />
         </div>

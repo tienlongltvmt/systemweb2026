@@ -161,7 +161,6 @@ export default function RequestAssignList() {
 
                     history.push({
                         pathname: `${PATH_ROUTE.createRequestAssign}/null`,
-                        search: `?monthly_period_id=${monthly_period_id}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
                             departmentInfo: {
@@ -249,7 +248,6 @@ export default function RequestAssignList() {
 
         history.push({
             pathname: `${PATH_ROUTE.createRequestAssign}/${event.id}`,
-            search: `?monthly_period_id=${event.monthly_period_id.id}&yearly_period_id=${event.yearly_period_id.id}&department_id=${event.department_id.id}`,
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -408,14 +406,13 @@ export default function RequestAssignList() {
 
     const handleClickRow = (id) => {
         const isValidAssign = requestAssignList?.find(item => item.id === id);
-        if (isValidAssign) {
-            // TODO
-            // history.push({
-            //     pathname: `${PATH_ROUTE.createPlanConfig}/${id}`,
-            //     state: {
-            //         componentType: COMPONENT_TYPE.VIEW_DETAIL,
-            //     },
-            // });
+        if(isValidAssign){
+            history.push({
+                pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                state: {
+                    componentType: COMPONENT_TYPE.DETAIL,
+                },
+            });
         }
     };
 

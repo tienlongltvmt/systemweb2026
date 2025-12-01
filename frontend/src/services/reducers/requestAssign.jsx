@@ -6,21 +6,14 @@ const initialState = {
         isLoading: false,
     },
     totalData: 0,
-    kpiList: [],
     childData: [],
-    kpiGroupList: [],
-    planId: null,
-    file: null,
-    detailData: null,
-    idCreateAssignmentTableObject: {},
-    personnel: [],
     unitData: [],
-    detailKPI: {},
     type: '',
     updateDetail: {},
     requestListData: [],
     requestAssignList: [],
     requestAssignDetail: null,
+    reviewDetails: {},
 };
 const statusDefault = {
     isLoading: false,
@@ -85,6 +78,7 @@ const reducer = (state = initialState, action) => {
                 errors: action.payload.error,
             };
         }
+
         case requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL: {
             return {
                 ...state,
@@ -113,6 +107,38 @@ const reducer = (state = initialState, action) => {
                     isLoading: false,
                 },
                 errors: action.payload.error,
+            };
+        }
+        case requestAssignTypes.CREATE_REVIEW_DETAIL:
+        case requestAssignTypes.UPDATE_REVIEW_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case requestAssignTypes.CREATE_REVIEW_DETAIL_SUCCESS:
+        case requestAssignTypes.UPDATE_REVIEW_DETAIL_SUCCESS: {
+            const data = action.payload.params;
+            const { request_id } = data;
+            return {
+                ...state,
+                status: statusDefault,
+                reviewDetails: {
+                    ...state.reviewDetails,
+                    [request_id]: data,
+                },
+            };
+        }
+        case requestAssignTypes.CREATE_REVIEW_DETAIL_FAILED:
+        case requestAssignTypes.UPDATE_REVIEW_DETAIL_FAILED: {
+            const { error } = action.payload;
+            return {
+                ...state,
+                errors: error,
+                status: statusDefault,
             };
         }
         default:

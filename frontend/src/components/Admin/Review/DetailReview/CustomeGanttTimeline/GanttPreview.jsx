@@ -82,15 +82,13 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                 if (periodEnd && endDate.isAfter(periodEnd)) {
                     endDate = periodEnd.clone();
                 }
-                // Build assignee text với user_id.email
-                const assigneeText = request.user_id?.name;
                 const task = {
                     id: request.id,
                     title: request.name_request,
                     startDate: startDate.format('YYYY-MM-DD'),
                     endDate: endDate.format('YYYY-MM-DD'),
                     displayEndDate: endDate.format('DD/MM/YYYY'),
-                    assignee: assigneeText,
+                    assignee: request.user_id?.name,
                     assigneeId: request.user_id?.id,
                     isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
                     canCheckDetail: !hasChildren,
@@ -100,6 +98,10 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     stateBgColor: request?.state?.light_mode?.bg_color || '',
                     requestProgress: request?.request_progress || 0,
                     monthItemId,
+                    kpiId: request.kpiData?.id,
+                    kpiName: request.kpiData?.name,
+                    reportId: request.reportData?.id,
+                    reportName: request.reportData?.name
                 };
 
                 const isExpanded = expandedState[request.id] === true;
@@ -109,7 +111,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     type: hasChildren ? 'group' : 'task',
                     isExpanded: isExpanded,
                     level: level,
-                    ...(!hasChildren && { task: task })
+                    task: task
                 };
 
                 if (hasChildren) {
@@ -175,7 +177,7 @@ const GanttPreview = ({
     rowHeight = 49,
     ganttBodyRef = null,
     onGanttScroll = null,
-    departmentInfo = null
+    reqAssignData = null
 }) => {
     // Transform treeData sang format Gantt
     const tree = useMemo(() => {
@@ -315,7 +317,7 @@ const GanttPreview = ({
                     rowHeight={rowHeight}
                     ganttBodyRef={ganttBodyRef}
                     onGanttScroll={onGanttScroll}
-                    departmentInfo={departmentInfo}
+                    reqAssignData={reqAssignData}
                 />
             </Box>
         </Box>
