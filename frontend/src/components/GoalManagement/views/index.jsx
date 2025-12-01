@@ -531,7 +531,7 @@ export default function ObjectiveDetailView() {
                             </Box>
                         )}
 
-                        {objectiveData?.version && (
+                        {/* {objectiveData?.version && (
                             <Box display="flex" alignItems="center">
                                 <Typography
                                     style={{ 
@@ -557,7 +557,7 @@ export default function ObjectiveDetailView() {
                                     {objectiveData.version}
                                 </Typography>
                             </Box>
-                        )}
+                        )} */}
                     </Box>
 
                     {/* Filter Versions - Giống màn create/edit */}
