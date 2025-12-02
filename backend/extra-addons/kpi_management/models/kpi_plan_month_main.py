@@ -1020,8 +1020,8 @@ class KpiPlanMonthMain(models.Model):
              ('department_id', '=', self.department_id.id)])
         if to_do_plans > 0:
             raise ValidationError('Vẫn còn tờ trình phiên bản kế hoạch trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
-        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'cancel':
-            raise ValidationError('Phiên bản mục tiêu tương ứng đã bị huỷ!')
+        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state not in ['active', 'inactive']:
+            raise ValidationError('Phiên bản mục tiêu tương ứng chưa có hiệu lực!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')

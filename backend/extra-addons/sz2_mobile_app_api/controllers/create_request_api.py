@@ -169,7 +169,8 @@ class CreateRequestScreen(http.Controller):
             return {
                 'RESULT': 'SUCCESS',
                 'MESSAGE': 'Tạo công việc thành công',
-                'request_id': request_record.id
+                'request_id': request_record.id,
+                'request_name': request_record.name
             }
         except (AccessError, PermissionError) as e:
             # TODO: return http code 403 Forbidden
