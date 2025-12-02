@@ -176,7 +176,7 @@
         .btn-approve {
             padding: generateClamp(8) generateClamp(28);
             border-radius: 50px;
-            background: #00882D;
+            background: #005FAF;
             font-size: generateClamp(16);
             font-weight: 600;
             color: white;
@@ -185,12 +185,12 @@
             transition: all 0.3s ease;
 
             &:hover:not(.disabled) {
-                background: #006622;
-                box-shadow: 0 2px 8px rgba(0, 136, 45, 0.3);
+                background: #004080;
+                box-shadow: 0 2px 8px rgba(0, 95, 175, 0.3);
             }
 
             &:active:not(.disabled) {
-                background: #004d1a;
+                background: #003060;
             }
 
             &.disabled {
@@ -203,21 +203,20 @@
         .btn-deny {
             padding: generateClamp(8) generateClamp(28);
             border-radius: 50px;
-            background: #EE0000;
+            background: transparent;
             font-size: generateClamp(16);
             font-weight: 600;
-            color: white;
-            border: none;
+            color: #EE0000;
+            border: 1px solid #EE0000;
             cursor: pointer;
             transition: all 0.3s ease;
 
             &:hover:not(.disabled) {
-                background: #CC0000;
-                box-shadow: 0 2px 8px rgba(238, 0, 0, 0.3);
+                background: transparent;
             }
 
             &:active:not(.disabled) {
-                background: #AA0000;
+                background: transparent;
             }
 
             &.disabled {
