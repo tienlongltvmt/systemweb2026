@@ -224,6 +224,7 @@ export default function FilterPlan(props) {
                 setCreateUserQuery('');
                 setCreateUsersPage(1);
                 setCreateUsersHasMore(true);
+                loadInitialUsers();
             }
             return;
         }
