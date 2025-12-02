@@ -691,7 +691,7 @@ const TableTargetAllocation = forwardRef(
                                         Trọng số
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
+                                {/* <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -699,7 +699,7 @@ const TableTargetAllocation = forwardRef(
                                     >
                                         Chỉ tiêu
                                     </TypographySystem>
-                                </TableCell>
+                                </TableCell> */}
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -843,7 +843,7 @@ const TableTargetAllocation = forwardRef(
                                                         </TableCell>
 
                                                         {/* Chỉ tiêu */}
-                                                        <TableCell className='ta-td-cell'>
+                                                        {/* <TableCell className='ta-td-cell'>
                                                             <TypographySystem
                                                                 variant='label'
                                                                 tag='p'
@@ -853,7 +853,7 @@ const TableTargetAllocation = forwardRef(
                                                                     ? `${item.assign_amount}%`
                                                                     : ''}
                                                             </TypographySystem>
-                                                        </TableCell>
+                                                        </TableCell> */}
 
                                                         {/* Giá trị */}
                                                         <TableCell className='ta-td-cell'>
