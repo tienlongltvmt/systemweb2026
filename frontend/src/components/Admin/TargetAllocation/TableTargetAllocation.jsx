@@ -98,9 +98,9 @@ const TableTargetAllocation = forwardRef(
         return employees.filter((emp) => {
             // Tìm theo tên nhân viên
             const empName = (emp?.name || '').toLowerCase();
-            // Tìm theo mã nhân viên
-            const empCode = (emp?.code || '').toLowerCase();
-            return empName.includes(searchTerm) || empCode.includes(searchTerm);
+            // Tìm theo email nhân viên
+            const empEmail = (emp?.work_email || '').toLowerCase();
+            return empName.includes(searchTerm) || empEmail.includes(searchTerm);
         });
     }, [employees, searchEmployee]);
 
@@ -654,7 +654,7 @@ const TableTargetAllocation = forwardRef(
                     <Box width={228}>
                         <InputSearchComponent
                             isNoLabel
-                            placeholder='Tên hoặc mã nhân viên'
+                            placeholder='Tên hoặc email nhân viên'
                             value={searchEmployee}
                             setValue={setSearchEmployee}
                             handleOnChange={(value) => setSearchEmployee(value)}
