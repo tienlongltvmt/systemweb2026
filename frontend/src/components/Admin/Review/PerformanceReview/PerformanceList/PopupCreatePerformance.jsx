@@ -166,19 +166,25 @@ export default function PopupCreatePerformance(props) {
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
+                // params: {
+                //     department_id: Number(block.id),
+                //     // department_id: 666,
+                //     name: `Đánh giá ${block.data?.name || ''}`,
+                //     code: block.data?.code || '',
+                //     // code: 'DG001',
+                //     report_period_id: Number(reportPeriod.id)
+                // }
+
                 params: {
-                    department_id: Number(block.id),
-                    // department_id: 666,
-                    name: `Đánh giá ${block.data?.name || ''}`,
-                    code: block.data?.code || '',
-                    // code: 'DG001',
-                    report_period_id: Number(reportPeriod.id)
+                    department_id: 666,
+                    name: `Đánh gia 1`,
+                    code: 'DG001',
+                    report_period_id: 2
                 }
             };
 
             const response = await checkCreatePerformanceApi(payload);
             const result = response?.data?.result;
-
             // Kiểm tra case 1 - Điều hướng sang màn KPI Review
             if (result?.DATA?.case === 1) {
                 const recordData = result?.DATA?.record_data;
@@ -232,6 +238,16 @@ export default function PopupCreatePerformance(props) {
                     reportedUnits
                 });
                 setOpenWarningPopup(true);
+                return;
+            }
+
+            // Kiểm tra case 3 và case_type create
+            if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'create') {
+                console.log('result', result);
+                const recordData = result?.DATA?.record_data;
+                history.push('/request/kpi-review', {
+                    kpiReviewData: recordData
+                });
                 return;
             }
 

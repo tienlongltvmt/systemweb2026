@@ -20,26 +20,31 @@ const transformKPIData = (apiData) => {
     if (!apiData) return null;
 
     // Tìm vòng đánh giá hiện tại (vòng đầu tiên chưa đánh giá hoặc đang chờ đánh giá)
-    const currentAssessmentRound = apiData.assessment_rounds.find(
+    const assessmentRounds = apiData.assessment_rounds || [];
+    const currentAssessmentRound = assessmentRounds.find(
         round => round.status === 'to_assessment'
-    ) || apiData.assessment_rounds[apiData.assessment_rounds.length - 1];
+    ) || (assessmentRounds.length > 0 ? assessmentRounds[assessmentRounds.length - 1] : null);
 
-    const currentRoundIndex = apiData.assessment_rounds.findIndex(
-        round => round.id === currentAssessmentRound.id
-    );
+    const currentRoundIndex = currentAssessmentRound 
+        ? assessmentRounds.findIndex(
+            round => round.id === currentAssessmentRound.id
+        )
+        : -1;
 
     // Chuyển đổi KPI items
     const transformKPIItems = (kpiArray) => {
+        if (!kpiArray || !Array.isArray(kpiArray)) return [];
         return kpiArray.map(kpi => {
+            if (!kpi || !kpi.kpi_id) return null;
             const assessmentData = {};
-            kpi.assessment_ids.forEach((assessment, index) => {
+            (kpi.assessment_ids || []).forEach((assessment, index) => {
                 assessmentData[`phase${index + 1}Score`] = assessment.assessment_value;
                 assessmentData[`phase${index + 1}Note`] = assessment.note;
             });
 
             return {
                 id: `kpi_${kpi.kpi_id.id}`,
-                kpiName: kpi.kpi_id.name,
+                kpiName: kpi.kpi_id.name || '',
                 weight: kpi.assign_ratio,
                 targetValue: kpi.target_amount,
                 value: kpi.assign_amount,
@@ -49,33 +54,35 @@ const transformKPIData = (apiData) => {
                 actualValue: kpi.actual_amount,
                 completionRate: kpi.completion_rate,
                 ...assessmentData,
-                evaluatedValue: kpi.assessment_ids[currentRoundIndex]?.assessment_value || 0,
-                evaluatedNote: kpi.assessment_ids[currentRoundIndex]?.note || ''
+                evaluatedValue: kpi.assessment_ids?.[currentRoundIndex]?.assessment_value || 0,
+                evaluatedNote: kpi.assessment_ids?.[currentRoundIndex]?.note || ''
             };
-        });
+        }).filter(Boolean);
     };
 
     // Chuyển đổi dữ liệu departments
-    const departments = apiData.report_data.map(dept => {
+    const departments = (apiData.report_data || []).map(dept => {
+        if (!dept || !dept.department_id) return null;
         const allKPIs = [
-            ...(dept.kpi_data.management || []),
-            ...(dept.kpi_data.professional || [])
+            ...(dept.kpi_data?.management || []),
+            ...(dept.kpi_data?.professional || [])
         ];
 
         // Chuyển đổi employee data
         const members = (dept.employee_data || []).map(emp => {
+            if (!emp || !emp.employee_id) return null;
             const employeeKPIs = [
-                ...(emp.kpi_data.management || []),
-                ...(emp.kpi_data.professional || []),
-                ...(emp.kpi_data.personal || [])
+                ...(emp.kpi_data?.management || []),
+                ...(emp.kpi_data?.professional || []),
+                ...(emp.kpi_data?.personal || [])
             ];
 
             // Nhóm KPI theo loại
             const professionalKPIs = [
-                ...(emp.kpi_data.professional || []),
-                ...(emp.kpi_data.management || [])
+                ...(emp.kpi_data?.professional || []),
+                ...(emp.kpi_data?.management || [])
             ];
-            const personalKPIs = emp.kpi_data.personal || [];
+            const personalKPIs = emp.kpi_data?.personal || [];
 
             const groups = [];
             if (professionalKPIs.length > 0) {
@@ -95,7 +102,7 @@ const transformKPIData = (apiData) => {
 
             return {
                 id: `emp_${emp.employee_id.id}`,
-                name: emp.employee_id.name,
+                name: emp.employee_id.name || '',
                 type: 'employee',
                 totalAssignedQuota: emp.assign_standard,
                 totalActualQuota: emp.actual_standard,
@@ -103,18 +110,18 @@ const transformKPIData = (apiData) => {
                 reportId: emp.report_id,
                 groups
             };
-        });
+        }).filter(Boolean);
 
         return {
             id: `dept_${dept.department_id.id}`,
-            name: dept.department_id.name,
+            name: dept.department_id.name || '',
             type: 'department',
             directItems: transformKPIItems(allKPIs),
             members,
             assignStandard: dept.assign_standard,
             actualStandard: dept.actual_standard
         };
-    });
+    }).filter(Boolean);
 
     // Lấy tên bộ phận đầu tiên để tạo title
     const departmentName = apiData.report_data[0]?.department_id?.name || '';
@@ -124,12 +131,12 @@ const transformKPIData = (apiData) => {
         reportTitle,
         evaluationInfo: {
             period: 'Tháng 9',
-            phase: currentAssessmentRound.name,
-            currentEvaluationRound: currentRoundIndex + 1,
-            totalAssignedQuota: apiData.total_assign_standard,
-            totalActualQuota: apiData.total_actual_standard
+            phase: currentAssessmentRound?.name || '',
+            currentEvaluationRound: currentRoundIndex >= 0 ? currentRoundIndex + 1 : 1,
+            totalAssignedQuota: apiData.total_assign_standard || 0,
+            totalActualQuota: apiData.total_actual_standard || 0
         },
-        assessmentRounds: apiData.assessment_rounds,
+        assessmentRounds: apiData.assessment_rounds || [],
         departments
     };
 };
