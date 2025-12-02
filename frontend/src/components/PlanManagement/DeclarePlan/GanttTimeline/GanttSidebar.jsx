@@ -119,15 +119,19 @@ export const GanttSidebar = ({
             overflow: 'hidden',
             gap: '8px'
           }}>
-            {showTooltip ? (
-              <Tooltip 
-                title={tooltipText} 
-                placement="top" 
-                arrow
-              >
-                {content}
-              </Tooltip>
-            ) : content}
+            <div 
+              ref={textRef}
+              className={`item-title ${node.type === 'group' ? 'bold' : ''}`} 
+              style={{
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                flex: showDates ? '0 1 auto' : 1
+              }}
+              title={showTooltip ? tooltipText : ''}
+            >
+              {displayText}
+            </div>
             {showDates && dateRange && (
               <div style={{ 
                 fontSize: '11px', 
