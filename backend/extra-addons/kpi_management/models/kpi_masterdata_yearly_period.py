@@ -11,7 +11,8 @@ class KPIMasterDataYearlyPeriod(models.Model):
     _rec_name = 'year'
 
     year = fields.Integer(string='Năm', required=True)
-    monthly_period_ids = fields.One2many('kpi.masterdata.monthly.period', 'yearly_period_id')
+    monthly_period_ids = fields.One2many('kpi.masterdata.monthly.period',
+                                         'yearly_period_id')
     modify_deadline = fields.Date('Hạn chỉnh sửa')
 
     def _get_published_model_action(self):
@@ -42,7 +43,8 @@ class KPIMasterDataYearlyPeriod(models.Model):
             current_year = date.today().year
             domain = [('year', '>=', current_year)]
         if keyword:
-            domain.extend([('year', 'ilike', keyword.strip())])
+            domain.extend(['|', ('year', 'ilike', keyword.strip()),
+                           ('description', 'ilike', keyword.strip())])
         offset = limit * (page - 1)
         periods = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)

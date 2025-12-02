@@ -516,7 +516,7 @@ class RequestRequest(models.Model):
         if filter_domain_service:
             domain.append(('service_ids', '=', filter_domain_service))
         if keyword is not None:
-            domain.append(('name', 'ilike', keyword.strip()))
+            domain.extend(['|', ('code', 'ilike', keyword.strip()), ('name', 'ilike', keyword.strip())])
         departments = self.env['hr.department'].sudo().search(domain, order=sort)
         # list_department = []
         list_department_order = []
