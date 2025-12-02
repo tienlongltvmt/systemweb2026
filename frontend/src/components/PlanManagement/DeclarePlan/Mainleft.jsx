@@ -727,7 +727,7 @@ export default function Mainleft(props) {
                             if (implementer) tooltipParts.push(implementer);
                             const tooltipText = tooltipParts.join(' - ');
 
-                            const content = (
+                            return (
                                 <Box
                                     onClick={() => getDetailWork(job)}
                                     onTouchEnd={(e) => {
@@ -753,21 +753,12 @@ export default function Mainleft(props) {
                                             whiteSpace: 'nowrap',
                                             maxWidth: '100%'
                                         }}
+                                        title={needsTruncate ? tooltipText : ''}
                                     >
                                         {needsTruncate ? `${displayText.substring(0, 50)}...` : displayText}
                                     </Typography>
                                 </Box>
                             );
-
-                            return needsTruncate ? (
-                                <Tooltip
-                                    title={tooltipText}
-                                    arrow
-                                    placement="top"
-                                >
-                                    {content}
-                                </Tooltip>
-                            ) : content;
                         })()}
                     </Box>
                 </Box>
