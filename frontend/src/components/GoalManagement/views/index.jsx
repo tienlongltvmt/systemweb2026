@@ -142,6 +142,15 @@ export default function ObjectiveDetailView() {
                     setListMissionFunction(parsed.listMissionFunction);
                     setDetailData(parsed.detailData);
                     setTargetMonthList(parsed.targetMonthList || []);
+                    
+                    // Dispatch detailData vào Redux để FilterVersions có thể đọc được
+                    if (parsed.detailData) {
+                        dispatch({
+                            type: 'GET_DETAIL_TARGET_SUCCESS',
+                            payload: { params: { DATA: parsed.detailData } }
+                        });
+                    }
+                    
                     setIsInitialLoading(false);
                     return;
                 } else {
@@ -198,6 +207,15 @@ export default function ObjectiveDetailView() {
             setListMissionFunction(stateData.listMissionFunction || []);
             setDetailData(stateData.detailData || null);
             setTargetMonthList(stateData.targetMonthList || []);
+            
+            // Dispatch detailData vào Redux để FilterVersions có thể đọc được old_version_id
+            if (stateData.detailData) {
+                dispatch({
+                    type: 'GET_DETAIL_TARGET_SUCCESS',
+                    payload: { params: { DATA: stateData.detailData } }
+                });
+            }
+            
             setIsInitialLoading(false);
         }
     }, []);

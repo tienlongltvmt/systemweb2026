@@ -24,7 +24,8 @@ const PersonalPerformanceReport = ({
     onApprove,
     onDeny,
     loading = false,
-    isFromDetail = false
+    isFromDetail = false,
+    isNewVersion = false
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -35,7 +36,7 @@ const PersonalPerformanceReport = ({
     });
 
     // Function để transform dữ liệu API thành format component
-    const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = []) => {
+    const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = [], isNewVersion = false) => {
         const groups = [];
 
         // Lấy thông tin phần trăm từ API response
@@ -66,10 +67,11 @@ const PersonalPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        // Ưu tiên lấy từ existing form data, fallback về API data (cho edit mode)
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        // Reset actualValue nếu là new version
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        // Reset explanation nếu là new version
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
                     };
                 })
@@ -92,9 +94,11 @@ const PersonalPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        // Reset actualValue nếu là new version
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        // Reset explanation nếu là new version
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
                     };
                 })
@@ -117,9 +121,11 @@ const PersonalPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        // Reset actualValue nếu là new version
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        // Reset explanation nếu là new version
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
                     };
                 })
@@ -152,7 +158,7 @@ const PersonalPerformanceReport = ({
     // Transform dữ liệu khi nhận props
     useEffect(() => {
         if (kpiData) {
-            const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData);
+            const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData, isNewVersion);
             setData(transformedData);
 
             // Gọi callback ngay sau khi transform data nếu cần thiết
@@ -332,7 +338,7 @@ const PersonalPerformanceReport = ({
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
                 return (
                     <TextField
-                        value={row.actualValue || ''}
+                        value={row.actualValue || 0}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);

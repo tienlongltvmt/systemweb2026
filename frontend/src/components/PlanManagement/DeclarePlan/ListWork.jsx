@@ -500,7 +500,7 @@ export default function ListWork(props) {
             }
         }, [displayText]);
 
-        const textContent = (
+        return (
             <Typography
                 ref={textRef}
                 className='txt-code-work'
@@ -516,20 +516,11 @@ export default function ListWork(props) {
                     whiteSpace: 'nowrap',
                     maxWidth: '150px'
                 }}
+                title={showTooltip ? tooltipText : ''}
             >
                 {displayText}
             </Typography>
         );
-
-        return showTooltip ? (
-            <Tooltip
-                title={tooltipText}
-                arrow
-                placement="top"
-            >
-                {textContent}
-            </Tooltip>
-        ) : textContent;
     };
 
     /**

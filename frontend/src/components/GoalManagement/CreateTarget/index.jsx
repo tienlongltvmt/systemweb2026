@@ -75,11 +75,13 @@ export default function CreateTarget() {
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
     const hasRestoredMonthListRef = useRef(false); // Track đã restore targetMonthList chưa
+    const hasRestoredDetailDataRef = useRef(false); // Track đã restore detailData chưa
     
     useEffect(() => {
         if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
             console.log('[CreateTarget] Record ID changed, resetting selectedTarget');
             hasRestoredMonthListRef.current = false; // Reset flag khi chuyển record
+            hasRestoredDetailDataRef.current = false; // Reset flag khi chuyển record
             setSelectedTarget(null);
         }
         previousIdRef.current = id;
@@ -275,11 +277,25 @@ export default function CreateTarget() {
             console.log('[CreateTarget] useEffect triggered, SKIP clearing (back from view)');
         }
         
-        // Nếu back từ màn view, restore lại objectiveData và targetMonthList
+        // Nếu back từ màn view, restore lại objectiveData, detailData và targetMonthList
         // TaskList sẽ tự auto-select chức năng nhiệm vụ đầu tiên
         if (isBackFromView && preserveData) {
             setObjectiveData(preserveData.objectiveData || objectiveData);
             // KHÔNG restore selectedTarget để auto-select chức năng nhiệm vụ đầu tiên
+            
+            // Restore detailData vào Redux để hiển thị đúng "Phiên bản sao chép"
+            // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
+            if (preserveData.detailData && typeof preserveData.detailData === 'object' && !hasRestoredDetailDataRef.current) {
+                console.log('[CreateTarget] Restoring detailData from preserveData:', preserveData.detailData);
+                
+                dispatch({
+                    type: 'GET_DETAIL_TARGET_SUCCESS',
+                    payload: { params: { DATA: preserveData.detailData } }
+                });
+                
+                hasRestoredDetailDataRef.current = true; // Đánh dấu đã restore
+                console.log('[CreateTarget] Marked detailData as restored, will not restore again');
+            }
             
             // Restore targetMonthList vào Redux để hiển thị đúng kỳ kế hoạch
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
