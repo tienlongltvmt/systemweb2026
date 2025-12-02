@@ -23,12 +23,13 @@ const DepartmentPerformanceReport = ({
     onApprove,
     onDeny,
     loading = false,
-    isFromDetail = false
+    isFromDetail = false,
+    isNewVersion = false
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
 
     // Transform KPI data từ API thành table format
-    const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = []) => {
+    const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = [], isNewVersion = false) => {
         // Lấy phần trăm từ reportData
         const professionalPercent = reportData?.checkResponseData?.kpi_professional_percent || 0;
         const personalPercent = reportData?.checkResponseData?.kpi_personal_percent || 0;
@@ -59,9 +60,9 @@ const DepartmentPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
                 })
@@ -85,9 +86,9 @@ const DepartmentPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
                 })
@@ -111,9 +112,9 @@ const DepartmentPerformanceReport = ({
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
-                        actualValue: existing.actualValue !== undefined ? existing.actualValue : (item.actual_amount || 0),
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
                         completionRate: item.completion_rate || 0,
-                        explanation: existing.explanation !== undefined ? existing.explanation : (item.note || ''),
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
                 })
@@ -146,7 +147,7 @@ const DepartmentPerformanceReport = ({
     // Transform dữ liệu khi nhận props
     useEffect(() => {
         if (kpiData) {
-            const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData);
+            const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData, isNewVersion);
             setData(transformedData);
 
             // Gọi callback ngay sau khi transform data nếu cần thiết
@@ -276,7 +277,7 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>row.targetValue</Typography>;
+                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
             }
         },
         {
