@@ -227,17 +227,14 @@ export default function RequestAssignList() {
 
     const handleOpenConfirm2 = () => {
         history.push({
-            pathname: `${PATH_ROUTE.createRequestAssign}/null`,
-            search: `?monthly_period_id=${paramUrlEdit.monthly_period_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            pathname: `${PATH_ROUTE.createRequestAssign}`,
+            search: '?mode=create&isUpgrade=1',
             state: {
                 componentType: COMPONENT_TYPE.CREATE,
                 departmentInfo: {
                     department_id: paramUrlEdit.department_id,
-                    department_name: paramUrlEdit.department_name,
-                    department_code: paramUrlEdit.department_code,
-                    yearly_period_year: paramUrlEdit.yearly_period_year,
-                    yearly_period_description: paramUrlEdit.yearly_period_description, // Thêm description
-                },
+                    monthly_period_id: paramUrlEdit.monthly_period_id
+                }
             },
         });
     };
@@ -399,7 +396,7 @@ export default function RequestAssignList() {
             handleSearch();
             setOpenDeleteModal();
         };
-        dispatch(deleteRequestAssign({ params, callback }));
+        dispatch(deleteRequestAssign(params, callback));
     };
 
     const cols = React.useMemo(

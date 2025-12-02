@@ -163,7 +163,7 @@ function* actionGetRequestAssignDetail(action) {
 
 function* actionDeleteRequestAssign(action) {
     try {
-        const { params, callback } = action.payload.params;
+        const { params, callback } = action.payload;
 
         const response = yield call(deleteRequestAssignApi, params);
         const { status, data } = response;
@@ -174,6 +174,7 @@ function* actionDeleteRequestAssign(action) {
                     yield call(callback);
                 }
             } else {
+                toastFail(data?.result?.MESSAGE);
                 yield put(fetchError(data.result));
             }
         }
@@ -204,7 +205,7 @@ function* actionUpdateReviewDetail(action) {
 
 function* actionConfirmRequestAssign(action) {
     try {
-        const { params, callback } = action.payload.params;
+        const { params, callback } = action.payload;
 
         const response = yield call(confirmRequestAssignApi, params);
         const { status, data } = response;

@@ -14,6 +14,8 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
+import { confirmEmployeeAssignAction, createEmployeeAssignAction } from '@actions/employeeAssignConfig';
+import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -34,9 +36,11 @@ export default function DetailReview() {
     const { id } = useParams();
     const searchParams = new URLSearchParams(location.search);
     const mode = searchParams.get('mode');
+    const isUpgrade = searchParams.get('isUpgrade');
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
+    const [upgradeData, setUpgradeData] = useState(null);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -49,11 +53,38 @@ export default function DetailReview() {
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.CREATE) {
-            setReqAssignData({
-                departmentInfo,
-                kpi_plan_id,
-                kpi_employee_id,
-            });
+            if (isUpgrade) {
+                const params = {
+                    login: userInfo.login,
+                    params: {
+                        department_id: departmentInfo.department_id,
+                        monthly_period_id: departmentInfo.monthly_period_id,
+                    },
+                };
+                const callback = (result) => {
+                    setUpgradeData(result.current_version_data);
+                    setReqAssignData({
+                        departmentInfo: {
+                            department_id: result.current_version_data.department_id.id,
+                            department_name: result.current_version_data.department_id.name,
+                            department_code: result.current_version_data.department_id.code,
+                            yearly_period_year: result.current_version_data.yearly_period_id.year,
+                            yearly_period_description: result.current_version_data.yearly_period_id.description,
+                            monthly_period_description: result.current_version_data.monthly_period_id.description,
+                            monthly_period_id: result.current_version_data.monthly_period_id.id,
+                        },
+                        kpi_plan_id: result.kpi_plan_id,
+                        kpi_employee_id: result.kpi_employee_id,
+                    });
+                };
+                dispatch(checkCreateRequestAssign({ params, callback }));
+            } else {
+                setReqAssignData({
+                    departmentInfo,
+                    kpi_plan_id,
+                    kpi_employee_id,
+                });
+            }
         }
     }, []);
 
@@ -107,7 +138,7 @@ export default function DetailReview() {
 
         requests.forEach((task) => {
             taskMap[task.id] = {
-                ...task, children: [], level: 1,
+                ...task, children: [], level: 1, type: 'task',
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
             };
             if (task.parent?.id && !parentMap[task.parent.id]) {
@@ -115,8 +146,8 @@ export default function DetailReview() {
                     id: task.parent.id,
                     name: task.parent.name,
                     name_request: task.parent.name_request,
-                    type: task.type,
-                    display_type: task.display_type,
+                    type: 'cms',
+                    display_type: 'cms',
                     children: [],
                     level: 0,
                 };
@@ -167,7 +198,7 @@ export default function DetailReview() {
                 params: {
                     filter_conditions: {
                         keyword,
-                        kpi_plan_id: kpi_plan_id,
+                        kpi_plan_id: isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id,
                         assign_department_id: deptId,
                     },
                 },
@@ -265,58 +296,112 @@ export default function DetailReview() {
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.CREATE) {
-            if (requestListData && Array.isArray(requestListData)) {
-                const apiData = requestListData;
-                if (apiData && Array.isArray(apiData)) {
-                    let mapData = apiData.map((item) => {
-                        const groupedRequests = groupDataByParentId(item.requests_data);
+            if (isUpgrade) {
+                if (requestListData && Array.isArray(requestListData) && upgradeData) {
+                    const apiData = requestListData;
+                    if (apiData && Array.isArray(apiData)) {
+                        const mapData = apiData.map((item) => {
+                            const groupedRequests = groupDataByParentId(item.requests_data);
 
-                        // Calculate month item dates from all requests
-                        const allDates = [];
-                        groupedRequests.forEach((req) => {
-                            if (req.date_assigned && req.deadline_date) {
-                                allDates.push(
-                                    new Date(req.date_assigned),
-                                    new Date(req.deadline_date),
-                                );
-                            }
-                            req.children?.forEach((child) => {
-                                if (child.date_assigned && child.deadline_date) {
+                            // Calculate month item dates from all requests
+                            const allDates = [];
+                            groupedRequests.forEach((req) => {
+                                if (req.date_assigned && req.deadline_date) {
                                     allDates.push(
-                                        new Date(child.date_assigned),
-                                        new Date(child.deadline_date),
+                                        new Date(req.date_assigned),
+                                        new Date(req.deadline_date),
                                     );
                                 }
+                                req.children?.forEach((child) => {
+                                    if (child.date_assigned && child.deadline_date) {
+                                        allDates.push(
+                                            new Date(child.date_assigned),
+                                            new Date(child.deadline_date),
+                                        );
+                                    }
+                                });
+                            });
+
+                            return {
+                                obj_month_item_id: item.obj_month_item_id,
+                                obj_month_item_name: item.obj_month_item_name,
+                                requests: groupedRequests,
+                                date_assigned:
+                                    allDates.length > 0
+                                        ? new Date(Math.min(...allDates)).toISOString()
+                                        : null,
+                                deadline_date:
+                                    allDates.length > 0
+                                        ? new Date(Math.max(...allDates)).toISOString()
+                                        : null,
+                            };
+                        });
+                        const mergedData = mergeData(mapData, upgradeData);
+                        const newExpandedState = {};
+                        mergedData.forEach((category) => {
+                            newExpandedState[category.obj_month_item_id] = true;
+                            category.requests?.forEach((request) => {
+                                newExpandedState[request.id] = true;
                             });
                         });
+                        setExpandedItems(newExpandedState);
+                        setRequestList(mergedData);
+                    }
+                }
+            } else {
+                if (requestListData && Array.isArray(requestListData)) {
+                    const apiData = requestListData;
+                    if (apiData && Array.isArray(apiData)) {
+                        let mapData = apiData.map((item) => {
+                            const groupedRequests = groupDataByParentId(item.requests_data);
 
-                        return {
-                            obj_month_item_id: item.obj_month_item_id,
-                            obj_month_item_name: item.obj_month_item_name,
-                            requests: groupedRequests,
-                            date_assigned:
-                                allDates.length > 0
-                                    ? new Date(Math.min(...allDates)).toISOString()
-                                    : null,
-                            deadline_date:
-                                allDates.length > 0
-                                    ? new Date(Math.max(...allDates)).toISOString()
-                                    : null,
-                        };
-                    });
-                    const newExpandedState = {};
-                    mapData.forEach((category) => {
-                        newExpandedState[category.obj_month_item_id] = true;
-                        category.requests?.forEach((request) => {
-                            newExpandedState[request.id] = true;
+                            // Calculate month item dates from all requests
+                            const allDates = [];
+                            groupedRequests.forEach((req) => {
+                                if (req.date_assigned && req.deadline_date) {
+                                    allDates.push(
+                                        new Date(req.date_assigned),
+                                        new Date(req.deadline_date),
+                                    );
+                                }
+                                req.children?.forEach((child) => {
+                                    if (child.date_assigned && child.deadline_date) {
+                                        allDates.push(
+                                            new Date(child.date_assigned),
+                                            new Date(child.deadline_date),
+                                        );
+                                    }
+                                });
+                            });
+
+                            return {
+                                obj_month_item_id: item.obj_month_item_id,
+                                obj_month_item_name: item.obj_month_item_name,
+                                requests: groupedRequests,
+                                date_assigned:
+                                    allDates.length > 0
+                                        ? new Date(Math.min(...allDates)).toISOString()
+                                        : null,
+                                deadline_date:
+                                    allDates.length > 0
+                                        ? new Date(Math.max(...allDates)).toISOString()
+                                        : null,
+                            };
                         });
-                    });
-                    setExpandedItems(newExpandedState);
-                    setRequestList(mapData);
+                        const newExpandedState = {};
+                        mapData.forEach((category) => {
+                            newExpandedState[category.obj_month_item_id] = true;
+                            category.requests?.forEach((request) => {
+                                newExpandedState[request.id] = true;
+                            });
+                        });
+                        setExpandedItems(newExpandedState);
+                        setRequestList(mapData);
+                    }
                 }
             }
         }
-    }, [requestListData, componentType]);
+    }, [requestListData, upgradeData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
         if (!requestList || requestList.length === 0) return planPeriod;
@@ -432,7 +517,7 @@ export default function DetailReview() {
                     <Box
                         style={{
                             width: generateClamp(304),
-                            color: request.level !== 0 ? '#005FAF' : '#1C2D44',
+                            color: hasChildren ? '#1C2D44' : '#005FAF',
                             fontSize: generateClamp(14),
                             fontWeight: '400',
                             marginLeft: generateClamp(16),
@@ -578,21 +663,34 @@ export default function DetailReview() {
             request_id: detail.data?.request_id,
             user_id: detail.user_id
         }));
-        console.log(reqAssignData);
-        const code = 'GV' + reqAssignData?.departmentInfo?.yearly_period_id +
-            String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2);
+
+        const lastTwoDigits = String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2).padStart(2, '0');
+        const code = `GV.${reqAssignData?.departmentInfo?.yearly_period_year}.${lastTwoDigits}`;
         const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
             reqAssignData?.departmentInfo?.monthly_period_description + ',' +
             reqAssignData?.departmentInfo?.yearly_period_description;
+        let version = code;
+        if (isUpgrade && upgradeData.version) {
+            const currentVersion = upgradeData.version;
+            const versionParts = currentVersion.split('.');
+            const lastPart = versionParts[3];
+            const lastPartNum = parseInt(lastPart, 10) || 0;
+            const newLastPart = String(lastPartNum + 1).padStart(2, '0');
+            versionParts[3] = newLastPart;
+            version = versionParts.join('.');
+        } else {
+            version = `${code}.01`;
+        }
         dispatch(
             requestAssignAction.createRequestAssign(
                 {
                     login: userInfo?.login,
                     params: {
+                        ...(isUpgrade ? { upgrade: true } : {}),
                         data: {
                             code,
                             name: name,
-                            version: `${code}_1`,
+                            version: version,
                             monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
                             kpi_employee_id: reqAssignData?.kpi_employee_id,
                             kpi_plan_id: reqAssignData?.kpi_plan_id,
@@ -605,6 +703,19 @@ export default function DetailReview() {
                 (result) => {
                     if (result?.RESULT === 'SUCCESS') {
                         toastSuccess('Lưu giao việc chi tiết thành công');
+                        history.push({
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
+                            search: '?mode=edit',
+                            state: {
+                                componentType: COMPONENT_TYPE.EDIT,
+                                departmentInfo: {
+                                    department_id: result?.DATA?.record.department_id.id,
+                                    department_name: result?.DATA?.record.department_id.name,
+                                    department_code: result?.DATA?.record.department_id.code,
+                                    yearly_period_year: result?.DATA?.record.yearly_period_id.year,
+                                },
+                            },
+                        });
                     }
                 },
             ),
@@ -632,6 +743,7 @@ export default function DetailReview() {
                 (result) => {
                     if (result?.RESULT === 'SUCCESS') {
                         toastSuccess('Cập nhật giao việc chi tiết thành công');
+                        history.push(PATH_ROUTE.requestAssignConfig);
                     }
                 },
             ),
@@ -644,6 +756,92 @@ export default function DetailReview() {
             handleCreate();
         } else if (mode === 'edit') {
             handleEdit();
+        }
+    };
+
+    const handelConfirm = () => {
+        if (!id) {
+            const items = Object.values(reviewDetails).map(detail => detail.data);
+            const reassign_data = Object.values(reviewDetails).map(detail => ({
+                request_id: detail.data?.request_id,
+                user_id: detail.user_id
+            }));
+
+            const lastTwoDigits = String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2).padStart(2, '0');
+            const code = `GV.${reqAssignData?.departmentInfo?.yearly_period_year}.${lastTwoDigits}`;
+            const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
+                reqAssignData?.departmentInfo?.monthly_period_description + ',' +
+                reqAssignData?.departmentInfo?.yearly_period_description;
+            let version = code;
+            if (isUpgrade && upgradeData?.current_version_data?.version) {
+                const currentVersion = upgradeData.current_version_data.version;
+                const versionParts = currentVersion.split('.');
+                const lastPart = versionParts[3];
+                const lastPartNum = parseInt(lastPart, 10) || 0;
+                const newLastPart = String(lastPartNum + 1).padStart(2, '0');
+                versionParts[3] = newLastPart;
+                version = versionParts.join('.');
+            } else {
+                version = `${code}.01`;
+            }
+            const createCallback = (result) => {
+                if (result) {
+                    const confirmCallback = () => {
+                        if (history) {
+                            history.push(PATH_ROUTE.requestAssignConfig);
+                        }
+                    };
+
+                    dispatch(
+                        requestAssignAction.confirmRequestAssign(
+                            {
+                                login: userInfo?.login,
+                                id: result?.DATA?.record.id
+                            },
+                            confirmCallback
+                        ),
+                    );
+                }
+            };
+
+            dispatch(
+                requestAssignAction.createRequestAssign(
+                    {
+                        login: userInfo?.login,
+                        params: {
+                            ...(isUpgrade ? { upgrade: true } : {}),
+                            data: {
+                                code,
+                                name: name,
+                                version: version,
+                                monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
+                                kpi_employee_id: reqAssignData?.kpi_employee_id,
+                                kpi_plan_id: reqAssignData?.kpi_plan_id,
+                                department_id: reqAssignData?.departmentInfo.department_id,
+                                items,
+                                reassign_data: reassign_data,
+                            },
+                        },
+                    },
+                    createCallback
+                ),
+            );
+        }
+    };
+
+    const handleDelete = () => {
+        if (id && mode === 'edit') {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    record_id: Number(id),
+                },
+            };
+
+            const callback = () => {
+                history.push(PATH_ROUTE.requestAssignConfig);
+            };
+            dispatch(deleteRequestAssign(params, callback));
         }
     };
 
@@ -1160,12 +1358,10 @@ export default function DetailReview() {
                                         color: '#005FAF',
                                     }}
                                 >
-                                    Lưu nháp
+                                    {mode === 'create' ? 'Lưu nháp' : 'Chỉnh sửa'}
                                 </Box>
                                 <Box
-                                    onClick={() => {
-                                        console.log('Xác nhận clicked');
-                                    }}
+                                    onClick={() => handelConfirm()}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
                                         borderRadius: '50px',
@@ -1178,6 +1374,25 @@ export default function DetailReview() {
                                 >
                                     Xác nhận
                                 </Box>
+
+                                {mode === 'edit' && (
+                                    <Box
+                                        onClick={() => {
+                                            handleDelete();
+                                        }}
+                                        style={{
+                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            borderRadius: '50px',
+                                            border: '1px solid #EE0000',
+                                            cursor: 'pointer',
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#EE0000',
+                                        }}
+                                    >
+                                        Xóa
+                                    </Box>
+                                )}
                             </>
                         )}
                     </Box>
