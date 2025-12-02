@@ -2,8 +2,9 @@ import React from 'react';
 import { Box } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import { generateClamp } from './constant';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
-const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
+const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect }) => {
     const history = useHistory();
     if (!anchorEl) return null;
 
@@ -75,13 +76,11 @@ const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
                             key={item.id}
                             onClick={() => {
                                 if (item.id === '1') {
-                                    history.push('/request/new-cms');
+                                    history.push(PATH_ROUTE.requestAssignCreateNewCms);
                                 } else if (item.id === '2') {
-                                    // TODO: update link when have plan config id
-                                    history.push('/request/new-task?idPlanConfig=294');
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewTask}?idPlanConfig=${taskId}`);
                                 } else {
-                                    // TODO: update link when have plan config id
-                                    history.push('/request/new-service?idPlanConfig=294');
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewService}?idPlanConfig=${taskId}`);
                                 }
                                 onSelect(item.id);
                                 onClose();

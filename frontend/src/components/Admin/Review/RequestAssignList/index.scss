@@ -1,0 +1,79 @@
+// Filter
+.filter-arrea {
+    margin-bottom: 28px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid #E3E3E3;
+}
+
+.wrap-elm {
+    display: flex;
+    gap: 28px;
+    justify-content: space-between;
+    @media (max-width: 1199px) {
+        flex-direction: column;
+    }
+}
+
+.group-input {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    flex: 1;
+    gap: 16px;
+    @media (max-width: 1199px) {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.group-action {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 109px;
+    align-self: end;
+}
+
+.header-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 16px;
+    .block-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: #151515;
+        flex: 1;
+        margin: 0;
+    }
+
+    .action-ctrl {
+        max-width: 445px;
+        width: 100%;
+        display: flex;
+        justify-content: end;
+        gap: 20px;
+    }
+}
+
+// Table
+.month-cell {
+    gap: 4px;
+    max-height: 50px;
+    overflow-y: auto;
+    p {
+        white-space: break-spaces;
+        color: #000;
+    }
+}
+
+.textEllips {
+  white-space: normal;
+  color: #151515;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
