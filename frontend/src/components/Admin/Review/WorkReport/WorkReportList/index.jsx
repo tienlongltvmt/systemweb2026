@@ -126,7 +126,7 @@ export default function WorkReportList() {
                 filter_conditions.state_list = [String(searchParams.status.code)];
             }
             if (searchParams.reportType?.code) {
-                filter_conditions.report_type = searchParams.reportType.code;
+                filter_conditions.report_type = searchParams.reportType.code === 'personal' ? 'employee' : 'department';
             }
 
             const params = {
