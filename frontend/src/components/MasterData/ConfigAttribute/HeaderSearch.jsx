@@ -46,8 +46,8 @@ const HeaderSearch = (props) => {
                 <Box>
                     <InputSearchComponent
                     title="Thuộc tính"
-                    placeholder="Nhập mã hoặc tên"
-                    isShowIconSearch={false}
+                    placeholder="Nhập mã hoặc tên" 
+                    isShowIconSearch={false} 
                     handleOnChange={_.debounce(handleOnChange,100)}
                     labelMarginBottom={12}
                     />

@@ -27,7 +27,7 @@ const statusDefault = {
     isLoadingChild: false,
 };
 const reducer = (state = initialState, action) => {
-
+    
     switch (action.type) {
         case kpiListTypes.SET_ASSIGN_TYPE: {
             return {
@@ -37,7 +37,7 @@ const reducer = (state = initialState, action) => {
         }
         //target list
         case kpiListTypes.FETCH_KPI_LIST: {
-
+            
             return {
                 ...state,
                 status: {
@@ -48,7 +48,7 @@ const reducer = (state = initialState, action) => {
         }
         case kpiListTypes.FETCH_KPI_LIST_SUCCESS: {
             console.log(action.payload.params.DATA?.records, 'action.payload.params.DATA?.records');
-
+            
             return {
                 ...state,
                 status: statusDefault,
@@ -286,7 +286,7 @@ const reducer = (state = initialState, action) => {
         }
         case kpiListTypes.DETAIL_KPI_SUCCESS: {
             // console.log("action.payload", action.payload.params.DATA);
-
+            
             return {
                 ...state,
                 detailKPI: action.payload.params.DATA,
@@ -312,7 +312,7 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.DELETE_V1_KPI_SUCCESS: {
-
+            
             return {
                 ...state,
                 status: statusDefault,
@@ -337,7 +337,7 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.SUBMIT_PROFILE_KPI_SUCCESS: {
-
+            
             return {
                 ...state,
                 status: statusDefault,
