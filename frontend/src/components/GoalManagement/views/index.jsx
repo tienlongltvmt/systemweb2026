@@ -58,7 +58,7 @@ export default function ObjectiveDetailView() {
     const [targetMonthList, setTargetMonthList] = useState(stateData.targetMonthList || []);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isExporting, setIsExporting] = useState(false);
-    
+
     // Set Breadcrumb
     useEffect(() => {
         dispatch(
@@ -524,7 +524,7 @@ export default function ObjectiveDetailView() {
 
                         {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
                         { 
-                         detailData?.state == 'wait' && detailData?.request_id?.id && (
+                         detailData?.state !== 'draft' && (
                             <Box display="flex" alignItems="center">
                                 <Typography
                                     style={{ 
