@@ -164,6 +164,7 @@ export default function DetailReview() {
 
         Object.values(parentMap).forEach((parent) => {
             if (parent.children.length > 0) {
+                parent.type = 'cms';
                 const dates = parent.children
                     .filter((child) => child.date_assigned && child.deadline_date)
                     .map((child) => ({
