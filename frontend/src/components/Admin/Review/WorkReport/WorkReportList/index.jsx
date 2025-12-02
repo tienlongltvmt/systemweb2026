@@ -7,7 +7,6 @@ import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
-import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
@@ -45,8 +44,7 @@ export default function WorkReportList() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
-                { label: 'Danh sách báo cáo công việc' },
+                { label: 'Báo cáo công việc' },
             ])
         );
         return () => {
@@ -383,7 +381,7 @@ export default function WorkReportList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status]);
+    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status, searchParams.unit]);
 
     // Load default year period (Năm 2025) khi vào trang lần đầu
     useEffect(() => {

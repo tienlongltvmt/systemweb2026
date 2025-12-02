@@ -32,8 +32,8 @@ const reportTypes = [
 
 const reportStatuses = [
     { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
-    { id: 2, value: 'pending', label: 'Chờ phê duyệt', code: 'pending' },
-    { id: 3, value: 'approved', label: 'Phê duyệt', code: 'approved' },
+    { id: 2, value: 'sent', label: 'Chờ phê duyệt', code: 'sent' },
+    { id: 3, value: 'approve', label: 'Phê duyệt', code: 'approve' },
     { id: 4, value: 'rejected', label: 'Từ chối', code: 'rejected' },
 ];
 
@@ -148,6 +148,7 @@ export default function FilterWorkReportList(props) {
     };
 
     const onChangeUnit = (val) => {
+        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             unit: val,
@@ -540,7 +541,6 @@ export default function FilterWorkReportList(props) {
                                         page,
                                         filter_conditions: {
                                             keyword: search ? search : '',
-                                            org_level: 3,
                                         },
                                     }),
                                     errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
