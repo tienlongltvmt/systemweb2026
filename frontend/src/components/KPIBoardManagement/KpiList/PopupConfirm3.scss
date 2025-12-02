@@ -66,6 +66,10 @@
                         }
 
                         &.rejected {
+                            background: #FFC3C3;
+                            color: #F31212;
+                        }
+                        &.cancel {
                             background: #FFEDED;
                             color: #EE0000;
                         }
