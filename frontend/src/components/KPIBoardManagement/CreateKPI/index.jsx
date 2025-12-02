@@ -491,7 +491,7 @@ export default function CreateKPI() {
     /* Hàm xử lý lưu nháp */
     const handleSaveDraft = (formValues) => {
         // Kiểm tra nếu ở mode CREATE và chưa có KPI nào được kéo sang
-        if (componentType === COMPONENT_TYPE.CREATE && !hasAnyKpi()) {
+        if ((componentType === COMPONENT_TYPE.CREATE || componentType === COMPONENT_TYPE.EDIT) && !hasAnyKpi()) {
             toastFail('Bạn chưa gán mục tiêu');
             return;
         }

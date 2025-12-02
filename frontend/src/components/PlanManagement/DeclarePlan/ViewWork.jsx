@@ -108,8 +108,8 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian bắt đầu</Typography>
                             <Typography className='text-value'>
-                                {dataDetail?.assign_date
-                                    ? convertDateStringToLocal(dataDetail?.assign_date)
+                                {dataDetail?.date_assigned
+                                    ? convertDateStringToLocal(dataDetail?.date_assigned)
                                     : ''}
                             </Typography>
                         </Box>
@@ -169,7 +169,7 @@ export default function ViewWork(props) {
                                 Tiêu chí kết quả cần đạt được
                             </Typography>
 
-                            <Typography className='text-value'>{concatKpiNames()}</Typography>
+                            <Typography className='text-value'>{dataDetail?.expect_work_result}</Typography>
                         </Box>
                     </Box>
                 </Box>
