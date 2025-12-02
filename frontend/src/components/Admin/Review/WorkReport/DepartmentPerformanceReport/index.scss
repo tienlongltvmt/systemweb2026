@@ -168,5 +168,58 @@
                 pointer-events: none;
             }
         }
+
+        .btn-approve {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            background: #005FAF;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover:not(.disabled) {
+                background: #004080;
+                box-shadow: 0 2px 8px rgba(0, 95, 175, 0.3);
+            }
+
+            &:active:not(.disabled) {
+                background: #003060;
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+        }
+
+        .btn-deny {
+            padding: generateClamp(8) generateClamp(28);
+            border-radius: 50px;
+            background: transparent;
+            font-size: generateClamp(16);
+            font-weight: 600;
+            color: #EE0000;
+            border: 1px solid #EE0000;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover:not(.disabled) {
+                background: transparent;
+            }
+
+            &:active:not(.disabled) {
+                background: transparent;
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+        }
     }
 }
