@@ -1204,7 +1204,7 @@ export const ADMIN_ROUTES = [
     },
     {
         id: 805,
-        pathRoute: `${PATH_ROUTE.createRequestAssign}/:id`,
+        pathRoute: `${PATH_ROUTE.createRequestAssign}/:id?`,
         name: 'Giao việc chi tiết',
         exact: true,
         module: 'admin',

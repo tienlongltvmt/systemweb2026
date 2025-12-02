@@ -83,6 +83,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     endDate = periodEnd.clone();
                 }
                 const task = {
+                    taskId: request.taskId,
                     id: request.id,
                     title: request.name_request,
                     startDate: startDate.format('YYYY-MM-DD'),

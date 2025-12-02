@@ -20,7 +20,12 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
-import { checkCreateObjective, deleteRequestAssign, getRequestAssignListAction } from '@services/actions/requestAssign';
+import {
+    checkCreateRequestAssign,
+    deleteRequestAssign,
+    getRequestAssignListAction,
+    resetRequestAssignDetail,
+} from '@services/actions/requestAssign';
 import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
@@ -55,6 +60,7 @@ export default function RequestAssignList() {
     });
 
     useEffect(() => {
+        dispatch(resetRequestAssignDetail());
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
@@ -173,7 +179,8 @@ export default function RequestAssignList() {
                     }
 
                     history.push({
-                        pathname: `${PATH_ROUTE.createRequestAssign}/null`,
+                        pathname: `${PATH_ROUTE.createRequestAssign}`,
+                        search: '?mode=create',
                         state: {
                             componentType: COMPONENT_TYPE.CREATE,
                             departmentInfo: {
@@ -198,7 +205,7 @@ export default function RequestAssignList() {
         };
 
         // Dispatch action để gọi API
-        dispatch(checkCreateObjective({ params, callback }));
+        dispatch(checkCreateRequestAssign({ params, callback }));
     };
 
     // Hàm đóng dialog xác nhận
@@ -219,7 +226,7 @@ export default function RequestAssignList() {
     const handleOpenConfirm1 = () => {
         history.push({
             pathname: `${PATH_ROUTE.createRequestAssign}/${idEdit}`,
-            search: `?monthly_period_id=${paramUrlEdit.monthly_period_id}&yearly_period_id=${paramUrlEdit.yearly_period_id}&department_id=${paramUrlEdit.department_id}`,
+            search: '?mode=edit',
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -227,7 +234,7 @@ export default function RequestAssignList() {
                     department_name: paramUrlEdit.department_name,
                     department_code: paramUrlEdit.department_code,
                     yearly_period_year: paramUrlEdit.yearly_period_year,
-                    yearly_period_description: paramUrlEdit.yearly_period_description, // Thêm description
+                    yearly_period_description: paramUrlEdit.yearly_period_description,
                 },
             },
         });
@@ -263,6 +270,7 @@ export default function RequestAssignList() {
 
         history.push({
             pathname: `${PATH_ROUTE.createRequestAssign}/${event.id}`,
+            search: '?mode=edit',
             state: {
                 componentType: COMPONENT_TYPE.EDIT,
                 departmentInfo: {
@@ -425,6 +433,7 @@ export default function RequestAssignList() {
         if(isValidAssign){
             history.push({
                 pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                search: '?mode=detail',
                 state: {
                     componentType: COMPONENT_TYPE.DETAIL,
                 },
