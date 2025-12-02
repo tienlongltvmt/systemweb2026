@@ -1,8 +1,8 @@
 import * as kpiListTypes from '@types/kpiList';
 
 export const setAssignTypeAction = (payload) => ({
-    type: kpiListTypes.SET_ASSIGN_TYPE,
-    payload,
+  type: kpiListTypes.SET_ASSIGN_TYPE,
+  payload,
 })
 export const getKpiListAction = (params, unitType) => ({
     type: kpiListTypes.FETCH_KPI_LIST,
@@ -12,8 +12,8 @@ export const getKpiListAction = (params, unitType) => ({
     },
 });
 export const updateDetailAction = (params) => ({
-    type: kpiListTypes.SET_DETAIL_DATA,
-    payload: params,
+  type: kpiListTypes.SET_DETAIL_DATA,
+  payload: params,
 });
 
 export const getKpiListSuccess = (params) => ({
