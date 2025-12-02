@@ -80,21 +80,29 @@ export const GanttTimeline = ({
     const headerRef = useRef(null);
     const bodyRef = ganttBodyRef || useRef(null);
 
-    // đồng bộ cuộn ngang và dọc
+    // đồng bộ cuộn ngang giữa header và body
     useEffect(() => {
         const body = bodyRef.current;
         const header = headerRef.current;
         if (!body || !header) return;
 
-        const handleScroll = () => {
+        const handleBodyScroll = () => {
             header.scrollLeft = body.scrollLeft;
             if (onGanttScroll) {
                 onGanttScroll(body.scrollTop);
             }
         };
 
-        body.addEventListener('scroll', handleScroll);
-        return () => body.removeEventListener('scroll', handleScroll);
+        const handleHeaderScroll = () => {
+            body.scrollLeft = header.scrollLeft;
+        };
+
+        body.addEventListener('scroll', handleBodyScroll);
+        header.addEventListener('scroll', handleHeaderScroll);
+        return () => {
+            body.removeEventListener('scroll', handleBodyScroll);
+            header.removeEventListener('scroll', handleHeaderScroll);
+        };
     }, [onGanttScroll]);
 
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
@@ -256,19 +264,18 @@ export const GanttTimeline = ({
                 borderRadius: showDetailView ? '16px 0 0 16px' : '16px 16px 0 0',
             }}
         >
-            {/* --- Header --- */}
-            <div className="gantt-header" ref={headerRef}>
-                {showDetailView && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: `0 ${generateClamp(5)} ${generateClamp(16)}`,
-                            background: 'white',
-                            gap: generateClamp(12),
-                        }}
-                    >
+            {/* --- Header cố định --- */}
+            {showDetailView && (
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: `0 ${generateClamp(5)} ${generateClamp(16)}`,
+                        background: 'white',
+                        gap: generateClamp(12),
+                    }}
+                >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
                             <Tooltip
                                 title={staffValue?.value ?
@@ -350,7 +357,7 @@ export const GanttTimeline = ({
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
-                                    menuPosition="fixed"
+                                    menuPosition="absolute"
                                     apiConfig={{
                                         transformData: (response) => {
                                             const records = response?.data?.result?.DATA?.records || [];
@@ -386,8 +393,10 @@ export const GanttTimeline = ({
                             </div>
                         </div>
                     </div>
-                )}
+            )}
 
+            {/* --- Timeline header (scroll ngang) --- */}
+            <div className="gantt-header" ref={headerRef}>
                 {!showDetailView && (
                     <div className="month-header">
                         {months.map((m, idx) => (

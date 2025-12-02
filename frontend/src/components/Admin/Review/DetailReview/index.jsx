@@ -863,7 +863,7 @@ export default function DetailReview() {
                         >
                             Giao việc chi tiết
                         </Box>
-                        {requestAssignDetail?.state && (() => {
+                        {mode === 'detail' && requestAssignDetail?.state && (() => {
                             const stateConfig = {
                                 draft: { bg: '#F6F6F6', color: '#758598', label: 'Đang soạn thảo' },
                                 active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
@@ -1050,9 +1050,6 @@ export default function DetailReview() {
                     {/* Right Panel - Gantt Chart */}
                     <Box
                         style={{
-                            width: selectedStaff?.value
-                                ? generateClamp(677)
-                                : `calc(100% - ${generateClamp(753)})`,
                             display: 'flex',
                             flexDirection: 'column',
                             background: 'white',
@@ -1180,7 +1177,7 @@ export default function DetailReview() {
                                             width: generateClamp(159),
                                         }}
                                     >
-                                        Định mức công việc chuyên môn
+                                        Chỉ tiêu định mức công việc chuyên môn (%)
                                     </Box>
                                     <Box
                                         style={{
@@ -1203,9 +1200,6 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {/* {`${Math.floor(workloadData.plannedWorkload / 60)}h${String(
-                                            workloadData.plannedWorkload % 60
-                                        ).padStart(2, '0')}p`} */}
                                         {selectedStaff?.jobStandard}
                                     </Box>
                                 </Box>
@@ -1220,9 +1214,6 @@ export default function DetailReview() {
                                             color: '#005FAF',
                                         }}
                                     >
-                                        {/* {`${Math.floor(workloadData.actualWorkload / 60)}h${String(
-                                            workloadData.actualWorkload % 60
-                                        ).padStart(2, '0')}p`} */}
                                         {selectedStaff?.actualStandard}
                                     </Box>
                                 </Box>
@@ -1233,13 +1224,14 @@ export default function DetailReview() {
                                     }}
                                 >
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
-                                        Tỷ lệ % định mức
+                                        Tỷ lệ % giao định mức
                                     </Box>
                                     <Box
                                         style={{
                                             display: 'flex',
                                             flexDirection: 'column',
                                             alignItems: 'flex-end',
+                                            textAlign: 'right',
                                         }}
                                     >
                                         <Box
@@ -1249,26 +1241,33 @@ export default function DetailReview() {
                                                 color:
                                                     selectedStaff?.standardPercent > 100
                                                         ? '#EE0000'
-                                                        : '#000000',
+                                                        : selectedStaff?.standardPercent === 100
+                                                        ? '#000000'
+                                                        : '#EE6300',
                                             }}
                                         >
-                                            {/* {Math.round(
-                                                (workloadData.actualWorkload /
-                                                    workloadData.plannedWorkload) *
-                                                    100
-                                            )} */}
                                             {selectedStaff?.standardPercent}%
                                         </Box>
                                         {selectedStaff?.standardPercent > 100 && (
-                                                <Box
-                                                    style={{
-                                                        fontSize: generateClamp(14),
-                                                        color: '#EE0000',
-                                                    }}
-                                                >
-                                                    Quá tải
-                                                </Box>
-                                            )}
+                                            <Box
+                                                style={{
+                                                    fontSize: generateClamp(14),
+                                                    color: '#EE0000',
+                                                }}
+                                            >
+                                                Quá tải
+                                            </Box>
+                                        )}
+                                        {selectedStaff?.standardPercent < 100 && (
+                                            <Box
+                                                style={{
+                                                    fontSize: generateClamp(14),
+                                                    color: '#EE6300',
+                                                }}
+                                            >
+                                                Chưa đủ định mức
+                                            </Box>
+                                        )}
                                     </Box>
                                 </Box>
                             </Box>
