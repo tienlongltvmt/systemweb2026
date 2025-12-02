@@ -10,7 +10,8 @@ export default function Filter({
     periodName = '', 
     departmentName = '', 
     copyVersion = '', 
-    versionCode = '' 
+    versionCode = '',
+    kpiAssignName = ''
 }) {
     const { control, setValue, getValues } = useForm({
         resolver: yupResolver(),
@@ -19,6 +20,7 @@ export default function Filter({
             department: departmentName,
             copyVersion: copyVersion,
             versionCode: versionCode,
+            kpiAssign: kpiAssignName,
         },
     });
 
@@ -36,7 +38,10 @@ export default function Filter({
         if (versionCode) {
             setValue('versionCode', versionCode);
         }
-    }, [periodName, departmentName, copyVersion, versionCode, setValue]);
+        if (kpiAssignName !== undefined) {
+            setValue('kpiAssign', kpiAssignName);
+        }
+    }, [periodName, departmentName, copyVersion, versionCode, kpiAssignName, setValue]);
 
     return (
         <Box className='filter-area'>
@@ -129,6 +134,12 @@ export default function Filter({
                     disabled
                     titleWrapperStyle={{ marginBottom: 8 }}
                 />
+            </Box>
+
+            <Box flex={1}>
+                <div style={{ color: '#151515', fontSize: 14, marginTop: 24 }}>
+                    {kpiAssignName}
+                </div>
             </Box>
         </Box>
     );

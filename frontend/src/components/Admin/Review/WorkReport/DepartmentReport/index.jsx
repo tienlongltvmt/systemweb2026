@@ -387,7 +387,7 @@ export default function DepartmentReport() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Báo cáo công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc đơn vị' },
             ])
         );
