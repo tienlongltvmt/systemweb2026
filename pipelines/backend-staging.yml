@@ -8,7 +8,7 @@ pool:
 trigger:
   branches:
     include:
-    - staging
+    - uat
   paths:
     include:
     - backend
@@ -23,7 +23,7 @@ variables:
   # Service Connections
   #===============================
   dockerRegistryServiceConnection: devsuperappcrsea01
-  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
+  kubernetesServiceEndpoint: stg-superapp-aks-sea-01
   #===============================
   # Build Variables
   #===============================
@@ -69,11 +69,20 @@ stages:
         deploy:
           steps:
           - task: Kubernetes@1
-            name: change_image_tag
-            displayName: 'Change image tag/version'
+            name: change_image_tag_api
+            displayName: 'Change image tag/version api'
             continueOnError: true
             inputs:
               command: set
               namespace: myewh-staging
               arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
+          - task: Kubernetes@1
+            name: change_image_tag_job
+            displayName: 'Change image tag/version job'
+            continueOnError: true
+            inputs:
+              command: set
+              namespace: myewh-staging
+              arguments: image deployment/myewhbejob myewhbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
