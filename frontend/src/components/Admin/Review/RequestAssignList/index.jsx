@@ -30,6 +30,7 @@ import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
+import { toastFail } from '@commons/utils';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -113,7 +114,19 @@ export default function RequestAssignList() {
             yearly_period_description,
             monthly_period_id,
             monthly_period_description,
+            monthly_period_data,
         } = data;
+
+        // Kiểm tra quá hạn - Nếu ngày hiện tại >= Ngày cuối cùng của kỳ kế hoạch
+        if (monthly_period_data?.to_date) {
+            const currentDate = new Date();
+            const endDate = new Date(monthly_period_data.to_date);
+            
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+                return;
+            }
+        }
 
         const params = {
             login: userInfo.login,
@@ -157,7 +170,7 @@ export default function RequestAssignList() {
                         yearly_period_description,
                     });
                     break;
-                case 3:
+                case 3: {
                     const draftKey = `draft_assign_${monthly_period_id}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
@@ -185,6 +198,7 @@ export default function RequestAssignList() {
                         },
                     });
                     break;
+                }
                 default:
                     break;
             }
@@ -206,6 +220,7 @@ export default function RequestAssignList() {
             department_code: null,
             yearly_period_year: null,
         });
+        setOpenSelectYearModal(true);
     };
 
     const handleOpenConfirm1 = () => {
@@ -276,6 +291,7 @@ export default function RequestAssignList() {
             department_code: null,
             yearly_period_year: null,
         });
+        setOpenSelectYearModal(true);
     };
 
     const [searchParams, setSearchParams] = useState({
