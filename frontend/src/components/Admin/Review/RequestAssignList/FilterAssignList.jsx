@@ -3,12 +3,12 @@ import { Box, Typography } from '@material-ui/core';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { statusAssign } from '@constants/options';
+import { statusTarget } from '@constants/options';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import { useDispatch, useSelector } from 'react-redux';
+import { useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import _ from 'lodash';
 import { RangeDatePicker } from '@commons/ReangeDatePicker';
@@ -408,7 +408,7 @@ export default function FilterAssignList(props) {
                                 label="Trạng thái"
                                 placeholder="Tất cả"
                                 value={searchParams.status}
-                                dataOption={statusAssign}
+                                dataOption={statusTarget}
                                 labelMarginBottom={12}
                                 handleChange={onChangeStatus}
                             />

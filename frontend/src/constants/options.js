@@ -73,8 +73,8 @@ export const jobOptions = [
     { id: 3, value: 3, label: 'ho_so', key: 'cms' },
 ];
 
-// ====== status assign list ======
-export const statusAssign = [
+// ====== status target list ======
+export const statusTarget = [
     { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
     { id: 2, value: 1, label: 'Chờ phê duyệt', key: 'pending', code: 'wait' },
     { id: 3, value: 2, label: 'Hiệu lực', key: 'active', code: 'active' },
