@@ -51,6 +51,7 @@ class RequestType(models.Model):
         published_model_action = super(RequestType, self)._get_published_model_action()
         published_model_action.extend([
             'create_request_type',
+            'get_request_types_without_workflow',
         ])
         return published_model_action
 
@@ -66,6 +67,7 @@ class RequestType(models.Model):
             'update_record': ['ai_masterdata_importer.res_permissions_masterdata_request_type'],
             'delete_record': ['ai_masterdata_importer.res_permissions_masterdata_request_type'],
             'export_request_type': ['ai_masterdata_importer.res_permissions_masterdata_request_type'],
+            'get_request_types_without_workflow': ['ai_masterdata_importer.res_permissions_masterdata_request_type'],
         })
         return published_action_permissions
 
@@ -100,6 +102,139 @@ class RequestType(models.Model):
             'attribute': attribute,
         }
         return res
+
+    def get_request_types_without_workflow(self, **kwargs):
+        """
+        Get list of request types that don't have any associated workflows.
+        
+        Parameters:
+            filter_condition (dict, optional): Additional filtering criteria
+                - service_id (int): Filter by service ID
+                - keyword (str): Search by code or name
+                - active (bool): Filter by active status (default: True)
+                - parent_is_null (bool): Filter by parent_id is null (default: False)
+            limit (int, optional): Maximum number of records to return (default: 20)
+            page (int, optional): Page number for pagination (default: 1)
+            sort (str, optional): Sort order (default: 'code ASC')
+        
+        Returns:
+            dict: {
+                'RESULT': 'SUCCESS' or 'ERROR',
+                'MESSAGE': str,
+                'request_types': list of dicts with request type info,
+                'total_record': int,
+                'last_page': bool
+            }
+        """
+        # Extract parameters from kwargs
+        filter_condition = kwargs.get('filter_condition', {})
+        limit = kwargs.get('limit', 20)
+        page = kwargs.get('page', 1)
+        sort = kwargs.get('sort', 'code ASC')
+        
+        # Handle filter_condition if passed as string
+        if not isinstance(filter_condition, dict):
+            try:
+                import json
+                filter_condition = json.loads(filter_condition)
+            except:
+                filter_condition = {}
+        
+        # Validate limit
+        if not self.env['ir.config_parameter'].sudo().check_limit_records_response(limit):
+            return {
+                "RESULT": "ERROR",
+                "MESSAGE": "The limit parameter passed in exceeds the allowed number!",
+                "STATUS_CODE": "05"
+            }
+        
+        # Build domain to find request types without workflows
+        domain = []
+        
+        # Filter by active status (default to True)
+        active = filter_condition.get('active', True)
+        if active is not None:
+            domain.append(('active', '=', active))
+        
+        # Filter by parent_id is null (only if explicitly provided)
+        if 'parent_is_null' in filter_condition:
+            parent_is_null = filter_condition.get('parent_is_null', False)
+            if parent_is_null:
+                domain.append(('parent_id', '=', False))
+            else:
+                domain.append(('parent_id', '!=', False))
+        
+        # Filter by service
+        service_id = filter_condition.get('service_id')
+        if service_id:
+            domain.append(('service_ids', '=', service_id))
+        
+        # Search by keyword (code or name)
+        keyword = filter_condition.get('keyword')
+        if keyword:
+            domain = expression.AND([domain, ['|', ('code', 'ilike', keyword), ('name', 'ilike', keyword)]])
+        
+        # Find all request types matching the base criteria
+        all_request_types = self.env['request.type'].search(domain)
+        
+        # Filter out request types that have workflows
+        request_types_with_workflow = self.env['request.kind.line'].search([
+            ('request_type_id', 'in', all_request_types.ids),
+            ('active', '=', True)
+        ]).mapped('request_type_id')
+        
+        # Get request types without workflows
+        request_types_without_workflow = all_request_types - request_types_with_workflow
+        
+        # Sort the results
+        if sort:
+            sort_field = sort.split()[0] if ' ' in sort else sort
+            reverse = 'DESC' in sort.upper()
+            request_types_without_workflow = request_types_without_workflow.sorted(
+                key=lambda r: getattr(r, sort_field, ''), 
+                reverse=reverse
+            )
+        
+        total_record = len(request_types_without_workflow)
+        
+        # Apply pagination
+        offset = limit * (page - 1)
+        paginated_types = request_types_without_workflow[offset:offset + limit]
+        last_page = total_record <= offset + limit
+        
+        # Prepare response data
+        request_type_list = []
+        for req_type in paginated_types:
+            service = req_type.service_ids[:1]
+            categories = req_type.categ_ids
+            
+            request_type_list.append({
+                'id': req_type.id,
+                'code': req_type.code,
+                'name': req_type.name,
+                'active': req_type.active,
+                'parent': req_type.parent_id.id if req_type.parent_id else None,
+                #'service': {
+                #    'id': service.id if service else None,
+                #    'code': service.code if service else None,
+                #    'name': service.name if service else None
+                #},
+                #'categories': [{
+                #    'id': cat.id,
+                #    'code': cat.code,
+                #    'name': cat.name
+                #} for cat in categories],
+                'attribute_count': len(req_type.attribute_ids),
+                'has_workflow': False
+            })
+        
+        return {
+            'RESULT': 'SUCCESS',
+            'MESSAGE': 'Lấy danh sách chủ đề không có workflow thành công',
+            'request_types': request_type_list,
+            'total_record': total_record,
+            'last_page': last_page
+        }
 
     # @has_authorize('sz2_servicedesk_customize.bas_group_request_configuration')
     def import_data_from_file(self, data=None):
