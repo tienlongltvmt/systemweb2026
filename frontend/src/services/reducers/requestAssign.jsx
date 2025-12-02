@@ -156,6 +156,7 @@ const reducer = (state = initialState, action) => {
             return {
                 ...state,
                 requestAssignDetail: null,
+                reviewDetails: {},
             };
         }
         default:

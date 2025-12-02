@@ -14,7 +14,6 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
-import { confirmEmployeeAssignAction, createEmployeeAssignAction } from '@actions/employeeAssignConfig';
 import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
@@ -26,6 +25,7 @@ export default function DetailReview() {
     const [expandedItems, setExpandedItems] = useState({});
     const [searchTerm, setSearchTerm] = useState('');
     const [requestList, setRequestList] = useState([]);
+    const [fullRequestList, setFullRequestList] = useState([]);
     const [selectedStaff, setSelectedStaff] = useState('');
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
@@ -41,6 +41,7 @@ export default function DetailReview() {
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
     const [upgradeData, setUpgradeData] = useState(null);
+    const [totalProgress, setTotalProgress] = useState(null);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -52,6 +53,8 @@ export default function DetailReview() {
     };
 
     useEffect(() => {
+        dispatch(requestAssignAction.resetRequestAssignDetail());
+        
         if (componentType === COMPONENT_TYPE.CREATE) {
             if (isUpgrade) {
                 const params = {
@@ -96,6 +99,7 @@ export default function DetailReview() {
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
+            dispatch(requestAssignAction.resetRequestAssignDetail());
             getRequestAssignDetail();
         }
     }, []);
@@ -207,6 +211,67 @@ export default function DetailReview() {
         );
     };
 
+    const filterRequestsByAssignee = (requests, assigneeId) => {
+        if (!assigneeId) return requests;
+        return requests.reduce((acc, monthItem) => {
+            const filteredRequests = monthItem.requests?.reduce((reqAcc, request) => {
+                const hasMatchingTask = request.user_id?.id === assigneeId;
+                const filteredChildren = request.children ? 
+                    request.children.filter(child => child.user_id?.id === assigneeId) : [];
+                if (hasMatchingTask || filteredChildren.length > 0) {
+                    reqAcc.push({ ...request, children: filteredChildren });
+                }
+                return reqAcc;
+            }, []);
+            if (filteredRequests && filteredRequests.length > 0) {
+                acc.push({ ...monthItem, requests: filteredRequests });
+            }
+            return acc;
+        }, []);
+    };
+
+    const handleTaskUpdate = (updatedTask) => {
+        const updateTaskInList = (requests) => {
+            return requests.map(monthItem => {
+                const updatedRequests = monthItem.requests?.map(request => {
+                    if (request.id === updatedTask.id) {
+                        return {
+                            ...request,
+                            user_id: { id: updatedTask.assigneeId, name: updatedTask.assignee },
+                            kpiData: { id: updatedTask.kpiId, name: updatedTask.kpiName },
+                            reportData: { id: updatedTask.reportId, name: updatedTask.reportName }
+                        };
+                    }
+                    if (request.children) {
+                        return {
+                            ...request,
+                            children: request.children.map(child => {
+                                if (child.id === updatedTask.id) {
+                                    return {
+                                        ...child,
+                                        user_id: { id: updatedTask.assigneeId, name: updatedTask.assignee },
+                                        kpiData: { id: updatedTask.kpiId, name: updatedTask.kpiName },
+                                        reportData: { id: updatedTask.reportId, name: updatedTask.reportName }
+                                    };
+                                }
+                                return child;
+                            })
+                        };
+                    }
+                    return request;
+                });
+                return { ...monthItem, requests: updatedRequests };
+            });
+        };
+        setFullRequestList(updateTaskInList(fullRequestList));
+    };
+
+    useEffect(() => {
+        const assigneeId = selectedStaff?.value ? parseInt(selectedStaff.value) : null;
+        const filtered = filterRequestsByAssignee(fullRequestList, assigneeId);
+        setRequestList(filtered);
+    }, [selectedStaff, fullRequestList]);
+
     const mergeData = (reqAssignList, reqAssignDetail) => {
         const itemsToMerge = reqAssignDetail.items || [];
         itemsToMerge.forEach(item => {
@@ -289,7 +354,7 @@ export default function DetailReview() {
                         });
                     });
                     setExpandedItems(newExpandedState);
-                    setRequestList(mergedData);
+                    setFullRequestList(mergedData);
                 }
             }
         }
@@ -346,7 +411,7 @@ export default function DetailReview() {
                             });
                         });
                         setExpandedItems(newExpandedState);
-                        setRequestList(mergedData);
+                        setFullRequestList(mergedData);
                     }
                 }
             } else {
@@ -397,7 +462,7 @@ export default function DetailReview() {
                             });
                         });
                         setExpandedItems(newExpandedState);
-                        setRequestList(mapData);
+                        setFullRequestList(mapData);
                     }
                 }
             }
@@ -443,6 +508,26 @@ export default function DetailReview() {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, [dispatch]);
+
+    useEffect(() => {
+        const calculateTotalJobStandard = (requests) => {
+            let total = 0;
+            requests.forEach(monthItem => {
+                monthItem.requests?.forEach(request => {
+                    if (request.job_standard) {
+                        total += parseFloat(request.job_standard);
+                    }
+                    request.children?.forEach(child => {
+                        if (child.job_standard) {
+                            total += parseFloat(child.job_standard);
+                        }
+                    });
+                });
+            });
+            return total;
+        };
+        setTotalProgress(calculateTotalJobStandard(requestList));
+    }, [requestList]);
 
     const toggleExpand = (id) => {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -524,7 +609,7 @@ export default function DetailReview() {
                             marginLeft: generateClamp(16),
                         }}
                     >
-                        {isOverdue && request.level !== 0 && (
+                        {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
                         )}
                         {request.name_request || request.name}
@@ -536,7 +621,7 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                         }}
                     >
-                        {request?.job_standard ? `${request.job_standard}h` : ''}
+                        {`${request.job_standard}h`}
                     </Box>
                     <Box
                         style={{
@@ -1050,6 +1135,7 @@ export default function DetailReview() {
                     {/* Right Panel - Gantt Chart */}
                     <Box
                         style={{
+                            width: '100%',
                             display: 'flex',
                             flexDirection: 'column',
                             background: 'white',
@@ -1078,6 +1164,7 @@ export default function DetailReview() {
                                         }
                                     }}
                                     reqAssignData={reqAssignData}
+                                    onTaskUpdate={handleTaskUpdate}
                                 />
                             )}
                         </Box>
@@ -1297,8 +1384,8 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16), width: generateClamp(130) }}>
-                                Tổng định mức
+                            <Box style={{ fontSize: generateClamp(16), width: generateClamp(160) }}>
+                                Tổng định mức giao
                             </Box>
                             <Box
                                 style={{
@@ -1307,12 +1394,7 @@ export default function DetailReview() {
                                     fontWeight: '600',
                                 }}
                             >
-                                {`${Math.floor(
-                                    totalSummaryData.totalPlannedWorkload / 60,
-                                )}h${String(totalSummaryData.totalPlannedWorkload % 60).padStart(
-                                    2,
-                                    '0',
-                                )}p`}
+                                {`${totalProgress}h`}
                             </Box>
                         </Box>
                         <Box
@@ -1322,7 +1404,7 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % định mức</Box>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
                                 {totalSummaryData.totalPercentage.toFixed(2)}%
                             </Box>

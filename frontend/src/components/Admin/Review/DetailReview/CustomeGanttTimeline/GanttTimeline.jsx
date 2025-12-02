@@ -24,6 +24,7 @@ export const GanttTimeline = ({
                                   ganttBodyRef = null,
                                   onGanttScroll = null,
                                   reqAssignData = null,
+                                  onTaskUpdate = null,
                               }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
@@ -105,6 +106,19 @@ export const GanttTimeline = ({
         };
     }, [onGanttScroll]);
 
+    // --- Lọc task theo assigneeId ---
+    const filterTasksByAssignee = (nodes, assigneeId) => {
+        if (!assigneeId) return nodes;
+        return nodes.reduce((acc, node) => {
+            const hasMatchingTask = node.task?.assigneeId === assigneeId;
+            const filteredChildren = node.children ? filterTasksByAssignee(node.children, assigneeId) : [];
+            if (hasMatchingTask || filteredChildren.length > 0) {
+                acc.push({ ...node, children: filteredChildren });
+            }
+            return acc;
+        }, []);
+    };
+
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
     const flattenTree = (nodes, level = 0) =>
         nodes.reduce((acc, node) => {
@@ -115,7 +129,12 @@ export const GanttTimeline = ({
             return acc;
         }, []);
 
-    const flatNodes = useMemo(() => flattenTree(tasks), [tasks]);
+    const filteredTasks = useMemo(() => {
+        const assigneeId = staffValue?.value ? parseInt(staffValue.value) : null;
+        return filterTasksByAssignee(tasks, assigneeId);
+    }, [tasks, staffValue]);
+
+    const flatNodes = useMemo(() => flattenTree(filteredTasks), [filteredTasks]);
 
     // --- Hàm chia task thành các chunk ---
     const getTaskChunks = (node) => {
@@ -618,6 +637,10 @@ export const GanttTimeline = ({
                         user_id: updatedTask.assigneeId
                     };
                     dispatch(createReviewDetailAction(newObj));
+                    
+                    if (onTaskUpdate) {
+                        onTaskUpdate(updatedTask);
+                    }
                 }}
             />
         </div>

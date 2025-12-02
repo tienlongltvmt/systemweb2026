@@ -178,7 +178,8 @@ const GanttPreview = ({
     rowHeight = 49,
     ganttBodyRef = null,
     onGanttScroll = null,
-    reqAssignData = null
+    reqAssignData = null,
+    onTaskUpdate = null
 }) => {
     // Transform treeData sang format Gantt
     const tree = useMemo(() => {
@@ -319,6 +320,7 @@ const GanttPreview = ({
                     ganttBodyRef={ganttBodyRef}
                     onGanttScroll={onGanttScroll}
                     reqAssignData={reqAssignData}
+                    onTaskUpdate={onTaskUpdate}
                 />
             </Box>
         </Box>

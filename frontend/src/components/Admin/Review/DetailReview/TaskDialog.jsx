@@ -336,7 +336,7 @@ export default function TaskDialog({
                                         fontWeight: '400',
                                     }}
                                 >
-                                    • {taskData?.kpiName}
+                                    {taskData?.kpiName && `• ${taskData?.kpiName}`}
                                 </Box>
 
                             </Box>
