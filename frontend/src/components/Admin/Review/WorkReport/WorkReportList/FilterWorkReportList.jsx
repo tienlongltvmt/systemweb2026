@@ -26,7 +26,7 @@ import {
 
 // Mock data cho loại báo cáo và trạng thái
 const reportTypes = [
-    { id: 1, value: 'personal', label: 'Cá nhân', code: 'personal' },
+    { id: 1, value: 'employee', label: 'Cá nhân', code: 'employee' },
     { id: 2, value: 'department', label: 'Đơn vị', code: 'department' },
 ];
 
