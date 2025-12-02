@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useHistory } from 'react-router-dom';
 import { Box, Typography, Tooltip } from '@material-ui/core';
 import { Publish } from '@material-ui/icons';
 import { useDispatch } from 'react-redux';
@@ -14,6 +15,14 @@ import { getChilđDepartmentApi } from '@services/apis/performanceReview';
 import { personalOptions } from './mockData';
 import { generateClamp } from '../utils';
 import './index.scss';
+import ButtonContainer from '@commons/Button/ButtonContainer';
+import ButtonIconText from '@commons/Button/ButtomIconText';
+import { getUserInfoAruze } from '@commons/storage';
+
+import { actionSubmitApi, getDetailApi } from "@services/apis/review";
+import { LoadingHelper } from '@helpers/index';
+import { toastFail, toastSuccess } from '@commons/utils';
+import { useParams } from 'react-router-dom';
 
 // Hàm chuyển đổi dữ liệu từ API sang cấu trúc của component
 const transformKPIData = (apiData) => {
@@ -21,6 +30,7 @@ const transformKPIData = (apiData) => {
 
     // Tìm vòng đánh giá hiện tại (vòng đầu tiên chưa đánh giá hoặc đang chờ đánh giá)
     const assessmentRounds = apiData.assessment_rounds || [];
+    console.log('assessmentRounds', assessmentRounds);
     const currentAssessmentRound = assessmentRounds.find(
         round => round.status === 'to_assessment'
     ) || (assessmentRounds.length > 0 ? assessmentRounds[assessmentRounds.length - 1] : null);
@@ -142,17 +152,24 @@ const transformKPIData = (apiData) => {
 };
 
 const KPIReview = () => {
+    const history = useHistory();
     const dispatch = useDispatch();
     const { control } = useForm();
+    const { id: assignId } = useParams();
     const location = useLocation();
-    const kpiReviewData = location.state?.kpiReviewData;
+    const [kpiReviewData, setKpiReviewData] = useState(location.state?.kpiReviewData);
+    const caseType = location.state?.caseType;
     const data = useMemo(() => transformKPIData(kpiReviewData), [kpiReviewData]);
     const [expandedDepts, setExpandedDepts] = useState({});
     const [expandedMembers, setExpandedMembers] = useState({});
     const [expandedGroups, setExpandedGroups] = useState({});
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
     const [selectedPerson, setSelectedPerson] = useState(null);
+    const [hasInitialSubmit, setHasInitialSubmit] = useState(false); // theo dõi đã submit lần đầu chưa khi caseType === 'create'.
+    const userInfo = getUserInfoAruze();
+    const [isLoading, setIsLoading] = useState(false);
 
+    console.log('kpiReviewData', kpiReviewData)
     // Expand tất cả tree khi data được load
     useEffect(() => {
         if (data?.departments) {
@@ -178,36 +195,153 @@ const KPIReview = () => {
         }
     }, [data]);
 
+    useEffect(() => {
+        const fetchDetail = async () => {
+            if (!assignId) return;
+            try {
+                setIsLoading(true);
+                const res = await getDetailApi({
+                    login: userInfo?.login,
+                    id: Number(assignId)
+                });
+                
+                if (res?.data?.result?.RESULT === 'SUCCESS') {
+                    const detailData = res?.data?.result?.DATA;
+                    // Cập nhật kpiReviewData với data mới từ API
+                    setKpiReviewData(detailData);
+                    
+                    // Kiểm tra xem đã có assessment_rounds chưa để xác định hasInitialSubmit
+                    // Nếu có assessment_rounds và có ít nhất 1 round đã được đánh giá, thì đã submit lần đầu
+                    if (caseType === 'create' && detailData?.assessment_rounds?.length > 0) {
+                        const hasAssessments = detailData.assessment_rounds.some(
+                            round => round.status !== 'to_assessment'
+                        );
+                        if (hasAssessments) {
+                            setHasInitialSubmit(true);
+                        }
+                    }
+                } else {
+                    toastFail(res?.data?.result?.MESSAGE || 'Không thể lấy thông tin chi tiết');
+                }
+            } catch (error) {
+                console.log('error', error);
+                toastFail('Có lỗi xảy ra khi lấy thông tin chi tiết');
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchDetail();
+    }, [assignId, userInfo?.login, caseType])
+
     const currentRound = data?.evaluationInfo.currentEvaluationRound || 1;
     const isRound2 = currentRound === 2;
     const isRound3 = currentRound === 3;
+    
+    // Kiểm tra xem có hiển thị phần đánh giá không
+    const showEvaluationSection = caseType !== 'create' || hasInitialSubmit;
+
+    // Tính toán width cho các cột cơ bản
+    // Nếu không hiển thị phần đánh giá, các cột sẽ dàn đều với flex
+    const baseColumnWidths = showEvaluationSection 
+        ? [
+            generateClamp(340), // name
+            generateClamp(77), // weight
+            generateClamp(70), // target
+            generateClamp(70), // value
+            generateClamp(40), // unit
+            generateClamp(99), // progress
+            generateClamp(109), // system
+            generateClamp(115), // actual
+            generateClamp(118), // completion
+        ]
+        : [
+            undefined, // name - sẽ dùng flex
+            undefined, // weight - sẽ dùng flex
+            undefined, // target - sẽ dùng flex
+            undefined, // value - sẽ dùng flex
+            undefined, // unit - sẽ dùng flex
+            undefined, // progress - sẽ dùng flex
+            undefined, // system - sẽ dùng flex
+            undefined, // actual - sẽ dùng flex
+            undefined, // completion - sẽ dùng flex
+        ];
 
     const columns = [
-        { key: 'name', label: 'Đơn vị/Bộ phận/Chỉ tiêu', width: generateClamp(340) },
-        { key: 'weight', label: 'Trọng số', width: generateClamp(77) },
-        { key: 'target', label: 'Chỉ tiêu', width: generateClamp(70) },
-        { key: 'value', label: 'Giá trị', width: generateClamp(70) },
-        { key: 'unit', label: 'DVT', width: generateClamp(40) },
-        { key: 'progress', label: 'Tiến độ CV', width: generateClamp(99) },
-        { key: 'system', label: 'GT Hệ thống', width: generateClamp(109) },
-        { key: 'actual', label: 'GT Thực hiện', width: generateClamp(115) },
-        { key: 'completion', label: '% Hoàn thành', width: generateClamp(118) },
-        ...(isRound2 || isRound3
+        { 
+            key: 'name', 
+            label: 'Đơn vị/Bộ phận/Chỉ tiêu', 
+            width: baseColumnWidths[0], 
+            flex: showEvaluationSection ? undefined : 2, // Cột đầu lớn hơn
+            minWidth: showEvaluationSection ? undefined : generateClamp(200),
+            maxWidth: showEvaluationSection ? undefined : generateClamp(400)
+        },
+        { 
+            key: 'weight', 
+            label: 'Trọng số', 
+            width: baseColumnWidths[1],
+            flex: showEvaluationSection ? undefined : 1
+        },
+        { 
+            key: 'target', 
+            label: 'Chỉ tiêu', 
+            width: baseColumnWidths[2],
+            flex: showEvaluationSection ? undefined : 1
+        },
+        { 
+            key: 'value', 
+            label: 'Giá trị', 
+            width: baseColumnWidths[3],
+            flex: showEvaluationSection ? undefined : 1
+        },
+        { 
+            key: 'unit', 
+            label: 'DVT', 
+            width: baseColumnWidths[4],
+            flex: showEvaluationSection ? undefined : 0.8
+        },
+        { 
+            key: 'progress', 
+            label: 'Tiến độ CV', 
+            width: baseColumnWidths[5],
+            flex: showEvaluationSection ? undefined : 1.2
+        },
+        { 
+            key: 'system', 
+            label: 'GT Hệ thống', 
+            width: baseColumnWidths[6],
+            flex: showEvaluationSection ? undefined : 1.2
+        },
+        { 
+            key: 'actual', 
+            label: 'GT Thực hiện', 
+            width: baseColumnWidths[7],
+            flex: showEvaluationSection ? undefined : 1.2
+        },
+        { 
+            key: 'completion', 
+            label: '% Hoàn thành', 
+            width: baseColumnWidths[8],
+            flex: showEvaluationSection ? undefined : 1.2
+        },
+        ...(showEvaluationSection && (isRound2 || isRound3)
             ? [{ key: 'phase1Score', label: 'ĐG.Lần 1', width: generateClamp(90) }]
             : []),
-        ...(isRound3 ? [{ key: 'phase2Score', label: 'ĐG.Lần 2', width: generateClamp(90) }] : []),
-        {
-            key: 'evaluatedValue',
-            label: `Giá trị đánh giá lần ${currentRound}`,
-            width: generateClamp(154),
-            isInput: true,
-        },
-        {
-            key: 'evaluatedNote',
-            label: 'Nội dung đánh giá',
-            width: generateClamp(366),
-            isInput: true,
-        },
+        ...(showEvaluationSection && isRound3 ? [{ key: 'phase2Score', label: 'ĐG.Lần 2', width: generateClamp(90) }] : []),
+        ...(showEvaluationSection ? [
+            {
+                key: 'evaluatedValue',
+                label: `Giá trị đánh giá lần ${currentRound}`,
+                width: generateClamp(154),
+                isInput: true,
+            },
+            {
+                key: 'evaluatedNote',
+                label: 'Nội dung đánh giá',
+                width: generateClamp(366),
+                isInput: true,
+            },
+        ] : []),
     ];
 
     useEffect(() => {
@@ -232,9 +366,47 @@ const KPIReview = () => {
     const handleInputChange = (itemId, field, value) =>
         console.log('Input changed:', itemId, field, value);
 
-    const handleCancel = () => console.log('Hủy clicked');
+    const handleCancel = () => {
+        history.push({
+            pathname: PATH_ROUTE.performanceList,
+        });
+    };
+
     const handleViewOverview = () => setIsPopupOverviewOpen(true);
     const handleCloseOverview = () => setIsPopupOverviewOpen(false);
+    
+    const submitInitialApi = async () => {
+        try {
+            const id = kpiReviewData?.id;
+            const response = await actionSubmitApi({
+                login: userInfo?.login,
+                id: Number(id)
+            });
+    
+            return {
+                data: response?.data?.result
+            };
+        } catch (error) {
+            return {
+                success: false,
+                error: error?.response?.data?.result?.MESSAGE
+            };
+        }
+    };
+    
+    
+    const handleInitialSubmit = async () => {
+        if (caseType === 'create' && !hasInitialSubmit) {
+            const res = await submitInitialApi();
+            console.log('res', res)
+            if (res.success) {
+                setHasInitialSubmit(true);
+            } else {
+                toastFail(res.error || "Có lỗi xảy ra");
+            }
+        }
+    };
+    
     const handleSubmit = () => {
         const action =
             currentRound === 1
@@ -243,6 +415,7 @@ const KPIReview = () => {
                 ? 'Gửi duyệt'
                 : 'Hoàn tất';
         console.log(`${action} clicked`);
+        // TODO: Thêm logic lưu đánh giá ở đây
     };
     const handleViewReport = (memberId) => console.log('Xem báo cáo clicked for member:', memberId);
 
@@ -253,8 +426,10 @@ const KPIReview = () => {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout>
+            <LoadingHelper openDialog={isLoading} />
             <Box className='kpi-review-container'>
+                {caseType}
                 <Box className='kpi-review-header'>
                     <Tooltip title={data?.reportTitle || ''} arrow>
                         <Typography variant='h5' className='report-title'>{data?.reportTitle}</Typography>
@@ -378,6 +553,7 @@ const KPIReview = () => {
                         data={data}
                         columns={columns}
                         currentRound={currentRound}
+                        showEvaluationSection={showEvaluationSection}
                         expandedDepts={expandedDepts}
                         expandedMembers={expandedMembers}
                         expandedGroups={expandedGroups}
@@ -436,15 +612,67 @@ const KPIReview = () => {
                         </Box>
                     </Box>
                     <Box className='footer-actions'>
-                        <button type='button' className='btn-cancel' onClick={handleCancel}>
-                            Huỷ
-                        </button>
-                        <button type='button' className='btn-overview' onClick={handleViewOverview}>
-                            Xem tổng quát
-                        </button>
-                        <button type='button' className='btn-submit' onClick={handleSubmit}>
-                            {getSubmitButtonText()}
-                        </button>
+                        <ButtonIconText
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 28px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Hủy'
+                            onClick={handleCancel}
+                        />
+
+                        <ButtonContainer
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 46px',
+                                height: 'auto',
+                            }}
+                            title='Submit'
+                            onClick={handleInitialSubmit}
+                        />
+
+                        <ButtonContainer
+                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                            style={{
+                                backgroundColor: '#005FAF',
+                                borderRadius: '50px',
+                                padding: '10px 46px',
+                                height: 'auto',
+                            }}
+                            title='Xem tổng quát'
+                            onClick={handleViewOverview}
+                        />
+
+                        <ButtonIconText
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 28px',
+                                background: 'transparent',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                            }}
+                            styleTitle={{
+                                color: '#005FAF',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title={getSubmitButtonText()}
+                            onClick={handleSubmit}
+                        />
+                      
                     </Box>
                 </Box>
             </Box>

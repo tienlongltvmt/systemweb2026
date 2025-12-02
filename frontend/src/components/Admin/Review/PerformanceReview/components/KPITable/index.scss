@@ -28,12 +28,15 @@
         font-size: generateClamp(14);
         font-weight: 600;
         color: #000000;
-        border-right: 1px solid rgba(0, 0, 0, 0.1);
+        // border-right: 1px solid rgba(0, 0, 0, 0.1);
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
+        flex-shrink: 1; // Cho phép shrink khi cần
         box-sizing: border-box;
+        min-width: 0; // Cho phép flex shrink
+        overflow: hidden; // Tránh nội dung tràn ra ngoài
+        text-overflow: ellipsis; // Hiển thị ... khi quá dài
 
         &:first-child {
           justify-content: flex-start;
@@ -116,15 +119,15 @@
         margin: 0;
       }
 
-      &::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background: rgba(0, 0, 0, 0.1);
-      }
+      // &::after {
+      //   content: '';
+      //   position: absolute;
+      //   right: 0;
+      //   top: 0;
+      //   bottom: 0;
+      //   width: 1px;
+      //   background: rgba(0, 0, 0, 0.1);
+      // }
     }
 
     .department-header {
@@ -136,7 +139,7 @@
     .member-header {
       background: rgba(217, 217, 217, 0.34);
       justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      // border-bottom: 1px solid rgba(0, 0, 0, 0.1);
       border-radius: 8px;
       margin-bottom: generateClamp(8);
 
@@ -194,7 +197,6 @@
       align-items: stretch;
       min-height: generateClamp(66);
       min-width: generateClamp(1540);
-
       > div {
         padding: generateClamp(12) generateClamp(8);
         font-size: generateClamp(14);
@@ -203,9 +205,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
+        flex-shrink: 1; // Cho phép shrink khi cần
         box-sizing: border-box;
         color: #151515;
+        min-width: 0; // Cho phép flex shrink
+        overflow: hidden; // Tránh nội dung tràn ra ngoài
+        text-overflow: ellipsis; // Hiển thị ... khi quá dài
+        white-space: nowrap; // Không xuống dòng
 
         &:first-child {
           text-align: left;

@@ -21,6 +21,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { commonApi } from '@services/apis/common';
 import { getPerformanceListApi, deletePerformanceApi, getDetailPerformanceApi } from '@services/apis/performanceReview';
 import PopupCreatePerformance from './PopupCreatePerformance';
+import { COMPONENT_TYPE } from '@constants/options';
 
 export default function PerformanceList() {
     const history = useHistory();
@@ -183,6 +184,12 @@ export default function PerformanceList() {
     const handleClickRow = (id, request_id, row) => {
         // TODO: Navigate to detail/preview page
         console.log('Click row:', row);
+        history.push({
+            pathname: `${PATH_ROUTE.kpiReview}/${id}`,
+            state: {
+                caseType: COMPONENT_TYPE.VIEW_DETAIL,
+            },
+        });
     };
 
     const cols = React.useMemo(
@@ -260,7 +267,7 @@ export default function PerformanceList() {
 
     const handleSubmitCreate = (data) => {
         // TODO: Navigate to create/edit page with params
-        console.log('Create performance review with data:', data);
+        console.log('handleSubmitCreate:', data);
         // history.push({
         //     pathname: `${PATH_ROUTE.createPerformanceReview}/null`,
         //     search: `?report_period_id=${data.report_period_id}&block_id=${data.block_id}`,

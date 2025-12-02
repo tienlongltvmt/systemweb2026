@@ -171,6 +171,14 @@ export const ADMIN_ROUTES = [
         component: KPIReview,
     },
     {
+        id: 1031,
+        pathRoute: `${PATH_ROUTE.kpiReview}/:id`,
+        name: 'Chi tiết đánh giá chỉ tiêu KPI',
+        exact: true,
+        module: 'admin',
+        component: KPIReview,
+    },
+    {
         id: 1028,
         pathRoute: PATH_ROUTE.personalReview,
         name: 'Kết quả đánh giá cá nhân',

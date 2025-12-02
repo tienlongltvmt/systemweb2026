@@ -245,13 +245,15 @@ export default function PopupCreatePerformance(props) {
             if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'create') {
                 console.log('result', result);
                 const recordData = result?.DATA?.record_data;
+                const caseType = result?.DATA?.case_type;
                 history.push('/request/kpi-review', {
-                    kpiReviewData: recordData
+                    kpiReviewData: recordData,
+                    caseType
                 });
                 return;
             }
 
-            // Nếu không có lỗi, tiếp tục tạo đánh giá
+            // Nếu không có lỗi, tiếp tục tạo đánh giá - case 2
             const submitData = {
                 yearly_period_id: Number(yearPeriod.id),
                 yearly_period_year: yearPeriod.data?.year,
