@@ -89,6 +89,7 @@ export default function PopupSelectYear(props) {
                 monthly_period_id: Number(monthly_period_id.id),
                 monthly_period_description:
                     monthly_period_id.label || monthly_period_id.data?.description,
+                monthly_period_data: monthly_period_id.data, // Thêm dữ liệu đầy đủ của kỳ kế hoạch
             });
     };
 
