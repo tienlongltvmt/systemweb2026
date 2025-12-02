@@ -6,7 +6,7 @@ import * as requestAssignAction from '@services/actions/requestAssign';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { planPeriod, workloadData, totalSummaryData } from './mockData';
+import { planPeriod, totalSummaryData } from './mockData';
 import AddTaskMenu from './AddTaskMenu';
 import './index.scss';
 import { generateClamp } from './constant';
@@ -621,7 +621,7 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                         }}
                     >
-                        {`${request.job_standard}h`}
+                        { (request.job_standard && !hasChildren) ? `${request.job_standard}h` : ''}
                     </Box>
                     <Box
                         style={{
@@ -809,11 +809,47 @@ export default function DetailReview() {
     };
 
     const handleEdit = () => {
-        const items = Object.values(reviewDetails).map(detail => detail.data);
-        const reassign_data = Object.values(reviewDetails).map(detail => ({
+        const items = requestAssignDetail.items.map((item) => {
+            return {
+                item_id: item.id,
+                request_id: item.request_id.id,
+                kpi_id: item.kpi_id.id,
+                report_period_id: item.report_period_id.id,
+                objective_month_item_id: item.objective_month_item_id.id
+            };
+        });
+
+        const users = requestAssignDetail.items.map((item) => {
+            return {
+                request_id: item.request_id.id,
+                user_id: item.request_id.user_id.id
+            };
+        });
+
+        const updatedItems = Object.values(reviewDetails).map(detail => detail.data);
+        const updatedUsers = Object.values(reviewDetails).map(detail => ({
             request_id: detail.data?.request_id,
             user_id: detail.user_id
         }));
+
+        if (updatedItems.length > 0) {
+            updatedItems.forEach(updated => {
+                const index = items.findIndex(item => item.request_id === updated.request_id);
+                if (index !== -1) {
+                    items[index] = { ...items[index], ...updated };
+                }
+            });
+        }
+
+        if (updatedUsers.length > 0) {
+            updatedUsers.forEach(updated => {
+                const index = users.findIndex(user => user.request_id === updated.request_id);
+                if (index !== -1) {
+                    users[index] = updated;
+                }
+            });
+        }
+
         dispatch(
             requestAssignAction.updateRequestAssign(
                 {
@@ -822,7 +858,7 @@ export default function DetailReview() {
                     params: {
                         data: {
                             items,
-                            reassign_data,
+                            reassign_data: users,
                         },
                     },
                 },
@@ -846,6 +882,24 @@ export default function DetailReview() {
     };
 
     const handelConfirm = () => {
+        if (id && mode === 'detail') {
+            const confirmCallback = () => {
+                if (history) {
+                    history.push(PATH_ROUTE.requestAssignConfig);
+                }
+            };
+
+            dispatch(
+                requestAssignAction.confirmRequestAssign(
+                    {
+                        login: userInfo?.login,
+                        id: id
+                    },
+                    confirmCallback
+                ),
+            );
+        }
+
         if (!id) {
             const items = Object.values(reviewDetails).map(detail => detail.data);
             const reassign_data = Object.values(reviewDetails).map(detail => ({
@@ -913,6 +967,49 @@ export default function DetailReview() {
                 ),
             );
         }
+
+        if (id && mode === 'edit') {
+            const items = Object.values(reviewDetails).map(detail => detail.data);
+            const reassign_data = Object.values(reviewDetails).map(detail => ({
+                request_id: detail.data?.request_id,
+                user_id: detail.user_id
+            }));
+
+            const updateCallback = (result) => {
+                if (result) {
+                    const confirmCallback = () => {
+                        if (history) {
+                            history.push(PATH_ROUTE.requestAssignConfig);
+                        }
+                    };
+
+                    dispatch(
+                        requestAssignAction.confirmRequestAssign(
+                            {
+                                login: userInfo?.login,
+                                id: result?.DATA?.record.id
+                            },
+                            confirmCallback
+                        ),
+                    );
+                }
+            };
+
+            dispatch(
+                requestAssignAction.updateRequestAssign(
+                    {
+                        login: userInfo?.login,
+                        id: id,
+                        params: {
+                            data: {
+                                items,
+                                reassign_data,
+                            },
+                        },
+                    }, updateCallback
+                ),
+            );
+        }
     };
 
     const handleDelete = () => {
@@ -928,6 +1025,24 @@ export default function DetailReview() {
                 history.push(PATH_ROUTE.requestAssignConfig);
             };
             dispatch(deleteRequestAssign(params, callback));
+        }
+    };
+
+    const navigateToEdit = () => {
+        if (id && mode === 'detail') {
+            history.push({
+                pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                search: '?mode=edit',
+                state: {
+                    componentType: COMPONENT_TYPE.EDIT,
+                    departmentInfo: {
+                        department_id: reqAssignData.department_id,
+                        department_name: reqAssignData.department_name,
+                        department_code: reqAssignData.department_code,
+                        yearly_period_year: reqAssignData.yearly_period_year,
+                    },
+                },
+            });
         }
     };
 
@@ -954,7 +1069,7 @@ export default function DetailReview() {
                                 active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
                                 inactive: { bg: '#FFEDED', color: '#EE0000', label: 'Hết hiệu lực' },
                             }[requestAssignDetail.state];
-                            
+
                             return stateConfig && (
                                 <Box
                                     style={{
@@ -1424,7 +1539,40 @@ export default function DetailReview() {
                         >
                             Đóng
                         </Box>
-                        {mode !== 'detail' && (
+                        {(mode === 'create') ? (
+                            <>
+                                <Box
+                                    onClick={() => {
+                                        handleSave();
+                                    }}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                        borderRadius: '50px',
+                                        border: '1px solid #005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: '#005FAF',
+                                    }}
+                                >
+                                    Lưu nháp
+                                </Box>
+                                <Box
+                                    onClick={() => handelConfirm()}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                        borderRadius: '50px',
+                                        background: '#005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: 'white',
+                                    }}
+                                >
+                                    Xác nhận
+                                </Box>
+                            </>
+                        ) : (mode === 'edit' && requestAssignDetail?.state === 'draft') ? (
                             <>
                                 <Box
                                     onClick={() => {
@@ -1457,25 +1605,42 @@ export default function DetailReview() {
                                     Xác nhận
                                 </Box>
 
-                                {mode === 'edit' && (
-                                    <Box
-                                        onClick={() => {
-                                            handleDelete();
-                                        }}
-                                        style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
-                                            borderRadius: '50px',
-                                            border: '1px solid #EE0000',
-                                            cursor: 'pointer',
-                                            fontSize: generateClamp(16),
-                                            fontWeight: '600',
-                                            color: '#EE0000',
-                                        }}
-                                    >
-                                        Xóa
-                                    </Box>
-                                )}
+                                <Box
+                                    onClick={() => {
+                                        handleDelete();
+                                    }}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                        borderRadius: '50px',
+                                        border: '1px solid #EE0000',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: '#EE0000',
+                                    }}
+                                >
+                                    Xóa
+                                </Box>
                             </>
+                        ) : (
+                            requestAssignDetail?.state === 'draft' && (
+                                <Box
+                                    onClick={() => {
+                                        navigateToEdit();
+                                    }}
+                                    style={{
+                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                        borderRadius: '50px',
+                                        border: '1px solid #005FAF',
+                                        cursor: 'pointer',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '600',
+                                        color: '#005FAF',
+                                    }}
+                                >
+                                    Chỉnh sửa
+                                </Box>
+                            )
                         )}
                     </Box>
                 </Box>

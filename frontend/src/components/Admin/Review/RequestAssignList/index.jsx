@@ -118,15 +118,15 @@ export default function RequestAssignList() {
         } = data;
 
         // Kiểm tra quá hạn - Nếu ngày hiện tại >= Ngày cuối cùng của kỳ kế hoạch
-        if (monthly_period_data?.to_date) {
-            const currentDate = new Date();
-            const endDate = new Date(monthly_period_data.to_date);
-            
-            if (currentDate >= endDate) {
-                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
-                return;
-            }
-        }
+        // if (monthly_period_data?.to_date) {
+        //     const currentDate = new Date();
+        //     const endDate = new Date(monthly_period_data.to_date);
+        //
+        //     if (currentDate >= endDate) {
+        //         toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+        //         return;
+        //     }
+        // }
 
         const params = {
             login: userInfo.login,
