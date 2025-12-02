@@ -37,7 +37,37 @@ const ChangeSLADialogComponent = (props) => {
     const userInfo = getUserInfoAruze();
     const deadlineDate = convertDateStringToLocal(dataNew?.deadline_date);
     const {t} = useTranslation();
-    const handleChangeSLA = (data) => {
+    const handleChangeSLA = async (data) => {
+        // Validate holiday before submit
+        try {
+            if (data?.picker_SLA) {
+                const deadlineUtc = convertDateStringLocalToISOUTC(data?.picker_SLA);
+                const validatePayload = {
+                    data: {
+                        login: userInfo.login,
+                        params: { deadline_date: deadlineUtc },
+                    },
+                    key: 'request.request',
+                    method: 'validate_deadline_date_holiday',
+                };
+                const res = await commonApi(validatePayload);
+                const result = res?.data?.result;
+                
+                if (result?.DATA?.error === true) {
+                    toastFail(result?.DATA?.message_error);
+                    return; // stop submitting action_offer_change_deadline
+                }
+                // Defensive: if API signals general ERROR
+                if (result?.RESULT === 'ERROR') {
+                    toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+                    return;
+                }
+            }
+        } catch (e) {
+            toastFail('Không kiểm tra được ngày nghỉ');
+            return;
+        }
+
         setLoadingAction(true)
         ref.current.onVisible();
         const payload = {
@@ -75,7 +105,7 @@ const ChangeSLADialogComponent = (props) => {
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title={t('dieu_chinh_sla')}
+            title='Điều chỉnh Deadline'
             handleAction={handleChangeSLA}
             showUpload={false}
             defaultWidthHeight={{overflowY: 'auto'}}

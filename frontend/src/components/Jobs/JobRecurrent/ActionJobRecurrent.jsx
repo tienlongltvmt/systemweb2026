@@ -2,7 +2,6 @@ import icons from '@assets/icon';
 import ButtonOutLine from '@commons/Button/ButtomOutline';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIcon from '@commons/Button/ButtonIcon';
-import ButtonIconText from '@commons/Button/ButtomIconText';
 import { Box, Grid } from '@material-ui/core';
 import React, { useState } from 'react';
 import useStyles from './styles';
@@ -111,28 +110,29 @@ const ActionJobRecurrent = (props) => {
 
             <Box>
                 <Grid container className={classes.container}>
-                    <ButtonIconText
-                        onClick={handExportExcell}
+                    <ButtonContainer
                         isLoading={loadingExportExcell}
-                        iconSvg={icons.iconFileXcel}
+                        onClick={handExportExcell}
                         style={{
                             backgroundColor: '#fff',
+                            width: 130,
+                            height: 44,
                             border: '1px solid #005FAF',
-                            borderRadius: '50px',
-                            width: '191px',
-                            height: 'auto',
-                            gap: 1,
-                            padding: '11px 24px',
-                            justifyContent: 'center',
+                            borderRadius: 50,
                         }}
                         styleTitle={{
                             color: '#005FAF',
-                            fontWeight: 600,
-                            fontSize: '16px',
-                            marginLeft: '8px',
                         }}
+                        preIcon={
+                            <img
+                                src={icons.fileXcel}
+                                width={24}
+                                height={24}
+                                alt="fileXcel"
+                            />
+                        }
                         title={t('xuat_file')}
-                    ></ButtonIconText>
+                    />
                 </Grid>
             </Box>
         </Box>

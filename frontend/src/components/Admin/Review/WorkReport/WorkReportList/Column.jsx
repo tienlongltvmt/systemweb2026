@@ -16,7 +16,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
-                handleEditReport(event);
+                handleEditReport(event.id);
             };
 
             const handleDelete = (event) => {
@@ -47,7 +47,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
 
     {
         id: 2,
-        title: 'Tiêu đề bảng đánh giá',
+        title: 'Tiêu đề bảng báo cáo',
         key: 'name',
         minWidth: 250,
         isSortable: false,
@@ -58,7 +58,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
 
     {
         id: 3,
-        title: 'Mã bảng đánh giá',
+        title: 'Mã bảng báo cáo',
         key: 'code',
         minWidth: 180,
         isSortable: false,
@@ -69,6 +69,17 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
 
     {
         id: 4,
+        title: 'Mã phiên bản',
+        key: 'old_version_id',
+        minWidth: 180,
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.old_version_id?.version ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 5,
         title: 'Kỳ báo cáo',
         key: 'report_period_id',
         minWidth: 150,
@@ -80,7 +91,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 5,
+        id: 6,
         title: 'Kỳ kế hoạch',
         key: 'monthly_period_id',
         minWidth: 150,
@@ -92,7 +103,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 6,
+        id: 7,
         title: 'Kỳ năm',
         key: 'yearly_period_id',
         minWidth: 120,
@@ -104,7 +115,22 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 7,
+        id: 8,
+        title: 'Loại báo cáo',
+        key: 'report_type',
+        minWidth: 150,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.report_type === 'employee' ? 'Cá nhân' : 'Đơn vị'}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 9,
         title: 'Đơn vị',
         key: 'department_id',
         minWidth: 250,
@@ -119,7 +145,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 8,
+        id: 10,
         title: 'Trạng thái',
         key: 'state',
         minWidth: 150,
@@ -131,7 +157,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 9,
+        id: 11,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 250,
@@ -159,7 +185,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 10,
+        id: 12,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 180,

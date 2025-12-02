@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Typography, TextField } from '@material-ui/core';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
-import { departmentReportData } from './mockData';
 import './index.scss';
 
 const generateClamp = (value) => {
@@ -12,23 +11,221 @@ const generateClamp = (value) => {
   return `clamp(${min}px, ${mid}, ${max}px)`;
 };
 
-const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
-    const [data, setData] = useState(departmentReportData);
+const DepartmentPerformanceReport = ({
+    isEmbedded = false,
+    kpiData,
+    reportData,
+    kpiFormData = [],
+    onKpiDataChange,
+    onCancel,
+    onSaveDraft,
+    onSubmit,
+    onApprove,
+    onDeny,
+    loading = false,
+    isFromDetail = false,
+    isNewVersion = false
+}) => {
+    const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
+
+    // Transform KPI data từ API thành table format
+    const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = [], isNewVersion = false) => {
+        // Lấy phần trăm từ reportData
+        const professionalPercent = reportData?.checkResponseData?.kpi_professional_percent || 0;
+        const personalPercent = reportData?.checkResponseData?.kpi_personal_percent || 0;
+        const managementPercent = reportData?.checkResponseData?.kpi_management_percent || 0;
+
+        const groups = [];
+
+        // Helper function để lấy existing data
+        const getExistingData = (id) => {
+            const fromFormData = existingFormData.find(item => item.id === id) || {};
+            return fromFormData;
+        };
+
+        // Map professional KPI
+        if (kpiData?.professional?.length > 0) {
+            groups.push({
+                id: 'professional',
+                groupName: `Chỉ tiêu chuyên môn (${professionalPercent}%)`,
+                items: kpiData.professional.map(item => {
+                    const existing = getExistingData(item.id);
+                    return {
+                        id: item.id,
+                        kpiName: item.name,
+                        measurementMethod: item.measurement_method || '',
+                        weight: item.assign_ratio || 0,
+                        targetValue: item.target_amount || item.assign_amount || 0,
+                        value: item.assign_amount || 0,
+                        unit: item.uom?.name || '',
+                        progress: item.progress || 0,
+                        systemValue: item.system_amount || 0,
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
+                        completionRate: item.completion_rate || 0,
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
+                        item_id: item.item_id || null
+                    };
+                })
+            });
+        }
+
+        // Map personal KPI
+        if (kpiData?.personal?.length > 0) {
+            groups.push({
+                id: 'personal',
+                groupName: `Chỉ tiêu Cá nhân (${personalPercent}%)`,
+                items: kpiData.personal.map(item => {
+                    const existing = getExistingData(item.id);
+                    return {
+                        id: item.id,
+                        kpiName: item.name,
+                        measurementMethod: item.measurement_method || '',
+                        weight: item.assign_ratio || 0,
+                        targetValue: item.target_amount || item.assign_amount || 0,
+                        value: item.assign_amount || 0,
+                        unit: item.uom?.name || '',
+                        progress: item.progress || 0,
+                        systemValue: item.system_amount || 0,
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
+                        completionRate: item.completion_rate || 0,
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
+                        item_id: item.item_id || null
+                    };
+                })
+            });
+        }
+
+        // Map management KPI
+        if (kpiData?.management?.length > 0) {
+            groups.push({
+                id: 'management',
+                groupName: `Chỉ tiêu Quản lý (${managementPercent}%)`,
+                items: kpiData.management.map(item => {
+                    const existing = getExistingData(item.id);
+                    return {
+                        id: item.id,
+                        kpiName: item.name,
+                        measurementMethod: item.measurement_method || '',
+                        weight: item.assign_ratio || 0,
+                        targetValue: item.target_amount || item.assign_amount || 0,
+                        value: item.assign_amount || 0,
+                        unit: item.uom?.name || '',
+                        progress: item.progress || 0,
+                        systemValue: item.system_amount || 0,
+                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
+                        completionRate: item.completion_rate || 0,
+                        explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
+                        item_id: item.item_id || null
+                    };
+                })
+            });
+        }
+
+        // Tính tổng định mức
+        let totalAssignedQuota = 0;
+        let totalActualQuota = 0;
+
+        groups.forEach(group => {
+            group.items.forEach(item => {
+                totalAssignedQuota += item.weight || 0;
+                totalActualQuota += item.completionRate || 0;
+            });
+        });
+
+        // Lấy thông tin nhân viên từ reportData
+        let departmentName = `${reportData?.formData?.department_name || ''}`;
+
+        return {
+            reportTitle: 'Báo cáo công việc đơn vị',
+            departmentName,
+            totalAssignedQuota,
+            totalActualQuota,
+            groups
+        };
+    };
+
+    // Transform dữ liệu khi nhận props
+    useEffect(() => {
+        if (kpiData) {
+            const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData, isNewVersion);
+            setData(transformedData);
+
+            // Gọi callback ngay sau khi transform data nếu cần thiết
+            if (onKpiDataChange && transformedData.groups.length > 0) {
+                const kpiFormDataResult = [];
+                transformedData.groups.forEach(group => {
+                    group.items.forEach(item => {
+                        kpiFormDataResult.push({
+                            id: item.id,
+                            kpi_id: item.id,
+                            actualValue: item.actualValue || 0,
+                            explanation: item.explanation || '',
+                            groupId: group.id,
+                            item_id: item.item_id || null
+                        });
+                    });
+                });
+
+                // Chỉ gọi callback nếu dữ liệu thay đổi so với kpiFormData hiện tại
+                const hasChanges = kpiFormDataResult.some((newItem, index) => {
+                    const currentItem = kpiFormData[index];
+                    return !currentItem ||
+                           newItem.actualValue !== currentItem.actualValue ||
+                           newItem.explanation !== currentItem.explanation;
+                });
+
+                if (hasChanges || kpiFormData.length === 0) {
+                    onKpiDataChange(kpiFormDataResult);
+                }
+            }
+        }
+    }, [kpiData, reportData]);
 
     const handleInputChange = (groupId, itemId, field, value) => {
-        setData(prev => ({
-            ...prev,
-            groups: prev.groups.map(group => 
-                group.id === groupId 
-                    ? {
-                        ...group,
-                        items: group.items.map(item =>
-                            item.id === itemId ? { ...item, [field]: value } : item
-                        )
-                    }
-                    : group
-            )
-        }));
+        // Validation cho field actualValue - chỉ cho phép số
+        if (field === 'actualValue') {
+            // Cho phép số thập phân, số nguyên, số âm
+            const numericRegex = /^-?\d*\.?\d*$/;
+            if (value !== '' && !numericRegex.test(value)) {
+                return; // Không update nếu không phải số
+            }
+        }
+
+        setData(prev => {
+            const newData = {
+                ...prev,
+                groups: prev.groups.map(group =>
+                    group.id === groupId
+                        ? {
+                            ...group,
+                            items: group.items.map(item =>
+                                item.id === itemId ? { ...item, [field]: value } : item
+                            )
+                        }
+                        : group
+                )
+            };
+
+            // Gọi callback để truyền dữ liệu về parent component
+            if (onKpiDataChange) {
+                const kpiFormData = [];
+                newData.groups.forEach(group => {
+                    group.items.forEach(item => {
+                        kpiFormData.push({
+                            id: item.id,
+                            kpi_id: item.id,
+                            actualValue: item.actualValue || 0,
+                            explanation: item.explanation || '',
+                            groupId: group.id,
+                            item_id: item.item_id || null
+                        });
+                    });
+                });
+                onKpiDataChange(kpiFormData);
+            }
+
+            return newData;
+        });
     };
 
     const columns = [
@@ -80,7 +277,7 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue || ''}</Typography>;
+                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
             }
         },
         {
@@ -96,7 +293,7 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
         },
         {
             key: 'unit',
-            title: 'DVT',
+            title: 'ĐVT',
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
@@ -140,12 +337,27 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
                 return (
                     <TextField
-                        value={row.actualValue || ''}
-                        onChange={(e) => handleInputChange(groupId, row.id, 'actualValue', e.target.value)}
+                        value={row.actualValue || 0}
+                        onChange={(e) => {
+                            if (!isFromDetail) {
+                                handleInputChange(groupId, row.id, 'actualValue', e.target.value);
+                            }
+                        }}
                         variant="outlined"
                         size="small"
-                        style={{ width: '100%' }}
-                        inputProps={{ style: { textAlign: 'center', fontSize: 14 } }}
+                        disabled={isFromDetail}
+                        style={{
+                            width: '100%',
+                            fontSize: 14,
+                            backgroundColor: isFromDetail ? '#f5f5f5' : 'white'
+                        }}
+                        inputProps={{
+                            style: {
+                                textAlign: 'center',
+                                fontSize: 14,
+                                color: isFromDetail ? '#999' : 'inherit'
+                            }
+                        }}
                     />
                 );
             }
@@ -175,11 +387,25 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
                 return (
                     <TextField
                         value={row.explanation || ''}
-                        onChange={(e) => handleInputChange(groupId, row.id, 'explanation', e.target.value)}
+                        onChange={(e) => {
+                            if (!isFromDetail) {
+                                handleInputChange(groupId, row.id, 'explanation', e.target.value);
+                            }
+                        }}
                         variant="outlined"
                         size="small"
-                        style={{ width: '100%' }}
-                        inputProps={{ style: { textAlign: 'center', fontSize: 14 } }}
+                        disabled={isFromDetail}
+                        style={{
+                            width: '100%',
+                            backgroundColor: isFromDetail ? '#f5f5f5' : 'white'
+                        }}
+                        inputProps={{
+                            style: {
+                                textAlign: 'center',
+                                fontSize: 14,
+                                color: isFromDetail ? '#999' : 'inherit'
+                            }
+                        }}
                     />
                 );
             }
@@ -218,6 +444,67 @@ const DepartmentPerformanceReport = ({ isEmbedded = false }) => {
                     }}
                 />
 
+            <Box className="report-footer" style={{
+                marginTop: 28,
+                padding: '20px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center'
+            }}>
+                <Box>
+                    <Typography style={{ fontSize: generateClamp(16), marginBottom: generateClamp(4) }}>
+                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: generateClamp(18) }}>{data.totalAssignedQuota}%</span>
+                    </Typography>
+                    <Typography style={{ fontSize: generateClamp(16) }}>
+                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: generateClamp(18) }}>{data.totalActualQuota}%</span>
+                    </Typography>
+                </Box>
+
+                {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny) && (
+                    <Box className='performance-footer-actions'>
+                        {onCancel && (
+                            <Box
+                                className={`btn-cancel ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onCancel}
+                            >
+                                {isFromDetail ? 'Quay lại' : 'Hủy'}
+                            </Box>
+                        )}
+                        {!isFromDetail && onSaveDraft && (
+                            <Box
+                                className={`btn-draft ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onSaveDraft}
+                            >
+                                {loading ? 'Đang lưu...' : 'Lưu nháp'}
+                            </Box>
+                        )}
+                        {!isFromDetail && onSubmit && (
+                            <Box
+                                className={`btn-submit ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onSubmit}
+                            >
+                                {loading ? 'Đang gửi...' : 'Gửi duyệt'}
+                            </Box>
+                        )}
+                        {isFromDetail && onDeny && (
+                            <Box
+                                className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onDeny}
+                            >
+                                {loading ? 'Đang xử lý...' : 'Từ chối'}
+                            </Box>
+                        )}
+                        {isFromDetail && onApprove && (
+                            <Box
+                                className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onApprove}
+                            >
+                                {loading ? 'Đang duyệt...' : 'Duyệt'}
+                            </Box>
+                        )}
+                    </Box>
+                )}
+            </Box>
         </Box>
     );
 

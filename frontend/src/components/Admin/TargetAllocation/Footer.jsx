@@ -142,13 +142,43 @@ export default function Footer({
         
         // Lấy năm từ yearly_period_id nếu có, hoặc từ current year
         let year = new Date().getFullYear();
-        if (employeeAssignDetail?.yearly_period_id?.year) {
+        
+        // Ưu tiên lấy từ queryParams (case tạo mới hoặc nâng version)
+        if (queryParams.yearly_period_name || queryParams.yearly_period_id) {
+            // Parse năm từ yearly_period_name (thường là code như "2025.01")
+            const yearlyPeriodName = queryParams.yearly_period_name || '';
+            // Thử parse từ tên kỳ năm (ví dụ: "2025" từ "2025.01" hoặc "2025")
+            const yearMatch = yearlyPeriodName.match(/^(\d{4})/);
+            if (yearMatch) {
+                year = parseInt(yearMatch[1], 10);
+            } else if (isUpgrade && upgradeData?.current_version_data?.yearly_period_id) {
+                // Nếu không parse được từ tên và là case upgrade, thử parse từ code trong upgradeData
+                if (upgradeData.current_version_data.yearly_period_id.code) {
+                    const codeMatch = upgradeData.current_version_data.yearly_period_id.code.match(/^(\d{4})/);
+                    if (codeMatch) {
+                        year = parseInt(codeMatch[1], 10);
+                    }
+                } else if (upgradeData.current_version_data.yearly_period_id.year) {
+                    year = upgradeData.current_version_data.yearly_period_id.year;
+                }
+            }
+        } else if (employeeAssignDetail?.yearly_period_id?.year) {
             year = employeeAssignDetail.yearly_period_id.year;
         } else if (employeeAssignDetail?.yearly_period_id?.code) {
             // Parse năm từ code (ví dụ: "2025" từ "2025.01")
             const yearMatch = employeeAssignDetail.yearly_period_id.code.match(/^(\d{4})/);
             if (yearMatch) {
                 year = parseInt(yearMatch[1], 10);
+            }
+        } else if (isUpgrade && upgradeData?.current_version_data?.yearly_period_id) {
+            // Fallback: lấy từ upgradeData nếu có (case upgrade)
+            if (upgradeData.current_version_data.yearly_period_id.year) {
+                year = upgradeData.current_version_data.yearly_period_id.year;
+            } else if (upgradeData.current_version_data.yearly_period_id.code) {
+                const yearMatch = upgradeData.current_version_data.yearly_period_id.code.match(/^(\d{4})/);
+                if (yearMatch) {
+                    year = parseInt(yearMatch[1], 10);
+                }
             }
         }
         
@@ -193,19 +223,27 @@ export default function Footer({
         }
 
         // Call API để tạo mới
+        const createData = {
+            code,
+            name,
+            version,
+            monthly_period_id: Number(monthlyPeriodId),
+            kpi_assign_id: Number(kpiAssignId),
+            department_id: Number(departmentId),
+            items,
+        };
+
+        // Nếu là case upgrade/copy, thêm old_version_id
+        // old_version_id luôn dùng id của phân bổ hiện tại
+        if (isUpgrade && upgradeData?.current_version_data?.id) {
+            createData.old_version_id = Number(upgradeData.current_version_data.id);
+        }
+
         dispatch(createEmployeeAssignAction({
             login: userInfo?.login,
             params: {
                 ...(isUpgrade ? { upgrade: true } : {}),
-                data: {
-                    code,
-                    name,
-                    version,
-                    monthly_period_id: Number(monthlyPeriodId),
-                    kpi_assign_id: Number(kpiAssignId),
-                    department_id: Number(departmentId),
-                    items,
-                },
+                data: createData,
             },
         }, history));
     };
@@ -284,12 +322,42 @@ export default function Footer({
             const lastTwoDigits = monthlyPeriodIdStr.slice(-2).padStart(2, '0');
             
             let year = new Date().getFullYear();
-            if (employeeAssignDetail?.yearly_period_id?.year) {
+            
+            // Ưu tiên lấy từ queryParams (case tạo mới hoặc nâng version)
+            if (queryParams.yearly_period_name || queryParams.yearly_period_id) {
+                // Parse năm từ yearly_period_name (thường là code như "2025.01")
+                const yearlyPeriodName = queryParams.yearly_period_name || '';
+                // Thử parse từ tên kỳ năm (ví dụ: "2025" từ "2025.01" hoặc "2025")
+                const yearMatch = yearlyPeriodName.match(/^(\d{4})/);
+                if (yearMatch) {
+                    year = parseInt(yearMatch[1], 10);
+                } else if (isUpgrade && upgradeData?.current_version_data?.yearly_period_id) {
+                    // Nếu không parse được từ tên và là case upgrade, thử parse từ code trong upgradeData
+                    if (upgradeData.current_version_data.yearly_period_id.code) {
+                        const codeMatch = upgradeData.current_version_data.yearly_period_id.code.match(/^(\d{4})/);
+                        if (codeMatch) {
+                            year = parseInt(codeMatch[1], 10);
+                        }
+                    } else if (upgradeData.current_version_data.yearly_period_id.year) {
+                        year = upgradeData.current_version_data.yearly_period_id.year;
+                    }
+                }
+            } else if (employeeAssignDetail?.yearly_period_id?.year) {
                 year = employeeAssignDetail.yearly_period_id.year;
             } else if (employeeAssignDetail?.yearly_period_id?.code) {
                 const yearMatch = employeeAssignDetail.yearly_period_id.code.match(/^(\d{4})/);
                 if (yearMatch) {
                     year = parseInt(yearMatch[1], 10);
+                }
+            } else if (isUpgrade && upgradeData?.current_version_data?.yearly_period_id) {
+                // Fallback: lấy từ upgradeData nếu có (case upgrade)
+                if (upgradeData.current_version_data.yearly_period_id.year) {
+                    year = upgradeData.current_version_data.yearly_period_id.year;
+                } else if (upgradeData.current_version_data.yearly_period_id.code) {
+                    const yearMatch = upgradeData.current_version_data.yearly_period_id.code.match(/^(\d{4})/);
+                    if (yearMatch) {
+                        year = parseInt(yearMatch[1], 10);
+                    }
                 }
             }
             
@@ -343,21 +411,29 @@ export default function Footer({
                 }
             };
 
+            const createData = {
+                code,
+                name,
+                version,
+                monthly_period_id: Number(monthlyPeriodId),
+                kpi_assign_id: Number(kpiAssignId),
+                department_id: Number(departmentId),
+                items,
+            };
+
+            // Nếu là case upgrade/copy, thêm old_version_id
+            // old_version_id luôn dùng id của phân bổ hiện tại
+            if (isUpgrade && upgradeData?.current_version_data?.id) {
+                createData.old_version_id = Number(upgradeData.current_version_data.id);
+            }
+
             dispatch(createEmployeeAssignAction({
                 login: userInfo?.login,
                 params: {
                     ...(isUpgrade ? { upgrade: true } : {}),
-                    data: {
-                        code,
-                        name,
-                        version,
-                        monthly_period_id: Number(monthlyPeriodId),
-                        kpi_assign_id: Number(kpiAssignId),
-                        department_id: Number(departmentId),
-                        items,
-                    },
+                    data: createData,
                 },
-            }, history, createCallback));
+            }, history, createCallback, true)); // skipDraftToast = true vì đang ở flow xác nhận
             return;
         }
 

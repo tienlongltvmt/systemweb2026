@@ -1,10 +1,11 @@
 import { ChevronRight, Search, FileText, FolderOpen } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import './index.scss';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import moment from 'moment';
+import { Tooltip } from '@material-ui/core';
 
 export const GanttSidebar = ({
   tree,
@@ -27,17 +28,66 @@ export const GanttSidebar = ({
   const renderTreeItem = (node, level = 0, index = 0) => {
     const hasChildren = node.children && node.children.length > 0;
     const isExpanded = node.isExpanded !== false;
+    const textRef = useRef(null);
+    const [showTooltip, setShowTooltip] = useState(false);
 
     // Format dates cho level >= 2 (cấp 3 trở đi)
     const formatDate = (dateStr) => {
       if (!dateStr) return '';
-      return moment(dateStr).format('DD/MM');
+      return moment(dateStr).format('DD/MM/YYYY');
     };
 
     const showDates = level >= 2;
     const dateRange = showDates && node.task 
       ? `${formatDate(node.task.startDate)} - ${formatDate(node.task.endDate)}`
       : '';
+
+    // Xử lý hiển thị text cho level >= 2 (tasks)
+    const getDisplayText = () => {
+      if (level >= 2 && node.task?.assignee) {
+        return node.task.assignee; // "Tên công việc - Tên người thực hiện"
+      }
+      return node.title;
+    };
+
+    const displayText = getDisplayText();
+
+    // Tooltip cho level >= 2: "Tên công việc full - Mã công việc - Tên người thực hiện"
+    const getTooltipText = () => {
+      if (level >= 2 && node.task?.assignee && node.title) {
+        // node.title = "Mã công việc - Tên công việc"
+        // node.task.assignee = "Tên công việc - Tên người thực hiện"
+        // Extract mã công việc từ title
+        const workCode = node.title.split(' - ')[0]; // Lấy mã công việc
+        return `${displayText} - ${workCode}`;
+      }
+      return displayText;
+    };
+
+    const tooltipText = getTooltipText();
+
+    // Check xem text có bị overflow không
+    useEffect(() => {
+      if (textRef.current) {
+        const isOverflowing = textRef.current.scrollWidth > textRef.current.clientWidth;
+        setShowTooltip(isOverflowing);
+      }
+    }, [displayText]);
+
+    const content = (
+      <div 
+        ref={textRef}
+        className={`item-title ${node.type === 'group' ? 'bold' : ''}`} 
+        style={{
+          overflow: 'hidden',
+          textOverflow: 'ellipsis',
+          whiteSpace: 'nowrap',
+          flex: showDates ? '0 1 auto' : 1
+        }}
+      >
+        {displayText}
+      </div>
+    );
 
     return (
       <div key={node.id} className="tree-item">
@@ -70,6 +120,7 @@ export const GanttSidebar = ({
             gap: '8px'
           }}>
             <div 
+              ref={textRef}
               className={`item-title ${node.type === 'group' ? 'bold' : ''}`} 
               style={{
                 overflow: 'hidden',
@@ -77,9 +128,9 @@ export const GanttSidebar = ({
                 whiteSpace: 'nowrap',
                 flex: showDates ? '0 1 auto' : 1
               }}
-              title={showDates ? `${node.title} (${dateRange})` : node.title}
+              title={showTooltip ? tooltipText : ''}
             >
-              {node.title}
+              {displayText}
             </div>
             {showDates && dateRange && (
               <div style={{ 

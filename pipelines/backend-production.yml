@@ -3,16 +3,16 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 pool:
-  name: 'dev-superapp-vm-sea-02'
+  name: 'prod-superapp-vm-sea-02'
 
 trigger:
   branches:
     include:
-    - test
+    - master
   paths:
     include:
     - backend
-    - pipelines/backend-test.yml
+    - pipelines/backend-production.yml
 
 resources:
 - repo: self
@@ -22,13 +22,14 @@ variables:
   #===============================
   # Service Connections
   #===============================
-  dockerRegistryServiceConnection: devsuperappcrsea01
-  kubernetesServiceEndpoint: dev-superapp-aks-sea-01
+  dockerRegistryServiceConnection: prodsuperappcrsea01
+  kubernetesServiceEndpoint: prod-superapp-aks-sea-01
+
   #===============================
   # Build Variables
   #===============================
-  imageRepository: 'myewh/test/backend'
-  containerRegistry: 'devsuperappcrsea01.azurecr.io'
+  imageRepository: 'myewh/prod/backend'
+  containerRegistry: 'prodsuperappcrsea01.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/backend/Dockerfile'
   buildContext: '$(Build.SourcesDirectory)/backend'
   certName: 'DigiCertGlobalRootCA.crt.pem'
@@ -41,11 +42,14 @@ stages:
   - job: Build
     displayName: Build
     steps:
+    - checkout: self
+      persistCredentials: true
     - task: Bash@3
       inputs:
         targetType: 'inline'
         script: |
           sed -i 's/PSQLCERT/$(certName)/g' $(buildContext)/Dockerfile && cat $(buildContext)/Dockerfile
+          sed -i 's/devsuperappcrsea01/prodsuperappcrsea01/g' $(buildContext)/Dockerfile && cat $(buildContext)/Dockerfile
     - task: Docker@2
       displayName: Build and push an image to container registry
       inputs:
@@ -57,13 +61,37 @@ stages:
         tags: |
           $(tag)
           latest
+    - script: |
+        echo "Using tag: $(tag)"
+
+        git config user.email "cloudops02@eurowindow-holding.com"
+        git config user.name "Azure DevOps CI"
+
+        echo "Current commit:"
+        git rev-parse HEAD
+
+        # Nếu tag đã tồn tại thì xoá rồi tạo lại (tuỳ nhu cầu)
+        if git rev-parse "refs/tags/release-$(tag)" >/dev/null 2>&1; then
+          echo "Tag release-$(tag) đã tồn tại, xoá và tạo lại..."
+          git tag -d "release-$(tag)"
+          git push origin :refs/tags/release-$(tag)
+        fi
+
+        echo "Tạo tag: release-$(tag)"
+        git tag -a "release-$(tag)" -m "CI tag release-$(tag) from build $(Build.BuildId)"
+
+        echo "Push tag lên origin"
+        git push origin "release-$(tag)"
+      displayName: 'Create and push Git tag'
+      env:
+        SYSTEM_ACCESSTOKEN: $(System.AccessToken)
 - stage: Deploy
   displayName: Deploy stage
   dependsOn: Build
   jobs:
   - deployment: deploy
-    displayName: Deploy to test environment
-    environment: test
+    displayName: Deploy to production environment
+    environment: production
     strategy:
       runOnce:
         deploy:
@@ -74,6 +102,15 @@ stages:
             continueOnError: true
             inputs:
               command: set
-              namespace: myewh-test
-              arguments: image deployment/myewhbe myewhbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              namespace: myewg
+              arguments: image deployment/myewgbe myewgbe=$(containerRegistry)/$(imageRepository):$(tag) --record
+              kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)
+          - task: Kubernetes@1
+            name: change_image_tag_job
+            displayName: 'Change image tag/version job'
+            continueOnError: true
+            inputs:
+              command: set
+              namespace: myewg
+              arguments: image deployment/myewgbejob myewgbejob=$(containerRegistry)/$(imageRepository):$(tag) --record
               kubernetesServiceEndpoint: $(kubernetesServiceEndpoint)

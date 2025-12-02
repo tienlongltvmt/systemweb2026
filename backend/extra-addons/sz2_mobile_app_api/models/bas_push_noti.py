@@ -10,7 +10,11 @@ from pymongo import MongoClient
 from xml.sax.saxutils import unescape
 from google.oauth2 import service_account
 from google.auth.transport.requests import Request
+import firebase_admin
+from firebase_admin import credentials, messaging
+import logging
 
+_logger = logging.getLogger(__name__)
 
 
 class MailMail(models.Model):
@@ -190,6 +194,23 @@ class BasPushNoti(models.Model):
                 if rule_id and action_type == 'reminder_group':
                     domain.extend([('rule_id', '=', rule_id), ('is_unactive', '=', False)])
                 template_ids = self.env['mail.template'].sudo().search(domain)
+                try:
+                    service_account_info = {
+                        "type": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_TYPE'),
+                        "project_id": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_PROJECT_ID'),
+                        "private_key_id": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_PRIVATE_KEY_ID'),
+                        "private_key": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_PRIVATE_KEY'),
+                        "client_email": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_CLIENT_EMAIL'),
+                        "client_id": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_CLIENT_ID'),
+                        "auth_uri": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_AUTH_URI'),
+                        "token_uri": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_TOKEN_URI'),
+                        "auth_provider_x509_cert_url": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_AUTH_PROVIDER_X509_CERT_URL'),
+                        "client_x509_cert_url": self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.FIREBASE_CREDENTIALS_CLIENT_X509_CERT_URL')
+                    }
+                    cred = credentials.Certificate(service_account_info)
+                    firebase_admin.initialize_app(cred)
+                except Exception as e:
+                    _logger.error(f"Failed to initialize Firebase Admin SDK: {e}")
                 for template_id in template_ids:
                     bas_type_value = dict(template_id._fields['bas_type'].selection)
                     if template_id:
@@ -205,17 +226,17 @@ class BasPushNoti(models.Model):
                         to_day = datetime.now()
                         message_title = value.get('subject', 'Notifications')
                         message_body = value.get('body_html', bas_type_value.get(template_id.bas_type, False))
-                        server_key = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_server_key')
+                        # server_key = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_server_key')
                         # push_service = FCMNotification(api_key=server_key)
                         # declare push service information
-                        server_infor_str = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_server_info')
-                        access_token = self.get_access_token(server_infor_str)
-                        headers = {
-                            "Authorization": f"Bearer {access_token}",
-                            "Content-Type": "application/json; UTF-8",
-                        }
-                        project_id = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_project_id')
-                        url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
+                        #server_infor_str = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_server_info')
+                        #access_token = self.get_access_token(server_infor_str)
+                        #headers = {
+                        #    "Authorization": f"Bearer {access_token}",
+                        #    "Content-Type": "application/json; UTF-8",
+                        #}
+                        #project_id = self.env['ir.config_parameter'].sudo().get_param('sz2_mobile_app_api.firebase_project_id')
+                        #url = f"https://fcm.googleapis.com/v1/projects/{project_id}/messages:send"
                         
                         db = client[mongo_db]
                         for user_id in list_users:
@@ -274,20 +295,43 @@ class BasPushNoti(models.Model):
                                 collection = db[mongo_collection]
                                 noti_mongo = collection.insert_one(mongoData)
                                 data.update({'_id': str(noti_mongo.inserted_id)})
+                                send_failed = False
                                 try:
                                     for token in list_device_token:
-                                        response = requests.post(url, headers=headers, json={
-                                            "message": {
-                                                "token": token,
-                                                "notification": {
-                                                    "title": message_title,
-                                                    "body": message_body
-                                                },
-                                                "data": data
-                                            }
-                                        })
+                                        #response = requests.post(url, headers=headers, json={
+                                        #    "message": {
+                                        #        "token": token,
+                                        #        "notification": {
+                                        #            "title": message_title,
+                                        #            "body": message_body
+                                        #        },
+                                        #        "data": data
+                                        #    }
+                                        #})
+                                        if not firebase_admin._apps:
+                                            _logger.info("Firebase Admin SDK was not initialized. Skipping notification.")
+                                            continue
+                                        try:
+                                            _logger.info(f"Sending Firebase notification to token: {token}")
+                                            message_data =  {
+                                                    "token": token,
+                                                    "notification": messaging.Notification(
+                                                        title=message_title,
+                                                        body=message_body
+                                                    ),
+                                                    "data": data
+                                                }
+                                            message = messaging.Message(**message_data)
+                                            response = messaging.send(message)
+                                            _logger.info(f"Firebase Message ID of {message_title}: {response}")
+                                        except Exception as e:
+                                            _logger.error(f"Firebase Error sending {message_title}: {e}")
+                                            send_failed = True
                                     # result = push_service.notify_multiple_devices(registration_ids=list_device_token, message_title=message_title, message_body=message_body, data_message=data)
                                 except:
+                                    send_failed = True
+                                
+                                if send_failed:
                                     myquery = {
                                         "_id": noti_mongo.inserted_id,
                                     }

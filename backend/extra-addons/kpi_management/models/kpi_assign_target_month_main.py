@@ -502,6 +502,7 @@ class KPIAssignTargetMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         from_date_str = filter_conditions.get('from_date', False)
         to_date_str = filter_conditions.get('to_date', False)
@@ -517,6 +518,9 @@ class KPIAssignTargetMonthMain(models.Model):
             domain.extend([('monthly_period_id', 'in', monthly_period_ids)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
+        if yearly_period_id:
+            domain.extend(
+                [('monthly_period_id.yearly_period_id', '=', yearly_period_id)])
         if create_uid:
             domain.extend([('create_uid', 'in', create_uid)])
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()

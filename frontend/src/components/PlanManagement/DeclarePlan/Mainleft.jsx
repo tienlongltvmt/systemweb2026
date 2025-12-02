@@ -21,7 +21,7 @@
  */
 
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { Box, Typography, Collapse } from '@material-ui/core';
+import { Box, Typography, Collapse, Tooltip } from '@material-ui/core';
 import { icons } from '@assets/index';
 import getIconByType from '@helpers/DisplayIconByType';
 import { getUserInfoAruze } from '@commons/storage';
@@ -531,11 +531,26 @@ export default function Mainleft(props) {
                                        !job.item_create_uid.id || 
                                        job.item_create_uid.id === userInfo?.uid;
         
+        // Logic kéo thả dựa trên source_item_id và isNewJobDrag:
+        // - Nếu isNewJobDrag = true => luôn cho phép kéo (task được kéo từ ListWork)
+        // - Nếu source_item_id khác false => không cho kéo thả
+        // - Nếu source_item_id là false:
+        //   + Nếu user hiện tại là item_create_uid => cho kéo thả
+        //   + Nếu user hiện tại không phải item_create_uid => không cho kéo thả
+        const isNewJobDrag = job.isNewJobDrag === true; // Task được kéo từ ListWork (bên phải)
+        const sourceItemIdIsFalse = job.source_item_id === false;
+        const hasSourceItemId = !sourceItemIdIsFalse;
+        
         // Disable kéo thả nếu:
         // 1. Parent bị disabled HOẶC
-        // 2. Không phải CREATE mode VÀ không phải người tạo
+        // 2. (KHÔNG phải isNewJobDrag) VÀ (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
-        const isDisabled = isParentDisabled || (!isCreateMode && !isCreatedByCurrentUser);
+        // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
+        const isDisabled = isParentDisabled || 
+                          (!isNewJobDrag && (
+                              hasSourceItemId || 
+                              (sourceItemIdIsFalse && !isCreateMode && !isCreatedByCurrentUser)
+                          ));
 
         const tooltipText = formatTaskTooltip(job);
         
@@ -685,58 +700,66 @@ export default function Mainleft(props) {
                             src={getIconByType(job?.type)}
                             alt={job?.type || '#'}
                             style={{ 
-                                flexShrink: 0, 
-                                cursor: 'pointer'
+                                flexShrink: 0
                             }}
-                            onClick={() => getDetailWork(job)}
                         />
 
-                        <Box
-                            onClick={() => getDetailWork(job)}
-                            onTouchEnd={(e) => {
-                                e.stopPropagation();
-                                getDetailWork(job);
-                            }}
-                            style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                flex: 1,
-                                cursor: isDisabled ? 'not-allowed' : 'pointer'
-                            }}
-                        >
-                            <Typography 
-                                style={{ 
-                                    color: isDisabled ? '#515E71' : '#005FAF',
-                                    fontWeight: 500,
-                                    fontSize: '12px',
-                                    flexShrink: 0
-                                }}
-                            >
-                                {job?.name}
-                            </Typography>
-                            <span 
-                                style={{
-                                    display: 'inline-flex',
-                                    width: '4px',
-                                    height: '4px',
-                                    background: isDisabled ? '#515E71' : '#677383',
-                                    borderRadius: '50%',
-                                    flexShrink: 0
-                                }}
-                            ></span>
-                            <Typography 
-                                style={{ 
-                                    color: isDisabled ? '#515E71' : '#677383',
-                                    fontSize: '12px',
-                                    flex: 1,
-                                    wordBreak: 'break-word'
-                                }}
-                                title={job?.name_request}
-                            >
-                                {job?.name_request}
-                            </Typography>
-                        </Box>
+                        {(() => {
+                            const workName = job?.name_request || '';
+                            const implementer = job?.user_id?.name || '';
+                            
+                            // Tạo displayText: chỉ nối với " - " nếu cả 2 đều có giá trị
+                            let displayText = '';
+                            if (workName && implementer) {
+                                displayText = `${workName} - ${implementer}`;
+                            } else if (workName) {
+                                displayText = workName;
+                            } else if (implementer) {
+                                displayText = implementer;
+                            }
+                            
+                            const needsTruncate = displayText.length > 50;
+
+                            // Tạo tooltipText: chỉ nối với " - " những phần có giá trị
+                            const tooltipParts = [];
+                            if (workName) tooltipParts.push(workName);
+                            if (job?.name) tooltipParts.push(job.name);
+                            if (implementer) tooltipParts.push(implementer);
+                            const tooltipText = tooltipParts.join(' - ');
+
+                            return (
+                                <Box
+                                    onClick={() => getDetailWork(job)}
+                                    onTouchEnd={(e) => {
+                                        e.stopPropagation();
+                                        getDetailWork(job);
+                                    }}
+                                    style={{
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '4px',
+                                        flex: 1,
+                                        cursor: isDisabled ? 'not-allowed' : 'pointer',
+                                        overflow: 'hidden'
+                                    }}
+                                >
+                                    <Typography 
+                                        style={{ 
+                                            color: isDisabled ? '#515E71' : '#005FAF',
+                                            fontWeight: 500,
+                                            fontSize: '12px',
+                                            overflow: 'hidden',
+                                            textOverflow: 'ellipsis',
+                                            whiteSpace: 'nowrap',
+                                            maxWidth: '100%'
+                                        }}
+                                        title={needsTruncate ? tooltipText : ''}
+                                    >
+                                        {needsTruncate ? `${displayText.substring(0, 50)}...` : displayText}
+                                    </Typography>
+                                </Box>
+                            );
+                        })()}
                     </Box>
                 </Box>
 

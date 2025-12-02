@@ -480,6 +480,10 @@ const TableTargetAllocation = forwardRef(
                     if (targetValueNum === 0) {
                         // Nếu giá trị = 0, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
+                        // Tính tổng số checkbox được checked
+                        if (isKpiAssigned) {
+                            totalAssigned += 1;
+                        }
                     } else {
                         // Nếu giá trị > 0, hiển thị số lượng giao
                         const numericAmount = 
@@ -491,13 +495,65 @@ const TableTargetAllocation = forwardRef(
                     }
                 });
 
-                // Lấy giá trị từ cột "Giá trị" (item?.amount) để hiển thị trong cột "% Hoàn thành"
-                // Parse giá trị từ API để hiển thị (giữ nguyên format như trong API)
-                rowData.total = targetValue; // Lấy giá trị từ item?.amount (cột "Giá trị" ở bên trái)
+                // Lấy tổng giá trị đã giao (totalAssigned) để hiển thị trong cột "Tổng giá trị"
+                rowData.total = totalAssigned;
+                // Lưu targetValue để tính warning trong PopupOverview
+                rowData.targetValue = targetValue;
 
                 rows.push(rowData);
             });
         });
+
+        // Thêm row "Chỉ tiêu cá nhân" trước row "Định mức công việc chuyên môn"
+        const personalTargetRowData = {
+            id: 'personal_target_row',
+            kpiName: 'Chỉ tiêu cá nhân',
+            total: '', // Không hiển thị tổng cho row này
+        };
+
+        employees?.forEach((emp) => {
+            const empId = emp?.id ?? emp?.code;
+            const managerFieldName = `employee_type_manager_${empId}`;
+            const employeeFieldName = `employee_type_employee_${empId}`;
+            
+            const isManager = allFormValues[managerFieldName] || false;
+            const isEmployee = allFormValues[employeeFieldName] || false;
+            
+            // Hiển thị loại chỉ tiêu
+            let displayValue = '';
+            if (isManager && isEmployee) {
+                displayValue = 'Quản lý, Nhân viên';
+            } else if (isManager) {
+                displayValue = 'Quản lý';
+            } else if (isEmployee) {
+                displayValue = 'Nhân viên';
+            }
+            
+            personalTargetRowData[`emp_${empId}`] = displayValue;
+        });
+
+        rows.push(personalTargetRowData);
+
+        // Thêm row "Định mức công việc chuyên môn" vào cuối
+        const jobNormRowData = {
+            id: 'job_norm_row',
+            kpiName: 'Định mức công việc chuyên môn',
+            total: '', // Không hiển thị tổng cho row này
+        };
+
+        employees?.forEach((emp) => {
+            const empId = emp?.id ?? emp?.code;
+            const jobNormFieldName = `job_norm_${empId}`;
+            const jobNormValue = allFormValues[jobNormFieldName];
+            
+            // Hiển thị giá trị định mức, nếu không có thì để trống
+            jobNormRowData[`emp_${empId}`] = 
+                jobNormValue != null && jobNormValue !== '' && jobNormValue !== undefined
+                    ? Number(jobNormValue)
+                    : '';
+        });
+
+        rows.push(jobNormRowData);
 
         return {
             columns: employeeColumns,
@@ -635,7 +691,7 @@ const TableTargetAllocation = forwardRef(
                                         Trọng số
                                     </TypographySystem>
                                 </TableCell>
-                                <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
+                                {/* <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
                                         tag='p'
@@ -643,7 +699,7 @@ const TableTargetAllocation = forwardRef(
                                     >
                                         Chỉ tiêu
                                     </TypographySystem>
-                                </TableCell>
+                                </TableCell> */}
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -787,7 +843,7 @@ const TableTargetAllocation = forwardRef(
                                                         </TableCell>
 
                                                         {/* Chỉ tiêu */}
-                                                        <TableCell className='ta-td-cell'>
+                                                        {/* <TableCell className='ta-td-cell'>
                                                             <TypographySystem
                                                                 variant='label'
                                                                 tag='p'
@@ -797,7 +853,7 @@ const TableTargetAllocation = forwardRef(
                                                                     ? `${item.assign_amount}%`
                                                                     : ''}
                                                             </TypographySystem>
-                                                        </TableCell>
+                                                        </TableCell> */}
 
                                                         {/* Giá trị */}
                                                         <TableCell className='ta-td-cell'>

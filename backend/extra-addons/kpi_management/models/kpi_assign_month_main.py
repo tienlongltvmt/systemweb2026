@@ -672,6 +672,7 @@ class KPIAssignMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         assign_target = filter_conditions.get('assign_target', False)
         from_date_str = filter_conditions.get('from_date', False)
@@ -691,6 +692,9 @@ class KPIAssignMonthMain(models.Model):
         if assign_target:
             domain.extend(
                 [('assign_target', '=', assign_target)])
+        if yearly_period_id:
+            domain.extend(
+                [('monthly_period_id.yearly_period_id', '=', yearly_period_id)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
         if create_uid:
@@ -740,6 +744,7 @@ class KPIAssignMonthMain(models.Model):
             'request_id': {
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -778,7 +783,7 @@ class KPIAssignMonthMain(models.Model):
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
-        request_vals['name_request'] = f"Tờ trình phê duyệt {self.name}"
+        request_vals['name_request'] = f"Phê duyệt Bảng giao chỉ tiêu (KPI) {self.department_id.name} {self.monthly_period_id.description}/{self.yearly_period_id.description}"
         request_vals['kpi_assign_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
         request.action_start()

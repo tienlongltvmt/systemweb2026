@@ -34,6 +34,7 @@ const OtherInformation = ({
     register,
     getValues,
     handleChangeFilterProfile,
+    clearErrors,
 }) => {
     const { t } = useTranslation();
     const classes = useStyles();
@@ -46,6 +47,8 @@ const OtherInformation = ({
     const collapseVuotcap = watch('collapseVuotcap');
     const collapseGiaTri = watch('collapseGiaTri');
     const collapseNganSach = watch('collapseNganSach');
+    const typeId = watch('type_id');
+    const isFund = watch('is_fund');
 
     const [isSearching, setIsSearching] = useState(false);
     const [listReason, setListReason] = useState([]);
@@ -238,6 +241,35 @@ const OtherInformation = ({
     const isShowCheckBox = useMemo(() => {
         return dataServiceId?.label?.includes('08');
     }, [dataServiceId]);
+
+    // Kiểm tra is_fund để ẩn/hiện checkbox "Bổ sung ngân sách"
+    const shouldShowBudgetSupplement = useMemo(() => {
+        // Lấy is_fund từ form hoặc từ type_id
+        if (isFund !== undefined && isFund !== null) {
+            return isFund === true;
+        }
+        // Fallback: lấy từ type_id nếu có
+        if (typeId?.is_fund !== undefined) {
+            return typeId.is_fund === true;
+        }
+        if (typeId?.data?.is_fund !== undefined) {
+            return typeId.data.is_fund === true;
+        }
+        return false;
+    }, [isFund, typeId]);
+
+    // Reset checkbox và các giá trị liên quan khi is_fund = false
+    useEffect(() => {
+        if (!shouldShowBudgetSupplement && collapseNganSach) {
+            setValue('collapseNganSach', false);
+            setValue('fund_reason_id1', null);
+            setValue('short_name', '');
+            setValue('budget_lines', []);
+            clearErrors('budget_lines');
+            clearErrors('fund_reason_id1');
+            clearErrors('short_name');
+        }
+    }, [shouldShowBudgetSupplement, collapseNganSach, setValue, clearErrors]);
 
     const dataItem = [];
 
@@ -577,22 +609,23 @@ const OtherInformation = ({
                 </Box>
             )}
 
-            {/* bo sung ngan sach */}
-            <Box className={classes.columnItem}>
-                <FormControlLabel
-                    className={classes.checkedCustom}
-                    register='collapseNganSach'
-                    label={t('bo_sung_ngan_sach')}
-                    control={
-                        <Checkbox
-                            checked={!!collapseNganSach}
-                            onChange={(e) => {
-                                const isChecked = e.target.checked;
-                                setValue('collapseNganSach', isChecked);
-                            }}
-                        />
-                    }
-                />
+            {/* bo sung ngan sach - Chỉ hiển thị khi is_fund = true */}
+            {shouldShowBudgetSupplement && (
+                <Box className={classes.columnItem}>
+                    <FormControlLabel
+                        className={classes.checkedCustom}
+                        register='collapseNganSach'
+                        label={t('bo_sung_ngan_sach')}
+                        control={
+                            <Checkbox
+                                checked={!!collapseNganSach}
+                                onChange={(e) => {
+                                    const isChecked = e.target.checked;
+                                    setValue('collapseNganSach', isChecked);
+                                }}
+                            />
+                        }
+                    />
                 <Collapse in={collapseNganSach} timeout={200} className={classes.columnItemChild}>
                     <Grid container spacing={2}>
                         <Grid md={6} item xs={12}>
@@ -705,7 +738,8 @@ const OtherInformation = ({
                         <span className='largeText'>{parseMoney(totalAdvance)} đ</span>
                     </Box>
                 </Collapse>
-            </Box>
+                </Box>
+            )}
         </Box>
     );
 };

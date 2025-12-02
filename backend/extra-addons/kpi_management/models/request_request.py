@@ -16,6 +16,32 @@ class RequestRequest(models.Model):
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc", default=0)
 
+    def get_display_request_progress(self):
+        self.ensure_one()
+        request_progress = 0
+        if not self.child_ids:
+            if self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
+                request_progress = 100
+            elif self.status in ['flag_cancel', 'flag_reject']:
+                request_progress = 0
+            else:
+                request_progress = self.request_progress
+        else:
+            total_percent = 0
+            for child in self.child_ids:
+                total_percent += child.get_display_request_progress()
+            if total_percent > 0:
+                request_progress = round(total_percent/len(self.child_ids))
+        return request_progress
+
+    def _prepare_request_update_vals(self, api_vals):
+        update_vals = super(RequestRequest, self)._prepare_request_update_vals(api_vals)
+        if 'expect_work_result' in api_vals:
+            update_vals['expect_work_result'] = api_vals['expect_work_result']
+        if 'request_progress' in api_vals:
+            update_vals['request_progress'] = api_vals['request_progress']
+        return update_vals
+
     def get_request_detail_data(self, get_children=False, limit_recs=False):
         data = super(RequestRequest, self).get_request_detail_data(get_children, limit_recs)
         data.update(expect_work_result=self.expect_work_result or '')
