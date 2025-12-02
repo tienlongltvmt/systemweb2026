@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Box } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';
 import { useLocation, useHistory } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import MainLayout from '@commons/MainLayout';
+import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -95,7 +97,6 @@ export default function DepartmentReport() {
     const history = useHistory();
     const { control } = useForm();
     const [activeTab, setActiveTab] = useState('work');
-    const [loading, setLoading] = useState(false);
 
     // Data states
     const [reportData, setReportData] = useState(null);
@@ -113,6 +114,14 @@ export default function DepartmentReport() {
     const [selectedPerson, setSelectedPerson] = useState(null);
     const [personalOptions, setPersonalOptions] = useState([]);
     const [canApprove, setCanApprove] = useState(false);
+    const [loading, setLoading] = useState(false);
+
+    // State cho modal xác nhận
+    const [confirmModal, setConfirmModal] = useState({
+        open: false,
+        type: '', // 'submit', 'deny', 'approve'
+        message: ''
+    });
 
     // Hàm khởi tạo kpiFormData từ kpiData
     const initializeKpiFormData = (kpiData, isFromEdit = false, isNewVersion = false) => {
@@ -378,7 +387,7 @@ export default function DepartmentReport() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Báo cáo công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc đơn vị' },
             ])
         );
@@ -874,6 +883,54 @@ export default function DepartmentReport() {
         { className: 'summary-note', content: null },
     ];
 
+    // Functions xử lý modal confirmation
+    const showConfirmModal = (type, message) => {
+        setConfirmModal({
+            open: true,
+            type,
+            message
+        });
+    };
+
+    const hideConfirmModal = () => {
+        setConfirmModal({
+            open: false,
+            type: '',
+            message: ''
+        });
+    };
+
+    // Wrapper functions cho các actions với confirmation
+    const handleSubmitWithConfirm = () => {
+        showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+    };
+
+    const handleDenyWithConfirm = () => {
+        showConfirmModal('deny', 'Bạn đã chắc chắn muốn Từ chối báo cáo?');
+    };
+
+    const handleApproveWithConfirm = () => {
+        showConfirmModal('approve', 'Bạn đã chắc chắn muốn Duyệt báo cáo?');
+    };
+
+    // Function xử lý confirm action
+    const handleConfirmAction = async () => {
+        const { type } = confirmModal;
+        hideConfirmModal();
+
+        try {
+            if (type === 'submit') {
+                await handleSubmit();
+            } else if (type === 'deny') {
+                await handleDeny();
+            } else if (type === 'approve') {
+                await handleApprove();
+            }
+        } catch (error) {
+            // Error handling đã được xử lý trong từng function riêng
+        }
+    };
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
@@ -979,13 +1036,13 @@ export default function DepartmentReport() {
                                 <>
                                     <Box
                                         className={`btn-deny ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleDeny}
+                                        onClick={loading ? null : handleDenyWithConfirm}
                                     >
                                         {loading ? 'Đang xử lý...' : 'Từ chối'}
                                     </Box>
                                     <Box
                                         className={`btn-approve ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleApprove}
+                                        onClick={loading ? null : handleApproveWithConfirm}
                                     >
                                         {loading ? 'Đang duyệt...' : 'Duyệt'}
                                     </Box>
@@ -1004,9 +1061,9 @@ export default function DepartmentReport() {
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
                                 onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
-                                onSubmit={!location.state?.isFromDetail ? handleSubmit : null}
-                                onApprove={location.state?.isFromDetail && canApprove ? handleApprove : null}
-                                onDeny={location.state?.isFromDetail && canApprove ? handleDeny : null}
+                                onSubmit={!location.state?.isFromDetail ? handleSubmitWithConfirm : null}
+                                onApprove={location.state?.isFromDetail && canApprove ? handleApproveWithConfirm : null}
+                                onDeny={location.state?.isFromDetail && canApprove ? handleDenyWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
@@ -1021,6 +1078,47 @@ export default function DepartmentReport() {
                     </>
                 )}
             </Box>
+
+            {/* Modal xác nhận */}
+            <CommonDialog
+                open={confirmModal.open}
+                onClose={hideConfirmModal}
+                nameDialog=''
+                title='Xác nhận'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmAction,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: hideConfirmModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        {confirmModal.message}
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

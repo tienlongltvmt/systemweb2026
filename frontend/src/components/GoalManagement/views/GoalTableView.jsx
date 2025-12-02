@@ -538,71 +538,25 @@ export default function GoalTableView(props) {
                                 ? row.yearGoal
                                 : [{ title: '', code: '', months: {} }];
                             
-                            // Flatten tất cả mục tiêu tháng thành các row riêng biệt
-                            const flattenedRows = [];
-                            goals.forEach((goal, gi) => {
-                                const monthGoalsList = [];
-                                // Duyệt qua tất cả tháng và lấy mục tiêu tháng
+                            // Tính rowSpan cho CNNV (tổng số mục tiêu năm)
+                            const cnnvRowSpan = goals.length;
+                            
+                            return goals.map((goal, gi) => {
+                                const isFirstRowOfCnnv = gi === 0;
+                                const isLastRowOfCnnv = gi === goals.length - 1;
+                                
+                                // Tạo monthGoalsList cho tất cả các tháng trong mục tiêu năm này
+                                // Mỗi tháng có thể có nhiều mục tiêu tháng, nhưng ta chỉ hiển thị tất cả trên cùng 1 row
+                                const monthGoalsMap = {};
                                 months.forEach((month) => {
                                     if (goal.months && goal.months[month.number] && goal.months[month.number].length > 0) {
-                                        goal.months[month.number].forEach((monthGoal) => {
-                                            monthGoalsList.push({
-                                                monthNumber: month.number,
-                                                monthGoal: monthGoal
-                                            });
-                                        });
+                                        // Lấy tất cả mục tiêu tháng của tháng này
+                                        monthGoalsMap[month.number] = goal.months[month.number];
                                     }
                                 });
                                 
-                                // Nếu không có mục tiêu tháng, vẫn tạo 1 row để hiển thị mục tiêu năm (hoặc row trống nếu không có)
-                                if (monthGoalsList.length === 0) {
-                                    flattenedRows.push({
-                                        goal: goal,
-                                        goalIndex: gi,
-                                        monthGoalsList: []
-                                    });
-                                } else {
-                                    // Mỗi mục tiêu tháng = 1 row
-                                    monthGoalsList.forEach((item) => {
-                                        flattenedRows.push({
-                                            goal: goal,
-                                            goalIndex: gi,
-                                            monthGoalsList: [item]
-                                        });
-                                    });
-                                }
-                            });
-                            
-                            // HIỂN THỊ TẤT CẢ ROWS, kể cả khi không có mục tiêu năm hoặc mục tiêu tháng
-                            // Không filter bất kỳ row nào để đảm bảo hiển thị tất cả tasks (CHA và CON)
-                            const validFlattenedRows = flattenedRows;
-                            
-                            // Tính rowSpan cho CNNV (tổng số row của CNNV này)
-                            const cnnvRowSpan = validFlattenedRows.length;
-                            
-                            // Tính rowSpan cho từng mục tiêu năm
-                            const yearGoalRowSpans = {};
-                            goals.forEach((goal, gi) => {
-                                const monthGoalsCount = Object.values(goal.months || {}).reduce((sum, monthGoals) => {
-                                    return sum + (Array.isArray(monthGoals) ? monthGoals.length : 0);
-                                }, 0);
-                                yearGoalRowSpans[gi] = monthGoalsCount > 0 ? monthGoalsCount : 1;
-                            });
-                            
-                            return validFlattenedRows.map((flatRow, fri) => {
-                                const isFirstRowOfCnnv = fri === 0;
-                                const isLastRowOfCnnv = fri === validFlattenedRows.length - 1;
-                                const isFirstRowOfYearGoal = flatRow.goalIndex !== undefined && 
-                                    validFlattenedRows.findIndex(r => r.goalIndex === flatRow.goalIndex) === fri;
-                                
-                                // Tính row cuối cùng của rowSpan cho mục tiêu năm này
-                                const lastRowOfYearGoalSpan = isFirstRowOfYearGoal 
-                                    ? fri + yearGoalRowSpans[flatRow.goalIndex] - 1 
-                                    : -1;
-                                const isLastRowOfYearGoalSpan = lastRowOfYearGoalSpan === validFlattenedRows.length - 1;
-                                
                                 return (
-                                    <TableRow key={`${i}-${fri}`}>
+                                    <TableRow key={`${i}-${gi}`}>
                                         {/* Cột CNNV - merge cell cho tất cả row trong cùng CNNV */}
                                         {isFirstRowOfCnnv ? (
                                             <TableCell
@@ -613,7 +567,7 @@ export default function GoalTableView(props) {
                                                     width: showMonths ? '180px' : '50%',
                                                     minWidth: showMonths ? '180px' : '50%',
                                                     maxWidth: showMonths ? '180px' : '50%',
-                                                    borderBottom: '1px solid #e3e3e3',
+                                                    borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
                                                     borderRight: '1px solid #e3e3e3',
                                                     verticalAlign: 'top',
                                                     padding: '12px',
@@ -655,92 +609,91 @@ export default function GoalTableView(props) {
                                             </TableCell>
                                         ) : null}
 
-                                        {/* Mục tiêu năm - merge cell cho tất cả row trong cùng mục tiêu năm, border dashed trừ borderRight (ngăn cách với Kỳ kế hoạch) và borderBottom nếu rowSpan kết thúc ở row cuối của CNNV */}
-                                        {isFirstRowOfYearGoal ? (
-                                            <TableCell
-                                                rowSpan={yearGoalRowSpans[flatRow.goalIndex]}
-                                                className={showMonths ? 'goal-table-sticky-col-2' : ''}
-                                                style={{
-                                                    fontFamily: 'Inter',
-                                                    width: showMonths ? '300px' : '50%',
-                                                    minWidth: showMonths ? '300px' : '50%',
-                                                    maxWidth: showMonths ? '300px' : '50%',
-                                                    borderBottom: isLastRowOfYearGoalSpan ? '1px solid #e3e3e3' : '1px dashed #e3e3e3', // Nét liền nếu rowSpan kết thúc ở row cuối của CNNV
-                                                    borderRight: '1px solid #e3e3e3', // Nét liền để ngăn cách với Kỳ kế hoạch
-                                                    verticalAlign: 'top',
-                                                    padding: '12px',
-                                                    fontSize: '14px',
-                                                    fontWeight: 400,
-                                                    color: '#000000',
-                                                    lineHeight: '150%',
-                                                }}
-                                            >
-                                                {(flatRow.goal.title || flatRow.goal.code) ? (
-                                                    <Box className={classes.goalBox}>
-                                                        <Typography 
-                                                            variant='body2'
-                                                            style={{
-                                                                fontFamily: 'Inter',
-                                                                fontSize: '14px',
-                                                                fontWeight: 400,
-                                                                color: '#000000',
-                                                                lineHeight: '150%',
-                                                                letterSpacing: '0px',
-                                                                display: '-webkit-box',
-                                                                WebkitLineClamp: 3,
-                                                                WebkitBoxOrient: 'vertical',
-                                                                overflow: 'hidden',
-                                                                textOverflow: 'ellipsis',
-                                                                wordBreak: 'break-word'
-                                                            }}
-                                                            title={flatRow.goal.code ? `${flatRow.goal.title} - ${flatRow.goal.code}` : flatRow.goal.title}
-                                                        >
-                                                            {flatRow.goal.title}
-                                                        </Typography>
-                                                    </Box>
-                                                ) : null}
-                                            </TableCell>
-                                        ) : null}
+                                        {/* Mục tiêu năm - mỗi mục tiêu năm = 1 row */}
+                                        <TableCell
+                                            className={showMonths ? 'goal-table-sticky-col-2' : ''}
+                                            style={{
+                                                fontFamily: 'Inter',
+                                                width: showMonths ? '300px' : '50%',
+                                                minWidth: showMonths ? '300px' : '50%',
+                                                maxWidth: showMonths ? '300px' : '50%',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
+                                                borderRight: '1px solid #e3e3e3',
+                                                verticalAlign: 'top',
+                                                padding: '12px',
+                                                fontSize: '14px',
+                                                fontWeight: 400,
+                                                color: '#000000',
+                                                lineHeight: '150%',
+                                            }}
+                                        >
+                                            {(goal.title || goal.code) ? (
+                                                <Box className={classes.goalBox}>
+                                                    <Typography 
+                                                        variant='body2'
+                                                        style={{
+                                                            fontFamily: 'Inter',
+                                                            fontSize: '14px',
+                                                            fontWeight: 400,
+                                                            color: '#000000',
+                                                            lineHeight: '150%',
+                                                            letterSpacing: '0px',
+                                                            display: '-webkit-box',
+                                                            WebkitLineClamp: 3,
+                                                            WebkitBoxOrient: 'vertical',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis',
+                                                            wordBreak: 'break-word'
+                                                        }}
+                                                        title={goal.code ? `${goal.title} - ${goal.code}` : goal.title}
+                                                    >
+                                                        {goal.title}
+                                                    </Typography>
+                                                </Box>
+                                            ) : null}
+                                        </TableCell>
 
-                                        {/* Các tháng - border dashed, nhưng borderBottom là solid nếu là row cuối của CNNV */}
+                                        {/* Các tháng - tất cả các tháng hiển thị trên cùng 1 row */}
                                         {showMonths && months.map((month) => {
-                                            // Tìm mục tiêu tháng tương ứng với tháng này
-                                            const monthGoalItem = flatRow.monthGoalsList.find(
-                                                item => item.monthNumber === month.number
-                                            );
+                                            // Lấy tất cả mục tiêu tháng của tháng này (có thể có nhiều)
+                                            const monthGoals = monthGoalsMap[month.number] || [];
                                             
                                             return (
                                                 <TableCell
                                                     key={month.number}
                                                     className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
                                                     style={{ 
-                                                        borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3', // Nét liền nếu là row cuối của CNNV
+                                                        borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
                                                         borderRight: '1px dashed #e3e3e3',
                                                         ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
                                                     }}
                                                 >
-                                                    {monthGoalItem ? (
-                                                        <Box className={classes.goalBox}>
-                                                            <Typography 
-                                                                variant='body2'
-                                                                style={{
-                                                                    fontFamily: 'Inter',
-                                                                    fontSize: '14px',
-                                                                    fontWeight: 400,
-                                                                    color: '#000000',
-                                                                    lineHeight: '150%',
-                                                                    letterSpacing: '0px',
-                                                                    display: '-webkit-box',
-                                                                    WebkitLineClamp: 3,
-                                                                    WebkitBoxOrient: 'vertical',
-                                                                    overflow: 'hidden',
-                                                                    textOverflow: 'ellipsis',
-                                                                    wordBreak: 'break-word'
-                                                                }}
-                                                                title={monthGoalItem.monthGoal.tooltip || monthGoalItem.monthGoal.title}
-                                                            >
-                                                                {monthGoalItem.monthGoal.title}
-                                                            </Typography>
+                                                    {monthGoals.length > 0 ? (
+                                                        <Box display="flex" flexDirection="column" gap="6px">
+                                                            {monthGoals.map((monthGoal, mgi) => (
+                                                                <Box key={mgi} className={classes.goalBox}>
+                                                                    <Typography 
+                                                                        variant='body2'
+                                                                        style={{
+                                                                            fontFamily: 'Inter',
+                                                                            fontSize: '14px',
+                                                                            fontWeight: 400,
+                                                                            color: '#000000',
+                                                                            lineHeight: '150%',
+                                                                            letterSpacing: '0px',
+                                                                            display: '-webkit-box',
+                                                                            WebkitLineClamp: 3,
+                                                                            WebkitBoxOrient: 'vertical',
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            wordBreak: 'break-word'
+                                                                        }}
+                                                                        title={monthGoal.tooltip || monthGoal.title}
+                                                                    >
+                                                                        {monthGoal.title}
+                                                                    </Typography>
+                                                                </Box>
+                                                            ))}
                                                         </Box>
                                                     ) : (
                                                         <span style={{ color: '#999', fontSize: '14px' }}></span>

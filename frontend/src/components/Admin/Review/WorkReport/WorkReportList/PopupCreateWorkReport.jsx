@@ -330,7 +330,6 @@ export default function PopupCreateWorkReport(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    // org_level: 3,
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
