@@ -175,11 +175,20 @@ export default function ObjectiveDetailView() {
             }
             
             // Load list mission function
-            // Cần truyền objective_id để lấy đầy đủ data (bao gồm cả CON)
+            // Kiểm tra xem có phải đi từ detail request không
+            const isFromDetailRequest = stateData.backUrl && stateData.backUrl.startsWith('/request/detail');
+            
             if (serviceId) {
+                // Nếu đi từ detail request, không truyền objective_id và include_objectives
+                // Nếu đi từ màn khác (create/edit), truyền objective_id và include_objectives để lấy đầy đủ data
                 const params = {
                     login: userInfo.login,
-                    params: {
+                    params: isFromDetailRequest ? {
+                        filter_conditions: {
+                            keyword: '',
+                            service_ids: serviceIds,
+                        },
+                    } : {
                         objective_id: id && id !== 'null' ? Number(id) : false,
                         include_objectives: true,
                         filter_conditions: {
