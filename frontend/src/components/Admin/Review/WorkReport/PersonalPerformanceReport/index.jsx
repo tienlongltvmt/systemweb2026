@@ -338,7 +338,7 @@ const PersonalPerformanceReport = ({
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
                 return (
                     <TextField
-                        value={row.actualValue || ''}
+                        value={row.actualValue || 0}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
