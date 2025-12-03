@@ -15,6 +15,7 @@ class KPIReportMonthMain(models.Model):
 
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('sent', _('Chờ duyệt')),
+                                        ('reject', _('Từ chối')),
                                         ('approve', _('Duyệt'))],
                              default='draft', index=True,
                              string=_('Trạng thái'))
@@ -64,6 +65,7 @@ class KPIReportMonthMain(models.Model):
             'action_delete',
             'action_submit',
             'action_approve',
+            'action_reject',
             'action_update',
             'get_list',
         ])
@@ -86,6 +88,8 @@ class KPIReportMonthMain(models.Model):
             'action_submit': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_approve': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_reject': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_update': [
                 'kpi_management.res_permissions_kpi_report_setting'],
@@ -271,6 +275,7 @@ class KPIReportMonthMain(models.Model):
                         'id': kpi_item.kpi_id.id,
                         'name': kpi_item.kpi_id.kpi_name or '',
                         'code': kpi_item.kpi_id.kpi_code or '',
+                        'formula': kpi_item.kpi_id.formula or '',
                         'assign_ratio': 0,  # todo compute Trọng số
                         'target_amount': 0,  # todo compute Chỉ tiêu giao
                         'assign_amount': 0,  # todo compute giá trị giao
@@ -321,6 +326,12 @@ class KPIReportMonthMain(models.Model):
             'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
+            "user_id": {
+                "id": request.user_id.id or 0,
+                "name": request.user_id.name or '',
+                'avatar': request.user_id.get_avatar_url(),
+                'email': request.user_id.email,
+            },
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
@@ -428,6 +439,7 @@ class KPIReportMonthMain(models.Model):
             'id': kpi.id,
             'name': kpi.kpi_name or '',
             'code': kpi.kpi_code or '',
+            'formula': kpi.formula or '',
             'ratio': kpi.ratio,
             'completion_rate': 0,  # todo compute % hoàn thành
         }
@@ -606,6 +618,7 @@ class KPIReportMonthMain(models.Model):
                     'id': kpi_item.kpi_id.id,
                     'name': kpi_item.kpi_id.kpi_name or '',
                     'code': kpi_item.kpi_id.kpi_code or '',
+                    'formula': kpi_item.kpi_id.formula or '',
                     'assign_ratio': 0,  # todo compute Trọng số
                     'target_amount': 0,  # todo compute Chỉ tiêu giao
                     'assign_amount': 0,  # todo compute giá trị giao
@@ -635,6 +648,11 @@ class KPIReportMonthMain(models.Model):
         data['kpi_personal_percent'] = 10 #todo
         data['kpi_management_percent'] = 10 #todo
         data['kpi_professional_percent'] = 80 #todo
+        employee_reports_summary = []
+        if self.report_type == 'department':
+            members = self.department_id.member_ids
+            employee_reports_summary = self.get_employee_reports(self.report_period_id.id, members)
+        data['employee_reports_summary'] = employee_reports_summary
         return data
 
     def action_delete(self, record_id):
@@ -680,6 +698,48 @@ class KPIReportMonthMain(models.Model):
             'state': 'approve',
         })
         return self.id
+
+    def action_reject(self):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'sent':
+            raise ValidationError(
+                'Chỉ có thể Từ chối bản ghi ở trạng thái Chờ duyệt!')
+
+        self.write({
+            'state': 'reject',
+        })
+        return self.id
+
+    def get_employee_reports(self, report_period_id, members):
+        employee_reports_summary = []
+        employee_reports = self.search([('employee_id', 'in', members.ids),
+                                        ('report_type', '=', 'employee'),
+                                        ('report_period_id', '=',
+                                         report_period_id)])
+        for member in members:
+            has_report = False
+            for report in employee_reports:
+                if report.employee_id.id == member.id:
+                    employee_reports_summary.append({
+                        'report_id': report.id,
+                        'employee_id': report.employee_id.id,
+                        'employee_name': report.employee_id.name or '',
+                        'employee_code': report.employee_id.barcode or '',
+                        'report_state': report.state,
+                    })
+                    has_report = True
+                    break
+            if not has_report:
+                employee_reports_summary.append({
+                    'report_id': 0,
+                    'employee_id': member.id,
+                    'employee_name': member.name or '',
+                    'employee_code': member.barcode or '',
+                    'report_state': '',
+                })
+        return employee_reports_summary
 
     def action_update(self, data, submit=False):
         if self.state != 'draft':
