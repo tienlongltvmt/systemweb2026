@@ -375,7 +375,10 @@ export default function TargetAllocation() {
                     periodName={
                         !id 
                             ? finalQueryParams.period_name 
-                            : (employeeAssignDetail?.monthly_period_id?.description || '')
+                            : [
+                                employeeAssignDetail?.monthly_period_id?.description,
+                                employeeAssignDetail?.yearly_period_id?.code
+                              ].filter(Boolean).join(', ')
                     }
                     departmentName={
                         !id 
