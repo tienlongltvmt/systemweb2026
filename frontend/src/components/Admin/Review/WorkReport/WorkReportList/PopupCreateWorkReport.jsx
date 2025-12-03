@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
@@ -71,6 +71,7 @@ export default function PopupCreateWorkReport(props) {
         reset,
         watch,
         handleSubmit,
+        setValue,
     } = useForm({
         mode: 'onSubmit',
         reValidateMode: 'onChange',
@@ -89,6 +90,25 @@ export default function PopupCreateWorkReport(props) {
     const selectedReportType = watch('reportType');
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
+
+    // useEffect để reset các field khi kỳ năm thay đổi
+    useEffect(() => {
+        // Reset kỳ kế hoạch và kỳ báo cáo khi thay đổi kỳ năm
+        setValue('planPeriod', null);
+        setValue('reportPeriod', null);
+    }, [selectedYearPeriod?.id, setValue]);
+
+    // useEffect để reset field đơn vị/cá nhân khi thay đổi loại báo cáo
+    useEffect(() => {
+        // Reset cả hai field để đảm bảo không có conflict
+        setValue('unit', null);
+        setValue('employee', null);
+    }, [selectedReportType?.code, setValue]);
+
+    // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
+    useEffect(() => {
+        setValue('reportPeriod', null);
+    }, [selectedPlanPeriod?.id, setValue]);
 
     // Build params cho Kỳ kế hoạch (monthly period) - theo format FilterKpi.jsx
     const buildPlanParams = useMemo(() => {
@@ -150,14 +170,14 @@ export default function PopupCreateWorkReport(props) {
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
         if (reportType.code === 'department' && unit) {
             submitData.department_id = Number(unit.id);
-            submitData.department_name = unit.label || unit.data?.name;
+            submitData.department_name = unit.data?.name || unit.label;
             submitData.department_code = unit.data?.code || unit.code;
         }
 
         // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"
         if (reportType.code === 'personal' && employee) {
             submitData.employee_id = Number(employee.id);
-            submitData.employee_name = employee.label || employee.data?.name;
+            submitData.employee_name = employee.data?.name || employee.label;
             submitData.employee_code = employee.data?.code || employee.code;
         }
 
@@ -310,7 +330,6 @@ export default function PopupCreateWorkReport(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    // org_level: 3,
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',

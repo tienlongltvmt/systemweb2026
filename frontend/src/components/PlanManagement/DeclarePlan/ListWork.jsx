@@ -351,16 +351,37 @@ export default function ListWork(props) {
 
 
     /**
-     * Kiểm tra xem có draftRequests không (có công việc đã kéo thả chưa lưu)
-     * @returns {boolean} true nếu có draftRequests
+     * Kiểm tra xem có công việc đã kéo từ ListWork sang mục tiêu nhưng chưa lưu không
+     * Chỉ hiển thị dialog khi có công việc mới kéo thả (isNewJobDrag: true) chưa lưu
+     * @returns {boolean} true nếu có công việc đã kéo thả chưa lưu
      */
     const hasDraftRequests = () => {
         if (!draftRequests || typeof draftRequests !== 'object') return false;
         
-        // Kiểm tra xem có ít nhất 1 monthItemId có requests không
+        // Helper: Kiểm tra đệ quy xem có request nào có isNewJobDrag: true không
+        const hasNewJobDrag = (requests) => {
+            if (!Array.isArray(requests)) return false;
+            
+            return requests.some(request => {
+                // Check chính request này
+                if (request.isNewJobDrag === true) return true;
+                
+                // Check children đệ quy
+                if (request.children && Array.isArray(request.children) && request.children.length > 0) {
+                    return hasNewJobDrag(request.children);
+                }
+                
+                return false;
+            });
+        };
+        
+        // Kiểm tra xem có ít nhất 1 monthItemId có requests với isNewJobDrag: true không
         return Object.keys(draftRequests).some(monthItemId => {
             const monthRequests = draftRequests[monthItemId];
-            return Array.isArray(monthRequests) && monthRequests.length > 0;
+            if (!Array.isArray(monthRequests) || monthRequests.length === 0) return false;
+            
+            // Chỉ return true nếu có ít nhất 1 request có isNewJobDrag: true
+            return hasNewJobDrag(monthRequests);
         });
     };
 
@@ -418,6 +439,17 @@ export default function ListWork(props) {
      * @param {number} requestId - ID của request cha
      */
     const handleCreateSubRequest = (requestId) => {
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không navigate
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
             state: {

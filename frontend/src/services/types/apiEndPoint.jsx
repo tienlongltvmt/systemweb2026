@@ -437,6 +437,31 @@ export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assi
 // Xóa bảng giao
 export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
 
+// Danh sách công việc
+export const API_GET_REQUEST_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_request_list`;
+
+// Danh sách nhân viên
+export const API_GET_EMPLOYEE_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_list`;
+
+// Danh sách chỉ tiêu giao cho công việc
+export const API_GET_KPI_EMPLOYEE_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_kpi_employee_list`;
+
+// Tạo bảng giao việc
+export const API_KPI_ACTION_CREATE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_create`;
+
+// Cập nhật bảng giao việc
+export const API_KPI_ACTION_UPDATE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_update`;
+
+// Xác nhận bảng giao việc
+export const API_KPI_ACTION_CONFIRM = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_confirm`;
+
+// Danh sách bảng giao việc
+export const API_GET_REQUEST_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_list`;
+export const API_CHECK_CREATE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/check_create`;
+export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_detail`;
+export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
+
+
 // Báo cáo công việc
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
 export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;

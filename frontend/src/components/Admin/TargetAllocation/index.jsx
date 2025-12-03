@@ -242,6 +242,7 @@ export default function TargetAllocation() {
                         id: item.employee_id.id,
                         name: item.employee_id.name || '',
                         code: item.employee_id.code || '',
+                        work_email: item.employee_id.work_email || '',
                         is_manager: item.is_manager_kpi || false,
                         position: item.employee_id.position || {},
                     });
@@ -263,6 +264,7 @@ export default function TargetAllocation() {
                     id: emp.id,
                     name: emp.name || '',
                     code: emp.code || '',
+                    work_email: emp.work_email || '',
                     is_manager: emp.is_manager || false,
                     position: emp.position || {},
                 }))
@@ -373,15 +375,31 @@ export default function TargetAllocation() {
                     periodName={
                         !id 
                             ? finalQueryParams.period_name 
-                            : (employeeAssignDetail?.monthly_period_id?.description || '')
+                            : [
+                                employeeAssignDetail?.monthly_period_id?.description,
+                                employeeAssignDetail?.yearly_period_id?.code
+                              ].filter(Boolean).join(', ')
                     }
                     departmentName={
                         !id 
                             ? finalQueryParams.department_name 
                             : (employeeAssignDetail?.department_id?.name || '')
                     }
-                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.version || '') : ''}
-                    versionCode={id ? (employeeAssignDetail?.version || '') : ''}
+                    copyVersion={
+                        id 
+                            ? (employeeAssignDetail?.old_version_id?.version || '') 
+                            : (upgradeData?.current_version_data?.old_version_id?.version || '')
+                    }
+                    versionCode={
+                        id 
+                            ? (employeeAssignDetail?.version || '') 
+                            : (upgradeData?.current_version_data?.version || '')
+                    }
+                    kpiAssignVersion={
+                        id 
+                            ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || '')
+                    }
                 />
 
                 <Box className='wrap-content'>
