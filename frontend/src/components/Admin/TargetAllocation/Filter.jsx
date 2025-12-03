@@ -11,7 +11,7 @@ export default function Filter({
     departmentName = '', 
     copyVersion = '', 
     versionCode = '',
-    kpiAssignVersion = ''
+    kpiAssignName = ''
 }) {
     const { control, setValue, getValues } = useForm({
         resolver: yupResolver(),
@@ -20,7 +20,7 @@ export default function Filter({
             department: departmentName,
             copyVersion: copyVersion,
             versionCode: versionCode,
-            kpiAssign: kpiAssignVersion,
+            kpiAssign: kpiAssignName,
         },
     });
 
@@ -38,10 +38,10 @@ export default function Filter({
         if (versionCode) {
             setValue('versionCode', versionCode);
         }
-        if (kpiAssignVersion !== undefined) {
-            setValue('kpiVersion', kpiAssignVersion);
+        if (kpiAssignName !== undefined) {
+            setValue('kpiAssign', kpiAssignName);
         }
-    }, [periodName, departmentName, copyVersion, versionCode, kpiAssignVersion, setValue]);
+    }, [periodName, departmentName, copyVersion, versionCode, kpiAssignName, setValue]);
 
     return (
         <Box className='filter-area'>
@@ -136,33 +136,10 @@ export default function Filter({
                 />
             </Box>
 
-            <Box flex={1.5} style={{ minWidth: 280 }}>
-                <TextFieldDefault
-                    title='Phiên bản bảng giao KPI đơn vị'
-                    control={control}
-                    name='kpiVersion'
-                    defaultValue={''}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                        whiteSpace: 'nowrap',
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                    }}
-                    inputStyle={{
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                    }}
-                    error={''}
-                    disabled
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                />
+            <Box flex={1}>
+                <div style={{ color: '#151515', fontSize: 14, marginTop: 24 }}>
+                    {kpiAssignName}
+                </div>
             </Box>
         </Box>
     );

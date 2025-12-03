@@ -263,7 +263,7 @@ function* actionCreateEmployeeAssign(action) {
 // Update Employee Assign
 function* actionUpdateEmployeeAssign(action) {
     try {
-        const { params, history, callback, skipUpdateToast } = action.payload;
+        const { params, history, callback } = action.payload;
         const response = yield call(updateEmployeeAssignApi, params);
         
         if (!response || response instanceof Error || !response.status) {
@@ -275,10 +275,7 @@ function* actionUpdateEmployeeAssign(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                // Chỉ hiển thị toast "Lưu nháp thành công" nếu không skip (không ở flow xác nhận)
-                if (!skipUpdateToast) {
-                    toastSuccess('Lưu nháp thành công');
-                }
+                toastSuccess('Lưu nháp thành công');
                 yield put(updateEmployeeAssignSuccess(data.result));
                 
                 // Gọi callback nếu có (để chuyển sang mode view)
@@ -319,7 +316,7 @@ function* actionConfirmEmployeeAssign(action) {
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Thêm mới bảng giao chỉ tiêu cá nhân thành công');
+                toastSuccess('Xác nhận thành công');
                 yield put(confirmEmployeeAssignActionSuccess(data.result));
                 
                 if (callback) {

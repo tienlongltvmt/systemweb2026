@@ -24,7 +24,6 @@ const NumberField = ({
     placeholder = '',
     disabled = false,
     defaultValue = '',
-    max,
 }) => {
     const classes = useStyles();
 
@@ -82,8 +81,6 @@ const NumberField = ({
                     },
                 }}
                 inputProps={{
-                    min: 0,
-                    max: max,
                     style: {
                         textAlign: center ? 'center' : 'left',
                         cursor: disabled ? 'auto' : 'text',
@@ -92,27 +89,6 @@ const NumberField = ({
                 }}
                 style={{
                     border: 'none',
-                }}
-                onKeyDown={(e) => {
-                    if (e.key === '-' || e.key === '+' || e.key === 'e' || e.key === 'E') {
-                        e.preventDefault();
-                    }
-                }}
-                onInput={(e) => {
-                    const value = e.target.value;
-                    // Chặn số âm
-                    if (value && parseFloat(value) < 0) {
-                        e.target.value = inputProps.value || '';
-                        return;
-                    }
-                    // Chặn số lớn hơn max (nếu có max)
-                    if (max !== undefined && value && parseFloat(value) > max) {
-                        e.target.value = inputProps.value || '';
-                        return;
-                    }
-                }}
-                onChange={(e) => {
-                    inputProps.onChange(e.target.value);
                 }}
             />
         </Box>

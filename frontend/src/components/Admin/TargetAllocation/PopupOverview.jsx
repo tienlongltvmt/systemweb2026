@@ -11,7 +11,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
     const { columns, rows } = data;
 
     // Hàm helper để kiểm tra và trả về message warning
-    const getWarningMessage = (targetValue, totalValue, kpiType) => {
+    const getWarningMessage = (targetValue, totalValue) => {
         const parseValue = (val) => {
             if (!val || val === '') return 0;
             const cleanVal = String(val).replace(/%/g, '').trim();
@@ -23,17 +23,11 @@ export default function PopupOverview({ isOpen, onClose, data }) {
         const totalValueNum = parseValue(totalValue);
 
         if (targetValueNum > 0 && totalValueNum >= 0) {
-            // KPI thuận (positive): giá trị càng cao càng tốt
-            if (kpiType === 'positive') {
-                if (totalValueNum < targetValueNum) {
-                    return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
-                }
+            if (targetValueNum < totalValueNum) {
+                return 'Giá trị hiện tại đang cao hơn Giá trị giao';
             }
-            // KPI nghịch (negative): giá trị càng thấp càng tốt
-            else if (kpiType === 'negative') {
-                if (totalValueNum > targetValueNum) {
-                    return 'Giá trị hiện tại đang cao hơn Giá trị giao';
-                }
+            if (targetValueNum > totalValueNum) {
+                return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
             }
         }
 
@@ -41,8 +35,8 @@ export default function PopupOverview({ isOpen, onClose, data }) {
     };
 
     // Hàm helper để kiểm tra nếu có warning
-    const shouldShowWarning = (targetValue, totalValue, kpiType) => {
-        return getWarningMessage(targetValue, totalValue, kpiType) !== null;
+    const shouldShowWarning = (targetValue, totalValue) => {
+        return getWarningMessage(targetValue, totalValue) !== null;
     };
     
     const fixedColumns = [
@@ -131,7 +125,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                     row.targetValue && 
                                     row.id && 
                                     row.id.startsWith('kpi_') &&
-                                    shouldShowWarning(row.targetValue, cellValue, row.kpiType);
+                                    shouldShowWarning(row.targetValue, cellValue);
 
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
@@ -146,7 +140,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                             >
                                                 <span>{displayValue}</span>
                                                 <Box
-                                                    title={getWarningMessage(row.targetValue, cellValue, row.kpiType)}
+                                                    title={getWarningMessage(row.targetValue, cellValue)}
                                                     style={{ transform: 'translateY(3px)' }}
                                                 >
                                                     <svg
