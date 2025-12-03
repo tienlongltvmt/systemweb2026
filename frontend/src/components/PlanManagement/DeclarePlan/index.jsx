@@ -56,7 +56,9 @@ export default function DeclarePlan() {
     const history = useHistory();
     
     // id lấy từ url
-    const { id } = useParams();
+    const { id: rawId } = useParams();
+    // Clean id: loại bỏ phần query string nếu có (ví dụ: "294?jobId=688217" -> "294")
+    const id = rawId ? rawId.split('?')[0] : rawId;
 
     // Lấy query params từ URL
     const queryParams = new URLSearchParams(location.search);
@@ -555,9 +557,6 @@ export default function DeclarePlan() {
                     // Call API để lấy monthly_period detail
                     const periodResponse = await getMonthlyPeriodListApi({
                         login: userInfo?.login,
-                        params: {
-                            filter_conditions: {}
-                        }
                     });
 
                     const periodResult = periodResponse?.data?.result;
