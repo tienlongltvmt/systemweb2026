@@ -140,35 +140,61 @@ export default function DetailReview() {
         const parentMap = {};
         const rootTasks = [];
 
+        // First pass: build taskMap and identify parents that exist as full objects
         requests.forEach((task) => {
             taskMap[task.id] = {
-                ...task, children: [], level: 1, type: 'task',
+                ...task, children: [], level: 1, type: task.type || 'task',
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
             };
+        });
+
+        // Second pass: build parent structure
+        requests.forEach((task) => {
             if (task.parent?.id && !parentMap[task.parent.id]) {
-                parentMap[task.parent.id] = {
-                    id: task.parent.id,
-                    name: task.parent.name,
-                    name_request: task.parent.name_request,
-                    type: 'cms',
-                    display_type: 'cms',
-                    children: [],
-                    level: 0,
-                };
+                // Check if parent exists as a full object in requests
+                const parentTask = taskMap[task.parent.id];
+                if (parentTask) {
+                    // Parent exists with full info
+                    parentMap[task.parent.id] = {
+                        ...parentTask,
+                        children: [],
+                        level: 0,
+                        type: 'cms',
+                        display_type: 'cms',
+                    };
+                } else {
+                    // Parent doesn't exist, create placeholder
+                    parentMap[task.parent.id] = {
+                        id: task.parent.id,
+                        name: task.parent.name,
+                        name_request: task.parent.name_request,
+                        type: 'cms',
+                        display_type: 'cms',
+                        children: [],
+                        level: 0,
+                    };
+                }
             }
         });
 
+        // Third pass: assign children
         requests.forEach((task) => {
             if (task.parent?.id) {
-                parentMap[task.parent.id].children.push(taskMap[task.id]);
+                // Skip if this task is also a parent (already in parentMap)
+                if (!parentMap[task.id]) {
+                    parentMap[task.parent.id].children.push(taskMap[task.id]);
+                }
             } else {
-                rootTasks.push({ ...taskMap[task.id], level: 0 });
+                // Root task (no parent)
+                if (!parentMap[task.id]) {
+                    rootTasks.push({ ...taskMap[task.id], level: 0 });
+                }
             }
         });
 
+        // Calculate dates for parents without full info
         Object.values(parentMap).forEach((parent) => {
-            if (parent.children.length > 0) {
-                parent.type = 'cms';
+            if (parent.children.length > 0 && !parent.date_assigned) {
                 const dates = parent.children
                     .filter((child) => child.date_assigned && child.deadline_date)
                     .map((child) => ({
@@ -345,6 +371,7 @@ export default function DetailReview() {
                                     : null,
                         };
                     });
+                    console.log('POKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
@@ -607,7 +634,11 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                             fontWeight: '400',
                             marginLeft: generateClamp(16),
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                         }}
+                        title={request.name_request || request.name}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -729,7 +760,13 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                             fontWeight: '500',
                             marginLeft: generateClamp(16),
+                            marginRight: generateClamp(16),
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            flex: 1,
                         }}
+                        title={monthItem.obj_month_item_name}
                     >
                         {monthItem.obj_month_item_name}
                     </Box>
@@ -1107,6 +1144,7 @@ export default function DetailReview() {
                     <Box
                         style={{
                             minWidth: generateClamp(753),
+                            maxWidth: generateClamp(753),
                             background: 'white',
                             borderRadius: '12px',
                             padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(
