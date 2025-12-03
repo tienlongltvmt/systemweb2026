@@ -279,16 +279,6 @@ export default function Footer({
             }
         }
 
-        // Validate warnings (Chưa giao đủ chỉ tiêu)
-        if (tableRef?.current?.validateWarnings) {
-            const warnings = tableRef.current.validateWarnings();
-            
-            if (warnings.length > 0) {
-                toastFail('Chưa giao đủ chỉ tiêu');
-                return;
-            }
-        }
-
         // Nếu ở mode view, call API confirm
         if (isViewMode && id) {
             const params = {
@@ -477,7 +467,7 @@ export default function Footer({
                         items,
                     },
                 },
-            }, history, updateCallback, true)); // skipUpdateToast = true vì đang ở flow xác nhận
+            }, history, updateCallback));
             return;
         }
     };

@@ -301,6 +301,17 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const warningValue = item?.amount; // Giá trị từ API
+                
+                // Tính tổng giá trị từ các input nhập giá trị giao
+                const totalFromEmployees = employees?.reduce((sum, emp) => {
+                    const empId = emp?.id ?? emp?.code;
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const raw = allFormValues[fieldName] ?? 0;
+                    const numeric = raw === '' || raw === null || raw === undefined
+                        ? 0
+                        : Number(raw);
+                    return sum + (Number.isFinite(numeric) ? numeric : 0);
+                }, 0) ?? 0;
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -311,6 +322,7 @@ const TableTargetAllocation = forwardRef(
                 };
 
                 const targetValueNum = parseValue(warningValue);
+                const totalValueNum = parseValue(totalFromEmployees);
 
                 // Validate: Nếu giá trị = 0, phải có ít nhất 1 employee được check "giao chỉ tiêu"
                 if (targetValueNum === 0) {
@@ -330,8 +342,23 @@ const TableTargetAllocation = forwardRef(
                     }
                 }
 
-                // Bỏ validate chặn lưu cho các trường hợp Tổng giá trị != Giá trị giao
-                // Chỉ hiển thị warning icon, không block lưu nháp/xác nhận
+                // Validate: Giá trị < Tổng giá trị
+                if (targetValueNum > 0 && totalValueNum >= 0 && targetValueNum < totalValueNum) {
+                    const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                    errors.push({
+                        kpiName,
+                        message: 'Giá trị hiện tại đang cao hơn Giá trị giao',
+                    });
+                }
+
+                // Validate: Giá trị > Tổng giá trị
+                if (targetValueNum > 0 && totalValueNum >= 0 && targetValueNum > totalValueNum) {
+                    const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                    errors.push({
+                        kpiName,
+                        message: 'Giá trị hiện tại đang thấp hơn Giá trị giao',
+                    });
+                }
             });
         });
 
@@ -472,8 +499,6 @@ const TableTargetAllocation = forwardRef(
                 rowData.total = totalAssigned;
                 // Lưu targetValue để tính warning trong PopupOverview
                 rowData.targetValue = targetValue;
-                // Lưu kpi_type để xác định logic warning
-                rowData.kpiType = item?.kpi_id?.kpi_type;
 
                 rows.push(rowData);
             });
@@ -536,52 +561,12 @@ const TableTargetAllocation = forwardRef(
         };
     };
 
-    // Function để validate warnings (cho xác nhận)
-    const validateWarnings = () => {
-        const warnings = [];
-
-        listKPI?.forEach((group) => {
-            const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
-            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-
-            kpiAssignData.forEach((item) => {
-                const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
-                const warningValue = item?.amount;
-                const kpiType = item?.kpi_id?.kpi_type;
-
-                // Tính tổng giá trị từ form
-                const totalFromEmployees =
-                    employees?.reduce((sum, emp, empIndex) => {
-                        const empId = emp?.id ?? emp?.code ?? empIndex;
-                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                        const raw = formValues?.[fieldName] ?? 0;
-                        const numeric =
-                            raw === '' || raw === null || raw === undefined
-                                ? 0
-                                : Number(raw);
-                        return sum + (Number.isFinite(numeric) ? numeric : 0);
-                    }, 0) ?? 0;
-
-                // Kiểm tra warning
-                if (shouldShowWarning(warningValue, totalFromEmployees, kpiType)) {
-                    warnings.push({
-                        kpiName: item?.kpi_id?.kpi_name || '',
-                        message: getWarningMessage(warningValue, totalFromEmployees, kpiType),
-                    });
-                }
-            });
-        });
-
-        return warnings;
-    };
-
     // Expose function để parent component có thể gọi
     useImperativeHandle(ref, () => ({
         collectFormData,
         validateFormData,
         populateFormData,
         getOverviewData,
-        validateWarnings,
     }));
 
     const handleToggleGroup = (groupId) => {
@@ -592,7 +577,7 @@ const TableTargetAllocation = forwardRef(
     };
 
     // Hàm helper để kiểm tra và trả về message warning
-    const getWarningMessage = (targetValue, totalValue, kpiType) => {
+    const getWarningMessage = (targetValue, totalValue) => {
         const parseValue = (val) => {
             if (!val || val === '') return 0;
             const cleanVal = String(val).replace(/%/g, '').trim();
@@ -604,17 +589,11 @@ const TableTargetAllocation = forwardRef(
         const totalValueNum = parseValue(totalValue);
 
         if (targetValueNum > 0 && totalValueNum >= 0) {
-            // KPI thuận (positive): giá trị càng cao càng tốt
-            if (kpiType === 'positive') {
-                if (totalValueNum < targetValueNum) {
-                    return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
-                }
+            if (targetValueNum < totalValueNum) {
+                return 'Giá trị hiện tại đang cao hơn Giá trị giao';
             }
-            // KPI nghịch (negative): giá trị càng thấp càng tốt
-            else if (kpiType === 'negative') {
-                if (totalValueNum > targetValueNum) {
-                    return 'Giá trị hiện tại đang cao hơn Giá trị giao';
-                }
+            if (targetValueNum > totalValueNum) {
+                return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
             }
         }
 
@@ -622,8 +601,8 @@ const TableTargetAllocation = forwardRef(
     };
 
     // Hàm helper để kiểm tra nếu có warning
-    const shouldShowWarning = (targetValue, totalValue, kpiType) => {
-        return getWarningMessage(targetValue, totalValue, kpiType) !== null;
+    const shouldShowWarning = (targetValue, totalValue) => {
+        return getWarningMessage(targetValue, totalValue) !== null;
     };
 
     // Đồng bộ scroll dọc 2 bảng
@@ -916,14 +895,12 @@ const TableTargetAllocation = forwardRef(
 
                                                                 {shouldShowWarning(
                                                                     warningValue,
-                                                                    totalFromEmployees,
-                                                                    item?.kpi_id?.kpi_type
+                                                                    totalFromEmployees
                                                                 ) && (
                                                                     <Box
                                                                         title={getWarningMessage(
                                                                             warningValue,
-                                                                            totalFromEmployees,
-                                                                            item?.kpi_id?.kpi_type
+                                                                            totalFromEmployees
                                                                         )}
                                                                         style={{ transform: 'translateY(3px)' }}
                                                                     >
@@ -1272,7 +1249,6 @@ const TableTargetAllocation = forwardRef(
                                                 placeholder='Nhập định mức'
                                                 disabled={isDisabled}
                                                 defaultValue={defaultValue}
-                                                max={100}
                                             />
                                         </TableCell>
                                     );
