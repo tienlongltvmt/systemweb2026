@@ -122,6 +122,7 @@ class KPIReportMonthMain(models.Model):
                 'Chưa có Bảng phân bổ chỉ tiêu cá nhân hiệu lực của đơn vị!')
         exist_record = self.search([('employee_id', '=', employee_id),
                                     ('report_type', '=', 'employee'),
+                                    ('state', '=', 'approve'),
                                     ('report_period_id', '=',
                                      report_period_id)], limit=1,
                                    order='create_date DESC')
@@ -185,8 +186,9 @@ class KPIReportMonthMain(models.Model):
             employee_reports_summary = []
             employee_reports = self.search([('employee_id', 'in', members.ids),
                                             ('report_type', '=', 'employee'),
+                                            ('state', '=', 'approve'),
                                             ('report_period_id', '=',
-                                             report_period_id)])
+                                             report_period_id)], order='create_date DESC')
             for member in members:
                 has_report = False
                 for report in employee_reports:
@@ -716,8 +718,9 @@ class KPIReportMonthMain(models.Model):
         employee_reports_summary = []
         employee_reports = self.search([('employee_id', 'in', members.ids),
                                         ('report_type', '=', 'employee'),
+                                        ('state', '=', 'approve'),
                                         ('report_period_id', '=',
-                                         report_period_id)])
+                                         report_period_id)], order='create_date DESC')
         for member in members:
             has_report = False
             for report in employee_reports:
