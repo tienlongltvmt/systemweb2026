@@ -1001,13 +1001,16 @@ const NewCreateProFileContainer = (props) => {
                                           typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                                       },
                                     });
-                                } else if (state?.pageRoot === PAGE_ROOT.PLAN && state?.originalQueryParams) {
+                                } else if (state?.pageRoot === PAGE_ROOT.PLAN) {
                                     // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
                                     // Lấy query params ban đầu và thêm jobId, targetId
                                     const originalParams = new URLSearchParams();
-                                    Object.entries(state.originalQueryParams).forEach(([key, value]) => {
-                                        originalParams.set(key, value);
-                                    });
+                                    // Nếu có originalQueryParams, sử dụng nó; nếu không, tạo mới
+                                    if (state?.originalQueryParams) {
+                                        Object.entries(state.originalQueryParams).forEach(([key, value]) => {
+                                            originalParams.set(key, value);
+                                        });
+                                    }
                                     if (id) {
                                         originalParams.set('jobId', id);
                                     }
@@ -1036,7 +1039,10 @@ const NewCreateProFileContainer = (props) => {
                         });
                 }
                 };
-                if(state?.pageRoot) {
+                // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
+                // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
+                // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
+                if(idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN) {
                     payload.callback = callback;
                 }
                 workActionCreators.creatWork(payload);

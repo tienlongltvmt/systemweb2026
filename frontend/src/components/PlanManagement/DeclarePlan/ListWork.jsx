@@ -20,7 +20,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography, Tooltip } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';                
 import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -505,54 +505,15 @@ export default function ListWork(props) {
     };
 
     /**
-     * Component hiển thị text với tooltip (chỉ khi bị cắt)
+     * Tạo tooltip text cho tên công việc
+     * Format: Tên công việc - Mã công việc - Tên người thực hiện
      */
-    const TextWithTooltip = ({ workName, workCode, implementer, isHighlight }) => {
-        const textRef = useRef(null);
-        const [showTooltip, setShowTooltip] = useState(false);
-
-        // Logic hiển thị: chỉ nối với " - " nếu cả hai đều có giá trị
-        const displayParts = [];
-        if (workName) displayParts.push(workName);
-        if (implementer) displayParts.push(implementer);
-        const displayText = displayParts.join(' - ');
-
-        // Tooltip: workName - workCode - implementer (chỉ nối những phần có giá trị)
-        const tooltipParts = [];
-        if (workName) tooltipParts.push(workName);
-        if (workCode) tooltipParts.push(workCode);
-        if (implementer) tooltipParts.push(implementer);
-        const tooltipText = tooltipParts.join(' - ');
-
-        // Check xem text có bị overflow không
-        useEffect(() => {
-            if (textRef.current) {
-                const isOverflowing = textRef.current.scrollWidth > textRef.current.clientWidth;
-                setShowTooltip(isOverflowing);
-            }
-        }, [displayText]);
-
-        return (
-            <Typography
-                ref={textRef}
-                className='txt-code-work'
-                style={{
-                    marginLeft: '4px',
-                    background: isHighlight ? '#FFEB3B' : 'transparent',
-                    padding: isHighlight ? '2px 4px' : '0',
-                    borderRadius: isHighlight ? '2px' : '0',
-                    lineHeight: '1',
-                    display: 'inline-block',
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    whiteSpace: 'nowrap',
-                    maxWidth: '150px'
-                }}
-                title={showTooltip ? tooltipText : ''}
-            >
-                {displayText}
-            </Typography>
-        );
+    const getWorkTooltip = (item) => {
+        const parts = [];
+        if (item.name_request) parts.push(item.name_request);
+        if (item.name) parts.push(item.name);
+        if (item?.user_id?.name) parts.push(item.user_id.name);
+        return parts.join(' - ');
     };
 
     /**
@@ -609,7 +570,13 @@ export default function ListWork(props) {
                         e.target.style.opacity = '1';
                     }}
                 >
-                    <Box className='col-code-work' style={{ minWidth: '210px' }}>
+                    <Box style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        flex: 1,
+                        minWidth: 0
+                    }}>
                         <svg
                             width='15'
                             height='22'
@@ -652,70 +619,54 @@ export default function ListWork(props) {
                             />
                         </svg>
 
-                        <Box style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: '4px',
-                            flex: 1,
-                            overflow: 'visible'
-                        }}>
-                            {hasChildren ? (
-                                <svg
-                                    width='16'
-                                    height='16'
-                                    viewBox='0 0 16 16'
-                                    fill='none'
-                                    xmlns='http://www.w3.org/2000/svg'
-                                    style={{
-                                        cursor: 'pointer',
-                                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
-                                        transition: 'transform 0.2s',
-                                        flexShrink: 0
-                                    }}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleExpand(item.id);
-                                    }}
-                                >
-                                    <path
-                                        d='M6 4L10 8L6 12'
-                                        stroke='#87909C'
-                                        strokeWidth='2'
-                                        strokeLinecap='round'
-                                        strokeLinejoin='round'
-                                    />
-                                </svg>
-                            ) : (
-                                <Box style={{ width: '16px', flexShrink: 0 }} />
-                            )}
+                        {hasChildren ? (
+                            <svg
+                                width='16'
+                                height='16'
+                                viewBox='0 0 16 16'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
+                                style={{
+                                    cursor: 'pointer',
+                                    transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                    transition: 'transform 0.2s',
+                                    flexShrink: 0
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExpand(item.id);
+                                }}
+                            >
+                                <path
+                                    d='M6 4L10 8L6 12'
+                                    stroke='#87909C'
+                                    strokeWidth='2'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
+                                />
+                            </svg>
+                        ) : (
+                            <Box style={{ width: '16px', flexShrink: 0 }} />
+                        )}
 
-                            <TextWithTooltip 
-                                workName={item.name_request || ''}
-                                workCode={item.name || ''}
-                                implementer={item?.user_id?.name || ''}
-                                isHighlight={isHighlight}
-                            />
-                        </Box>
+                        <Typography
+                            className='txt-name-work'
+                            style={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer',
+                                background: isHighlight ? '#FFEB3B' : 'transparent',
+                                padding: isHighlight ? '2px 4px' : '0',
+                                borderRadius: isHighlight ? '2px' : '0',
+                                flex: 1,
+                                minWidth: 0
+                            }}
+                            title={getWorkTooltip(item)}
+                        >
+                            {item.name_request}
+                        </Typography>
                     </Box>
-
-                    <span className='dot'></span>
-
-                    <Typography
-                        className='txt-name-work'
-                        style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            cursor: 'pointer',
-                            background: isHighlight ? '#FFEB3B' : 'transparent',
-                            padding: isHighlight ? '2px 4px' : '0',
-                            borderRadius: isHighlight ? '2px' : '0',
-                            display: 'inline-block'
-                        }}
-                        title={item.name_request || ''}
-                    >
-                        {item.name_request}
-                    </Typography>
 
                     <Box
                         className='txt-complete-date'
@@ -939,30 +890,6 @@ export default function ListWork(props) {
                 </Typography>
 
                 <Box className='t-head'>
-                    <Typography className='t-col code-work' style={{ minWidth: '210px' }}>
-                        <svg
-                            width='19'
-                            height='19'
-                            viewBox='0 0 19 19'
-                            fill='none'
-                            xmlns='http://www.w3.org/2000/svg'
-                        >
-                            <path
-                                d='M13.3 6.96668L5.7 6.96668M5.7 6.96668L8.3125 4.43335M5.7 6.96668L8.3125 9.50002'
-                                stroke='#7C8694'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                            <path
-                                d='M5.7 12.0333L13.3 12.0333M13.3 12.0333L10.6875 9.5M13.3 12.0333L10.6875 14.5667'
-                                stroke='#7C8694'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                        </svg>
-                        Mã công việc
-                    </Typography>
-
                     <Typography className='t-col name-work'>Tên công việc</Typography>
 
                     <Typography className='t-col complete-date' style={{ width: '110px', justifyContent: 'center', whiteSpace: 'nowrap' }}>
