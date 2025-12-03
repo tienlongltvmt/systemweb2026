@@ -146,12 +146,13 @@ export const createEmployeeAssignFailed = (error) => ({
     },
 });
 
-export const updateEmployeeAssignAction = (params, history, callback) => ({
+export const updateEmployeeAssignAction = (params, history, callback, skipUpdateToast = false) => ({
     type: employeeAssignConfigTypes.UPDATE_EMPLOYEE_ASSIGN,
     payload: {
         params,
         history,
         callback,
+        skipUpdateToast,
     },
 });
 
