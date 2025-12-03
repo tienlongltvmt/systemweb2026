@@ -223,13 +223,17 @@ export default function DetailReview() {
             ? departmentInfo?.department_id
             : reqAssignData?.departmentInfo?.department_id;
 
+        const kpiPlanId = componentType === COMPONENT_TYPE.CREATE
+            ? kpi_plan_id
+            : reqAssignData?.kpi_plan_id;
+
         dispatch(
             requestAssignAction.getRequestList({
                 login: userInfo?.login,
                 params: {
                     filter_conditions: {
                         keyword,
-                        kpi_plan_id: isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id,
+                        kpi_plan_id: kpiPlanId,
                         assign_department_id: deptId,
                     },
                 },
@@ -676,7 +680,7 @@ export default function DetailReview() {
                         }}
                     >
                         <Box>{!isCmsType && request.expect_work_result}</Box>
-                        {mode !== 'detail' && isCmsType && !selectedStaff?.value && (
+                        {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
