@@ -141,13 +141,18 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     display: 'flex',
                                                     alignItems: 'center',
                                                     justifyContent: 'center',
-                                                    gap: '6px'
+                                                    gap: '6px',
+                                                    cursor: 'pointer',
                                                 }}
+                                                title={getWarningMessage(row.targetValue, cellValue, row.kpiType)}
                                             >
                                                 <span>{displayValue}</span>
                                                 <Box
                                                     title={getWarningMessage(row.targetValue, cellValue, row.kpiType)}
-                                                    style={{ transform: 'translateY(3px)' }}
+                                                    style={{ 
+                                                        transform: 'translateY(3px)',
+                                                        cursor: 'pointer',
+                                                    }}
                                                 >
                                                     <svg
                                                         width='18'

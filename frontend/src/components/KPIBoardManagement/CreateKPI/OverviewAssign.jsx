@@ -27,6 +27,13 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
 
     const handleClose = () => onClose && onClose();
 
+    // Convert KPI type từ positive/negative sang Thuận/Nghịch
+    const convertKpiType = (type) => {
+        if (type === 'positive') return 'Thuận';
+        if (type === 'negative') return 'Nghịch';
+        return '';
+    };
+
     const toggleYearItem = (yearItemId) => {
         setOpenYearItems((prev) => ({
             ...prev,
@@ -351,8 +358,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                             'center'
                                                                                         }
                                                                                     >
-                                                                                        {kpi?.kpi_id?.type ??
-                                                                                            ''}
+                                                                                        {convertKpiType(kpi?.kpi_id?.type)}
                                                                                     </Box>
                                                                                 </Box>
                                                                             </Box>
