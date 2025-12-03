@@ -630,8 +630,8 @@ export default function CreateKPI() {
 
         // Mode CREATE và EDIT: cần validate form và lưu nháp trước
         // Kiểm tra nếu ở mode CREATE và chưa có KPI nào được kéo sang
-        if (componentType === COMPONENT_TYPE.CREATE && !hasAnyKpi()) {
-            toastFail('Bạn chưa gán mục tiêu');
+        if ((componentType === COMPONENT_TYPE.CREATE  || componentType === COMPONENT_TYPE.EDIT) && !hasAnyKpi()) {
+            toastFail('Bạn chưa gán chỉ tiêu');
             return;
         }
         
