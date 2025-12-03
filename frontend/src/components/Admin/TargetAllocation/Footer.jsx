@@ -467,7 +467,7 @@ export default function Footer({
                         items,
                     },
                 },
-            }, history, updateCallback));
+            }, history, updateCallback, true)); // skipUpdateToast = true vì đang ở flow xác nhận
             return;
         }
     };
