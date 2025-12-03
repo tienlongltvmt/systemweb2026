@@ -34,7 +34,7 @@ const reportStatuses = [
     { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
     { id: 2, value: 'sent', label: 'Chờ phê duyệt', code: 'sent' },
     { id: 3, value: 'approve', label: 'Phê duyệt', code: 'approve' },
-    { id: 4, value: 'refuse', label: 'Từ chối', code: 'refuse' },
+    { id: 4, value: 'reject', label: 'Từ chối', code: 'reject' },
 ];
 
 export default function FilterWorkReportList(props) {
