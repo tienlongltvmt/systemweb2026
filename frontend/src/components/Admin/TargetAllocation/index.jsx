@@ -382,9 +382,21 @@ export default function TargetAllocation() {
                             ? finalQueryParams.department_name 
                             : (employeeAssignDetail?.department_id?.name || '')
                     }
-                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.version || '') : ''}
-                    versionCode={id ? (employeeAssignDetail?.version || '') : ''}
-                    kpiAssignName={id ? (employeeAssignDetail?.kpi_assign_data?.name || '') : ''}
+                    copyVersion={
+                        id 
+                            ? (employeeAssignDetail?.old_version_id?.version || '') 
+                            : (upgradeData?.current_version_data?.old_version_id?.version || '')
+                    }
+                    versionCode={
+                        id 
+                            ? (employeeAssignDetail?.version || '') 
+                            : (upgradeData?.current_version_data?.version || '')
+                    }
+                    kpiAssignVersion={
+                        id 
+                            ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || '')
+                    }
                 />
 
                 <Box className='wrap-content'>
