@@ -377,23 +377,36 @@
                                         </t>
                                         <td><span t-field="step.user_id"/></td>
                                         <td>
-                                            <t t-if="step.flag_closed_change_status == 'approved_request_request'">
-                                                Duyệt <i class="fa fa-check"/>
+                                            <t t-set="status" t-value="step.get_style_by_status()" />
+                                            <t t-set="code" t-value="status.get('code')" />
+
+                                            <t t-if="code == 'approved_request_request'">
+                                                Duyệt
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'refuse_request_request'">
-                                                Không duyệt <i class="fa fa-times"/>
+                                            <t t-elif="code == 'refuse_request_request'">
+                                                Không duyệt
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'save_request_request'">
-                                                Lưu hồ sơ <i class="fa fa-save"/>
+                                            <t t-elif="code == 'save_request_request'">
+                                                Lưu hồ sơ
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'refuse_after_approved_request_request'">
-                                                Hủy sau duyệt <i class="fa fa-times-circle"/>
+                                            <t t-elif="code == 'refuse_after_approved_request_request'">
+                                                Hủy sau duyệt
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'closed'">
-                                                Hoàn thành <i class="fa fa-times-circle"/>
+                                            <t t-elif="code == 'closed'">
+                                                 Hoàn thành
+                                            </t>
+                                            <t t-elif="code == 'draft'">
+                                                Bản nháp
+                                            </t>
+                                            <t t-elif="code == 'need_receive'">
+                                                Cần tiếp nhận
+                                            </t>
+                                            <t t-elif="code == 'started'">
+                                                Chờ tiếp nhận
                                             </t>
                                             <t t-else="">
-                                                 <i class="fa fa-times-circle"/>
+                                                <!-- Các trạng thái đang xử lý, chờ duyệt... -->
+                                                Đang xử lý
                                             </t>
                                         </td>
                                         <td>
