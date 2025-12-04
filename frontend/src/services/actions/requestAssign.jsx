@@ -205,3 +205,24 @@ export const confirmRequestAssignFailed = (error) => ({
 export const resetRequestAssignDetail = () => ({
     type: requestAssignTypes.RESET_REQUEST_ASSIGN_DETAIL,
 });
+
+export const setRequestAssignState = (params) => ({
+    type: requestAssignTypes.SET_REQUEST_ASSIGN_STATE,
+    payload: {
+        params,
+    },
+});
+
+export const setRequestAssignStateSuccess = (params) => ({
+    type: requestAssignTypes.SET_REQUEST_ASSIGN_STATE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const setRequestAssignStateFailed = (error) => ({
+    type: requestAssignTypes.SET_REQUEST_ASSIGN_STATE_FAILED,
+    payload: {
+        error,
+    },
+});

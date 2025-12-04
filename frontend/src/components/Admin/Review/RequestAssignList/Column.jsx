@@ -49,7 +49,7 @@ export const columns = (
 
     {
         id: 2,
-        title: 'Tiêu đề bảng mục tiêu',
+        title: 'Tiêu đề bảng giao việc',
         key: 'name',
         minWidth: 250,
         isSortable: false,
@@ -60,7 +60,7 @@ export const columns = (
 
     {
         id: 3,
-        title: 'Mã bảng mục tiêu',
+        title: 'Mã bảng giao việc',
         key: 'code',
         minWidth: 180,
         isSortable: false,
@@ -76,19 +76,16 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.version ? row.version : ''}</Box>;
-        },
-    },
-
-    {
-        id: 16,
-        title: 'Kỳ kế hoạch',
-        key: 'monthly_period_id',
-        minWidth: 120,
-        align: 'center',
-        isSortable: false,
-        render: (row) => {
-            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
+            return (
+                <Box
+                    style={{
+                        color: '#005FAF',
+                        fontWeight: 500,
+                    }}
+                >
+                    {row?.version ? row.version : ''}
+                </Box>
+            );
         },
     },
 
@@ -101,6 +98,18 @@ export const columns = (
         isSortable: false,
         render: (row) => {
             return <Box>{row?.yearly_period_id?.description ?? ''}</Box>;
+        },
+    },
+
+    {
+        id: 16,
+        title: 'Kỳ kế hoạch',
+        key: 'monthly_period_id',
+        minWidth: 120,
+        align: 'center',
+        isSortable: false,
+        render: (row) => {
+            return <Box>{row?.monthly_period_id?.description ?? ''}</Box>;
         },
     },
 
