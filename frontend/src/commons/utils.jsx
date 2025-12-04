@@ -831,6 +831,14 @@ export const showPlanStatus = (key) => {
                 value: 'refuse'
             };
 
+        case 'reject':
+            return {
+                label: 'Từ chối',
+                bgr: '#FFC3C3',
+                color: '#F31212',
+                value: 'reject'
+            };
+
         case 'cancel':
             return {
                 label: 'Hủy',

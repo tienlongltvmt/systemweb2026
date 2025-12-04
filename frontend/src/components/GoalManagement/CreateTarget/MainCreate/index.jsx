@@ -75,10 +75,13 @@ export default function MainCreate(props) {
     const history = useHistory();
     const triggerRefs = useRef({});
     const dropdownRef = useRef(null);
+    const dragContainerRef = useRef(null);
+    const isResizingRef = useRef(false);
 
     const [searchValue, setSearchValue] = useState('');
     const [targetYearly, setTargetYearly] = useState('');
     const [selectedTaskItem, setSelectedTaskItem] = useState(null);
+    const [leftPaneWidth, setLeftPaneWidth] = useState(469); // Width ban đầu của yearly-goal (px)
     const [openDropdown, setOpenDropdown] = useState(null);
     const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
     const [openPopupDelete, setOpenPopupDelete] = useToggle('');
@@ -351,6 +354,69 @@ export default function MainCreate(props) {
         };
     }, [openDropdown]);
 
+    // Xử lý kéo giãn thu nhỏ giữa yearly-goal và monthly-goals
+    useEffect(() => {
+        let rafId = null;
+        let lastWidth = leftPaneWidth;
+
+        const handleMouseMove = (event) => {
+            if (!isResizingRef.current) return;
+            
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+            }
+
+            rafId = requestAnimationFrame(() => {
+                const container = dragContainerRef.current;
+                if (!container) return;
+
+                const rect = container.getBoundingClientRect();
+                const offsetX = event.clientX - rect.left;
+                if (offsetX <= 0) return;
+
+                let nextWidth = offsetX;
+                nextWidth = Math.max(300, Math.min(800, nextWidth));
+                
+                if (Math.abs(nextWidth - lastWidth) >= 5) {
+                    lastWidth = nextWidth;
+                    setLeftPaneWidth(nextWidth);
+                }
+            });
+        };
+
+        const handleMouseUp = () => {
+            if (isResizingRef.current) {
+                isResizingRef.current = false;
+                // Reset cursor và user-select
+                document.body.style.userSelect = '';
+                document.body.style.cursor = '';
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+            }
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+            if (rafId) {
+                cancelAnimationFrame(rafId);
+            }
+        };
+    }, [leftPaneWidth]);
+
+    const handleResizeStart = (event) => {
+        event.preventDefault();
+        isResizingRef.current = true;
+        // Tắt user-select khi bắt đầu kéo để tránh select text
+        document.body.style.userSelect = 'none';
+        document.body.style.cursor = 'col-resize';
+    };
+
     const DropdownPortal = ({ isOpen, position, children }) => {
         if (!isOpen) return null;
         if (typeof document === 'undefined' || !document.body) return null; //
@@ -486,18 +552,22 @@ export default function MainCreate(props) {
                     </Box>
 
                     <Box
+                        ref={dragContainerRef}
                         className='wrap-goal'
                         style={{
                             // background: targetMonthList?.length > 0 ? '#F6F6F6' : '#fff',
                             borderTopLeftRadius: '16px',
                             borderTopRightRadius: '16px',
+                            display: 'flex',
+                            position: 'relative',
                         }}
                     >
                         <Box
                             className='yearly-goal'
-                            // style={{
-                            //     width: targetMonthList?.length > 0 ? '469px' : '100%',
-                            // }}
+                            style={{
+                                width: targetMonthList?.length > 0 ? `${leftPaneWidth}px` : '100%',
+                                flexShrink: 0,
+                            }}
                         >
                             <Box className='search-crtl'>
                                 <InputSearchOutline
@@ -545,9 +615,36 @@ export default function MainCreate(props) {
                             />
                         </Box>
 
+                        {targetMonthList?.length > 0 && (
+                            <Box
+                                className='resize-divider'
+                                onMouseDown={handleResizeStart}
+                                style={{
+                                    width: '12px',
+                                    cursor: 'col-resize',
+                                    flexShrink: 0,
+                                    position: 'relative',
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    userSelect: 'none',
+                                }}
+                            >
+                                <Box
+                                    style={{
+                                        width: '4px',
+                                        height: '40px',
+                                        background: '#E0E0E0',
+                                        borderRadius: '2px',
+                                    }}
+                                />
+                            </Box>
+                        )}
+
                         <Box 
                             className='monthly-goals'
                             style={{
+                                flex: 1,
                                 position: 'relative',
                                 // Disabled khi không có mục tiêu năm (từ cả objectiveData và childData) HOẶC không select mục tiêu năm nào
                                 opacity: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 0.5 : 1,

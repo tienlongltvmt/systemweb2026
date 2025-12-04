@@ -10,13 +10,6 @@ const TableContainer = ({
     summary,
     headers 
 }) => {
-    const generateClamp = (widthStr) => {
-        const value = parseFloat(widthStr);
-        const min = value * 0.5;
-        const mid = `calc(100vw * ${value} / 1920)`;
-        const max = value;
-        return `clamp(${min}px, ${mid}, ${max}px)`;
-    };
 
     return (
         <Box className='table-container'>
@@ -39,7 +32,7 @@ const TableContainer = ({
                                 key={idx} 
                                 className={item.className}
                                 style={{
-                                    width: width ? generateClamp(width) : 'auto',
+                                    width: width,
                                     flexShrink: 1,
                                     flexGrow: 0,
                                     boxSizing: 'border-box',
