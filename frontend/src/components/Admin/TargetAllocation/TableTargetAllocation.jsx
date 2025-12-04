@@ -904,7 +904,12 @@ const TableTargetAllocation = forwardRef(
                                                                 display='flex'
                                                                 alignItems='center'
                                                                 justifyContent='center'
-                                                                style={{ gap: 6 }}
+                                                                style={{ gap: 6, cursor: 'pointer' }}
+                                                                title={getWarningMessage(
+                                                                    warningValue,
+                                                                    totalFromEmployees,
+                                                                    item?.kpi_id?.kpi_type
+                                                                )}
                                                             >
                                                                 <TypographySystem
                                                                     variant='label'
@@ -925,7 +930,10 @@ const TableTargetAllocation = forwardRef(
                                                                             totalFromEmployees,
                                                                             item?.kpi_id?.kpi_type
                                                                         )}
-                                                                        style={{ transform: 'translateY(3px)' }}
+                                                                        style={{ 
+                                                                            transform: 'translateY(3px)',
+                                                                            cursor: 'pointer',
+                                                                        }}
                                                                     >
                                                                         <svg
                                                                             width='18'
