@@ -7,6 +7,7 @@ from odoo.tools.mail import is_html_empty
 import qrcode
 from io import BytesIO
 import base64
+from collections import OrderedDict
 
 class RequestReport(models.AbstractModel):
     _name = 'request.report'
@@ -174,3 +175,19 @@ class RequestReport(models.AbstractModel):
         img_str = base64.b64encode(buffered.getvalue()).decode('utf-8')
 
         return img_str
+
+    def get_report_step_info_grouped(self):
+        """ Trả về danh sách grouped theo assign_department, giữ thứ tự từ get_report_step_info(). """
+        steps = self.get_report_step_info()
+        last_subrequest = self.get_last_approval_request()  # Giả sử last_subrequest là last approval, dựa trên code XML
+        filtered_steps = (steps - last_subrequest).filtered(lambda s: not s.is_protected_action_reason())
+
+        groups = OrderedDict()
+        for step in filtered_steps:
+            dept = step.assign_department
+            if dept not in groups:
+                groups[dept] = []
+            groups[dept].append(step)
+
+        # Trả về list of tuples: [(dept, [steps]), ...]
+        return list(groups.items())

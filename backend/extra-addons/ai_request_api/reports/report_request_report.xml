@@ -328,7 +328,7 @@
                     </div>
 
                     <!-- Approval Content -->
-                    <div class="border-full msgr-session">
+                    <div class="border-full msgr-session" style="height: 150pt;">
                         <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>
                         <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
@@ -367,23 +367,50 @@
                                 <th width="15%">Phê duyệt</th>
                                 <th width="35%">Nội dung cho ý kiến/thẩm định</th>
                             </tr>
-                            <tr t-foreach="o.get_report_step_info() - last_subrequest" t-as="step" t-if="not step.is_protected_action_reason()">
-                                <td><span t-field="step.assign_department.name"/></td>
-                                <td><span t-field="step.user_id"/></td>
-                                <td>
-                                    <t t-if="o.status != 'closed'">
-                                        <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                    </t>
-                                    <t t-else="">
-                                        <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                    </t>
-                                </td>
-                                <td/>
-                            </tr>
+                            <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
+                                <t t-set="dept" t-value="group[0]"/>
+                                <t t-set="dept_steps" t-value="group[1]"/>
+                                <t t-foreach="dept_steps" t-as="step">
+                                    <tr>
+                                        <t t-if="step_index == 0">
+                                            <td t-att-rowspan="len(dept_steps)"><span t-field="dept.name"/></td>
+                                        </t>
+                                        <td><span t-field="step.user_id"/></td>
+                                        <td>
+                                            <t t-if="step.flag_closed_change_status == 'approved_request_request'">
+                                                Duyệt <i class="fa fa-check"/>
+                                            </t>
+                                            <t t-elif="step.flag_closed_change_status == 'refuse_request_request'">
+                                                Không duyệt <i class="fa fa-times"/>
+                                            </t>
+                                            <t t-elif="step.flag_closed_change_status == 'save_request_request'">
+                                                Lưu hồ sơ <i class="fa fa-save"/>
+                                            </t>
+                                            <t t-elif="step.flag_closed_change_status == 'refuse_after_approved_request_request'">
+                                                Hủy sau duyệt <i class="fa fa-times-circle"/>
+                                            </t>
+                                            <t t-elif="step.flag_closed_change_status == 'closed'">
+                                                Hoàn thành <i class="fa fa-times-circle"/>
+                                            </t>
+                                            <t t-else="">
+                                                 <i class="fa fa-times-circle"/>
+                                            </t>
+                                        </td>
+                                        <td>
+                                            <t t-if="o.status != 'closed'">
+                                                <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                            </t>
+                                            <t t-else="">
+                                                <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </t>
                         </table>
                     </div>
 
