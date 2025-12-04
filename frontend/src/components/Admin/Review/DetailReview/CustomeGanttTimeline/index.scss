@@ -1,5 +1,5 @@
 @function generateClamp($value) {
-    $min: $value * 0.5;
+    $min: $value;
     $mid: calc(100vw * #{$value} / 1920);
     $max: $value;
     @return clamp(#{$min}px, #{$mid}, #{$max}px);
