@@ -105,10 +105,10 @@ export default function WorkReportList() {
                 filter_conditions.report_period_ids = [Number(searchParams.reportPeriod.id)];
             }
             if (searchParams.yearPeriod?.id) {
-                filter_conditions.yearly_period_ids = [Number(searchParams.yearPeriod.id)];
+                filter_conditions.yearly_period_id = [Number(searchParams.yearPeriod.id)];
             }
             if (searchParams.planPeriod?.id) {
-                filter_conditions.monthly_period_ids = [Number(searchParams.planPeriod.id)];
+                filter_conditions.monthly_period_id = [Number(searchParams.planPeriod.id)];
             }
             if (searchParams.unit?.id) {
                 filter_conditions.department_ids = [Number(searchParams.unit.id)];
