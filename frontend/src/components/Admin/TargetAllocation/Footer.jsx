@@ -266,7 +266,7 @@ export default function Footer({
     };
 
     const handleConfirm = () => {
-        // Validate trước khi xác nhận (bao gồm check giao chỉ tiêu)
+        // Validate trước khi xác nhận
         if (tableRef?.current?.validateFormData) {
             const errors = tableRef.current.validateFormData();
             
@@ -275,16 +275,6 @@ export default function Footer({
                 const errorMessages = errors.map((error) => `${error.kpiName}: ${error.message}`);
                 const errorMessage = errorMessages.join('\n');
                 toastFail(errorMessage);
-                return;
-            }
-        }
-
-        // Validate warnings (Chưa giao đủ chỉ tiêu)
-        if (tableRef?.current?.validateWarnings) {
-            const warnings = tableRef.current.validateWarnings();
-            
-            if (warnings.length > 0) {
-                toastFail('Chưa giao đủ chỉ tiêu');
                 return;
             }
         }
