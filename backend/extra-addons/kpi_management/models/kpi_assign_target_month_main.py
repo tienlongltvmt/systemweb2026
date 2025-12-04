@@ -217,9 +217,9 @@ class KPIAssignTargetMonthMain(models.Model):
                 plan_obj_month_item_data[
                     plan_request_obj_month_item_rel[request.id]][
                     'requests_data'].append(request_data)
-            elif request.paren_id.id in plan_request_obj_month_item_rel:
+            elif request.parent_id.id in plan_request_obj_month_item_rel:
                 plan_obj_month_item_data[
-                    plan_request_obj_month_item_rel[request.paren_id.id]][
+                    plan_request_obj_month_item_rel[request.parent_id.id]][
                     'requests_data'].append(request_data)
         data = []
         for obj_month_item_id in plan_obj_month_item_data:
