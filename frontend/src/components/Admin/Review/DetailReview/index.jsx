@@ -14,7 +14,7 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
-import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
+import { checkCreateRequestAssign, deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -45,6 +45,7 @@ export default function DetailReview() {
     const [reqAssignData, setReqAssignData] = useState(null);
     const [upgradeData, setUpgradeData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
+    const {state} = location;
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -56,8 +57,12 @@ export default function DetailReview() {
     };
 
     useEffect(() => {
+        dispatch(setRequestAssignState(null));
+    }, []);
+
+    useEffect(() => {
         dispatch(requestAssignAction.resetRequestAssignDetail());
-        
+
         if (componentType === COMPONENT_TYPE.CREATE) {
             if (isUpgrade) {
                 const params = {
@@ -249,7 +254,7 @@ export default function DetailReview() {
         return requests.reduce((acc, monthItem) => {
             const filteredRequests = monthItem.requests?.reduce((reqAcc, request) => {
                 const hasMatchingTask = request.user_id?.id === assigneeId;
-                const filteredChildren = request.children ? 
+                const filteredChildren = request.children ?
                     request.children.filter(child => child.user_id?.id === assigneeId) : [];
                 if (hasMatchingTask || filteredChildren.length > 0) {
                     reqAcc.push({ ...request, children: filteredChildren });
@@ -378,7 +383,6 @@ export default function DetailReview() {
                                     : null,
                         };
                     });
-                    console.log('POKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
@@ -584,19 +588,19 @@ export default function DetailReview() {
 
     const handleMouseMove = useCallback((e) => {
         if (!isResizing || !containerRef.current) return;
-        
+
         const containerRect = containerRef.current.getBoundingClientRect();
         const containerWidth = containerRect.width - 32; // Subtract padding
         const newWidth = e.clientX - containerRect.left - 16;
-        
+
         // Calculate min/max based on content requirements
         const leftMinWidth = 500; // Min for search box + columns
         const rightMinWidth = 400; // Min for Gantt chart
         const workloadPanelWidth = selectedStaff?.value ? 300 : 0;
-        
+
         const availableWidth = containerWidth - workloadPanelWidth - 2; // Subtract resize handle
         const maxLeftWidth = availableWidth - rightMinWidth;
-        
+
         if (newWidth >= leftMinWidth && newWidth <= maxLeftWidth) {
             setLeftPanelWidth(newWidth);
         }
@@ -643,7 +647,7 @@ export default function DetailReview() {
         const panelWidth = leftPanelWidth || 500;
         const padding = 28; // Left panel padding
         const availableWidth = panelWidth - padding;
-        
+
         return {
             task: Math.max(200, availableWidth * 0.45), // 45% for task name
             standard: Math.max(80, availableWidth * 0.15), // 15% for standard
@@ -1368,7 +1372,7 @@ export default function DetailReview() {
                                 )}
                             </Box>
                         </Box>
-                        
+
 
                     </Box>
 
@@ -1798,6 +1802,9 @@ export default function DetailReview() {
                     taskId={selectedTaskId}
                     onClose={() => setAddTaskMenuAnchor(null)}
                     onSelect={handleMenuSelect}
+                    state={state}
+                    mode={mode}
+                    id={id}
                 />
             </Box>
         </MainLayout>
