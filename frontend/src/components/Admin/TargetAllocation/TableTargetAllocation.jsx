@@ -27,11 +27,15 @@ const TableTargetAllocation = forwardRef(
     ({ listKPI = [], employees = [], isViewMode = false, existingItems = [] }, ref) => {
     const rightTableRef = useRef(null);
     const leftTableRef = useRef(null);
+    const resizerRef = useRef(null);
     const isDisabled = isViewMode; // Disable khi ở mode view (không phải mode edit)
 
     // State cho search
     const [searchKPI, setSearchKPI] = useState('');
     const [searchEmployee, setSearchEmployee] = useState('');
+    
+    // State cho resizable columns
+    const [leftWidth, setLeftWidth] = useState(50); // % chiều rộng bảng trái
 
     // State expand/collapse theo từng group
     const [expandedGroups, setExpandedGroups] = useState(() => {
@@ -639,11 +643,59 @@ const TableTargetAllocation = forwardRef(
         }
     };
 
+    // Handle resize functionality
+    const dragContainerRef = useRef(null);
+    const isResizingRef = useRef(false);
+
+    const handleMouseDown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isResizingRef.current = true;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+    };
+
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            if (!isResizingRef.current) return;
+            const container = dragContainerRef.current;
+            if (!container) return;
+
+            const rect = container.getBoundingClientRect();
+            const offsetX = event.clientX - rect.left;
+            if (offsetX <= 0) return;
+
+            let nextPercent = (offsetX / rect.width) * 100;
+            // Giới hạn để tránh quá nhỏ hoặc quá to
+            nextPercent = Math.max(30, Math.min(70, nextPercent));
+            setLeftWidth(nextPercent);
+        };
+
+        const handleMouseUp = () => {
+            if (isResizingRef.current) {
+                isResizingRef.current = false;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+            // Cleanup: đảm bảo reset cursor khi component unmount
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+    }, []);
+
     return (
-        <Box className='ta-page'>
+        <Box className='ta-page' ref={dragContainerRef}>
             {/* searches for left and right */}
             <Box className='ta-searches-row'>
-                <Box className='searches-left'>
+                <Box className='searches-left' style={{ width: `${leftWidth}%`, flexShrink: 0 }}>
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
@@ -663,7 +715,42 @@ const TableTargetAllocation = forwardRef(
                     </Box>
                 </Box>
 
-                <Box className='searches-right'>
+                {/* Resizer for searches row */}
+                <Box
+                    onMouseDown={handleMouseDown}
+                    style={{
+                        width: '1px',
+                        cursor: 'col-resize',
+                        backgroundColor: '#e3e3e3',
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                        position: 'relative',
+                        zIndex: 1,
+                    }}
+                    sx={{
+                        '&:hover': {
+                            width: '4px',
+                            backgroundColor: '#005FAF',
+                        },
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: '-3px',
+                            right: '-3px',
+                            bottom: 0,
+                            cursor: 'col-resize',
+                        },
+                    }}
+                />
+
+                <Box 
+                    className='searches-right'
+                    style={{
+                        flex: 1,
+                        minWidth: 0,
+                    }}
+                >
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
@@ -684,13 +771,18 @@ const TableTargetAllocation = forwardRef(
                 </Box>
             </Box>
 
-            <Paper elevation={0} className='ta-table-wrap'>
+            <Paper elevation={0} className='ta-table-wrap' style={{ display: 'flex', position: 'relative' }}>
                 {/* LEFT: mục tiêu */}
                 <Box
                     className='ta-left-table-container'
                     ref={leftTableRef}
                     onScroll={handleLeftScroll}
-                    style={{ maxHeight: 520, overflowY: 'auto' }}
+                    style={{ 
+                        maxHeight: 520, 
+                        overflowY: 'auto',
+                        width: `${leftWidth}%`,
+                        flexShrink: 0,
+                    }}
                 >
                     <Table className='ta-table' stickyHeader>
                         <TableHead>
@@ -1023,12 +1115,46 @@ const TableTargetAllocation = forwardRef(
                     </Table>
                 </Box>
 
+                {/* Resizer */}
+                <Box
+                    ref={resizerRef}
+                    onMouseDown={handleMouseDown}
+                    style={{
+                        width: '1px',
+                        cursor: 'col-resize',
+                        backgroundColor: '#e3e3e3',
+                        flexShrink: 0,
+                        position: 'relative',
+                        zIndex: 1,
+                    }}
+                    sx={{
+                        '&:hover': {
+                            width: '4px',
+                            backgroundColor: '#005FAF',
+                        },
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: '-3px',
+                            right: '-3px',
+                            bottom: 0,
+                            cursor: 'col-resize',
+                        },
+                    }}
+                />
+
                 {/* RIGHT: employees */}
                 <Box
                     className='ta-right-table-viewport'
                     ref={rightTableRef}
                     onScroll={handleRightScroll}
-                    style={{ maxHeight: 520 }}
+                    style={{ 
+                        maxHeight: 520,
+                        width: `${100 - leftWidth}%`,
+                        flex: 1,
+                        minWidth: 0,
+                    }}
                 >
                     <Table className='ta-table'>
                         <TableHead>

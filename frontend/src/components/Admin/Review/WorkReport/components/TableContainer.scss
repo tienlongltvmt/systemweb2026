@@ -1,14 +1,7 @@
-@function generateClamp($value) {
-    $min: $value * 0.5;
-    $mid: calc(100vw * #{$value} / 1920);
-    $max: $value;
-    @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .table-container {
     flex: 1;
     width: 100%;
-    margin-bottom: generateClamp(24);
+    margin-bottom: 24px;
     overflow-x: auto;
 
     .table-content-wrapper {
@@ -23,20 +16,20 @@
         width: 100%;
         gap: 0;
         align-items: center;
-        padding: generateClamp(12) generateClamp(20);
+        padding: 12px 20px;
         background: #EAEBEE;
-        margin-top: generateClamp(8);
-        font-size: generateClamp(16);
+        margin-top: 8px;
+        font-size: 16px;
         font-weight: 600;
         color: #151515;
-        border-radius: generateClamp(8);
+        border-radius: 8px;
         box-sizing: border-box;
         min-width: max-content;
 
         > div {
             display: flex;
             align-items: center;
-            padding: 0 generateClamp(8);
+            padding: 0 8px;
             box-sizing: border-box;
 
             &:first-child {
