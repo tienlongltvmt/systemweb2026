@@ -18,6 +18,7 @@
         'data/request_dashboard_tab_data.xml',
         'data/template_mail.xml',
         'data/template_noti.xml',
+        'views/res_config_settings_views.xml',
         'reports/report_request_report.xml',
         'reports/report_request_results.xml'
     ],
