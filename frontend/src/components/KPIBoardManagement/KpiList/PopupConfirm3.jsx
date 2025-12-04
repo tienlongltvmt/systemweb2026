@@ -16,7 +16,7 @@ export default function PopupConfirm3(props) {
     const getStatusInfo = (planState) => {
         switch (planState) {
             case 'active':
-                return { text: 'Đã duyệt', class: 'approved' };
+                return { text: 'Hiệu lực', class: 'approved' };
             case 'draft':
                 return { text: 'Đang soạn thảo', class: 'draft' };
             case 'waiting_approval':
