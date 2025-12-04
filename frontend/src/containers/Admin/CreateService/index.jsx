@@ -120,6 +120,8 @@ function CreateService(props) {
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
     const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
+    const taskId = new URLSearchParams(location.search).get('taskId');
+    const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     const onClickSave = (event) => {
         // todo
@@ -198,7 +200,7 @@ function CreateService(props) {
         // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
         // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
         // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
-        if(idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN) {
+        if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
           callback = (request_id) => {
             const searchParams = new URLSearchParams();
             if (request_id) {
@@ -223,6 +225,22 @@ function CreateService(props) {
                     typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                   },
                  });
+            } else if (taskId) {
+                history.push({
+                    pathname: requestAssignState.mode === 'create'
+                        ? `${PATH_ROUTE.createRequestAssign}`
+                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                    state: requestAssignState,
+                });
+            } else if (state?.pageRoot === 'create-request-assign') {
+                history.push({
+                    pathname: requestAssignState.mode === 'create'
+                        ? `${PATH_ROUTE.createRequestAssign}`
+                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                    state: requestAssignState,
+                });
             } else if (state?.pageRoot === PAGE_ROOT.PLAN) {
                 // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
                 const originalParams = new URLSearchParams();
@@ -821,7 +839,7 @@ function CreateService(props) {
             } else {
                 // Chỉ redirect đến detail screen nếu KHÔNG có callback (tức là không phải từ DeclarePlan)
                 // Callback sẽ được gọi từ saga và tự redirect về DeclarePlan
-                const hasCallback = idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN;
+                const hasCallback = idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN;
                 if (!hasCallback) {
                     setIsLoading(false);
                     handleChangeRouter(dataCreateWork.request_id);
