@@ -34,7 +34,7 @@ const reportStatuses = [
     { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
     { id: 2, value: 'sent', label: 'Chờ phê duyệt', code: 'sent' },
     { id: 3, value: 'approve', label: 'Phê duyệt', code: 'approve' },
-    { id: 4, value: 'rejected', label: 'Từ chối', code: 'rejected' },
+    { id: 4, value: 'reject', label: 'Từ chối', code: 'reject' },
 ];
 
 export default function FilterWorkReportList(props) {
@@ -120,6 +120,8 @@ export default function FilterWorkReportList(props) {
         setSearchParams({
             ...searchParams,
             yearPeriod: val,
+            planPeriod: null,
+            reportPeriod: null,
         });
     };
 
@@ -128,6 +130,7 @@ export default function FilterWorkReportList(props) {
         setSearchParams({
             ...searchParams,
             planPeriod: val,
+            reportPeriod: null,
         });
     };
 
@@ -140,7 +143,6 @@ export default function FilterWorkReportList(props) {
     };
 
     const onChangeStatus = (val) => {
-        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             status: val,
@@ -148,7 +150,6 @@ export default function FilterWorkReportList(props) {
     };
 
     const onChangeUnit = (val) => {
-        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             unit: val,
@@ -400,6 +401,7 @@ export default function FilterWorkReportList(props) {
                                 control={control}
                                 label='Kỳ kế hoạch'
                                 placeholder='Tất cả'
+                                value={searchParams.planPeriod}
                                 labelMarginBottom={12}
                                 handleChange={onChangePlanPeriod}
                                 disabled={!searchParams.yearPeriod}

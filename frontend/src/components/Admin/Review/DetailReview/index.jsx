@@ -14,7 +14,7 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
-import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
+import { checkCreateRequestAssign, deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -45,6 +45,7 @@ export default function DetailReview() {
     const [reqAssignData, setReqAssignData] = useState(null);
     const [upgradeData, setUpgradeData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
+    const {state} = location;
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -54,6 +55,10 @@ export default function DetailReview() {
             }),
         );
     };
+
+    useEffect(() => {
+        dispatch(setRequestAssignState(null));
+    }, []);
 
     useEffect(() => {
         dispatch(requestAssignAction.resetRequestAssignDetail());
@@ -379,7 +384,6 @@ export default function DetailReview() {
                                     : (requestAssignDetail?.monthly_period_id?.to_date || null),
                         };
                     });
-                    console.log('POKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
@@ -1840,6 +1844,9 @@ export default function DetailReview() {
                     taskId={selectedTaskId}
                     onClose={() => setAddTaskMenuAnchor(null)}
                     onSelect={handleMenuSelect}
+                    state={state}
+                    mode={mode}
+                    id={id}
                 />
             </Box>
         </MainLayout>

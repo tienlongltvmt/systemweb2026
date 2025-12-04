@@ -330,6 +330,9 @@ class KpiPlanMonthMain(models.Model):
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period.exists():
+            raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
         exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
                                     ('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
@@ -397,6 +400,8 @@ class KpiPlanMonthMain(models.Model):
                 'lastest_version': lastest_record.version or '',
                 'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
+                'monthly_period_id': monthly_period.get_detail(),
+                'yearly_period_id': monthly_period.yearly_period_id.get_detail(),
                 'related_plan_ids': related_plan_ids,
                 'child_department_plans_summary': child_department_plans_summary,
                 'objectives_data': objectives_data

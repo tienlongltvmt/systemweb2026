@@ -13,7 +13,7 @@ import {
     createReviewDetailFailed,
     updateReviewDetailSuccess,
     updateReviewDetailFailed, checkCreateRequestAssignFailed, checkCreateRequestAssignSuccess,
-    updateRequestAssignSuccess, updateRequestAssignFailed,
+    updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
@@ -30,6 +30,7 @@ import {
     DELETE_REQUEST_ASSIGN,
     CREATE_REVIEW_DETAIL,
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
+    SET_REQUEST_ASSIGN_STATE,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -224,6 +225,16 @@ function* actionConfirmRequestAssign(action) {
     }
 }
 
+function* actionSetRequestAssignState(action) {
+    try {
+        const { params } = action.payload;
+        yield put(setRequestAssignStateSuccess(params));
+    } catch (error) {
+        yield put(setRequestAssignStateFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_REQUEST_ASSIGN, actionCheckCreateRequestAssign);
@@ -235,4 +246,5 @@ export function* watchRequestAssign() {
     yield takeLatest(UPDATE_REVIEW_DETAIL, actionUpdateReviewDetail);
     yield takeLatest(CONFIRM_REQUEST_ASSIGN, actionConfirmRequestAssign);
     yield takeLatest(UPDATE_REQUEST_ASSIGN, actionUpdateRequestAssign);
+    yield takeLatest(SET_REQUEST_ASSIGN_STATE, actionSetRequestAssignState);
 }
