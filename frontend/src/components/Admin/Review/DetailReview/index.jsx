@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
@@ -30,8 +30,11 @@ export default function DetailReview() {
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
     const [selectedTaskId, setSelectedTaskId] = useState(null);
+    const [leftPanelWidth, setLeftPanelWidth] = useState(null);
+    const [isResizing, setIsResizing] = useState(false);
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
+    const containerRef = useRef(null);
     const userInfo = getUserInfoAruze();
     const { id } = useParams();
     const searchParams = new URLSearchParams(location.search);
@@ -112,7 +115,8 @@ export default function DetailReview() {
                     department_name: requestAssignDetail.department_id.name,
                     department_code: requestAssignDetail.department_id.code,
                     yearly_period_year: requestAssignDetail.yearly_period_id.year,
-                    monthly_period_description: requestAssignDetail.monthly_period_id.description
+                    monthly_period_description: requestAssignDetail.monthly_period_id.description,
+                    monthly_period_id: requestAssignDetail.monthly_period_id.id
                 },
                 kpi_plan_id: requestAssignDetail.kpi_plan_id,
                 kpi_employee_id: requestAssignDetail.kpi_employee_id,
@@ -368,11 +372,11 @@ export default function DetailReview() {
                             date_assigned:
                                 allDates.length > 0
                                     ? new Date(Math.min(...allDates)).toISOString()
-                                    : null,
+                                    : (requestAssignDetail?.monthly_period_id?.start_date || null),
                             deadline_date:
                                 allDates.length > 0
                                     ? new Date(Math.max(...allDates)).toISOString()
-                                    : null,
+                                    : (requestAssignDetail?.monthly_period_id?.to_date || null),
                         };
                     });
                     console.log('POKKK', mapData);
@@ -501,7 +505,34 @@ export default function DetailReview() {
     }, [requestListData, upgradeData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
-        if (!requestList || requestList.length === 0) return planPeriod;
+        // Ưu tiên sử dụng thông tin từ monthly_period_id nếu có
+        if (requestAssignDetail?.monthly_period_id) {
+            const monthlyPeriod = requestAssignDetail.monthly_period_id;
+            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                return {
+                    ...planPeriod,
+                    start_date: monthlyPeriod.start_date,
+                    to_date: monthlyPeriod.to_date,
+                    description: monthlyPeriod.description
+                };
+            }
+        }
+
+        if (!requestList || requestList.length === 0) {
+            // Nếu không có dữ liệu request, thử sử dụng thông tin từ monthly_period_id
+            if (requestAssignDetail?.monthly_period_id) {
+                const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                    return {
+                        ...planPeriod,
+                        start_date: monthlyPeriod.start_date,
+                        to_date: monthlyPeriod.to_date,
+                        description: monthlyPeriod.description
+                    };
+                }
+            }
+            return planPeriod;
+        }
 
         const allDates = [];
         requestList.forEach((monthItem) => {
@@ -509,7 +540,21 @@ export default function DetailReview() {
             if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
         });
 
-        if (allDates.length === 0) return planPeriod;
+        if (allDates.length === 0) {
+            // Nếu không có ngày nào, thử sử dụng thông tin từ monthly_period_id
+            if (requestAssignDetail?.monthly_period_id) {
+                const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                    return {
+                        ...planPeriod,
+                        start_date: monthlyPeriod.start_date,
+                        to_date: monthlyPeriod.to_date,
+                        description: monthlyPeriod.description
+                    };
+                }
+            }
+            return planPeriod;
+        }
 
         const minDate = new Date(Math.min(...allDates));
         const maxDate = new Date(Math.max(...allDates));
@@ -519,7 +564,7 @@ export default function DetailReview() {
             start_date: minDate.toISOString().split('T')[0],
             to_date: maxDate.toISOString().split('T')[0],
         };
-    }, [requestList]);
+    }, [requestList, requestAssignDetail]);
 
     const handleSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
@@ -573,6 +618,81 @@ export default function DetailReview() {
     const handleMenuSelect = (menuId) => {
         console.log('Menu selected:', menuId);
     };
+
+    const handleMouseDown = useCallback((e) => {
+        setIsResizing(true);
+        e.preventDefault();
+    }, []);
+
+    const handleMouseMove = useCallback((e) => {
+        if (!isResizing || !containerRef.current) return;
+        
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const containerWidth = containerRect.width - 32; // Subtract padding
+        const newWidth = e.clientX - containerRect.left - 16;
+        
+        // Calculate min/max based on content requirements
+        const leftMinWidth = 500; // Min for search box + columns
+        const rightMinWidth = 400; // Min for Gantt chart
+        const workloadPanelWidth = selectedStaff?.value ? 300 : 0;
+        
+        const availableWidth = containerWidth - workloadPanelWidth - 2; // Subtract resize handle
+        const maxLeftWidth = availableWidth - rightMinWidth;
+        
+        if (newWidth >= leftMinWidth && newWidth <= maxLeftWidth) {
+            setLeftPanelWidth(newWidth);
+        }
+    }, [isResizing, selectedStaff]);
+
+    const handleMouseUp = useCallback(() => {
+        setIsResizing(false);
+    }, []);
+
+    useEffect(() => {
+        if (isResizing) {
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        } else {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        }
+
+        return () => {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+    }, [isResizing, handleMouseMove, handleMouseUp]);
+
+    // Initialize 50:50 layout on first render
+    useEffect(() => {
+        if (containerRef.current && leftPanelWidth === null) {
+            const containerRect = containerRef.current.getBoundingClientRect();
+            const containerWidth = containerRect.width - 32;
+            const workloadPanelWidth = selectedStaff?.value ? 300 : 0;
+            const availableWidth = containerWidth - workloadPanelWidth - 2;
+            setLeftPanelWidth(availableWidth * 0.5);
+        }
+    }, [leftPanelWidth, selectedStaff]);
+
+    // Calculate responsive column widths based on leftPanelWidth
+    const columnWidths = useMemo(() => {
+        const panelWidth = leftPanelWidth || 500;
+        const padding = 28; // Left panel padding
+        const availableWidth = panelWidth - padding;
+        
+        return {
+            task: Math.max(200, availableWidth * 0.45), // 45% for task name
+            standard: Math.max(80, availableWidth * 0.15), // 15% for standard
+            deadline: Math.max(80, availableWidth * 0.12), // 12% for deadline
+            result: Math.max(100, availableWidth * 0.28) // 28% for result
+        };
+    }, [leftPanelWidth]);
 
     const handleClose = () => {
         history.push({
@@ -633,7 +753,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(304),
+                            width: columnWidths.task - 36, // Subtract icon and margin space
                             color: hasChildren ? '#1C2D44' : '#005FAF',
                             fontSize: generateClamp(14),
                             fontWeight: '400',
@@ -651,7 +771,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(121),
+                            width: columnWidths.standard,
                             color: '#151515',
                             fontSize: generateClamp(14),
                         }}
@@ -660,7 +780,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(90),
+                            width: columnWidths.deadline,
                             color: isOverdue ? '#EE0000' : isToday ? '#EE6300' : '#151515',
                             fontSize: generateClamp(14),
                         }}
@@ -671,7 +791,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            flex: 1,
+                            width: columnWidths.result,
                             color: '#677383',
                             fontSize: generateClamp(14),
                             display: 'flex',
@@ -1132,6 +1252,7 @@ export default function DetailReview() {
 
                 {/* Main Content */}
                 <Box
+                    ref={containerRef}
                     className="detail-review-container"
                     style={{
                         display: 'flex',
@@ -1142,13 +1263,14 @@ export default function DetailReview() {
                         minHeight: generateClamp(600),
                         height: '100%',
                         borderBottom: '1px solid #E3E3E3',
+                        position: 'relative',
                     }}
                 >
                     {/* Left Panel */}
                     <Box
                         style={{
-                            minWidth: generateClamp(753),
-                            maxWidth: generateClamp(753),
+                            width: leftPanelWidth || '50%',
+                            minWidth: 500,
                             background: 'white',
                             borderRadius: '12px',
                             padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(
@@ -1186,7 +1308,8 @@ export default function DetailReview() {
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: generateClamp(12),
-                                    width: generateClamp(291),
+                                    width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
+                                    minWidth: 200,
                                 }}
                             >
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -1231,7 +1354,7 @@ export default function DetailReview() {
                         >
                             <Box
                                 style={{
-                                    width: generateClamp(354),
+                                    width: columnWidths.task,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1241,7 +1364,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(121),
+                                    width: columnWidths.standard,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1251,7 +1374,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(90),
+                                    width: columnWidths.deadline,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1261,7 +1384,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    flex: 1,
+                                    width: columnWidths.result,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1287,12 +1410,37 @@ export default function DetailReview() {
                                 )}
                             </Box>
                         </Box>
+                        
+
                     </Box>
+
+                    {/* Resize Handle */}
+                    <Box
+                        onMouseDown={handleMouseDown}
+                        style={{
+                            width: '2px',
+                            cursor: 'col-resize',
+                            backgroundColor: isResizing ? '#005FAF' : '#F6F6F6',
+                            transition: 'background-color 0.2s',
+                            zIndex: 10,
+                            position: 'relative',
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!isResizing) {
+                                e.target.style.backgroundColor = '#005FAF';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (!isResizing) {
+                                e.target.style.backgroundColor = '#F6F6F6';
+                            }
+                        }}
+                    />
 
                     {/* Right Panel - Gantt Chart */}
                     <Box
                         style={{
-                            width: '100%',
+                            flex: 1,
                             display: 'flex',
                             flexDirection: 'column',
                             background: 'white',
