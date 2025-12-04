@@ -373,7 +373,9 @@ export default function DepartmentReport() {
                 const approverIds = stateData?.detailData?.approver_ids || [];
 
                 // Kiểm tra nếu state = "sent" và user có trong approver_ids
-                const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
+                // const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                const userCanApprove = reportState === 'sent';
                 setCanApprove(userCanApprove);
             } else {
                 setCanApprove(false);
@@ -1014,7 +1016,7 @@ export default function DepartmentReport() {
                                 className={`btn-cancel ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : handleCancel}
                             >
-                                {location.state?.isFromDetail ? 'Quay lại' : 'Hủy'}
+                                Đóng
                             </Box>
                             {!location.state?.isFromDetail && (
                                 <>

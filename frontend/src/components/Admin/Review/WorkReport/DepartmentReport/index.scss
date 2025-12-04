@@ -44,7 +44,7 @@
 
             &.active {
                 color: #151515;
-                
+
                 &::after {
                     content: '';
                     position: absolute;
@@ -114,12 +114,18 @@
             cursor: pointer;
             transition: all 0.3s ease;
 
-            &:hover {
+            &:hover:not(.disabled) {
                 background: rgba(0, 95, 175, 0.05);
             }
 
-            &:active {
+            &:active:not(.disabled) {
                 background: rgba(0, 95, 175, 0.1);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
             }
         }
 
@@ -134,12 +140,18 @@
             cursor: pointer;
             transition: all 0.3s ease;
 
-            &:hover {
+            &:hover:not(.disabled) {
                 background: rgba(0, 95, 175, 0.1);
             }
 
-            &:active {
+            &:active:not(.disabled) {
                 background: rgba(0, 95, 175, 0.15);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
             }
         }
 
