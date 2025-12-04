@@ -11,15 +11,13 @@ import KPITable from '../components/KPITable';
 import PopupOverview from '../components/PopupOverview';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { getChilđDepartmentApi } from '@services/apis/performanceReview';
 import { personalOptions } from './mockData';
-import { generateClamp } from '../utils';
 import './index.scss';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import { getUserInfoAruze } from '@commons/storage';
 
-import { actionSubmitApi, getDetailApi } from "@services/apis/review";
+import { actionSubmitApi, getDetailApi, actionApproveApi } from "@services/apis/review";
 import { LoadingHelper } from '@helpers/index';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { useParams } from 'react-router-dom';
@@ -30,7 +28,6 @@ const transformKPIData = (apiData) => {
 
     // Tìm vòng đánh giá hiện tại (vòng đầu tiên chưa đánh giá hoặc đang chờ đánh giá)
     const assessmentRounds = apiData.assessment_rounds || [];
-    console.log('assessmentRounds', assessmentRounds);
     const currentAssessmentRound = assessmentRounds.find(
         round => round.status === 'to_assessment'
     ) || (assessmentRounds.length > 0 ? assessmentRounds[assessmentRounds.length - 1] : null);
@@ -49,11 +46,14 @@ const transformKPIData = (apiData) => {
             const assessmentData = {};
             (kpi.assessment_ids || []).forEach((assessment, index) => {
                 assessmentData[`phase${index + 1}Score`] = assessment.assessment_value;
-                assessmentData[`phase${index + 1}Note`] = assessment.note;
+                // note từ BE có thể là false → ép về '' để hiển thị đẹp trong tooltip
+                assessmentData[`phase${index + 1}Note`] = assessment.note || '';
             });
 
+            const currentAssessment = kpi.assessment_ids?.[currentRoundIndex];
+
             return {
-                id: `kpi_${kpi.kpi_id.id}`,
+                id: kpi.kpi_id.id,
                 kpiName: kpi.kpi_id.name || '',
                 weight: kpi.assign_ratio,
                 targetValue: kpi.target_amount,
@@ -64,8 +64,9 @@ const transformKPIData = (apiData) => {
                 actualValue: kpi.actual_amount,
                 completionRate: kpi.completion_rate,
                 ...assessmentData,
-                evaluatedValue: kpi.assessment_ids?.[currentRoundIndex]?.assessment_value || 0,
-                evaluatedNote: kpi.assessment_ids?.[currentRoundIndex]?.note || ''
+                evaluatedValue: currentAssessment?.assessment_value || 0,
+                evaluatedNote: currentAssessment?.note || '',
+                assessmentRecordId: currentAssessment?.assessment_record_id || null
             };
         }).filter(Boolean);
     };
@@ -111,7 +112,7 @@ const transformKPIData = (apiData) => {
             }
 
             return {
-                id: `emp_${emp.employee_id.id}`,
+                id: emp.employee_id.id,
                 name: emp.employee_id.name || '',
                 type: 'employee',
                 totalAssignedQuota: emp.assign_standard,
@@ -123,13 +124,15 @@ const transformKPIData = (apiData) => {
         }).filter(Boolean);
 
         return {
-            id: `dept_${dept.department_id.id}`,
+            id: dept.department_id.id,
             name: dept.department_id.name || '',
             type: 'department',
             directItems: transformKPIItems(allKPIs),
             members,
             assignStandard: dept.assign_standard,
-            actualStandard: dept.actual_standard
+            actualStandard: dept.actual_standard,
+            hasReportLink: !!dept.report_id,
+            reportId: dept.report_id || null
         };
     }).filter(Boolean);
 
@@ -154,12 +157,89 @@ const transformKPIData = (apiData) => {
 const KPIReview = () => {
     const history = useHistory();
     const dispatch = useDispatch();
-    const { control } = useForm();
+    const { control, getValues, setValue, setError, clearErrors, watch, formState: { errors } } = useForm();
     const { id: assignId } = useParams();
+    const [idInitialSubmit, setIdInitialSubmit] = useState(null);
     const location = useLocation();
     const [kpiReviewData, setKpiReviewData] = useState(location.state?.kpiReviewData);
     const caseType = location.state?.caseType;
     const data = useMemo(() => transformKPIData(kpiReviewData), [kpiReviewData]);
+    const rootDepartmentId = useMemo(() => {
+        return (
+            kpiReviewData?.department_id?.id
+        );
+    }, [kpiReviewData]);
+    const overviewData = useMemo(() => {
+        if (!data?.departments?.length) return null;
+
+        const rowsMap = new Map();
+        const employees = [];
+        const employeeSet = new Set();
+
+        const addRow = (deptId, item, memberId = null) => {
+            if (!item?.id) return;
+            const rowKey = `${deptId || 'dept'}_${item.id}`;
+            if (!rowsMap.has(rowKey)) {
+                rowsMap.set(rowKey, {
+                    id: rowKey,
+                    kpiName: item.kpiName || item.name || '',
+                    total: null,
+                    employees: {},
+                });
+            }
+            const row = rowsMap.get(rowKey);
+            if (memberId) {
+                row.employees[memberId] = item.completionRate ?? null;
+            } else if (row.total === null || row.total === undefined) {
+                row.total = item.completionRate ?? null;
+            }
+        };
+
+        data.departments.forEach((dept) => {
+            const deptId = dept.id;
+            (dept.directItems || []).forEach((item) => addRow(deptId, item));
+
+            (dept.members || []).forEach((member) => {
+                if (!employeeSet.has(member.id)) {
+                    employeeSet.add(member.id);
+                    employees.push({
+                        id: member.id,
+                        name: member.name || '',
+                    });
+                }
+                member.groups?.forEach((group) => {
+                    group.items?.forEach((item) => addRow(deptId, item, member.id));
+                });
+            });
+        });
+
+        if (!rowsMap.size) return null;
+
+        const sortedEmployees = employees.sort((a, b) => a.name.localeCompare(b.name));
+
+        const columns = [
+            { key: 'kpiName', label: 'Chỉ tiêu' },
+            { key: 'total', label: '% Hoàn thành' },
+            ...sortedEmployees.map((emp) => ({
+                key: emp.id,
+                label: emp.name,
+            })),
+        ];
+
+        const rows = Array.from(rowsMap.values()).map((row) => {
+            const rowData = {
+                id: row.id,
+                kpiName: row.kpiName,
+                total: row.total,
+            };
+            sortedEmployees.forEach((emp) => {
+                rowData[emp.id] = row.employees[emp.id];
+            });
+            return rowData;
+        });
+
+        return { columns, rows };
+    }, [data]);
     const [expandedDepts, setExpandedDepts] = useState({});
     const [expandedMembers, setExpandedMembers] = useState({});
     const [expandedGroups, setExpandedGroups] = useState({});
@@ -169,7 +249,6 @@ const KPIReview = () => {
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
 
-    console.log('kpiReviewData', kpiReviewData)
     // Expand tất cả tree khi data được load
     useEffect(() => {
         if (data?.departments) {
@@ -209,22 +288,11 @@ const KPIReview = () => {
                     const detailData = res?.data?.result?.DATA;
                     // Cập nhật kpiReviewData với data mới từ API
                     setKpiReviewData(detailData);
-                    
-                    // Kiểm tra xem đã có assessment_rounds chưa để xác định hasInitialSubmit
-                    // Nếu có assessment_rounds và có ít nhất 1 round đã được đánh giá, thì đã submit lần đầu
-                    if (caseType === 'create' && detailData?.assessment_rounds?.length > 0) {
-                        const hasAssessments = detailData.assessment_rounds.some(
-                            round => round.status !== 'to_assessment'
-                        );
-                        if (hasAssessments) {
-                            setHasInitialSubmit(true);
-                        }
-                    }
                 } else {
                     toastFail(res?.data?.result?.MESSAGE || 'Không thể lấy thông tin chi tiết');
                 }
             } catch (error) {
-                console.log('error', error);
+                console.error('error', error);
                 toastFail('Có lỗi xảy ra khi lấy thông tin chi tiết');
             } finally {
                 setIsLoading(false);
@@ -232,28 +300,33 @@ const KPIReview = () => {
         };
 
         fetchDetail();
-    }, [assignId, userInfo?.login, caseType])
+    }, [assignId])
 
-    const currentRound = data?.evaluationInfo.currentEvaluationRound || 1;
-    const isRound2 = currentRound === 2;
-    const isRound3 = currentRound === 3;
+    // Tính toán currentRound: nếu caseType === 'create' và đã submit lần đầu, thì currentRound = 1
+    const currentRound = (caseType === 'create' && hasInitialSubmit) 
+        ? 1 
+        : (data?.evaluationInfo.currentEvaluationRound || 1);
     
-    // Kiểm tra xem có hiển thị phần đánh giá không
+    // Kiểm tra mode hiển thị
     const showEvaluationSection = caseType !== 'create' || hasInitialSubmit;
+    const showFilterControls = caseType !== 'create';
 
     // Tính toán width cho các cột cơ bản
     // Nếu không hiển thị phần đánh giá, các cột sẽ dàn đều với flex
+    // Yêu cầu: các cột từ "Trọng số" tới "% Hoàn thành" và các cột ĐG.Lần 1,2,3... có width bằng nhau
+    // Dùng width cố định (px) để tránh layout bị vỡ khi dùng clamp
+    const uniformColWidth = 150;
     const baseColumnWidths = showEvaluationSection 
         ? [
-            generateClamp(340), // name
-            generateClamp(77), // weight
-            generateClamp(70), // target
-            generateClamp(70), // value
-            generateClamp(40), // unit
-            generateClamp(99), // progress
-            generateClamp(109), // system
-            generateClamp(115), // actual
-            generateClamp(118), // completion
+            340,   // name (đơn vị/bộ phận/chi tiêu) giữ rộng hơn
+            uniformColWidth,      // weight - Trọng số
+            uniformColWidth,      // target - Chỉ tiêu
+            uniformColWidth,      // value - Giá trị
+            uniformColWidth,      // unit - DVT
+            uniformColWidth,      // progress - Tiến độ CV
+            uniformColWidth,      // system - GT Hệ thống
+            uniformColWidth,      // actual - GT Thực hiện
+            uniformColWidth,      // completion - % Hoàn thành
         ]
         : [
             undefined, // name - sẽ dùng flex
@@ -267,14 +340,19 @@ const KPIReview = () => {
             undefined, // completion - sẽ dùng flex
         ];
 
-    const columns = [
+    const allRoundsAssessed = (data?.assessmentRounds || []).every(
+        (round) => round.status === 'assessed'
+    );
+    const canEditEvaluation = showEvaluationSection && !allRoundsAssessed;
+
+    const baseColumns = [
         { 
             key: 'name', 
             label: 'Đơn vị/Bộ phận/Chỉ tiêu', 
             width: baseColumnWidths[0], 
             flex: showEvaluationSection ? undefined : 2, // Cột đầu lớn hơn
-            minWidth: showEvaluationSection ? undefined : generateClamp(200),
-            maxWidth: showEvaluationSection ? undefined : generateClamp(400)
+            minWidth: showEvaluationSection ? undefined : 200,
+            maxWidth: showEvaluationSection ? undefined : 400
         },
         { 
             key: 'weight', 
@@ -324,24 +402,45 @@ const KPIReview = () => {
             width: baseColumnWidths[8],
             flex: showEvaluationSection ? undefined : 1.2
         },
-        ...(showEvaluationSection && (isRound2 || isRound3)
-            ? [{ key: 'phase1Score', label: 'ĐG.Lần 1', width: generateClamp(90) }]
-            : []),
-        ...(showEvaluationSection && isRound3 ? [{ key: 'phase2Score', label: 'ĐG.Lần 2', width: generateClamp(90) }] : []),
-        ...(showEvaluationSection ? [
-            {
-                key: 'evaluatedValue',
-                label: `Giá trị đánh giá lần ${currentRound}`,
-                width: generateClamp(154),
-                isInput: true,
-            },
-            {
-                key: 'evaluatedNote',
-                label: 'Nội dung đánh giá',
-                width: generateClamp(366),
-                isInput: true,
-            },
-        ] : []),
+    ];
+
+    const assessmentRounds = data?.assessmentRounds || [];
+    // Chỉ hiển thị cột đánh giá cho các round đã được đánh giá (status === 'assessed')
+    // Không hiển thị khi status === 'pending' hoặc 'to_assessment' vì chưa được đánh giá
+    const evaluatedRounds = assessmentRounds.filter(round => round.status === 'assessed');
+    const evaluationColumns = showEvaluationSection
+        ? evaluatedRounds.map((round, index) => {
+            // Tìm index gốc của round này trong assessmentRounds để map đúng phase
+            const originalIndex = assessmentRounds.findIndex(r => r.id === round.id);
+            return {
+                key: `phase${originalIndex + 1}Score`,
+                label: `ĐG.Lần ${originalIndex + 1}`,
+                width: uniformColWidth, // dùng chung width với các cột số liệu phía trước
+                roundIndex: originalIndex,
+                status: round.status
+            };
+        })
+        : [];
+
+    const inputColumns = canEditEvaluation ? [
+        {
+            key: 'evaluatedValue',
+            label: `Giá trị đánh giá lần ${currentRound}`,
+            width: 150,
+            isInput: true,
+        },
+        {
+            key: 'evaluatedNote',
+            label: 'Nội dung đánh giá',
+            width: 320,
+            isInput: true,
+        },
+    ] : [];
+
+    const columns = [
+        ...baseColumns,
+        ...evaluationColumns,
+        ...inputColumns,
     ];
 
     useEffect(() => {
@@ -375,6 +474,38 @@ const KPIReview = () => {
     const handleViewOverview = () => setIsPopupOverviewOpen(true);
     const handleCloseOverview = () => setIsPopupOverviewOpen(false);
     
+    const onChangeUnit = async (selectedOption) => {
+        const departmentId = selectedOption?.value;
+        if (!departmentId || !assignId) {
+            setValue('departmentId', selectedOption);
+            return;
+        }
+        setValue('departmentId', selectedOption);
+        setIsLoading(true);
+        try {
+            const payload = {
+                login: userInfo?.login,
+                params: {
+                    department_id: departmentId,
+                },
+                id: Number(assignId),
+            };
+            const res = await getDetailApi(payload);
+            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                const detailData = res?.data?.result?.DATA;
+                setKpiReviewData(detailData);
+            } else {
+                toastFail(res?.data?.result?.MESSAGE || 'Không thể lấy thông tin chi tiết');
+            }
+        } catch (error) {
+            console.error('Error fetching detail by department:', error);
+            toastFail('Có lỗi xảy ra khi lấy thông tin chi tiết');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
+    // Submit lần đầu
     const submitInitialApi = async () => {
         try {
             const id = kpiReviewData?.id;
@@ -383,132 +514,493 @@ const KPIReview = () => {
                 id: Number(id)
             });
     
-            return {
-                data: response?.data?.result
-            };
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                return {
+                    success: true,
+                    data: response?.data?.result
+                };
+            } else {
+                return {
+                    success: false,
+                    error: response?.data?.result?.MESSAGE || 'Có lỗi xảy ra'
+                };
+            }
         } catch (error) {
             return {
                 success: false,
-                error: error?.response?.data?.result?.MESSAGE
+                error: error?.response?.data?.result?.MESSAGE || 'Có lỗi xảy ra khi submit'
             };
         }
     };
     
+
+    // Duyệt các lần tiếp theo
+    const submitNextRound = async () => {
+        try {
+            setIsLoading(true);
+            const fieldNames = getAllFieldNames();
+            const formValues = getValues();
+            
+            // Hàm lấy giá trị từ nested object
+            const getNestedValue = (path) => {
+                const keys = path.split('.');
+                let value = formValues;
+                for (const key of keys) {
+                    if (value && typeof value === 'object' && key in value) {
+                        value = value[key];
+                    } else {
+                        return undefined;
+                    }
+                }
+                return value;
+            };
+            
+            // Thu thập data của các record đã nhập
+            const submittedRecords = [];
+            
+            for (const field of fieldNames) {
+                let evaluatedValue = getNestedValue(field.evaluatedValue);
+                let evaluatedNote = getNestedValue(field.evaluatedNote);
+                
+                // Fallback: thử watch() và getValues()
+                if (evaluatedValue === undefined || evaluatedValue === null) {
+                    evaluatedValue = watch(field.evaluatedValue);
+                    if (evaluatedValue === undefined || evaluatedValue === null) {
+                        evaluatedValue = getValues(field.evaluatedValue);
+                    }
+                }
+                if (evaluatedNote === undefined || evaluatedNote === null) {
+                    evaluatedNote = watch(field.evaluatedNote);
+                    if (evaluatedNote === undefined || evaluatedNote === null) {
+                        evaluatedNote = getValues(field.evaluatedNote);
+                    }
+                }
+                
+                // Xử lý empty string và string "undefined"
+                if (evaluatedValue === '' || evaluatedValue === 'undefined') {
+                    evaluatedValue = undefined;
+                }
+                if (evaluatedNote === '' || evaluatedNote === 'undefined') {
+                    evaluatedNote = undefined;
+                }
+                
+                // Kiểm tra xem record này có được nhập không
+                let hasValue = false;
+                if (evaluatedValue !== undefined && evaluatedValue !== null && evaluatedValue !== '') {
+                    if (typeof evaluatedValue === 'number') {
+                        hasValue = evaluatedValue > 0;
+                    } else if (typeof evaluatedValue === 'string') {
+                        const trimmed = evaluatedValue.trim();
+                        if (trimmed !== '' && trimmed !== 'undefined' && trimmed !== 'null') {
+                            const numValue = parseFloat(trimmed);
+                            hasValue = !isNaN(numValue) && numValue > 0;
+                        }
+                    }
+                }
+                
+                let hasNote = false;
+                if (evaluatedNote !== undefined && evaluatedNote !== null && evaluatedNote !== '') {
+                    if (typeof evaluatedNote === 'number') {
+                        hasNote = true;
+                    } else if (typeof evaluatedNote === 'string') {
+                        const trimmed = evaluatedNote.trim();
+                        hasNote = trimmed !== '' && trimmed !== 'undefined' && trimmed !== 'null';
+                    }
+                }
+                
+                // Nếu có cả value và note thì đây là record đã nhập
+                if (hasValue && hasNote) {
+                    submittedRecords.push({
+                        itemId: field.itemId,
+                        itemName: field.itemName,
+                        assessmentRecordId: field.assessmentRecordId || null,
+                        evaluatedValue: evaluatedValue,
+                        evaluatedNote: evaluatedNote,
+                        fieldPath: {
+                            evaluatedValue: field.evaluatedValue,
+                            evaluatedNote: field.evaluatedNote
+                        }
+                    });
+                }
+            }
+            
+            // Log ra data của các record đã nhập
+            console.log('Submitted records:', submittedRecords);
+            
+            const assessment_data = submittedRecords?.map((item) => {
+                return {
+                    assessment_record_id: Number(item.assessmentRecordId),
+                    assessment_value: Number(item.evaluatedValue),
+                    note: item.evaluatedNote,
+                }
+            })
+            const payload = {
+                login: userInfo?.login,
+                params: {
+                    assessment_data: [...assessment_data]
+                },
+                id: Number(caseType === 'create' ? idInitialSubmit : assignId)
+            }
+            const response = await actionApproveApi(payload);
+            //console.log('response', response);
+            // {
+            //     "jsonrpc": "2.0",
+            //     "id": 50,
+            //     "result": {
+            //         "RESULT": "SUCCESS",
+            //         "DATA": 50,
+            //         "STATUS_CODE": "00"
+            //     }
+            // }
+            if (response?.data?.result?.RESULT === "SUCCESS") {
+                toastSuccess('Đánh giá thành công')
+                history.push({
+                    pathname: PATH_ROUTE.performanceList,
+                });
+            } else {
+                toastFail(response?.data?.result?.MESSAGE);
+            }
+        } catch (error) {
+            console.error('Error in submitNextRound:', error);
+        } finally {
+            setIsLoading(false);
+        }
+    }
     
     const handleInitialSubmit = async () => {
         if (caseType === 'create' && !hasInitialSubmit) {
-            const res = await submitInitialApi();
-            console.log('res', res)
-            if (res.success) {
-                setHasInitialSubmit(true);
-            } else {
-                toastFail(res.error || "Có lỗi xảy ra");
+            setIsLoading(true);
+            try {
+                const res = await submitInitialApi();
+                console.log('res', res?.data)
+                if (res?.data?.RESULT === 'SUCCESS') {
+                    setIdInitialSubmit(res?.data?.DATA);
+                    
+                    // Reload data để cập nhật status của assessment_rounds
+                    try {
+                        const detailRes = await getDetailApi({
+                            login: userInfo?.login,
+                            id: Number(res?.data?.DATA)
+                        });
+                        
+                        if (detailRes?.data?.result?.RESULT === 'SUCCESS') {
+                            const detailData = detailRes?.data?.result?.DATA;
+                            setKpiReviewData(detailData);
+                            setHasInitialSubmit(true);
+                        } else {
+                            toastFail(detailRes?.data?.result?.MESSAGE || 'Không thể lấy thông tin chi tiết');
+                        }
+                    } catch (detailError) {
+                        console.error('Error fetching detail after initial submit:', detailError);
+                        toastFail('Có lỗi xảy ra khi lấy thông tin chi tiết');
+                    }
+                } else {
+                    toastFail(res.error || "Có lỗi xảy ra");
+                }
+            } catch (error) {
+                toastFail('Có lỗi xảy ra khi submit');
+            } finally {
+                setIsLoading(false);
             }
         }
     };
     
-    const handleSubmit = () => {
-        const action =
-            currentRound === 1
-                ? 'Gửi đánh giá lần 2'
-                : currentRound === 2
-                ? 'Gửi duyệt'
-                : 'Hoàn tất';
-        console.log(`${action} clicked`);
-        // TODO: Thêm logic lưu đánh giá ở đây
+    // Hàm thu thập tất cả các field names từ data structure
+    const getAllFieldNames = () => {
+        const fieldNames = [];
+        if (!data?.departments) return fieldNames;
+
+        data.departments.forEach(dept => {
+            // Direct items
+            dept.directItems?.forEach(item => {
+                const contextPath = `${dept.id}.directItems.`;
+                fieldNames.push({
+                    evaluatedValue: `${contextPath}${item.id}.evaluatedValue`,
+                    evaluatedNote: `${contextPath}${item.id}.evaluatedNote`,
+                    itemId: item.id,
+                    itemName: item.kpiName,
+                    assessmentRecordId: item.assessmentRecordId || null
+                });
+            });
+
+            // Member groups
+            dept.members?.forEach(member => {
+                member.groups?.forEach(group => {
+                    group.items?.forEach(item => {
+                        const contextPath = `${dept.id}.members.${member.id}.groups.${group.id}.`;
+                        fieldNames.push({
+                            evaluatedValue: `${contextPath}${item.id}.evaluatedValue`,
+                            evaluatedNote: `${contextPath}${item.id}.evaluatedNote`,
+                            itemId: item.id,
+                            itemName: item.kpiName,
+                            assessmentRecordId: item.assessmentRecordId || null
+                        });
+                    });
+                });
+            });
+        });
+
+        return fieldNames;
     };
-    const handleViewReport = (memberId) => console.log('Xem báo cáo clicked for member:', memberId);
+
+    // Hàm validation
+    const validateEvaluationData = () => {
+        const fieldNames = getAllFieldNames();
+        let hasValidRecord = false;
+        let firstErrorField = null;
+        let firstErrorMessage = '';
+        
+        // Clear tất cả errors trước khi validate lại
+        fieldNames.forEach(field => {
+            clearErrors(field.evaluatedValue);
+            clearErrors(field.evaluatedNote);
+        });
+
+        // Kiểm tra từng record
+        for (const field of fieldNames) {
+            // Sử dụng watch() để lấy giá trị trực tiếp từ form
+            let evaluatedValue = watch(field.evaluatedValue);
+            let evaluatedNote = watch(field.evaluatedNote);
+            
+            // Fallback: nếu watch() không trả về giá trị, thử getValues()
+            if (evaluatedValue === undefined || evaluatedValue === null) {
+                evaluatedValue = getValues(field.evaluatedValue);
+            }
+            if (evaluatedNote === undefined || evaluatedNote === null) {
+                evaluatedNote = getValues(field.evaluatedNote);
+            }
+            
+            // Xử lý empty string: nếu là empty string thì coi như không có giá trị
+            // Nhưng chỉ khi thực sự là empty string, không phải khi đã có giá trị
+            if (evaluatedValue === '') {
+                evaluatedValue = undefined;
+            }
+            if (evaluatedNote === '') {
+                evaluatedNote = undefined;
+            }
+            
+            // Kiểm tra có giá trị hợp lệ
+            // - Nếu là number và > 0 thì hợp lệ (số 0 không được phép theo spec)
+            // - Nếu là string thì phải không rỗng sau khi trim và parseFloat > 0
+            // - Nếu là null/undefined/empty thì không hợp lệ
+            let hasValue = false;
+            if (evaluatedValue !== undefined && evaluatedValue !== null && evaluatedValue !== '') {
+                if (typeof evaluatedValue === 'number') {
+                    hasValue = evaluatedValue > 0; // Chỉ số dương mới hợp lệ
+                } else if (typeof evaluatedValue === 'string') {
+                    const trimmed = evaluatedValue.trim();
+                    if (trimmed !== '' && trimmed !== 'undefined' && trimmed !== 'null') {
+                        const numValue = parseFloat(trimmed);
+                        hasValue = !isNaN(numValue) && numValue > 0; // Chỉ số dương mới hợp lệ
+                    }
+                }
+            }
+            
+            let hasNote = false;
+            if (evaluatedNote !== undefined && evaluatedNote !== null && evaluatedNote !== '') {
+                if (typeof evaluatedNote === 'number') {
+                    hasNote = true;
+                } else if (typeof evaluatedNote === 'string') {
+                    const trimmed = evaluatedNote.trim();
+                    hasNote = trimmed !== '' && trimmed !== 'undefined' && trimmed !== 'null';
+                }
+            }
+            
+            // Nếu nhập một trong hai thì phải nhập cả hai
+            if (hasValue || hasNote) {
+                let hasError = false;
+                if (!hasValue) {
+                    setError(field.evaluatedValue, {
+                        type: 'manual',
+                        message: 'Vui lòng nhập giá trị đánh giá'
+                    });
+                    hasError = true;
+                    if (!firstErrorField) {
+                        firstErrorField = field.evaluatedValue;
+                        firstErrorMessage = 'Vui lòng nhập giá trị đánh giá';
+                    }
+                }
+                if (!hasNote) {
+                    setError(field.evaluatedNote, {
+                        type: 'manual',
+                        message: 'Vui lòng nhập nội dung đánh giá'
+                    });
+                    hasError = true;
+                    if (!firstErrorField) {
+                        firstErrorField = field.evaluatedNote;
+                        firstErrorMessage = 'Vui lòng nhập nội dung đánh giá';
+                    }
+                }
+                if (hasError) {
+                    return false;
+                }
+                // Có cả hai thì đây là record hợp lệ
+                hasValidRecord = true;
+            }
+        }
+
+        // Kiểm tra có ít nhất 1 record được nhập
+        if (!hasValidRecord) {
+            if (fieldNames.length > 0) {
+                const firstField = fieldNames[0];
+                setError(firstField.evaluatedValue, {
+                    type: 'manual',
+                    message: ''
+                });
+                setError(firstField.evaluatedNote, {
+                    type: 'manual',
+                    message: ''
+                });
+                toastFail('Vui lòng nhập giá trị và nội dung đánh giá');
+            }
+            return false;
+        }
+
+        return true;
+    };
+
+    const handleSubmit = async () => {
+        // Validate trước khi submit
+        if (!validateEvaluationData()) {
+            return;
+        }
+
+        await submitNextRound();
+    };
+    
+    const handleViewReport = (id) => {
+        history.push({
+            pathname: `${PATH_ROUTE.departmentReport}`,
+            state: {
+                detailId: id
+            }
+        });
+    }
 
     const getSubmitButtonText = () => {
-        if (currentRound === 1) return 'Gửi đánh giá lần 2';
-        if (currentRound === 2) return 'Gửi duyệt';
-        return 'Hoàn tất';
+        // Dựa trên assessment_rounds để xác định text nút submit
+        // Trạng thái đánh giá:
+        // - assessed: đã đánh giá
+        // - to_assessment: chờ đánh giá (vòng hiện tại)
+        // - pending: chờ đến lượt đánh giá
+
+        const rounds = data?.assessmentRounds || [];
+        const totalRounds = rounds.length;
+
+        if (!totalRounds) return 'Hoàn tất';
+
+        // Tìm vòng đang chờ đánh giá (to_assessment)
+        const currentIdx = rounds.findIndex((round) => round.status === 'to_assessment');
+
+        // Nếu không có vòng nào đang chờ đánh giá → coi như đã xong
+        if (currentIdx === -1) return 'Hoàn tất';
+
+        // Nếu đang ở vòng cuối cùng → Hoàn tất
+        if (currentIdx === totalRounds - 1) {
+            return 'Hoàn tất';
+        }
+
+        // Nếu đang ở vòng kế cuối → Gửi duyệt
+        if (currentIdx === totalRounds - 2) {
+            return 'Gửi duyệt';
+        }
+
+        // Các vòng còn lại → Gửi đánh giá lần {currentIdx + 2}
+        return `Gửi đánh giá lần ${currentIdx + 2}`;
     };
 
     return (
         <MainLayout>
             <LoadingHelper openDialog={isLoading} />
             <Box className='kpi-review-container'>
-                {caseType}
                 <Box className='kpi-review-header'>
                     <Tooltip title={data?.reportTitle || ''} arrow>
                         <Typography variant='h5' className='report-title'>{data?.reportTitle}</Typography>
                     </Tooltip>
                     <Box className='header-actions'>
-                        <Tooltip title='Tìm theo đơn vị' arrow>
-                            <p className='select-label'>Tìm theo đơn vị</p>
-                        </Tooltip>
-                        <Box className='select-field-search'>
-                            <SelectWithPagination
-                                name='departmentId'
-                                control={control}
-                                placeholder='Chọn đơn vị'
-                                isNoLabel={true}
-                                isClearable={false}
-                                isDisable={false}
-                                isMulti={false}
-                                menuPosition='absolute'
-                                apiConfig={{
-                                    transformData: (response) => {
-                                        const departments = response?.data?.result?.DATA?.records || [];
-                                        return departments.map(dept => ({
-                                            value: dept.id,
-                                            label: dept.name
-                                        }));
-                                    },
-                                    buildParams: (page, limit, search) => {
-                                        const departmentId = kpiReviewData?.report_data?.[0]?.department_id?.id || 666;
-                                        const filterConditions = {
-                                            department_id: departmentId
-                                        };
-                                        
-                                        if (search && typeof search === 'string' && search.trim() !== '') {
-                                            filterConditions.keyword = search.trim();
-                                        }
-                                        
-                                        return {
-                                            params: {
-                                                filter_conditions: filterConditions
-                                            }
-                                        };
-                                    },
-                                    customApi: async (params) => {
-                                        return await getChilđDepartmentApi(params);
-                                    },
-                                }}
-                            />
-                        </Box>
-                        <Tooltip title='Tìm theo cá nhân' arrow>
-                            <p className='select-label'>Tìm theo cá nhân</p>
-                        </Tooltip>
-                        <Box className='select-field-search'>
-                            <SelectWithPagination
-                                name='personalId'
-                                control={control}
-                                value={selectedPerson}
-                                setValue={setSelectedPerson}
-                                placeholder='Chọn cá nhân'
-                                isNoLabel={true}
-                                isClearable={false}
-                                isDisable={false}
-                                isMulti={false}
-                                menuPosition='absolute'
-                                apiConfig={{
-                                    transformData: () => personalOptions,
-                                    buildParams: () => ({}),
-                                    customApi: async () => ({
-                                        data: {
-                                            result: {
-                                                DATA: {
-                                                    records: personalOptions,
-                                                    total_record: personalOptions.length,
-                                                },
+                        {showFilterControls && (
+                            <>
+                                <p className='select-label'>Tìm theo đơn vị</p>
+                                <Box className='select-field-search'>
+                                    <SelectWithPagination
+                                        key={rootDepartmentId || 'department-select'}
+                                        name='departmentId'
+                                        control={control}
+                                        placeholder='Chọn đơn vị'
+                                        isNoLabel={true}
+                                        isDisable={false}
+                                        isMulti={false}
+                                        menuPosition='absolute'
+                                        apiConfig={{
+                                            key: 'kpi.assessment.month.main',
+                                            method: 'get_child_department',
+                                            transformData: (response) => {
+                                                const data = response?.data?.result?.DATA;
+                                                const records = Array.isArray(data?.records)
+                                                    ? data.records
+                                                    : Array.isArray(data)
+                                                        ? data
+                                                        : data
+                                                            ? [data]
+                                                            : [];
+                                                return records.map(dept => ({
+                                                    value: dept.id,
+                                                    label: dept.code
+                                                        ? `[${dept.code}] - ${dept.name || ''}`
+                                                        : dept.name || '',
+                                                }));
                                             },
-                                        },
-                                    }),
-                                }}
-                            />
-                        </Box>
+                                            buildParams: (page, limit, search) => {
+                                                const filterConditions = {};
+                                                if (rootDepartmentId) {
+                                                filterConditions.department_id = rootDepartmentId;
+                                                }
+
+                                                if (search && typeof search === 'string' && search.trim() !== '') {
+                                                    filterConditions.keyword = search.trim();
+                                                }
+
+                                                return {
+                                                    filter_conditions: filterConditions,
+                                                };
+                                            },
+                                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                        }}
+                                        handleChange={onChangeUnit}
+                                    />
+                                </Box>
+                                
+                                {/* <p className='select-label'>Tìm theo cá nhân</p>
+                                <Box className='select-field-search'>
+                                    <SelectWithPagination
+                                        name='personalId'
+                                        control={control}
+                                        value={selectedPerson}
+                                        setValue={setSelectedPerson}
+                                        placeholder='Chọn cá nhân'
+                                        isNoLabel={true}
+                                        isClearable={false}
+                                        isDisable={false}
+                                        isMulti={false}
+                                        menuPosition='absolute'
+                                        apiConfig={{
+                                            transformData: () => personalOptions,
+                                            buildParams: () => ({}),
+                                            customApi: async () => ({
+                                                data: {
+                                                    result: {
+                                                        DATA: {
+                                                            records: personalOptions,
+                                                            total_record: personalOptions.length,
+                                                        },
+                                                    },
+                                                },
+                                            }),
+                                        }}
+                                    />
+                                </Box> */}
+                            </>
+                        )}
                         <Box className='btn-export'>
                             <svg
                                 width='20'
@@ -554,6 +1046,9 @@ const KPIReview = () => {
                         columns={columns}
                         currentRound={currentRound}
                         showEvaluationSection={showEvaluationSection}
+                        canEditEvaluation={canEditEvaluation}
+                        evaluationColumnsCount={evaluationColumns.length}
+                        baseColumnsCount={baseColumns.length}
                         expandedDepts={expandedDepts}
                         expandedMembers={expandedMembers}
                         expandedGroups={expandedGroups}
@@ -562,28 +1057,32 @@ const KPIReview = () => {
                         toggleGroup={toggleGroup}
                         handleInputChange={handleInputChange}
                         handleViewReport={handleViewReport}
+                        control={control}
+                        errors={errors}
+                        clearErrors={clearErrors}
+                        watch={watch}
                     />
                 )}
 
                 <Box className='kpi-review-footer'>
                     <Box
                         className='footer-summary'
-                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}
+                        style={{ display: 'flex', flexDirection: 'column', gap: 8 }}
                     >
                         <Box
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: generateClamp(24),
+                                gap: 24,
                             }}
                         >
-                            <Typography style={{ width: generateClamp(180) }}>
+                            <Typography style={{ width: 180 }}>
                                 Tổng định mức giao
                             </Typography>
                             <p
                                 style={{
                                     fontWeight: 600,
-                                    fontSize: generateClamp(18),
+                                    fontSize: 18,
                                     color: '#005FAF',
                                 }}
                             >
@@ -594,16 +1093,16 @@ const KPIReview = () => {
                             style={{
                                 display: 'flex',
                                 alignItems: 'center',
-                                gap: generateClamp(24),
+                                gap: 24,
                             }}
                         >
-                            <Typography style={{ width: generateClamp(180) }}>
+                            <Typography style={{ width: 180 }}>
                                 Tổng định mức thực tế
                             </Typography>
                             <p
                                 style={{
                                     fontWeight: 600,
-                                    fontSize: generateClamp(18),
+                                    fontSize: 18,
                                     color: '#151515',
                                 }}
                             >
@@ -630,17 +1129,20 @@ const KPIReview = () => {
                             onClick={handleCancel}
                         />
 
-                        <ButtonContainer
-                            styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
-                            style={{
-                                backgroundColor: '#005FAF',
-                                borderRadius: '50px',
-                                padding: '10px 46px',
-                                height: 'auto',
-                            }}
-                            title='Submit'
-                            onClick={handleInitialSubmit}
-                        />
+                        {/* Button "Submit" chỉ hiển thị khi caseType === 'create' và chưa submit lần đầu */}
+                        {caseType === 'create' && !hasInitialSubmit && (
+                            <ButtonContainer
+                                styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
+                                style={{
+                                    backgroundColor: '#005FAF',
+                                    borderRadius: '50px',
+                                    padding: '10px 46px',
+                                    height: 'auto',
+                                }}
+                                title='Submit'
+                                onClick={handleInitialSubmit}
+                            />
+                        )}
 
                         <ButtonContainer
                             styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
@@ -654,24 +1156,26 @@ const KPIReview = () => {
                             onClick={handleViewOverview}
                         />
 
-                        <ButtonIconText
-                            style={{
-                                alignTtems: 'center',
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '9px 28px',
-                                background: 'transparent',
-                                borderRadius: '50px',
-                                border: '1px solid #005FAF',
-                            }}
-                            styleTitle={{
-                                color: '#005FAF',
-                                fontSize: '16px',
-                                fontWeight: '600',
-                            }}
-                            title={getSubmitButtonText()}
-                            onClick={handleSubmit}
-                        />
+                        {canEditEvaluation && (
+                            <ButtonIconText
+                                style={{
+                                    alignTtems: 'center',
+                                    width: 'unset',
+                                    height: 'unset',
+                                    padding: '9px 28px',
+                                    background: 'transparent',
+                                    borderRadius: '50px',
+                                    border: '1px solid #005FAF',
+                                }}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                }}
+                                title={getSubmitButtonText()}
+                                onClick={handleSubmit}
+                            />
+                        )}
                       
                     </Box>
                 </Box>
@@ -682,6 +1186,7 @@ const KPIReview = () => {
                 <PopupOverview 
                     isOpen={isPopupOverviewOpen}
                     onClose={handleCloseOverview}
+                    data={overviewData}
                 />
             )}
         </MainLayout>

@@ -20,7 +20,7 @@ const checkCreatePerformanceApi = (params) => {
     return axiosBodyToAPI('POST', API_CHECK_CREATE_PERFORMANCE, params);
 };
 
-const getChilđDepartmentApi = (params) => {
+const getChildDepartmentApi = (params) => {
     return axiosBodyToAPI('POST', API_GET_CHILD_DEPARTMENT, params);
 };
 
@@ -36,7 +36,7 @@ export {
     getPerformanceListApi,
     deletePerformanceApi,
     checkCreatePerformanceApi,
-    getChilđDepartmentApi,
+    getChildDepartmentApi,
     getDetailPerformanceApi,
     getPersonalPerformanceApi
 };

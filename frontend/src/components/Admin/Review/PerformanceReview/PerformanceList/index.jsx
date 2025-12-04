@@ -22,6 +22,7 @@ import { commonApi } from '@services/apis/common';
 import { getPerformanceListApi, deletePerformanceApi, getDetailPerformanceApi } from '@services/apis/performanceReview';
 import PopupCreatePerformance from './PopupCreatePerformance';
 import { COMPONENT_TYPE } from '@constants/options';
+import PopupConfirmCase2 from './PopupConfirmCase2';
 
 export default function PerformanceList() {
     const history = useHistory();
@@ -60,7 +61,9 @@ export default function PerformanceList() {
 
     const [openDeleteModal, setOpenDeleteModal] = useToggle(false);
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
+    const [openConfirmCase2, setOpenConfirmCase2] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [messageCase2, setMessageCase2] = useState('');
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -266,8 +269,16 @@ export default function PerformanceList() {
     };
 
     const handleSubmitCreate = (data) => {
+        //const unitCode = data.block_code; // mã đơn vị
+        const unitName = data.block_name; // tên đơn vị
+        const planPeriod = data.monthly_period_name; // kỳ kế hoạch
+        const yearPeriod = data.yearly_period_year; // năm
+        // const reportPeriod = data.report_period_name; // kỳ báo cáo
+
+        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitName} ${planPeriod}/${yearPeriod}`;
+        setMessageCase2(message);
+        setOpenConfirmCase2();
         // TODO: Navigate to create/edit page with params
-        console.log('handleSubmitCreate:', data);
         // history.push({
         //     pathname: `${PATH_ROUTE.createPerformanceReview}/null`,
         //     search: `?report_period_id=${data.report_period_id}&block_id=${data.block_id}`,
@@ -327,6 +338,12 @@ export default function PerformanceList() {
                 open={openCreateModal}
                 onClose={handleCloseCreateModal}
                 onSubmit={handleSubmitCreate}
+            />
+
+            <PopupConfirmCase2
+                open={openConfirmCase2}
+                messageCase2={messageCase2}
+                onClose={setOpenConfirmCase2}
             />
 
             {/* Modal xác nhận xóa */}

@@ -166,21 +166,21 @@ export default function PopupCreatePerformance(props) {
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
-                // params: {
-                //     department_id: Number(block.id),
-                //     // department_id: 666,
-                //     name: `Đánh giá ${block.data?.name || ''}`,
-                //     code: block.data?.code || '',
-                //     // code: 'DG001',
-                //     report_period_id: Number(reportPeriod.id)
-                // }
-
                 params: {
-                    department_id: 666,
-                    name: `Đánh gia 1`,
-                    code: 'DG001',
-                    report_period_id: 2
+                    department_id: Number(block.id),
+                    // department_id: 666,
+                    name: `Đánh giá ${block.data?.name || ''}`,
+                    code: block.data?.code || '',
+                    // code: 'DG001',
+                    report_period_id: Number(reportPeriod.id)
                 }
+
+                // params: {
+                //     department_id: 666,
+                //     name: `Đánh gia 1`,
+                //     code: 'DG001',
+                //     report_period_id: 2
+                // }
             };
 
             const response = await checkCreatePerformanceApi(payload);
@@ -243,7 +243,6 @@ export default function PopupCreatePerformance(props) {
 
             // Kiểm tra case 3 và case_type create
             if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'create') {
-                console.log('result', result);
                 const recordData = result?.DATA?.record_data;
                 const caseType = result?.DATA?.case_type;
                 history.push('/request/kpi-review', {
@@ -253,23 +252,20 @@ export default function PopupCreatePerformance(props) {
                 return;
             }
 
-            // Nếu không có lỗi, tiếp tục tạo đánh giá - case 2
-            const submitData = {
-                yearly_period_id: Number(yearPeriod.id),
-                yearly_period_year: yearPeriod.data?.year,
-                monthly_period_id: Number(planPeriod.id),
-                monthly_period_name: planPeriod.label || planPeriod.data?.name,
-                report_period_id: Number(reportPeriod.id),
-                report_period_name: reportPeriod.label || reportPeriod.data?.name,
-                block_id: Number(block.id),
-                block_name: block.label || block.data?.name,
-                block_code: block.data?.code || block.code,
-            };
-
-            onSubmit && onSubmit(submitData);
-
-            // Đóng dialog hiện tại
-            handleCloseDialog();
+            if (result?.DATA?.case === 2) {
+                const submitData = {
+                    yearly_period_id: Number(yearPeriod.id),
+                    yearly_period_year: yearPeriod.data?.year,
+                    monthly_period_id: Number(planPeriod.id),
+                    monthly_period_name: planPeriod.label || planPeriod.data?.name,
+                    report_period_id: Number(reportPeriod.id),
+                    report_period_name: reportPeriod.label || reportPeriod.data?.name,
+                    block_id: Number(block.id),
+                    block_name: block.label || block.data?.name,
+                    block_code: block.data?.code || block.code,
+                };
+                onSubmit && onSubmit(submitData);
+            }
         } catch (error) {
             console.error('Error checking create performance:', error);
             // Có thể thêm thông báo lỗi cho user ở đây

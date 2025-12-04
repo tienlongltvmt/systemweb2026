@@ -452,3 +452,4 @@ export const API_GET_PERSONAL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.asse
 
 export const API_ACTION_SUBMIT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_submit`;
 export const API_GET_DETAIL = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
+export const API_ACTION_APPROVE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_approve`;
