@@ -395,6 +395,228 @@ export const divisionEvaluationData = {
   ]
 };
 
+export const kpiReviewTableData = {
+	"total_assign_standard": 100, // Tổng định mức giao
+	"total_actual_standard": 90, // Tổng định mức thực tế
+	"assessment_rounds": [
+		{
+			"id": 1,
+			"name": "Lần 1", // Label hiển thị ở table Báo cáo
+			"description": "Đánh giá của cấp trên", // Mô tả
+			"status": "assessed", // Trạng thái đánh giá: assessed: đã đánh giá ; to_assessment: chờ đánh giá ; pending: chờ đến lượt đánh giá
+			"user_ids": [1, 2, 3], // Người dùng có quyền đánh giá
+			"user_id": 1 // Người đánh giá
+		},
+		{
+			"id": 2,
+			"name": "Lần 2",
+			"status": "to_assessment",
+			"description": "Đánh giá của GĐ Khối",
+			"user_ids": [1, 2, 3],
+			"user_id": 0
+		},
+		{
+			"id": 3,
+			"name": "Lần 3",
+			"status": "pending",
+			"description": "Đánh giá của chủ tịch",
+			"user_ids": [1, 2, 3],
+			"user_id": 0
+		}
+	],
+	"report_data": [
+		{
+			"department_id": {
+				"id": 1,
+				"name": "Phòng Ứng dụng",
+				"code": "abc"
+			},
+			"report_id": 1, // ID báo cáo
+			"assign_standard": 100, // Định mức giao
+			"actual_standard": 100, // Định mức thực tế
+			"kpi_data": {
+				"professional": [
+					{
+						"kpi_id": {
+							"id": 1,
+							"name": "kpi 1",
+							"code": "kpi1",
+							"uom": {
+								"id": 1,
+								"name": "uom1"
+							}
+						},
+						"assign_ratio": 100, // Trọng số
+						"target_amount": 100, // Chỉ tiêu
+						"assign_amount": 100, // Gía trị
+						"progress": 0, // Tiến độ CV
+						"system_amount": 0, // GT hệ thống
+						"actual_amount": 0, // GT thực hiện
+						"completion_rate": 50, // % hoàn thành
+						"assessment_ids": [
+							{
+								"assessment_record_id": 1, // ID bản ghi đánh giá
+								"assessment_round_id": 1, // ID lần đánh giá
+								"assessment_value": 90, // Gía trị đánh giá
+								"note": "Nội dung đánh giá lần 1" // Nội dung đánh giá
+							},
+							{
+								"assessment_record_id": 2,
+								"assessment_round_id": 2,
+								"assessment_value": 0,
+								"note": "Nội dung đánh giá lần 2"
+							},
+							{
+								"assessment_record_id": 3, 
+								"assessment_round_id": 3,
+								"assessment_value": 0, 
+								"note": "Nội dung đánh giá lần 3" 
+							}
+						]
+					}
+				],
+				"personal": [],
+				"management": [
+					{
+						"kpi_id": {
+							"id": 1,
+							"name": "kpi 1",
+							"code": "kpi1",
+							"uom": {
+								"id": 1,
+								"name": "uom1"
+							}
+						},
+						"assign_ratio": 100, // Trọng số
+						"target_amount": 100, // Chỉ tiêu
+						"assign_amount": 100, // Gía trị
+						"progress": 0, // Tiến độ CV
+						"system_amount": 0, // GT hệ thống
+						"actual_amount": 0, // GT thực hiện
+						"completion_rate": 50, // % hoàn thành
+						"assessment_ids": [
+							{
+								"assessment_record_id": 1, // ID bản ghi đánh giá
+								"assessment_round_id": 1, // ID lần đánh giá
+								"assessment_value": 90, // Gía trị đánh giá
+								"note": "Nội dung đánh giá lần 1" // Nội dung đánh giá
+							},
+							{
+								"assessment_record_id": 2,
+								"assessment_round_id": 2,
+								"assessment_value": 0,
+								"note": "Nội dung đánh giá lần 2"
+							},
+							{
+								"assessment_record_id": 3, 
+								"assessment_round_id": 3,
+								"assessment_value": 0, 
+								"note": "Nội dung đánh giá lần 3" 
+							}
+						]
+					}
+				]
+			},
+			"employee_data": [ // Nhân Viên
+				{
+					"employee_id": {
+						"id": 1,
+						"name": "Nhân viên 1",
+						"code": "001"
+					},
+					"report_id": 2, // ID báo cáo
+					"assign_standard": 100, // Định mức giao
+					"actual_standard": 100, // Định mức thực tế
+					"kpi_data": {
+						"professional": [
+							{
+								"kpi_id": {
+									"id": 1,
+									"name": "kpi 1",
+									"code": "kpi1",
+									"uom": {
+										"id": 1,
+										"name": "uom1"
+									}
+								},
+								"assign_ratio": 100, // Trọng số
+								"target_amount": 100, // Chỉ tiêu
+								"assign_amount": 100, // Gía trị
+								"progress": 0, // Tiến độ CV
+								"system_amount": 0, // GT hệ thống
+								"actual_amount": 0, // GT thực hiện
+								"completion_rate": 50, // % hoàn thành
+								"assessment_ids": [
+									{
+										"assessment_record_id": 1, // ID bản ghi đánh giá
+										"assessment_round_id": 1, // ID lần đánh giá
+										"assessment_value": 90, // Gía trị đánh giá
+										"note": "Nội dung đánh giá lần 1" // Nội dung đánh giá
+									},
+									{
+										"assessment_record_id": 2,
+										"assessment_round_id": 2,
+										"assessment_value": 0,
+										"note": "Nội dung đánh giá lần 2"
+									},
+									{
+										"assessment_record_id": 3, 
+										"assessment_round_id": 3,
+										"assessment_value": 0, 
+										"note": "Nội dung đánh giá lần 3" 
+									}
+								]
+							}
+						],
+						"personal": [],
+						"management": [
+							{
+								"kpi_id": {
+									"id": 1,
+									"name": "kpi 1",
+									"code": "kpi1",
+									"uom": {
+										"id": 1,
+										"name": "uom1"
+									}
+								},
+								"assign_ratio": 100, // Trọng số
+								"target_amount": 100, // Chỉ tiêu
+								"assign_amount": 100, // Gía trị
+								"progress": 0, // Tiến độ CV
+								"system_amount": 0, // GT hệ thống
+								"actual_amount": 0, // GT thực hiện
+								"completion_rate": 50, // % hoàn thành
+								"assessment_ids": [
+									{
+										"assessment_record_id": 1, // ID bản ghi đánh giá
+										"assessment_round_id": 1, // ID lần đánh giá
+										"assessment_value": 90, // Gía trị đánh giá
+										"note": "Nội dung đánh giá lần 1" // Nội dung đánh giá
+									},
+									{
+										"assessment_record_id": 2,
+										"assessment_round_id": 2,
+										"assessment_value": 0,
+										"note": "Nội dung đánh giá lần 2"
+									},
+									{
+										"assessment_record_id": 3, 
+										"assessment_round_id": 3,
+										"assessment_value": 0, 
+										"note": "Nội dung đánh giá lần 3" 
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}
+;
+
 export const kpiPopupDetailData = {
   columns: [
     { key: "kpiName", label: "Chỉ tiêu", isFixed: true, width: "30%" },
