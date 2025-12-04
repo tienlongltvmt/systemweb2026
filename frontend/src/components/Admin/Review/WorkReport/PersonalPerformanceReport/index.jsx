@@ -468,11 +468,11 @@ const PersonalPerformanceReport = ({
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: generateClamp(16), marginBottom: generateClamp(4) }}>
-                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: generateClamp(18) }}>{data.totalAssignedQuota}%</span>
+                    <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
+                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
                     </Typography>
-                    <Typography style={{ fontSize: generateClamp(16) }}>
-                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: generateClamp(18) }}>{data.totalActualQuota}%</span>
+                    <Typography style={{ fontSize: '16px' }}>
+                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny) && (

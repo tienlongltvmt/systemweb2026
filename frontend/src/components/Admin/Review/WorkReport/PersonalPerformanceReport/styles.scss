@@ -95,9 +95,9 @@
         flex-shrink: 0;
 
         .btn-cancel {
-            padding: generateClamp(8) generateClamp(28);
+            padding: 8px 28px;
             border-radius: 50px;
-            font-size: generateClamp(16);
+            font-size: 16px;
             font-weight: 600;
             color: #005FAF;
             background: transparent;
@@ -121,10 +121,10 @@
         }
 
         .btn-draft {
-            padding: generateClamp(8) generateClamp(28);
+            padding: 8px 28px;
             border-radius: 50px;
             border: 1px solid #005FAF;
-            font-size: generateClamp(16);
+            font-size: 16px;
             font-weight: 600;
             color: #005FAF;
             background: white;
@@ -147,10 +147,10 @@
         }
 
         .btn-submit {
-            padding: generateClamp(8) generateClamp(28);
+            padding: 8px 28px;
             border-radius: 50px;
             background: #005FAF;
-            font-size: generateClamp(16);
+            font-size: 16px;
             font-weight: 600;
             color: white;
             border: none;
@@ -174,10 +174,10 @@
         }
 
         .btn-approve {
-            padding: generateClamp(8) generateClamp(28);
+            padding: 8px 28px;
             border-radius: 50px;
             background: #005FAF;
-            font-size: generateClamp(16);
+            font-size: 16px;
             font-weight: 600;
             color: white;
             border: none;
@@ -201,10 +201,10 @@
         }
 
         .btn-deny {
-            padding: generateClamp(8) generateClamp(28);
+            padding: 8px 28px;
             border-radius: 50px;
             background: transparent;
-            font-size: generateClamp(16);
+            font-size: 16px;
             font-weight: 600;
             color: #EE0000;
             border: 1px solid #EE0000;
