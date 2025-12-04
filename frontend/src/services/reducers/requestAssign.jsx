@@ -14,6 +14,7 @@ const initialState = {
     requestAssignList: [],
     requestAssignDetail: null,
     reviewDetails: {},
+    requestAssignState: null
 };
 const statusDefault = {
     isLoading: false,
@@ -157,6 +158,24 @@ const reducer = (state = initialState, action) => {
                 ...state,
                 requestAssignDetail: null,
                 reviewDetails: {},
+            };
+        }
+        case requestAssignTypes.SET_REQUEST_ASSIGN_STATE: {
+            return {
+                ...statusDefault,
+            };
+        }
+        case requestAssignTypes.SET_REQUEST_ASSIGN_STATE_SUCCESS: {
+            const params = action.payload.params;
+            return {
+                ...state,
+                requestAssignState: params
+            };
+        }
+        case requestAssignTypes.SET_REQUEST_ASSIGN_STATE_FAILED: {
+            return {
+                ...state,
+                requestAssignState: null
             };
         }
         default:

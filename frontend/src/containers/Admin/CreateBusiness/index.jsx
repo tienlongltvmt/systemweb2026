@@ -92,6 +92,8 @@ function CreateBusiness(props) {
     const [requestId, setRequestId] = React.useState(null);
     const [serviceChangeWorkID, setServiceChangeWorkID] = React.useState('');
     const [isCreateFrequence, setIsCreateFrequence] = React.useState(false);
+    const taskId = new URLSearchParams(location.search).get('taskId');
+    const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     const dataItem = {
         assign_department_id: false,
@@ -303,6 +305,16 @@ function CreateBusiness(props) {
                 list_attribute_id: arrAttr,
                 list_attribute_value_id: arrAttrValue,
             });
+
+            if (taskId) {
+                history.push({
+                    pathname: requestAssignState.mode === 'create'
+                        ? `${PATH_ROUTE.createRequestAssign}`
+                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                    state: requestAssignState,
+                });
+            }
         } else {
             const paramCreate = {
                 ...dataItem,
@@ -430,6 +442,16 @@ function CreateBusiness(props) {
                 },
                 callback: callback,
             });
+
+            if (taskId) {
+                history.push({
+                    pathname: requestAssignState.mode === 'create'
+                        ? `${PATH_ROUTE.createRequestAssign}`
+                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                    state: requestAssignState,
+                });
+            }
         }
 
     };

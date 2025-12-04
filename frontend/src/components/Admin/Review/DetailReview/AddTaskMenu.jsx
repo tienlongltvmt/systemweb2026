@@ -3,9 +3,12 @@ import { Box } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import { generateClamp } from './constant';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { useDispatch } from 'react-redux';
+import { setRequestAssignState } from '@actions/requestAssign';
 
-const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect }) => {
+const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect, state, mode, id }) => {
     const history = useHistory();
+    const dispatch = useDispatch();
     if (!anchorEl) return null;
 
     const rect = anchorEl.getBoundingClientRect();
@@ -75,12 +78,14 @@ const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect }) => {
                         <Box
                             key={item.id}
                             onClick={() => {
+                                const requestAssignState = { ...state, mode, id, pageRoot: 'create-request-assign' };
+                                dispatch(setRequestAssignState(requestAssignState));
                                 if (item.id === '1') {
-                                    history.push(PATH_ROUTE.requestAssignCreateNewCms);
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewCms}?taskId=${taskId}`);
                                 } else if (item.id === '2') {
-                                    history.push(`${PATH_ROUTE.requestAssignCreateNewTask}?idPlanConfig=${taskId}`);
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewTask}?taskId=${taskId}`);
                                 } else {
-                                    history.push(`${PATH_ROUTE.requestAssignCreateNewService}?idPlanConfig=${taskId}`);
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewService}?taskId=${taskId}`);
                                 }
                                 onSelect(item.id);
                                 onClose();
