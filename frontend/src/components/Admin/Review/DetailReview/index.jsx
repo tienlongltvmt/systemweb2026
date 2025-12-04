@@ -14,7 +14,7 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
-import { checkCreateRequestAssign, deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -45,7 +45,6 @@ export default function DetailReview() {
     const [reqAssignData, setReqAssignData] = useState(null);
     const [upgradeData, setUpgradeData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
-    const {state} = location;
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -55,10 +54,6 @@ export default function DetailReview() {
             }),
         );
     };
-
-    useEffect(() => {
-        dispatch(setRequestAssignState(null));
-    }, []);
 
     useEffect(() => {
         dispatch(requestAssignAction.resetRequestAssignDetail());
@@ -120,8 +115,7 @@ export default function DetailReview() {
                     department_name: requestAssignDetail.department_id.name,
                     department_code: requestAssignDetail.department_id.code,
                     yearly_period_year: requestAssignDetail.yearly_period_id.year,
-                    monthly_period_description: requestAssignDetail.monthly_period_id.description,
-                    monthly_period_id: requestAssignDetail.monthly_period_id.id
+                    monthly_period_description: requestAssignDetail.monthly_period_id.description
                 },
                 kpi_plan_id: requestAssignDetail.kpi_plan_id,
                 kpi_employee_id: requestAssignDetail.kpi_employee_id,
@@ -377,13 +371,14 @@ export default function DetailReview() {
                             date_assigned:
                                 allDates.length > 0
                                     ? new Date(Math.min(...allDates)).toISOString()
-                                    : (requestAssignDetail?.monthly_period_id?.start_date || null),
+                                    : null,
                             deadline_date:
                                 allDates.length > 0
                                     ? new Date(Math.max(...allDates)).toISOString()
-                                    : (requestAssignDetail?.monthly_period_id?.to_date || null),
+                                    : null,
                         };
                     });
+                    console.log('POKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
@@ -509,34 +504,7 @@ export default function DetailReview() {
     }, [requestListData, upgradeData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
-        // Ưu tiên sử dụng thông tin từ monthly_period_id nếu có
-        if (requestAssignDetail?.monthly_period_id) {
-            const monthlyPeriod = requestAssignDetail.monthly_period_id;
-            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
-                return {
-                    ...planPeriod,
-                    start_date: monthlyPeriod.start_date,
-                    to_date: monthlyPeriod.to_date,
-                    description: monthlyPeriod.description
-                };
-            }
-        }
-
-        if (!requestList || requestList.length === 0) {
-            // Nếu không có dữ liệu request, thử sử dụng thông tin từ monthly_period_id
-            if (requestAssignDetail?.monthly_period_id) {
-                const monthlyPeriod = requestAssignDetail.monthly_period_id;
-                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
-                    return {
-                        ...planPeriod,
-                        start_date: monthlyPeriod.start_date,
-                        to_date: monthlyPeriod.to_date,
-                        description: monthlyPeriod.description
-                    };
-                }
-            }
-            return planPeriod;
-        }
+        if (!requestList || requestList.length === 0) return planPeriod;
 
         const allDates = [];
         requestList.forEach((monthItem) => {
@@ -544,21 +512,7 @@ export default function DetailReview() {
             if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
         });
 
-        if (allDates.length === 0) {
-            // Nếu không có ngày nào, thử sử dụng thông tin từ monthly_period_id
-            if (requestAssignDetail?.monthly_period_id) {
-                const monthlyPeriod = requestAssignDetail.monthly_period_id;
-                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
-                    return {
-                        ...planPeriod,
-                        start_date: monthlyPeriod.start_date,
-                        to_date: monthlyPeriod.to_date,
-                        description: monthlyPeriod.description
-                    };
-                }
-            }
-            return planPeriod;
-        }
+        if (allDates.length === 0) return planPeriod;
 
         const minDate = new Date(Math.min(...allDates));
         const maxDate = new Date(Math.max(...allDates));
@@ -568,7 +522,7 @@ export default function DetailReview() {
             start_date: minDate.toISOString().split('T')[0],
             to_date: maxDate.toISOString().split('T')[0],
         };
-    }, [requestList, requestAssignDetail]);
+    }, [requestList]);
 
     const handleSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
@@ -1844,9 +1798,6 @@ export default function DetailReview() {
                     taskId={selectedTaskId}
                     onClose={() => setAddTaskMenuAnchor(null)}
                     onSelect={handleMenuSelect}
-                    state={state}
-                    mode={mode}
-                    id={id}
                 />
             </Box>
         </MainLayout>

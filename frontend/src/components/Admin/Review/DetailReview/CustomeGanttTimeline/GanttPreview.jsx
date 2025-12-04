@@ -63,7 +63,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
                 
-                // End date: Ưu tiên deadline_date, không có thì lấy to_date của kỳ
+                // End date: Lấy deadline_date
                 let endDate = request.deadline_date
                     ? moment(request.deadline_date)
                     : (periodEnd ? periodEnd.clone() : moment());
