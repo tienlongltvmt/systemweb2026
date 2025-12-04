@@ -135,6 +135,7 @@ import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/Dep
 import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
+import PerformanceList from '@components/Admin/Review/PerformanceReview/PerformanceList'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
 import RequestAssignList from '@components/Admin/Review/RequestAssignList';
 export const ADMIN_ROUTES = [
@@ -145,6 +146,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: WorkReportList,
+    },
+    {
+        id: 1030,
+        pathRoute: PATH_ROUTE.performanceList,
+        name: 'Danh sách bảng đánh giá chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: PerformanceList,
     },
     {
         id: 1026,
@@ -158,6 +167,14 @@ export const ADMIN_ROUTES = [
         id: 1027,
         pathRoute: PATH_ROUTE.kpiReview,
         name: 'Đánh giá chỉ tiêu KPI',
+        exact: true,
+        module: 'admin',
+        component: KPIReview,
+    },
+    {
+        id: 1031,
+        pathRoute: `${PATH_ROUTE.kpiReview}/:id`,
+        name: 'Chi tiết đánh giá chỉ tiêu KPI',
         exact: true,
         module: 'admin',
         component: KPIReview,
