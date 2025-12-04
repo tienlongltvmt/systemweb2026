@@ -38,8 +38,12 @@ export const GanttSidebar = ({
     };
 
     const showDates = level >= 2;
+    // Luôn ưu tiên hiển thị date_assigned từ API thay vì startDate (có thể bị clamp)
+    const displayStartDate = showDates && node.task 
+      ? (node.task.date_assigned || node.task.startDate)
+      : '';
     const dateRange = showDates && node.task 
-      ? `${formatDate(node.task.startDate)} - ${formatDate(node.task.endDate)}`
+      ? `${formatDate(displayStartDate)} - ${formatDate(node.task.endDate)}`
       : '';
 
     // Xử lý hiển thị text cho level >= 2 (tasks)
