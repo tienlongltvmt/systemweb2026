@@ -482,7 +482,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-cancel ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onCancel}
                             >
-                                {isFromDetail ? 'Quay lại' : 'Hủy'}
+                                Đóng
                             </Box>
                         )}
                         {!isFromDetail && onSaveDraft && (
