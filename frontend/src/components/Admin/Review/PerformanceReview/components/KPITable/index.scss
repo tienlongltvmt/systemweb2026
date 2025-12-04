@@ -1,10 +1,3 @@
-@function generateClamp($value) {
-  $min: $value * 0.5;
-  $mid: calc(100vw * #{$value} / 1920);
-  $max: $value;
-  @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .kpi-table-container {
   flex: 1;
   overflow-y: auto;
@@ -21,19 +14,23 @@
 
     .header-row-1 {
       display: flex;
-      min-width: generateClamp(1540);
+      min-width: 0;
+      width: max-content;
 
       .header-cell {
-        padding: generateClamp(45) generateClamp(8) generateClamp(31) generateClamp(8);
-        font-size: generateClamp(14);
+        padding: 8px;
+        font-size: 14px;
         font-weight: 600;
         color: #000000;
-        border-right: 1px solid rgba(0, 0, 0, 0.1);
+        // border-right: 1px solid rgba(0, 0, 0, 0.1);
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
+        flex-shrink: 1; // Cho phép shrink khi cần
         box-sizing: border-box;
+        min-width: 0; // Cho phép flex shrink
+        overflow: hidden; // Tránh nội dung tràn ra ngoài
+        text-overflow: ellipsis; // Hiển thị ... khi quá dài
 
         &:first-child {
           justify-content: flex-start;
@@ -45,14 +42,14 @@
         display: flex;
         flex-direction: column;
         border-right: none;
-        width: generateClamp(513);
+        width: 470px;
         flex-shrink: 0;
 
         .group-title {
-          padding-top: generateClamp(21);
-          padding-bottom: generateClamp(16);
-          padding-left: generateClamp(16);
-          font-size: generateClamp(14);
+          padding-top: 21px;
+          padding-bottom: 16px;
+          padding-left: 16px;
+          font-size: 14px;
           font-weight: 600;
           border-bottom: 1px solid rgba(0, 0, 0, 0.1);
           text-align: left;
@@ -63,10 +60,10 @@
           display: flex;
 
           > div {
-            padding-top: generateClamp(9);
-            padding-bottom: generateClamp(9);
-            padding-left: generateClamp(10);
-            font-size: generateClamp(14);
+            padding-top: 9px;
+            padding-bottom: 9px;
+            padding-left: 10px;
+            font-size: 14px;
             font-weight: 600;
             color: #000000;
             text-align: left;
@@ -74,11 +71,11 @@
             box-sizing: border-box;
 
             &:first-child {
-              width: generateClamp(147);
+              width: 150px;
             }
 
             &:last-child {
-              width: generateClamp(366);
+              width: 320px;
               border-right: none;
             }
           }
@@ -91,7 +88,7 @@
       TABLE BODY
   ================================*/
   .table-body {
-    min-width: generateClamp(1540);
+    min-width: 0;
 
     .department-header,
     .member-header,
@@ -99,61 +96,54 @@
       display: flex;
       align-items: center;
       gap: 0;
-      height: generateClamp(40);
+      height: 40px;
       padding: 0;
       cursor: pointer;
       position: relative;
 
       button {
-        padding: generateClamp(4);
-        margin-left: generateClamp(12);
+        padding: 4px;
+        margin-left: 12px;
         margin-right: 0;
       }
 
       p {
-        font-size: generateClamp(14);
+        font-size: 14px;
         font-weight: 600;
         margin: 0;
       }
 
-      &::after {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 0;
-        bottom: 0;
-        width: 1px;
-        background: rgba(0, 0, 0, 0.1);
-      }
+      // &::after {
+      //   content: '';
+      //   position: absolute;
+      //   right: 0;
+      //   top: 0;
+      //   bottom: 0;
+      //   width: 1px;
+      //   background: rgba(0, 0, 0, 0.1);
+      // }
     }
 
     .department-header {
       background: #F2F6FA;
       border-bottom: 1px solid rgba(0, 0, 0, 0.1);
       border-top: 1px solid rgba(0, 0, 0, 0.1);
-    }
-
-    .member-header {
-      background: rgba(217, 217, 217, 0.34);
       justify-content: space-between;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
-      border-radius: 8px;
-      margin-bottom: generateClamp(8);
+      padding-right: 24px;
 
-      .member-title {
+      .department-title {
         display: flex;
         align-items: center;
-        gap: generateClamp(9);
+        gap: 9px;
       }
 
-      .member-stats {
+      .department-stats {
         display: flex;
         align-items: center;
-        gap: generateClamp(30);
-        padding-right: generateClamp(25);
+        gap: 30px;
 
         p {
-          font-size: generateClamp(14);
+          font-size: 14px;
           font-weight: 400;
 
           strong {
@@ -164,16 +154,62 @@
         .report-link {
           display: flex;
           align-items: center;
-          gap: generateClamp(4);
+          gap: 4px;
           color: #005FAF;
           cursor: pointer;
 
           svg {
-            font-size: generateClamp(20);
+            font-size: 20px;
           }
 
           span {
-            font-size: generateClamp(14);
+            font-size: 14px;
+          }
+        }
+      }
+    }
+
+    .member-header {
+      background: rgba(217, 217, 217, 0.34);
+      justify-content: space-between;
+      // border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      margin-bottom: 8px;
+
+      .member-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      .member-stats {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        padding-right: 25px;
+
+        p {
+          font-size: 14px;
+          font-weight: 400;
+
+          strong {
+            font-weight: 600;
+          }
+        }
+
+        .report-link {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          color: #005FAF;
+          cursor: pointer;
+
+          svg {
+            font-size: 20px;
+          }
+
+          span {
+            font-size: 14px;
           }
         }
       }
@@ -185,32 +221,36 @@
 
     .member-divider {
       border-bottom: 1px dashed #E3E3E3;
-      margin: generateClamp(8) 0;
+      margin: 8px 0;
     }
 
     .kpi-row {
       display: flex;
       border-bottom: 1px dashed #E3E3E3;
       align-items: stretch;
-      min-height: generateClamp(66);
-      min-width: generateClamp(1540);
-
+      min-height: 66px;
+      min-width: 0;
       > div {
-        padding: generateClamp(12) generateClamp(8);
-        font-size: generateClamp(14);
+        padding: 12px 8px;
+        font-size: 14px;
         text-align: center;
         border-right: 1px solid rgba(0, 0, 0, 0.1);
         display: flex;
         align-items: center;
         justify-content: center;
-        flex-shrink: 0;
+        flex-shrink: 1; // Cho phép shrink khi cần
         box-sizing: border-box;
         color: #151515;
+        min-width: 0; // Cho phép flex shrink
+        overflow: hidden; // Tránh nội dung tràn ra ngoài
+        text-overflow: ellipsis; // Hiển thị ... khi quá dài
+        white-space: nowrap; // Không xuống dòng
 
         &:first-child {
           text-align: left;
           justify-content: flex-start;
-          padding-left: generateClamp(16);
+          padding-left: 16px;
+          color: #005FAF;
         }
 
         &:last-child {
@@ -219,7 +259,7 @@
       }
 
       &.group-kpi-row > div:first-child {
-        padding-left: generateClamp(48);
+        padding-left: 48px;
       }
     }
 
@@ -227,8 +267,8 @@
       width: 100%;
 
       input {
-        padding: generateClamp(8);
-        font-size: generateClamp(14);
+        padding: 8px;
+        font-size: 14px;
       }
     }
   }
