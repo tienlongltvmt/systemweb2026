@@ -22,7 +22,7 @@ export default function PopupConfirm3(props) {
             case 'waiting_approval':
             case 'pending':
             case 'wait':
-                return { text: 'Chờ duyệt', class: 'pending' };
+                return { text: 'Chờ phê duyệt', class: 'pending' };
             case 'rejected':
             case 'refuse':
                 return { text: 'Từ chối', class: 'rejected' };
