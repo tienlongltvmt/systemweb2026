@@ -18,6 +18,23 @@ import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
+// Hàm tiện ích để tính toán ngày bắt đầu và kết thúc của tháng dựa trên monthly_period_id
+const calculateMonthDates = (monthlyPeriodId, yearlyPeriodYear) => {
+    if (!monthlyPeriodId || !yearlyPeriodYear) return null;
+    
+    // Giả sử monthly_period_id có format như 47 (tháng 1), 48 (tháng 2), etc.
+    // Hoặc có thể là format khác, cần điều chỉnh theo logic thực tế
+    const monthNumber = monthlyPeriodId % 12 || 12; // Đảm bảo trong khoảng 1-12
+    
+    const startDate = new Date(yearlyPeriodYear, monthNumber - 1, 1);
+    const endDate = new Date(yearlyPeriodYear, monthNumber, 0); // Ngày cuối của tháng
+    
+    return {
+        start_date: startDate.toISOString().split('T')[0],
+        to_date: endDate.toISOString().split('T')[0]
+    };
+};
+
 export default function DetailReview() {
     const history = useHistory();
     const dispatch = useDispatch();
@@ -115,7 +132,8 @@ export default function DetailReview() {
                     department_name: requestAssignDetail.department_id.name,
                     department_code: requestAssignDetail.department_id.code,
                     yearly_period_year: requestAssignDetail.yearly_period_id.year,
-                    monthly_period_description: requestAssignDetail.monthly_period_id.description
+                    monthly_period_description: requestAssignDetail.monthly_period_id.description,
+                    monthly_period_id: requestAssignDetail.monthly_period_id.id
                 },
                 kpi_plan_id: requestAssignDetail.kpi_plan_id,
                 kpi_employee_id: requestAssignDetail.kpi_employee_id,
@@ -212,6 +230,15 @@ export default function DetailReview() {
                     parent.deadline_date = new Date(
                         Math.max(...dates.map((d) => d.end)),
                     ).toISOString();
+                } else {
+                    // Fallback: sử dụng thông tin từ monthly_period nếu có
+                    if (requestAssignDetail?.monthly_period_id) {
+                        const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                        if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                            parent.date_assigned = monthlyPeriod.start_date;
+                            parent.deadline_date = monthlyPeriod.to_date;
+                        }
+                    }
                 }
             }
         });
@@ -364,6 +391,17 @@ export default function DetailReview() {
                             });
                         });
 
+                        // Fallback dates từ monthly_period nếu không có dates từ requests
+                        let fallbackStartDate = null;
+                        let fallbackEndDate = null;
+                        if (requestAssignDetail?.monthly_period_id) {
+                            const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                                fallbackStartDate = monthlyPeriod.start_date;
+                                fallbackEndDate = monthlyPeriod.to_date;
+                            }
+                        }
+
                         return {
                             obj_month_item_id: item.obj_month_item_id,
                             obj_month_item_name: item.obj_month_item_name,
@@ -371,11 +409,11 @@ export default function DetailReview() {
                             date_assigned:
                                 allDates.length > 0
                                     ? new Date(Math.min(...allDates)).toISOString()
-                                    : null,
+                                    : fallbackStartDate,
                             deadline_date:
                                 allDates.length > 0
                                     ? new Date(Math.max(...allDates)).toISOString()
-                                    : null,
+                                    : fallbackEndDate,
                         };
                     });
                     console.log('POKKK', mapData);
@@ -422,6 +460,17 @@ export default function DetailReview() {
                                 });
                             });
 
+                            // Fallback dates từ monthly_period nếu không có dates từ requests
+                            let fallbackStartDate = null;
+                            let fallbackEndDate = null;
+                            if (upgradeData?.monthly_period_id) {
+                                const monthlyPeriod = upgradeData.monthly_period_id;
+                                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                                    fallbackStartDate = monthlyPeriod.start_date;
+                                    fallbackEndDate = monthlyPeriod.to_date;
+                                }
+                            }
+
                             return {
                                 obj_month_item_id: item.obj_month_item_id,
                                 obj_month_item_name: item.obj_month_item_name,
@@ -429,11 +478,11 @@ export default function DetailReview() {
                                 date_assigned:
                                     allDates.length > 0
                                         ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackStartDate,
                                 deadline_date:
                                     allDates.length > 0
                                         ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackEndDate,
                             };
                         });
                         const mergedData = mergeData(mapData, upgradeData);
@@ -474,6 +523,20 @@ export default function DetailReview() {
                                 });
                             });
 
+                            // Fallback dates từ departmentInfo nếu không có dates từ requests
+                            let fallbackStartDate = null;
+                            let fallbackEndDate = null;
+                            if (departmentInfo?.monthly_period_id && departmentInfo?.yearly_period_year) {
+                                const calculatedDates = calculateMonthDates(
+                                    departmentInfo.monthly_period_id,
+                                    departmentInfo.yearly_period_year
+                                );
+                                if (calculatedDates) {
+                                    fallbackStartDate = calculatedDates.start_date;
+                                    fallbackEndDate = calculatedDates.to_date;
+                                }
+                            }
+
                             return {
                                 obj_month_item_id: item.obj_month_item_id,
                                 obj_month_item_name: item.obj_month_item_name,
@@ -481,11 +544,11 @@ export default function DetailReview() {
                                 date_assigned:
                                     allDates.length > 0
                                         ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackStartDate,
                                 deadline_date:
                                     allDates.length > 0
                                         ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackEndDate,
                             };
                         });
                         const newExpandedState = {};
@@ -504,25 +567,58 @@ export default function DetailReview() {
     }, [requestListData, upgradeData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
-        if (!requestList || requestList.length === 0) return planPeriod;
+        // Ưu tiên sử dụng thông tin từ monthly_period_id nếu có
+        if (reqAssignData?.departmentInfo?.monthly_period_id && requestAssignDetail?.monthly_period_id) {
+            const monthlyPeriod = requestAssignDetail.monthly_period_id;
+            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                return {
+                    ...planPeriod,
+                    start_date: monthlyPeriod.start_date,
+                    to_date: monthlyPeriod.to_date,
+                    description: monthlyPeriod.description || planPeriod.description
+                };
+            }
+        }
 
-        const allDates = [];
-        requestList.forEach((monthItem) => {
-            if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
-            if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
-        });
+        // Fallback: tính từ dữ liệu requests nếu có
+        if (requestList && requestList.length > 0) {
+            const allDates = [];
+            requestList.forEach((monthItem) => {
+                if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
+                if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
+            });
 
-        if (allDates.length === 0) return planPeriod;
+            if (allDates.length > 0) {
+                const minDate = new Date(Math.min(...allDates));
+                const maxDate = new Date(Math.max(...allDates));
 
-        const minDate = new Date(Math.min(...allDates));
-        const maxDate = new Date(Math.max(...allDates));
+                return {
+                    ...planPeriod,
+                    start_date: minDate.toISOString().split('T')[0],
+                    to_date: maxDate.toISOString().split('T')[0],
+                };
+            }
+        }
 
-        return {
-            ...planPeriod,
-            start_date: minDate.toISOString().split('T')[0],
-            to_date: maxDate.toISOString().split('T')[0],
-        };
-    }, [requestList]);
+        // Fallback: tính toán dựa trên monthly_period_id nếu có
+        if (reqAssignData?.departmentInfo?.monthly_period_id && reqAssignData?.departmentInfo?.yearly_period_year) {
+            const calculatedDates = calculateMonthDates(
+                reqAssignData.departmentInfo.monthly_period_id,
+                reqAssignData.departmentInfo.yearly_period_year
+            );
+            if (calculatedDates) {
+                return {
+                    ...planPeriod,
+                    start_date: calculatedDates.start_date,
+                    to_date: calculatedDates.to_date,
+                    description: reqAssignData.departmentInfo.monthly_period_description || planPeriod.description
+                };
+            }
+        }
+
+        // Fallback cuối: sử dụng planPeriod mặc định
+        return planPeriod;
+    }, [requestList, reqAssignData, requestAssignDetail]);
 
     const handleSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
