@@ -723,8 +723,10 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
+                            cursor: !hasChildren ? 'pointer' : 'default',
                         }}
                         title={request.name_request || request.name}
+                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -1167,6 +1169,12 @@ export default function DetailReview() {
                 },
             });
         }
+    };
+
+    const navigateToTaskDetail = (taskId) => {
+        history.push({
+            pathname: `${PATH_ROUTE.detailRequestNew}/${taskId}`
+        });
     };
 
     return (

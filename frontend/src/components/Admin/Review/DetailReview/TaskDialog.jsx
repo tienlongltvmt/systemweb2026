@@ -166,7 +166,7 @@ export default function TaskDialog({
         >
             <Box
                 style={{
-                    margin: `${generateClamp(16)} 0 ${generateClamp(-8)} 0`,
+                    margin: `${generateClamp(13)} 0 ${generateClamp(-8)} 0`,
                     width: generateClamp(370),
                 }}
             >
@@ -204,7 +204,7 @@ export default function TaskDialog({
                                     <Box
                                         style={{
                                             color: taskData?.stateLabelColor,
-                                            fontSize: generateClamp(12),
+                                            fontSize: generateClamp(14),
                                             fontWeight: '400',
                                         }}
                                     >
@@ -248,7 +248,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(14),
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
@@ -269,7 +269,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -278,7 +278,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
@@ -295,7 +295,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -304,7 +304,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
@@ -322,7 +322,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '600',
                                         color: 'black',
                                     }}
@@ -332,7 +332,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#151515',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                     }}
                                 >
@@ -376,7 +376,7 @@ export default function TaskDialog({
                                     <Box
                                         style={{
                                             color: taskData?.stateLabelColor,
-                                            fontSize: generateClamp(12),
+                                            fontSize: generateClamp(14),
                                             fontWeight: '400',
                                         }}
                                     >
@@ -420,7 +420,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(14),
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
@@ -441,7 +441,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -450,7 +450,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
@@ -467,7 +467,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -476,7 +476,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}

@@ -76,6 +76,7 @@ const styles = () => createStyles({
             },
             '& .MuiDialogContent-root': {
                 width: '100%',
+                padding: '0 16px'
                 // maxHeight:window.innerHeight < 800 ? 550 : 700, // Giá trị không cập nhật khi resize window & Có thể undefined trong SSR, lỗi không thể scroll xuông phần button đánh giá ở màn hình nhỏ
             },
             '& .MuiPaper-root': {
@@ -192,4 +193,3 @@ const styles = () => createStyles({
 });
  
 export default styles;
- 
