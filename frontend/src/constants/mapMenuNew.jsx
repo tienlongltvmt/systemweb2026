@@ -101,6 +101,7 @@ export const MAP_MENU_KEY = {
     REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
     PERSONNEL_PROFILE: 'PERSONNEL_PROFILE', // Hồ sơ nhân sự
     WORK_REPORT_LIST: 'WORK_REPORT_LIST', // Báo cáo công việc
+    REQUEST_KPI_ASSESSMENT: 'REQUEST_KPI_ASSESSMENT',
 };
 
 export const MAP_MENU_OBJECT = {
@@ -536,5 +537,12 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
         iconDark: iconMenu.ICON_DARK_REPORT,
         key: MAP_MENU_KEY.REQUEST_KPI_REPORT,
+    },
+    [MAP_MENU_KEY.REQUEST_KPI_ASSESSMENT]: {
+        pathRoute: PATH_ROUTE.performanceList,
+        label: 'Đánh giá chỉ tiêu',
+        iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
+        iconDark: iconMenu.ICON_DARK_REPORT,
+        key: MAP_MENU_KEY.REQUEST_KPI_ASSESSMENT,
     },
 };
