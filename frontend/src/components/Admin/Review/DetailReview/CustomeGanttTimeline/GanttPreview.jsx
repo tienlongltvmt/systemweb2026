@@ -63,10 +63,10 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
                 
-                // End date: Lấy deadline_date
+                // End date: Ưu tiên deadline_date, không có thì lấy to_date của kỳ
                 let endDate = request.deadline_date
                     ? moment(request.deadline_date)
-                    : (periodEnd ? periodEnd.clone() : moment());
+                    : (periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day'));
                 
                 // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
                 const isStartedBeforePeriod = periodStart && 
