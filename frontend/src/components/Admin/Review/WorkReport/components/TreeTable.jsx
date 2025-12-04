@@ -41,16 +41,9 @@ const CustomTooltip = styled(({ className, ...props }) => (
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
-    const generateClamp = (widthStr) => {
-        const value = parseFloat(widthStr);
-        const min = value * 0.5;
-        const mid = `calc(100vw * ${value} / 1920)`;
-        const max = value;
-        return `clamp(${min}px, ${mid}, ${max}px)`;
-    };
 
     const getColStyle = (width) => ({
-        width: generateClamp(width),
+        width: width,
         flexShrink: 0,
         flexGrow: 0,
         boxSizing: 'border-box',
@@ -137,7 +130,6 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                     className={getAlignClass(header.align)}
                                                     style={{
                                                         ...getColStyle(header.width),
-                                                        paddingLeft: idx === 0 && header.marginLeft ? generateClamp(header.marginLeft) : undefined
                                                     }}
                                                 >
                                                     {header.hasInput ? (
