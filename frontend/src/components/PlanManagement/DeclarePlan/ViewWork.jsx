@@ -1,13 +1,14 @@
 import React, { useState } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography, IconButton } from '@material-ui/core';
 import BoxStatusWork from '@helpers/BoxStatusWork';
+import CloseIcon from '@material-ui/icons/Close';
 
 import { convertDateStringToLocal } from '@constants/shared';
 import ImpactComponent from '@newCommon/ImpactComponent';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 export default function ViewWork(props) {
-    const { dataDetail } = props;
-
+    const { dataDetail, onClose } = props;
     const concatKpiNames = () => {
         if (!Array.isArray(dataDetail?.kpi_data?.kpi_criteria_id)) return '';
 
@@ -19,18 +20,47 @@ export default function ViewWork(props) {
 
         return names.join('; ');
     };
+
+    const handleClickWorkCode = (e) => {
+        e.stopPropagation();
+        const requestId = dataDetail?.id;
+        if (requestId) {
+            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
+        }
+    };
+
     return (
         <Box className='view-target'>
-            <Typography
+            <Box
                 style={{
-                    fontSize: '12px',
-                    color: '#677383',
-                    fontWeight: '500',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                     marginBottom: '12px',
                 }}
             >
-                Công việc
-            </Typography>
+                <Typography
+                    style={{
+                        fontSize: '12px',
+                        color: '#677383',
+                        fontWeight: '500',
+                    }}
+                >
+                    Công việc
+                </Typography>
+                {onClose && (
+                    <IconButton
+                        onClick={onClose}
+                        style={{
+                            padding: '4px',
+                            color: '#677383',
+                        }}
+                        size='small'
+                    >
+                        <CloseIcon style={{ fontSize: '20px' }} />
+                    </IconButton>
+                )}
+            </Box>
 
             <Box className='view-header' mb={3}>
                 <Typography
@@ -52,7 +82,10 @@ export default function ViewWork(props) {
                             style={{
                                 color: '#005FAF',
                                 fontWeight: '600',
+                                cursor: 'pointer',
+                                textDecoration: 'underline',
                             }}
+                            onClick={handleClickWorkCode}
                         >
                             {dataDetail?.name}
                         </Typography>
@@ -109,8 +142,8 @@ export default function ViewWork(props) {
                         <Box className='info-elm'>
                             <Typography className='text-key'>Thời gian bắt đầu</Typography>
                             <Typography className='text-value'>
-                                {dataDetail?.assign_date
-                                    ? convertDateStringToLocal(dataDetail?.assign_date)
+                                {dataDetail?.date_assigned
+                                    ? convertDateStringToLocal(dataDetail?.date_assigned)
                                     : ''}
                             </Typography>
                         </Box>
@@ -170,7 +203,7 @@ export default function ViewWork(props) {
                                 Tiêu chí kết quả cần đạt được
                             </Typography>
 
-                            <Typography className='text-value'>{concatKpiNames()}</Typography>
+                            <Typography className='text-value'>{dataDetail?.expect_work_result}</Typography>
                         </Box>
                     </Box>
                 </Box>

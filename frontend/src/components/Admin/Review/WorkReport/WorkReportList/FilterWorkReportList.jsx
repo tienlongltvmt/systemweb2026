@@ -26,15 +26,15 @@ import {
 
 // Mock data cho loại báo cáo và trạng thái
 const reportTypes = [
-    { id: 1, value: 'personal', label: 'Cá nhân', code: 'personal' },
+    { id: 1, value: 'employee', label: 'Cá nhân', code: 'employee' },
     { id: 2, value: 'department', label: 'Đơn vị', code: 'department' },
 ];
 
 const reportStatuses = [
     { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
-    { id: 2, value: 'pending', label: 'Chờ phê duyệt', code: 'pending' },
-    { id: 3, value: 'approved', label: 'Phê duyệt', code: 'approved' },
-    { id: 4, value: 'rejected', label: 'Từ chối', code: 'rejected' },
+    { id: 2, value: 'sent', label: 'Chờ phê duyệt', code: 'sent' },
+    { id: 3, value: 'approve', label: 'Phê duyệt', code: 'approve' },
+    { id: 4, value: 'reject', label: 'Từ chối', code: 'reject' },
 ];
 
 export default function FilterWorkReportList(props) {
@@ -120,6 +120,8 @@ export default function FilterWorkReportList(props) {
         setSearchParams({
             ...searchParams,
             yearPeriod: val,
+            planPeriod: null,
+            reportPeriod: null,
         });
     };
 
@@ -128,6 +130,7 @@ export default function FilterWorkReportList(props) {
         setSearchParams({
             ...searchParams,
             planPeriod: val,
+            reportPeriod: null,
         });
     };
 
@@ -140,7 +143,6 @@ export default function FilterWorkReportList(props) {
     };
 
     const onChangeStatus = (val) => {
-        setCanSearchWhenSelectOption(true);
         setSearchParams({
             ...searchParams,
             status: val,
@@ -399,6 +401,7 @@ export default function FilterWorkReportList(props) {
                                 control={control}
                                 label='Kỳ kế hoạch'
                                 placeholder='Tất cả'
+                                value={searchParams.planPeriod}
                                 labelMarginBottom={12}
                                 handleChange={onChangePlanPeriod}
                                 disabled={!searchParams.yearPeriod}
@@ -540,7 +543,6 @@ export default function FilterWorkReportList(props) {
                                         page,
                                         filter_conditions: {
                                             keyword: search ? search : '',
-                                            org_level: 3,
                                         },
                                     }),
                                     errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',

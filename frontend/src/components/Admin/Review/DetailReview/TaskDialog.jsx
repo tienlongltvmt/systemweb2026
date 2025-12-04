@@ -1,57 +1,176 @@
-import React, { useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import { Box } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
+import * as yup from 'yup';
 import DialogComponent from '@helpers/DialogComponent';
-import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { generateClamp } from './constant';
+import { getUserInfoAruze } from '@commons/storage';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import {
+    getEmployeeListApi,
+    getKPIEmployeeListApi,
+    getReportPeriodListApi,
+} from '@services/apis/requestAssignApi';
+import { useLocation } from 'react-router-dom';
 
-// Mock data
-const staffOptions = [
-    { value: 'thao-clp', label: 'Thảo CLP' },
-    { value: 'hoang-ngoc-dinh', label: 'Hoàng Ngọc Đỉnh' },
-    { value: 'nguyen-van-linh', label: 'Nguyễn Văn Linh' },
-];
+export default function TaskDialog({
+                                       open,
+                                       onClose,
+                                       taskData,
+                                       isDetail = false,
+                                       onTaskUpdate,
+                                       kpiEmployeeId,
+                                       departmentId,
+                                   }) {
+    const schema = yup.object().shape({
+        assignee: yup
+            .mixed()
+            .nullable()
+            .test('check-kpi', 'Vui lòng chọn người thực hiện', function(value) {
+                const { kpi } = this.parent;
+                if (kpi && !value) return false;
+                return true;
+            }),
+        kpi: yup
+            .mixed()
+            .nullable()
+            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function(value) {
+                const { assignee } = this.parent;
+                if (assignee && !value) return false;
+                return true;
+            }),
+    });
 
-const periodOptions = [
-    { value: 'ky-con-1', label: 'Kỳ con 1' },
-    { value: 'ky-con-2', label: 'Kỳ con 2' },
-    { value: 'ky-con-3', label: 'Kỳ con 3' },
-];
+    const {
+        control,
+        handleSubmit,
+        formState: { errors },
+        watch,
+        setValue,
+        reset,
+    } = useForm({
+        mode: 'onSubmit',
+        resolver: yupResolver(schema),
+        defaultValues: {
+            assignee: null,
+            report: null,
+            kpi: null,
+        },
+    });
+    const [assignee, setAssignee] = useState(null);
+    const [report, setReport] = useState(null);
+    const [kpi, setKpi] = useState(null);
+    const [initialAssignee, setInitialAssignee] = useState(null);
+    const [initialReport, setInitialReport] = useState(null);
+    const [initialKpi, setInitialKpi] = useState(null);
+    const [isFirstLoad, setIsFirstLoad] = useState(true);
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
 
-const targetOptions = [
-    { value: 'ty-le-cr', label: 'Tỷ lệ các CRs được hoàn thành đúng tiến độ' },
-    { value: 'ty-le-bug', label: 'Tỷ lệ bug được fix đúng hạn' },
-];
+    useEffect(() => {
+        if (open && taskData) {
+            const assigneeData = taskData?.assigneeId && taskData?.assignee ? {
+                value: taskData.assigneeId,
+                label: taskData.assignee,
+            } : null;
 
-export default function TaskDialog({ open, onClose, taskData, isFullKpi = false }) {
-    const { control, handleSubmit } = useForm();
-    const [assignee, setAssignee] = useState(staffOptions[0]);
-    const [period, setPeriod] = useState(periodOptions[0]);
-    const [target, setTarget] = useState(targetOptions[0]);
+            const kpiData = taskData?.kpiId && taskData?.kpiName ? {
+                value: taskData.kpiId,
+                label: taskData.kpiName,
+            } : null;
 
-    const onSubmit = (data) => {
-        console.log('Task dialog submit:', { assignee, period, target, taskData });
-        onClose();
+            const reportData = taskData?.reportId && taskData?.reportName ? {
+                value: taskData.reportId,
+                label: taskData.reportName,
+            } : null;
+
+            setAssignee(assigneeData);
+            setInitialAssignee(assigneeData);
+            setValue('assignee', assigneeData);
+
+            setKpi(kpiData);
+            setInitialKpi(kpiData);
+            setValue('kpi', kpiData);
+
+            setReport(reportData);
+            setInitialReport(reportData);
+            setValue('report', reportData);
+            
+            setIsFirstLoad(true);
+        }
+    }, [open, taskData?.id, setValue]);
+    const userInfo = getUserInfoAruze();
+
+    const selectedAssignee = watch('assignee');
+    useEffect(() => {
+        if (!isFirstLoad) {
+            setValue('kpi', null);
+            setKpi(null);
+        } else {
+            setIsFirstLoad(false);
+        }
+    }, [selectedAssignee, setValue]);
+
+    const onSubmit = (data, e) => {
+        e?.preventDefault();
+        setInitialAssignee(assignee);
+        setInitialReport(report);
+        setInitialKpi(kpi);
+
+        const updatedData = {
+            ...taskData,
+            assigneeId: assignee?.value || null,
+            assignee: assignee?.label || null,
+            reportId: report?.value || null,
+            reportName: report?.label || null,
+            kpiId: kpi?.value || null,
+            kpiName: kpi?.label || null,
+        };
+
+        if (onTaskUpdate) {
+            onTaskUpdate(updatedData);
+        }
+        // onClose({
+        //     ...updatedData,
+        //     request_id: taskData?.id,
+        // });
+    };
+
+    const handleClose = () => {
+        setAssignee(initialAssignee);
+        setReport(initialReport);
+        setKpi(initialKpi);
+        reset({
+            assignee: initialAssignee,
+            report: initialReport,
+            kpi: initialKpi,
+        });
+        onClose(taskData);
     };
 
     return (
         <DialogComponent
             openDialog={open}
-            onCloseDialog={onClose}
+            onCloseDialog={handleClose}
             dialogTitle=""
             noDialogHeader={true}
             maxWidth="400px"
-            {
-                ...(!isFullKpi && {
+            {...(!isDetail && {
                 handleSubmit: handleSubmit,
                 onClickSave: onSubmit,
                 actionOnlySave: true,
-                bottomRightTitle: "Xác nhận",
-                })
-            }
+                bottomRightTitle: 'Xác nhận',
+            })}
         >
-            <Box style={{ margin: `${generateClamp(16)} 0 ${generateClamp(-8)} 0`, width: generateClamp(370) }}>
-                {isFullKpi ? (
+            <Box
+                style={{
+                    margin: `${generateClamp(16)} 0 ${generateClamp(-8)} 0`,
+                    width: generateClamp(370),
+                }}
+            >
+                {isDetail ? (
                     // Demo Mode Content
                     <>
                         {/* Title & Progress */}
@@ -72,18 +191,24 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                         marginBottom: generateClamp(8),
                                     }}
                                 >
-                                    Thiết kế Demo các màn hình giai đoạn 1
+                                    {taskData?.title}
                                 </Box>
                                 <Box
                                     style={{
                                         padding: `${generateClamp(2)} ${generateClamp(6)}`,
-                                        background: '#E6F1FE',
+                                        background: taskData?.stateBgColor,
                                         borderRadius: '6px',
                                         display: 'inline-flex',
                                     }}
                                 >
-                                    <Box style={{ color: '#005FAF', fontSize: generateClamp(12), fontWeight: '400' }}>
-                                        Đang thực hiện
+                                    <Box
+                                        style={{
+                                            color: taskData?.stateLabelColor,
+                                            fontSize: generateClamp(12),
+                                            fontWeight: '400',
+                                        }}
+                                    >
+                                        {taskData?.stateName}
                                     </Box>
                                 </Box>
                             </Box>
@@ -100,19 +225,24 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                 }}
                             >
                                 <svg
-                                    width='100%'
-                                    height='100%'
-                                    viewBox='0 0 50 50'
+                                    width="100%"
+                                    height="100%"
+                                    viewBox="0 0 50 50"
                                     style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
                                 >
                                     <circle
-                                        cx='25'
-                                        cy='25'
-                                        r='23.5'
-                                        fill='none'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
-                                        strokeDasharray={`${2 * Math.PI * 23.5 * 0.5} ${2 * Math.PI * 23.5}`}
+                                        cx="25"
+                                        cy="25"
+                                        r="23.5"
+                                        fill="none"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
+                                        strokeDasharray={`${
+                                            2 *
+                                            Math.PI *
+                                            23.5 *
+                                            ((taskData?.requestProgress || 0) / 100)
+                                        } ${2 * Math.PI * 23.5}`}
                                     />
                                 </svg>
                                 <Box
@@ -123,7 +253,7 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                         zIndex: 1,
                                     }}
                                 >
-                                    50%
+                                    {taskData?.requestProgress || 0}%
                                 </Box>
                             </Box>
                         </Box>
@@ -137,11 +267,23 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                     padding: `${generateClamp(6)} 0`,
                                 }}
                             >
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '400', color: 'black' }}>
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '400',
+                                        color: 'black',
+                                    }}
+                                >
                                     Nhân sự
                                 </Box>
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '500', color: 'black' }}>
-                                    Thảo CLP
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '500',
+                                        color: 'black',
+                                    }}
+                                >
+                                    {taskData?.assignee}
                                 </Box>
                             </Box>
                             <Box
@@ -151,11 +293,23 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                     padding: `${generateClamp(6)} 0`,
                                 }}
                             >
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '400', color: 'black' }}>
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '400',
+                                        color: 'black',
+                                    }}
+                                >
                                     Deadline
                                 </Box>
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '500', color: 'black' }}>
-                                    07/11/2025
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '500',
+                                        color: 'black',
+                                    }}
+                                >
+                                    {taskData?.displayEndDate}
                                 </Box>
                             </Box>
                             <Box
@@ -166,15 +320,25 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                     display: 'flex',
                                 }}
                             >
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '600', color: 'black' }}>
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '600',
+                                        color: 'black',
+                                    }}
+                                >
                                     Chỉ tiêu
                                 </Box>
-                                <Box style={{ color: '#151515', fontSize: generateClamp(12), fontWeight: '400' }}>
-                                    • Tỷ lệ downtime ngoài kế hoạch máy chủ EWH trong kỳ
+                                <Box
+                                    style={{
+                                        color: '#151515',
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '400',
+                                    }}
+                                >
+                                    {taskData?.kpiName && `• ${taskData?.kpiName}`}
                                 </Box>
-                                <Box style={{ color: '#151515', fontSize: generateClamp(12), fontWeight: '400' }}>
-                                    • Tỷ lệ lỗi máy chủ
-                                </Box>
+
                             </Box>
                         </Box>
                     </>
@@ -199,18 +363,24 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                         marginBottom: generateClamp(8),
                                     }}
                                 >
-                                    Triển khai các màn hình đã thiết kế
+                                    {taskData?.title}
                                 </Box>
                                 <Box
                                     style={{
                                         padding: `${generateClamp(2)} ${generateClamp(6)}`,
-                                        background: '#E0E0E0',
+                                        background: taskData?.stateBgColor,
                                         borderRadius: '6px',
                                         display: 'inline-flex',
                                     }}
                                 >
-                                    <Box style={{ color: '#3B4B5F', fontSize: generateClamp(12), fontWeight: '400' }}>
-                                        Chờ nhận việc
+                                    <Box
+                                        style={{
+                                            color: taskData?.stateLabelColor,
+                                            fontSize: generateClamp(12),
+                                            fontWeight: '400',
+                                        }}
+                                    >
+                                        {taskData?.stateName}
                                     </Box>
                                 </Box>
                             </Box>
@@ -227,19 +397,24 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                 }}
                             >
                                 <svg
-                                    width='100%'
-                                    height='100%'
-                                    viewBox='0 0 50 50'
+                                    width="100%"
+                                    height="100%"
+                                    viewBox="0 0 50 50"
                                     style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
                                 >
                                     <circle
-                                        cx='25'
-                                        cy='25'
-                                        r='23.5'
-                                        fill='none'
-                                        stroke='#005FAF'
-                                        strokeWidth='2'
-                                        strokeDasharray={`${2 * Math.PI * 23.5 * 0.5} ${2 * Math.PI * 23.5}`}
+                                        cx="25"
+                                        cy="25"
+                                        r="23.5"
+                                        fill="none"
+                                        stroke="#005FAF"
+                                        strokeWidth="2"
+                                        strokeDasharray={`${
+                                            2 *
+                                            Math.PI *
+                                            23.5 *
+                                            ((taskData?.requestProgress || 0) / 100)
+                                        } ${2 * Math.PI * 23.5}`}
                                     />
                                 </svg>
                                 <Box
@@ -250,7 +425,7 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                         zIndex: 1,
                                     }}
                                 >
-                                    50%
+                                    {taskData?.requestProgress || 0}%
                                 </Box>
                             </Box>
                         </Box>
@@ -264,11 +439,23 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                     padding: `${generateClamp(6)} 0`,
                                 }}
                             >
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '400', color: 'black' }}>
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '400',
+                                        color: 'black',
+                                    }}
+                                >
                                     Nhân sự
                                 </Box>
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '500', color: 'black' }}>
-                                    {taskData?.assignee || 'Hoàng Ngọc Đỉnh'}
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '500',
+                                        color: 'black',
+                                    }}
+                                >
+                                    {taskData?.assignee}
                                 </Box>
                             </Box>
                             <Box
@@ -278,63 +465,158 @@ export default function TaskDialog({ open, onClose, taskData, isFullKpi = false 
                                     padding: `${generateClamp(6)} 0`,
                                 }}
                             >
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '400', color: 'black' }}>
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '400',
+                                        color: 'black',
+                                    }}
+                                >
                                     Deadline
                                 </Box>
-                                <Box style={{ fontSize: generateClamp(12), fontWeight: '500', color: 'black' }}>
-                                    {taskData?.endDate || '07/11/2025'}
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(12),
+                                        fontWeight: '500',
+                                        color: 'black',
+                                    }}
+                                >
+                                    {taskData?.displayEndDate}
                                 </Box>
                             </Box>
                         </Box>
 
                         {/* Dropdowns Section */}
-                        <Box style={{ display: 'flex', gap: generateClamp(16), marginBottom: generateClamp(16) }}>
+                        <Box
+                            style={{
+                                display: 'flex',
+                                gap: generateClamp(16),
+                                marginBottom: generateClamp(16),
+                            }}
+                        >
                             <Box style={{ flex: 1, zIndex: 10 }}>
-                                <SelectFieldSearch
-                                    name='assignee'
+                                <SelectWithPagination
+                                    name="assignee"
                                     control={control}
                                     value={assignee}
-                                    setValue={setAssignee}
-                                    dataOption={staffOptions}
-                                    label='Người thực hiện'
-                                    placeholder='Chọn người thực hiện'
+                                    setValue={(d) => {
+                                        setAssignee(d);
+                                        setValue('assignee', d);
+                                    }}
+                                    error={errors?.assignee || ''}
+                                    label="Người thực hiện"
+                                    placeholder="Chọn"
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
+                                    apiConfig={{
+                                        customApi: getEmployeeListApi,
+                                        transformData: (response) => {
+                                            const records =
+                                                response?.data?.result?.DATA?.records || [];
+                                            return records.map((item) => ({
+                                                value: item.employee_user_id,
+                                                label: item.name,
+                                            }));
+                                        },
+                                        buildParams: () => ({
+                                            params: {
+                                                filter_conditions: {
+                                                    department_id: departmentId,
+                                                },
+                                            },
+                                        }),
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
+                                    }}
                                 />
                             </Box>
                             <Box style={{ flex: 1, zIndex: 10 }}>
-                                <SelectFieldSearch
-                                    name='period'
+                                <SelectWithPagination
+                                    name="report"
                                     control={control}
-                                    value={period}
-                                    setValue={setPeriod}
-                                    dataOption={periodOptions}
-                                    label='Kỳ kế hoạch'
-                                    placeholder='Chọn kỳ kế hoạch'
+                                    value={report}
+                                    setValue={(d) => {
+                                        setReport(d);
+                                        setValue('report', d);
+                                    }}
+                                    label="Kỳ báo cáo"
+                                    placeholder="Chọn"
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
+                                    apiConfig={{
+                                        customApi: getReportPeriodListApi,
+                                        transformData: (response) => {
+                                            const records =
+                                                response?.data?.result?.DATA?.records || [];
+                                            return records.map((item) => ({
+                                                id: item.id,
+                                                value: item.id,
+                                                label: item.description,
+                                                data: item,
+                                            }));
+                                        },
+                                        buildParams: () => ({
+                                            login: userInfo.login,
+                                            params: {
+                                                monthly_period_id: monthlyPeriodId,
+                                            },
+                                        }),
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
+                                    }}
                                 />
                             </Box>
                         </Box>
 
                         {/* Chỉ tiêu */}
                         <Box style={{ zIndex: 10 }}>
-                            <SelectFieldSearch
-                                name='target'
+                            <SelectWithPagination
+                                key={selectedAssignee?.value || selectedAssignee?.id || 'no-assignee-selected'}
+                                name="kpi"
                                 control={control}
-                                value={target}
-                                setValue={setTarget}
-                                dataOption={targetOptions}
-                                label='Chỉ tiêu'
-                                placeholder='Chọn chỉ tiêu'
+                                value={kpi}
+                                setValue={(d) => {
+                                    setKpi(d);
+                                    setValue('kpi', d);
+                                }}
+                                error={errors?.kpi || ''}
+                                label="Chỉ tiêu"
+                                placeholder="Chọn"
                                 isClearable={false}
                                 isDisable={false}
                                 isMulti={false}
                                 labelMarginBottom={generateClamp(8)}
+                                apiConfig={{
+                                    customApi: getKPIEmployeeListApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA || [];
+                                        return records.map((item) => ({
+                                            id: item.id,
+                                            value: item.id,
+                                            label: item.kpi_name,
+                                            data: item,
+                                        }));
+                                    },
+                                    buildParams: () => {
+                                        const userId =
+                                            selectedAssignee?.value || selectedAssignee?.id || selectedAssignee;
+                                        if (!userId) {
+                                            return null;
+                                        }
+
+                                        return {
+                                            login: userInfo.login,
+                                            params: {
+                                                kpi_employee_id: kpiEmployeeId,
+                                                user_id: userId,
+                                                obj_month_item_id: taskData?.monthItemId,
+                                            },
+                                        };
+                                    },
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách chỉ tiêu',
+                                }}
                             />
                         </Box>
                     </>

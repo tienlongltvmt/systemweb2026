@@ -1,27 +1,55 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useParams, useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
 import { Tooltip } from '@material-ui/core';
+import { createReviewDetailAction } from '@services/actions/requestAssign';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
 import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
-import { staffOptions, planPeriodInfo } from '@components/Admin/Review/DetailReview/mockData';
+import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
+import { getEmployeeListApi } from '@services/apis/requestAssignApi';
+import { getUserInfoAruze } from '@commons/storage';
 
 export const GanttTimeline = ({
-    tree = [],
-    startDate = '',
-    endDate = '',
-    showDetailView = false,
-    onStaffChange = (value, label) => {},
-    rowHeight = 49,
-    ganttBodyRef = null,
-    onGanttScroll = null,
-}) => {
+                                  tree = [],
+                                  startDate = '',
+                                  endDate = '',
+                                  showDetailView = false,
+                                  onStaffChange = (value, label) => {
+                                  },
+                                  rowHeight = 49,
+                                  ganttBodyRef = null,
+                                  onGanttScroll = null,
+                                  reqAssignData = null,
+                                  onTaskUpdate = null,
+                              }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
     const { control } = useForm();
+    const { id } = useParams();
+    const location = useLocation();
+    const searchParams = new URLSearchParams(location.search);
+    const mode = searchParams.get('mode');
+    const dispatch = useDispatch();
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
+    const [newTaskList, setNewTaskList] = useState([]);
+    const [tasks, setTasks] = useState(tree);
+    const userInfo = getUserInfoAruze();
+    const requestAssignDetailData = useSelector((state) => state.requestAssign?.requestAssignDetail);
+    const [requestAssignDetail, setRequestAssignDetail] = useState([]);
+
+    useEffect(() => {
+        setTasks(tree);
+    }, [tree]);
+
+    useEffect(() => {
+        if (requestAssignDetailData) {
+            setRequestAssignDetail(requestAssignDetailData?.items || []);
+        }
+    }, [requestAssignDetailData]);
 
     // --- Header luôn là ngày ---
     const normalizeDate = (d) => {
@@ -52,22 +80,43 @@ export const GanttTimeline = ({
     const headerRef = useRef(null);
     const bodyRef = ganttBodyRef || useRef(null);
 
-    // đồng bộ cuộn ngang và dọc
+    // đồng bộ cuộn ngang giữa header và body
     useEffect(() => {
         const body = bodyRef.current;
         const header = headerRef.current;
         if (!body || !header) return;
 
-        const handleScroll = () => {
+        const handleBodyScroll = () => {
             header.scrollLeft = body.scrollLeft;
             if (onGanttScroll) {
                 onGanttScroll(body.scrollTop);
             }
         };
 
-        body.addEventListener('scroll', handleScroll);
-        return () => body.removeEventListener('scroll', handleScroll);
+        const handleHeaderScroll = () => {
+            body.scrollLeft = header.scrollLeft;
+        };
+
+        body.addEventListener('scroll', handleBodyScroll);
+        header.addEventListener('scroll', handleHeaderScroll);
+        return () => {
+            body.removeEventListener('scroll', handleBodyScroll);
+            header.removeEventListener('scroll', handleHeaderScroll);
+        };
     }, [onGanttScroll]);
+
+    // --- Lọc task theo assigneeId ---
+    const filterTasksByAssignee = (nodes, assigneeId) => {
+        if (!assigneeId) return nodes;
+        return nodes.reduce((acc, node) => {
+            const hasMatchingTask = node.task?.assigneeId === assigneeId;
+            const filteredChildren = node.children ? filterTasksByAssignee(node.children, assigneeId) : [];
+            if (hasMatchingTask || filteredChildren.length > 0) {
+                acc.push({ ...node, children: filteredChildren });
+            }
+            return acc;
+        }, []);
+    };
 
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
     const flattenTree = (nodes, level = 0) =>
@@ -79,12 +128,18 @@ export const GanttTimeline = ({
             return acc;
         }, []);
 
-    const flatNodes = useMemo(() => flattenTree(tree), [tree]);
+    const filteredTasks = useMemo(() => {
+        const assigneeId = staffValue?.value ? parseInt(staffValue.value) : null;
+        return filterTasksByAssignee(tasks, assigneeId);
+    }, [tasks, staffValue]);
+
+    const flatNodes = useMemo(() => flattenTree(filteredTasks), [filteredTasks]);
 
     // --- Hàm chia task thành các chunk ---
     const getTaskChunks = (node) => {
-        const { task, level } = node;
-        if (!task || !task.startDate || !task.endDate) return [];
+        const { task, level, type } = node;
+        if (!task) return [];
+        if (!task.startDate || !task.endDate) return [];
         const taskStart = new Date(task.startDate);
         const taskEnd = new Date(task.endDate);
 
@@ -99,54 +154,12 @@ export const GanttTimeline = ({
         // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
         const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
 
-        // Nếu <= 31 ngày => không chia (1 chunk)
-        if (taskTotalDays <= 31) {
-            // nhưng vẽ phần trong timeline (cắt theo timeline)
-            const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
-            const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
-            const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
-            const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
-            return [{ left, width, label: 'Toàn bộ' }];
-        }
-
-        // --- 2) Nếu >31, quyết định chunkSize theo rule của bạn ---
-        const chunkSize = taskTotalDays % 7 <= 1 ? 7 : 30;
-
-        // Chia từ taskStart -> taskEnd theo chunkSize, nhưng khi push chunk dùng phần nằm trong timeline
-        const chunks = [];
-        let chunkStart = new Date(taskStart);
-
-        while (chunkStart <= taskEnd) {
-            // chunkEnd (theo chunk size, inclusive)
-            const chunkEndCandidate = new Date(chunkStart.getTime() + (chunkSize - 1) * msPerDay);
-            const chunkEnd = chunkEndCandidate > taskEnd ? new Date(taskEnd) : chunkEndCandidate;
-
-            // cắt theo timeline để vẽ
-            const renderStart = chunkStart < timelineStart ? timelineStart : chunkStart;
-            const renderEnd = chunkEnd > timelineEnd ? timelineEnd : chunkEnd;
-
-            if (renderEnd >= renderStart) {
-                const left = Math.floor((renderStart - timelineStart) / msPerDay) * 40;
-                const width = (Math.ceil((renderEnd - renderStart) / msPerDay) + 1) * 40;
-                const label =
-                    chunkSize === 7
-                        ? `Tuần ${Math.floor((chunkStart - taskStart) / (7 * msPerDay)) + 1}`
-                        : `Tháng ${chunkStart.getMonth() + 1}`;
-                chunks.push({
-                    left,
-                    width,
-                    label,
-                    origStart: chunkStart,
-                    origEnd: chunkEnd,
-                    level,
-                });
-            }
-
-            // next chunkStart = chunkStart + chunkSize days
-            chunkStart = new Date(chunkStart.getTime() + chunkSize * msPerDay);
-        }
-
-        return chunks;
+        // All tasks show as single continuous bar
+        const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
+        const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
+        const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
+        const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
+        return [{ left, width, label: 'Toàn bộ' }];
     };
 
     // --- Tạo header tháng ---
@@ -164,7 +177,7 @@ export const GanttTimeline = ({
         result.push({
             label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
                 2,
-                '0'
+                '0',
             )}, ${currentStart.getFullYear()}`,
             left: 0, // tháng đầu tiên bắt đầu ngay vị trí startDate
             width: ((currentEnd - currentStart) / msPerDay + 1) * 40,
@@ -177,7 +190,7 @@ export const GanttTimeline = ({
             const nextMonthEnd = new Date(
                 currentStart.getFullYear(),
                 currentStart.getMonth() + 1,
-                0
+                0,
             );
             currentEnd = nextMonthEnd < end ? nextMonthEnd : end;
 
@@ -187,7 +200,7 @@ export const GanttTimeline = ({
             result.push({
                 label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
                     2,
-                    '0'
+                    '0',
                 )}, ${currentStart.getFullYear()}`,
                 left,
                 width,
@@ -200,30 +213,53 @@ export const GanttTimeline = ({
     }, [start, end]);
 
     // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
-    const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
+    const levelColors = [
+        'rgba(0, 111, 238, 0.6)',
+        'rgba(77, 143, 199, 0.5)',
+        'rgba(0, 95, 175, 0.1)',
+        '#B3CFE7',
+    ];
+
+    const getBackgroundColor = (node) => {
+        const hasFullInfo = node?.task?.assignee;
+        
+        if (hasFullInfo) {
+            if (node?.task?.stateCode === 'started') {
+                return 'rgba(21, 21, 21, 0.05)';
+            }
+            if (node?.task?.stateCode === 'approved_request_request') {
+                return 'rgba(0, 205, 102, 0.34)';
+            }
+            return 'rgba(0, 95, 175, 0.1)';
+        }
+        return levelColors[node?.level] || 'rgba(0, 95, 175, 0.1)';
+    };
 
     return (
         <div
-            className='gantt-main'
+            className="gantt-main"
             style={{
                 borderRadius: showDetailView ? '16px 0 0 16px' : '16px 16px 0 0',
             }}
         >
-            {/* --- Header --- */}
-            <div className='gantt-header' ref={headerRef}>
-                {showDetailView && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            padding: `0 ${generateClamp(5)} ${generateClamp(16)}`,
-                            background: 'white',
-                            gap: generateClamp(12),
-                        }}
-                    >
+            {/* --- Header cố định --- */}
+            {showDetailView && (
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        padding: `0 ${generateClamp(5)} ${generateClamp(16)}`,
+                        background: 'white',
+                        gap: generateClamp(12),
+                    }}
+                >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
-                            <Tooltip title={staffValue?.value ? planPeriodInfo.fullDescription : ''} arrow>
+                            <Tooltip
+                                title={staffValue?.value ?
+                                    reqAssignData?.departmentInfo?.monthly_period_description : ''}
+                                arrow
+                            >
                                 <div
                                     style={{
                                         fontSize: generateClamp(16),
@@ -236,7 +272,7 @@ export const GanttTimeline = ({
                                         width: '100%',
                                     }}
                                 >
-                                    {planPeriodInfo.fullDescription || '--'}
+                                    {reqAssignData?.departmentInfo?.monthly_period_description || '--'}
                                 </div>
                             </Tooltip>
                         </div>
@@ -271,45 +307,80 @@ export const GanttTimeline = ({
                                 }}
                             >
                                 <SelectWithPagination
-                                    name='staff-select'
+                                    name="staff-select"
                                     control={control}
                                     value={staffValue}
                                     setValue={(val) => {
-                                        setStaffValue(val);
-                                        onStaffChange(val?.value || '', val?.label || '');
+                                        const countTasksByAssigneeId = (nodes, assigneeId) => {
+                                            let count = 0;
+                                            nodes.forEach(node => {
+                                                if (node?.task?.assigneeId === assigneeId) {
+                                                    count++;
+                                                }
+                                                if (node.children) {
+                                                    count += countTasksByAssigneeId(node.children, assigneeId);
+                                                }
+                                            });
+                                            return count;
+                                        };
+                                        const updatedVal = val?.value ? {
+                                            ...val,
+                                            totalWork: countTasksByAssigneeId(tasks, parseInt(val.value)),
+                                        } : val;
+                                        setStaffValue(updatedVal);
+                                        onStaffChange(updatedVal);
                                     }}
-                                    placeholder='Tất cả'
+                                    placeholder="Tất cả"
                                     isNoLabel={true}
                                     isClearable={false}
                                     isDisable={false}
                                     isMulti={false}
-                                    menuPosition='fixed'
+                                    menuPosition="absolute"
                                     apiConfig={{
-                                        transformData: () => staffOptions,
-                                        buildParams: () => ({}),
-                                        customApi: async () => ({
-                                            data: {
-                                                result: {
-                                                    DATA: {
-                                                        records: staffOptions,
-                                                        total_record: staffOptions.length,
-                                                    },
+                                        transformData: (response) => {
+                                            const records = response?.data?.result?.DATA?.records || [];
+
+                                            const employeeList = records.map((item) => {
+                                                return {
+                                                    value: item.employee_user_id.toString(),
+                                                    label: item.name,
+                                                    position: item?.position?.name,
+                                                    proWorkStandard:
+                                                    item?.professional_work_standard,
+                                                    jobStandard: item?.job_standard,
+                                                    actualStandard: item?.actual_standard,
+                                                    standardPercent:
+                                                    item?.standard_ratio_percent,
+                                                    totalWork: 0,
+                                                };
+                                            });
+                                            employeeList.unshift({ value: '', label: 'Tất cả' });
+                                            return employeeList;
+                                        },
+                                        buildParams: () => ({
+                                            params: {
+                                                filter_conditions: {
+                                                    department_id: reqAssignData?.departmentInfo.department_id
                                                 },
                                             },
                                         }),
+                                        customApi: getEmployeeListApi,
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
                                     }}
                                 />
                             </div>
                         </div>
                     </div>
-                )}
+            )}
 
+            {/* --- Timeline header (scroll ngang) --- */}
+            <div className="gantt-header" ref={headerRef}>
                 {!showDetailView && (
-                    <div className='month-header'>
+                    <div className="month-header">
                         {months.map((m, idx) => (
                             <div
                                 key={idx}
-                                className='month-cell'
+                                className="month-cell"
                                 style={{ left: `${m.left}px`, width: `${m.width}px` }}
                             >
                                 {m.label}
@@ -318,7 +389,7 @@ export const GanttTimeline = ({
                     </div>
                 )}
 
-                <div className='timeline-header'>
+                <div className="timeline-header">
                     {days.map((day) => (
                         <div
                             key={day.date.toISOString()}
@@ -331,7 +402,7 @@ export const GanttTimeline = ({
             </div>
 
             {/* --- Body --- */}
-            <div className='gantt-body' ref={bodyRef}>
+            <div className="gantt-body" ref={bodyRef}>
                 {/* Background day cells spanning full height */}
                 <div
                     style={{
@@ -364,11 +435,12 @@ export const GanttTimeline = ({
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
                     {flatNodes.map((node) => {
                         const chunks = getTaskChunks(node);
-                        const canClick = !staffValue.value;
+                        const hasFullInfo = node?.task?.assignee;
+                        const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
                         return (
                             <div
                                 key={node.id}
-                                className='gantt-row'
+                                className="gantt-row"
                                 style={{ height: `${rowHeight}px`, position: 'relative' }}
                             >
                                 {chunks.map((chunk, i) => {
@@ -377,7 +449,7 @@ export const GanttTimeline = ({
                                         if (!dateStr) return '';
                                         const d = new Date(dateStr);
                                         return `${String(d.getDate()).padStart(2, '0')}/${String(
-                                            d.getMonth() + 1
+                                            d.getMonth() + 1,
                                         ).padStart(2, '0')}`;
                                     };
 
@@ -385,14 +457,21 @@ export const GanttTimeline = ({
                                     const endDateText = formatDate(node.task.endDate);
                                     const dateRangeText = `${startDateText} - ${endDateText}`;
 
-                                    // Level 0 và 1: Chỉ hiển thị tên
-                                    // Level 2+: Hiển thị tên + ngày tháng
-                                    const showDates = node.level >= 2;
+                                    // Show dates if level >= 2 OR has full info
+                                    const showDates = node.level >= 2 || hasFullInfo;
+
+                                    const showProgressBar = (node?.level > 1 || hasFullInfo) &&
+                                        node?.task?.stateCode !== 'started' &&
+                                        node?.task?.stateCode !== 'closed' &&
+                                        node?.task?.requestProgress !== undefined;
+                                    const progressWidth = showProgressBar
+                                        ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
+                                        : '0%';
 
                                     return (
                                         <div
                                             key={i}
-                                            className='task-bar'
+                                            className="task-bar"
                                             onClick={() => {
                                                 if (canClick) {
                                                     setSelectedTask(node.task);
@@ -402,9 +481,8 @@ export const GanttTimeline = ({
                                             style={{
                                                 left: `${chunk.left}px`,
                                                 width: `${chunk.width}px`,
-                                                background:
-                                                    levelColors[node.level] ||
-                                                    levelColors[levelColors.length - 1],
+                                                background: getBackgroundColor(node),
+                                                opacity: 1,
                                                 display: 'flex',
                                                 flexDirection: 'row',
                                                 justifyContent: 'flex-start',
@@ -415,12 +493,14 @@ export const GanttTimeline = ({
                                                 paddingLeft: node.task.isStartedBeforePeriod
                                                     ? '0'
                                                     : showDates
-                                                    ? generateClamp(2)
-                                                    : '0',
+                                                        ? generateClamp(2)
+                                                        : '0',
                                                 fontSize: generateClamp(11),
                                                 lineHeight: showDates ? '1.3' : 'normal',
                                                 gap: generateClamp(4),
                                                 cursor: canClick ? 'pointer' : 'default',
+                                                position: 'relative',
+                                                overflow: 'hidden',
                                             }}
                                             title={
                                                 showDates
@@ -428,26 +508,20 @@ export const GanttTimeline = ({
                                                     : node.task.assignee
                                             }
                                         >
-                                            {/* Icon cho task bắt đầu trước kỳ */}
-                                            {node.task.isStartedBeforePeriod && (
-                                                <svg
-                                                    width={generateClamp(14)}
-                                                    height={generateClamp(14)}
-                                                    viewBox='0 0 14 14'
-                                                    fill='none'
+                                            {/* Progress bar background */}
+                                            {showProgressBar && (
+                                                <div
                                                     style={{
-                                                        flexShrink: 0,
+                                                        position: 'absolute',
+                                                        left: 0,
+                                                        top: 0,
+                                                        bottom: 0,
+                                                        width: progressWidth,
+                                                        background: 'rgba(0, 95, 175, 0.1)',
+                                                        zIndex: 0,
+                                                        borderRadius: '6px',
                                                     }}
-                                                    title='Task đã bắt đầu từ trước kỳ kế hoạch'
-                                                >
-                                                    <path
-                                                        d='M2 7L12 7M12 7L8 3M12 7L8 11'
-                                                        stroke='#000000'
-                                                        strokeWidth='2'
-                                                        strokeLinecap='round'
-                                                        strokeLinejoin='round'
-                                                    />
-                                                </svg>
+                                                />
                                             )}
 
                                             <div
@@ -458,8 +532,10 @@ export const GanttTimeline = ({
                                                     textOverflow: 'ellipsis',
                                                     fontSize: generateClamp(10),
                                                     flex: 1,
-                                                    color: 'black',
+                                                    color: '#515E71',
                                                     marginLeft: generateClamp(13),
+                                                    position: 'relative',
+                                                    zIndex: 1,
                                                 }}
                                             >
                                                 {node.task.assignee}
@@ -476,9 +552,55 @@ export const GanttTimeline = ({
             {/* Task Dialog */}
             <TaskDialog
                 open={openTaskDialog}
-                onClose={() => setOpenTaskDialog(false)}
+                onClose={() => {
+                    setOpenTaskDialog(false);
+                }}
                 taskData={selectedTask}
-                isFullKpi={false}
+                kpiEmployeeId={reqAssignData?.kpi_employee_id}
+                departmentId={reqAssignData?.departmentInfo.department_id}
+                isDetail={mode === 'detail'}
+                onTaskUpdate={(updatedTask) => {
+                    setOpenTaskDialog(false);
+                    const updateTaskInTree = (nodes) => {
+                        return nodes.map(node => {
+                            if (node.task?.id === updatedTask.id) {
+                                return { ...node, task: updatedTask };
+                            }
+                            if (node.children) {
+                                return { ...node, children: updateTaskInTree(node.children) };
+                            }
+                            return node;
+                        });
+                    };
+                    setTasks(updateTaskInTree(tasks));
+
+                    const findTopParent = (nodes, taskId, parent = null) => {
+                        for (const node of nodes) {
+                            if (node.task?.id === taskId) return parent || node;
+                            if (node.children) {
+                                const found = findTopParent(node.children, taskId, parent || node);
+                                if (found) return found;
+                            }
+                        }
+                        return null;
+                    };
+                    const topParent = findTopParent(tasks, updatedTask.id);
+                    const newObj = {
+                        data: {
+                            request_id: updatedTask.id,
+                            kpi_id: updatedTask.kpiId,
+                            report_period_id: updatedTask.reportId,
+                            objective_month_item_id: topParent?.id,
+                            ...(mode === 'edit' && { item_id: selectedTask.taskId })
+                        },
+                        user_id: updatedTask.assigneeId
+                    };
+                    dispatch(createReviewDetailAction(newObj));
+                    
+                    if (onTaskUpdate) {
+                        onTaskUpdate(updatedTask);
+                    }
+                }}
             />
         </div>
     );

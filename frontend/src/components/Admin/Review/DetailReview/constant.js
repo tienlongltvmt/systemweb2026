@@ -1,5 +1,5 @@
 export const generateClamp = (value) => {
-  const min = value * 0.5;
+  const min = value;
   const mid = `calc(100vw * ${value} / 1920)`;
   const max = value;
 

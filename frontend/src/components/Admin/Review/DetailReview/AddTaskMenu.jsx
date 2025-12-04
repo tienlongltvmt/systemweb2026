@@ -2,9 +2,13 @@ import React from 'react';
 import { Box } from '@material-ui/core';
 import { useHistory } from 'react-router-dom';
 import { generateClamp } from './constant';
+import { PATH_ROUTE } from '@constants/pathRoute';
+import { useDispatch } from 'react-redux';
+import { setRequestAssignState } from '@actions/requestAssign';
 
-const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
+const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect, state, mode, id }) => {
     const history = useHistory();
+    const dispatch = useDispatch();
     if (!anchorEl) return null;
 
     const rect = anchorEl.getBoundingClientRect();
@@ -74,14 +78,14 @@ const AddTaskMenu = ({ anchorEl, onClose, onSelect }) => {
                         <Box
                             key={item.id}
                             onClick={() => {
+                                const requestAssignState = { ...state, mode, id, pageRoot: 'create-request-assign' };
+                                dispatch(setRequestAssignState(requestAssignState));
                                 if (item.id === '1') {
-                                    history.push('/request/new-cms');
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewCms}?taskId=${taskId}`);
                                 } else if (item.id === '2') {
-                                    // TODO: update link when have plan config id
-                                    history.push('/request/new-task?idPlanConfig=294');
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewTask}?taskId=${taskId}`);
                                 } else {
-                                    // TODO: update link when have plan config id
-                                    history.push('/request/new-service?idPlanConfig=294');
+                                    history.push(`${PATH_ROUTE.requestAssignCreateNewService}?taskId=${taskId}`);
                                 }
                                 onSelect(item.id);
                                 onClose();

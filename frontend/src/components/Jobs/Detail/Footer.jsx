@@ -846,7 +846,7 @@ const Footer = (props) => {
                                     ].includes(item.key);
 
                                     // TODO: phát triển trong tương lai
-                                    // if (item.key === 'edit') return null;
+                                    if (item.key === 'edit') return null;
 
                                     return (
                                         <Button

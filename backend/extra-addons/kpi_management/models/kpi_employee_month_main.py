@@ -121,6 +121,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
             data = {
                 'case': 3,
                 'kpi_assign_id': active_assign_record.id or 0,
+                'kpi_assign_data': {
+                    'id': active_assign_record.id or 0,
+                    'name': active_assign_record.name or '',
+                    'code': active_assign_record.code or '',
+                    'version': active_assign_record.version or '',
+                },
                 'inprogress_assign_record': {
                     'id': inprogress_assign_record.id or 0,
                     'name': inprogress_assign_record.name or '',
@@ -305,6 +311,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'code': self.department_id.code if self.department_id else '',
             },
             'kpi_assign_id': self.kpi_assign_id.id if self.kpi_assign_id else 0,
+            'kpi_assign_data': {
+                'id': self.kpi_assign_id.id or 0,
+                'name': self.kpi_assign_id.name or '',
+                'code': self.kpi_assign_id.code or '',
+                'version': self.kpi_assign_id.version or '',
+            },
         }
         
         # Only access old_version_id if it exists to avoid unnecessary query
@@ -332,12 +344,20 @@ class KPIAssignEmployeeMonthMain(models.Model):
         self.item_ids.mapped('employee_id.job_id')
 
         kpi_details_data = {}  # cache kpi detail data
-        
+        kpi_assign_ratio_data = {}  # cache kpi assign_ratio
+
+        if self.kpi_assign_id:
+            for kpi_assign_item in self.kpi_assign_id.item_ids:
+                if kpi_assign_item.kpi_id.id not in kpi_assign_ratio_data:
+                    kpi_assign_ratio_data[kpi_assign_item.kpi_id.id] = kpi_assign_item.assign_ratio
+
         items_data = []
         for item in self.item_ids:
             kpi_id = item.kpi_id.id
             if kpi_id not in kpi_details_data:
                 kpi_details_data[kpi_id] = item.kpi_id.get_detail()
+                # Trọng số lấy từ Bảng giao chỉ tiêu đơn vị
+                kpi_details_data[kpi_id]['ratio'] = kpi_assign_ratio_data.get(kpi_id, 0)
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],
@@ -350,6 +370,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'id': item.employee_id.id or 0,
                     'name': item.employee_id.name or '',
                     'code': item.employee_id.barcode or '',
+                    'work_email': item.employee_id.work_email or '',
                     'position': {
                         'id': item.employee_id.job_id.id or 0,
                         'name': item.employee_id.job_id.name or '',
@@ -373,6 +394,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         department_ids = filter_conditions.get('department_ids', False)
         monthly_period_ids = filter_conditions.get('monthly_period_ids', False)
+        yearly_period_id = filter_conditions.get('yearly_period_id', False)
         state_list = filter_conditions.get('state_list', False)
         from_date_str = filter_conditions.get('from_date', False)
         to_date_str = filter_conditions.get('to_date', False)
@@ -388,6 +410,9 @@ class KPIAssignEmployeeMonthMain(models.Model):
             domain.extend([('monthly_period_id', 'in', monthly_period_ids)])
         if state_list:
             domain.extend([('state', 'in', state_list)])
+        if yearly_period_id:
+            domain.extend(
+                [('monthly_period_id.yearly_period_id', '=', yearly_period_id)])
         if create_uid:
             domain.extend([('create_uid', 'in', create_uid)])
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -513,6 +538,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'id': employee.id,
                 'name': employee.name or '',
                 'code': employee.barcode or '',
+                'work_email': employee.work_email or '',
                 'is_manager': employee.id == manager_id,
                 'position': {
                     'id': employee.job_id.id or 0,

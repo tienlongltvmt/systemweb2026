@@ -92,6 +92,7 @@ export const MAP_MENU_KEY = {
     OBJECTIVE_CONFIG: 'OBJECTIVE_CONFIG', // Mục tiêu
     PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
     ASSIGN_CONFIG: 'ASSIGN_CONFIG',
+    REQUEST_ASSIGN_CONFIG: 'REQUEST_ASSIGN_CONFIG',
     ASSIGN_DEPARTMENT_CONFIG: 'ASSIGN_DEPARTMENT_CONFIG',
     ASSIGN_DIVISION_CONFIG: 'ASSIGN_DIVISION_CONFIG',
     EMPLOYEE_ASSIGN_CONFIG: 'EMPLOYEE_ASSIGN_CONFIG', // Bảng phân bổ chỉ tiêu cá nhân
@@ -504,6 +505,11 @@ export const MAP_MENU_OBJECT = {
         pathRoute: PATH_ROUTE.kpiBoardManagement,
         label: 'Bảng giao chỉ tiêu (KPI)',
         key: MAP_MENU_KEY.ASSIGN_CONFIG,
+    },
+    [MAP_MENU_KEY.REQUEST_ASSIGN_CONFIG]: {
+        pathRoute: PATH_ROUTE.requestAssignConfig,
+        label: 'Bảng giao việc chi tiết',
+        key: MAP_MENU_KEY.REQUEST_ASSIGN_CONFIG,
     },
     [MAP_MENU_KEY.ASSIGN_DEPARTMENT_CONFIG]: {
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,

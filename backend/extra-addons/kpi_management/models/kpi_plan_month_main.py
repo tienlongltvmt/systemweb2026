@@ -330,6 +330,9 @@ class KpiPlanMonthMain(models.Model):
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period.exists():
+            raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
         exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
                                     ('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
@@ -397,6 +400,8 @@ class KpiPlanMonthMain(models.Model):
                 'lastest_version': lastest_record.version or '',
                 'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
+                'monthly_period_id': monthly_period.get_detail(),
+                'yearly_period_id': monthly_period.yearly_period_id.get_detail(),
                 'related_plan_ids': related_plan_ids,
                 'child_department_plans_summary': child_department_plans_summary,
                 'objectives_data': objectives_data
@@ -458,6 +463,7 @@ class KpiPlanMonthMain(models.Model):
                                     'name': plan_item.create_uid.name,
                                 },
                                 'name': plan_item.request_id.name or '',
+                                'state': plan_item.request_id.get_style_by_status(),
                                 'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
                                 'type': plan_item.request_id.type or '',
                                 'expect_work_result': plan_item.request_id.expect_work_result or '',
@@ -943,6 +949,7 @@ class KpiPlanMonthMain(models.Model):
             'request_id': {
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -1018,8 +1025,8 @@ class KpiPlanMonthMain(models.Model):
              ('department_id', '=', self.department_id.id)])
         if to_do_plans > 0:
             raise ValidationError('Vẫn còn tờ trình phiên bản kế hoạch trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
-        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'cancel':
-            raise ValidationError('Phiên bản mục tiêu tương ứng đã bị huỷ!')
+        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state not in ['active', 'inactive']:
+            raise ValidationError('Phiên bản mục tiêu tương ứng chưa có hiệu lực!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
@@ -1035,7 +1042,7 @@ class KpiPlanMonthMain(models.Model):
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals()
-        request_vals['name_request'] = f"Tờ trình phê duyệt {self.name}"
+        request_vals['name_request'] = f"Phê duyệt Kế hoạch {self.department_id.name} {self.monthly_period_id.description}/{self.yearly_period_id.description}"
         request_vals['kpi_plan_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
         request.action_start()

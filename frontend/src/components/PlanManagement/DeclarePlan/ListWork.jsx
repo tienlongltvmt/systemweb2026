@@ -20,7 +20,7 @@
  */
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Box, Typography } from '@material-ui/core';
+import { Box, Typography } from '@material-ui/core';                
 import getIconByType from '@helpers/DisplayIconByType';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -28,9 +28,11 @@ import InputSearchOutline from '@commons/InputSearchOutline';
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
 import { useSelector } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import { PAGE_ROOT } from '../constant';
+import { PAGE_ROOT, COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 import moment from 'moment';
+import CommonDialog from '@newCommon/Dialog';
+import useToggle from '@newCommon/useToggle';
 
 export default function ListWork(props) {
     const {
@@ -54,6 +56,7 @@ export default function ListWork(props) {
     const buttonContainerRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
+    const [openWarningDialog, setOpenWarningDialog] = useToggle(false);
     // Helper: Lấy tất cả IDs của items có children (đệ quy)
     const getAllItemIdsWithChildren = React.useCallback((items) => {
         const ids = {};
@@ -347,7 +350,61 @@ export default function ListWork(props) {
     }, [openDropdown]);
 
 
+    /**
+     * Kiểm tra xem có công việc đã kéo từ ListWork sang mục tiêu nhưng chưa lưu không
+     * Chỉ hiển thị dialog khi có công việc mới kéo thả (isNewJobDrag: true) chưa lưu
+     * @returns {boolean} true nếu có công việc đã kéo thả chưa lưu
+     */
+    const hasDraftRequests = () => {
+        if (!draftRequests || typeof draftRequests !== 'object') return false;
+        
+        // Helper: Kiểm tra đệ quy xem có request nào có isNewJobDrag: true không
+        const hasNewJobDrag = (requests) => {
+            if (!Array.isArray(requests)) return false;
+            
+            return requests.some(request => {
+                // Check chính request này
+                if (request.isNewJobDrag === true) return true;
+                
+                // Check children đệ quy
+                if (request.children && Array.isArray(request.children) && request.children.length > 0) {
+                    return hasNewJobDrag(request.children);
+                }
+                
+                return false;
+            });
+        };
+        
+        // Kiểm tra xem có ít nhất 1 monthItemId có requests với isNewJobDrag: true không
+        return Object.keys(draftRequests).some(monthItemId => {
+            const monthRequests = draftRequests[monthItemId];
+            if (!Array.isArray(monthRequests) || monthRequests.length === 0) return false;
+            
+            // Chỉ return true nếu có ít nhất 1 request có isNewJobDrag: true
+            return hasNewJobDrag(monthRequests);
+        });
+    };
+
     const handleAddWork = (route) => {
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không navigate
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
+        navigateToAddWork(route);
+    };
+
+    /**
+     * Navigate đến màn hình thêm công việc
+     * @param {string} route - Route cần navigate
+     */
+    const navigateToAddWork = (route) => {
         // Tạo query string với idPlanConfig và targetId (nếu có)
         const searchParams = new URLSearchParams();
         if (id) {
@@ -376,11 +433,23 @@ export default function ListWork(props) {
         });
     };
 
+
     /**
      * Navigate sang màn tạo sub-request
      * @param {number} requestId - ID của request cha
      */
     const handleCreateSubRequest = (requestId) => {
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không navigate
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
             state: {
@@ -433,6 +502,18 @@ export default function ListWork(props) {
             ...prev,
             [itemId]: !prev[itemId]
         }));
+    };
+
+    /**
+     * Tạo tooltip text cho tên công việc
+     * Format: Tên công việc - Mã công việc - Tên người thực hiện
+     */
+    const getWorkTooltip = (item) => {
+        const parts = [];
+        if (item.name_request) parts.push(item.name_request);
+        if (item.name) parts.push(item.name);
+        if (item?.user_id?.name) parts.push(item.user_id.name);
+        return parts.join(' - ');
     };
 
     /**
@@ -489,7 +570,13 @@ export default function ListWork(props) {
                         e.target.style.opacity = '1';
                     }}
                 >
-                    <Box className='col-code-work' style={{ minWidth: '210px' }}>
+                    <Box style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        flex: 1,
+                        minWidth: 0
+                    }}>
                         <svg
                             width='15'
                             height='22'
@@ -532,83 +619,54 @@ export default function ListWork(props) {
                             />
                         </svg>
 
-                        <Box style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            marginLeft: '4px',
-                            flex: 1,
-                            overflow: 'visible'
-                        }}>
-                            {hasChildren ? (
-                                <svg
-                                    width='16'
-                                    height='16'
-                                    viewBox='0 0 16 16'
-                                    fill='none'
-                                    xmlns='http://www.w3.org/2000/svg'
-                                    style={{
-                                        cursor: 'pointer',
-                                        transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
-                                        transition: 'transform 0.2s',
-                                        flexShrink: 0
-                                    }}
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        toggleExpand(item.id);
-                                    }}
-                                >
-                                    <path
-                                        d='M6 4L10 8L6 12'
-                                        stroke='#87909C'
-                                        strokeWidth='2'
-                                        strokeLinecap='round'
-                                        strokeLinejoin='round'
-                                    />
-                                </svg>
-                            ) : (
-                                <Box style={{ width: '16px', flexShrink: 0 }} />
-                            )}
-
-                            <Typography
-                                className='txt-code-work'
+                        {hasChildren ? (
+                            <svg
+                                width='16'
+                                height='16'
+                                viewBox='0 0 16 16'
+                                fill='none'
+                                xmlns='http://www.w3.org/2000/svg'
                                 style={{
-                                    marginLeft: '4px',
-                                    background: isHighlight ? '#FFEB3B' : 'transparent',
-                                    padding: isHighlight ? '2px 4px' : '0',
-                                    borderRadius: isHighlight ? '2px' : '0',
-                                    lineHeight: '1',
-                                    display: 'inline-flex',
-                                    alignItems: 'center'
+                                    cursor: 'pointer',
+                                    transform: isExpanded ? 'rotate(90deg)' : 'rotate(0deg)',
+                                    transition: 'transform 0.2s',
+                                    flexShrink: 0
+                                }}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    toggleExpand(item.id);
                                 }}
                             >
-                                <img
-                                    src={getIconByType(item?.type)}
-                                    alt={item?.type || '#'}
-                                    style={{ marginRight: '4px' }}
+                                <path
+                                    d='M6 4L10 8L6 12'
+                                    stroke='#87909C'
+                                    strokeWidth='2'
+                                    strokeLinecap='round'
+                                    strokeLinejoin='round'
                                 />
-                                {item.name}
-                            </Typography>
-                        </Box>
+                            </svg>
+                        ) : (
+                            <Box style={{ width: '16px', flexShrink: 0 }} />
+                        )}
+
+                        <Typography
+                            className='txt-name-work'
+                            style={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                                cursor: 'pointer',
+                                background: isHighlight ? '#FFEB3B' : 'transparent',
+                                padding: isHighlight ? '2px 4px' : '0',
+                                borderRadius: isHighlight ? '2px' : '0',
+                                flex: 1,
+                                minWidth: 0
+                            }}
+                            title={getWorkTooltip(item)}
+                        >
+                            {item.name_request}
+                        </Typography>
                     </Box>
-
-                    <span className='dot'></span>
-
-                    <Typography
-                        className='txt-name-work'
-                        style={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                            cursor: 'pointer',
-                            background: isHighlight ? '#FFEB3B' : 'transparent',
-                            padding: isHighlight ? '2px 4px' : '0',
-                            borderRadius: isHighlight ? '2px' : '0',
-                            display: 'inline-block'
-                        }}
-                        title={item.name_request || ''}
-                    >
-                        {item.name_request}
-                    </Typography>
 
                     <Box
                         className='txt-complete-date'
@@ -832,30 +890,6 @@ export default function ListWork(props) {
                 </Typography>
 
                 <Box className='t-head'>
-                    <Typography className='t-col code-work' style={{ minWidth: '210px' }}>
-                        <svg
-                            width='19'
-                            height='19'
-                            viewBox='0 0 19 19'
-                            fill='none'
-                            xmlns='http://www.w3.org/2000/svg'
-                        >
-                            <path
-                                d='M13.3 6.96668L5.7 6.96668M5.7 6.96668L8.3125 4.43335M5.7 6.96668L8.3125 9.50002'
-                                stroke='#7C8694'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                            <path
-                                d='M5.7 12.0333L13.3 12.0333M13.3 12.0333L10.6875 9.5M13.3 12.0333L10.6875 14.5667'
-                                stroke='#7C8694'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                        </svg>
-                        Mã công việc
-                    </Typography>
-
                     <Typography className='t-col name-work'>Tên công việc</Typography>
 
                     <Typography className='t-col complete-date' style={{ width: '110px', justifyContent: 'center', whiteSpace: 'nowrap' }}>
@@ -884,6 +918,35 @@ export default function ListWork(props) {
                         filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
             </Box>
+
+            {/* Dialog cảnh báo khi có draftRequests */}
+            <CommonDialog
+                open={openWarningDialog}
+                onClose={setOpenWarningDialog}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px 24px 24px'
+                actionsPadding='0'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn cần lưu các thao tác kéo công việc vào mục tiêu đã thực hiện trước khi chuyển sang Màn hình Thêm công việc
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </>
     );
 }

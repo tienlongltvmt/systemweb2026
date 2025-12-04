@@ -212,7 +212,7 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
     {
         id: 8,
-        title: 'Tên bảng mục tiêu',
+        title: 'Tiêu đề bảng mục tiêu',
         key: 'name',
         minWidth: 250,
         isSortable: false,

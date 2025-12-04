@@ -43,6 +43,7 @@ import planListReducer from './planList';
 import kpiListReducer from './kpiList';
 import teamLeaderReducer from './teamLeaderReducer';
 import employeeAssignConfigReducer from './employeeAssignConfig';
+import requestAssignReducer from './requestAssign';
 
 const reducer = combineReducers({
     forgot: forgotReducer,
@@ -87,6 +88,7 @@ const reducer = combineReducers({
     kpiList: kpiListReducer,
     teamLeader: teamLeaderReducer,
     employeeAssignConfig: employeeAssignConfigReducer,
+    requestAssign: requestAssignReducer
 });
 
 const rootReducer = (state, action) => {

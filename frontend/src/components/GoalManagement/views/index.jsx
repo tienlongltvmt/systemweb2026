@@ -58,7 +58,7 @@ export default function ObjectiveDetailView() {
     const [targetMonthList, setTargetMonthList] = useState(stateData.targetMonthList || []);
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isExporting, setIsExporting] = useState(false);
-    
+
     // Set Breadcrumb
     useEffect(() => {
         dispatch(
@@ -142,6 +142,15 @@ export default function ObjectiveDetailView() {
                     setListMissionFunction(parsed.listMissionFunction);
                     setDetailData(parsed.detailData);
                     setTargetMonthList(parsed.targetMonthList || []);
+                    
+                    // Dispatch detailData vào Redux để FilterVersions có thể đọc được
+                    if (parsed.detailData) {
+                        dispatch({
+                            type: 'GET_DETAIL_TARGET_SUCCESS',
+                            payload: { params: { DATA: parsed.detailData } }
+                        });
+                    }
+                    
                     setIsInitialLoading(false);
                     return;
                 } else {
@@ -166,11 +175,20 @@ export default function ObjectiveDetailView() {
             }
             
             // Load list mission function
-            // Cần truyền objective_id để lấy đầy đủ data (bao gồm cả CON)
+            // Kiểm tra xem có phải đi từ detail request không
+            const isFromDetailRequest = stateData.backUrl && stateData.backUrl.startsWith('/request/detail');
+            
             if (serviceId) {
+                // Nếu đi từ detail request, không truyền objective_id và include_objectives
+                // Nếu đi từ màn khác (create/edit), truyền objective_id và include_objectives để lấy đầy đủ data
                 const params = {
                     login: userInfo.login,
-                    params: {
+                    params: isFromDetailRequest ? {
+                        filter_conditions: {
+                            keyword: '',
+                            service_ids: serviceIds,
+                        },
+                    } : {
                         objective_id: id && id !== 'null' ? Number(id) : false,
                         include_objectives: true,
                         filter_conditions: {
@@ -198,6 +216,15 @@ export default function ObjectiveDetailView() {
             setListMissionFunction(stateData.listMissionFunction || []);
             setDetailData(stateData.detailData || null);
             setTargetMonthList(stateData.targetMonthList || []);
+            
+            // Dispatch detailData vào Redux để FilterVersions có thể đọc được old_version_id
+            if (stateData.detailData) {
+                dispatch({
+                    type: 'GET_DETAIL_TARGET_SUCCESS',
+                    payload: { params: { DATA: stateData.detailData } }
+                });
+            }
+            
             setIsInitialLoading(false);
         }
     }, []);
@@ -497,7 +524,7 @@ export default function ObjectiveDetailView() {
 
                         {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
                         { 
-                         detailData?.state == 'wait' && detailData?.request_id?.id && (
+                         detailData?.state !== 'draft' && (
                             <Box display="flex" alignItems="center">
                                 <Typography
                                     style={{ 
@@ -531,7 +558,7 @@ export default function ObjectiveDetailView() {
                             </Box>
                         )}
 
-                        {objectiveData?.version && (
+                        {/* {objectiveData?.version && (
                             <Box display="flex" alignItems="center">
                                 <Typography
                                     style={{ 
@@ -557,7 +584,7 @@ export default function ObjectiveDetailView() {
                                     {objectiveData.version}
                                 </Typography>
                             </Box>
-                        )}
+                        )} */}
                     </Box>
 
                     {/* Filter Versions - Giống màn create/edit */}

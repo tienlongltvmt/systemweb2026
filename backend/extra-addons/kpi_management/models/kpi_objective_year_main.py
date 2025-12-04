@@ -459,6 +459,7 @@ class KpiObjectiveYearMain(models.Model):
                     objective_year_val = {
                         'kpi_objective_year_main_id': self.id,
                         'type_id': objective_year.get('type_id', False),
+                        'applied_for_months': objective_year.get('applied_for_months', False),
                         'year_objective_code': objective_year.get('code', False),
                         'year_objective_name': objective_year.get('name', False),
                     }
@@ -1024,6 +1025,7 @@ class KpiObjectiveYearMain(models.Model):
             'request_id': {
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -1106,7 +1108,7 @@ class KpiObjectiveYearMain(models.Model):
         if not create_request_rule:
             raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
         request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
-        name_request = f"Tờ trình phê duyệt {self.name}"
+        name_request = f"Phê duyệt Mục tiêu {self.department_id.name} {self.yearly_period_id.description}"
         request_vals['name_request'] = name_request
         request_vals['kpi_objective_year_main_id'] = self.id
         request = self.env['request.request'].action_create(request_vals)
