@@ -63,10 +63,10 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     ? moment(request.date_assigned)
                     : (periodStart ? periodStart.clone() : moment());
                 
-                // End date: Lấy deadline_date
+                // End date: Ưu tiên deadline_date, không có thì lấy to_date của kỳ
                 let endDate = request.deadline_date
                     ? moment(request.deadline_date)
-                    : (periodEnd ? periodEnd.clone() : moment());
+                    : (periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day'));
                 
                 // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
                 const isStartedBeforePeriod = periodStart && 
@@ -126,10 +126,10 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
 
     // Loop qua month_items (treeData đã là mảng các month items)
     treeData.forEach(monthItem => {
-        if (!monthItem.requests || monthItem.requests.length === 0) return;
-
         // Transform requests first
-        const transformedRequests = transformRequests(monthItem.requests, 1, expandedState, monthItem.obj_month_item_id);
+        const transformedRequests = monthItem.requests && monthItem.requests.length > 0
+            ? transformRequests(monthItem.requests, 1, expandedState, monthItem.obj_month_item_id)
+            : [];
         
         // Calculate min/max dates from actual requests
         let minDate = monthItem.date_assigned 
@@ -139,9 +139,16 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         let maxDate = monthItem.deadline_date 
             ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
             : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
-        
-        // Chỉ thêm month_item nếu còn request sau khi filter
-        if (transformedRequests.length === 0) return;
+
+        // Remove duplicates by id
+        const uniqueRequests = [];
+        const seenIds = new Set();
+        transformedRequests.forEach(req => {
+            if (!seenIds.has(req.id)) {
+                seenIds.add(req.id);
+                uniqueRequests.push(req);
+            }
+        });
 
         // Month item node (Level 0)
         const monthItemName = removeCodeFromName(monthItem.obj_month_item_name);
@@ -158,7 +165,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                 endDate: maxDate,
                 canCheckDetail: false
             },
-            children: transformedRequests
+            children: uniqueRequests
         };
 
         result.push(monthNode);

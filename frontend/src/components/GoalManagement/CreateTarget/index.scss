@@ -71,26 +71,55 @@
 
     .wrap-goal {
         display: flex;
-        gap: 12px;
+        gap: 0;
         overflow-x: hidden;
         @media (max-width: 1280px) {
             flex-direction: row;
             background: #fff;
-            .yearly-goal {
-                width: 100%;
+            .resize-divider {
+                display: none;
             }
         }
     }
 
     .yearly-goal {
-        width: 469px !important;
+        width: 469px;
         flex-shrink: 0;
         padding: 16px 18px;
         background: #fff;
         border-top-left-radius: 16px;
         border-top-right-radius: 16px;
+        
         .search-crtl {
             margin-bottom: 24px;
+        }
+    }
+
+    .resize-divider {
+        width: 12px;
+        cursor: col-resize;
+        background: transparent;
+        position: relative;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        user-select: none;
+
+        > div {
+            width: 4px;
+            height: 40px;
+            background: #E0E0E0;
+            border-radius: 2px;
+            transition: background 0.2s;
+        }
+
+        &:hover > div {
+            background: #BDBDBD;
+        }
+
+        &:active > div {
+            background: #9E9E9E;
         }
     }
 

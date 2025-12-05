@@ -16,13 +16,13 @@ export default function PopupConfirm3(props) {
     const getStatusInfo = (planState) => {
         switch (planState) {
             case 'active':
-                return { text: 'Đã duyệt', class: 'approved' };
+                return { text: 'Hiệu lực', class: 'approved' };
             case 'draft':
                 return { text: 'Đang soạn thảo', class: 'draft' };
             case 'waiting_approval':
             case 'pending':
             case 'wait':
-                return { text: 'Chờ duyệt', class: 'pending' };
+                return { text: 'Chờ phê duyệt', class: 'pending' };
             case 'rejected':
             case 'refuse':
                 return { text: 'Từ chối', class: 'rejected' };

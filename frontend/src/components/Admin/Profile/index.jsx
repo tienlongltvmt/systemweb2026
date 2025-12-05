@@ -214,7 +214,15 @@ const ProfileComponent = (props) => {
                 <div className={classes.infoGroup}>
                     <div className={classes.infoCard}>
                         <div className={classes.P14}>Giới tính</div>
-                        <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
+                        <div className={classes.P16}>
+                          {dataUserProfile?.gender === "female" 
+                            ? "Nữ" 
+                            : dataUserProfile?.gender === "male" 
+                            ? "Nam" 
+                            : dataUserProfile?.gender === "other"
+                            ? "Khác"
+                            : ""}
+                        </div>
                     </div>
                 </div>
               </div>
@@ -233,7 +241,15 @@ const ProfileComponent = (props) => {
                 </div>
                 <div className={classes.infoCard}>
                   <div className={classes.P14}>Giới tính</div>
-                  <div className={classes.P16}>{dataUserProfile?.gender === "female" ? "Nữ" : "Nam"}</div>
+                  <div className={classes.P16}>
+                    {dataUserProfile?.gender === "female" 
+                      ? "Nữ" 
+                      : dataUserProfile?.gender === "male" 
+                      ? "Nam" 
+                      : dataUserProfile?.gender === "other"
+                      ? "Khác"
+                      : ""}
+                  </div>
                 </div>
                 <div className={classes.infoCard}>
                   <div className={classes.P14}>SĐT cá nhân</div>

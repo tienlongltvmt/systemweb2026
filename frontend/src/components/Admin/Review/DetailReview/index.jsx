@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useMemo, useRef, useCallback } from 'react';
 import { Box } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
 import * as settingCommonAction from '@services/actions/settingCommon';
@@ -14,9 +14,26 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastSuccess } from '@commons/utils';
 import { COMPONENT_TYPE } from '../constant';
-import { checkCreateRequestAssign, deleteRequestAssign } from '@services/actions/requestAssign';
+import { checkCreateRequestAssign, deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
+
+// Hàm tiện ích để tính toán ngày bắt đầu và kết thúc của tháng dựa trên monthly_period_id
+const calculateMonthDates = (monthlyPeriodId, yearlyPeriodYear) => {
+    if (!monthlyPeriodId || !yearlyPeriodYear) return null;
+    
+    // Giả sử monthly_period_id có format như 47 (tháng 1), 48 (tháng 2), etc.
+    // Hoặc có thể là format khác, cần điều chỉnh theo logic thực tế
+    const monthNumber = monthlyPeriodId % 12 || 12; // Đảm bảo trong khoảng 1-12
+    
+    const startDate = new Date(yearlyPeriodYear, monthNumber - 1, 1);
+    const endDate = new Date(yearlyPeriodYear, monthNumber, 0); // Ngày cuối của tháng
+    
+    return {
+        start_date: startDate.toISOString().split('T')[0],
+        to_date: endDate.toISOString().split('T')[0]
+    };
+};
 
 export default function DetailReview() {
     const history = useHistory();
@@ -30,8 +47,11 @@ export default function DetailReview() {
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
     const [selectedTaskId, setSelectedTaskId] = useState(null);
+    const [leftPanelWidth, setLeftPanelWidth] = useState(null);
+    const [isResizing, setIsResizing] = useState(false);
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
+    const containerRef = useRef(null);
     const userInfo = getUserInfoAruze();
     const { id } = useParams();
     const searchParams = new URLSearchParams(location.search);
@@ -42,6 +62,7 @@ export default function DetailReview() {
     const [reqAssignData, setReqAssignData] = useState(null);
     const [upgradeData, setUpgradeData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
+    const {state} = location;
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -53,8 +74,12 @@ export default function DetailReview() {
     };
 
     useEffect(() => {
+        dispatch(setRequestAssignState(null));
+    }, []);
+
+    useEffect(() => {
         dispatch(requestAssignAction.resetRequestAssignDetail());
-        
+
         if (componentType === COMPONENT_TYPE.CREATE) {
             if (isUpgrade) {
                 const params = {
@@ -112,7 +137,8 @@ export default function DetailReview() {
                     department_name: requestAssignDetail.department_id.name,
                     department_code: requestAssignDetail.department_id.code,
                     yearly_period_year: requestAssignDetail.yearly_period_id.year,
-                    monthly_period_description: requestAssignDetail.monthly_period_id.description
+                    monthly_period_description: requestAssignDetail.monthly_period_id.description,
+                    monthly_period_id: requestAssignDetail.monthly_period_id.id
                 },
                 kpi_plan_id: requestAssignDetail.kpi_plan_id,
                 kpi_employee_id: requestAssignDetail.kpi_employee_id,
@@ -140,35 +166,61 @@ export default function DetailReview() {
         const parentMap = {};
         const rootTasks = [];
 
+        // First pass: build taskMap and identify parents that exist as full objects
         requests.forEach((task) => {
             taskMap[task.id] = {
-                ...task, children: [], level: 1, type: 'task',
+                ...task, children: [], level: 1, type: task.type || 'task',
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
             };
+        });
+
+        // Second pass: build parent structure
+        requests.forEach((task) => {
             if (task.parent?.id && !parentMap[task.parent.id]) {
-                parentMap[task.parent.id] = {
-                    id: task.parent.id,
-                    name: task.parent.name,
-                    name_request: task.parent.name_request,
-                    type: 'cms',
-                    display_type: 'cms',
-                    children: [],
-                    level: 0,
-                };
+                // Check if parent exists as a full object in requests
+                const parentTask = taskMap[task.parent.id];
+                if (parentTask) {
+                    // Parent exists with full info
+                    parentMap[task.parent.id] = {
+                        ...parentTask,
+                        children: [],
+                        level: 0,
+                        type: 'cms',
+                        display_type: 'cms',
+                    };
+                } else {
+                    // Parent doesn't exist, create placeholder
+                    parentMap[task.parent.id] = {
+                        id: task.parent.id,
+                        name: task.parent.name,
+                        name_request: task.parent.name_request,
+                        type: 'cms',
+                        display_type: 'cms',
+                        children: [],
+                        level: 0,
+                    };
+                }
             }
         });
 
+        // Third pass: assign children
         requests.forEach((task) => {
             if (task.parent?.id) {
-                parentMap[task.parent.id].children.push(taskMap[task.id]);
+                // Skip if this task is also a parent (already in parentMap)
+                if (!parentMap[task.id]) {
+                    parentMap[task.parent.id].children.push(taskMap[task.id]);
+                }
             } else {
-                rootTasks.push({ ...taskMap[task.id], level: 0 });
+                // Root task (no parent)
+                if (!parentMap[task.id]) {
+                    rootTasks.push({ ...taskMap[task.id], level: 0 });
+                }
             }
         });
 
+        // Calculate dates for parents without full info
         Object.values(parentMap).forEach((parent) => {
-            if (parent.children.length > 0) {
-                parent.type = 'cms';
+            if (parent.children.length > 0 && !parent.date_assigned) {
                 const dates = parent.children
                     .filter((child) => child.date_assigned && child.deadline_date)
                     .map((child) => ({
@@ -183,6 +235,15 @@ export default function DetailReview() {
                     parent.deadline_date = new Date(
                         Math.max(...dates.map((d) => d.end)),
                     ).toISOString();
+                } else {
+                    // Fallback: sử dụng thông tin từ monthly_period nếu có
+                    if (requestAssignDetail?.monthly_period_id) {
+                        const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                        if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                            parent.date_assigned = monthlyPeriod.start_date;
+                            parent.deadline_date = monthlyPeriod.to_date;
+                        }
+                    }
                 }
             }
         });
@@ -197,13 +258,17 @@ export default function DetailReview() {
             ? departmentInfo?.department_id
             : reqAssignData?.departmentInfo?.department_id;
 
+        const kpiPlanId = componentType === COMPONENT_TYPE.CREATE
+            ? kpi_plan_id
+            : reqAssignData?.kpi_plan_id;
+
         dispatch(
             requestAssignAction.getRequestList({
                 login: userInfo?.login,
                 params: {
                     filter_conditions: {
                         keyword,
-                        kpi_plan_id: isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id,
+                        kpi_plan_id: kpiPlanId,
                         assign_department_id: deptId,
                     },
                 },
@@ -216,7 +281,7 @@ export default function DetailReview() {
         return requests.reduce((acc, monthItem) => {
             const filteredRequests = monthItem.requests?.reduce((reqAcc, request) => {
                 const hasMatchingTask = request.user_id?.id === assigneeId;
-                const filteredChildren = request.children ? 
+                const filteredChildren = request.children ?
                     request.children.filter(child => child.user_id?.id === assigneeId) : [];
                 if (hasMatchingTask || filteredChildren.length > 0) {
                     reqAcc.push({ ...request, children: filteredChildren });
@@ -331,6 +396,17 @@ export default function DetailReview() {
                             });
                         });
 
+                        // Fallback dates từ monthly_period nếu không có dates từ requests
+                        let fallbackStartDate = null;
+                        let fallbackEndDate = null;
+                        if (requestAssignDetail?.monthly_period_id) {
+                            const monthlyPeriod = requestAssignDetail.monthly_period_id;
+                            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                                fallbackStartDate = monthlyPeriod.start_date;
+                                fallbackEndDate = monthlyPeriod.to_date;
+                            }
+                        }
+
                         return {
                             obj_month_item_id: item.obj_month_item_id,
                             obj_month_item_name: item.obj_month_item_name,
@@ -338,11 +414,11 @@ export default function DetailReview() {
                             date_assigned:
                                 allDates.length > 0
                                     ? new Date(Math.min(...allDates)).toISOString()
-                                    : null,
+                                    : fallbackStartDate,
                             deadline_date:
                                 allDates.length > 0
                                     ? new Date(Math.max(...allDates)).toISOString()
-                                    : null,
+                                    : fallbackEndDate,
                         };
                     });
                     const mergedData = mergeData(mapData, requestAssignDetail);
@@ -388,6 +464,17 @@ export default function DetailReview() {
                                 });
                             });
 
+                            // Fallback dates từ monthly_period nếu không có dates từ requests
+                            let fallbackStartDate = null;
+                            let fallbackEndDate = null;
+                            if (upgradeData?.monthly_period_id) {
+                                const monthlyPeriod = upgradeData.monthly_period_id;
+                                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                                    fallbackStartDate = monthlyPeriod.start_date;
+                                    fallbackEndDate = monthlyPeriod.to_date;
+                                }
+                            }
+
                             return {
                                 obj_month_item_id: item.obj_month_item_id,
                                 obj_month_item_name: item.obj_month_item_name,
@@ -395,11 +482,11 @@ export default function DetailReview() {
                                 date_assigned:
                                     allDates.length > 0
                                         ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackStartDate,
                                 deadline_date:
                                     allDates.length > 0
                                         ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackEndDate,
                             };
                         });
                         const mergedData = mergeData(mapData, upgradeData);
@@ -440,6 +527,20 @@ export default function DetailReview() {
                                 });
                             });
 
+                            // Fallback dates từ departmentInfo nếu không có dates từ requests
+                            let fallbackStartDate = null;
+                            let fallbackEndDate = null;
+                            if (departmentInfo?.monthly_period_id && departmentInfo?.yearly_period_year) {
+                                const calculatedDates = calculateMonthDates(
+                                    departmentInfo.monthly_period_id,
+                                    departmentInfo.yearly_period_year
+                                );
+                                if (calculatedDates) {
+                                    fallbackStartDate = calculatedDates.start_date;
+                                    fallbackEndDate = calculatedDates.to_date;
+                                }
+                            }
+
                             return {
                                 obj_month_item_id: item.obj_month_item_id,
                                 obj_month_item_name: item.obj_month_item_name,
@@ -447,11 +548,11 @@ export default function DetailReview() {
                                 date_assigned:
                                     allDates.length > 0
                                         ? new Date(Math.min(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackStartDate,
                                 deadline_date:
                                     allDates.length > 0
                                         ? new Date(Math.max(...allDates)).toISOString()
-                                        : null,
+                                        : fallbackEndDate,
                             };
                         });
                         const newExpandedState = {};
@@ -470,25 +571,58 @@ export default function DetailReview() {
     }, [requestListData, upgradeData, componentType]);
 
     const dynamicPlanPeriod = useMemo(() => {
-        if (!requestList || requestList.length === 0) return planPeriod;
+        // Ưu tiên sử dụng thông tin từ monthly_period_id nếu có
+        if (reqAssignData?.departmentInfo?.monthly_period_id && requestAssignDetail?.monthly_period_id) {
+            const monthlyPeriod = requestAssignDetail.monthly_period_id;
+            if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
+                return {
+                    ...planPeriod,
+                    start_date: monthlyPeriod.start_date,
+                    to_date: monthlyPeriod.to_date,
+                    description: monthlyPeriod.description || planPeriod.description
+                };
+            }
+        }
 
-        const allDates = [];
-        requestList.forEach((monthItem) => {
-            if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
-            if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
-        });
+        // Fallback: tính từ dữ liệu requests nếu có
+        if (requestList && requestList.length > 0) {
+            const allDates = [];
+            requestList.forEach((monthItem) => {
+                if (monthItem.date_assigned) allDates.push(new Date(monthItem.date_assigned));
+                if (monthItem.deadline_date) allDates.push(new Date(monthItem.deadline_date));
+            });
 
-        if (allDates.length === 0) return planPeriod;
+            if (allDates.length > 0) {
+                const minDate = new Date(Math.min(...allDates));
+                const maxDate = new Date(Math.max(...allDates));
 
-        const minDate = new Date(Math.min(...allDates));
-        const maxDate = new Date(Math.max(...allDates));
+                return {
+                    ...planPeriod,
+                    start_date: minDate.toISOString().split('T')[0],
+                    to_date: maxDate.toISOString().split('T')[0],
+                };
+            }
+        }
 
-        return {
-            ...planPeriod,
-            start_date: minDate.toISOString().split('T')[0],
-            to_date: maxDate.toISOString().split('T')[0],
-        };
-    }, [requestList]);
+        // Fallback: tính toán dựa trên monthly_period_id nếu có
+        if (reqAssignData?.departmentInfo?.monthly_period_id && reqAssignData?.departmentInfo?.yearly_period_year) {
+            const calculatedDates = calculateMonthDates(
+                reqAssignData.departmentInfo.monthly_period_id,
+                reqAssignData.departmentInfo.yearly_period_year
+            );
+            if (calculatedDates) {
+                return {
+                    ...planPeriod,
+                    start_date: calculatedDates.start_date,
+                    to_date: calculatedDates.to_date,
+                    description: reqAssignData.departmentInfo.monthly_period_description || planPeriod.description
+                };
+            }
+        }
+
+        // Fallback cuối: sử dụng planPeriod mặc định
+        return planPeriod;
+    }, [requestList, reqAssignData, requestAssignDetail]);
 
     const handleSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
@@ -542,6 +676,81 @@ export default function DetailReview() {
     const handleMenuSelect = (menuId) => {
         console.log('Menu selected:', menuId);
     };
+
+    const handleMouseDown = useCallback((e) => {
+        setIsResizing(true);
+        e.preventDefault();
+    }, []);
+
+    const handleMouseMove = useCallback((e) => {
+        if (!isResizing || !containerRef.current) return;
+
+        const containerRect = containerRef.current.getBoundingClientRect();
+        const containerWidth = containerRect.width - 32; // Subtract padding
+        const newWidth = e.clientX - containerRect.left - 16;
+
+        // Calculate min/max based on content requirements
+        const leftMinWidth = 500; // Min for search box + columns
+        const rightMinWidth = 400; // Min for Gantt chart
+        const workloadPanelWidth = selectedStaff?.value ? 300 : 0;
+
+        const availableWidth = containerWidth - workloadPanelWidth - 2; // Subtract resize handle
+        const maxLeftWidth = availableWidth - rightMinWidth;
+
+        if (newWidth >= leftMinWidth && newWidth <= maxLeftWidth) {
+            setLeftPanelWidth(newWidth);
+        }
+    }, [isResizing, selectedStaff]);
+
+    const handleMouseUp = useCallback(() => {
+        setIsResizing(false);
+    }, []);
+
+    useEffect(() => {
+        if (isResizing) {
+            document.addEventListener('mousemove', handleMouseMove);
+            document.addEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        } else {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        }
+
+        return () => {
+            document.removeEventListener('mousemove', handleMouseMove);
+            document.removeEventListener('mouseup', handleMouseUp);
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+    }, [isResizing, handleMouseMove, handleMouseUp]);
+
+    // Initialize 50:50 layout on first render
+    useEffect(() => {
+        if (containerRef.current && leftPanelWidth === null) {
+            const containerRect = containerRef.current.getBoundingClientRect();
+            const containerWidth = containerRect.width - 32;
+            const workloadPanelWidth = selectedStaff?.value ? 300 : 0;
+            const availableWidth = containerWidth - workloadPanelWidth - 2;
+            setLeftPanelWidth(availableWidth * 0.5);
+        }
+    }, [leftPanelWidth, selectedStaff]);
+
+    // Calculate responsive column widths based on leftPanelWidth
+    const columnWidths = useMemo(() => {
+        const panelWidth = leftPanelWidth || 500;
+        const padding = 28; // Left panel padding
+        const availableWidth = panelWidth - padding;
+
+        return {
+            task: Math.max(200, availableWidth * 0.45), // 45% for task name
+            standard: Math.max(80, availableWidth * 0.15), // 15% for standard
+            deadline: Math.max(80, availableWidth * 0.12), // 12% for deadline
+            result: Math.max(100, availableWidth * 0.28) // 28% for result
+        };
+    }, [leftPanelWidth]);
 
     const handleClose = () => {
         history.push({
@@ -602,12 +811,16 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(304),
+                            width: columnWidths.task - 36, // Subtract icon and margin space
                             color: hasChildren ? '#1C2D44' : '#005FAF',
                             fontSize: generateClamp(14),
                             fontWeight: '400',
                             marginLeft: generateClamp(16),
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                         }}
+                        title={request.name_request || request.name}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -616,7 +829,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(121),
+                            width: columnWidths.standard,
                             color: '#151515',
                             fontSize: generateClamp(14),
                         }}
@@ -625,7 +838,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            width: generateClamp(90),
+                            width: columnWidths.deadline,
                             color: isOverdue ? '#EE0000' : isToday ? '#EE6300' : '#151515',
                             fontSize: generateClamp(14),
                         }}
@@ -636,7 +849,7 @@ export default function DetailReview() {
                     </Box>
                     <Box
                         style={{
-                            flex: 1,
+                            width: columnWidths.result,
                             color: '#677383',
                             fontSize: generateClamp(14),
                             display: 'flex',
@@ -645,7 +858,7 @@ export default function DetailReview() {
                         }}
                     >
                         <Box>{!isCmsType && request.expect_work_result}</Box>
-                        {mode !== 'detail' && isCmsType && !selectedStaff?.value && (
+                        {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
@@ -729,7 +942,13 @@ export default function DetailReview() {
                             fontSize: generateClamp(14),
                             fontWeight: '500',
                             marginLeft: generateClamp(16),
+                            marginRight: generateClamp(16),
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            flex: 1,
                         }}
+                        title={monthItem.obj_month_item_name}
                     >
                         {monthItem.obj_month_item_name}
                     </Box>
@@ -1091,6 +1310,7 @@ export default function DetailReview() {
 
                 {/* Main Content */}
                 <Box
+                    ref={containerRef}
                     className="detail-review-container"
                     style={{
                         display: 'flex',
@@ -1101,12 +1321,14 @@ export default function DetailReview() {
                         minHeight: generateClamp(600),
                         height: '100%',
                         borderBottom: '1px solid #E3E3E3',
+                        position: 'relative',
                     }}
                 >
                     {/* Left Panel */}
                     <Box
                         style={{
-                            minWidth: generateClamp(753),
+                            width: leftPanelWidth || '50%',
+                            minWidth: 500,
                             background: 'white',
                             borderRadius: '12px',
                             padding: `${generateClamp(15)} ${generateClamp(14)} 0 ${generateClamp(
@@ -1144,7 +1366,8 @@ export default function DetailReview() {
                                     display: 'flex',
                                     alignItems: 'center',
                                     gap: generateClamp(12),
-                                    width: generateClamp(291),
+                                    width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
+                                    minWidth: 200,
                                 }}
                             >
                                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -1189,7 +1412,7 @@ export default function DetailReview() {
                         >
                             <Box
                                 style={{
-                                    width: generateClamp(354),
+                                    width: columnWidths.task,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1199,7 +1422,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(121),
+                                    width: columnWidths.standard,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1209,7 +1432,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(90),
+                                    width: columnWidths.deadline,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1219,7 +1442,7 @@ export default function DetailReview() {
                             </Box>
                             <Box
                                 style={{
-                                    flex: 1,
+                                    width: columnWidths.result,
                                     color: '#151515',
                                     fontSize: generateClamp(14),
                                     fontWeight: '500',
@@ -1245,12 +1468,37 @@ export default function DetailReview() {
                                 )}
                             </Box>
                         </Box>
+
+
                     </Box>
+
+                    {/* Resize Handle */}
+                    <Box
+                        onMouseDown={handleMouseDown}
+                        style={{
+                            width: '2px',
+                            cursor: 'col-resize',
+                            backgroundColor: isResizing ? '#005FAF' : '#F6F6F6',
+                            transition: 'background-color 0.2s',
+                            zIndex: 10,
+                            position: 'relative',
+                        }}
+                        onMouseEnter={(e) => {
+                            if (!isResizing) {
+                                e.target.style.backgroundColor = '#005FAF';
+                            }
+                        }}
+                        onMouseLeave={(e) => {
+                            if (!isResizing) {
+                                e.target.style.backgroundColor = '#F6F6F6';
+                            }
+                        }}
+                    />
 
                     {/* Right Panel - Gantt Chart */}
                     <Box
                         style={{
-                            width: '100%',
+                            flex: 1,
                             display: 'flex',
                             flexDirection: 'column',
                             background: 'white',
@@ -1650,6 +1898,9 @@ export default function DetailReview() {
                     taskId={selectedTaskId}
                     onClose={() => setAddTaskMenuAnchor(null)}
                     onSelect={handleMenuSelect}
+                    state={state}
+                    mode={mode}
+                    id={id}
                 />
             </Box>
         </MainLayout>

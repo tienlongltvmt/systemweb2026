@@ -192,6 +192,8 @@ function CreateSubRequest(props) {
 
     useEffect(() => {
         getConfigInfoActionCreators.resetConfig();
+        // Reset task status để tránh trigger redirect từ lần tạo trước
+        taskActionCreators.resetTask();
         if(_.isEmpty(requestId?.id) || !_.isInteger(Number(requestId?.id))) {
             history.goBack();
         }else {
@@ -657,6 +659,8 @@ function CreateSubRequest(props) {
                 }
                 setTimeout(() => {
                     UploadFileActionCreators.upLoadFile(formDataUploadFile);
+                    // Reset task status trước khi redirect
+                    taskActionCreators.resetTask();
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
@@ -679,6 +683,8 @@ function CreateSubRequest(props) {
             }else {
                 setTimeout(() => {
                     setIsLoading(false)
+                    // Reset task status trước khi redirect
+                    taskActionCreators.resetTask();
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {

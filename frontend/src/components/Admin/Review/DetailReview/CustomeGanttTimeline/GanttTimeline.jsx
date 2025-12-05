@@ -11,7 +11,6 @@ import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
 import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
 import { getEmployeeListApi } from '@services/apis/requestAssignApi';
 import { getUserInfoAruze } from '@commons/storage';
-import * as requestAssignAction from '@services/actions/requestAssign';
 
 export const GanttTimeline = ({
                                   tree = [],
@@ -139,7 +138,8 @@ export const GanttTimeline = ({
     // --- Hàm chia task thành các chunk ---
     const getTaskChunks = (node) => {
         const { task, level, type } = node;
-        if (!task || !task.startDate || !task.endDate) return [];
+        if (!task) return [];
+        if (!task.startDate || !task.endDate) return [];
         const taskStart = new Date(task.startDate);
         const taskEnd = new Date(task.endDate);
 
@@ -154,54 +154,12 @@ export const GanttTimeline = ({
         // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
         const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
 
-        // Group items (parent/month) always show as single continuous bar
-        if (type === 'group' || taskTotalDays <= 31) {
-            // nhưng vẽ phần trong timeline (cắt theo timeline)
-            const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
-            const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
-            const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
-            const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
-            return [{ left, width, label: 'Toàn bộ' }];
-        }
-
-        // --- 2) Nếu >31, quyết định chunkSize theo rule của bạn ---
-        const chunkSize = taskTotalDays % 7 <= 1 ? 7 : 30;
-
-        // Chia từ taskStart -> taskEnd theo chunkSize, nhưng khi push chunk dùng phần nằm trong timeline
-        const chunks = [];
-        let chunkStart = new Date(taskStart);
-
-        while (chunkStart <= taskEnd) {
-            // chunkEnd (theo chunk size, inclusive)
-            const chunkEndCandidate = new Date(chunkStart.getTime() + (chunkSize - 1) * msPerDay);
-            const chunkEnd = chunkEndCandidate > taskEnd ? new Date(taskEnd) : chunkEndCandidate;
-
-            // cắt theo timeline để vẽ
-            const renderStart = chunkStart < timelineStart ? timelineStart : chunkStart;
-            const renderEnd = chunkEnd > timelineEnd ? timelineEnd : chunkEnd;
-
-            if (renderEnd >= renderStart) {
-                const left = Math.floor((renderStart - timelineStart) / msPerDay) * 40;
-                const width = (Math.ceil((renderEnd - renderStart) / msPerDay) + 1) * 40;
-                const label =
-                    chunkSize === 7
-                        ? `Tuần ${Math.floor((chunkStart - taskStart) / (7 * msPerDay)) + 1}`
-                        : `Tháng ${chunkStart.getMonth() + 1}`;
-                chunks.push({
-                    left,
-                    width,
-                    label,
-                    origStart: chunkStart,
-                    origEnd: chunkEnd,
-                    level,
-                });
-            }
-
-            // next chunkStart = chunkStart + chunkSize days
-            chunkStart = new Date(chunkStart.getTime() + chunkSize * msPerDay);
-        }
-
-        return chunks;
+        // All tasks show as single continuous bar
+        const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
+        const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
+        const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
+        const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
+        return [{ left, width, label: 'Toàn bộ' }];
     };
 
     // --- Tạo header tháng ---
@@ -263,17 +221,18 @@ export const GanttTimeline = ({
     ];
 
     const getBackgroundColor = (node) => {
-        if (node?.level > 1 || !node?.children) {
+        const hasFullInfo = node?.task?.assignee;
+        
+        if (hasFullInfo) {
             if (node?.task?.stateCode === 'started') {
                 return 'rgba(21, 21, 21, 0.05)';
             }
-            if (node?.task?.stateCode === 'closed') {
+            if (node?.task?.stateCode === 'approved_request_request') {
                 return 'rgba(0, 205, 102, 0.34)';
             }
             return 'rgba(0, 95, 175, 0.1)';
-        } else {
-            return levelColors[node?.level];
         }
+        return levelColors[node?.level] || 'rgba(0, 95, 175, 0.1)';
     };
 
     return (
@@ -476,7 +435,8 @@ export const GanttTimeline = ({
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
                     {flatNodes.map((node) => {
                         const chunks = getTaskChunks(node);
-                        const canClick = !staffValue.value && node?.task?.canCheckDetail;
+                        const hasFullInfo = node?.task?.assignee;
+                        const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
                         return (
                             <div
                                 key={node.id}
@@ -497,11 +457,10 @@ export const GanttTimeline = ({
                                     const endDateText = formatDate(node.task.endDate);
                                     const dateRangeText = `${startDateText} - ${endDateText}`;
 
-                                    // Level 0 và 1: Chỉ hiển thị tên
-                                    // Level 2+: Hiển thị tên + ngày tháng
-                                    const showDates = node.level >= 2;
+                                    // Show dates if level >= 2 OR has full info
+                                    const showDates = node.level >= 2 || hasFullInfo;
 
-                                    const showProgressBar = node?.level > 1 &&
+                                    const showProgressBar = (node?.level > 1 || hasFullInfo) &&
                                         node?.task?.stateCode !== 'started' &&
                                         node?.task?.stateCode !== 'closed' &&
                                         node?.task?.requestProgress !== undefined;

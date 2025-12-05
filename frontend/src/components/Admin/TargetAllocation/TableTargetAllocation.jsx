@@ -11,6 +11,9 @@ import {
     TableBody,
     TableRow,
     TableCell,
+    Radio,
+    RadioGroup,
+    FormControlLabel,
 } from '@material-ui/core';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
@@ -27,11 +30,15 @@ const TableTargetAllocation = forwardRef(
     ({ listKPI = [], employees = [], isViewMode = false, existingItems = [] }, ref) => {
     const rightTableRef = useRef(null);
     const leftTableRef = useRef(null);
+    const resizerRef = useRef(null);
     const isDisabled = isViewMode; // Disable khi ở mode view (không phải mode edit)
 
     // State cho search
     const [searchKPI, setSearchKPI] = useState('');
     const [searchEmployee, setSearchEmployee] = useState('');
+    
+    // State cho resizable columns
+    const [leftWidth, setLeftWidth] = useState(50); // % chiều rộng bảng trái
 
     // State expand/collapse theo từng group
     const [expandedGroups, setExpandedGroups] = useState(() => {
@@ -104,25 +111,19 @@ const TableTargetAllocation = forwardRef(
         });
     }, [employees, searchEmployee]);
 
-    // Set default value cho checkbox dựa trên is_manager từ API
+    // Set default value cho Radio Role dựa trên is_manager từ API
     useEffect(() => {
         if (employees && employees.length > 0) {
             const currentValues = getValues();
             employees.forEach((emp) => {
                 const empId = emp?.id ?? emp?.code;
-                const managerFieldName = `employee_type_manager_${empId}`;
-                const employeeFieldName = `employee_type_employee_${empId}`;
+                const roleFieldName = `employee_role_${empId}`; // Tên field mới
                 const isManager = Boolean(emp?.is_manager);
 
                 // Chỉ set default value nếu chưa có giá trị
-                if (currentValues[managerFieldName] === undefined) {
-                    if (isManager) {
-                        setValue(managerFieldName, true);
-                        setValue(employeeFieldName, false);
-                    } else {
-                        setValue(managerFieldName, false);
-                        setValue(employeeFieldName, true);
-                    }
+                if (currentValues[roleFieldName] === undefined) {
+                    // Set giá trị là string 'manager' hoặc 'employee'
+                    setValue(roleFieldName, isManager ? 'manager' : 'employee');
                 }
             });
         }
@@ -168,24 +169,23 @@ const TableTargetAllocation = forwardRef(
         const employeeRoleMap = new Map();
         employees?.forEach((emp) => {
             const empId = emp?.id ?? emp?.code;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
+            const roleFieldName = `employee_role_${empId}`; // Dùng field mới
             const jobNormFieldName = `job_norm_${empId}`;
 
-            const isManager = allFormValues[managerFieldName] || false;
-            const isEmployee = allFormValues[employeeFieldName] || false;
+            const roleValue = allFormValues[roleFieldName]; // 'manager' | 'employee'
+            const isManager = roleValue === 'manager';
+            const isEmployee = roleValue === 'employee';
+            
             const jobStandard = allFormValues[jobNormFieldName];
 
-            // Chỉ lưu nếu có tích chọn manager hoặc employee
-            if (isManager || isEmployee) {
-                employeeRoleMap.set(empId, {
-                    job_standard: jobStandard != null && jobStandard !== '' 
-                        ? Number(jobStandard) 
-                        : (isManager ? 0 : 100),
-                    is_manager_kpi: isManager,
-                    is_employee_kpi: isEmployee,
-                });
-            }
+            // Luôn lưu role
+            employeeRoleMap.set(empId, {
+                job_standard: jobStandard != null && jobStandard !== '' 
+                    ? Number(jobStandard) 
+                    : (isManager ? 0 : 100),
+                is_manager_kpi: isManager,
+                is_employee_kpi: isEmployee,
+            });
         });
 
         // Sử dụng listKPI gốc để collect data (không filter)
@@ -301,17 +301,6 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const warningValue = item?.amount; // Giá trị từ API
-                
-                // Tính tổng giá trị từ các input nhập giá trị giao
-                const totalFromEmployees = employees?.reduce((sum, emp) => {
-                    const empId = emp?.id ?? emp?.code;
-                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                    const raw = allFormValues[fieldName] ?? 0;
-                    const numeric = raw === '' || raw === null || raw === undefined
-                        ? 0
-                        : Number(raw);
-                    return sum + (Number.isFinite(numeric) ? numeric : 0);
-                }, 0) ?? 0;
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -322,7 +311,6 @@ const TableTargetAllocation = forwardRef(
                 };
 
                 const targetValueNum = parseValue(warningValue);
-                const totalValueNum = parseValue(totalFromEmployees);
 
                 // Validate: Nếu giá trị = 0, phải có ít nhất 1 employee được check "giao chỉ tiêu"
                 if (targetValueNum === 0) {
@@ -342,23 +330,8 @@ const TableTargetAllocation = forwardRef(
                     }
                 }
 
-                // Validate: Giá trị < Tổng giá trị
-                if (targetValueNum > 0 && totalValueNum >= 0 && targetValueNum < totalValueNum) {
-                    const kpiName = item?.kpi_id?.kpi_name || 'KPI';
-                    errors.push({
-                        kpiName,
-                        message: 'Giá trị hiện tại đang cao hơn Giá trị giao',
-                    });
-                }
-
-                // Validate: Giá trị > Tổng giá trị
-                if (targetValueNum > 0 && totalValueNum >= 0 && targetValueNum > totalValueNum) {
-                    const kpiName = item?.kpi_id?.kpi_name || 'KPI';
-                    errors.push({
-                        kpiName,
-                        message: 'Giá trị hiện tại đang thấp hơn Giá trị giao',
-                    });
-                }
+                // Bỏ validate chặn lưu cho các trường hợp Tổng giá trị != Giá trị giao
+                // Chỉ hiển thị warning icon, không block lưu nháp/xác nhận
             });
         });
 
@@ -383,6 +356,7 @@ const TableTargetAllocation = forwardRef(
             const groupKey = objectiveId;
             const itemKey = kpiId;
             const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+            const roleFieldName = `employee_role_${empId}`;
             const managerFieldName = `employee_type_manager_${empId}`;
             const employeeFieldName = `employee_type_employee_${empId}`;
             const jobNormFieldName = `job_norm_${empId}`;
@@ -499,6 +473,8 @@ const TableTargetAllocation = forwardRef(
                 rowData.total = totalAssigned;
                 // Lưu targetValue để tính warning trong PopupOverview
                 rowData.targetValue = targetValue;
+                // Lưu kpi_type để xác định logic warning
+                rowData.kpiType = item?.kpi_id?.kpi_type;
 
                 rows.push(rowData);
             });
@@ -513,19 +489,15 @@ const TableTargetAllocation = forwardRef(
 
         employees?.forEach((emp) => {
             const empId = emp?.id ?? emp?.code;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
+            const roleFieldName = `employee_role_${empId}`;
             
-            const isManager = allFormValues[managerFieldName] || false;
-            const isEmployee = allFormValues[employeeFieldName] || false;
+            const roleValue = allFormValues[roleFieldName];
             
             // Hiển thị loại chỉ tiêu
             let displayValue = '';
-            if (isManager && isEmployee) {
-                displayValue = 'Quản lý, Nhân viên';
-            } else if (isManager) {
+            if (roleValue === 'manager') {
                 displayValue = 'Quản lý';
-            } else if (isEmployee) {
+            } else if (roleValue === 'employee') {
                 displayValue = 'Nhân viên';
             }
             
@@ -561,12 +533,52 @@ const TableTargetAllocation = forwardRef(
         };
     };
 
+    // Function để validate warnings (cho xác nhận)
+    const validateWarnings = () => {
+        const warnings = [];
+
+        listKPI?.forEach((group) => {
+            const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+
+            kpiAssignData.forEach((item) => {
+                const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
+                const warningValue = item?.amount;
+                const kpiType = item?.kpi_id?.kpi_type;
+
+                // Tính tổng giá trị từ form
+                const totalFromEmployees =
+                    employees?.reduce((sum, emp, empIndex) => {
+                        const empId = emp?.id ?? emp?.code ?? empIndex;
+                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                        const raw = formValues?.[fieldName] ?? 0;
+                        const numeric =
+                            raw === '' || raw === null || raw === undefined
+                                ? 0
+                                : Number(raw);
+                        return sum + (Number.isFinite(numeric) ? numeric : 0);
+                    }, 0) ?? 0;
+
+                // Kiểm tra warning
+                if (shouldShowWarning(warningValue, totalFromEmployees, kpiType)) {
+                    warnings.push({
+                        kpiName: item?.kpi_id?.kpi_name || '',
+                        message: getWarningMessage(warningValue, totalFromEmployees, kpiType),
+                    });
+                }
+            });
+        });
+
+        return warnings;
+    };
+
     // Expose function để parent component có thể gọi
     useImperativeHandle(ref, () => ({
         collectFormData,
         validateFormData,
         populateFormData,
         getOverviewData,
+        validateWarnings,
     }));
 
     const handleToggleGroup = (groupId) => {
@@ -577,7 +589,7 @@ const TableTargetAllocation = forwardRef(
     };
 
     // Hàm helper để kiểm tra và trả về message warning
-    const getWarningMessage = (targetValue, totalValue) => {
+    const getWarningMessage = (targetValue, totalValue, kpiType) => {
         const parseValue = (val) => {
             if (!val || val === '') return 0;
             const cleanVal = String(val).replace(/%/g, '').trim();
@@ -589,11 +601,17 @@ const TableTargetAllocation = forwardRef(
         const totalValueNum = parseValue(totalValue);
 
         if (targetValueNum > 0 && totalValueNum >= 0) {
-            if (targetValueNum < totalValueNum) {
-                return 'Giá trị hiện tại đang cao hơn Giá trị giao';
+            // KPI thuận (positive): giá trị càng cao càng tốt
+            if (kpiType === 'positive') {
+                if (totalValueNum < targetValueNum) {
+                    return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
+                }
             }
-            if (targetValueNum > totalValueNum) {
-                return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
+            // KPI nghịch (negative): giá trị càng thấp càng tốt
+            else if (kpiType === 'negative') {
+                if (totalValueNum > targetValueNum) {
+                    return 'Giá trị hiện tại đang cao hơn Giá trị giao';
+                }
             }
         }
 
@@ -601,8 +619,8 @@ const TableTargetAllocation = forwardRef(
     };
 
     // Hàm helper để kiểm tra nếu có warning
-    const shouldShowWarning = (targetValue, totalValue) => {
-        return getWarningMessage(targetValue, totalValue) !== null;
+    const shouldShowWarning = (targetValue, totalValue, kpiType) => {
+        return getWarningMessage(targetValue, totalValue, kpiType) !== null;
     };
 
     // Đồng bộ scroll dọc 2 bảng
@@ -618,20 +636,104 @@ const TableTargetAllocation = forwardRef(
         }
     };
 
+    // Handle resize functionality
+    const dragContainerRef = useRef(null);
+    const isResizingRef = useRef(false);
+
+    const handleMouseDown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isResizingRef.current = true;
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+    };
+
+    useEffect(() => {
+        const handleMouseMove = (event) => {
+            if (!isResizingRef.current) return;
+            const container = dragContainerRef.current;
+            if (!container) return;
+
+            const rect = container.getBoundingClientRect();
+            const offsetX = event.clientX - rect.left;
+            if (offsetX <= 0) return;
+
+            let nextPercent = (offsetX / rect.width) * 100;
+            // Giới hạn để tránh quá nhỏ hoặc quá to
+            nextPercent = Math.max(30, Math.min(70, nextPercent));
+            setLeftWidth(nextPercent);
+        };
+
+        const handleMouseUp = () => {
+            if (isResizingRef.current) {
+                isResizingRef.current = false;
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+            }
+        };
+
+        window.addEventListener('mousemove', handleMouseMove);
+        window.addEventListener('mouseup', handleMouseUp);
+
+        return () => {
+            window.removeEventListener('mousemove', handleMouseMove);
+            window.removeEventListener('mouseup', handleMouseUp);
+            // Cleanup: đảm bảo reset cursor khi component unmount
+            document.body.style.cursor = '';
+            document.body.style.userSelect = '';
+        };
+    }, []);
+
     return (
-        <Box className='ta-page'>
+        <Box className='ta-page' ref={dragContainerRef}>
             {/* searches for left and right */}
             <Box className='ta-searches-row'>
-                <Box className='searches-left'>
+                <Box className='searches-left' style={{ width: `${leftWidth}%`, flexShrink: 0 }}>
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
-                        style={{ color: '#677383', fontSize: '12px' }}
+                        style={{ 
+                            color: '#677383', 
+                            fontSize: '12px',
+                            maxWidth: '103px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        title='Mục tiêu / chỉ tiêu'
                     >
                         Mục tiêu / chỉ tiêu
                     </TypographySystem>
 
-                    <Box width={228}>
+                    <Box 
+                        width={228}
+                        title='Từ khoá tìm kiếm'
+                        sx={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            display: 'block',
+                            '& .MuiInputBase-root': {
+                            overflow: 'hidden',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& .MuiInputBase-input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            }
+                        }}
+                    >
                         <InputSearchComponent
                             isNoLabel
                             placeholder='Từ khoá tìm kiếm'
@@ -642,16 +744,87 @@ const TableTargetAllocation = forwardRef(
                     </Box>
                 </Box>
 
-                <Box className='searches-right'>
+                {/* Resizer for searches row */}
+                <Box
+                    onMouseDown={handleMouseDown}
+                    style={{
+                        width: '1px',
+                        cursor: 'col-resize',
+                        backgroundColor: '#e3e3e3',
+                        flexShrink: 0,
+                        alignSelf: 'stretch',
+                        position: 'relative',
+                        zIndex: 1,
+                    }}
+                    sx={{
+                        '&:hover': {
+                            width: '4px',
+                            backgroundColor: '#005FAF',
+                        },
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: '-3px',
+                            right: '-3px',
+                            bottom: 0,
+                            cursor: 'col-resize',
+                        },
+                    }}
+                />
+
+                <Box 
+                    className='searches-right'
+                    style={{
+                        flex: 1,
+                        minWidth: 0,
+                    }}
+                >
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
-                        style={{ color: '#677383', fontSize: '12px' }}
+                        style={{ 
+                            color: '#677383', 
+                            fontSize: '12px',
+                            maxWidth: '192px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        title='Tìm kiếm nhân sự để giao chỉ tiêu'
                     >
                         Tìm kiếm nhân sự để giao chỉ tiêu
                     </TypographySystem>
 
-                    <Box width={228}>
+                    <Box
+                        width={228}
+                        title='Tên hoặc email nhân viên'
+                        sx={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            display: 'block',
+                            '& .MuiInputBase-root': {
+                            overflow: 'hidden',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& .MuiInputBase-input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            }
+                        }}
+                        >
                         <InputSearchComponent
                             isNoLabel
                             placeholder='Tên hoặc email nhân viên'
@@ -663,13 +836,18 @@ const TableTargetAllocation = forwardRef(
                 </Box>
             </Box>
 
-            <Paper elevation={0} className='ta-table-wrap'>
+            <Paper elevation={0} className='ta-table-wrap' style={{ display: 'flex', position: 'relative' }}>
                 {/* LEFT: mục tiêu */}
                 <Box
                     className='ta-left-table-container'
                     ref={leftTableRef}
                     onScroll={handleLeftScroll}
-                    style={{ maxHeight: 520, overflowY: 'auto' }}
+                    style={{ 
+                        maxHeight: 520, 
+                        overflowY: 'auto',
+                        width: `${leftWidth}%`,
+                        flexShrink: 0,
+                    }}
                 >
                     <Table className='ta-table' stickyHeader>
                         <TableHead>
@@ -883,7 +1061,12 @@ const TableTargetAllocation = forwardRef(
                                                                 display='flex'
                                                                 alignItems='center'
                                                                 justifyContent='center'
-                                                                style={{ gap: 6 }}
+                                                                style={{ gap: 6, cursor: 'pointer' }}
+                                                                title={getWarningMessage(
+                                                                    warningValue,
+                                                                    totalFromEmployees,
+                                                                    item?.kpi_id?.kpi_type
+                                                                )}
                                                             >
                                                                 <TypographySystem
                                                                     variant='label'
@@ -895,14 +1078,19 @@ const TableTargetAllocation = forwardRef(
 
                                                                 {shouldShowWarning(
                                                                     warningValue,
-                                                                    totalFromEmployees
+                                                                    totalFromEmployees,
+                                                                    item?.kpi_id?.kpi_type
                                                                 ) && (
                                                                     <Box
                                                                         title={getWarningMessage(
                                                                             warningValue,
-                                                                            totalFromEmployees
+                                                                            totalFromEmployees,
+                                                                            item?.kpi_id?.kpi_type
                                                                         )}
-                                                                        style={{ transform: 'translateY(3px)' }}
+                                                                        style={{ 
+                                                                            transform: 'translateY(3px)',
+                                                                            cursor: 'pointer',
+                                                                        }}
                                                                     >
                                                                         <svg
                                                                             width='18'
@@ -992,25 +1180,69 @@ const TableTargetAllocation = forwardRef(
                     </Table>
                 </Box>
 
+                {/* Resizer */}
+                <Box
+                    ref={resizerRef}
+                    onMouseDown={handleMouseDown}
+                    style={{
+                        width: '1px',
+                        cursor: 'col-resize',
+                        backgroundColor: '#e3e3e3',
+                        flexShrink: 0,
+                        position: 'relative',
+                        zIndex: 1,
+                    }}
+                    sx={{
+                        '&:hover': {
+                            width: '4px',
+                            backgroundColor: '#005FAF',
+                        },
+                        '&::before': {
+                            content: '""',
+                            position: 'absolute',
+                            top: 0,
+                            left: '-3px',
+                            right: '-3px',
+                            bottom: 0,
+                            cursor: 'col-resize',
+                        },
+                    }}
+                />
+
                 {/* RIGHT: employees */}
                 <Box
                     className='ta-right-table-viewport'
                     ref={rightTableRef}
                     onScroll={handleRightScroll}
-                    style={{ maxHeight: 520 }}
+                    style={{ 
+                        maxHeight: 520,
+                        width: `${100 - leftWidth}%`,
+                        flex: 1,
+                        minWidth: 0,
+                    }}
                 >
                     <Table className='ta-table'>
                         <TableHead>
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
+                                    const employeeCode = emp?.code;
+                                    const employeeEmail = emp?.work_email;
+                                    
+                                    let tooltipText = '';
+                                    if (employeeEmail && employeeCode) {
+                                        tooltipText = `${employeeEmail} - ${employeeCode}`;
+                                    } else if (employeeEmail) {
+                                        tooltipText = employeeEmail;
+                                    }
+                                    
                                     return (
                                         <TableCell
                                             key={empId}
                                             className='ta-thead-cell ta-sticky-header'
                                             style={{ minWidth: 180, textAlign: 'center' }}
                                         >
-                                            <Box>
+                                            <Box title={tooltipText}>
                                                 <TypographySystem
                                                     variant='contentMedium'
                                                     tag='p'
@@ -1155,79 +1387,56 @@ const TableTargetAllocation = forwardRef(
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
                                     const isManager = Boolean(emp?.is_manager);
-                                    const managerFieldName = `employee_type_manager_${empId}`;
-                                    const employeeFieldName = `employee_type_employee_${empId}`;
+                                    const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     
                                     return (
                                         <TableCell key={`footer-${empId}`}>
                                             <Box style={{ display: 'flex', justifyContent: 'center', height: '100%' }}>
-                                                <Box className='ta-column-footer-box'>
-                                                    <Controller
-                                                        name={managerFieldName}
-                                                        control={control}
-                                                        defaultValue={isManager}
-                                                        render={({ field }) => {
-                                                            // Ở mode view: chỉ hiển thị nếu được checked
-                                                            if (isViewMode && !field.value) {
-                                                                return null;
-                                                            }
-                                                            return (
-                                                                <Checkbox
-                                                                    label='Quản lý'
-                                                                    showLabel
-                                                                    justifyContent='center'
-                                                                    disabled={isDisabled}
-                                                                    restStyle={{padding: 0}}
-                                                                    checked={field.value || false}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.target.checked;
-                                                                        field.onChange(checked);
-                                                                        // Chọn "Quản lý": bỏ "Nhân viên"
-                                                                        if (checked) {
-                                                                            setValue(
-                                                                                employeeFieldName,
-                                                                                false
-                                                                            );
-                                                                            setValue(jobNormFieldName, 0);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        }}
-                                                    />
-
-                                                    <Controller
-                                                        name={employeeFieldName}
-                                                        control={control}
-                                                        defaultValue={!isManager}
-                                                        render={({ field }) => {
-                                                            // Ở mode view: chỉ hiển thị nếu được checked
-                                                            if (isViewMode && !field.value) {
-                                                                return null;
-                                                            }
-                                                            return (
-                                                                <Checkbox
-                                                                    label='Nhân viên'
-                                                                    showLabel
-                                                                    justifyContent='center'
-                                                                    disabled={isDisabled}
-                                                                    restStyle={{padding: 0}}
-                                                                    checked={field.value || false}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.target.checked;
-                                                                        field.onChange(checked);
-                                                                        // Chọn "Nhân viên": bỏ "Quản lý", định mức 100
-                                                                        if (checked) {
-                                                                            setValue(managerFieldName, false);
-                                                                            setValue(jobNormFieldName, 100);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        }}
-                                                    />
-                                                </Box>
+                                                <Controller
+                                                    name={roleFieldName}
+                                                    control={control}
+                                                    defaultValue={isManager ? 'manager' : 'employee'}
+                                                    render={({ field }) => (
+                                                        <RadioGroup
+                                                            {...field}
+                                                            style={{ flexDirection: 'column', alignItems: 'flex-start' }}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                field.onChange(val);
+                                                                
+                                                                if (val === 'manager') {
+                                                                    setValue(jobNormFieldName, 0);
+                                                                } else {
+                                                                    setValue(jobNormFieldName, 100);
+                                                                }
+                                                            }}
+                                                        >
+                                                            <FormControlLabel
+                                                                value="manager"
+                                                                control={<Radio color="primary" size="small" style={{ padding: 4 }} />}
+                                                                label={
+                                                                    <TypographySystem variant='contentMedium' tag='span'>
+                                                                        Quản lý
+                                                                    </TypographySystem>
+                                                                }
+                                                                disabled={isDisabled}
+                                                                style={{ margin: 0, marginBottom: 4 }}
+                                                            />
+                                                            <FormControlLabel
+                                                                value="employee"
+                                                                control={<Radio color="primary" size="small" style={{ padding: 4 }} />}
+                                                                label={
+                                                                    <TypographySystem variant='contentMedium' tag='span'>
+                                                                        Nhân viên
+                                                                    </TypographySystem>
+                                                                }
+                                                                disabled={isDisabled}
+                                                                style={{ margin: 0 }}
+                                                            />
+                                                        </RadioGroup>
+                                                    )}
+                                                />
                                             </Box>
                                         </TableCell>
                                     );
@@ -1249,6 +1458,7 @@ const TableTargetAllocation = forwardRef(
                                                 placeholder='Nhập định mức'
                                                 disabled={isDisabled}
                                                 defaultValue={defaultValue}
+                                                max={100}
                                             />
                                         </TableCell>
                                     );

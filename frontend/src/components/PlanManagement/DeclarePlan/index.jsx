@@ -56,7 +56,9 @@ export default function DeclarePlan() {
     const history = useHistory();
     
     // id lấy từ url
-    const { id } = useParams();
+    const { id: rawId } = useParams();
+    // Clean id: loại bỏ phần query string nếu có (ví dụ: "294?jobId=688217" -> "294")
+    const id = rawId ? rawId.split('?')[0] : rawId;
 
     // Lấy query params từ URL
     const queryParams = new URLSearchParams(location.search);
@@ -555,9 +557,6 @@ export default function DeclarePlan() {
                     // Call API để lấy monthly_period detail
                     const periodResponse = await getMonthlyPeriodListApi({
                         login: userInfo?.login,
-                        params: {
-                            filter_conditions: {}
-                        }
                     });
 
                     const periodResult = periodResponse?.data?.result;
@@ -2098,6 +2097,11 @@ export default function DeclarePlan() {
         setSidebarType(SIDEBAR_TYPE.THIRD_FLOOR);
     };
 
+    const handleCloseViewWork = () => {
+        setInformationWork(null);
+        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+    };
+
     const handleEdit = () => {
         // Call API để refresh data trước khi vào EDIT mode
         if (id) {
@@ -2884,8 +2888,17 @@ export default function DeclarePlan() {
                                     COMPONENT_TYPE.CREATE,
                                     COMPONENT_TYPE.CLONE,
                                     COMPONENT_TYPE.EDIT,
-                                ].includes(componentTypeNew) &&
-                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                ].includes(componentTypeNew) && (
+                                    <Box
+                                        style={{
+                                            display: sidebarType === SIDEBAR_TYPE.SECOND_FLOOR ? 'flex' : 'none',
+                                            flexDirection: 'column',
+                                            height: '100%',
+                                            flex: 1,
+                                            opacity: sidebarType === SIDEBAR_TYPE.SECOND_FLOOR ? 1 : 0,
+                                            transition: 'opacity 0.2s ease-in-out',
+                                        }}
+                                    >
                                         <ListWork
                                             getWorkList={getWorkList}
                                             componentType={componentTypeNew}
@@ -2898,28 +2911,47 @@ export default function DeclarePlan() {
                                             returnedToPool={returnedToPool}
                                             selectedMonthItemId={selectedMonthItemId}
                                         />
-                                    )
+                                    </Box>
+                                )
                             }
 
                             {
                                 // Xem mục tiêu
                                 [COMPONENT_TYPE.VIEW_TARGET, COMPONENT_TYPE.VIEW_DETAIL].includes(
                                     componentTypeNew
-                                ) &&
-                                    sidebarType === SIDEBAR_TYPE.SECOND_FLOOR && (
+                                ) && (
+                                    <Box
+                                        style={{
+                                            display: sidebarType === SIDEBAR_TYPE.SECOND_FLOOR ? 'block' : 'none',
+                                            opacity: sidebarType === SIDEBAR_TYPE.SECOND_FLOOR ? 1 : 0,
+                                            transition: 'opacity 0.2s ease-in-out',
+                                        }}
+                                    >
                                         <ViewTarget
                                             dataDetail={objectiveMonthItemDetail}
                                             isReadOnly={isReadOnly}
                                         />
-                                    )
-                            }
-
-                            {
-                                // Xem công việc
-                                sidebarType === SIDEBAR_TYPE.THIRD_FLOOR && (
-                                    <ViewWork dataDetail={informationWork} />
+                                    </Box>
                                 )
                             }
+
+                            <Box
+                                style={{
+                                    display: sidebarType === SIDEBAR_TYPE.THIRD_FLOOR ? 'block' : 'none',
+                                    opacity: sidebarType === SIDEBAR_TYPE.THIRD_FLOOR ? 1 : 0,
+                                    transition: 'opacity 0.2s ease-in-out',
+                                }}
+                            >
+                                {
+                                    // Xem công việc
+                                    sidebarType === SIDEBAR_TYPE.THIRD_FLOOR && (
+                                        <ViewWork 
+                                            dataDetail={informationWork} 
+                                            onClose={handleCloseViewWork}
+                                        />
+                                    )
+                                }
+                            </Box>
                         </Box>
                     </Box>
                     )}

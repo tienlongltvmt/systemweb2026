@@ -349,12 +349,15 @@ export default function TargetAllocation() {
     const headerTitle = useMemo(() => {
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
         if (!id) {
+            // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
+            if (upgradeData?.current_version_data?.name) {
+                return upgradeData.current_version_data.name;
+            }
             return 'Phân bổ chỉ tiêu cá nhân';
         }
         // Nếu là view hoặc chỉnh sửa (có id): lấy từ name trong employeeAssignDetail
         return employeeAssignDetail?.name || 'Phân bổ chỉ tiêu cá nhân';
-    }, [id, employeeAssignDetail?.name]);
-
+    }, [id, employeeAssignDetail?.name, upgradeData]);
     return (
         <MainLayout>
             <LoadingHelper 
@@ -374,17 +377,37 @@ export default function TargetAllocation() {
                 <Filter 
                     periodName={
                         !id 
-                            ? finalQueryParams.period_name 
-                            : (employeeAssignDetail?.monthly_period_id?.description || '')
+                            ? (upgradeData?.current_version_data 
+                                ? [
+                                    upgradeData.current_version_data.monthly_period_id?.description,
+                                    upgradeData.current_version_data.yearly_period_id?.code
+                                  ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
+                                : finalQueryParams.period_name)
+                            : [
+                                employeeAssignDetail?.monthly_period_id?.description,
+                                employeeAssignDetail?.yearly_period_id?.code
+                              ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
                     }
                     departmentName={
                         !id 
-                            ? finalQueryParams.department_name 
+                            ? (upgradeData?.current_version_data?.department_id?.name || finalQueryParams.department_name)
                             : (employeeAssignDetail?.department_id?.name || '')
                     }
-                    copyVersion={id ? (employeeAssignDetail?.old_version_id?.version || '') : ''}
-                    versionCode={id ? (employeeAssignDetail?.version || '') : ''}
-                    kpiAssignName={id ? (employeeAssignDetail?.kpi_assign_data?.name || '') : ''}
+                    copyVersion={
+                        id 
+                            ? (employeeAssignDetail?.old_version_id?.version || '') 
+                            : (upgradeData?.current_version_data?.old_version_id?.version || '')
+                    }
+                    versionCode={
+                        id 
+                            ? (employeeAssignDetail?.version || '') 
+                            : (upgradeData?.current_version_data?.version || '')
+                    }
+                    kpiAssignVersion={
+                        id 
+                            ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || '')
+                    }
                 />
 
                 <Box className='wrap-content'>
