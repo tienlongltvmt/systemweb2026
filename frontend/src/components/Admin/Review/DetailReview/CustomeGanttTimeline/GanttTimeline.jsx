@@ -793,6 +793,7 @@ export const GanttTimeline = ({
                 taskData={selectedTask}
                 kpiEmployeeId={reqAssignData?.kpi_employee_id}
                 departmentId={reqAssignData?.departmentInfo.department_id}
+                monthlyPeriodId={reqAssignData?.departmentInfo.monthly_period_id}
                 isDetail={mode === 'detail'}
                 onTaskUpdate={(updatedTask) => {
                     setOpenTaskDialog(false);

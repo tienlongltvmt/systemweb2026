@@ -258,9 +258,12 @@ export default function DetailReview() {
             ? departmentInfo?.department_id
             : reqAssignData?.departmentInfo?.department_id;
 
-        const kpiPlanId = componentType === COMPONENT_TYPE.CREATE
-            ? kpi_plan_id
-            : reqAssignData?.kpi_plan_id;
+        let kpiPlanId;
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            kpiPlanId = isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id;
+        } else {
+            kpiPlanId = reqAssignData?.kpi_plan_id;
+        }
 
         dispatch(
             requestAssignAction.getRequestList({

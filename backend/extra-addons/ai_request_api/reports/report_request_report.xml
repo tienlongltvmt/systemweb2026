@@ -329,28 +329,28 @@
 
                     <!-- Approval Content -->
                     <div class="border-full msgr-session" style="height: 150pt;">
-                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>
-                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>
+<!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
+<!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
-                        <t t-foreach="requests" t-as="req">
-                            <t t-foreach="req.action_reason_ids" t-as="request_reason">
-                                <div t-if="request_reason.is_done_reason">
-                                    <div class="mt-2">
-                                        <b>
-                                            <span t-field="request_reason.user_id"/>
-                                            <t t-if="request_reason.user_id.employee_id.job_id">
-                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>
-                                            </t>
-                                        </b>
-                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>
-                                    </div>
-                                    <div>
-                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"
-                                             data-oe-type="html"/>
-                                    </div>
-                                </div>
-                            </t>
-                        </t>
+<!--                        <t t-foreach="requests" t-as="req">-->
+<!--                            <t t-foreach="req.action_reason_ids" t-as="request_reason">-->
+<!--                                <div t-if="request_reason.is_done_reason">-->
+<!--                                    <div class="mt-2">-->
+<!--                                        <b>-->
+<!--                                            <span t-field="request_reason.user_id"/>-->
+<!--                                            <t t-if="request_reason.user_id.employee_id.job_id">-->
+<!--                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>-->
+<!--                                            </t>-->
+<!--                                        </b>-->
+<!--                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>-->
+<!--                                    </div>-->
+<!--                                    <div>-->
+<!--                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"-->
+<!--                                             data-oe-type="html"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </t>-->
+<!--                        </t>-->
                     </div>
 
                     <div class="border-full msgr-session">
@@ -377,23 +377,36 @@
                                         </t>
                                         <td><span t-field="step.user_id"/></td>
                                         <td>
-                                            <t t-if="step.flag_closed_change_status == 'approved_request_request'">
-                                                Duyệt <i class="fa fa-check"/>
+                                            <t t-set="status" t-value="step.get_style_by_status()" />
+                                            <t t-set="code" t-value="status.get('code')" />
+
+                                            <t t-if="code == 'approved_request_request'">
+                                                Đồng ý
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'refuse_request_request'">
-                                                Không duyệt <i class="fa fa-times"/>
+                                            <t t-elif="code == 'refuse_request_request'">
+                                                Từ chối
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'save_request_request'">
-                                                Lưu hồ sơ <i class="fa fa-save"/>
+                                            <t t-elif="code == 'save_request_request'">
+                                                Lưu hồ sơ
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'refuse_after_approved_request_request'">
-                                                Hủy sau duyệt <i class="fa fa-times-circle"/>
+                                            <t t-elif="code == 'refuse_after_approved_request_request'">
+                                                Hủy sau duyệt
                                             </t>
-                                            <t t-elif="step.flag_closed_change_status == 'closed'">
-                                                Hoàn thành <i class="fa fa-times-circle"/>
+                                            <t t-elif="code == 'closed'">
+                                                 Đồng ý
+                                            </t>
+                                            <t t-elif="code == 'draft'">
+                                                Bản nháp
+                                            </t>
+                                            <t t-elif="code == 'need_receive'">
+                                                Cần tiếp nhận
+                                            </t>
+                                            <t t-elif="code == 'started'">
+                                                Chờ tiếp nhận
                                             </t>
                                             <t t-else="">
-                                                 <i class="fa fa-times-circle"/>
+                                                <!-- Các trạng thái đang xử lý, chờ duyệt... -->
+                                                Đang xử lý
                                             </t>
                                         </td>
                                         <td>

@@ -22,6 +22,7 @@ export default function TaskDialog({
                                        onTaskUpdate,
                                        kpiEmployeeId,
                                        departmentId,
+                                       monthlyPeriodId,
                                    }) {
     const schema = yup.object().shape({
         assignee: yup
@@ -67,7 +68,6 @@ export default function TaskDialog({
     const [isFirstLoad, setIsFirstLoad] = useState(true);
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
-    const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
 
     useEffect(() => {
         if (open && taskData) {

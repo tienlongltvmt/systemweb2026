@@ -256,7 +256,9 @@ export default function RequestAssignList() {
                 departmentInfo: {
                     department_id: paramUrlEdit.department_id,
                     monthly_period_id: paramUrlEdit.monthly_period_id
-                }
+                },
+                kpi_plan_id: paramUrlEdit.kpi_plan_id,
+                kpi_employee_id: paramUrlEdit.kpi_employee_id,
             },
         });
     };
