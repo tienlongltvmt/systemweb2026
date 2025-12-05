@@ -16,6 +16,7 @@ class KPIReportMonthMain(models.Model):
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
                                         ('sent', _('Chờ duyệt')),
                                         ('reject', _('Từ chối')),
+                                        ('cancel', _('Hủy')),
                                         ('approve', _('Duyệt'))],
                              default='draft', index=True,
                              string=_('Trạng thái'))
@@ -68,6 +69,7 @@ class KPIReportMonthMain(models.Model):
             'action_reject',
             'action_update',
             'get_list',
+            'action_cancel',
         ])
         return published_model_action
 
@@ -94,6 +96,8 @@ class KPIReportMonthMain(models.Model):
             'action_update': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'get_list': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'action_cancel': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -465,8 +469,8 @@ class KPIReportMonthMain(models.Model):
             employee_id = False
             action_case = self.check_create_department_report(department_id,
                                                               report_period_id)
-            if not upgrade and action_case.get('case', 0) != 3 or action_case.get('case_type',
-                                                                  '') != 'create':
+            if not upgrade and (action_case.get('case', 0) != 3 or action_case.get('case_type',
+                                                                  '') != 'create'):
                 raise ValidationError(
                     'Không thể tạo mới Báo cáo công việc đơn vị!')
             if upgrade and action_case.get('case', 0) != 2:
@@ -697,6 +701,19 @@ class KPIReportMonthMain(models.Model):
 
         self.write({
             'state': 'approve',
+        })
+        return self.id
+
+    def action_cancel(self):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state not in ['sent', 'draft']:
+            raise ValidationError(
+                'Chỉ có thể hủy bản ghi ở trạng thái Chờ duyệt hoặc nháp!')
+
+        self.write({
+            'state': 'cancel',
         })
         return self.id
 
