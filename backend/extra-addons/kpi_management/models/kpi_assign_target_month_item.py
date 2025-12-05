@@ -15,8 +15,7 @@ class KPIAssignTargetMonthItem(models.Model):
     objective_month_item_id = fields.Many2one('kpi.objective.year.month.item',
                                               'Mục tiêu cụ thể của tháng',
                                               required=True)
-    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI', index=True,
-                             required=True)
+    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI', index=True)
     report_period_id = fields.Many2one('kpi.masterdata.report.period',
                                        string='Kỳ báo cáo',
                                        index=True)

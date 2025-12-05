@@ -57,6 +57,8 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_list',
             'get_employee_list',
             'get_request_list',
+            'get_request_kpi',
+            'update_request_kpi',
         ])
         return published_model_action
 
@@ -83,6 +85,10 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_employee_list': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'get_request_list': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_request_kpi': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'update_request_kpi': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -317,7 +323,8 @@ class KPIAssignTargetMonthMain(models.Model):
         if not upgrade and action_case.get('case', 0) != 3:
             raise ValidationError('Không thể tạo mới Bảng giao việc chi tiết!')
         if upgrade and action_case.get('case', 0) != 2:
-            raise ValidationError('Không thể nâng phiên bản Bảng giao việc chi tiết!')
+            raise ValidationError(
+                'Không thể nâng phiên bản Bảng giao việc chi tiết!')
         create_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -339,7 +346,8 @@ class KPIAssignTargetMonthMain(models.Model):
                 'request_id': item.get('request_id', False),
             }
             items_data.append((0, 0, item_val))
-        create_val['item_ids'] = items_data
+        if len(items_data) > 0:
+            create_val['item_ids'] = items_data
         record = self.create(create_val)
         if submit:
             record.action_confirm()
@@ -485,14 +493,16 @@ class KPIAssignTargetMonthMain(models.Model):
                     'code': item.objective_month_item_id.month_objective_code or '',
                 }
             if item.report_period_id.id not in report_period_data:
-                report_period_data[item.report_period_id.id] = item.report_period_id.get_detail()
+                report_period_data[
+                    item.report_period_id.id] = item.report_period_id.get_detail()
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],
                 'objective_month_item_id': obj_month_item_data[
                     item.objective_month_item_id.id],
                 'request_id': self._get_request_general_data(item.request_id),
-                'report_period_id': report_period_data[item.report_period_id.id],
+                'report_period_id': report_period_data[
+                    item.report_period_id.id],
             })
         data['items'] = items_data
         return data
@@ -569,3 +579,47 @@ class KPIAssignTargetMonthMain(models.Model):
 
         record.unlink()
         return record_id
+
+    def get_request_kpi(self, request_id, obj_month_item_id):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        if not request_id or not obj_month_item_id:
+            raise ValidationError('Thiếu dữ liệu!')
+        item = self.env['kpi.assign.target.month.item'].search(
+            [('request_id', '=', request_id),
+             ('kpi_assign_target_id', '=', self.id),
+             ('objective_month_item_id', '=', obj_month_item_id)])
+        return {
+            'request_id': self._get_request_general_data(item.request_id),
+            'objective_month_item_id': {
+                'id': item.objective_month_item_id.id,
+                'name': item.objective_month_item_id.month_objective_name or '',
+                'code': item.objective_month_item_id.month_objective_code or '',
+            },
+            'kpi_id': item.kpi_id.get_detail(),
+            'report_period_id': item.report_period_id.get_detail(),
+        }
+
+    def update_request_kpi(self, request_id, obj_month_item_id, data):
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        if not request_id or not obj_month_item_id:
+            raise ValidationError('Thiếu dữ liệu!')
+        item = self.env['kpi.assign.target.month.item'].search(
+            [('request_id', '=', request_id),
+             ('kpi_assign_target_id', '=', self.id),
+             ('objective_month_item_id', '=', obj_month_item_id)])
+        if not item:
+            item = self.env['kpi.assign.target.month.item'].create({
+                'request_id': request_id,
+                'kpi_assign_target_id': self.id,
+                'obj_month_item_id': obj_month_item_id,
+                'kpi_id': data.get('kpi_id', False),
+                'report_period_id': data.get('report_period_id', False),
+            })
+        else:
+            item.write({
+                'kpi_id': data.get('kpi_id', False),
+                'report_period_id': data.get('report_period_id', False),
+            })
+        return item.id
