@@ -26,6 +26,7 @@ export const GanttTimeline = ({
                                   onTaskUpdate = null,
                               }) => {
     const msPerDay = 1000 * 60 * 60 * 24;
+    const MAX_DAY_DISPLAY = 31;
     const { control } = useForm();
     const { id } = useParams();
     const location = useLocation();
@@ -62,23 +63,96 @@ export const GanttTimeline = ({
     const start = normalizeDate(startDate);
     const end = normalizeDate(endDate);
 
+    // Tính toán view type (day/week/month)
+    const getViewType = () => {
+        if (!start || !end) return 'day';
+        const totalDays = Math.ceil((end - start) / msPerDay) + 1;
+        if (totalDays <= MAX_DAY_DISPLAY) return 'day';
+        const remainder = totalDays % 7;
+        return remainder > 2 ? 'month' : 'week';
+    };
+
+    const viewType = useMemo(() => getViewType(), [start, end]);
+
+    // Tạo dữ liệu ngày/tuần/tháng dựa trên viewType
     const days = useMemo(() => {
         if (!start || !end) return [];
         const totalDays = Math.ceil((end - start) / msPerDay) + 1;
-        return Array.from({ length: totalDays }, (_, i) => {
-            const date = new Date(start.getTime() + i * msPerDay);
-            return {
-                date,
-                day: date.getDate(),
-                month: date.getMonth() + 1,
-                year: date.getFullYear(),
-                isWeekend: date.getDay() === 0 || date.getDay() === 6,
-            };
-        });
-    }, [start, end]);
+
+        if (viewType === 'day') {
+            return Array.from({ length: totalDays }, (_, i) => {
+                const date = new Date(start.getTime() + i * msPerDay);
+                return {
+                    date,
+                    day: date.getDate(),
+                    month: date.getMonth() + 1,
+                    year: date.getFullYear(),
+                    isWeekend: date.getDay() === 0 || date.getDay() === 6,
+                    type: 'day',
+                };
+            });
+        }
+
+        if (viewType === 'week') {
+            const weeks = [];
+            const numWeeks = Math.ceil(totalDays / 7);
+            for (let i = 0; i < numWeeks; i++) {
+                const weekStart = new Date(start.getTime() + i * 7 * msPerDay);
+                const weekEnd = new Date(Math.min(weekStart.getTime() + 6 * msPerDay, end.getTime()));
+                const displayWeek = `${String(weekStart.getDate()).padStart(2, '0')}/${String(weekStart.getMonth() + 1).padStart(2, '0')} - ${String(weekEnd.getDate()).padStart(2, '0')}/${String(weekEnd.getMonth() + 1).padStart(2, '0')}`;
+                weeks.push({
+                    date: weekStart,
+                    weekStart,
+                    weekEnd,
+                    type: 'week',
+                    weekNumber: i + 1,
+                    displayWeek,
+                });
+            }
+            return weeks;
+        }
+
+        // viewType === 'month' - Hiển thị theo tháng lịch thực tế
+        const months = [];
+        let currentDate = new Date(start.getFullYear(), start.getMonth(), 1);
+        while (currentDate <= end) {
+            const monthStart = currentDate < start ? start : currentDate;
+            const monthEnd = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0);
+            const actualEnd = monthEnd > end ? end : monthEnd;
+            months.push({
+                date: monthStart,
+                monthStart,
+                monthEnd: actualEnd,
+                type: 'month',
+                month: currentDate.getMonth() + 1,
+                year: currentDate.getFullYear(),
+            });
+            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+        }
+        return months;
+    }, [start, end, viewType]);
 
     const headerRef = useRef(null);
     const bodyRef = ganttBodyRef || useRef(null);
+    const [containerWidth, setContainerWidth] = useState(0);
+
+    useEffect(() => {
+        const updateWidth = () => {
+            if (bodyRef.current) {
+                setContainerWidth(bodyRef.current.offsetWidth);
+            }
+        };
+        updateWidth();
+        const resizeObserver = new ResizeObserver(updateWidth);
+        if (bodyRef.current) {
+            resizeObserver.observe(bodyRef.current);
+        }
+        window.addEventListener('resize', updateWidth);
+        return () => {
+            resizeObserver.disconnect();
+            window.removeEventListener('resize', updateWidth);
+        };
+    }, []);
 
     // đồng bộ cuộn ngang giữa header và body
     useEffect(() => {
@@ -135,82 +209,185 @@ export const GanttTimeline = ({
 
     const flatNodes = useMemo(() => flattenTree(filteredTasks), [filteredTasks]);
 
+    const cellWidthPercent = useMemo(() => {
+        if (viewType === 'day' || !days.length) return null;
+        if (viewType === 'month') {
+            const totalDays = days.reduce((sum, month) => {
+                const monthDays = Math.ceil((month.monthEnd - month.monthStart) / msPerDay) + 1;
+                return sum + monthDays;
+            }, 0);
+            return days.map(month => {
+                const monthDays = Math.ceil((month.monthEnd - month.monthStart) / msPerDay) + 1;
+                return (monthDays / totalDays) * 100;
+            });
+        }
+        return 100 / days.length;
+    }, [viewType, days.length, days]);
+
     // --- Hàm chia task thành các chunk ---
     const getTaskChunks = (node) => {
-        const { task, level, type } = node;
+        const { task } = node;
         if (!task) return [];
+        
+        // Hiển thị task bar nếu: có assignee, level >= 2, hoặc có children
+        const hasFullInfo = task?.assignee;
+        const hasChildren = node.children && node.children.length > 0;
+        if (!hasFullInfo && node.level < 2 && !hasChildren) {
+            return [];
+        }
+        
         if (!task.startDate || !task.endDate) return [];
+        
         const taskStart = new Date(task.startDate);
         const taskEnd = new Date(task.endDate);
+        
+        if (isNaN(taskStart.getTime()) || isNaN(taskEnd.getTime())) return [];
+        if (taskEnd < start || taskStart > end) return [];
 
-        const timelineStart = new Date(startDate);
-        const timelineEnd = new Date(endDate);
-        const msPerDay = 1000 * 60 * 60 * 24;
+        const effectiveStart = taskStart < start ? start : taskStart;
+        const effectiveEnd = taskEnd > end ? end : taskEnd;
 
-        // Nếu task hoàn toàn nằm ngoài timeline => không vẽ
-        if (taskEnd < timelineStart || taskStart > timelineEnd) return [];
-
-        // --- 1) Tính tổng số ngày của task (toàn bài) để quyết định chia chunk ---
-        // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
-        const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
-
-        // All tasks show as single continuous bar
-        const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
-        const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
-        const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
-        const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
-        return [{ left, width, label: 'Toàn bộ' }];
-    };
-
-    // --- Tạo header tháng ---
-    const months = useMemo(() => {
-        if (!start || !end) return [];
-        const result = [];
-        const msPerDay = 1000 * 60 * 60 * 24;
-
-        // tháng đầu tiên: bắt đầu từ startDate, kết thúc cuối tháng đó hoặc endDate (nếu endDate sớm hơn)
-        let currentStart = new Date(start);
-        const firstMonthEnd = new Date(start.getFullYear(), start.getMonth() + 1, 0); // ngày cuối cùng tháng startDate
-        let currentEnd = firstMonthEnd < end ? firstMonthEnd : end;
-
-        // push tháng đầu tiên
-        result.push({
-            label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
-                2,
-                '0',
-            )}, ${currentStart.getFullYear()}`,
-            left: 0, // tháng đầu tiên bắt đầu ngay vị trí startDate
-            width: ((currentEnd - currentStart) / msPerDay + 1) * 40,
-        });
-
-        // tháng tiếp theo
-        currentStart = new Date(currentEnd.getFullYear(), currentEnd.getMonth() + 1, 1);
-
-        while (currentStart <= end) {
-            const nextMonthEnd = new Date(
-                currentStart.getFullYear(),
-                currentStart.getMonth() + 1,
-                0,
-            );
-            currentEnd = nextMonthEnd < end ? nextMonthEnd : end;
-
-            const left = ((currentStart - start) / msPerDay) * 40;
-            const width = ((currentEnd - currentStart) / msPerDay + 1) * 40;
-
-            result.push({
-                label: `Tháng ${String(currentStart.getMonth() + 1).padStart(
-                    2,
-                    '0',
-                )}, ${currentStart.getFullYear()}`,
-                left,
-                width,
-            });
-
-            currentStart = new Date(currentStart.getFullYear(), currentStart.getMonth() + 1, 1);
+        if (viewType === 'day') {
+            const left = Math.floor((effectiveStart - start) / msPerDay) * 40;
+            const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
+            return [{ left, width }];
         }
 
+        if (viewType === 'week') {
+            if (days.length === 0) return [];
+            
+            const daysFromStart = Math.floor((effectiveStart - start) / msPerDay);
+            const startWeekIdx = Math.floor(daysFromStart / 7);
+            const startDayInWeek = daysFromStart % 7;
+            
+            const daysFromEnd = Math.ceil((effectiveEnd - start) / msPerDay);
+            const endWeekIdx = Math.floor((daysFromEnd - 1) / 7);
+            const endDayInWeek = (daysFromEnd - 1) % 7;
+            
+            const weekWidthPx = 150;
+            let left = 0;
+            let width = 0;
+            
+            for (let weekIdx = 0; weekIdx <= endWeekIdx; weekIdx++) {
+                const weekData = days[weekIdx];
+                const weekDays = Math.ceil((weekData.weekEnd - weekData.weekStart) / msPerDay) + 1;
+                const dayWidthPx = weekWidthPx / weekDays;
+                
+                if (weekIdx < startWeekIdx) {
+                    left += weekWidthPx;
+                } else if (weekIdx === startWeekIdx) {
+                    left += startDayInWeek * dayWidthPx;
+                    if (startWeekIdx === endWeekIdx) {
+                        width = (endDayInWeek - startDayInWeek + 1) * dayWidthPx;
+                    } else {
+                        width = (weekDays - startDayInWeek) * dayWidthPx;
+                    }
+                } else if (weekIdx < endWeekIdx) {
+                    width += weekWidthPx;
+                } else if (weekIdx === endWeekIdx) {
+                    width += (endDayInWeek + 1) * dayWidthPx;
+                }
+            }
+            
+            return [{ left, width }];
+        }
+
+        // viewType === 'month' - Tính theo pixels dựa trên vị trí ngày trong tháng
+        if (!containerWidth) return [];
+        const monthWidths = Array.isArray(cellWidthPercent) ? cellWidthPercent : Array(days.length).fill(cellWidthPercent);
+        
+        let startMonthIdx = -1;
+        let endMonthIdx = -1;
+        let startDayOffsetPx = 0;
+        let endDayOffsetPx = 0;
+        
+        days.forEach((monthItem, idx) => {
+            const monthStart = new Date(monthItem.monthStart);
+            const monthEnd = new Date(monthItem.monthEnd);
+            const monthDays = Math.ceil((monthEnd - monthStart) / msPerDay) + 1;
+            const monthWidthPx = (containerWidth * monthWidths[idx]) / 100;
+            const dayWidthPx = monthWidthPx / monthDays;
+            
+            if (startMonthIdx === -1 && effectiveStart >= monthStart && effectiveStart <= monthEnd) {
+                startMonthIdx = idx;
+                const daysFromMonthStart = Math.floor((effectiveStart - monthStart) / msPerDay);
+                startDayOffsetPx = daysFromMonthStart * dayWidthPx;
+            }
+            if (effectiveEnd >= monthStart && effectiveEnd <= monthEnd) {
+                endMonthIdx = idx;
+                const daysFromMonthStart = Math.floor((effectiveEnd - monthStart) / msPerDay);
+                endDayOffsetPx = (daysFromMonthStart + 1) * dayWidthPx;
+            }
+        });
+        
+        if (startMonthIdx === -1) {
+            startMonthIdx = 0;
+            startDayOffsetPx = 0;
+        }
+        if (endMonthIdx === -1) {
+            endMonthIdx = days.length - 1;
+            const monthWidthPx = (containerWidth * monthWidths[endMonthIdx]) / 100;
+            endDayOffsetPx = monthWidthPx;
+        }
+        
+        let leftPx = 0;
+        for (let i = 0; i < startMonthIdx; i++) {
+            leftPx += (containerWidth * monthWidths[i]) / 100;
+        }
+        leftPx += startDayOffsetPx;
+        
+        let widthPx = 0;
+        if (startMonthIdx === endMonthIdx) {
+            widthPx = endDayOffsetPx - startDayOffsetPx;
+        } else {
+            const startMonthWidthPx = (containerWidth * monthWidths[startMonthIdx]) / 100;
+            widthPx = startMonthWidthPx - startDayOffsetPx;
+            for (let i = startMonthIdx + 1; i < endMonthIdx; i++) {
+                widthPx += (containerWidth * monthWidths[i]) / 100;
+            }
+            widthPx += endDayOffsetPx;
+        }
+        
+        return [{ left: leftPx, width: widthPx }];
+    };
+
+    // --- Tạo header dựa trên viewType ---
+    const headerItems = useMemo(() => {
+        if (!start || !end || viewType === 'day') return [];
+        const result = [];
+
+        if (viewType === 'week') {
+            const totalDays = Math.ceil((end - start) / msPerDay) + 1;
+            const numWeeks = Math.floor(totalDays / 7);
+            const cellWidth = 100 / numWeeks;
+            for (let i = 0; i < numWeeks; i++) {
+                const weekStart = new Date(start.getTime() + i * 7 * msPerDay);
+                const weekEnd = new Date(weekStart.getTime() + 6 * msPerDay);
+                result.push({
+                    label: `Tuần ${i + 1} (${String(weekStart.getDate()).padStart(2, '0')}/${String(weekStart.getMonth() + 1).padStart(2, '0')} - ${String(weekEnd.getDate()).padStart(2, '0')}/${String(weekEnd.getMonth() + 1).padStart(2, '0')})`,
+                    left: `${i * cellWidth}%`,
+                    width: `${cellWidth}%`,
+                });
+            }
+            return result;
+        }
+
+        // viewType === 'month' - Hiển thị theo tháng lịch
+        let currentDate = new Date(start.getFullYear(), start.getMonth(), 1);
+        let monthIdx = 0;
+        const numMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth()) + 1;
+        const cellWidth = 100 / numMonths;
+        while (currentDate <= end) {
+            result.push({
+                label: `Tháng ${String(currentDate.getMonth() + 1).padStart(2, '0')}, ${currentDate.getFullYear()}`,
+                left: `${monthIdx * cellWidth}%`,
+                width: `${cellWidth}%`,
+            });
+            currentDate = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 1);
+            monthIdx++;
+        }
         return result;
-    }, [start, end]);
+    }, [start, end, viewType]);
 
     // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
     const levelColors = [
@@ -375,29 +552,63 @@ export const GanttTimeline = ({
 
             {/* --- Timeline header (scroll ngang) --- */}
             <div className="gantt-header" ref={headerRef}>
-                {!showDetailView && (
+                {!showDetailView && viewType === 'month' && (
                     <div className="month-header">
-                        {months.map((m, idx) => (
+                        {headerItems.map((item, idx) => (
                             <div
                                 key={idx}
                                 className="month-cell"
-                                style={{ left: `${m.left}px`, width: `${m.width}px` }}
+                                style={{ left: item.left, width: item.width }}
                             >
-                                {m.label}
+                                {item.label}
                             </div>
                         ))}
                     </div>
                 )}
 
-                <div className="timeline-header">
-                    {days.map((day) => (
-                        <div
-                            key={day.date.toISOString()}
-                            className={`day-cell ${day.isWeekend ? 'weekend' : ''}`}
-                        >
-                            {String(day.day).padStart(2, '0')}
-                        </div>
-                    ))}
+                <div className="timeline-header" style={{
+                    display: 'flex',
+                    width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%'
+                }}>
+                    {viewType === 'day' ? (
+                        days.map((day) => (
+                            <div
+                                key={day.date.toISOString()}
+                                className={`day-cell ${day.isWeekend ? 'weekend' : ''}`}
+                            >
+                                {String(day.day).padStart(2, '0')}
+                            </div>
+                        ))
+                    ) : (
+                        days.map((item, idx) => {
+                            let displayText = item.month;
+                            if (item.type === 'week') {
+                                displayText = item.displayWeek;
+                            } else if (item.type === 'month') {
+                                const startDay = String(item.monthStart.getDate()).padStart(2, '0');
+                                const startMonth = String(item.monthStart.getMonth() + 1).padStart(2, '0');
+                                const endDay = String(item.monthEnd.getDate()).padStart(2, '0');
+                                const endMonth = String(item.monthEnd.getMonth() + 1).padStart(2, '0');
+                                displayText = `${startDay}/${startMonth} - ${endDay}/${endMonth}`;
+                            }
+                            const monthWidths = Array.isArray(cellWidthPercent) ? cellWidthPercent : [cellWidthPercent];
+                            const width = monthWidths[idx] || cellWidthPercent;
+                            return (
+                                <div
+                                    key={idx}
+                                    className="day-cell"
+                                    style={{ 
+                                        width: viewType === 'month' ? `${width}%` : viewType === 'week' ? '150px' : 'auto',
+                                        flex: viewType === 'month' ? 'none' : viewType === 'week' ? 'none' : '1 1 0',
+                                        minWidth: viewType === 'month' ? '100px' : '0',
+                                        textAlign: 'center'
+                                    }}
+                                >
+                                    {displayText}
+                                </div>
+                            );
+                        })
+                    )}
                 </div>
             </div>
 
@@ -412,24 +623,44 @@ export const GanttTimeline = ({
                         left: 0,
                         right: 0,
                         display: 'flex',
-                        width: 'max-content',
+                        width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%',
                         zIndex: 0,
                     }}
                 >
-                    {days.map((day) => (
-                        <div
-                            key={`bg-${day.date.toISOString()}`}
-                            style={{
-                                minWidth: '40px',
-                                width: '40px',
-                                height: '100%',
-                                borderRight: '1px solid #e5e7eb',
-                                backgroundColor: day.isWeekend
-                                    ? 'rgba(217, 217, 217, 0.3)'
-                                    : 'transparent',
-                            }}
-                        />
-                    ))}
+                    {viewType === 'day' ? (
+                        days.map((day) => (
+                            <div
+                                key={`bg-${day.date.toISOString()}`}
+                                style={{
+                                    minWidth: '40px',
+                                    width: '40px',
+                                    height: '100%',
+                                    borderRight: '1px solid #e5e7eb',
+                                    backgroundColor: day.isWeekend
+                                        ? 'rgba(217, 217, 217, 0.3)'
+                                        : 'transparent',
+                                }}
+                            />
+                        ))
+                    ) : (
+                        days.map((item, idx) => {
+                            const monthWidths = Array.isArray(cellWidthPercent) ? cellWidthPercent : [cellWidthPercent];
+                            const width = monthWidths[idx] || cellWidthPercent;
+                            return (
+                                <div
+                                    key={idx}
+                                    style={{
+                                        width: viewType === 'month' ? `${width}%` : viewType === 'week' ? '150px' : 'auto',
+                                        flex: viewType === 'month' ? 'none' : viewType === 'week' ? 'none' : '1 1 0',
+                                        minWidth: viewType === 'month' ? '100px' : '0',
+                                        height: '100%',
+                                        borderRight: '1px solid #e5e7eb',
+                                        backgroundColor: 'transparent',
+                                    }}
+                                />
+                            );
+                        })
+                    )}
                 </div>
                 {/* Rows with tasks */}
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
@@ -437,6 +668,17 @@ export const GanttTimeline = ({
                         const chunks = getTaskChunks(node);
                         const hasFullInfo = node?.task?.assignee;
                         const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
+                        
+                        if (!chunks || chunks.length === 0) {
+                            return (
+                                <div
+                                    key={node.id}
+                                    className="gantt-row"
+                                    style={{ height: `${rowHeight}px`, position: 'relative' }}
+                                />
+                            );
+                        }
+                        
                         return (
                             <div
                                 key={node.id}
@@ -479,8 +721,8 @@ export const GanttTimeline = ({
                                                 }
                                             }}
                                             style={{
-                                                left: `${chunk.left}px`,
-                                                width: `${chunk.width}px`,
+                                                left: typeof chunk.left === 'string' ? chunk.left : `${chunk.left}px`,
+                                                width: typeof chunk.width === 'string' ? chunk.width : `${chunk.width}px`,
                                                 background: getBackgroundColor(node),
                                                 opacity: 1,
                                                 display: 'flex',
@@ -530,7 +772,7 @@ export const GanttTimeline = ({
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
-                                                    fontSize: generateClamp(10),
+                                                    fontSize: generateClamp(12),
                                                     flex: 1,
                                                     color: '#515E71',
                                                     marginLeft: generateClamp(13),
