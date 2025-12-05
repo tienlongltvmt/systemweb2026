@@ -367,20 +367,20 @@
                                 <th width="15%">Phê duyệt</th>
                                 <th width="35%">Nội dung cho ý kiến/thẩm định</th>
                             </tr>
-                            <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
-                                <t t-set="dept" t-value="group[0]"/>
-                                <t t-set="dept_steps" t-value="group[1]"/>
-                                <t t-foreach="dept_steps" t-as="step">
+                            <t t-foreach="dept_steps" t-as="step">
+                                <!-- Ưu tiên lấy code từ action_change_status (khi Leader Từ chối/Đồng ý) -->
+                                <t t-set="action_status" t-value="step.action_change_status_ids.filtered(lambda x: x.action_type in ['action_approved_request_request', 'action_refuse_request_request', 'action_refuse_after_approved_request_request', 'action_save_request_request'])[:1]"/>
+                                <t t-set="code" t-value="action_status.action_type.replace('action_', '').replace('_request_request', '') if action_status else step.get_style_by_status().get('code')"/>
+
+                                <!-- Bỏ qua các trạng thái không cần hiển thị -->
+                                <t t-if="code not in ['need_receive', 'started', 'doing', 'waiting_done']">
                                     <tr>
                                         <t t-if="step_index == 0">
                                             <td t-att-rowspan="len(dept_steps)"><span t-field="dept.name"/></td>
                                         </t>
                                         <td><span t-field="step.user_id"/></td>
                                         <td>
-                                            <t t-set="status" t-value="step.get_style_by_status()" />
-                                            <t t-set="code" t-value="status.get('code')" />
-
-                                            <t t-if="code == 'approved_request_request'">
+                                            <t t-if="code == 'approved_request_request' or code == 'closed'">
                                                 Đồng ý
                                             </t>
                                             <t t-elif="code == 'refuse_request_request'">
@@ -392,33 +392,22 @@
                                             <t t-elif="code == 'refuse_after_approved_request_request'">
                                                 Hủy sau duyệt
                                             </t>
-                                            <t t-elif="code == 'closed'">
-                                                 Đồng ý
-                                            </t>
-                                            <t t-elif="code == 'draft'">
-                                                Bản nháp
-                                            </t>
-                                            <t t-elif="code == 'need_receive'">
-                                                Cần tiếp nhận
-                                            </t>
-                                            <t t-elif="code == 'started'">
-                                                Chờ tiếp nhận
-                                            </t>
                                             <t t-else="">
-                                                <!-- Các trạng thái đang xử lý, chờ duyệt... -->
                                                 Đang xử lý
                                             </t>
                                         </td>
                                         <td>
-                                            <t t-if="o.status != 'closed'">
-                                                <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                            <t t-if="action_status and not o.check_is_html_empty(action_status.reason)">
+                                                <span t-esc="action_status.reason" t-options="{'widget': 'html'}"/>
                                             </t>
-                                            <t t-else="">
-                                                <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                            <t t-elif="not o.check_is_html_empty(step.done_reason)">
+                                                <span t-field="step.done_reason" widget="html"/>
+                                            </t>
+                                            <t t-elif="not o.check_is_html_empty(step.wait_done_reason)">
+                                                <span t-field="step.wait_done_reason" widget="html"/>
+                                            </t>
+                                            <t t-elif="not o.check_is_html_empty(step.reason_reject)">
+                                                <span t-field="step.reason_reject" widget="html"/>
                                             </t>
                                         </td>
                                     </tr>
