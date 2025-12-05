@@ -33,3 +33,5 @@ from . import kpi_assessment_kpi_month_item
 from . import kpi_assessment_kpi_month_item_round
 from . import kpi_assessment_month_main
 from . import kpi_assessment_month_round
+from . import kpi_masterdata_working_hours_standard
+from . import hr_employee
