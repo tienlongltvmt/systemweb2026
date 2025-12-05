@@ -362,6 +362,9 @@ class KPIAssessmentMonthMain(models.Model):
                         item.employee_id.department_id.id] = {
                         item.employee_id.id: item_data
                     }
+                else:
+                    if item.employee_id.id not in department_employee_data[item.employee_id.department_id.id]:
+                        department_employee_data[item.employee_id.department_id.id][item.employee_id.id] = item_data
                 if item.kpi_id.kpi_category_id.category_type == 'professional':
                     department_employee_data[item.employee_id.department_id.id][
                         item.employee_id.id]['kpi_data']['professional'].append(
