@@ -26,7 +26,7 @@ class RequestCategory(models.Model):
         domain = [('id', 'in', category_ids)]
         keyword = filter_conditions.get('keyword', False)
         if keyword:
-            domain = ['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())]
+            domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
         records = self.search(domain, order=sort)
         data = []
         for r in records:
