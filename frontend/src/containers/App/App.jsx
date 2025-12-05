@@ -1,5 +1,5 @@
 import React, { useEffect,useState } from 'react';
-import { BrowserRouter, Route, Switch,Redirect } from 'react-router-dom';
+import { BrowserRouter, Route, Switch,Redirect, useLocation } from 'react-router-dom';
 import { Slide, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import ThemeRoute from '@constants/Theme';
@@ -28,49 +28,9 @@ import { useMsal } from '@azure/msal-react';
 import LoadingPageComponent from '@helpers/LoadingPageComponent';
 
 const store = configureStore();
-function App() {
-    const { instance } = useMsal();
-    const [isLoading, setIsLoading] = useState(true);
 
-    const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
-
-    // notice - hide function temporarily
-    // const getToken = async () => {
-    //     if(!isIOS){
-    //         try {
-    //             const messaging = firebase.messaging();
-    //             const token = await messaging.getToken();
-    //             setTokenFireBase(token);
-    //         } catch (error) {
-    //             console.error(error);
-    //         }
-    //     }
-    // };
-    // React.useEffect(()=>{
-    //     getToken();
-    // },[]);
-
-    useEffect(() => {
-        const initMsal = async () => {
-            try {
-                const response = await instance.handleRedirectPromise();
-                if (response && response.account) {
-                    instance.setActiveAccount(response.account);
-                } else {
-                    const currentAccounts = instance.getAllAccounts();
-                    if (currentAccounts.length > 0) {
-                        instance.setActiveAccount(currentAccounts[0]);
-                    }
-                }
-            } catch (err) {
-                console.error('MSAL init error:', err);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        initMsal();
-    }, [instance]);
-
+function AppContent() {
+    const location = useLocation();
 
     useEffect(() => {
         const skipPaths = [
@@ -79,9 +39,14 @@ function App() {
             '/request/department-report',
             '/request/personal-review',
             '/request/kpi-review',
+            '/request/create-employee-assign-config'
         ];
 
-        if (skipPaths.includes(window.location.pathname)) return;
+        const shouldSkip = skipPaths.some(path => {
+            const pathname = location.pathname;
+            return pathname.startsWith(path) && pathname !== path;
+        });
+        if (shouldSkip) return;
 
         const baseWidth = 1920;
         const minWidth = 1024;
@@ -131,7 +96,54 @@ function App() {
             document.body.style.transform = '';
             document.body.style.transformOrigin = '';
         };
-    }, []);
+    }, [location.pathname]); // Chạy lại mỗi khi pathname thay đổi
+
+    return null;
+}
+
+function App() {
+    const { instance } = useMsal();
+    const [isLoading, setIsLoading] = useState(true);
+
+    const ADMIN_ROUTES_TEMP = [...ADMIN_ROUTES];
+
+    // notice - hide function temporarily
+    // const getToken = async () => {
+    //     if(!isIOS){
+    //         try {
+    //             const messaging = firebase.messaging();
+    //             const token = await messaging.getToken();
+    //             setTokenFireBase(token);
+    //         } catch (error) {
+    //             console.error(error);
+    //         }
+    //     }
+    // };
+    // React.useEffect(()=>{
+    //     getToken();
+    // },[]);
+
+    useEffect(() => {
+        const initMsal = async () => {
+            try {
+                const response = await instance.handleRedirectPromise();
+                if (response && response.account) {
+                    instance.setActiveAccount(response.account);
+                } else {
+                    const currentAccounts = instance.getAllAccounts();
+                    if (currentAccounts.length > 0) {
+                        instance.setActiveAccount(currentAccounts[0]);
+                    }
+                }
+            } catch (err) {
+                console.error('MSAL init error:', err);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+        initMsal();
+    }, [instance]);
+
 
     const renderAdminRoutes = () => {
         const xhtml = ADMIN_ROUTES_TEMP.map((route) => (
@@ -183,6 +195,7 @@ function App() {
     return (
         <Provider store={store}>
             <BrowserRouter>
+                <AppContent />
                 <ThemeProvider theme={ThemeRoute}>
                     <CssBaseline/>
                     <ToastContainer

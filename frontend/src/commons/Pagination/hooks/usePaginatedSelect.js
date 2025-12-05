@@ -114,6 +114,9 @@ const usePaginatedSelect = ({
             if (append) {
                 setIsLoadingMore(true);
             } else {
+                // Clear options ngay khi bắt đầu search/load mới để tránh hiển thị data cũ
+                optionsRef.current = [];
+                setOptions([]);
                 setIsLoading(true);
                 setIsSearching(Boolean(term));
             }
