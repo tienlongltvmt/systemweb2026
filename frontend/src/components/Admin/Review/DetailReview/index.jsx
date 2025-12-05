@@ -1275,11 +1275,13 @@ export default function DetailReview() {
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
                     departmentInfo: {
-                        department_id: reqAssignData.department_id,
-                        department_name: reqAssignData.department_name,
-                        department_code: reqAssignData.department_code,
-                        yearly_period_year: reqAssignData.yearly_period_year,
+                        department_id: reqAssignData?.departmentInfo?.department_id,
+                        department_name: reqAssignData?.departmentInfo?.department_name,
+                        department_code: reqAssignData?.departmentInfo?.department_code,
+                        yearly_period_year: reqAssignData?.departmentInfo?.yearly_period_year,
                     },
+                    kpi_plan_id: reqAssignData?.kpi_plan_id,
+                    kpi_employee_id: reqAssignData?.kpi_employee_id,
                 },
             });
         }
