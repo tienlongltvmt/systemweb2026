@@ -154,6 +154,8 @@ export default function RequestAssignList() {
                         department_code,
                         yearly_period_year,
                         yearly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
                     });
                     break;
                 case 2:
@@ -167,6 +169,8 @@ export default function RequestAssignList() {
                         department_code,
                         yearly_period_year,
                         yearly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
                     });
                     break;
                 case 3: {
@@ -218,6 +222,8 @@ export default function RequestAssignList() {
             department_name: null,
             department_code: null,
             yearly_period_year: null,
+            kpi_plan_id: null,
+            kpi_employee_id: null,
         });
         setOpenSelectYearModal(true);
     };
@@ -235,6 +241,8 @@ export default function RequestAssignList() {
                     yearly_period_year: paramUrlEdit.yearly_period_year,
                     yearly_period_description: paramUrlEdit.yearly_period_description,
                 },
+                kpi_plan_id: paramUrlEdit.kpi_plan_id,
+                kpi_employee_id: paramUrlEdit.kpi_employee_id,
             },
         });
     };
@@ -262,6 +270,8 @@ export default function RequestAssignList() {
             department_name: event.department_id.name,
             department_code: event.department_id.code,
             yearly_period_year: event.yearly_period_id.year,
+            kpi_plan_id: event.kpi_plan_id,
+            kpi_employee_id: event.kpi_employee_id,
         });
 
         history.push({
@@ -275,6 +285,8 @@ export default function RequestAssignList() {
                     department_code: event.department_id.code,
                     yearly_period_year: event.yearly_period_id.year,
                 },
+                kpi_plan_id: event.kpi_plan_id,
+                kpi_employee_id: event.kpi_employee_id,
             },
         });
     };

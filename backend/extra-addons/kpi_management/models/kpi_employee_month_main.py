@@ -344,12 +344,15 @@ class KPIAssignEmployeeMonthMain(models.Model):
         self.item_ids.mapped('employee_id.job_id')
 
         kpi_details_data = {}  # cache kpi detail data
-        kpi_assign_ratio_data = {}  # cache kpi assign_ratio
+        kpi_assign_ratio_data = {}  # cache trọng số ở bảng giao KPI đơn vị
+        kpi_assign_amount_data = {}  # cache giá trị ở bảng giao KPI đơn vị
 
         if self.kpi_assign_id:
             for kpi_assign_item in self.kpi_assign_id.item_ids:
                 if kpi_assign_item.kpi_id.id not in kpi_assign_ratio_data:
                     kpi_assign_ratio_data[kpi_assign_item.kpi_id.id] = kpi_assign_item.assign_ratio
+                if kpi_assign_item.kpi_id.id not in kpi_assign_amount_data:
+                    kpi_assign_amount_data[kpi_assign_item.kpi_id.id] = kpi_assign_item.amount
 
         items_data = []
         for item in self.item_ids:
@@ -358,6 +361,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 kpi_details_data[kpi_id] = item.kpi_id.get_detail()
                 # Trọng số lấy từ Bảng giao chỉ tiêu đơn vị
                 kpi_details_data[kpi_id]['ratio'] = kpi_assign_ratio_data.get(kpi_id, 0)
+                kpi_details_data[kpi_id]['amount'] = kpi_assign_amount_data.get(kpi_id, 0)
             items_data.append({
                 'id': item.id or 0,
                 'kpi_id': kpi_details_data[kpi_id],

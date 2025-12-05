@@ -547,13 +547,6 @@ class KpiObjectiveYearMain(models.Model):
                     data[record.monthly_period_id.id] = record.id
         return data
 
-    def validate_duplicate_data(self, year, department_id):
-        exist_record = self.search_count([('year', '=', year),
-                                          ('department_id', '=', department_id),
-                                          ('state', '!=', 'inactive')])
-        if exist_record > 0:
-            raise ValidationError('Trùng dữ liệu mục tiêu!')
-
     # Áp dụng mục tiêu năm cho mục tiêu tháng
     def apply_objective_year_for_month(self, objective_year_id, months):
         if not objective_year_id or not months:

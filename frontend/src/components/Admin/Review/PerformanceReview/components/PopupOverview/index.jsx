@@ -1,21 +1,23 @@
 import React from 'react';
-import { Dialog, DialogContent, DialogTitle, IconButton } from '@material-ui/core';
+import { Dialog, DialogContent, IconButton } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
 import './index.scss';
-import { kpiPopupDetailData } from '../../KPIReview/mockData';
 
-export default function PopupOverview({ isOpen, onClose }) {
-    const { columns, rows } = kpiPopupDetailData;
-    
-    const fixedColumns = [
-        { key: 'kpiName', label: 'Chỉ tiêu' },
-        { key: 'total', label: '% Hoàn thành' },
-        ...columns.filter(col => col.key !== 'kpiName' && col.key !== 'total')
-    ];
-    
-    const employeeColumnsCount = fixedColumns.length - 2;
-    const gridStyle = {
-        gridTemplateColumns: `minmax(300px, 25%) 130px repeat(${employeeColumnsCount}, 0.8fr)`,
+export default function PopupOverview({ isOpen, onClose, data }) {
+    const columns = data?.columns || [];
+    const rows = data?.rows || [];
+    const hasData = columns.length > 0 && rows.length > 0;
+    const firstColumnWidth = 320;
+    const secondColumnWidth = 140;
+
+    const formatCellValue = (colKey, value) => {
+        if (colKey === 'kpiName') {
+            return value || '--';
+        }
+        if (value === null || value === undefined || value === '') {
+            return '--';
+        }
+        return `${value}%`;
     };
 
     return (
@@ -37,41 +39,68 @@ export default function PopupOverview({ isOpen, onClose }) {
                         <Close />
                     </IconButton>
                 </div>
-                <div className='kpi-popup-detail' style={gridStyle}>
-                    {/* --- RENDER HEADER --- */}
-                    {fixedColumns.map((col, index) => (
-                        <div
-                            key={col.key}
-                            className={`grid-header ${
-                                col.key === 'kpiName' ? 'text-left' : 'text-center'
-                            }`}
-                        >
-                            <span>{col.label}</span>
-                        </div>
-                    ))}
+                {hasData ? (
+                    <div className='kpi-popup-scroll'>
+                        <table className='kpi-popup-table'>
+                            <thead>
+                                <tr>
+                                    {columns.map((col, index) => {
+                                        const isFirst = index === 0;
+                                        const isSecond = index === 1;
+                                        const stickyClass = isFirst || isSecond ? 'sticky-col' : '';
+                                        const stickyStyle = isFirst
+                                            ? { left: 0, minWidth: firstColumnWidth, maxWidth: firstColumnWidth }
+                                            : isSecond
+                                            ? { left: firstColumnWidth, minWidth: secondColumnWidth, maxWidth: secondColumnWidth }
+                                            : {};
 
-                    {/* --- RENDER ROWS --- */}
-                    {rows.map((row, rowIndex) => (
-                        <React.Fragment key={row.id}>
-                            {fixedColumns.map((col) => {
-                                const cellValue = row[col.key];
-                                const displayValue =
-                                    col.key === 'kpiName' ? cellValue : `${cellValue}%`;
+                                        return (
+                                            <th
+                                                key={col.key}
+                                                className={`header-cell ${col.key === 'kpiName' ? 'text-left' : 'text-center'} ${stickyClass}`}
+                                                style={stickyStyle}
+                                            >
+                                                {col.label}
+                                            </th>
+                                        );
+                                    })}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((row) => (
+                                    <tr key={row.id}>
+                                        {columns.map((col, index) => {
+                                            const cellValue = formatCellValue(col.key, row[col.key]);
+                                            const isFirst = index === 0;
+                                            const isSecond = index === 1;
+                                            const stickyClass = isFirst || isSecond ? 'sticky-col' : '';
+                                            const stickyStyle = isFirst
+                                                ? { left: 0, minWidth: firstColumnWidth, maxWidth: firstColumnWidth }
+                                                : isSecond
+                                                ? { left: firstColumnWidth, minWidth: secondColumnWidth, maxWidth: secondColumnWidth }
+                                                : {};
 
-                                let cellClass = 'grid-cell';
-                                if (col.key === 'kpiName') cellClass += ' kpi-name';
-                                if (col.key === 'total') cellClass += ' total-value';
-                                if (col.key !== 'kpiName') cellClass += ' text-center';
+                                            let cellClass = 'body-cell';
+                                            if (col.key === 'kpiName') cellClass += ' kpi-name';
+                                            if (col.key === 'total') cellClass += ' total-value';
+                                            if (col.key !== 'kpiName') cellClass += ' text-center';
 
-                                return (
-                                    <div key={`${row.id}-${col.key}`} className={cellClass}>
-                                        {displayValue}
-                                    </div>
-                                );
-                            })}
-                        </React.Fragment>
-                    ))}
-                </div>
+                                            return (
+                                                <td key={`${row.id}-${col.key}`} className={`${cellClass} ${stickyClass}`} style={stickyStyle}>
+                                                    {cellValue}
+                                                </td>
+                                            );
+                                        })}
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                ) : (
+                    <div style={{ textAlign: 'center', padding: '16px 0', color: '#6B7280' }}>
+                        Không có dữ liệu tổng quan
+                    </div>
+                )}
             </DialogContent>
         </Dialog>
     );
