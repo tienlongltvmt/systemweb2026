@@ -699,12 +699,48 @@ const TableTargetAllocation = forwardRef(
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
-                        style={{ color: '#677383', fontSize: '12px' }}
+                        style={{ 
+                            color: '#677383', 
+                            fontSize: '12px',
+                            maxWidth: '103px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        title='Mục tiêu / chỉ tiêu'
                     >
                         Mục tiêu / chỉ tiêu
                     </TypographySystem>
 
-                    <Box width={228}>
+                    <Box 
+                        width={228}
+                        title='Từ khoá tìm kiếm'
+                        sx={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            display: 'block',
+                            '& .MuiInputBase-root': {
+                            overflow: 'hidden',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& .MuiInputBase-input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            }
+                        }}
+                    >
                         <InputSearchComponent
                             isNoLabel
                             placeholder='Từ khoá tìm kiếm'
@@ -754,12 +790,48 @@ const TableTargetAllocation = forwardRef(
                     <TypographySystem
                         variant='contentMedium'
                         tag='p'
-                        style={{ color: '#677383', fontSize: '12px' }}
+                        style={{ 
+                            color: '#677383', 
+                            fontSize: '12px',
+                            maxWidth: '192px',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        title='Tìm kiếm nhân sự để giao chỉ tiêu'
                     >
                         Tìm kiếm nhân sự để giao chỉ tiêu
                     </TypographySystem>
 
-                    <Box width={228}>
+                    <Box
+                        width={228}
+                        title='Tên hoặc email nhân viên'
+                        sx={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            display: 'block',
+                            '& .MuiInputBase-root': {
+                            overflow: 'hidden',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& .MuiInputBase-input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            },
+                            '& input': {
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                            width: '100%',
+                            minWidth: 0,
+                            }
+                        }}
+                        >
                         <InputSearchComponent
                             isNoLabel
                             placeholder='Tên hoặc email nhân viên'

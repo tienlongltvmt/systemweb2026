@@ -1,27 +1,20 @@
-@function generateClamp($value) {
-  $min: $value * 0.5;
-  $mid: calc(100vw * #{$value} / 1920);
-  $max: $value;
-  @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .kpi-popup-detail {
   display: grid;
   width: 100%;
-  max-width: generateClamp(1321);
+  max-width: 1321px;
   background: white;
-  border-radius: generateClamp(20);
+  border-radius: 20px;
   overflow: hidden;
   font-family: 'Inter', sans-serif;
 
   .grid-header,
   .grid-cell {
-    padding: generateClamp(12) generateClamp(16);
+    padding: 12px 16px;
     display: flex;
     align-items: center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     word-wrap: break-word;
-    font-size: generateClamp(14);
+    font-size: 14px;
     line-height: 1.5;
 
     &:last-child {
@@ -44,25 +37,25 @@
     background-color: #fff;
     color: black;
     font-weight: 600;
-    font-size: generateClamp(14);
-    min-height: generateClamp(60);
+    font-size: 14px;
+    min-height: 60px;
   }
 
   // --- Cells ---
   .grid-cell {
     color: black;
     font-weight: 400;
-    min-height: generateClamp(50);
+    min-height: 50px;
 
     &.kpi-name {
       color: #005FAF;
       font-weight: 500;
-      font-size: generateClamp(14);
+      font-size: 14px;
     }
 
     &.total-value {
       font-weight: 600;
-      font-size: generateClamp(16);
+      font-size: 16px;
     }
   }
 }
