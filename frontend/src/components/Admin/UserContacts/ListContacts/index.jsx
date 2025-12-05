@@ -62,6 +62,12 @@ const CardItemView = (props) => {
     
 
     const onViewDetail = () => {
+        // Kiểm tra id có tồn tại không
+        if (!id) {
+            console.warn('Contact ID is missing, cannot open detail page');
+            return;
+        }
+
         const selected = Array.isArray(selectedDepartments)
             ? selectedDepartments
             : selectedDepartments
@@ -74,7 +80,7 @@ const CardItemView = (props) => {
         let url = '';
 
         if (selectedId.length > 0) {
-            selectedId.forEach(id => params.append('selectedId', id));
+            selectedId.forEach(selectedIdItem => params.append('selectedId', selectedIdItem));
             url = `${PATH_ROUTE.userContacts}/${id}?${params.toString()}`;
         } else {
             url = `${PATH_ROUTE.userContacts}/${id}`;
