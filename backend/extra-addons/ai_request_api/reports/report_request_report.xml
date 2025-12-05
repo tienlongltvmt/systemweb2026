@@ -370,58 +370,57 @@
                             <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
                                 <t t-set="dept" t-value="group[0]"/>
                                 <t t-set="dept_steps" t-value="group[1]"/>
-                                <t t-foreach="dept_steps" t-as="step">
-                                    <tr>
-                                        <t t-if="step_index == 0">
-                                            <td t-att-rowspan="len(dept_steps)"><span t-field="dept.name"/></td>
-                                        </t>
-                                        <td><span t-field="step.user_id"/></td>
-                                        <td>
-                                            <t t-set="status" t-value="step.get_style_by_status()" />
-                                            <t t-set="code" t-value="status.get('code')" />
 
-                                            <t t-if="code == 'approved_request_request'">
-                                                Đồng ý
+                                <!-- Đếm số step hợp lệ để tính rowspan -->
+                                <t t-set="valid_step_count" t-value="0"/>
+                                <t t-foreach="dept_steps" t-as="temp_step">
+                                    <t t-set="temp_status" t-value="temp_step.get_style_by_status()"/>
+                                    <t t-set="temp_code" t-value="temp_status.get('code')"/>
+                                    <t t-if="temp_code not in ['need_receive', 'started']">
+                                        <t t-set="valid_step_count" t-value="valid_step_count + 1"/>
+                                    </t>
+                                </t>
+
+                                <!-- Biến đếm để xác định row đầu tiên -->
+                                <t t-set="first_valid_row" t-value="True"/>
+
+                                <t t-foreach="dept_steps" t-as="step">
+                                    <t t-set="status" t-value="step.get_style_by_status()"/>
+                                    <t t-set="code" t-value="status.get('code')"/>
+
+                                    <!-- Chỉ render row nếu không phải need_receive hoặc started -->
+                                    <t t-if="code != 'started'">
+                                        <tr>
+                                            <!-- Chỉ in cột department ở row đầu tiên -->
+                                            <t t-if="first_valid_row">
+                                                <td t-att-rowspan="valid_step_count"><span t-field="dept.name"/></td>
+                                                <t t-set="first_valid_row" t-value="False"/>
                                             </t>
-                                            <t t-elif="code == 'refuse_request_request'">
-                                                Từ chối
-                                            </t>
-                                            <t t-elif="code == 'save_request_request'">
-                                                Lưu hồ sơ
-                                            </t>
-                                            <t t-elif="code == 'refuse_after_approved_request_request'">
-                                                Hủy sau duyệt
-                                            </t>
-                                            <t t-elif="code == 'closed'">
-                                                 Đồng ý
-                                            </t>
-                                            <t t-elif="code == 'draft'">
-                                                Bản nháp
-                                            </t>
-                                            <t t-elif="code == 'need_receive'">
-                                                Cần tiếp nhận
-                                            </t>
-                                            <t t-elif="code == 'started'">
-                                                Chờ tiếp nhận
-                                            </t>
-                                            <t t-else="">
-                                                <!-- Các trạng thái đang xử lý, chờ duyệt... -->
-                                                Đang xử lý
-                                            </t>
-                                        </td>
-                                        <td>
-                                            <t t-if="o.status != 'closed'">
-                                                <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                            </t>
-                                            <t t-else="">
-                                                <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                            </t>
-                                        </td>
-                                    </tr>
+
+                                            <td><span t-field="step.user_id"/></td>
+                                            <td>
+                                                <span t-if="code == 'approved_request_request'">Đồng ý</span>
+                                                <span t-elif="code == 'refuse_request_request' or not o.check_is_html_empty(step.reason_reject)">Từ chối</span>
+                                                <span t-elif="code == 'save_request_request'">Lưu hồ sơ</span>
+                                                <span t-elif="code == 'refuse_after_approved_request_request'">Hủy sau duyệt</span>
+                                                <span t-elif="code == 'closed'">Đồng ý</span>
+                                                <span t-elif="code == 'draft'">Bản nháp</span>
+                                                <span t-else="">Đang xử lý</span>
+                                            </td>
+                                            <td>
+                                                <t t-if="o.status != 'closed'">
+                                                    <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                </t>
+                                            </td>
+                                        </tr>
+                                    </t>
                                 </t>
                             </t>
                         </table>

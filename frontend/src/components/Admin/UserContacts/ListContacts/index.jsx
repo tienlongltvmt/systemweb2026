@@ -74,7 +74,7 @@ const CardItemView = (props) => {
         let url = '';
 
         if (selectedId.length > 0) {
-            selectedId.forEach(id => params.append('selectedId', id));
+            selectedId.forEach(selectedIdItem => params.append('selectedId', selectedIdItem));
             url = `${PATH_ROUTE.userContacts}/${id}?${params.toString()}`;
         } else {
             url = `${PATH_ROUTE.userContacts}/${id}`;
