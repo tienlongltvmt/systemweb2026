@@ -229,13 +229,6 @@ export const GanttTimeline = ({
         const { task } = node;
         if (!task) return [];
         
-        // Hiển thị task bar nếu: có assignee, level >= 2, hoặc có children
-        const hasFullInfo = task?.assignee;
-        const hasChildren = node.children && node.children.length > 0;
-        if (!hasFullInfo && node.level < 2 && !hasChildren) {
-            return [];
-        }
-        
         if (!task.startDate || !task.endDate) return [];
         
         const taskStart = new Date(task.startDate);
@@ -260,7 +253,7 @@ export const GanttTimeline = ({
             const startWeekIdx = Math.floor(daysFromStart / 7);
             const startDayInWeek = daysFromStart % 7;
             
-            const daysFromEnd = Math.ceil((effectiveEnd - start) / msPerDay);
+            const daysFromEnd = Math.floor((effectiveEnd - start) / msPerDay) + 1;
             const endWeekIdx = Math.floor((daysFromEnd - 1) / 7);
             const endDayInWeek = (daysFromEnd - 1) % 7;
             

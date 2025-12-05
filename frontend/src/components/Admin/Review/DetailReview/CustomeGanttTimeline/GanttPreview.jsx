@@ -44,7 +44,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
 
     // Lấy start_date và to_date từ kỳ lập kế hoạch
     const periodStart = planPeriod?.start_date ? moment(planPeriod.start_date).startOf('day') : null;
-    const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).endOf('day') : null;
+    const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).startOf('day') : null;
 
     // Helper: Transform requests đệ quy
     const transformRequests = (requests, level = 1, expandedState = {}, monthItemId) => {
@@ -55,32 +55,50 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         return requests.map(request => {
                 const hasChildren = request.children && request.children.length > 0;
                 
-                // Skip if no valid dates and no children
-                if (!request.deadline_date && !request.date_assigned && !hasChildren) return null;
+                // Skip only if no dates AND no children
+                if (!request.date_assigned && !request.deadline_date && !hasChildren) return null;
                 
-                // Start date: Ưu tiên date_assigned, không có thì lấy start_date của kỳ
-                let startDate = request.date_assigned
-                    ? moment(request.date_assigned)
-                    : (periodStart ? periodStart.clone() : moment());
+                // Parse dates
+                const assignedDate = request.date_assigned ? moment(request.date_assigned) : null;
+                const deadlineDate = request.deadline_date ? moment(request.deadline_date) : null;
                 
-                // End date: Ưu tiên deadline_date, không có thì lấy to_date của kỳ
-                let endDate = request.deadline_date
-                    ? moment(request.deadline_date)
-                    : (periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day'));
-                
-                // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
-                const isStartedBeforePeriod = periodStart && 
-                    request.date_assigned && 
-                    moment(request.date_assigned).isBefore(periodStart);
-                
-                // Clamp startDate vào kỳ: nếu < start_date → gán = start_date
-                if (periodStart && startDate.isBefore(periodStart)) {
-                    startDate = periodStart.clone();
+                // Skip if date_assigned is after period end
+                if (periodEnd && assignedDate && assignedDate.isAfter(periodEnd)) {
+                    return null;
                 }
                 
-                // Clamp endDate vào kỳ: nếu > to_date → gán = to_date
-                if (periodEnd && endDate.isAfter(periodEnd)) {
-                    endDate = periodEnd.clone();
+                // Skip if deadline_date is before period start
+                if (periodStart && deadlineDate && deadlineDate.isBefore(periodStart)) {
+                    return null;
+                }
+                
+                // Determine startDate
+                let startDate;
+                if (assignedDate) {
+                    // Nếu date_assigned nằm trong khoảng start-end thì hiển thị từ date_assigned
+                    // Nếu date_assigned nằm trước start thì bắt đầu từ start
+                    startDate = (periodStart && assignedDate.isBefore(periodStart)) 
+                        ? periodStart.clone() 
+                        : assignedDate.clone();
+                } else {
+                    // Không có date_assigned thì bắt đầu từ start
+                    startDate = periodStart ? periodStart.clone() : moment();
+                }
+                
+                // Check xem task có bắt đầu trước kỳ không
+                const isStartedBeforePeriod = periodStart && assignedDate && assignedDate.isBefore(periodStart);
+                
+                // Determine endDate
+                let endDate;
+                if (deadlineDate) {
+                    // Nếu deadline_date nằm trong khoảng start-end thì hiển thị ngày deadline_date
+                    // Nếu deadline_date nằm sau end thì chạy từ date_assigned tới hết end
+                    endDate = (periodEnd && deadlineDate.isAfter(periodEnd)) 
+                        ? periodEnd.clone() 
+                        : deadlineDate.clone();
+                } else {
+                    // Không có deadline_date thì chạy từ date_assigned tới hết end
+                    endDate = periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day');
                 }
                 const task = {
                     taskId: request.taskId,

@@ -859,7 +859,20 @@ export default function DetailReview() {
                             alignItems: 'center',
                         }}
                     >
-                        <Box>{!isCmsType && request.expect_work_result}</Box>
+                        <Box
+                            style={{
+                                overflow: 'hidden',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                flex: 1,
+                                minWidth: 0,
+                                wordBreak: 'break-word'
+                            }}
+                            title={!isCmsType ? request.expect_work_result : ''}
+                        >
+                            {!isCmsType && request.expect_work_result}
+                        </Box>
                         {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
