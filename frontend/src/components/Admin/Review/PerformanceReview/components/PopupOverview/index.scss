@@ -30,6 +30,15 @@
     font-weight: 600;
     color: #000;
     min-height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  thead th.sticky-col {
+    z-index: 11;
   }
 
   tbody td {
