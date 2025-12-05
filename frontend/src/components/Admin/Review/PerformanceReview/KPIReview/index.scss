@@ -1,15 +1,8 @@
-@function generateClamp($value) {
-  $min: $value * 0.5;
-  $mid: calc(100vw * #{$value} / 1920);
-  $max: $value;
-  @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .kpi-review-container {
-  padding: generateClamp(28);
+  padding: 28px;
   background: #fff;
   border-radius: 24px 0 0 24px;
-  height: calc(100vh - #{generateClamp(56)});
+  height: calc(100vh - 56px);
   display: flex;
   flex-direction: column;
 
@@ -17,52 +10,23 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: generateClamp(16);
-    gap: generateClamp(12);
-
-    .report-title {
-      font-size: generateClamp(24);
-      font-weight: 600;
-      color: #151515;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      cursor: pointer;
-      flex: 1;
-      min-width: 0;
-    }
-
-    h5 {
-      font-size: generateClamp(24);
-      font-weight: 600;
-      color: #151515;
-    }
+    padding-bottom: 16px;
+    gap: 12px;
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: generateClamp(12);
-
-      .select-label {
-        font-size: generateClamp(14);
-        font-weight: 500;
-        color: #151515;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        cursor: pointer;
-        max-width: generateClamp(150);
-      }
+      gap: 12px;
 
       .select-field-search {
-        width: generateClamp(200) !important;
+        width: 200px !important;
 
         .MuiOutlinedInput-root {
           background: white;
         }
 
         .MuiFormControl-root {
-          width: generateClamp(200) !important;
+          width: 200px !important;
         }
 
         // Text truncation for select values and placeholders
@@ -100,15 +64,15 @@
       .btn-import {
         display: flex;
         align-items: center;
-        gap: generateClamp(8);
-        padding: generateClamp(8) generateClamp(24);
+        gap: 8px;
+        padding: 8px 24px;
         border-radius: 50px;
-        font-size: generateClamp(14);
+        font-size: 14px;
         font-weight: 500;
         cursor: pointer;
 
         svg {
-          font-size: generateClamp(20);
+          font-size: 20px;
         }
       }
 
@@ -121,14 +85,14 @@
       .btn-import {
         background: transparent;
         color: #005FAF;
-        border: generateClamp(1) solid #005FAF;
+        border: 1px solid #005FAF;
       }
     }
   }
 
   .kpi-review-footer {
-    margin-top: generateClamp(28);
-    padding-top: generateClamp(28);
+    margin-top: 28px;
+    padding-top: 28px;
     border-top: 1px solid #E3E3E3;
     display: flex;
     justify-content: space-between;
@@ -137,14 +101,14 @@
     .footer-summary {
       display: flex;
       flex-direction: column;
-      gap: generateClamp(4);
+      gap: 4px;
 
       p {
-        font-size: generateClamp(16);
+        font-size: 16px;
         color: #000;
 
         strong {
-          font-size: generateClamp(18);
+          font-size: 18px;
           font-weight: 600;
           color: #005FAF;
         }
@@ -153,12 +117,12 @@
 
     .footer-actions {
       display: flex;
-      gap: generateClamp(18);
+      gap: 18px;
 
       button {
-        padding: generateClamp(8) generateClamp(28);
+        padding: 8px 28px;
         border-radius: 50px;
-        font-size: generateClamp(14);
+        font-size: 14px;
         font-weight: 500;
         cursor: pointer;
       }
@@ -172,7 +136,7 @@
       .btn-overview {
         background: transparent;
         color: #005FAF;
-        border: generateClamp(1) solid #005FAF;
+        border: 1px solid #005FAF;
       }
 
       .btn-submit {

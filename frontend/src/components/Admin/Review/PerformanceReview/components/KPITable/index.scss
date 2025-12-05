@@ -31,10 +31,16 @@
         min-width: 0; // Cho phép flex shrink
         overflow: hidden; // Tránh nội dung tràn ra ngoài
         text-overflow: ellipsis; // Hiển thị ... khi quá dài
+        border-right: 1px solid #e3e3e3;
 
         &:first-child {
           justify-content: flex-start;
           padding-left: 0;
+          position: sticky;
+          left: 0;
+          z-index: 20;
+          background: #fff;
+          flex-shrink: 0;
         }
       }
 
@@ -48,7 +54,7 @@
         .group-title {
           padding-top: 21px;
           padding-bottom: 16px;
-          padding-left: 16px;
+          padding-left: 10px;
           font-size: 14px;
           font-weight: 600;
           border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -105,6 +111,31 @@
         padding: 4px;
         margin-left: 12px;
         margin-right: 0;
+        position: sticky;
+        left: 0;
+        z-index: 15;
+        background: inherit;
+        flex-shrink: 0;
+      }
+
+      .department-title,
+      .member-title,
+      .group-title {
+        position: sticky;
+        left: 20px;
+        z-index: 15;
+        background: inherit;
+        padding-right: 12px;
+        flex-shrink: 0;
+        min-width: 300px;
+        max-width: 340px;
+
+        p, span, div {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+        }
       }
 
       p {
@@ -135,6 +166,11 @@
         display: flex;
         align-items: center;
         gap: 9px;
+        left: 0;
+      }
+
+      button {
+        background: transparent;
       }
 
       .department-stats {
@@ -180,6 +216,12 @@
         display: flex;
         align-items: center;
         gap: 9px;
+        background: transparent;
+      }
+
+      button {
+        background: transparent;
+        margin-left: 0;
       }
 
       .member-stats {
@@ -217,6 +259,17 @@
 
     .group-header {
       background: transparent;
+      border-bottom: 1px solid #e3e3e3;
+
+      .group-title {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+
+      button {
+        background: transparent;
+      }
     }
 
     .member-divider {
@@ -243,14 +296,30 @@
         color: #151515;
         min-width: 0; // Cho phép flex shrink
         overflow: hidden; // Tránh nội dung tràn ra ngoài
-        text-overflow: ellipsis; // Hiển thị ... khi quá dài
-        white-space: nowrap; // Không xuống dòng
+
+        // Đảm bảo text bên trong có thể bị truncate
+        > span {
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+          min-width: 0;
+        }
 
         &:first-child {
           text-align: left;
           justify-content: flex-start;
           padding-left: 16px;
           color: #005FAF;
+          position: sticky;
+          left: 0;
+          z-index: 10;
+          background: #fff;
+          flex-shrink: 0;
+
+          > span {
+            text-align: left;
+          }
         }
 
         &:last-child {
