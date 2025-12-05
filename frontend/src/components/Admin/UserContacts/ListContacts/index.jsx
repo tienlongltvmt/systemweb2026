@@ -62,12 +62,6 @@ const CardItemView = (props) => {
     
 
     const onViewDetail = () => {
-        // Kiểm tra id có tồn tại không
-        if (!id) {
-            console.warn('Contact ID is missing, cannot open detail page');
-            return;
-        }
-
         const selected = Array.isArray(selectedDepartments)
             ? selectedDepartments
             : selectedDepartments
