@@ -11,6 +11,9 @@ import {
     TableBody,
     TableRow,
     TableCell,
+    Radio,
+    RadioGroup,
+    FormControlLabel,
 } from '@material-ui/core';
 import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
 import ChevronRightIcon from '@material-ui/icons/ChevronRight';
@@ -108,25 +111,19 @@ const TableTargetAllocation = forwardRef(
         });
     }, [employees, searchEmployee]);
 
-    // Set default value cho checkbox dựa trên is_manager từ API
+    // Set default value cho Radio Role dựa trên is_manager từ API
     useEffect(() => {
         if (employees && employees.length > 0) {
             const currentValues = getValues();
             employees.forEach((emp) => {
                 const empId = emp?.id ?? emp?.code;
-                const managerFieldName = `employee_type_manager_${empId}`;
-                const employeeFieldName = `employee_type_employee_${empId}`;
+                const roleFieldName = `employee_role_${empId}`; // Tên field mới
                 const isManager = Boolean(emp?.is_manager);
 
                 // Chỉ set default value nếu chưa có giá trị
-                if (currentValues[managerFieldName] === undefined) {
-                    if (isManager) {
-                        setValue(managerFieldName, true);
-                        setValue(employeeFieldName, false);
-                    } else {
-                        setValue(managerFieldName, false);
-                        setValue(employeeFieldName, true);
-                    }
+                if (currentValues[roleFieldName] === undefined) {
+                    // Set giá trị là string 'manager' hoặc 'employee'
+                    setValue(roleFieldName, isManager ? 'manager' : 'employee');
                 }
             });
         }
@@ -172,24 +169,23 @@ const TableTargetAllocation = forwardRef(
         const employeeRoleMap = new Map();
         employees?.forEach((emp) => {
             const empId = emp?.id ?? emp?.code;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
+            const roleFieldName = `employee_role_${empId}`; // Dùng field mới
             const jobNormFieldName = `job_norm_${empId}`;
 
-            const isManager = allFormValues[managerFieldName] || false;
-            const isEmployee = allFormValues[employeeFieldName] || false;
+            const roleValue = allFormValues[roleFieldName]; // 'manager' | 'employee'
+            const isManager = roleValue === 'manager';
+            const isEmployee = roleValue === 'employee';
+            
             const jobStandard = allFormValues[jobNormFieldName];
 
-            // Chỉ lưu nếu có tích chọn manager hoặc employee
-            if (isManager || isEmployee) {
-                employeeRoleMap.set(empId, {
-                    job_standard: jobStandard != null && jobStandard !== '' 
-                        ? Number(jobStandard) 
-                        : (isManager ? 0 : 100),
-                    is_manager_kpi: isManager,
-                    is_employee_kpi: isEmployee,
-                });
-            }
+            // Luôn lưu role
+            employeeRoleMap.set(empId, {
+                job_standard: jobStandard != null && jobStandard !== '' 
+                    ? Number(jobStandard) 
+                    : (isManager ? 0 : 100),
+                is_manager_kpi: isManager,
+                is_employee_kpi: isEmployee,
+            });
         });
 
         // Sử dụng listKPI gốc để collect data (không filter)
@@ -360,6 +356,7 @@ const TableTargetAllocation = forwardRef(
             const groupKey = objectiveId;
             const itemKey = kpiId;
             const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+            const roleFieldName = `employee_role_${empId}`;
             const managerFieldName = `employee_type_manager_${empId}`;
             const employeeFieldName = `employee_type_employee_${empId}`;
             const jobNormFieldName = `job_norm_${empId}`;
@@ -492,19 +489,15 @@ const TableTargetAllocation = forwardRef(
 
         employees?.forEach((emp) => {
             const empId = emp?.id ?? emp?.code;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
+            const roleFieldName = `employee_role_${empId}`;
             
-            const isManager = allFormValues[managerFieldName] || false;
-            const isEmployee = allFormValues[employeeFieldName] || false;
+            const roleValue = allFormValues[roleFieldName];
             
             // Hiển thị loại chỉ tiêu
             let displayValue = '';
-            if (isManager && isEmployee) {
-                displayValue = 'Quản lý, Nhân viên';
-            } else if (isManager) {
+            if (roleValue === 'manager') {
                 displayValue = 'Quản lý';
-            } else if (isEmployee) {
+            } else if (roleValue === 'employee') {
                 displayValue = 'Nhân viên';
             }
             
@@ -1233,13 +1226,23 @@ const TableTargetAllocation = forwardRef(
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
+                                    const employeeCode = emp?.code;
+                                    const employeeEmail = emp?.work_email;
+                                    
+                                    let tooltipText = '';
+                                    if (employeeEmail && employeeCode) {
+                                        tooltipText = `${employeeEmail} - ${employeeCode}`;
+                                    } else if (employeeEmail) {
+                                        tooltipText = employeeEmail;
+                                    }
+                                    
                                     return (
                                         <TableCell
                                             key={empId}
                                             className='ta-thead-cell ta-sticky-header'
                                             style={{ minWidth: 180, textAlign: 'center' }}
                                         >
-                                            <Box>
+                                            <Box title={tooltipText}>
                                                 <TypographySystem
                                                     variant='contentMedium'
                                                     tag='p'
@@ -1384,79 +1387,56 @@ const TableTargetAllocation = forwardRef(
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
                                     const isManager = Boolean(emp?.is_manager);
-                                    const managerFieldName = `employee_type_manager_${empId}`;
-                                    const employeeFieldName = `employee_type_employee_${empId}`;
+                                    const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     
                                     return (
                                         <TableCell key={`footer-${empId}`}>
                                             <Box style={{ display: 'flex', justifyContent: 'center', height: '100%' }}>
-                                                <Box className='ta-column-footer-box'>
-                                                    <Controller
-                                                        name={managerFieldName}
-                                                        control={control}
-                                                        defaultValue={isManager}
-                                                        render={({ field }) => {
-                                                            // Ở mode view: chỉ hiển thị nếu được checked
-                                                            if (isViewMode && !field.value) {
-                                                                return null;
-                                                            }
-                                                            return (
-                                                                <Checkbox
-                                                                    label='Quản lý'
-                                                                    showLabel
-                                                                    justifyContent='center'
-                                                                    disabled={isDisabled}
-                                                                    restStyle={{padding: 0}}
-                                                                    checked={field.value || false}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.target.checked;
-                                                                        field.onChange(checked);
-                                                                        // Chọn "Quản lý": bỏ "Nhân viên"
-                                                                        if (checked) {
-                                                                            setValue(
-                                                                                employeeFieldName,
-                                                                                false
-                                                                            );
-                                                                            setValue(jobNormFieldName, 0);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        }}
-                                                    />
-
-                                                    <Controller
-                                                        name={employeeFieldName}
-                                                        control={control}
-                                                        defaultValue={!isManager}
-                                                        render={({ field }) => {
-                                                            // Ở mode view: chỉ hiển thị nếu được checked
-                                                            if (isViewMode && !field.value) {
-                                                                return null;
-                                                            }
-                                                            return (
-                                                                <Checkbox
-                                                                    label='Nhân viên'
-                                                                    showLabel
-                                                                    justifyContent='center'
-                                                                    disabled={isDisabled}
-                                                                    restStyle={{padding: 0}}
-                                                                    checked={field.value || false}
-                                                                    onChange={(e) => {
-                                                                        const checked = e.target.checked;
-                                                                        field.onChange(checked);
-                                                                        // Chọn "Nhân viên": bỏ "Quản lý", định mức 100
-                                                                        if (checked) {
-                                                                            setValue(managerFieldName, false);
-                                                                            setValue(jobNormFieldName, 100);
-                                                                        }
-                                                                    }}
-                                                                />
-                                                            );
-                                                        }}
-                                                    />
-                                                </Box>
+                                                <Controller
+                                                    name={roleFieldName}
+                                                    control={control}
+                                                    defaultValue={isManager ? 'manager' : 'employee'}
+                                                    render={({ field }) => (
+                                                        <RadioGroup
+                                                            {...field}
+                                                            style={{ flexDirection: 'column', alignItems: 'flex-start' }}
+                                                            onChange={(e) => {
+                                                                const val = e.target.value;
+                                                                field.onChange(val);
+                                                                
+                                                                if (val === 'manager') {
+                                                                    setValue(jobNormFieldName, 0);
+                                                                } else {
+                                                                    setValue(jobNormFieldName, 100);
+                                                                }
+                                                            }}
+                                                        >
+                                                            <FormControlLabel
+                                                                value="manager"
+                                                                control={<Radio color="primary" size="small" style={{ padding: 4 }} />}
+                                                                label={
+                                                                    <TypographySystem variant='contentMedium' tag='span'>
+                                                                        Quản lý
+                                                                    </TypographySystem>
+                                                                }
+                                                                disabled={isDisabled}
+                                                                style={{ margin: 0, marginBottom: 4 }}
+                                                            />
+                                                            <FormControlLabel
+                                                                value="employee"
+                                                                control={<Radio color="primary" size="small" style={{ padding: 4 }} />}
+                                                                label={
+                                                                    <TypographySystem variant='contentMedium' tag='span'>
+                                                                        Nhân viên
+                                                                    </TypographySystem>
+                                                                }
+                                                                disabled={isDisabled}
+                                                                style={{ margin: 0 }}
+                                                            />
+                                                        </RadioGroup>
+                                                    )}
+                                                />
                                             </Box>
                                         </TableCell>
                                     );

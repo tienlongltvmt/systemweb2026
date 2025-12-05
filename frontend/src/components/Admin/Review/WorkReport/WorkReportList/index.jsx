@@ -521,12 +521,12 @@ export default function WorkReportList() {
                             const employeeCode = currentVersionData?.employee_id?.code || '';
                             const employeeName = currentVersionData?.employee_id?.name || '';
                             const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
-                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} đã ${statusText}`;
+                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
                         } else if (data.report_type === 'department') {
                             const departmentCode = currentVersionData?.department_id?.code || '';
                             const departmentName = currentVersionData?.department_id?.name || '';
                             const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
-                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} đã ${statusText}`;
+                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
                         }
                         toastFail(message);
                         return;

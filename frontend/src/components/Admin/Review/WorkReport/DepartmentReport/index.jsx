@@ -701,8 +701,8 @@ export default function DepartmentReport() {
             login: userInfo.login,
             params: {
                 submit: isSubmit,
+                upgrade: caseValue === 2 ? true : false,
                 data: {
-                    upgrade: caseValue === 2 ? true : false,
                     employee_id: false,
                     department_id: reportData?.formData?.department_id,
                     report_type: 'department',

@@ -44,9 +44,13 @@ const DetailUserContact = () => {
 
 
     useEffect(() => {
-        if (id && selectedIds?.length > 0) {
+        if (id) {
             const payload = {
-                data: { login, params: { id: +id }, search_department_ids: selectedIds },
+                data: { 
+                    login, 
+                    params: { id: +id }, 
+                    ...(selectedIds?.length > 0 && { search_department_ids: selectedIds })
+                },
                 key: 'hr.employee',
                 method: 'get_contact_info',
             };
