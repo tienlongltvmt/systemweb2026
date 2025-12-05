@@ -315,14 +315,15 @@ const KPIReview = () => {
     // Nếu không hiển thị phần đánh giá, các cột sẽ dàn đều với flex
     // Yêu cầu: các cột từ "Trọng số" tới "% Hoàn thành" và các cột ĐG.Lần 1,2,3... có width bằng nhau
     // Dùng width cố định (px) để tránh layout bị vỡ khi dùng clamp
-    const uniformColWidth = 150;
+    const uniformColWidth = 120;
+    const uniformColWidth2 = 80;
     const baseColumnWidths = showEvaluationSection 
         ? [
             340,   // name (đơn vị/bộ phận/chi tiêu) giữ rộng hơn
-            uniformColWidth,      // weight - Trọng số
-            uniformColWidth,      // target - Chỉ tiêu
-            uniformColWidth,      // value - Giá trị
-            uniformColWidth,      // unit - DVT
+            uniformColWidth2,      // weight - Trọng số
+            uniformColWidth2,      // target - Chỉ tiêu
+            uniformColWidth2,      // value - Giá trị
+            uniformColWidth2,      // unit - DVT
             uniformColWidth,      // progress - Tiến độ CV
             uniformColWidth,      // system - GT Hệ thống
             uniformColWidth,      // actual - GT Thực hiện
@@ -432,7 +433,7 @@ const KPIReview = () => {
         {
             key: 'evaluatedNote',
             label: 'Nội dung đánh giá',
-            width: 320,
+            width: 400,
             isInput: true,
         },
     ] : [];
