@@ -118,6 +118,16 @@ function SelectFieldSearch(props) {
 
     // controlled input value for react-select to enforce external max length
     const [searchInput, setSearchInput] = React.useState('');
+    
+    // Local state để clear options ngay khi đang search (tránh hiển thị data cũ)
+    const [isLocalSearching, setIsLocalSearching] = React.useState(false);
+    
+    // Reset isLocalSearching khi isSearching từ parent thay đổi hoặc khi có data mới
+    React.useEffect(() => {
+        if (!isSearching && dataOption && dataOption.length > 0) {
+            setIsLocalSearching(false);
+        }
+    }, [isSearching, dataOption]);
 
     // Get or create scroll state cho select này
     if (!globalScrollStates.has(name)) {
@@ -425,19 +435,27 @@ function SelectFieldSearch(props) {
                         handleChange && handleChange(val, name);
                         // clear controlled search input after selecting a value
                         setSearchInput('');
+                        setIsLocalSearching(false);
                     }}
-                    options={isSearching ? [] : dataOption}
+                    options={isLocalSearching ? [] : dataOption}
                     inputValue={searchInput}
                     onInputChange={(inputValue, { action }) => {
                         if (action === 'input-change') {
                             const str = typeof inputValue === 'string' ? inputValue : '';
                             const limited = str.slice(0, Number(inputMaxLength) || 0);
                             setSearchInput(limited);
+                            
+                            // Set local searching state ngay lập tức khi user gõ
+                            if (limited.length > 0 && onChangeSearch) {
+                                setIsLocalSearching(true);
+                            }
+                            
                             if (onChangeSearch) {
                                 onChangeSearch({ fieldName: name, inputValue: limited });
                             }
                         } else if (action === 'set-value' || action === 'input-blur' || action === 'menu-close') {
                             setSearchInput('');
+                            setIsLocalSearching(false);
                         }
                     }}
                     onKeyDown={(e) => {
