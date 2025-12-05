@@ -677,6 +677,9 @@ export default function DepartmentReport() {
         // Lấy thông tin đơn vị
         const departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
 
+        // Lấy caseValue từ reportData
+        const caseValue = reportData?.checkResponseData?.case;
+
         // Tạo tên báo cáo theo quy tắc mới: Báo cáo + tên đơn vị + từ + ngày bắt đầu - ngày kết thúc
         let reportName = `Báo cáo ${departmentName}`;
         if (reportPeriodInfo.start_date && reportPeriodInfo.to_date) {
@@ -699,6 +702,7 @@ export default function DepartmentReport() {
             params: {
                 submit: isSubmit,
                 data: {
+                    upgrade: caseValue === 2 ? true : false,
                     employee_id: false,
                     department_id: reportData?.formData?.department_id,
                     report_type: 'department',
