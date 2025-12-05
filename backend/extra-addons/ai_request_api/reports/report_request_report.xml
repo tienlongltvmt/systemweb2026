@@ -380,16 +380,16 @@
                                         </t>
                                         <td><span t-field="step.user_id"/></td>
                                         <td>
-                                            <t t-if="code == 'approved_request_request' or code == 'closed'">
+                                            <t t-if="code == 'approved' or code == 'closed'">
                                                 Đồng ý
                                             </t>
-                                            <t t-elif="code == 'refuse_request_request'">
+                                            <t t-elif="code == 'refuse'">
                                                 Từ chối
                                             </t>
-                                            <t t-elif="code == 'save_request_request'">
+                                            <t t-elif="code == 'save'">
                                                 Lưu hồ sơ
                                             </t>
-                                            <t t-elif="code == 'refuse_after_approved_request_request'">
+                                            <t t-elif="code == 'refuse_after_approved'">
                                                 Hủy sau duyệt
                                             </t>
                                             <t t-else="">
