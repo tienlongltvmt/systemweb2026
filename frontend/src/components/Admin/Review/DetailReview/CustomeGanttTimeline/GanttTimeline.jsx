@@ -139,20 +139,28 @@ export const GanttTimeline = ({
     useEffect(() => {
         const updateWidth = () => {
             if (bodyRef.current) {
-                setContainerWidth(bodyRef.current.offsetWidth);
+                const newWidth = bodyRef.current.offsetWidth;
+                setContainerWidth(newWidth);
             }
         };
+        
         updateWidth();
-        const resizeObserver = new ResizeObserver(updateWidth);
+        
+        const resizeObserver = new ResizeObserver(() => {
+            updateWidth();
+        });
+        
         if (bodyRef.current) {
             resizeObserver.observe(bodyRef.current);
         }
+        
         window.addEventListener('resize', updateWidth);
+        
         return () => {
             resizeObserver.disconnect();
             window.removeEventListener('resize', updateWidth);
         };
-    }, []);
+    }, [bodyRef]);
 
     // đồng bộ cuộn ngang giữa header và body
     useEffect(() => {
@@ -236,7 +244,6 @@ export const GanttTimeline = ({
         const { task } = node;
         if (!task) return [];
         
-        // Return empty if task is outside period (to maintain alignment)
         if (task.isOutsidePeriod) return [];
         
         if (!task.startDate || !task.endDate) return [];
@@ -252,7 +259,7 @@ export const GanttTimeline = ({
 
         if (viewType === 'day') {
             const left = Math.floor((effectiveStart - start) / msPerDay) * 40;
-            const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
+            const width = Math.ceil((effectiveEnd - effectiveStart) / msPerDay) * 40;
             return [{ left, width }];
         }
 
@@ -295,8 +302,8 @@ export const GanttTimeline = ({
             return [{ left, width }];
         }
 
-        // viewType === 'month' - Tính theo pixels dựa trên vị trí ngày trong tháng
-        if (!containerWidth) return [];
+        // viewType === 'month'
+        if (!containerWidth || containerWidth === 0) return [];
         const monthWidths = Array.isArray(cellWidthPercent) ? cellWidthPercent : Array(days.length).fill(cellWidthPercent);
         
         let startMonthIdx = -1;
@@ -304,22 +311,45 @@ export const GanttTimeline = ({
         let startDayOffsetPx = 0;
         let endDayOffsetPx = 0;
         
+        const currentContainerWidth = containerWidth;
+        
         days.forEach((monthItem, idx) => {
             const monthStart = new Date(monthItem.monthStart);
+            monthStart.setHours(0, 0, 0, 0);
             const monthEnd = new Date(monthItem.monthEnd);
-            const monthDays = Math.ceil((monthEnd - monthStart) / msPerDay) + 1;
-            const monthWidthPx = (containerWidth * monthWidths[idx]) / 100;
+            monthEnd.setHours(0, 0, 0, 0);
+            
+            const monthDays = Math.round((monthEnd - monthStart) / msPerDay) + 1;
+            const monthWidthPx = (currentContainerWidth * monthWidths[idx]) / 100;
             const dayWidthPx = monthWidthPx / monthDays;
             
-            if (startMonthIdx === -1 && effectiveStart >= monthStart && effectiveStart <= monthEnd) {
+            const taskStartDate = new Date(effectiveStart);
+            taskStartDate.setHours(0, 0, 0, 0);
+            const taskEndDate = new Date(effectiveEnd);
+            taskEndDate.setHours(0, 0, 0, 0);
+            
+            if (startMonthIdx === -1 && taskStartDate >= monthStart && taskStartDate <= monthEnd) {
                 startMonthIdx = idx;
-                const daysFromMonthStart = Math.floor((effectiveStart - monthStart) / msPerDay);
+                const daysFromMonthStart = Math.round((taskStartDate - monthStart) / msPerDay);
                 startDayOffsetPx = daysFromMonthStart * dayWidthPx;
             }
-            if (effectiveEnd >= monthStart && effectiveEnd <= monthEnd) {
+            if (taskEndDate >= monthStart && taskEndDate <= monthEnd) {
                 endMonthIdx = idx;
-                const daysFromMonthStart = Math.floor((effectiveEnd - monthStart) / msPerDay);
+                const daysFromMonthStart = Math.round((taskEndDate - monthStart) / msPerDay);
                 endDayOffsetPx = (daysFromMonthStart + 1) * dayWidthPx;
+                console.log('Month view calc:', {
+                    taskId: task.id,
+                    monthIdx: idx,
+                    monthStart: monthStart.toISOString().split('T')[0],
+                    monthEnd: monthEnd.toISOString().split('T')[0],
+                    taskStartDate: taskStartDate.toISOString().split('T')[0],
+                    taskEndDate: taskEndDate.toISOString().split('T')[0],
+                    monthDays,
+                    daysFromMonthStart,
+                    dayWidthPx,
+                    endDayOffsetPx,
+                    startDayOffsetPx
+                });
             }
         });
         
@@ -335,7 +365,7 @@ export const GanttTimeline = ({
         
         let leftPx = 0;
         for (let i = 0; i < startMonthIdx; i++) {
-            leftPx += (containerWidth * monthWidths[i]) / 100;
+            leftPx += (currentContainerWidth * monthWidths[i]) / 100;
         }
         leftPx += startDayOffsetPx;
         
@@ -343,10 +373,10 @@ export const GanttTimeline = ({
         if (startMonthIdx === endMonthIdx) {
             widthPx = endDayOffsetPx - startDayOffsetPx;
         } else {
-            const startMonthWidthPx = (containerWidth * monthWidths[startMonthIdx]) / 100;
+            const startMonthWidthPx = (currentContainerWidth * monthWidths[startMonthIdx]) / 100;
             widthPx = startMonthWidthPx - startDayOffsetPx;
             for (let i = startMonthIdx + 1; i < endMonthIdx; i++) {
-                widthPx += (containerWidth * monthWidths[i]) / 100;
+                widthPx += (currentContainerWidth * monthWidths[i]) / 100;
             }
             widthPx += endDayOffsetPx;
         }
