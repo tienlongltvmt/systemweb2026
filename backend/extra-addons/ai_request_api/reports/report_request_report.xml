@@ -389,7 +389,7 @@
                                     <t t-set="code" t-value="status.get('code')"/>
 
                                     <!-- Chỉ render row nếu không phải need_receive hoặc started -->
-                                    <t t-if="code not in ['need_receive', 'started']">
+                                    <t t-if="code != 'started'">
                                         <tr>
                                             <!-- Chỉ in cột department ở row đầu tiên -->
                                             <t t-if="first_valid_row">
