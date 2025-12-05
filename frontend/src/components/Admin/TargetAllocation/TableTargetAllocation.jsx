@@ -974,7 +974,7 @@ const TableTargetAllocation = forwardRef(
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
                                                 const warningValue = item?.amount;
-
+console.log(item, 'item')
                                                 return (
                                                     <TableRow key={itemKey}>
                                                         {/* Tên KPI */}
@@ -1040,7 +1040,7 @@ const TableTargetAllocation = forwardRef(
                                                                 tag='p'
                                                                 style={{ textAlign: 'center' }}
                                                             >
-                                                                {item?.amount}
+                                                                {item?.kpi_id?.amount}
                                                             </TypographySystem>
                                                         </TableCell>
 
