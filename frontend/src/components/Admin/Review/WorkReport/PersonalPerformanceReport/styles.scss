@@ -146,6 +146,32 @@
             }
         }
 
+        .btn-cancel-report {
+            padding: 8px 28px;
+            border-radius: 50px;
+            border: 1px solid #005FAF;
+            font-size: 16px;
+            font-weight: 600;
+            color: #005FAF;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover:not(.disabled) {
+                background: rgba(0, 95, 175, 0.1);
+            }
+
+            &:active:not(.disabled) {
+                background: rgba(0, 95, 175, 0.15);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+        }
+
         .btn-submit {
             padding: 8px 28px;
             border-radius: 50px;
