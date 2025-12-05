@@ -62,13 +62,14 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                 const assignedDate = request.date_assigned ? moment(request.date_assigned) : null;
                 const deadlineDate = request.deadline_date ? moment(request.deadline_date) : null;
                 
-                // Skip if date_assigned is after period end
-                if (periodEnd && assignedDate && assignedDate.isAfter(periodEnd)) {
-                    return null;
-                }
+                // Check if task is completely outside the period
+                const isCompletelyOutside = 
+                    (periodEnd && assignedDate && assignedDate.isAfter(periodEnd)) ||
+                    (periodStart && deadlineDate && deadlineDate.isBefore(periodStart));
                 
-                // Skip if deadline_date is before period start
-                if (periodStart && deadlineDate && deadlineDate.isBefore(periodStart)) {
+                // Skip only if no dates AND no children
+                // Keep nodes that are outside period to maintain alignment
+                if (!request.date_assigned && !request.deadline_date && !hasChildren) {
                     return null;
                 }
                 
@@ -110,6 +111,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     assignee: request.user_id?.name,
                     assigneeId: request.user_id?.id,
                     isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
+                    isOutsidePeriod: isCompletelyOutside, // Flag to hide task bar
                     canCheckDetail: !hasChildren,
                     stateName: request?.state?.name || '',
                     stateCode: request?.state?.code || '',

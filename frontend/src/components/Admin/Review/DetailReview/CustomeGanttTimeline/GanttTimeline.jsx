@@ -193,21 +193,28 @@ export const GanttTimeline = ({
     };
 
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
-    const flattenTree = (nodes, level = 0) =>
-        nodes.reduce((acc, node) => {
-            acc.push({ ...node, level }); // giữ lại cấp hiện tại
-            if (node.children && node.isExpanded === true) {
-                acc.push(...flattenTree(node.children, level + 1)); // đệ quy tăng level
+    const flattenTree = (nodes, level = 0) => {
+        return nodes.reduce((acc, node) => {
+            acc.push({ ...node, level });
+            const hasChildren = node.children && node.children.length > 0;
+            const isExpanded = node.isExpanded !== false;
+            if (hasChildren && isExpanded) {
+                acc.push(...flattenTree(node.children, level + 1));
             }
             return acc;
         }, []);
+    }
 
     const filteredTasks = useMemo(() => {
         const assigneeId = staffValue?.value ? parseInt(staffValue.value) : null;
         return filterTasksByAssignee(tasks, assigneeId);
     }, [tasks, staffValue]);
 
-    const flatNodes = useMemo(() => flattenTree(filteredTasks), [filteredTasks]);
+    const flatNodes = useMemo(() => {
+        const result = flattenTree(filteredTasks);
+        console.log('Total flatNodes:', result.length);
+        return result;
+    }, [filteredTasks]);
 
     const cellWidthPercent = useMemo(() => {
         if (viewType === 'day' || !days.length) return null;
@@ -228,6 +235,9 @@ export const GanttTimeline = ({
     const getTaskChunks = (node) => {
         const { task } = node;
         if (!task) return [];
+        
+        // Return empty if task is outside period (to maintain alignment)
+        if (task.isOutsidePeriod) return [];
         
         if (!task.startDate || !task.endDate) return [];
         
@@ -657,28 +667,20 @@ export const GanttTimeline = ({
                 </div>
                 {/* Rows with tasks */}
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
-                    {flatNodes.map((node) => {
+                    {flatNodes.map((node, nodeIndex) => {
                         const chunks = getTaskChunks(node);
                         const hasFullInfo = node?.task?.assignee;
                         const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
                         
-                        if (!chunks || chunks.length === 0) {
-                            return (
-                                <div
-                                    key={node.id}
-                                    className="gantt-row"
-                                    style={{ height: `${rowHeight}px`, position: 'relative' }}
-                                />
-                            );
-                        }
+                        console.log(`Gantt[${nodeIndex}] ID:${node.id} Level:${node.level} Chunks:${chunks?.length || 0}`);
                         
                         return (
                             <div
-                                key={node.id}
+                                key={`${node.id}-${nodeIndex}`}
                                 className="gantt-row"
                                 style={{ height: `${rowHeight}px`, position: 'relative' }}
                             >
-                                {chunks.map((chunk, i) => {
+                                {chunks && chunks.length > 0 ? chunks.map((chunk, i) => {
                                     // Format dates để hiển thị
                                     const formatDate = (dateStr) => {
                                         if (!dateStr) return '';
@@ -707,6 +709,9 @@ export const GanttTimeline = ({
                                         <div
                                             key={i}
                                             className="task-bar"
+                                            data-id={node.task?.id}
+                                            data-node-id={node.id}
+                                            data-chunk-index={i}
                                             onClick={() => {
                                                 if (canClick) {
                                                     setSelectedTask(node.task);
@@ -777,7 +782,7 @@ export const GanttTimeline = ({
                                             </div>
                                         </div>
                                     );
-                                })}
+                                }) : null}
                             </div>
                         );
                     })}
