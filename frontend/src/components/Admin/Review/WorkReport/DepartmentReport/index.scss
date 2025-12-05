@@ -177,10 +177,9 @@
         }
 
         .btn-approve {
-            padding: generateClamp(8) generateClamp(28);
+          padding: 8px 28px;
             border-radius: 50px;
             background: #00882D;
-            font-size: generateClamp(16);
             font-weight: 600;
             color: white;
             border: none;
@@ -204,10 +203,8 @@
         }
 
         .btn-deny {
-            padding: generateClamp(8) generateClamp(28);
             border-radius: 50px;
             background: #EE0000;
-            font-size: generateClamp(16);
             font-weight: 600;
             color: white;
             border: none;
