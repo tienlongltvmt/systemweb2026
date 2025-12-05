@@ -383,51 +383,9 @@ export default function WorkReportList() {
         }
     }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status, searchParams.unit]);
 
-    // Load default year period (Năm 2025) khi vào trang lần đầu
+    // Cho phép tìm kiếm khi component mount
     useEffect(() => {
-        const loadDefaultYearPeriod = async () => {
-            try {
-                const payload = {
-                    data: {
-                        login: userInfo.login,
-                        params: {
-                            limit: 10,
-                            page: 1,
-                            filter_conditions: {
-                                keyword: '',
-                                get_past: false,
-                            },
-                        },
-                    },
-                    key: 'kpi.masterdata.yearly.period',
-                    method: 'get_list',
-                };
-                const response = await commonApi(payload);
-                const records = response?.data?.result?.DATA?.records || [];
-                
-                // Tìm record có year = 2025
-                const year2025 = records.find(record => record.year === 2025);
-                if (year2025) {
-                    const defaultYearPeriod = {
-                        id: year2025.id,
-                        value: year2025.id,
-                        label: `Năm ${year2025.year}`,
-                        data: year2025,
-                    };
-                    setSearchParams(prev => ({
-                        ...prev,
-                        yearPeriod: defaultYearPeriod,
-                    }));
-                    // Kích hoạt tìm kiếm sau khi set năm mặc định
-                    setCanSearchWithUnit(true);
-                }
-            } catch (error) {
-                // Vẫn cho phép tìm kiếm ngay cả khi load năm mặc định lỗi
-                setCanSearchWithUnit(true);
-            }
-        };
-
-        loadDefaultYearPeriod();
+        setCanSearchWithUnit(true);
     }, []);
 
     const handleConfirmDelete = async () => {
@@ -501,11 +459,15 @@ export default function WorkReportList() {
 
                 // Kiểm tra case và xử lý tương ứng
                 if (caseValue === 1) {
+                    // Tạo message dựa trên loại báo cáo
+                    const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
+                    const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
+                    
                     // Lưu data để sử dụng khi user confirm edit
                     setEditConfirmData({
                         recordId: responseData?.record_id?.id,
                         reportType: data.report_type,
-                        confirmMessage: 'Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?'
+                        confirmMessage: confirmMessage
                     });
                     // Hiển thị modal xác nhận edit
                     setOpenConfirmEditModal(true);

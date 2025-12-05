@@ -1,10 +1,9 @@
 .kpi-review-container {
-  padding: 28px;
   background: #fff;
   border-radius: 24px 0 0 24px;
-  height: calc(100vh - 56px);
   display: flex;
   flex-direction: column;
+  flex: 1;
 
   .kpi-review-header {
     display: flex;
@@ -12,6 +11,7 @@
     align-items: center;
     padding-bottom: 16px;
     gap: 12px;
+    flex-wrap: wrap;
 
     .header-actions {
       display: flex;
@@ -92,7 +92,7 @@
 
   .kpi-review-footer {
     margin-top: 28px;
-    padding-top: 28px;
+    padding: 28px 0;
     border-top: 1px solid #E3E3E3;
     display: flex;
     justify-content: space-between;

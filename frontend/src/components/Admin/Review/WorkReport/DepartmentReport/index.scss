@@ -155,6 +155,32 @@
             }
         }
 
+        .btn-cancel-report {
+            padding: 8px 28px;
+            border-radius: 50px;
+            border: 1px solid #005FAF;
+            font-size: 16px;
+            font-weight: 600;
+            color: #005FAF;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+
+            &:hover:not(.disabled) {
+                background: rgba(0, 95, 175, 0.1);
+            }
+
+            &:active:not(.disabled) {
+                background: rgba(0, 95, 175, 0.15);
+            }
+
+            &.disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+                pointer-events: none;
+            }
+        }
+
         .btn-submit {
             padding: 8px 28px;
             border-radius: 50px;
@@ -178,53 +204,55 @@
 
         .btn-approve {
           padding: 8px 28px;
-            border-radius: 50px;
-            background: #00882D;
-            font-weight: 600;
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
+          border-radius: 50px;
+          background: #005FAF;
+          font-size: 16px;
+          font-weight: 600;
+          color: white;
+          border: none;
+          cursor: pointer;
+          transition: all 0.3s ease;
 
-            &:hover:not(.disabled) {
-                background: #006622;
-                box-shadow: 0 2px 8px rgba(0, 136, 45, 0.3);
-            }
+          &:hover:not(.disabled) {
+              background: #004080;
+              box-shadow: 0 2px 8px rgba(0, 95, 175, 0.3);
+          }
 
-            &:active:not(.disabled) {
-                background: #004d1a;
-            }
+          &:active:not(.disabled) {
+              background: #003060;
+          }
 
-            &.disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-                pointer-events: none;
-            }
-        }
+          &.disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+              pointer-events: none;
+          }
+      }
 
-        .btn-deny {
-            border-radius: 50px;
-            background: #EE0000;
-            font-weight: 600;
-            color: white;
-            border: none;
-            cursor: pointer;
-            transition: all 0.3s ease;
+      .btn-deny {
+          padding: 8px 28px;
+          border-radius: 50px;
+          background: transparent;
+          font-size: 16px;
+          font-weight: 600;
+          color: #EE0000;
+          border: 1px solid #EE0000;
+          cursor: pointer;
+          transition: all 0.3s ease;
 
-            &:hover:not(.disabled) {
-                background: #CC0000;
-                box-shadow: 0 2px 8px rgba(238, 0, 0, 0.3);
-            }
+          &:hover:not(.disabled) {
+              background: transparent;
+          }
 
-            &:active:not(.disabled) {
-                background: #AA0000;
-            }
+          &:active:not(.disabled) {
+              background: transparent;
+          }
 
-            &.disabled {
-                opacity: 0.6;
-                cursor: not-allowed;
-                pointer-events: none;
-            }
-        }
+          &.disabled {
+              opacity: 0.6;
+              cursor: not-allowed;
+              pointer-events: none;
+          }
+      }
     }
 }
