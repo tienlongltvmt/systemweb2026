@@ -179,11 +179,11 @@ class RequestReport(models.AbstractModel):
     def get_report_step_info_grouped(self):
         """ Trả về danh sách grouped theo assign_department, giữ thứ tự từ get_report_step_info(). """
         steps = self.get_report_step_info()
-        last_subrequest = self.get_last_approval_request()  # Giả sử last_subrequest là last approval, dựa trên code XML
-        filtered_steps = (steps - last_subrequest).filtered(lambda s: not s.is_protected_action_reason())
+        # last_subrequest = self.get_last_approval_request()  # Giả sử last_subrequest là last approval, dựa trên code XML
+        # filtered_steps = (steps - last_subrequest).filtered(lambda s: not s.is_protected_action_reason())
 
         groups = OrderedDict()
-        for step in filtered_steps:
+        for step in steps:
             dept = step.assign_department
             if dept not in groups:
                 groups[dept] = []
