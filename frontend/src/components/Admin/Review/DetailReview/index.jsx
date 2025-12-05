@@ -1037,6 +1037,8 @@ export default function DetailReview() {
                                     department_code: result?.DATA?.record.department_id.code,
                                     yearly_period_year: result?.DATA?.record.yearly_period_id.year,
                                 },
+                                kpi_plan_id: result?.DATA?.record.kpi_plan_id,
+                                kpi_employee_id: result?.DATA?.record.kpi_employee_id,
                             },
                         });
                     }
