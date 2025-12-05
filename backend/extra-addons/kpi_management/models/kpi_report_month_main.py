@@ -460,7 +460,7 @@ class KPIReportMonthMain(models.Model):
             department_id = False
             action_case = self.check_create_employee_report(employee_id,
                                                             report_period_id)
-            if not upgrade and (action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create'):
+            if not upgrade and action_case.get('case', 0) != 3:
                 raise ValidationError(
                     'Không thể tạo mới Báo cáo công việc cá nhân!')
             if upgrade and action_case.get('case', 0) != 2:
