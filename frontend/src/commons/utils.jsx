@@ -831,6 +831,14 @@ export const showPlanStatus = (key) => {
                 value: 'refuse'
             };
 
+        case 'reject':
+            return {
+                label: 'Từ chối',
+                bgr: '#FFC3C3',
+                color: '#F31212',
+                value: 'reject'
+            };
+
         case 'cancel':
             return {
                 label: 'Hủy',
@@ -1638,8 +1646,8 @@ const SPECIAL_MENU_MAP = {
     '/request/assign-department-config': ['/request/create-teamlead-kpi-evaluation'],
     '/request/assign-config': ['/request/create-personal-kpi-evaluation'],
     '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation'],
-    '/request/objective-config': ['/request/objective-view-detail', '/request/create-objective-config']
-    
+    '/request/objective-config': ['/request/objective-view-detail', '/request/create-objective-config'],
+    '/request/work-report-list': ['/request/department-report', '/request/personal-report']
 };
 
 // Active menu

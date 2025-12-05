@@ -1,0 +1,21 @@
+/* CSS để override white-space của table cell */
+.truncate-text-wrapper {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow: visible;
+    width: 100%;
+}
+
+/* Override cho table cell chứa TruncateText */
+.truncate-text-wrapper td {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow: visible;
+}
+
+/* Override cho Typography trong TruncateText */
+.truncate-text-wrapper .MuiTypography-root {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow: visible;
+}

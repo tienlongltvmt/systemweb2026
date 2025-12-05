@@ -8,7 +8,7 @@
         <template id="request_report_template">
             <t t-call="ai_request_api.external_layout">
                 <!--
-                FIXME: Don't know why template not apply css in file, show we decide to create css class in here @@
+                FIXME: Don't know why template not apply css in file, so we decide to create css class in here @@
                 -->
                 <link rel="preconnect" href="https://fonts.googleapis.com"/>
                 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="1"/>
@@ -143,172 +143,214 @@
                     }
                     .systemz-status-request-icon {
                         background-color: white;
-                        padding: 8px;
-                        display: flex;
-                        align-items:center;
-                        justify-content:center;
-                        font-size: 12px;
+                        padding: 8px 12px;
+                        font-size: 11pt !important;
                         border-radius: 12px;
                         font-weight: bold;
                         font-family: Roboto;
-                        width: fit-content;
-                        position: absolute;
-                        top: -20pt;
-                        right: 20pt;
+                        white-space: nowrap;
+                        display: inline-block;
+                    }
+                    .systemz-status-request-icon i {
+                        margin-left: 5px;
+                        font-size: 11pt !important;
+                    }
+                    /* Header table styles */
+                    table.header-table {
+                        margin-bottom: 20pt;
+                    }
+                    table.header-table td {
+                        vertical-align: top;
+                        padding: 0;
+                    }
+                    .ma-ho-so-box {
+                        border: 2px solid black;
+                        padding: 10pt;
+                        text-align: center;
+                        min-width: 140pt;
+                    }
+                    .ma-ho-so-box .label {
+                        font-weight: 600;
+                        font-size: 10pt !important;
+                        margin-bottom: 5pt;
+                    }
+                    .ma-ho-so-box .value {
+                        font-weight: 600;
+                        font-size: 11pt !important;
+                        margin-bottom: 0;
+                    }
+                    .ma-ho-so-box .po-section {
+                        border-top: 1px solid #ccc;
+                        margin-top: 8pt;
+                        padding-top: 8pt;
+                    }
+                    .ma-ho-so-box .po-label {
+                        font-weight: 600;
+                        font-size: 10pt !important;
+                        margin-bottom: 5pt;
+                    }
+                    .ma-ho-so-box .po-value {
+                        font-weight: 600;
+                        font-size: 11pt !important;
+                    }
+                    .title-center {
+                        text-align: center;
+                        font-size: 18pt !important;
+                        font-weight: 600;
+                        padding: 10pt 15pt 0 15pt;
+                    }
+                    .status-cell {
+                        text-align: right;
+                        vertical-align: top;
+                        padding-top: 10pt;
+                        min-width: 130pt;
                     }
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
                 <div class="page systemz-request-report">
-<!--                    <img class="systemz-logo" t-att-src="o.get_company_logo()"/>-->
-                    <div class="systemz-title text-center">
-                        PHÊ DUYỆT HỒ SƠ
-                    </div>
-                    <div class="msgr-session text-bold">
-                        <!--                    Khi nao sua logic trang thai can kiem tra lai phan hien thi trang thai khi tai to trinh duoi day-->
-                        <div class="text-center mt-2 mb-2 systemz-report-title">
-                            <!--                        <div class="systemz-approval-icon" t-if="o.is_approved()">-->
-                            <!--                            <img t-att-src="o.get_approved_icon()"/>-->
-                            <!--                        </div>-->
-                            <div t-if="o.is_approved()">
-                                <div t-if="o.flag_closed_change_status == 'approved_request_request'"
-                                     class="systemz-status-request-icon"
-                                     style="color: #007FFF; border: 2px solid #007FFF;">
-                                    ĐÃ DUYỆT
-                                    <i class="fa fa-check-circle fa-5x" style="color: #007FFF;"/>
+                    <!-- Header with MA HO SO, Title, and Status -->
+                    <table class="header-table">
+                        <tr>
+                            <!-- MA HO SO Box -->
+                            <td style="width: 20%; padding-right: 10pt;">
+                                <div class="ma-ho-so-box">
+                                    <div class="label">MÃ HỒ SƠ</div>
+                                    <div class="value"><span t-field="o.name"/></div>
+                                    <div t-if="o.po_code" class="po-section">
+                                        <div class="po-label">MÃ PO</div>
+                                        <div class="po-value"><span t-field="o.po_code"/></div>
+                                    </div>
                                 </div>
-                                <div t-elif="o.flag_closed_change_status == 'refuse_request_request'"
-                                     class="systemz-status-request-icon"
-                                     style="color: #FF361A; border: 2px solid #FF361A;">
-                                    KHÔNG DUYỆT
+                            </td>
+
+                            <!-- Title -->
+                            <td style="width: 50%;">
+                                <div class="title-center">
+                                    PHÊ DUYỆT HỒ SƠ
                                 </div>
-                                <div t-elif="o.flag_closed_change_status == 'save_request_request'"
-                                     class="systemz-status-request-icon"
-                                     style="color: #E6E500; border: 2px solid #E6E500;">
-                                    LƯU HỒ SƠ
+                            </td>
+
+                            <!-- Status Box -->
+                            <td class="status-cell" style="width: 30%;">
+                                <div t-if="o.is_approved()">
+                                    <div t-if="o.flag_closed_change_status == 'approved_request_request'"
+                                         class="systemz-status-request-icon"
+                                         style="color: #007FFF; border: 2px solid #007FFF;">
+                                        ĐÃ DUYỆT
+                                        <i class="fa fa-check-circle" style="color: #007FFF;"/>
+                                    </div>
+                                    <div t-elif="o.flag_closed_change_status == 'refuse_request_request'"
+                                         class="systemz-status-request-icon"
+                                         style="color: #FF361A; border: 2px solid #FF361A;">
+                                        KHÔNG DUYỆT
+                                    </div>
+                                    <div t-elif="o.flag_closed_change_status == 'save_request_request'"
+                                         class="systemz-status-request-icon"
+                                         style="color: #E6E500; border: 2px solid #E6E500;">
+                                        LƯU HỒ SƠ
+                                    </div>
+                                    <div t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"
+                                         class="systemz-status-request-icon"
+                                         style="color: #FF361A; border: 2px solid #FF361A;">
+                                        HỦY SAU DUYỆT
+                                    </div>
+                                    <div t-else=""
+                                         class="systemz-status-request-icon"
+                                         style="color: #007FFF; border: 2px solid #007FFF;">
+                                        ĐÃ DUYỆT
+                                        <i class="fa fa-check-circle" style="color: #007FFF;"/>
+                                    </div>
                                 </div>
-                                <div t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"
-                                     class="systemz-status-request-icon"
-                                     style="color: #FF361A; border: 2px solid #FF361A;">
-                                    HỦY SAU DUYỆT
+                                <div t-elif="o.status == 'flag_cancel'" class="systemz-status-request-icon"
+                                     style="color: #fff700; border: 2px solid #fff700;">
+                                    ĐÃ HỦY
                                 </div>
-                                <div t-else=""
-                                     class="systemz-status-request-icon"
-                                     style="color: #007FFF; border: 2px solid #007FFF;">
-                                    ĐÃ DUYỆT
-                                    <i class="fa fa-check-circle fa-5x" style="color: #007FFF;"/>
+                                <div t-elif="o.status == 'started'">
+                                    <div t-if="not o.parent_id and o.type == 'cms'"
+                                         class="systemz-status-request-icon"
+                                         style="color: #CFCFCF; border: 2px solid #CFCFCF;">
+                                        BẢN NHÁP
+                                    </div>
+                                    <div t-elif="o.user_id.id == o.env.uid"
+                                         class="systemz-status-request-icon"
+                                         style="color: #F7F0A1; border: 2px solid #F7F0A1;">
+                                        CẦN TIẾP NHẬN
+                                    </div>
+                                    <div t-else=""
+                                         class="systemz-status-request-icon"
+                                         style="color: #F7F0A1; border: 2px solid #F7F0A1;">
+                                        CHỜ TIẾP NHẬN
+                                    </div>
                                 </div>
-                            </div>
-                            <div t-elif="o.status == 'flag_cancel'" class="systemz-status-request-icon"
-                                 style="color: #fff700; border: 2px solid #fff700;">
-                                ĐÃ HỦY
-                            </div>
-                            <div t-elif="o.status == 'started'">
-                                <div t-if="not o.parent_id and o.type == 'cms'"
-                                     class="systemz-status-request-icon"
-                                     style="color: #CFCFCF; border: 2px solid #CFCFCF;">
-                                    BẢN NHÁP
+                                <div t-else="" class="systemz-status-request-icon"
+                                     style="color: #5761FF; border: 2px solid #5761FF;">
+                                    ĐANG THỰC HIỆN
                                 </div>
-                                <div t-if="o.user_id.id == o.env.uid"
-                                     class="systemz-status-request-icon"
-                                     style="color: #F7F0A1; border: 2px solid #F7F0A1;">
-                                    CẦN TIẾP NHẬN
-                                </div>
-                                <div t-else=""
-                                     class="systemz-status-request-icon"
-                                     style="color: #F7F0A1; border: 2px solid #F7F0A1;">
-                                    CHỜ TIẾP NHẬN
-                                </div>
-                            </div>
-                            <div t-else="" class="systemz-status-request-icon"
-                                 style="color: #5761FF; border: 2px solid #5761FF;">
-                                ĐANG THỰC HIỆN
-                            </div>
-                        </div>
-                        <table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <!-- Request Information -->
+                    <div class="msgr-session text-bold" style="position: relative;">
+                        <table style="width: 100%;">
                             <tr>
-                                <td class="text-bold" width="30%">MÃ HỒ SƠ</td>
-                                <td class="text-bold" width="70%">: <span t-field="o.name"/></td>
-                            </tr>
-                            <tr t-if="o.po_code">
-                                <td class="text-bold" width="30%">MÃ PO</td>
-                                <td class="text-bold" width="70%">: <span t-field="o.po_code"/></td>
-                            </tr>
-<!--                            <tr>-->
-<!--                                <td class="text-bold">TRẠNG THÁI HỒ SƠ</td>-->
-<!--                                <td class="text-bold">:-->
-<!--                                    <span t-if="o.started"> Bản nháp</span>-->
-<!--                                    <span t-elif="o.flag_reject"> Bị từ chối</span>-->
-<!--                                    <span t-elif="o.flag_cancel"> Đã hủy</span>-->
-<!--                                    <span t-elif="o.closed">-->
-<!--                                        <span t-if="o.flag_closed_change_status == 'approved_request_request'"> Đã duyệt</span>-->
-<!--                                        <span t-elif="o.flag_closed_change_status == 'refuse_request_request'"> Không duyệt</span>-->
-<!--                                        <span t-elif="o.flag_closed_change_status == 'save_request_request'"> Lưu hồ sơ</span>-->
-<!--                                        <span t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"> Hủy sau duyệt</span>-->
-<!--                                        <span t-else=""> Đã duyệt</span>-->
-<!--                                    </span>-->
-<!--                                    <span t-else=""> Đang thực hiện</span>-->
-<!--                                </td>-->
-<!--                            </tr>-->
-                            <tr>
-                                <td class="text-bold">TÊN HỒ SƠ</td>
-                                <td class="text-bold">: <span t-field="o.name_request"/></td>
-                            </tr>
-                            <tr>
-                                <td class="text-bold">ĐƠN VỊ TRÌNH</td>
-                                <td class="text-bold">: <span t-esc="o.author_department_id.name"/></td>
-                            </tr>
-                            <tr>
-                                <td class="text-bold">NHÓM CHỨC NĂNG</td>
-                                <td class="text-bold">: <span t-esc="o.service_id.name"/></td>
-                            </tr>
-                            <tr>
-                                <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
-                                <td class="text-bold">: <span t-esc="o.type_id.name"/></td>
+                                <td style="vertical-align: top; width: 70%;">
+                                    <table style="width: 100%;">
+                                        <tr>
+                                            <td class="text-bold" width="40%">NỘI DUNG TRÌNH DUYỆT</td>
+                                            <td class="text-bold" width="60%">: <span t-field="o.name_request"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">NGÀY TRÌNH</td>
+                                            <td class="text-bold">: <span t-esc="o.format_datetime(o.create_date)"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">ĐƠN VỊ TRÌNH</td>
+                                            <td class="text-bold">: <span t-esc="o.author_department_id.name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">NHÓM CHỨC NĂNG</td>
+                                            <td class="text-bold">: <span t-esc="o.service_id.name"/></td>
+                                        </tr>
+                                        <tr>
+                                            <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
+                                            <td class="text-bold">: <span t-esc="o.type_id.name"/></td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td style="vertical-align: top; width: 30%; text-align: right; padding-left: 10pt;">
+                                    <img t-att-src="'data:image/png;base64,%s' % o.get_qr_code()"
+                                         style="width: 100pt; height: auto; display: block; margin-left: auto;"
+                                         alt="QR Code"/>
+                                </td>
                             </tr>
                         </table>
                     </div>
 
-<!--                    Get Done Reason in Last Approval Request-->
-<!--                    <div class="border-full msgr-session">-->
+                    <!-- Approval Content -->
+                    <div class="border-full msgr-session" style="height: 150pt;">
 <!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
-<!--                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT:</div>-->
-<!--                        <t t-foreach="last_subrequest.action_reason_ids" t-as="request_reason">-->
-<!--                            <div t-if="request_reason.is_done_reason">-->
-<!--                                <div class="mt-2">-->
-<!--                                    <b>-->
-<!--                                        <span t-field="request_reason.user_id"/>-->
-<!--                                    </b>-->
-<!--                                    <span t-esc="o.format_datetime(request_reason.action_date)"/>-->
+<!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
+                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
+<!--                        <t t-foreach="requests" t-as="req">-->
+<!--                            <t t-foreach="req.action_reason_ids" t-as="request_reason">-->
+<!--                                <div t-if="request_reason.is_done_reason">-->
+<!--                                    <div class="mt-2">-->
+<!--                                        <b>-->
+<!--                                            <span t-field="request_reason.user_id"/>-->
+<!--                                            <t t-if="request_reason.user_id.employee_id.job_id">-->
+<!--                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>-->
+<!--                                            </t>-->
+<!--                                        </b>-->
+<!--                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>-->
+<!--                                    </div>-->
+<!--                                    <div>-->
+<!--                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"-->
+<!--                                             data-oe-type="html"/>-->
+<!--                                    </div>-->
 <!--                                </div>-->
-<!--                                <div>-->
-<!--                                    <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"-->
-<!--                                         data-oe-type="html"/>-->
-<!--                                </div>-->
-<!--                            </div>-->
+<!--                            </t>-->
 <!--                        </t>-->
-<!--                    </div>-->
-
-<!--                    Get Done Reason In All Workflow Request-->
-                    <div class="border-full msgr-session">
-                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>
-                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>
-                        <div class="text-bold session-title-2">PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
-                        <t t-foreach="requests" t-as="req">
-                            <t t-foreach="req.action_reason_ids" t-as="request_reason">
-                                <div t-if="request_reason.is_done_reason">
-                                    <div class="mt-2">
-                                        <b>
-                                            <span t-field="request_reason.user_id"/>
-                                        </b>
-                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>
-                                    </div>
-                                    <div>
-                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"
-                                             data-oe-type="html"/>
-                                    </div>
-                                </div>
-                            </t>
-                        </t>
                     </div>
 
                     <div class="border-full msgr-session">
@@ -320,27 +362,67 @@
                         <div class="session-title">II. Ý KIẾN CÁC BÊN LIÊN QUAN</div>
                         <table class="table-border-full">
                             <tr>
-                                <th width="25%">Người cho ý kiến</th>
-                                <th width="25%">Phòng/ban</th>
-                                <th width="50%">Nội dung thẩm định</th>
+                                <th width="30%">Phòng/ban</th>
+                                <th width="20%">Người cho ý kiến</th>
+                                <th width="15%">Phê duyệt</th>
+                                <th width="35%">Nội dung cho ý kiến/thẩm định</th>
                             </tr>
-                            <tr t-foreach="o.get_report_step_info() - last_subrequest" t-as="step" t-if="not step.is_protected_action_reason()">
-                                <td><span t-field="step.user_id"/></td>
-                                <td><span t-field="step.assign_department.name"/></td>
-                                <td>
-                                    <!--    điều chỉnh print ý kiến theo trạng thái record    -->
-                                    <t t-if="o.status != 'closed'">
-                                        <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                            <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
+                                <t t-set="dept" t-value="group[0]"/>
+                                <t t-set="dept_steps" t-value="group[1]"/>
+
+                                <!-- Đếm số step hợp lệ để tính rowspan -->
+                                <t t-set="valid_step_count" t-value="0"/>
+                                <t t-foreach="dept_steps" t-as="temp_step">
+                                    <t t-set="temp_status" t-value="temp_step.get_style_by_status()"/>
+                                    <t t-set="temp_code" t-value="temp_status.get('code')"/>
+                                    <t t-if="temp_code not in ['need_receive', 'started']">
+                                        <t t-set="valid_step_count" t-value="valid_step_count + 1"/>
                                     </t>
-                                    <t t-else="">
-                                        <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                        <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                </t>
+
+                                <!-- Biến đếm để xác định row đầu tiên -->
+                                <t t-set="first_valid_row" t-value="True"/>
+
+                                <t t-foreach="dept_steps" t-as="step">
+                                    <t t-set="status" t-value="step.get_style_by_status()"/>
+                                    <t t-set="code" t-value="status.get('code')"/>
+
+                                    <!-- Chỉ render row nếu không phải need_receive hoặc started -->
+                                    <t t-if="code != 'started'">
+                                        <tr>
+                                            <!-- Chỉ in cột department ở row đầu tiên -->
+                                            <t t-if="first_valid_row">
+                                                <td t-att-rowspan="valid_step_count"><span t-field="dept.name"/></td>
+                                                <t t-set="first_valid_row" t-value="False"/>
+                                            </t>
+
+                                            <td><span t-field="step.user_id"/></td>
+                                            <td>
+                                                <span t-if="code == 'approved_request_request'">Đồng ý</span>
+                                                <span t-elif="code == 'refuse_request_request' or not o.check_is_html_empty(step.reason_reject)">Từ chối</span>
+                                                <span t-elif="code == 'save_request_request'">Lưu hồ sơ</span>
+                                                <span t-elif="code == 'refuse_after_approved_request_request'">Hủy sau duyệt</span>
+                                                <span t-elif="code == 'closed'">Đồng ý</span>
+                                                <span t-elif="code == 'draft'">Bản nháp</span>
+                                                <span t-else="">Đang xử lý</span>
+                                            </td>
+                                            <td>
+                                                <t t-if="o.status != 'closed'">
+                                                    <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                </t>
+                                                <t t-else="">
+                                                    <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+                                                </t>
+                                            </td>
+                                        </tr>
                                     </t>
-                                </td>
-                            </tr>
+                                </t>
+                            </t>
                         </table>
                     </div>
 
@@ -414,7 +496,7 @@
             <field name="dpi">90</field>
         </record>
 
-            <record id="report_request_report_action" model="ir.actions.report">
+        <record id="report_request_report_action" model="ir.actions.report">
             <field name="name">Request Report</field>
             <field name="model">request.request</field>
             <field name="report_type">qweb-pdf</field>

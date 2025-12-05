@@ -92,6 +92,7 @@ export const MAP_MENU_KEY = {
     OBJECTIVE_CONFIG: 'OBJECTIVE_CONFIG', // Mục tiêu
     PLAN_CONFIG: 'PLAN_CONFIG', // Kế hoạch
     ASSIGN_CONFIG: 'ASSIGN_CONFIG',
+    REQUEST_ASSIGN_CONFIG: 'REQUEST_ASSIGN_CONFIG',
     ASSIGN_DEPARTMENT_CONFIG: 'ASSIGN_DEPARTMENT_CONFIG',
     ASSIGN_DIVISION_CONFIG: 'ASSIGN_DIVISION_CONFIG',
     EMPLOYEE_ASSIGN_CONFIG: 'EMPLOYEE_ASSIGN_CONFIG', // Bảng phân bổ chỉ tiêu cá nhân
@@ -100,6 +101,7 @@ export const MAP_MENU_KEY = {
     REQUEST_TRANSACTION_DATA: 'REQUEST_TRANSACTION_DATA', // Dữ liệu giao dịch
     PERSONNEL_PROFILE: 'PERSONNEL_PROFILE', // Hồ sơ nhân sự
     WORK_REPORT_LIST: 'WORK_REPORT_LIST', // Báo cáo công việc
+    REQUEST_KPI_ASSESSMENT: 'REQUEST_KPI_ASSESSMENT',
 };
 
 export const MAP_MENU_OBJECT = {
@@ -504,6 +506,11 @@ export const MAP_MENU_OBJECT = {
         label: 'Bảng giao chỉ tiêu (KPI)',
         key: MAP_MENU_KEY.ASSIGN_CONFIG,
     },
+    [MAP_MENU_KEY.REQUEST_ASSIGN_CONFIG]: {
+        pathRoute: PATH_ROUTE.requestAssignConfig,
+        label: 'Bảng giao việc chi tiết',
+        key: MAP_MENU_KEY.REQUEST_ASSIGN_CONFIG,
+    },
     [MAP_MENU_KEY.ASSIGN_DEPARTMENT_CONFIG]: {
         pathRoute: PATH_ROUTE.kpiBoardTeamLead,
         label: 'Bảng giao KPI Team Lead',
@@ -530,5 +537,12 @@ export const MAP_MENU_OBJECT = {
         iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
         iconDark: iconMenu.ICON_DARK_REPORT,
         key: MAP_MENU_KEY.REQUEST_KPI_REPORT,
+    },
+    [MAP_MENU_KEY.REQUEST_KPI_ASSESSMENT]: {
+        pathRoute: PATH_ROUTE.performanceList,
+        label: 'Đánh giá chỉ tiêu',
+        iconLight: iconMenuChecked.ICON_CHECKED_REPORT,
+        iconDark: iconMenu.ICON_DARK_REPORT,
+        key: MAP_MENU_KEY.REQUEST_KPI_ASSESSMENT,
     },
 };

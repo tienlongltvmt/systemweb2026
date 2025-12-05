@@ -3,6 +3,7 @@ import { Box, TextField, IconButton, Typography, Tooltip } from '@material-ui/co
 import { ExpandMore, ChevronRight, Visibility } from '@material-ui/icons';
 import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined';
 import { withStyles } from '@material-ui/core/styles';
+import NumberTextField from './NumberTextField';
 import './index.scss';
 
 const CustomTooltip = withStyles({
@@ -27,187 +28,224 @@ const CustomTooltip = withStyles({
     },
 })(Tooltip);
 
-const KPITable = ({ 
-    data, 
+const KPITable = ({
+    data,
     columns,
     currentRound,
-    expandedDepts, 
-    expandedMembers, 
+    showEvaluationSection = true,
+    canEditEvaluation = true,
+    baseColumnsCount = 9,
+    evaluationColumnsCount = 0,
+    expandedDepts,
+    expandedMembers,
     expandedGroups,
     toggleDept,
     toggleMember,
     toggleGroup,
     handleInputChange,
-    handleViewReport
+    handleViewReport,
+    control,
+    errors,
+    clearErrors,
+    watch
 }) => {
-    const isRound2 = currentRound === 2;
-    const isRound3 = currentRound === 3;
-    const renderKPIRow = (item) => {
-        const cellData = [
-            { value: item.kpiName, style: { color: '#005FAF', fontWeight: 500 } },
-            { value: `${item.weight}%` },
-            { value: item.targetValue },
-            { value: item.value },
-            { value: item.unit },
-            { value: `${item.progress}%` },
-            { value: item.systemValue },
-            { value: item.actualValue },
-            { value: `${item.completionRate}%` },
+    const baseColumns = columns.slice(0, baseColumnsCount);
+    const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
+    const inputColumns = canEditEvaluation ? columns.slice(baseColumnsCount + evaluationColumnsCount) : [];
+
+    const renderEvaluationCells = (item) =>
+        !showEvaluationSection
+            ? null
+            : evaluationColumns.map((col) => {
+                  // Sử dụng roundIndex (index gốc trong assessment_rounds) để map đúng với data
+                  const phaseIndex = col.roundIndex + 1;
+                  const evaluatedValue = item[`phase${phaseIndex}Score`] ?? '';
+                  const actualValue = item.actualValue;
+
+                  // So sánh giá trị đánh giá với GT Thực hiện để xác định màu
+                  let textColor = '#151515'; // Mặc định màu đen
+                  const evalNum = evaluatedValue !== '' ? parseFloat(evaluatedValue) : null;
+                  const actualNum = actualValue !== undefined && actualValue !== null ? parseFloat(actualValue) : null;
+                  
+                  if (evalNum !== null && !isNaN(evalNum) && actualNum !== null && !isNaN(actualNum)) {
+                      if (evalNum < actualNum) {
+                          textColor = '#EE0000'; // Đỏ nếu nhỏ hơn
+                      } else if (evalNum > actualNum) {
+                          textColor = '#005FAF'; // Xanh nếu lớn hơn
+                      } else {
+                          textColor = '#151515'; // Đen nếu bằng
+                      }
+                  }
+
+                  return (
+                      <Box
+                          key={`${item.id}-${col.key}`}
+                          style={{ width: col.width, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}
+                      >
+                          <span
+                              style={{
+                                  color: textColor,
+                                  fontWeight: 600,
+                              }}
+                          >
+                              {evaluatedValue !== '' ? `${evaluatedValue}%` : ''}
+                          </span>
+                          <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
+                              <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
+                          </CustomTooltip>
+                      </Box>
+                  );
+              });
+
+    const renderInputCells = (contextPath, item) =>
+        showEvaluationSection && canEditEvaluation && inputColumns.length === 2 ? (
+            <>
+                <Box style={{ width: inputColumns[0].width, display: 'flex', flexDirection: 'column' }}>
+                    <NumberTextField
+                        name={`${contextPath}${item.id}.evaluatedValue`}
+                        control={control}
+                        error={errors[`${contextPath}${item.id}.evaluatedValue`]}
+                        type='number'
+                        center
+                        placeholder='0'
+                        disabled={false}
+                        clearErrors={clearErrors}
+                        watch={watch}
+                    />
+                </Box>
+                <Box style={{ width: inputColumns[1].width, display: 'flex', flexDirection: 'column' }}>
+                    <NumberTextField
+                        name={`${contextPath}${item.id}.evaluatedNote`}
+                        control={control}
+                        error={errors[`${contextPath}${item.id}.evaluatedNote`]}
+                        type='text'
+                        placeholder='Ghi chú'
+                        disabled={false}
+                        clearErrors={clearErrors}
+                    />
+                </Box>
+            </>
+        ) : null;
+
+    const renderKPIRow = (item, isLastRow = false, contextPath = '') => {
+        const cells = [
+            item.kpiName,
+            `${item.weight}%`,
+            item.targetValue,
+            item.value,
+            item.unit,
+            `${item.progress}%`,
+            item.systemValue,
+            item.actualValue,
+            `${item.completionRate}%`,
         ];
 
-        const inputStartIdx = isRound3 ? 11 : isRound2 ? 10 : 9;
-
         return (
-            <Box key={item.id} className='kpi-row' style={{ minWidth }}>
-                {cellData.map((cell, idx) => (
-                    <Box key={idx} style={{ width: columns[idx].width, ...cell.style }}>
-                        {cell.value}
-                    </Box>
-                ))}
-                {(isRound2 || isRound3) && (
-                    <Box style={{ width: columns[9].width, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                        {item.phase1Score}%
-                        <CustomTooltip title='Đồng ý với mức chi tiêu này' placement='top' arrow>
-                            <InfoOutlinedIcon
-                                style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }}
-                            />
-                        </CustomTooltip>
-                    </Box>
-                )}
-                {isRound3 && (
-                    <Box style={{ width: columns[10].width, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                        {item.phase2Score}%
-                        <CustomTooltip title='Đồng ý với mức chi tiêu này' placement='top' arrow>
-                            <InfoOutlinedIcon
-                                style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }}
-                            />
-                        </CustomTooltip>
-                    </Box>
-                )}
-                <Box style={{ width: columns[inputStartIdx].width }}>
-                    <TextField
-                        value={item.evaluatedValue}
-                        onChange={(e) => handleInputChange(item.id, 'evaluatedValue', e.target.value)}
-                        variant='outlined'
-                        size='small'
-                        placeholder='0'
-                        style={{ borderRadius: 8 }}
-                        inputProps={{ style: { textAlign: 'center' } }}
-                    />
-                </Box>
-                <Box style={{ width: columns[inputStartIdx + 1].width }}>
-                    <TextField
-                        value={item.evaluatedNote}
-                        onChange={(e) => handleInputChange(item.id, 'evaluatedNote', e.target.value)}
-                        variant='outlined'
-                        size='small'
-                        placeholder='Ghi chú'
-                        fullWidth
-                        style={{ borderRadius: 8 }}
-                    />
-                </Box>
+            <Box key={item.id} className='kpi-row' style={{ ...(minWidth ? { minWidth } : { width: '100%', minWidth: 0 }) }}>
+                {cells.map((value, idx) => {
+                    const column = baseColumns[idx];
+                    const isBoldColumn = ['system', 'actual', 'completion'].includes(column.key);
+                    return (
+                        <Box
+                            key={column.key}
+                            title={value}
+                            style={{
+                                width: column.width,
+                                flex: column.flex,
+                                minWidth: column.minWidth,
+                                maxWidth: column.maxWidth,
+                                fontWeight: isBoldColumn ? 600 : 400,
+                            }}
+                        >
+                            <span style={{
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                display: 'block',
+                                width: '100%'
+                            }}>
+                                {value}
+                            </span>
+                        </Box>
+                    );
+                })}
+                {renderEvaluationCells(item)}
+                {renderInputCells(contextPath, item)}
             </Box>
         );
     };
 
-    const renderGroupSection = (group) => {
-        const renderGroupKPIRow = (item) => {
-            const cellData = [
-                { value: item.kpiName, style: { color: '#005FAF', fontWeight: 500 } },
-                { value: `${item.weight}%` },
-                { value: item.targetValue },
-                { value: item.value },
-                { value: item.unit },
-                { value: `${item.progress}%` },
-                { value: item.systemValue },
-                { value: item.actualValue },
-                { value: `${item.completionRate}%` },
-            ];
-
-            const inputStartIdx = isRound3 ? 11 : isRound2 ? 10 : 9;
-
-            return (
-                <Box key={item.id} className='kpi-row group-kpi-row' style={{ minWidth }}>
-                    {cellData.map((cell, idx) => (
-                        <Box key={idx} style={{ width: columns[idx].width, ...cell.style }}>
-                            {cell.value}
-                        </Box>
-                    ))}
-                    {(isRound2 || isRound3) && (
-                        <Box style={{ width: columns[9].width, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                            {item.phase1Score}%
-                            <CustomTooltip title='Đồng ý với mức chi tiêu này' placement='top' arrow>
-                                <InfoOutlinedIcon
-                                    style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }}
-                                />
-                            </CustomTooltip>
-                        </Box>
-                    )}
-                    {isRound3 && (
-                        <Box style={{ width: columns[10].width, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
-                            {item.phase2Score}%
-                            <CustomTooltip title='Đồng ý với mức chi tiêu này' placement='top' arrow>
-                                <InfoOutlinedIcon
-                                    style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }}
-                                />
-                            </CustomTooltip>
-                        </Box>
-                    )}
-                    <Box style={{ width: columns[inputStartIdx].width }}>
-                        <TextField
-                            value={item.evaluatedValue}
-                            onChange={(e) => handleInputChange(item.id, 'evaluatedValue', e.target.value)}
-                            variant='outlined'
-                            size='small'
-                            placeholder='0'
-                            style={{ borderRadius: 8 }}
-                            inputProps={{ style: { textAlign: 'center' } }}
-                        />
-                    </Box>
-                    <Box style={{ width: columns[inputStartIdx + 1].width }}>
-                        <TextField
-                            value={item.evaluatedNote}
-                            onChange={(e) => handleInputChange(item.id, 'evaluatedNote', e.target.value)}
-                            variant='outlined'
-                            size='small'
-                            placeholder='Ghi chú'
-                            fullWidth
-                            style={{ borderRadius: 8 }}
-                        />
-                    </Box>
+    const renderGroupSection = (group, isLastGroup = false, lastRowId = null, contextPath = '') => (
+        <Box key={group.id}>
+            <Box className='group-header' onClick={() => toggleGroup(group.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                <Box className='group-title'>
+                    <IconButton size='small'>{expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                    <Typography 
+                        style={{ 
+                            marginLeft: 9,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            flex: 1,
+                            minWidth: 0
+                        }} 
+                        title={group.groupName}
+                    >
+                        {group.groupName}
+                    </Typography>
                 </Box>
-            );
-        };
-
-        return (
-            <Box key={group.id}>
-                <Box className='group-header' onClick={() => toggleGroup(group.id)} style={{ minWidth }}>
-                    <IconButton size='small'>
-                        {expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}
-                    </IconButton>
-                    <Typography style={{ marginLeft: 9 }}>{group.groupName}</Typography>
-                </Box>
-                {expandedGroups[group.id] && group.items.map((item) => renderGroupKPIRow(item))}
             </Box>
-        );
+            {expandedGroups[group.id] &&
+                group.items.map((item, idx) => {
+                    const isLastItem = idx === group.items.length - 1 && isLastGroup;
+                    return renderKPIRow(item, isLastItem && item.id === lastRowId, contextPath);
+                })}
+        </Box>
+    );
+
+    const getAllRows = () => {
+        const allRows = [];
+        data.departments.forEach((dept) => {
+            if (expandedDepts[dept.id]) {
+                dept.directItems.forEach((item) => allRows.push({ item, deptId: dept.id }));
+                dept.members.forEach((member) => {
+                    if (expandedMembers[member.id]) {
+                        member.groups.forEach((group) => {
+                            if (expandedGroups[group.id]) {
+                                group.items.forEach((item) => allRows.push({ item, deptId: dept.id, memberId: member.id, groupId: group.id }));
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        return allRows;
     };
 
-    const renderMemberSection = (member) => (
+    const allRows = getAllRows();
+    const lastRowId = allRows.length > 0 ? allRows[allRows.length - 1].item.id : null;
+
+    const renderMemberSection = (member, isLastMember = false, deptId = '') => (
         <Box key={member.id}>
-            <Box className='member-header' onClick={() => toggleMember(member.id)} style={{ minWidth }}>
+            <Box className='member-header' onClick={() => toggleMember(member.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                 <Box className='member-title'>
-                    <IconButton size='small'>
-                        {expandedMembers[member.id] ? <ExpandMore /> : <ChevronRight />}
-                    </IconButton>
-                    <Typography>{member.name}</Typography>
+                    <IconButton size='small'>{expandedMembers[member.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                    <Typography 
+                        style={{
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            flex: 1,
+                            minWidth: 0
+                        }}
+                        title={member.name}
+                    >
+                        {member.name}
+                    </Typography>
                 </Box>
                 <Box className='member-stats'>
-                    <Typography>
-                        Định mức giao: <strong>{member.totalAssignedQuota}%</strong>
-                    </Typography>
-                    <Typography>
-                        Định mức thực tế: <strong>{member.totalActualQuota}%</strong>
-                    </Typography>
+                    <Typography>Định mức giao: <strong>{member.totalAssignedQuota} giờ</strong></Typography>
+                    <Typography>Định mức thực tế: <strong>{member.totalActualQuota} giờ</strong></Typography>
                     {member.hasReportLink && (
                         <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.id); }}>
                             <Visibility />
@@ -216,67 +254,109 @@ const KPITable = ({
                     )}
                 </Box>
             </Box>
-            {expandedMembers[member.id] && member.groups.map((group) => renderGroupSection(group))}
-            {expandedMembers[member.id] && member.groups.length > 0 && (
-                <Box className='member-divider' />
-            )}
+            {expandedMembers[member.id] &&
+                member.groups.map((group, groupIdx) => {
+                    const isLastGroup = isLastMember && groupIdx === member.groups.length - 1;
+                    const contextPath = `${deptId}.members.${member.id}.groups.${group.id}.`;
+                    return renderGroupSection(group, isLastGroup, lastRowId, contextPath);
+                })}
         </Box>
     );
 
-    const renderDepartment = (dept) => (
-        <Box key={dept.id}>
-            <Box className='department-header' onClick={() => toggleDept(dept.id)} style={{ minWidth }}>
-                <IconButton size='small'>
-                    {expandedDepts[dept.id] ? <ExpandMore /> : <ChevronRight />}
-                </IconButton>
-                <Typography>{dept.name}</Typography>
+    const renderDepartment = (dept, deptIdx) => {
+        const isLastDept = deptIdx === data.departments.length - 1;
+        return (
+            <Box key={dept.id}>
+                <Box className='department-header' onClick={() => toggleDept(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                    <Box className='department-title'>
+                        <IconButton size='small'>{expandedDepts[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                        <Typography 
+                            style={{
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                flex: 1,
+                                minWidth: 0
+                            }}
+                            title={dept.name}
+                        >
+                            {dept.name}
+                        </Typography>
+                    </Box>
+                    <Box className='department-stats'>
+                        <Typography>Định mức giao: <strong>{dept.assignStandard} giờ</strong></Typography>
+                        <Typography>Định mức thực tế: <strong>{dept.actualStandard} giờ</strong></Typography>
+                        {dept.hasReportLink && (
+                            <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(dept.reportId); }}>
+                                <Visibility />
+                                <span>Xem báo cáo</span>
+                            </Box>
+                        )}
+                    </Box>
+                </Box>
+                {expandedDepts[dept.id] && (
+                    <>
+                        {dept.directItems.map((item, idx) => {
+                            const isLastDirectItem = idx === dept.directItems.length - 1;
+                            const hasMembers = dept.members && dept.members.length > 0;
+                            const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
+                            const contextPath = `${dept.id}.directItems.`;
+                            return renderKPIRow(item, isLastRow, contextPath);
+                        })}
+                        {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
+                    </>
+                )}
             </Box>
-            {expandedDepts[dept.id] && (
-                <>
-                    {dept.directItems.map((item) => renderKPIRow(item))}
-                    {dept.members.map((member) => renderMemberSection(member))}
-                </>
-            )}
-        </Box>
-    );
+        );
+    };
 
-    const headerEndIdx = isRound3 ? 11 : isRound2 ? 10 : 9;
-    const inputStartIdx = isRound3 ? 11 : isRound2 ? 10 : 9;
-    const groupTitle = isRound3 ? 'Phê duyệt' : isRound2 ? 'Đánh giá lần 2' : 'Đánh giá lần 1';
-    const minWidth = isRound3 ? 'clamp(860px, calc(100vw * 1720 / 1920), 1720px)' : isRound2 ? 'clamp(815px, calc(100vw * 1630 / 1920), 1630px)' : 'clamp(770px, calc(100vw * 1540 / 1920), 1540px)';
+    const headerColumns = baseColumns.concat(evaluationColumns);
+    const headerWidth = headerColumns.reduce((sum, col) => {
+        const colWidth = typeof col.width === 'number' ? col.width : 0;
+        return sum + colWidth;
+    }, 0);
+    const inputWidth = canEditEvaluation ? inputColumns.reduce((sum, col) => sum + (col.width || 0), 0) : 0;
+    const minWidth = showEvaluationSection ? `${headerWidth + inputWidth}px` : undefined;
+
+    const groupTitle =
+        canEditEvaluation && showEvaluationSection
+            ? `Đánh giá lần ${currentRound}`
+            : '';
 
     return (
         <Box className='kpi-table-container'>
             <Box className='table-header'>
-                <Box className='header-row-1' style={{ minWidth }}>
-                    {columns.slice(0, headerEndIdx).map((col) => (
+                <Box className='header-row-1' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                    {headerColumns.map((col) => (
                         <Box
                             key={col.key}
                             className='header-cell'
                             style={{
                                 width: col.width,
-                                textAlign: col.key === 'name' ? 'left' : 'center',
+                                flex: col.flex,
+                                minWidth: col.minWidth,
+                                maxWidth: col.maxWidth,
+                                textAlign: col.key === 'name' ? 'left' : 'center'
                             }}
                         >
                             {col.label}
                         </Box>
                     ))}
-                    <Box className='header-group' style={{ flex: 1 }}>
-                        <Box className='group-title'>{groupTitle}</Box>
-                        <Box className='group-children'>
-                            <Box style={{ width: columns[inputStartIdx].width }}>
-                                {columns[inputStartIdx].label}
-                            </Box>
-                            <Box style={{ width: columns[inputStartIdx + 1].width }}>
-                                {columns[inputStartIdx + 1].label}
+                    {showEvaluationSection && canEditEvaluation && inputColumns.length >= 2 && (
+                        <Box className='header-group' style={{ width: inputWidth }}>
+                            <Box className='group-title'>{groupTitle}</Box>
+                            <Box className='group-children'>
+                                {inputColumns.map((col) => (
+                                    <Box key={col.key} style={{ width: col.width }}>{col.label}</Box>
+                                ))}
                             </Box>
                         </Box>
-                    </Box>
+                    )}
                 </Box>
             </Box>
 
-            <Box className='table-body' style={{ minWidth }}>
-                {data.departments.map((dept) => renderDepartment(dept))}
+            <Box className='table-body' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                {data.departments.map((dept, idx) => renderDepartment(dept, idx))}
             </Box>
         </Box>
     );

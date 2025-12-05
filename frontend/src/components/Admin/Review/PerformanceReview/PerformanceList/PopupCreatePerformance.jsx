@@ -1,0 +1,419 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Box } from '@material-ui/core';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useForm } from 'react-hook-form';
+import { useHistory } from 'react-router-dom';
+import * as yup from 'yup';
+import CommonDialog from '@newCommon/Dialog';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getUserInfoAruze } from '@commons/storage';
+import { commonApi } from '@services/apis/common';
+import { checkCreatePerformanceApi } from '@services/apis/performanceReview';
+import {
+    convertDataListDescriptionYear,
+    convertPlanningPeriod,
+} from '@constants/shared';
+import PopupWarningUnits from './PopupWarningUnits';
+
+// Convert riêng cho kỳ báo cáo - không hiển thị số thứ tự
+const convertReportPeriodWithoutNumber = (data) => {
+    return data.map((item) => ({
+        id: item.id,
+        value: item.id,
+        label: item.description || item.name || '',
+        data: item,
+    }));
+};
+
+export default function PopupCreatePerformance(props) {
+    const { open, onClose, onSubmit } = props;
+    const userInfo = getUserInfoAruze();
+    const history = useHistory();
+
+    // State cho popup cảnh báo
+    const [openWarningPopup, setOpenWarningPopup] = useState(false);
+    const [warningData, setWarningData] = useState({
+        unreportedUnits: [],
+        reportedUnits: [],
+    });
+
+    // Validation schema
+    const schema = yup.object().shape({
+        yearPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ năm', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        planPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ kế hoạch', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        reportPeriod: yup.mixed().nullable().test('required', 'Vui lòng chọn kỳ báo cáo', (value) => {
+            return value !== null && value !== undefined;
+        }),
+        block: yup.mixed().nullable().test('required', 'Vui lòng chọn khối', (value) => {
+            return value !== null && value !== undefined;
+        }),
+    });
+
+    const {
+        formState: { errors },
+        control,
+        reset,
+        watch,
+        handleSubmit,
+        setValue,
+    } = useForm({
+        mode: 'onSubmit',
+        reValidateMode: 'onChange',
+        resolver: yupResolver(schema),
+        defaultValues: {
+            yearPeriod: null,
+            planPeriod: null,
+            reportPeriod: null,
+            block: null,
+        },
+    });
+
+    // Watch các giá trị để tạo dependent dropdowns
+    const selectedYearPeriod = watch('yearPeriod');
+    const selectedPlanPeriod = watch('planPeriod');
+
+    // Load default năm hiện tại khi mở popup
+    useEffect(() => {
+        if (open) {
+            loadDefaultYearPeriod();
+        }
+    }, [open]);
+
+    const loadDefaultYearPeriod = async () => {
+        try {
+            const payload = {
+                data: {
+                    login: userInfo.login,
+                    params: {
+                        limit: 10,
+                        page: 1,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        },
+                    },
+                },
+                key: 'kpi.masterdata.yearly.period',
+                method: 'get_list',
+            };
+            const response = await commonApi(payload);
+            const records = response?.data?.result?.DATA?.records || [];
+            
+            // Lấy năm hiện tại
+            const currentYear = new Date().getFullYear();
+            const currentYearRecord = records.find(record => record.year === currentYear);
+            
+            if (currentYearRecord) {
+                const defaultYearPeriod = {
+                    id: currentYearRecord.id,
+                    value: currentYearRecord.id,
+                    label: `Năm ${currentYearRecord.year}`,
+                    data: currentYearRecord,
+                };
+                setValue('yearPeriod', defaultYearPeriod);
+            }
+        } catch (error) {
+            console.error('Error loading default year period:', error);
+        }
+    };
+
+    // Build params cho Kỳ kế hoạch (monthly period)
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedYearPeriod?.value || selectedYearPeriod?.id;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedYearPeriod?.value, selectedYearPeriod?.id]);
+
+    // Build params cho Kỳ báo cáo
+    const buildReportParams = useMemo(() => {
+        const monthlyPeriodId = selectedPlanPeriod?.value || selectedPlanPeriod?.id;
+        return (page, limit, search) => {
+            if (!monthlyPeriodId) {
+                return null;
+            }
+            return {
+                monthly_period_id: monthlyPeriodId,
+            };
+        };
+    }, [selectedPlanPeriod?.value, selectedPlanPeriod?.id]);
+
+    // Hàm đóng dialog
+    const handleCloseDialog = () => {
+        // Reset form về giá trị mặc định khi đóng
+        reset({
+            yearPeriod: null,
+            planPeriod: null,
+            reportPeriod: null,
+            block: null,
+        });
+        onClose && onClose();
+    };
+
+    // Hàm xử lý khi click button "Tạo"
+    const handleCreate = async (data) => {
+        const { yearPeriod, planPeriod, reportPeriod, block } = data;
+
+        try {
+            // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
+            const payload = {
+                params: {
+                    department_id: Number(block.id),
+                    // department_id: 666,
+                    name: `Đánh giá ${block.data?.name || ''}`,
+                    code: block.data?.code || '',
+                    // code: 'DG001',
+                    report_period_id: Number(reportPeriod.id)
+                }
+
+                // params: {
+                //     department_id: 666,
+                //     name: `Đánh gia 1`,
+                //     code: 'DG001',
+                //     report_period_id: 2
+                // }
+            };
+
+            const response = await checkCreatePerformanceApi(payload);
+            const result = response?.data?.result;
+            // Kiểm tra case 1 - Điều hướng sang màn KPI Review
+            if (result?.DATA?.case === 1) {
+                const recordData = result?.DATA?.record_data;
+                
+                // Đóng dialog hiện tại
+                handleCloseDialog();
+                
+                // Điều hướng sang màn KPI Review với data
+                history.push('/request/kpi-review', {
+                    kpiReviewData: recordData
+                });
+                return;
+            }
+
+            // Kiểm tra case 3 và case_type error
+            if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'error') {
+                const childDepartments = result?.DATA?.child_departments_reports_summary || [];
+                
+                // Phân loại các đơn vị
+                const unreportedUnits = [];
+                const reportedUnits = [];
+
+                childDepartments.forEach(dept => {
+                    if (dept.report_state === '') {
+                        // Đơn vị chưa báo cáo
+                        unreportedUnits.push({
+                            name: dept.department_name
+                        });
+                    } else if (dept.report_state === 'draft') {
+                        // Đang soạn thảo - không hiển thị (theo yêu cầu chỉ hiển thị sent và approve)
+                    } else if (dept.report_state === 'sent') {
+                        // Chờ duyệt
+                        reportedUnits.push({
+                            name: dept.department_name,
+                            status: 'pending',
+                            statusLabel: 'Chờ duyệt'
+                        });
+                    } else if (dept.report_state === 'approve') {
+                        // Đã duyệt
+                        reportedUnits.push({
+                            name: dept.department_name,
+                            status: 'approved',
+                            statusLabel: 'Đã duyệt'
+                        });
+                    }
+                });
+
+                // Hiển thị popup cảnh báo
+                setWarningData({
+                    unreportedUnits,
+                    reportedUnits
+                });
+                setOpenWarningPopup(true);
+                return;
+            }
+
+            // Kiểm tra case 3 và case_type create
+            if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'create') {
+                const recordData = result?.DATA?.record_data;
+                const caseType = result?.DATA?.case_type;
+                history.push('/request/kpi-review', {
+                    kpiReviewData: recordData,
+                    caseType
+                });
+                return;
+            }
+
+            if (result?.DATA?.case === 2) {
+                const submitData = {
+                    yearly_period_id: Number(yearPeriod.id),
+                    yearly_period_year: yearPeriod.data?.year,
+                    monthly_period_id: Number(planPeriod.id),
+                    monthly_period_name: planPeriod.label || planPeriod.data?.name,
+                    report_period_id: Number(reportPeriod.id),
+                    report_period_name: reportPeriod.label || reportPeriod.data?.name,
+                    block_id: Number(block.id),
+                    block_name: block.label || block.data?.name,
+                    block_code: block.data?.code || block.code,
+                };
+                onSubmit && onSubmit(submitData);
+            }
+        } catch (error) {
+            console.error('Error checking create performance:', error);
+            // Có thể thêm thông báo lỗi cho user ở đây
+        }
+    };
+
+    return (
+        <CommonDialog
+            open={open}
+            onClose={handleCloseDialog}
+            nameDialog='Kỳ đánh giá'
+            title=""
+            maxWidth='xs'
+            paddingTitle='20px'
+            contentPadding='0px 20px 20px 20px'
+            secondaryButton={{
+                text: 'Đóng',
+                variant: 'outlined',
+                onClick: handleCloseDialog,
+                width: '138px',
+            }}
+            primaryButton={{
+                text: 'Tạo',
+                variant: 'contained',
+                onClick: handleSubmit(handleCreate),
+                width: '138px',
+            }}
+        >
+            <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
+                {/* Dropdown 1: Kỳ năm */}
+                <SelectWithPagination
+                    name='yearPeriod'
+                    error={errors?.yearPeriod || ''}
+                    control={control}
+                    label='Kỳ năm'
+                    placeholder='Chọn kỳ năm'
+                    require
+                    labelMarginBottom={12}
+                    apiConfig={{
+                        key: 'kpi.masterdata.yearly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertDataListDescriptionYear(records);
+                        },
+                        buildParams: (page, limit, search) => ({
+                            limit: limit,
+                            page: page,
+                            filter_conditions: {
+                                keyword: search ? search : '',
+                                get_past: false,
+                            },
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm',
+                    }}
+                />
+
+                {/* Dropdown 2: Kỳ kế hoạch */}
+                <SelectWithPagination
+                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
+                    name='planPeriod'
+                    error={errors?.planPeriod || ''}
+                    control={control}
+                    label='Kỳ kế hoạch'
+                    placeholder='Chọn kỳ kế hoạch'
+                    require
+                    labelMarginBottom={12}
+                    disabled={!selectedYearPeriod}
+                    apiConfig={{
+                        key: 'kpi.masterdata.monthly.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA.records || [];
+                            return convertPlanningPeriod(records);
+                        },
+                        buildParams: buildPlanParams,
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
+                    }}
+                />
+
+                {/* Dropdown 3: Kỳ báo cáo */}
+                <SelectWithPagination
+                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
+                    name='reportPeriod'
+                    error={errors?.reportPeriod || ''}
+                    control={control}
+                    label='Kỳ báo cáo'
+                    placeholder='Chọn kỳ báo cáo'
+                    require
+                    labelMarginBottom={12}
+                    disabled={!selectedPlanPeriod}
+                    apiConfig={{
+                        key: 'kpi.masterdata.report.period',
+                        method: 'get_list',
+                        transformData: (response) => {
+                            const records = response?.data?.result?.DATA?.records || [];
+                            return convertReportPeriodWithoutNumber(records);
+                        },
+                        buildParams: buildReportParams,
+                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
+                    }}
+                />
+
+                {/* Dropdown 4: Chọn khối */}
+                <SelectWithPagination
+                    name='block'
+                    error={errors?.block || ''}
+                    control={control}
+                    label='Chọn khối'
+                    placeholder='Chọn khối'
+                    require
+                    labelMarginBottom={12}
+                    filter_conditions={{
+                        hierarchy: true,
+                    }}
+                    apiConfig={{
+                        key: 'hr.department',
+                        method: 'get_contact_department_list',
+                        transformData: (response) => {
+                            const { data = {} } = response;
+                            const dataDepartment = data?.result?.DATA?.records || [];
+                            // Hiển thị [code] - name
+                            return dataDepartment.map((item) => ({
+                                id: item.id,
+                                value: item.id,
+                                label: `[${item.code}] - ${item.name}`,
+                                data: item,
+                            }));
+                        },
+                        buildParams: (page, limit, search) => ({
+                            limit,
+                            page,
+                            filter_conditions: {
+                                keyword: search ? search : '',
+                                org_level: 3,
+                            },
+                        }),
+                        errorMessage: 'Đã có lỗi khi lấy danh sách khối',
+                    }}
+                />
+            </Box>
+
+            {/* Popup cảnh báo các đơn vị chưa báo cáo */}
+            <PopupWarningUnits
+                open={openWarningPopup}
+                onClose={() => setOpenWarningPopup(false)}
+                data={warningData}
+            />
+        </CommonDialog>
+    );
+}

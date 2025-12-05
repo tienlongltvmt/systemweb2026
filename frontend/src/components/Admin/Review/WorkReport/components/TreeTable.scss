@@ -1,10 +1,3 @@
-@function generateClamp($value) {
-    $min: $value * 0.5;
-    $mid: calc(100vw * #{$value} / 1920);
-    $max: $value;
-    @return clamp(#{$min}px, #{$mid}, #{$max}px);
-}
-
 .tree-table-wrapper {
     width: 100%;
     min-width: max-content;
@@ -13,9 +6,9 @@
         display: flex;
         width: 100%;
         gap: 0;
-        padding: generateClamp(12) generateClamp(20);
+        padding:12px 20px;
         background: white;
-        font-size: generateClamp(14);
+        font-size: 14px;
         font-weight: 600;
         color: #151515;
         top: 0;
@@ -25,7 +18,7 @@
         min-width: max-content;
 
         > div {
-            padding: 0 generateClamp(8);
+            padding: 0 8px;
             box-sizing: border-box;
 
             &:first-child {
@@ -39,34 +32,35 @@
     }
 
     .section-header {
-        padding: generateClamp(7) generateClamp(20);
+        padding:7px 20px;
         background: #F2F6FA;
-        font-size: generateClamp(16);
+        font-size: 16px;
         font-weight: 600;
         color: #151515;
-        margin-bottom: generateClamp(8);
-        height: generateClamp(36);
+        margin-bottom: 8px;
+        height: 36px;
         display: flex;
         align-items: center;
         width: 100%;
-        border-radius: generateClamp(12);
+        border-radius: 12px;
     }
 
     .milestone-group {
-        margin-bottom: generateClamp(8);
+        margin-bottom: 8px;
 
         .milestone-header {
             display: flex;
             align-items: center;
-            gap: generateClamp(16);
-            padding: generateClamp(7.5) generateClamp(20);
-            font-size: generateClamp(14);
+            gap: 16px;
+            padding: 7.5px 20px;
+            font-size: 14px;
             font-weight: 500;
             color: #151515;
             cursor: pointer;
             transition: background-color 0.2s ease;
             background: white;
-            min-width: max-content;min-width: max-content;
+            min-width: max-content;
+            min-width: max-content;
 
             svg {
                 flex-shrink: 0;
@@ -78,9 +72,9 @@
             display: flex;
             width: 100%;
             gap: 0;
-            padding: generateClamp(13) generateClamp(20);
+            padding: 13px 20px;
             align-items: center;
-            font-size: generateClamp(14);
+            font-size: 14px;
             color: #151515;
             background: white;
             border-bottom: 1px dashed #E3E3E3;
@@ -93,7 +87,7 @@
             }
 
             > div {
-                padding: 0 generateClamp(8);
+                padding: 0 8px;
                 box-sizing: border-box;
 
                 &:first-child {
@@ -125,7 +119,7 @@
                 color: #005FAF;
                 font-weight: 500;
                 white-space: nowrap;
-                margin-right: generateClamp(4);
+                margin-right: 4px;
             }
         }
     }
@@ -150,10 +144,10 @@
 
     .task-input {
         width: 100%;
-        padding: generateClamp(8);
+        padding: 8px;
         border: 1px solid #E3E3E3;
-        border-radius: generateClamp(8);
-        font-size: generateClamp(14);
+        border-radius: 8px;
+        font-size: 14px;
         color: #7C8694;
         background: white;
         box-sizing: border-box;

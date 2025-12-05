@@ -8,6 +8,7 @@
     'depends': [
         'base',
         'mail',
+        'hr',
         'sz_user_roles',
         'ai_request_security',
     ],
@@ -29,6 +30,8 @@
         'views/kpi_report.xml',
         'views/kpi_masterdata_assessment.xml',
         'views/kpi_assessment.xml',
+        'views/kpi_masterdata_working_hours_standard.xml',
+        'views/hr_employee.xml',
     ],
     'installable': True,
     'auto_install': False,

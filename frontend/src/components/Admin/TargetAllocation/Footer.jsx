@@ -266,7 +266,7 @@ export default function Footer({
     };
 
     const handleConfirm = () => {
-        // Validate trước khi xác nhận (bao gồm check giao chỉ tiêu)
+        // Validate trước khi xác nhận
         if (tableRef?.current?.validateFormData) {
             const errors = tableRef.current.validateFormData();
             
@@ -467,7 +467,7 @@ export default function Footer({
                         items,
                     },
                 },
-            }, history, updateCallback));
+            }, history, updateCallback, true)); // skipUpdateToast = true vì đang ở flow xác nhận
             return;
         }
     };

@@ -10,7 +10,8 @@ export default function Filter({
     periodName = '', 
     departmentName = '', 
     copyVersion = '', 
-    versionCode = '' 
+    versionCode = '',
+    kpiAssignVersion = ''
 }) {
     const { control, setValue, getValues } = useForm({
         resolver: yupResolver(),
@@ -19,6 +20,7 @@ export default function Filter({
             department: departmentName,
             copyVersion: copyVersion,
             versionCode: versionCode,
+            kpiAssign: kpiAssignVersion,
         },
     });
 
@@ -36,7 +38,10 @@ export default function Filter({
         if (versionCode) {
             setValue('versionCode', versionCode);
         }
-    }, [periodName, departmentName, copyVersion, versionCode, setValue]);
+        if (kpiAssignVersion !== undefined) {
+            setValue('kpiVersion', kpiAssignVersion);
+        }
+    }, [periodName, departmentName, copyVersion, versionCode, kpiAssignVersion, setValue]);
 
     return (
         <Box className='filter-area'>
@@ -124,6 +129,35 @@ export default function Filter({
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                    }}
+                    error={''}
+                    disabled
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                />
+            </Box>
+
+            <Box flex={1.5} style={{ minWidth: 280 }}>
+                <TextFieldDefault
+                    title='Phiên bản bảng giao KPI đơn vị'
+                    control={control}
+                    name='kpiVersion'
+                    defaultValue={''}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                        whiteSpace: 'nowrap',
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                    }}
+                    inputStyle={{
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
                     }}
                     error={''}
                     disabled

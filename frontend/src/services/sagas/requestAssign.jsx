@@ -1,0 +1,250 @@
+import { toastFail, toastSuccess } from '@commons/utils';
+import { fetchError } from '@services/actions/common';
+import {
+    getRequestListSuccess,
+    getRequestListFailed,
+    createRequestAssignSuccess,
+    createRequestAssignFailed,
+    getRequestAssignDetailSuccess,
+    getRequestAssignDetailFailed,
+    getRequestAssignListSuccess,
+    getRequestAssignListFailed,
+    createReviewDetailSuccess,
+    createReviewDetailFailed,
+    updateReviewDetailSuccess,
+    updateReviewDetailFailed, checkCreateRequestAssignFailed, checkCreateRequestAssignSuccess,
+    updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
+} from '@services/actions/requestAssign';
+import {
+    getRequestAssignListApi,
+    getRequestListApi,
+    createRequestAssignApi,
+    getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
+    updateRequestAssignApi,
+} from '@services/apis/requestAssignApi';
+import {
+    FETCH_REQUEST_ASSIGN_LIST,
+    GET_REQUEST_LIST,
+    CREATE_REQUEST_ASSIGN,
+    GET_REQUEST_ASSIGN_DETAIL,
+    DELETE_REQUEST_ASSIGN,
+    CREATE_REVIEW_DETAIL,
+    UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
+    SET_REQUEST_ASSIGN_STATE,
+} from '@services/types/requestAssign';
+import { call, put, takeLatest } from 'redux-saga/effects';
+
+function* actionGetRequestAssignList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestAssignListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestAssignListSuccess(data.result));
+            } else {
+                yield put(getRequestAssignListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCheckCreateRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(checkCreateRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(checkCreateRequestAssignFailed(data));
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(data?.result?.DATA);
+                yield put(checkCreateRequestAssignSuccess(data.result));
+            } else {
+                console.log('Saga - API failed:', data.result);
+                yield put(checkCreateRequestAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        console.error('Saga - Error:', error);
+        yield put(checkCreateRequestAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetRequestList(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestListApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestListSuccess(data.result.DATA));
+            } else {
+                yield put(getRequestListFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(getRequestListFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(createRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(createRequestAssignSuccess(data?.result?.DATA.record));
+                callback && callback(data.result);
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi lưu giao việc chi tiết');
+                yield put(createRequestAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi lưu giao việc chi tiết');
+        yield put(createRequestAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionUpdateRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(updateRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(updateRequestAssignSuccess(data.result));
+                callback && callback(data.result);
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi cập nhật giao việc chi tiết');
+                yield put(updateRequestAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi cập nhật giao việc chi tiết');
+        yield put(updateRequestAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetRequestAssignDetail(action) {
+    try {
+        const { params } = action.payload;
+        const response = yield call(getRequestAssignDetailApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(getRequestAssignDetailSuccess(data.result.DATA));
+            } else {
+                toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi lấy chi tiết bảng giao việc');
+                yield put(getRequestAssignDetailFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi lấy chi tiết bảng giao việc');
+        yield put(getRequestAssignDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionDeleteRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+
+        const response = yield call(deleteRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xóa bảng giao việc thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                toastFail(data?.result?.MESSAGE);
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateReviewDetail(action) {
+    try {
+        const { params } = action.payload;
+        yield put(createReviewDetailSuccess(params));
+    } catch (error) {
+        yield put(createReviewDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionUpdateReviewDetail(action) {
+    try {
+        const { params } = action.payload;
+        yield put(updateReviewDetailSuccess(params));
+    } catch (error) {
+        yield put(updateReviewDetailFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionConfirmRequestAssign(action) {
+    try {
+        const { params, callback } = action.payload;
+
+        const response = yield call(confirmRequestAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Xác nhận bảng giao việc thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
+function* actionSetRequestAssignState(action) {
+    try {
+        const { params } = action.payload;
+        yield put(setRequestAssignStateSuccess(params));
+    } catch (error) {
+        yield put(setRequestAssignStateFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+export function* watchRequestAssign() {
+    yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
+    yield takeLatest(CHECK_CREATE_REQUEST_ASSIGN, actionCheckCreateRequestAssign);
+    yield takeLatest(GET_REQUEST_LIST, actionGetRequestList);
+    yield takeLatest(CREATE_REQUEST_ASSIGN, actionCreateRequestAssign);
+    yield takeLatest(GET_REQUEST_ASSIGN_DETAIL, actionGetRequestAssignDetail);
+    yield takeLatest(DELETE_REQUEST_ASSIGN, actionDeleteRequestAssign);
+    yield takeLatest(CREATE_REVIEW_DETAIL, actionCreateReviewDetail);
+    yield takeLatest(UPDATE_REVIEW_DETAIL, actionUpdateReviewDetail);
+    yield takeLatest(CONFIRM_REQUEST_ASSIGN, actionConfirmRequestAssign);
+    yield takeLatest(UPDATE_REQUEST_ASSIGN, actionUpdateRequestAssign);
+    yield takeLatest(SET_REQUEST_ASSIGN_STATE, actionSetRequestAssignState);
+}

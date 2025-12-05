@@ -398,7 +398,9 @@ export default function PersonalReport() {
                 const approverIds = stateData?.detailData?.approver_ids || [];
 
                 // Kiểm tra nếu state = "sent" và user có trong approver_ids
-                const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
+                // const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
+                const userCanApprove = reportState === 'sent';
                 setCanApprove(userCanApprove);
             } else {
                 setCanApprove(false);
@@ -412,7 +414,7 @@ export default function PersonalReport() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Báo cáo công việc', path: PATH_ROUTE.planConfig },
+                { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc cá nhân' },
             ])
         );
@@ -669,6 +671,9 @@ export default function PersonalReport() {
         // Lấy thông tin nhân viên
         const employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
 
+        // Lấy caseValue từ reportData
+        const caseValue = reportData?.checkResponseData?.case;
+
         // Tạo tên báo cáo theo quy tắc mới
         let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
         if (reportPeriodInfo.start_date && reportPeriodInfo.to_date) {
@@ -690,6 +695,7 @@ export default function PersonalReport() {
             login: userInfo.login,
             params: {
                 submit: isSubmit,
+                upgrade: caseValue === 2 ? true : false,
                 data: {
                     employee_id: reportData?.formData?.employee_id,
                     department_id: false,
@@ -896,7 +902,7 @@ export default function PersonalReport() {
                                 className={`btn-cancel ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : handleCancel}
                             >
-                                {location.state?.isFromDetail ? 'Quay lại' : 'Hủy'}
+                                Đóng
                             </Box>
                             {!location.state?.isFromDetail && (
                                 <>

@@ -468,11 +468,11 @@ const PersonalPerformanceReport = ({
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: generateClamp(16), marginBottom: generateClamp(4) }}>
-                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: generateClamp(18) }}>{data.totalAssignedQuota}%</span>
+                    <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
+                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
                     </Typography>
-                    <Typography style={{ fontSize: generateClamp(16) }}>
-                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: generateClamp(18) }}>{data.totalActualQuota}%</span>
+                    <Typography style={{ fontSize: '16px' }}>
+                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny) && (
@@ -482,7 +482,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-cancel ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onCancel}
                             >
-                                {isFromDetail ? 'Quay lại' : 'Hủy'}
+                                Đóng
                             </Box>
                         )}
                         {!isFromDetail && onSaveDraft && (
@@ -490,7 +490,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-draft ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSaveDraft}
                             >
-                                {loading ? 'Đang lưu...' : 'Lưu nháp'}
+                                Lưu nháp
                             </Box>
                         )}
                         {!isFromDetail && onSubmit && (
@@ -498,7 +498,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-submit ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSubmit}
                             >
-                                {loading ? 'Đang gửi...' : 'Gửi duyệt'}
+                                Gửi duyệt
                             </Box>
                         )}
                         {isFromDetail && onDeny && (
@@ -506,7 +506,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-deny ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onDeny}
                             >
-                                {loading ? 'Đang xử lý...' : 'Từ chối'}
+                                Từ chối
                             </Box>
                         )}
                         {isFromDetail && onApprove && (
@@ -514,7 +514,7 @@ const PersonalPerformanceReport = ({
                                 className={`btn-approve ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onApprove}
                             >
-                                {loading ? 'Đang duyệt...' : 'Duyệt'}
+                                Duyệt
                             </Box>
                         )}
                     </Box>

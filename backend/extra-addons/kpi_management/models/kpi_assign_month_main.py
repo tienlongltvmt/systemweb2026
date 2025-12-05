@@ -767,8 +767,8 @@ class KPIAssignMonthMain(models.Model):
         if to_do_assigns > 0:
             raise ValidationError(
                 'Bạn đang có bảng giao chưa được duyệt, vui lòng kiểm tra lại!')
-        if self.kpi_plan_id and self.kpi_plan_id.state == 'wait':
-            raise ValidationError('Phiên bản kế hoạch tương ứng đang chờ phê duyệt, không thể trình hiệu lực bảng giao!')
+        if self.kpi_plan_id and self.kpi_plan_id.state not in ['active', 'inactive']:
+            raise ValidationError('Phiên bản kế hoạch tương ứng chưa có hiệu lực, không thể trình hiệu lực bảng giao!')
         if self.state != 'draft':
             raise ValidationError('Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
         if len(self.request_ids) > 0:

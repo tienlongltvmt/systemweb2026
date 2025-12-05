@@ -135,7 +135,9 @@ import DepartmentPerformanceReport from '@components/Admin/Review/WorkReport/Dep
 import WorkReportList from '@components/Admin/Review/WorkReport/WorkReportList'
 import PersonalReview from '@components/Admin/Review/PerformanceReview/PersonalReview'
 import KPIReview from '@components/Admin/Review/PerformanceReview/KPIReview'
+import PerformanceList from '@components/Admin/Review/PerformanceReview/PerformanceList'
 import EmployeeAssignConfigList from '@components/EmployeeAssignConfig'
+import RequestAssignList from '@components/Admin/Review/RequestAssignList';
 export const ADMIN_ROUTES = [
     {
         id: 1029,
@@ -144,6 +146,14 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: WorkReportList,
+    },
+    {
+        id: 1030,
+        pathRoute: PATH_ROUTE.performanceList,
+        name: 'Danh sách bảng đánh giá chỉ tiêu',
+        exact: true,
+        module: 'admin',
+        component: PerformanceList,
     },
     {
         id: 1026,
@@ -157,6 +167,14 @@ export const ADMIN_ROUTES = [
         id: 1027,
         pathRoute: PATH_ROUTE.kpiReview,
         name: 'Đánh giá chỉ tiêu KPI',
+        exact: true,
+        module: 'admin',
+        component: KPIReview,
+    },
+    {
+        id: 1031,
+        pathRoute: `${PATH_ROUTE.kpiReview}/:id`,
+        name: 'Chi tiết đánh giá chỉ tiêu KPI',
         exact: true,
         module: 'admin',
         component: KPIReview,
@@ -201,15 +219,6 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: PersonalReport,
     },
-    {
-        id: 1021,
-        pathRoute: PATH_ROUTE.detailReview,
-        name: 'Giao việc chi tiết',
-        exact: true,
-        module: 'admin',
-        component: DetailReview,
-    },
-
     {
         id: 1019,
         pathRoute: `${PATH_ROUTE.createEmployeeAssignConfig}/:id?`,
@@ -315,7 +324,7 @@ export const ADMIN_ROUTES = [
         module: 'admin',
         component: CreateKPIEvaluation,
     },
-    
+
 
     {
         id: 1011,
@@ -1201,6 +1210,22 @@ export const ADMIN_ROUTES = [
         exact: true,
         module: 'admin',
         component: JobLookup,
+    },
+    {
+        id: 804,
+        pathRoute: PATH_ROUTE.requestAssignConfig,
+        name: 'Bảng giao việc chi tiết',
+        exact: true,
+        module: 'admin',
+        component: RequestAssignList,
+    },
+    {
+        id: 805,
+        pathRoute: `${PATH_ROUTE.createRequestAssign}/:id?`,
+        name: 'Giao việc chi tiết',
+        exact: true,
+        module: 'admin',
+        component: DetailReview,
     },
 ];
 

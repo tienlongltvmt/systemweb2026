@@ -216,7 +216,7 @@ export default function EmployeeAssignConfigList() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Danh sách phân bổ chỉ tiêu cá nhân', path: PATH_ROUTE.employeeAssignConfig },
+                { label: 'Bảng phân bổ chỉ tiêu cá nhân', path: PATH_ROUTE.employeeAssignConfig },
             ])
         );
         return () => {

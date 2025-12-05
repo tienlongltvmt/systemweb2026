@@ -7,7 +7,6 @@ import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import { columns } from './Column';
 import CustomizePagination from '@commons/CustomizePagination';
 import MainLayout from '@commons/MainLayout';
-import { PATH_ROUTE } from '@constants/pathRoute';
 import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
 import { useForm } from 'react-hook-form';
@@ -45,8 +44,7 @@ export default function WorkReportList() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
-                { label: 'Danh sách báo cáo công việc' },
+                { label: 'Báo cáo công việc' },
             ])
         );
         return () => {
@@ -107,10 +105,10 @@ export default function WorkReportList() {
                 filter_conditions.report_period_ids = [Number(searchParams.reportPeriod.id)];
             }
             if (searchParams.yearPeriod?.id) {
-                filter_conditions.yearly_period_ids = [Number(searchParams.yearPeriod.id)];
+                filter_conditions.yearly_period_id = [Number(searchParams.yearPeriod.id)];
             }
             if (searchParams.planPeriod?.id) {
-                filter_conditions.monthly_period_ids = [Number(searchParams.planPeriod.id)];
+                filter_conditions.monthly_period_id = [Number(searchParams.planPeriod.id)];
             }
             if (searchParams.unit?.id) {
                 filter_conditions.department_ids = [Number(searchParams.unit.id)];
@@ -383,7 +381,7 @@ export default function WorkReportList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status]);
+    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status, searchParams.unit]);
 
     // Load default year period (Năm 2025) khi vào trang lần đầu
     useEffect(() => {
@@ -523,12 +521,12 @@ export default function WorkReportList() {
                             const employeeCode = currentVersionData?.employee_id?.code || '';
                             const employeeName = currentVersionData?.employee_id?.name || '';
                             const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
-                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} đã ${statusText}`;
+                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
                         } else if (data.report_type === 'department') {
                             const departmentCode = currentVersionData?.department_id?.code || '';
                             const departmentName = currentVersionData?.department_id?.name || '';
                             const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
-                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} đã ${statusText}`;
+                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
                         }
                         toastFail(message);
                         return;

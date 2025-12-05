@@ -437,14 +437,52 @@ export const API_ASIGN_CREATE_NEW_VERSION = `${API_END_POINT}/v2/common/kpi.assi
 // Xóa bảng giao
 export const API_ASIGN_DELETE = `${API_END_POINT}/v2/common/kpi.assign.month.main/delete_assign`;
 
+// Danh sách công việc
+export const API_GET_REQUEST_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_request_list`;
+
+// Danh sách nhân viên
+export const API_GET_EMPLOYEE_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_list`;
+
+// Danh sách chỉ tiêu giao cho công việc
+export const API_GET_KPI_EMPLOYEE_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_kpi_employee_list`;
+
+// Tạo bảng giao việc
+export const API_KPI_ACTION_CREATE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_create`;
+
+// Cập nhật bảng giao việc
+export const API_KPI_ACTION_UPDATE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_update`;
+
+// Xác nhận bảng giao việc
+export const API_KPI_ACTION_CONFIRM = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_confirm`;
+
+// Danh sách bảng giao việc
+export const API_GET_REQUEST_ASSIGN_LIST = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_list`;
+export const API_CHECK_CREATE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/check_create`;
+export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_detail`;
+export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
+
+
 // Báo cáo công việc
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
 export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;
 export const API_GET_REPORT_DETAIL = `${API_END_POINT}/v2/common/kpi.report.month.main/get_detail`;
 export const API_UPDATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_update`;
 export const API_DELETE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_delete`;
+
+// Đánh giá chỉ tiêu
+export const API_GET_PERFORMANCE_LIST = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_list`;
+export const API_DELETE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_delete`;
+export const API_CHECK_CREATE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/check_create`;
+export const API_GET_CHILD_DEPARTMENT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_child_department`;
+export const API_GET_DETAIL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
+export const API_GET_PERSONAL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_employee_assessment`;
+
+export const API_ACTION_SUBMIT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_submit`;
+export const API_GET_DETAIL = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
+export const API_ACTION_APPROVE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_approve`;
+
 export const API_CHECK_CREATE_DEPARTMENT_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/check_create_department_report`;
 export const API_CHECK_CREATE_EMPLOYEE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/check_create_employee_report`;
 export const API_CREATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/create_report`;
 export const API_APPROVE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_approve`;
-export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_denied`;
+export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_reject`;
