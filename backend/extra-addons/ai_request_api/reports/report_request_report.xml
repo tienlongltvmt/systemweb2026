@@ -329,28 +329,28 @@
 
                     <!-- Approval Content -->
                     <div class="border-full msgr-session" style="height: 150pt;">
-                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>
-                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>
+<!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
+<!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
-                        <t t-foreach="requests" t-as="req">
-                            <t t-foreach="req.action_reason_ids" t-as="request_reason">
-                                <div t-if="request_reason.is_done_reason">
-                                    <div class="mt-2">
-                                        <b>
-                                            <span t-field="request_reason.user_id"/>
-                                            <t t-if="request_reason.user_id.employee_id.job_id">
-                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>
-                                            </t>
-                                        </b>
-                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>
-                                    </div>
-                                    <div>
-                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"
-                                             data-oe-type="html"/>
-                                    </div>
-                                </div>
-                            </t>
-                        </t>
+<!--                        <t t-foreach="requests" t-as="req">-->
+<!--                            <t t-foreach="req.action_reason_ids" t-as="request_reason">-->
+<!--                                <div t-if="request_reason.is_done_reason">-->
+<!--                                    <div class="mt-2">-->
+<!--                                        <b>-->
+<!--                                            <span t-field="request_reason.user_id"/>-->
+<!--                                            <t t-if="request_reason.user_id.employee_id.job_id">-->
+<!--                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>-->
+<!--                                            </t>-->
+<!--                                        </b>-->
+<!--                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>-->
+<!--                                    </div>-->
+<!--                                    <div>-->
+<!--                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"-->
+<!--                                             data-oe-type="html"/>-->
+<!--                                    </div>-->
+<!--                                </div>-->
+<!--                            </t>-->
+<!--                        </t>-->
                     </div>
 
                     <div class="border-full msgr-session">
@@ -381,10 +381,10 @@
                                             <t t-set="code" t-value="status.get('code')" />
 
                                             <t t-if="code == 'approved_request_request'">
-                                                Duyệt
+                                                Đồng ý
                                             </t>
                                             <t t-elif="code == 'refuse_request_request'">
-                                                Không duyệt
+                                                Từ chối
                                             </t>
                                             <t t-elif="code == 'save_request_request'">
                                                 Lưu hồ sơ
@@ -393,7 +393,7 @@
                                                 Hủy sau duyệt
                                             </t>
                                             <t t-elif="code == 'closed'">
-                                                 Hoàn thành
+                                                 Đồng ý
                                             </t>
                                             <t t-elif="code == 'draft'">
                                                 Bản nháp
