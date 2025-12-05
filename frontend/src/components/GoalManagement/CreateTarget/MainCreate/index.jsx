@@ -24,7 +24,6 @@ import {
     getMonthlyPeriodList,
 } from '@services/actions/targetList';
 import { PATH_ROUTE } from '@constants/pathRoute';
-import ReactDOM from 'react-dom';
 import useToggle from '@newCommon/useToggle';
 import CommonDialog from '@newCommon/Dialog';
 import PopupEditTargetMonth from './PopupEditTargetMonth';
@@ -417,23 +416,21 @@ export default function MainCreate(props) {
         document.body.style.cursor = 'col-resize';
     };
 
-    const DropdownPortal = ({ isOpen, position, children }) => {
+    const DropdownMenu = ({ isOpen, children }) => {
         if (!isOpen) return null;
-        if (typeof document === 'undefined' || !document.body) return null; //
-
-        return ReactDOM.createPortal(
+        return (
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
-                    top: `${position.top}px`,
-                    left: `${position.left}px`,
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '2px',
                     zIndex: 1000,
                 }}
             >
                 {children}
-            </Box>,
-            document.body
+            </Box>
         );
     };
 
@@ -446,34 +443,6 @@ export default function MainCreate(props) {
         if (openDropdown === itemId) {
             setOpenDropdown(null);
         } else {
-            const triggerElement = triggerRefs.current[itemId];
-            if (!triggerElement) return;
-            if (triggerElement) {
-                const rect = triggerElement.getBoundingClientRect();
-                const dropdownWidth = 160;
-                
-                // Lấy zoom/scale factor từ body để compensate
-                const bodyZoom = parseFloat(document.body.style.zoom || '1');
-                const bodyTransform = document.body.style.transform;
-                let scaleFactor = 1;
-                
-                if (bodyZoom !== 1) {
-                    // Chrome: Dùng zoom
-                    scaleFactor = bodyZoom;
-                } else if (bodyTransform && bodyTransform.includes('scale')) {
-                    // Firefox: Dùng transform scale
-                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
-                    if (match) {
-                        scaleFactor = parseFloat(match[1]);
-                    }
-                }
-                
-                // Compensate cho scale
-                setDropdownPosition({
-                    top: (rect.bottom + 2) / scaleFactor,
-                    left: (rect.right - dropdownWidth) / scaleFactor,
-                });
-            }
             setOpenDropdown(itemId);
         }
     };
@@ -720,11 +689,6 @@ export default function MainCreate(props) {
                                                     className='tasks'
                                                     display={'flex'}
                                                     flexDirection={'column'}
-                                                    style={{
-                                                        gap: '16px',
-                                                        maxHeight: '700px', // Compensate cho scale: 700 × 0.71 = 497px ở màn 1366
-                                                        overflowY: 'auto',
-                                                    }}
                                                 >
                                                     {item?.detailMonth?.map((task) => {
                                                         const displayName = task.name || task.month_objective_name;
@@ -735,7 +699,7 @@ export default function MainCreate(props) {
                                                             <Box
                                                                 key={task.id || task.temp_id}
                                                                 className='task-item'
-                                                                style={{ display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
+                                                                style={{ position: 'relative', display: 'flex', alignItems: 'start', justifyContent: 'space-between', gap: '5px' }}
                                                                 title={tooltipText}
                                                             >
                                                                 <Box style={{ flex: 1, minWidth: 0 }}>
@@ -763,6 +727,58 @@ export default function MainCreate(props) {
                                                                         style={{ cursor: 'pointer', flexShrink: 0 }}
                                                                     />
                                                                 }
+                                                                <DropdownMenu isOpen={openDropdown === (task.id || task.temp_id)}>
+                                                                    <Box
+                                                                        style={{
+                                                                            display: 'flex',
+                                                                            flexDirection: 'column',
+                                                                            gap: '16px',
+                                                                            backgroundColor: '#fff',
+                                                                            borderRadius: '8px',
+                                                                            boxShadow: '0px 12px 40px 0px #0000001A',
+                                                                            padding: '16px',
+                                                                            minWidth: '160px',
+                                                                        }}
+                                                                    >
+                                                                        <ButtonIconText
+                                                                            onClick={() => handleEditTargetMonth(task.id || task.temp_id)}
+                                                                            iconSvg={icons?.pen2}
+                                                                            disabled={isReadOnly}
+                                                                            style={{
+                                                                                width: 'unset',
+                                                                                height: 'unset',
+                                                                                padding: '0',
+                                                                                background: 'transparent',
+                                                                            }}
+                                                                            styleTitle={{
+                                                                                color: '#151515',
+                                                                                fontSize: '12px',
+                                                                                fontWeight: '400',
+                                                                            }}
+                                                                            title='Sửa mục tiêu'
+                                                                            className='btn-in-dropdown'
+                                                                        />
+
+                                                                        <ButtonIconText
+                                                                            onClick={() => handleDeleteTargetMonth(task.id || task.temp_id)}
+                                                                            iconSvg={icons?.trashBinMini}
+                                                                            disabled={isReadOnly}
+                                                                            style={{
+                                                                                width: 'unset',
+                                                                                height: 'unset',
+                                                                                padding: '0',
+                                                                                background: 'transparent',
+                                                                            }}
+                                                                            styleTitle={{
+                                                                                color: '#151515',
+                                                                                fontSize: '12px',
+                                                                                fontWeight: '400',
+                                                                            }}
+                                                                            title='Xoá'
+                                                                            className='btn-in-dropdown'
+                                                                        />
+                                                                    </Box>
+                                                                </DropdownMenu>
                                                             </Box>
                                                         );
                                                     })}
@@ -814,61 +830,6 @@ export default function MainCreate(props) {
                         </Box>
                     </Box>
                 </Box>
-
-                <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
-                    {openDropdown && (
-                        <Box
-                            style={{
-                                display: 'flex',
-                                flexDirection: 'column',
-                                gap: '16px',
-                                backgroundColor: '#fff',
-                                borderRadius: '8px',
-                                boxShadow: '0px 12px 40px 0px #0000001A',
-                                padding: '16px',
-                                minWidth: '160px',
-                            }}
-                        >
-                            <ButtonIconText
-                                onClick={() => handleEditTargetMonth(openDropdown)}
-                                iconSvg={icons?.pen2}
-                                disabled={isReadOnly}
-                                style={{
-                                    width: 'unset',
-                                    height: 'unset',
-                                    padding: '0',
-                                    background: 'transparent',
-                                }}
-                                styleTitle={{
-                                    color: '#151515',
-                                    fontSize: '12px',
-                                    fontWeight: '400',
-                                }}
-                                title='Sửa mục tiêu'
-                                className='btn-in-dropdown'
-                            />
-
-                            <ButtonIconText
-                                onClick={() => handleDeleteTargetMonth(openDropdown)}
-                                iconSvg={icons?.trashBinMini}
-                                disabled={isReadOnly}
-                                style={{
-                                    width: 'unset',
-                                    height: 'unset',
-                                    padding: '0',
-                                    background: 'transparent',
-                                }}
-                                styleTitle={{
-                                    color: '#151515',
-                                    fontSize: '12px',
-                                    fontWeight: '400',
-                                }}
-                                title='Xoá'
-                                className='btn-in-dropdown'
-                            />
-                        </Box>
-                    )}
-                </DropdownPortal>
 
                 <Box ref={zoneBottomRef} className='zone-bottom'>
                     {/* Trường hợp chi tiết */}
