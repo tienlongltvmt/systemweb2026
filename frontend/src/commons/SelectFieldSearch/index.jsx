@@ -300,7 +300,7 @@ function SelectFieldSearch(props) {
         control: (provided, state) => ({
             ...provided,
             cursor: 'pointer',
-            minHeight: 40,
+            minHeight: 'auto',
             borderRadius: 8,
             border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
             boxShadow: 'none',
@@ -338,6 +338,9 @@ function SelectFieldSearch(props) {
             ...provided,
             // padding: '6px 8px',
             paddingLeft: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+            minHeight: 40,
         }),
         input: () => ({
             display: 'inline',
