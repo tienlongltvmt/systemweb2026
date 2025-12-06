@@ -335,6 +335,13 @@ function CreateService(props) {
         handleRefreshData();
     }, []);
 
+    useEffect(() => {
+        if (taskId) {
+            setDataClone(null);
+            handleCloneWork({ id: taskId });
+        }
+    }, [taskId]);
+
     const handleRefreshData = () => {
         const { resetWork, actionResetContentProfile } = workActionCreators;
         const { resetListAttributes } = topicActionsCreators;
@@ -910,7 +917,7 @@ function CreateService(props) {
     };
     return (
         <>
-            <LoadingHelper openDialog={statusWork.isLoadingClone} />
+            <LoadingHelper openDialog={statusWork.isLoadingClone || (taskId && !dataClone)} />
             <NewServiceComponent
                 onClickSave={onClickSave}
                 // data

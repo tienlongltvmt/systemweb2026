@@ -258,9 +258,12 @@ export default function DetailReview() {
             ? departmentInfo?.department_id
             : reqAssignData?.departmentInfo?.department_id;
 
-        const kpiPlanId = componentType === COMPONENT_TYPE.CREATE
-            ? kpi_plan_id
-            : reqAssignData?.kpi_plan_id;
+        let kpiPlanId;
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            kpiPlanId = isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id;
+        } else {
+            kpiPlanId = reqAssignData?.kpi_plan_id;
+        }
 
         dispatch(
             requestAssignAction.getRequestList({
@@ -819,8 +822,10 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
+                            cursor: !hasChildren ? 'pointer' : 'default',
                         }}
                         title={request.name_request || request.name}
+                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -857,7 +862,20 @@ export default function DetailReview() {
                             alignItems: 'center',
                         }}
                     >
-                        <Box>{!isCmsType && request.expect_work_result}</Box>
+                        <Box
+                            style={{
+                                overflow: 'hidden',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                flex: 1,
+                                minWidth: 0,
+                                wordBreak: 'break-word'
+                            }}
+                            title={!isCmsType ? request.expect_work_result : ''}
+                        >
+                            {!isCmsType && request.expect_work_result}
+                        </Box>
                         {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
@@ -1019,6 +1037,8 @@ export default function DetailReview() {
                                     department_code: result?.DATA?.record.department_id.code,
                                     yearly_period_year: result?.DATA?.record.yearly_period_id.year,
                                 },
+                                kpi_plan_id: result?.DATA?.record.kpi_plan_id,
+                                kpi_employee_id: result?.DATA?.record.kpi_employee_id,
                             },
                         });
                     }
@@ -1255,14 +1275,22 @@ export default function DetailReview() {
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
                     departmentInfo: {
-                        department_id: reqAssignData.department_id,
-                        department_name: reqAssignData.department_name,
-                        department_code: reqAssignData.department_code,
-                        yearly_period_year: reqAssignData.yearly_period_year,
+                        department_id: reqAssignData?.departmentInfo?.department_id,
+                        department_name: reqAssignData?.departmentInfo?.department_name,
+                        department_code: reqAssignData?.departmentInfo?.department_code,
+                        yearly_period_year: reqAssignData?.departmentInfo?.yearly_period_year,
                     },
+                    kpi_plan_id: reqAssignData?.kpi_plan_id,
+                    kpi_employee_id: reqAssignData?.kpi_employee_id,
                 },
             });
         }
+    };
+
+    const navigateToTaskDetail = (taskId) => {
+        history.push({
+            pathname: `${PATH_ROUTE.detailRequestNew}/${taskId}`
+        });
     };
 
     return (
