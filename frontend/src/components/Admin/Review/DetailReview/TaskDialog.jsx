@@ -3,7 +3,7 @@ import { Box } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import * as yup from 'yup';
-import DialogComponent from '@helpers/DialogComponent';
+import DialogTaskRequestAssign from '@helpers/DialogTaskRequestAssign';
 import { generateClamp } from './constant';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
@@ -191,7 +191,7 @@ export default function TaskDialog({
     };
 
     return (
-        <DialogComponent
+        <DialogTaskRequestAssign
             openDialog={open}
             onCloseDialog={handleClose}
             dialogTitle=""
@@ -668,6 +668,6 @@ export default function TaskDialog({
                     </>
                 )}
             </Box>
-        </DialogComponent>
+        </DialogTaskRequestAssign>
     );
 }

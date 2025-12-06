@@ -13,6 +13,7 @@ import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE } from '../constant';
 import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import { LoadingHelper } from '@helpers/index';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -58,6 +59,7 @@ export default function DetailReview() {
     const [reqAssignData, setReqAssignData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
+    const loading = useSelector((state) => state?.requestAssign?.status?.isLoading);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -861,6 +863,9 @@ export default function DetailReview() {
 
     return (
         <MainLayout>
+            <LoadingHelper
+                openDialog={loading}
+            />
             <Box className="detail-review-wrapper">
                 {/* Header */}
                 <Box style={{ marginBottom: generateClamp(24) }}>
