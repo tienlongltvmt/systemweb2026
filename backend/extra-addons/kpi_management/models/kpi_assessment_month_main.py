@@ -164,6 +164,8 @@ class KPIAssessmentMonthMain(models.Model):
                     'kpi.masterdata.assessment.round'].search(
                     [('department_id', '=', department_id)],
                     order='sequence ASC')
+                if not assessment_round_config:
+                    raise ValidationError('Chưa cấu hình bước đánh giá cho đơn vị!')
                 assessment_round_vals = []
                 for round_config in assessment_round_config:
                     assessment_round_vals.append({
