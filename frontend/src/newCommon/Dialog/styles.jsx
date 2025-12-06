@@ -9,8 +9,7 @@ export default makeStyles((theme) => ({
       borderRadius: '20px',
       width: '100%',
       margin: '16px',
-      animation: '$dialogSlideIn 0.3s ease-out',
-      overflow: 'visible',
+      animation: '$dialogSlideIn 0.3s ease-out'
     },
     '& .dialog-title': {
       fontWeight: 600,
@@ -20,9 +19,6 @@ export default makeStyles((theme) => ({
       letterSpacing: '0px',
       color: `${colors.systemBlack}`,
       margin: '4px 0'
-    },
-    '& .MuiDialogContent-root': {
-      overflow: 'visible',
     },
   },
   dialogPaperXs: {
