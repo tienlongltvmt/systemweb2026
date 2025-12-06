@@ -85,6 +85,12 @@ const CustomizedHeaderTable = (props) => {
         }
 
         if (order === 'desc') {
+            // Nếu đang ở cột mặc định và trạng thái mặc định (desc), chuyển sang asc
+            // Ngược lại, reset về mặc định
+            if (property === defaultOrderBy && defaultOrder === 'desc') {
+                setOrder('asc');
+                return;
+            }
             // Click lần 3 → trở về mặc định
             setOrder(defaultOrder);
             setOrderBy(defaultOrderBy);
