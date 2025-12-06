@@ -723,6 +723,13 @@ export const GanttTimeline = ({
                                     const startDateText = formatDate(node.task.startDate);
                                     const endDateText = formatDate(node.task.endDate);
                                     const dateRangeText = `${startDateText} - ${endDateText}`;
+                                    const dateRangeTextWithDeadline = `${startDateText} - ${
+                                        node?.task?.deadlineDate ? node?.task?.deadlineDate :'[--]'
+                                    }`;
+                                    const ganttTitle =
+                                        node.task.assignee
+                                            ? `${node.task.assignee} (${dateRangeTextWithDeadline})`
+                                            : dateRangeText;
 
                                     // Show dates if level >= 2 OR has full info
                                     const showDates = node.level >= 2 || hasFullInfo;
@@ -772,11 +779,7 @@ export const GanttTimeline = ({
                                                 position: 'relative',
                                                 overflow: 'hidden',
                                             }}
-                                            title={
-                                                showDates
-                                                    ? `${node.task.assignee} (${dateRangeText})`
-                                                    : node.task.assignee
-                                            }
+                                            title={ganttTitle}
                                         >
                                             {/* Progress bar background */}
                                             {showProgressBar && (
