@@ -78,7 +78,8 @@ const AddTaskMenu = ({ anchorEl, taskId, onClose, onSelect, state, mode, id }) =
                         <Box
                             key={item.id}
                             onClick={() => {
-                                const requestAssignState = { ...state, mode, id, pageRoot: 'create-request-assign' };
+                                const requestAssignState =
+                                    { ...state, mode, id, pageRoot: 'create-request-assign', taskId: id };
                                 dispatch(setRequestAssignState(requestAssignState));
                                 if (item.id === '1') {
                                     history.push(`${PATH_ROUTE.requestAssignCreateNewCms}?taskId=${taskId}`);

@@ -3,7 +3,6 @@ import { Box, Typography } from '@material-ui/core';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { useForm, Controller } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { statusTarget } from '@constants/options';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import ButtonContainer from '@commons/Button/ButtonContainer';
@@ -21,6 +20,7 @@ import {
     convertDataListDescription,
     convertDataListDescriptionYear, convertPlanningPeriod,
 } from '@constants/shared';
+import { statusRequestAssign } from '@components/Admin/Review/constant';
 
 export default function FilterAssignList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
@@ -408,7 +408,7 @@ export default function FilterAssignList(props) {
                                 label="Trạng thái"
                                 placeholder="Tất cả"
                                 value={searchParams.status}
-                                dataOption={statusTarget}
+                                dataOption={statusRequestAssign}
                                 labelMarginBottom={12}
                                 handleChange={onChangeStatus}
                             />
