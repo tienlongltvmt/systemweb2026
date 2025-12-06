@@ -82,7 +82,7 @@ function DialogComponent(props) {
             }}
             PaperProps={{
                 style: {
-                    overflow: hideOverFlowY ? 'hidden' : 'visible',
+                    overflow: hideOverFlowY ? 'hidden' : 'auto',
                 },
             }}
         >

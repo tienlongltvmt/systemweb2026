@@ -5,7 +5,7 @@ import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import { useForm } from 'react-hook-form';
 import * as yup from 'yup';
 
-import CommonDialog from '@newCommon/Dialog';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import {
     convertDataListDescription,
@@ -94,7 +94,7 @@ export default function PopupSelectYear(props) {
     };
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -203,6 +203,6 @@ export default function PopupSelectYear(props) {
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }
