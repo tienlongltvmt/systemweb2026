@@ -16,6 +16,7 @@ import './index.scss';
 import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import PersonalPerformanceReport from '../PersonalPerformanceReport';
+import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 
 // ========== TABLE CONFIGURATION ONLY ==========
@@ -888,9 +889,11 @@ export default function PersonalReport() {
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
             <Box className='personal-report-wrapper'>
-                <Box className='personal-report-header'>
-                    <Box className='title'>{getReportTitle()}</Box>
-                </Box>
+                <Header 
+                    reportData={reportData} 
+                    title={getReportTitle()} 
+                    reportType='personal' 
+                />
 
                 <Box className='tabs-container'>
                     <Box 

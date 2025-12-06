@@ -18,6 +18,7 @@ import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import DepartmentPerformanceReport from '../DepartmentPerformanceReport';
+import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 
 const TABLE_HEADERS = [
@@ -95,7 +96,7 @@ export default function DepartmentReport() {
     const dispatch = useDispatch();
     const location = useLocation();
     const history = useHistory();
-    const { control } = useForm();
+    const { control } = useForm(); // Chỉ dùng cho SelectWithPagination
     const [activeTab, setActiveTab] = useState('work');
 
     // Data states
@@ -974,9 +975,11 @@ export default function DepartmentReport() {
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
             <Box className='department-report-wrapper'>
-                <Box className='department-report-header'>
-                    <Box className='title'>{getReportTitle()}</Box>
-                </Box>
+                <Header 
+                    reportData={reportData} 
+                    title={getReportTitle()} 
+                    reportType='department' 
+                />
 
                 <Box className='tabs-container'>
                     <Box>
