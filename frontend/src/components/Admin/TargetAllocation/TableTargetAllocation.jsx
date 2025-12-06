@@ -182,7 +182,7 @@ const TableTargetAllocation = forwardRef(
             employeeRoleMap.set(empId, {
                 job_standard: jobStandard != null && jobStandard !== '' 
                     ? Number(jobStandard) 
-                    : (isManager ? 0 : 100),
+                    : (isManager ? 0 : 80),
                 is_manager_kpi: isManager,
                 is_employee_kpi: isEmployee,
             });
@@ -1440,7 +1440,7 @@ console.log(item, 'item')
                                                                 if (val === 'manager') {
                                                                     setValue(jobNormFieldName, 0);
                                                                 } else {
-                                                                    setValue(jobNormFieldName, 100);
+                                                                    setValue(jobNormFieldName, 80);
                                                                 }
                                                             }}
                                                         >
@@ -1480,7 +1480,7 @@ console.log(item, 'item')
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
                                     const isManager = Boolean(emp?.is_manager);
-                                    const defaultValue = isManager ? 0 : 100;
+                                    const defaultValue = isManager ? 0 : 80;
                                     return (
                                         <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>
                                             <NumberField

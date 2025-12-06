@@ -302,12 +302,13 @@ export default function NewAdditionList(props) {
         }, 0);
 
         // Tạo mục tiêu tháng cho từng kỳ đã chọn
+        const baseTimestamp = Date.now();
         let currentSequence = existingMaxSequence;
-        periodIds.forEach(periodId => {
+        periodIds.forEach((periodId, index) => {
             currentSequence += 1;
             const monthObjectiveCode = generateMonthObjectiveCode(yearObjectiveCode, currentSequence);
 
-            // Thêm mục tiêu tháng
+            // Thêm mục tiêu tháng với temp_id duy nhất
             if (handleAddMonthObjectiveToState) {
                 handleAddMonthObjectiveToState(
                     yearObjectiveIdForApply,
@@ -315,6 +316,7 @@ export default function NewAdditionList(props) {
                     {
                         name: yearObjectiveName, // Tên = tên mục tiêu năm
                         code: monthObjectiveCode,
+                        temp_id: baseTimestamp + index, // Tạo temp_id duy nhất cho mỗi mục tiêu
                     }
                 );
             }
