@@ -227,3 +227,25 @@ export const setRequestAssignStateFailed = (error) => ({
         error,
     },
 });
+
+export const updateTaskDialog = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const updateTaskDialogSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const updateTaskDialogFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_FAILED,
+    payload: {
+        error,
+    },
+});
