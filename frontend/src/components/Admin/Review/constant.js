@@ -26,3 +26,7 @@ export const statusRequestAssign = [
     { id: 5, value: 4, label: 'Từ chối', key: 'refuse', code: 'refuse' },
     { id: 6, value: 5, label: 'Hủy', key: 'cancel', code: 'cancel' },
 ];
+
+export const PAGE_ROOT = {
+    REQUEST_ASSIGN: 'create-request-assign',
+};
