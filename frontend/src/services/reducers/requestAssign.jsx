@@ -178,6 +178,28 @@ const reducer = (state = initialState, action) => {
                 requestAssignState: null
             };
         }
+        case requestAssignTypes.UPDATE_TASK_DIALOG: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case requestAssignTypes.UPDATE_TASK_DIALOG_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+            };
+        }
+        case requestAssignTypes.UPDATE_TASK_DIALOG_FAILED: {
+            return {
+                ...state,
+                status: statusDefault,
+                errors: action.payload.error,
+            };
+        }
         default:
             return state;
     }

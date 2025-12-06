@@ -8,11 +8,13 @@ import { generateClamp } from './constant';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import {
-    getEmployeeListApi,
     getKPIEmployeeListApi,
     getReportPeriodListApi,
+    getUserForAssignmentApi,
 } from '@services/apis/requestAssignApi';
 import { useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateTaskDialog } from '@services/actions/requestAssign';
 
 export default function TaskDialog({
                                        open,
@@ -23,6 +25,7 @@ export default function TaskDialog({
                                        kpiEmployeeId,
                                        departmentId,
                                        monthlyPeriodId,
+                                       requestAssignId
                                    }) {
     const schema = yup.object().shape({
         report: yup
@@ -68,6 +71,8 @@ export default function TaskDialog({
     const [isFirstLoad, setIsFirstLoad] = useState(true);
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
+    const dispatch = useDispatch();
+    const loading = useSelector((state) => state.requestAssign?.status?.isLoading);
 
     useEffect(() => {
         if (open && taskData) {
@@ -115,27 +120,62 @@ export default function TaskDialog({
 
     const onSubmit = (data, e) => {
         e?.preventDefault();
-        setInitialAssignee(assignee);
-        setInitialReport(report);
-        setInitialKpi(kpi);
 
-        const updatedData = {
-            ...taskData,
-            assigneeId: assignee?.value || null,
-            assignee: assignee?.label || null,
-            reportId: report?.value || null,
-            reportName: report?.label || null,
-            kpiId: kpi?.value || null,
-            kpiName: kpi?.label || null,
+        const assigneeChanged = initialAssignee?.value !== assignee?.value;
+        const reportChanged = initialReport?.value !== report?.value;
+        const kpiChanged = initialKpi?.value !== kpi?.value;
+        const kpiOrReportChanged = reportChanged || kpiChanged;
+
+        if (!assigneeChanged && !kpiOrReportChanged) {
+            onClose(taskData);
+            return;
+        }
+
+        const params = {
+            assigneeChanged,
+            kpiOrReportChanged,
+            assigneeParams: assigneeChanged ? {
+                login: userInfo?.email,
+                request_id: [taskData?.id],
+                user_id: assignee?.value,
+                assign_department: departmentId,
+                comment: '',
+                add_follower: false,
+            } : null,
+            kpiParams: kpiOrReportChanged ? {
+                login: userInfo?.email,
+                id: +requestAssignId,
+                params: {
+                    request_id: taskData?.id,
+                    obj_month_item_id: taskData?.taskId,
+                    data: {
+                        kpi_id: kpi?.value,
+                        report_period_id: report?.value,
+                    },
+                },
+            } : null,
         };
 
-        if (onTaskUpdate) {
-            onTaskUpdate(updatedData);
-        }
-        // onClose({
-        //     ...updatedData,
-        //     request_id: taskData?.id,
-        // });
+        dispatch(updateTaskDialog(params, () => {
+            setInitialAssignee(assignee);
+            setInitialReport(report);
+            setInitialKpi(kpi);
+
+            const updatedData = {
+                ...taskData,
+                assigneeId: assignee?.value || null,
+                assignee: assignee?.label || null,
+                reportId: report?.value || null,
+                reportName: report?.label || null,
+                kpiId: kpi?.value || null,
+                kpiName: kpi?.label || null,
+            };
+
+            if (onTaskUpdate) {
+                onTaskUpdate(updatedData);
+            }
+            onClose(taskData);
+        }));
     };
 
     const handleClose = () => {
@@ -162,6 +202,7 @@ export default function TaskDialog({
                 onClickSave: onSubmit,
                 actionOnlySave: true,
                 bottomRightTitle: 'Xác nhận',
+                loading,
             })}
         >
             <Box
@@ -511,23 +552,27 @@ export default function TaskDialog({
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
-                                        customApi: getEmployeeListApi,
+                                        customApi: getUserForAssignmentApi,
                                         transformData: (response) => {
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
                                             return records.map((item) => ({
-                                                value: item.employee_user_id,
+                                                value: item.id,
                                                 label: item.name,
                                             }));
                                         },
-                                        buildParams: () => ({
+                                        buildParams: (page, searchText) => ({
+                                            login: userInfo?.email,
                                             params: {
-                                                filter_conditions: {
-                                                    department_id: departmentId,
-                                                },
+                                                limit: 20,
+                                                page: page || 1,
+                                                request_id: taskData?.id,
+                                                service_ids: null,
+                                                department_id: departmentId,
+                                                name: searchText || '',
                                             },
                                         }),
-                                        errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách người thực hiện',
                                     }}
                                 />
                             </Box>
