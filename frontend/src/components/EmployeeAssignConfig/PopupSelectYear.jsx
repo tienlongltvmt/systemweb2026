@@ -173,7 +173,7 @@ export default function PopupSelectYear(props) {
             // Xử lý case: 3 - Redirect đến màn tạo mới với kpi_assign_id và các thông tin khác
             if (apiData?.case === 3 && apiData?.kpi_assign_id) {
                 // Kiểm tra nếu có inprogress_assign_record thì hiển thị popup confirm
-                if (apiData?.inprogress_assign_record) {
+                if (apiData?.inprogress_assign_record && apiData?.inprogress_assign_record?.id !== 0) {
                     setIsLoading(false);
                     // Lấy tên kỳ kế hoạch từ inprogress_assign_record
                     const inProgressPeriodName = 
