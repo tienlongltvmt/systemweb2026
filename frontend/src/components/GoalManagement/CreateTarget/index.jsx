@@ -770,24 +770,24 @@ export default function CreateTarget() {
                         item => item.monthly_period_id === monthlyPeriodId
                     );
                     
+                    // Tạo object mục tiêu mới với temp_id (sử dụng temp_id từ monthObjectiveData nếu có)
+                    const newMonthObjective = {
+                        ...monthObjectiveData,
+                        temp_id: monthObjectiveData.temp_id || Date.now() + Math.random() // Sử dụng temp_id đã có hoặc tạo mới với random
+                    };
+                    
                     if (monthlyPeriodIndex === -1) {
                         // Tạo mới monthly_period
                         updatedYear.detail_data.push({
                             monthly_period_id: monthlyPeriodId,
-                            detail_data: [{
-                                ...monthObjectiveData,
-                                temp_id: Date.now()
-                            }]
+                            detail_data: [newMonthObjective]
                         });
                     } else {
                         // Thêm vào monthly_period đã có
                         const existingGoals = updatedYear.detail_data[monthlyPeriodIndex].detail_data || [];
                         updatedYear.detail_data[monthlyPeriodIndex].detail_data = [
                             ...existingGoals,
-                            {
-                                ...monthObjectiveData,
-                                temp_id: Date.now() + existingGoals.length
-                            }
+                            newMonthObjective
                         ];
                     }
                     
