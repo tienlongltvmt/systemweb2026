@@ -151,15 +151,6 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         const transformedRequests = monthItem.requests && monthItem.requests.length > 0
             ? transformRequests(monthItem.requests, 1, expandedState, monthItem.obj_month_item_id)
             : [];
-        
-        // Calculate min/max dates from actual requests
-        let minDate = monthItem.date_assigned 
-            ? moment(monthItem.date_assigned).format('YYYY-MM-DD')
-            : (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
-        
-        let maxDate = monthItem.deadline_date 
-            ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
-            : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
 
         // Remove duplicates by id
         const uniqueRequests = [];
@@ -171,9 +162,24 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
             }
         });
 
+        // Calculate min/max dates - only if has children
+        let minDate = null;
+        let maxDate = null;
+        if (uniqueRequests.length > 0) {
+            // Calculate min/max dates from actual requests
+            minDate = monthItem.date_assigned 
+                ? moment(monthItem.date_assigned).format('YYYY-MM-DD')
+                : (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+            
+            maxDate = monthItem.deadline_date 
+                ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
+                : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+        }
+
         // Month item node (Level 0)
         const monthItemName = removeCodeFromName(monthItem.obj_month_item_name);
         const isMonthExpanded = expandedState[monthItem.obj_month_item_id] === true;
+        
         const monthNode = {
             id: monthItem.obj_month_item_id,
             title: monthItemName,

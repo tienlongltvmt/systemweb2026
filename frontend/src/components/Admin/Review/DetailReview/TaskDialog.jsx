@@ -147,7 +147,7 @@ export default function TaskDialog({
                 id: +requestAssignId,
                 params: {
                     request_id: taskData?.id,
-                    obj_month_item_id: taskData?.taskId,
+                    obj_month_item_id: taskData?.monthItemId,
                     data: {
                         kpi_id: kpi?.value,
                         report_period_id: report?.value,
