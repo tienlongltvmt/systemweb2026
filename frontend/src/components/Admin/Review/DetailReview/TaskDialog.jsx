@@ -25,10 +25,10 @@ export default function TaskDialog({
                                        monthlyPeriodId,
                                    }) {
     const schema = yup.object().shape({
-        assignee: yup
+        report: yup
             .mixed()
             .nullable()
-            .test('check-kpi', 'Vui lòng chọn người thực hiện', function(value) {
+            .test('check-kpi', 'Vui lòng chọn kỳ báo cáo', function(value) {
                 const { kpi } = this.parent;
                 if (kpi && !value) return false;
                 return true;
@@ -36,9 +36,9 @@ export default function TaskDialog({
         kpi: yup
             .mixed()
             .nullable()
-            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function(value) {
-                const { assignee } = this.parent;
-                if (assignee && !value) return false;
+            .test('check-report', 'Vui lòng chọn chỉ tiêu', function(value) {
+                const { report } = this.parent;
+                if (report && !value) return false;
                 return true;
             }),
     });
@@ -540,6 +540,7 @@ export default function TaskDialog({
                                         setReport(d);
                                         setValue('report', d);
                                     }}
+                                    error={errors?.report || ''}
                                     label="Kỳ báo cáo"
                                     placeholder="Chọn"
                                     isClearable={false}
