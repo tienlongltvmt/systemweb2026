@@ -62,12 +62,19 @@ const KPITable = ({
                   const evaluatedValue = item[`phase${phaseIndex}Score`] ?? '';
                   const actualValue = item.actualValue;
 
-                  // Highlight nếu giá trị đánh giá khác GT thực hiện (áp dụng cả khi đang ở vòng đánh giá tiếp theo)
-                  let shouldHighlight = false;
+                  // So sánh giá trị đánh giá với GT Thực hiện để xác định màu
+                  let textColor = '#151515'; // Mặc định màu đen
                   const evalNum = evaluatedValue !== '' ? parseFloat(evaluatedValue) : null;
                   const actualNum = actualValue !== undefined && actualValue !== null ? parseFloat(actualValue) : null;
+                  
                   if (evalNum !== null && !isNaN(evalNum) && actualNum !== null && !isNaN(actualNum)) {
-                      shouldHighlight = Math.abs(evalNum - actualNum) > 0.01;
+                      if (evalNum < actualNum) {
+                          textColor = '#EE0000'; // Đỏ nếu nhỏ hơn
+                      } else if (evalNum > actualNum) {
+                          textColor = '#005FAF'; // Xanh nếu lớn hơn
+                      } else {
+                          textColor = '#151515'; // Đen nếu bằng
+                      }
                   }
 
                   return (
@@ -77,7 +84,7 @@ const KPITable = ({
                       >
                           <span
                               style={{
-                                  color: shouldHighlight ? '#EE0000' : 'inherit',
+                                  color: textColor,
                                   fontWeight: 600,
                               }}
                           >
@@ -134,13 +141,14 @@ const KPITable = ({
         ];
 
         return (
-            <Box key={item.id} className='kpi-row' style={{ ...(minWidth ? { minWidth } : { width: '100%', minWidth: 0 }), ...(isLastRow ? { borderBottom: 'none' } : {}) }}>
+            <Box key={item.id} className='kpi-row' style={{ ...(minWidth ? { minWidth } : { width: '100%', minWidth: 0 }) }}>
                 {cells.map((value, idx) => {
                     const column = baseColumns[idx];
                     const isBoldColumn = ['system', 'actual', 'completion'].includes(column.key);
                     return (
                         <Box
                             key={column.key}
+                            title={value}
                             style={{
                                 width: column.width,
                                 flex: column.flex,
@@ -149,7 +157,15 @@ const KPITable = ({
                                 fontWeight: isBoldColumn ? 600 : 400,
                             }}
                         >
-                            {value}
+                            <span style={{
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                display: 'block',
+                                width: '100%'
+                            }}>
+                                {value}
+                            </span>
                         </Box>
                     );
                 })}
@@ -162,8 +178,22 @@ const KPITable = ({
     const renderGroupSection = (group, isLastGroup = false, lastRowId = null, contextPath = '') => (
         <Box key={group.id}>
             <Box className='group-header' onClick={() => toggleGroup(group.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
-                <IconButton size='small'>{expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
-                <Typography style={{ marginLeft: 9 }}>{group.groupName}</Typography>
+                <Box className='group-title'>
+                    <IconButton size='small'>{expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                    <Typography 
+                        style={{ 
+                            marginLeft: 9,
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            flex: 1,
+                            minWidth: 0
+                        }} 
+                        title={group.groupName}
+                    >
+                        {group.groupName}
+                    </Typography>
+                </Box>
             </Box>
             {expandedGroups[group.id] &&
                 group.items.map((item, idx) => {
@@ -200,7 +230,18 @@ const KPITable = ({
             <Box className='member-header' onClick={() => toggleMember(member.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                 <Box className='member-title'>
                     <IconButton size='small'>{expandedMembers[member.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
-                    <Typography>{member.name}</Typography>
+                    <Typography 
+                        style={{
+                            whiteSpace: 'nowrap',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            flex: 1,
+                            minWidth: 0
+                        }}
+                        title={member.name}
+                    >
+                        {member.name}
+                    </Typography>
                 </Box>
                 <Box className='member-stats'>
                     <Typography>Định mức giao: <strong>{member.totalAssignedQuota} giờ</strong></Typography>
@@ -229,7 +270,18 @@ const KPITable = ({
                 <Box className='department-header' onClick={() => toggleDept(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     <Box className='department-title'>
                         <IconButton size='small'>{expandedDepts[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
-                        <Typography>{dept.name}</Typography>
+                        <Typography 
+                            style={{
+                                whiteSpace: 'nowrap',
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                flex: 1,
+                                minWidth: 0
+                            }}
+                            title={dept.name}
+                        >
+                            {dept.name}
+                        </Typography>
                     </Box>
                     <Box className='department-stats'>
                         <Typography>Định mức giao: <strong>{dept.assignStandard} giờ</strong></Typography>

@@ -44,7 +44,7 @@ function AppContent() {
 
         const shouldSkip = skipPaths.some(path => {
             const pathname = location.pathname;
-            return pathname.startsWith(path) && pathname !== path;
+            return pathname.startsWith(path);
         });
         if (shouldSkip) return;
 

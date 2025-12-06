@@ -249,33 +249,18 @@ export default function Footer({
     };
 
     const handleSaveDraft = () => {
-        // Validate trước khi lưu nháp (giống như button Xác nhận)
-        if (tableRef?.current?.validateFormData) {
-            const errors = tableRef.current.validateFormData();
-            
-            if (errors.length > 0) {
-                // Hiển thị tất cả các lỗi trong một toast
-                const errorMessages = errors.map((error) => `${error.kpiName}: ${error.message}`);
-                const errorMessage = errorMessages.join('\n');
-                toastFail(errorMessage);
-                return;
-            }
-        }
-        
         handleSubmit();
     };
 
     const handleConfirm = () => {
         // Validate trước khi xác nhận
         if (tableRef?.current?.validateFormData) {
-            const errors = tableRef.current.validateFormData();
+            const { blockingErrors, warningErrors } = tableRef.current.validateFormData();
             
-            if (errors.length > 0) {
-                // Hiển thị tất cả các lỗi trong một toast
-                const errorMessages = errors.map((error) => `${error.kpiName}: ${error.message}`);
-                const errorMessage = errorMessages.join('\n');
-                toastFail(errorMessage);
-                return;
+            // Hiển thị warning message nếu có (nhưng vẫn cho phép xác nhận)
+            if (warningErrors.length > 0) {
+                toastFail('Chưa giao đủ chỉ tiêu');
+                // Không return, vẫn tiếp tục xác nhận
             }
         }
 

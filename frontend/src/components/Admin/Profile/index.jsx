@@ -219,6 +219,8 @@ const ProfileComponent = (props) => {
                             ? "Nữ" 
                             : dataUserProfile?.gender === "male" 
                             ? "Nam" 
+                            : dataUserProfile?.gender === "other"
+                            ? "Khác"
                             : ""}
                         </div>
                     </div>
@@ -244,6 +246,8 @@ const ProfileComponent = (props) => {
                       ? "Nữ" 
                       : dataUserProfile?.gender === "male" 
                       ? "Nam" 
+                      : dataUserProfile?.gender === "other"
+                      ? "Khác"
                       : ""}
                   </div>
                 </div>

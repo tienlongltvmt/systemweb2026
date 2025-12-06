@@ -400,7 +400,7 @@ export default function PopupCreatePerformance(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                org_level: 2,
+                                org_level: 3,
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách khối',
