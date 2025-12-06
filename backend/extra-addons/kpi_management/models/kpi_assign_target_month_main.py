@@ -196,9 +196,7 @@ class KPIAssignTargetMonthMain(models.Model):
                     'requests_data': []
                 }
         # danh sách công việc của đơn vị và nằm trong kế hoạch công việc của đơn vị
-        domain = ['&', ('assign_department', '=', assign_department_id), '|',
-                  ('id', 'in', plan_request_ids),
-                  ('parent_id', 'in', plan_request_ids)]
+        domain = ['|', ('id', 'in', plan_request_ids), ('parent_id', 'in', plan_request_ids)]
         if keyword:
             keyword = keyword.strip()
             domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
