@@ -158,6 +158,21 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
 
     {
         id: 11,
+        title: 'Nhân sự báo cáo',
+        key: 'employee_id',
+        minWidth: 250,
+        isSortable: false,
+        render: (row) => {
+            return (
+                <Box>
+                    {row?.employee_id?.work_email  ?? ''}
+                </Box>
+            );
+        },
+    },
+
+    {
+        id: 12,
         title: 'Người tạo',
         key: 'create_uid',
         minWidth: 250,
@@ -185,7 +200,7 @@ export const columns = (clickDeleteButton, workReportList, handleEditReport) => 
     },
 
     {
-        id: 12,
+        id: 13,
         title: 'Ngày tạo',
         key: 'create_date',
         minWidth: 180,

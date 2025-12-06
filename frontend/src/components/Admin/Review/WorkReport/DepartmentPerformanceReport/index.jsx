@@ -22,6 +22,7 @@ const DepartmentPerformanceReport = ({
     onSubmit,
     onApprove,
     onDeny,
+    onCancelReport,
     loading = false,
     isFromDetail = false,
     isNewVersion = false
@@ -460,7 +461,7 @@ const DepartmentPerformanceReport = ({
                     </Typography>
                 </Box>
 
-                {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny) && (
+                {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (
                     <Box className='performance-footer-actions'>
                         {onCancel && (
                             <Box
@@ -476,6 +477,14 @@ const DepartmentPerformanceReport = ({
                                 onClick={loading ? null : onSaveDraft}
                             >
                                 Lưu nháp
+                            </Box>
+                        )}
+                        {isFromDetail && onCancelReport && (
+                            <Box
+                                className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onCancelReport}
+                            >
+                                Hủy
                             </Box>
                         )}
                         {!isFromDetail && onSubmit && (

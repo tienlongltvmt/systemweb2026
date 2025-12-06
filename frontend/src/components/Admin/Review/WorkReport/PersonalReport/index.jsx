@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
 import { createReportApi, updateReportApi } from '@services/apis/workReport';
-import { approveReportApi, denyReportApi } from '@services/apis/workReport';
+import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
@@ -546,6 +546,33 @@ export default function PersonalReport() {
         }
     };
 
+    const handleCancelReport = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await cancelReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Hủy báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi hủy báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi hủy báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const handleContinue = () => {
         setActiveTab('target');
     };
@@ -580,6 +607,10 @@ export default function PersonalReport() {
         showConfirmModal('approve', 'Bạn đã chắc chắn muốn Duyệt báo cáo?');
     };
 
+    const handleCancelReportWithConfirm = () => {
+        showConfirmModal('cancel', 'Bạn đã chắc chắn muốn Hủy báo cáo?');
+    };
+
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
@@ -592,6 +623,8 @@ export default function PersonalReport() {
                 await handleDeny();
             } else if (type === 'approve') {
                 await handleApprove();
+            } else if (type === 'cancel') {
+                await handleCancelReport();
             }
         } catch (error) {
             // Error handling đã được xử lý trong từng function riêng
@@ -923,6 +956,12 @@ export default function PersonalReport() {
                             {location.state?.isFromDetail && canApprove && (
                                 <>
                                     <Box
+                                        className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleCancelReportWithConfirm}
+                                    >
+                                        Hủy
+                                    </Box>
+                                    <Box
                                         className={`btn-deny ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleDenyWithConfirm}
                                     >
@@ -952,6 +991,7 @@ export default function PersonalReport() {
                                 onSubmit={!location.state?.isFromDetail ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove ? handleDenyWithConfirm : null}
+                                onCancelReport={location.state?.isFromDetail && canApprove ? handleCancelReportWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
