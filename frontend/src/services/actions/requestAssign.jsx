@@ -39,10 +39,11 @@ export const checkCreateRequestAssignFailed = (error) => ({
     },
 });
 
-export const getRequestList = (params) => ({
+export const getRequestList = (params, callback) => ({
     type: requestAssignTypes.GET_REQUEST_LIST,
     payload: {
         params,
+        callback,
     },
 });
 export const getRequestListSuccess = (data) => ({
