@@ -462,6 +462,27 @@ export default function ListWork(props) {
     };
 
     /**
+     * Mở màn hình detail công việc trong tab mới
+     * @param {number} requestId - ID của công việc cần xem detail
+     */
+    const handleNavigateToDetail = (requestId) => {
+        if (!requestId) return;
+        
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không mở tab mới
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → mở tab mới
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
+    };
+
+    /**
      * Format date sang DD/MM/YYYY
      * @param {string} date - Date string cần format
      * @returns {string} Date đã format hoặc '-'
@@ -663,6 +684,10 @@ export default function ListWork(props) {
                                 minWidth: 0
                             }}
                             title={getWorkTooltip(item)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleNavigateToDetail(item.id);
+                            }}
                         >
                             {item.name_request}
                         </Typography>
