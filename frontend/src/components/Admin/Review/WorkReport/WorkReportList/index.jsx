@@ -381,7 +381,7 @@ export default function WorkReportList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod, searchParams.status, searchParams.unit]);
+    }, [searchParams.reportType, searchParams.yearPeriod, searchParams.planPeriod, searchParams.reportPeriod]);
 
     // Cho phép tìm kiếm khi component mount
     useEffect(() => {
@@ -819,7 +819,11 @@ export default function WorkReportList() {
                             marginBottom: '16px',
                         }}
                     >
-                        {editConfirmData?.confirmMessage || 'Đang tồn tại bản báo cáo cá nhân đang soạn thảo, bạn có muốn sửa không?'}
+                        {editConfirmData?.confirmMessage || 
+                            `Đang tồn tại bản báo cáo ${
+                                editConfirmData?.reportType === 'personal' ? 'cá nhân' : 'đơn vị'
+                            } đang soạn thảo, bạn có muốn sửa không?`
+                        }
                     </Typography>
                 </Box>
             </CommonDialog>
