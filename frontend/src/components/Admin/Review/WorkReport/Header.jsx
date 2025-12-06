@@ -69,7 +69,7 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
 
     return (
         <Box className='work-report-header' style={{
-            marginBottom: 22
+            marginBottom: 30
         }}>
             <Box style={{ marginBottom: 22 }}>
                 <Typography component={'h1'} style={{
