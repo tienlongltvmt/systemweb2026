@@ -191,6 +191,7 @@ function NewCreateProFile(props) {
     const [categoryId, setCategoryId] = useState(null);
     const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
     const idPlanConfig = new URLSearchParams(location?.search || '').get('idPlanConfig');
+    const taskId = new URLSearchParams(location?.search || '').get('taskId');
 
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
@@ -884,7 +885,7 @@ function NewCreateProFile(props) {
                 // dispatch(uploadFileAction.upLoadFile(formDataUploadFile));
                 handleUploadFile(formDataUploadFile, dataCreateWork.request_id);
             } else {
-                if (getValues().start === 'start' && !idPlanConfig) {
+                if (getValues().start === 'start' && !idPlanConfig && !taskId) {
                     handleStart(dataCreateWork.request_id);
                 } else {
                     setIsLoading(false);
@@ -912,7 +913,7 @@ function NewCreateProFile(props) {
                 const { result = {} } = data;
                 const { RESULT, MESSAGE } = result;
                 if (RESULT === 'SUCCESS') {
-                    if (getValues().start === 'start' && !idPlanConfig) {
+                    if (getValues().start === 'start' && !idPlanConfig && !taskId) {
                         handleStart(id);
                     } else {
                         handleChangeRouter(id);
@@ -932,7 +933,7 @@ function NewCreateProFile(props) {
     };
     const handleChangeRouter = (request_id) => {
         if (typePage !== 'schedule') {
-            if (!idPlanConfig) {
+            if (!idPlanConfig && !taskId) {
                 history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
             }
         }
