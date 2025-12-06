@@ -292,7 +292,8 @@ const TableTargetAllocation = forwardRef(
     // Function để validate giá trị vs tổng giá trị
     const validateFormData = () => {
         const allFormValues = getValues();
-        const errors = [];
+        const blockingErrors = []; // Lỗi chặn không cho lưu/xác nhận
+        const warningErrors = []; // Lỗi warning nhưng vẫn cho phép xác nhận
 
         listKPI?.forEach((group) => {
             const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
@@ -301,6 +302,7 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const warningValue = item?.amount; // Giá trị từ API
+                const kpiType = item?.kpi_id?.kpi_type; // positive/negative
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -323,19 +325,49 @@ const TableTargetAllocation = forwardRef(
 
                     if (!hasKpiAssigned) {
                         const kpiName = item?.kpi_id?.kpi_name || 'KPI';
-                        errors.push({
+                        blockingErrors.push({
                             kpiName,
                             message: 'cần chọn giao chỉ tiêu cho ít nhất 1 nhân viên',
                         });
                     }
                 }
 
-                // Bỏ validate chặn lưu cho các trường hợp Tổng giá trị != Giá trị giao
-                // Chỉ hiển thị warning icon, không block lưu nháp/xác nhận
+                // Validate positive/negative: chưa giao đủ chỉ tiêu
+                // Tính tổng giá trị đã giao cho tất cả nhân viên
+                let totalValue = 0;
+                employees?.forEach((emp) => {
+                    const empId = emp?.id ?? emp?.code;
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const value = allFormValues[fieldName];
+                    totalValue += parseValue(value);
+                });
+
+                if (targetValueNum > 0 && totalValue >= 0) {
+                    // KPI thuận (positive): giá trị càng cao càng tốt
+                    if (kpiType === 'positive') {
+                        if (totalValue < targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                    // KPI nghịch (negative): giá trị càng thấp càng tốt
+                    else if (kpiType === 'negative') {
+                        if (totalValue > targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                }
             });
         });
 
-        return errors;
+        return { blockingErrors, warningErrors };
     };
 
     // Function để populate data vào form từ API detail
@@ -1040,7 +1072,7 @@ console.log(item, 'item')
                                                                 tag='p'
                                                                 style={{ textAlign: 'center' }}
                                                             >
-                                                                {item?.kpi_id?.amount}
+                                                                {item?.kpi_id?.amount ?? item?.amount}
                                                             </TypographySystem>
                                                         </TableCell>
 
