@@ -80,11 +80,12 @@ function* actionCheckCreateRequestAssign(action) {
 
 function* actionGetRequestList(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload;
         const response = yield call(getRequestListApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
+                 callback && callback(data?.result);
                 yield put(getRequestListSuccess(data.result.DATA));
             } else {
                 yield put(getRequestListFailed(data.result));

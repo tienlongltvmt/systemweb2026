@@ -30,7 +30,8 @@ import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
-import { toastFail } from '@commons/utils';
+import { toastSuccess } from '@commons/utils';
+import * as requestAssignAction from '@actions/requestAssign';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -103,6 +104,67 @@ export default function RequestAssignList() {
         setOpenSelectYearModal(false);
     };
 
+    const handleCreate = (paramData, isUpgrade = false, versionData = null) => {
+        const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
+        const code = `GV.${paramData.yearly_period_year}.${lastTwoDigits}`;
+        const name = 'Bảng giao việc chi tiết ' + paramData.department_name + ' Kỳ ' +
+            paramData.monthly_period_description + ',' +
+            paramData.yearly_period_description;
+        let version = code;
+        if (isUpgrade && versionData) {
+            const currentVersion = versionData;
+            const versionParts = currentVersion.split('.');
+            const lastPart = versionParts[3];
+            const lastPartNum = parseInt(lastPart, 10) || 0;
+            const newLastPart = String(lastPartNum + 1).padStart(2, '0');
+            versionParts[3] = newLastPart;
+            version = versionParts.join('.');
+        } else {
+            version = `${code}.01`;
+        }
+
+        dispatch(
+            requestAssignAction.createRequestAssign(
+                {
+                    login: userInfo?.login,
+                    params: {
+                        ...(isUpgrade ? { upgrade: true } : {}),
+                        data: {
+                            code,
+                            name: name,
+                            version: version,
+                            monthly_period_id: paramData.monthly_period_id,
+                            kpi_employee_id: paramData.kpi_employee_id,
+                            kpi_plan_id: paramData.kpi_plan_id,
+                            department_id: paramData.department_id,
+                            items: [],
+                            reassign_data: [],
+                        },
+                    },
+                },
+                (result) => {
+                    if (result?.RESULT === 'SUCCESS') {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
+                            search: '?mode=edit',
+                            state: {
+                                componentType: COMPONENT_TYPE.EDIT,
+                                departmentInfo: {
+                                    department_id: result?.DATA?.record.department_id.id,
+                                    department_name: result?.DATA?.record.department_id.name,
+                                    department_code: result?.DATA?.record.department_id.code,
+                                    yearly_period_year: result?.DATA?.record.yearly_period_id.year,
+                                },
+                                kpi_plan_id: result?.DATA?.record.kpi_plan_id,
+                                kpi_employee_id: result?.DATA?.record.kpi_employee_id,
+                            },
+                        });
+                    }
+                },
+            ),
+        );
+    };
+
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
         const {
@@ -169,37 +231,44 @@ export default function RequestAssignList() {
                         department_code,
                         yearly_period_year,
                         yearly_period_description,
+                        monthly_period_description,
                         kpi_plan_id: responseData.kpi_plan_id,
                         kpi_employee_id: responseData.kpi_employee_id,
                     });
                     break;
                 case 3: {
-                    const draftKey = `draft_assign_${monthly_period_id}_${yearly_period_id}_${department_id}`;
-                    try {
-                        localStorage.removeItem(draftKey);
-                    } catch (error) {
-                        console.error('Error clearing draft:', error);
-                    }
+                    const paramData = {
+                        monthly_period_id,
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                        monthly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    };
 
-                    history.push({
-                        pathname: `${PATH_ROUTE.createRequestAssign}`,
-                        search: '?mode=create',
-                        state: {
-                            componentType: COMPONENT_TYPE.CREATE,
-                            departmentInfo: {
-                                yearly_period_id,
-                                department_id,
-                                department_name,
-                                department_code,
-                                yearly_period_year,
-                                yearly_period_description,
-                                monthly_period_id,
-                                monthly_period_description,
+                    dispatch(
+                        requestAssignAction.getRequestList(
+                            {
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        keyword: '',
+                                        kpi_plan_id: responseData.kpi_plan_id,
+                                        assign_department_id: department_id,
+                                    },
+                                },
                             },
-                            kpi_plan_id: responseData.kpi_plan_id,
-                            kpi_employee_id: responseData.kpi_employee_id,
-                        },
-                    });
+                            (data) => {
+                                if (data) {
+                                    handleCreate(paramData);
+                                }
+                            },
+                        ),
+                    );
                     break;
                 }
                 default:
@@ -248,19 +317,19 @@ export default function RequestAssignList() {
     };
 
     const handleOpenConfirm2 = () => {
-        history.push({
-            pathname: `${PATH_ROUTE.createRequestAssign}`,
-            search: '?mode=create&isUpgrade=1',
-            state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                departmentInfo: {
-                    department_id: paramUrlEdit.department_id,
-                    monthly_period_id: paramUrlEdit.monthly_period_id
-                },
-                kpi_plan_id: paramUrlEdit.kpi_plan_id,
-                kpi_employee_id: paramUrlEdit.kpi_employee_id,
-            },
-        });
+        const paramData = {
+            monthly_period_id: paramUrlEdit.monthly_period_id,
+            yearly_period_id: paramUrlEdit.yearly_period_id,
+            department_id: paramUrlEdit.department_id,
+            department_name: paramUrlEdit.department_name,
+            department_code: paramUrlEdit.department_code,
+            yearly_period_year: paramUrlEdit.yearly_period_year,
+            yearly_period_description: paramUrlEdit.yearly_period_description,
+            monthly_period_description: paramUrlEdit.monthly_period_description,
+            kpi_plan_id: paramUrlEdit.kpi_plan_id,
+            kpi_employee_id: paramUrlEdit.kpi_employee_id,
+        };
+        handleCreate(paramData, true, existingObjectiveData?.version);
     };
 
     const handleClickEdit = (event) => {
