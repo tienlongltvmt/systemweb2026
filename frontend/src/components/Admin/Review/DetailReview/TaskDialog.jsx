@@ -481,7 +481,7 @@ export default function TaskDialog({
                                         color: 'black',
                                     }}
                                 >
-                                    {taskData?.deadline_date || '--'}
+                                    {taskData?.deadlineDate || '--'}
                                 </Box>
                             </Box>
                         </Box>
