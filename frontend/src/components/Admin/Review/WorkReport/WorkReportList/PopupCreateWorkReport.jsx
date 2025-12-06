@@ -86,10 +86,24 @@ export default function PopupCreateWorkReport(props) {
         },
     });
 
+    // Ref cho SelectWithPagination của Kỳ năm
+    const yearPeriodRef = React.useRef(null);
+    const [yearPeriodOptions, setYearPeriodOptions] = React.useState([]);
+    const hasSetDefaultYear = React.useRef(false);
+
     // Watch các giá trị để tạo dependent dropdowns
     const selectedReportType = watch('reportType');
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
+
+    // useEffect để set default value cho Kỳ năm là năm hiện tại
+    useEffect(() => {
+        if (!open) {
+            hasSetDefaultYear.current = false;
+            setYearPeriodOptions([]);
+            return;
+        }
+    }, [open]);
 
     // useEffect để reset các field khi kỳ năm thay đổi
     useEffect(() => {
@@ -226,6 +240,7 @@ export default function PopupCreateWorkReport(props) {
 
                 {/* Kỳ năm */}
                 <SelectWithPagination
+                    ref={yearPeriodRef}
                     name='yearPeriod'
                     error={errors?.yearPeriod || ''}
                     control={control}
@@ -238,7 +253,26 @@ export default function PopupCreateWorkReport(props) {
                         method: 'get_list',
                         transformData: (response) => {
                             const records = response?.data?.result?.DATA.records || [];
-                            return convertDataListDescriptionYear(records);
+                            const convertedData = convertDataListDescriptionYear(records);
+                            
+                            setYearPeriodOptions(convertedData);
+                            
+                            if (!hasSetDefaultYear.current && convertedData.length > 0) {
+                                const currentYear = new Date().getFullYear();
+                                const currentYearOption = convertedData.find(
+                                    (item) => item.data?.year === currentYear
+                                );
+                                
+                                if (currentYearOption) {
+                                    // Dùng setTimeout để đảm bảo set value sau khi component đã render
+                                    setTimeout(() => {
+                                        setValue('yearPeriod', currentYearOption);
+                                        hasSetDefaultYear.current = true;
+                                    }, 0);
+                                }
+                            }
+                            
+                            return convertedData;
                         },
                         buildParams: (page, limit, search) => ({
                             limit: limit,
