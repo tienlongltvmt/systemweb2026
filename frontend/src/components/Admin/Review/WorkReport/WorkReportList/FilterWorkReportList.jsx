@@ -631,7 +631,6 @@ export default function FilterWorkReportList(props) {
                             width={105}
                             backgroundColor='#669FCF'
                             onClick={handleApplyAdvancedFilter}
-                            disabled={activeFiltersTotal === 0}
                         >
                             <p style={{ fontSize: '14px', fontWeight: 500 }}>Áp dụng</p>
                         </Button>

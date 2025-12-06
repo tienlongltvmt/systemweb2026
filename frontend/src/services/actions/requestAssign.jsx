@@ -39,10 +39,11 @@ export const checkCreateRequestAssignFailed = (error) => ({
     },
 });
 
-export const getRequestList = (params) => ({
+export const getRequestList = (params, callback) => ({
     type: requestAssignTypes.GET_REQUEST_LIST,
     payload: {
         params,
+        callback,
     },
 });
 export const getRequestListSuccess = (data) => ({
@@ -222,6 +223,28 @@ export const setRequestAssignStateSuccess = (params) => ({
 
 export const setRequestAssignStateFailed = (error) => ({
     type: requestAssignTypes.SET_REQUEST_ASSIGN_STATE_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const updateTaskDialog = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const updateTaskDialogSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const updateTaskDialogFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_FAILED,
     payload: {
         error,
     },
