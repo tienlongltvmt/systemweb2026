@@ -11,6 +11,7 @@ import { generateClamp } from '@components/Admin/Review/DetailReview/constant';
 import { staffOptions } from '@components/Admin/Review/DetailReview/mockData';
 import { getEmployeeListApi } from '@services/apis/requestAssignApi';
 import { getUserInfoAruze } from '@commons/storage';
+import { Box } from '@material-ui/core';
 
 export const GanttTimeline = ({
                                   tree = [],
@@ -465,26 +466,22 @@ export const GanttTimeline = ({
                     }}
                 >
                         <div style={{ flex: 1, minWidth: generateClamp(40), overflow: 'hidden' }}>
-                            <Tooltip
+                            <Box
+                                style={{
+                                    fontSize: generateClamp(16),
+                                    fontWeight: '600',
+                                    color: '#151515',
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    cursor: 'pointer',
+                                    width: '100%',
+                                }}
                                 title={staffValue?.value ?
                                     reqAssignData?.departmentInfo?.monthly_period_description : ''}
-                                arrow
                             >
-                                <div
-                                    style={{
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: '#151515',
-                                        whiteSpace: 'nowrap',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        cursor: 'pointer',
-                                        width: '100%',
-                                    }}
-                                >
-                                    {reqAssignData?.departmentInfo?.monthly_period_description || '--'}
-                                </div>
-                            </Tooltip>
+                                {reqAssignData?.departmentInfo?.monthly_period_description || '--'}
+                            </Box>
                         </div>
                         <div
                             style={{
@@ -495,20 +492,20 @@ export const GanttTimeline = ({
                                 minWidth: 0,
                             }}
                         >
-                            <Tooltip title={staffValue?.value ? 'Theo nhân sự' : ''} arrow>
-                                <div
-                                    style={{
-                                        fontSize: generateClamp(14),
-                                        color: '#151515',
-                                        whiteSpace: 'nowrap',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        flex: '0 1 auto',
-                                    }}
-                                >
-                                    Theo nhân sự
-                                </div>
-                            </Tooltip>
+                            <Box
+                                style={{
+                                    fontSize: generateClamp(14),
+                                    color: '#151515',
+                                    whiteSpace: 'nowrap',
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    flex: '0 1 auto',
+                                    cursor: 'default'
+                                }}
+                                title={staffValue?.value ? 'Theo nhân sự' : ''}
+                            >
+                                Theo nhân sự
+                            </Box>
                             <div
                                 style={{
                                     flex: '0 0 auto',
