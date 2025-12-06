@@ -309,7 +309,7 @@ export default function TaskDialog({
                                         color: 'black',
                                     }}
                                 >
-                                    {taskData?.displayEndDate}
+                                    {taskData?.deadlineDate || '--'}
                                 </Box>
                             </Box>
                             <Box
@@ -481,7 +481,7 @@ export default function TaskDialog({
                                         color: 'black',
                                     }}
                                 >
-                                    {taskData?.displayEndDate}
+                                    {taskData?.deadline_date || '--'}
                                 </Box>
                             </Box>
                         </Box>

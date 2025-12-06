@@ -108,6 +108,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     startDate: startDate.format('YYYY-MM-DD'),
                     endDate: endDate.format('YYYY-MM-DD'),
                     displayEndDate: endDate.format('DD/MM/YYYY'),
+                    deadlineDate: request.deadline_date ? moment(request.deadline_date).format('DD/MM/YYYY') : null,
                     assignee: request.user_id?.name,
                     assigneeId: request.user_id?.id,
                     isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
