@@ -5,6 +5,13 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { TextFieldDefault } from '@helpers/index';
 import BoxStatus from '@helpers/BoxStatus';
 
+const generateClamp = (value) => {
+  const min = value * 0.5;
+  const mid = `calc(100vw * ${value} / 1920)`;
+  const max = value;
+  return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 export default function Header({ reportData, title, reportType = 'personal' }) {
     const {
         control,
@@ -69,7 +76,7 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
 
     return (
         <Box className='work-report-header' style={{
-            marginBottom: 22
+            marginBottom: 30
         }}>
             <Box style={{ marginBottom: 22 }}>
                 <Typography component={'h1'} style={{
@@ -105,6 +112,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
@@ -125,6 +138,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
@@ -145,6 +164,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
@@ -165,6 +190,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
@@ -186,6 +217,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                             border: '1px solid #E3E3E3',
                             borderRadius: 8,
                             padding: '1px 12px',
+                            width: generateClamp(180),
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
@@ -207,6 +244,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                         border: '1px solid #E3E3E3',
                         borderRadius: 8,
                         padding: '1px 12px',
+                        width: generateClamp(200),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
                     }}
                     titleWrapperStyle={{ marginBottom: 8 }}
                     disabled
