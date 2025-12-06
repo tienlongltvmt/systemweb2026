@@ -443,7 +443,7 @@ export const GanttTimeline = ({
             }
             return 'rgba(0, 95, 175, 0.1)';
         }
-        return levelColors[node?.level] || 'rgba(0, 95, 175, 0.1)';
+        return (node?.children && node?.children.length > 0) ? levelColors[node?.level] : 'rgba(21, 21, 21, 0.05)';
     };
 
     return (

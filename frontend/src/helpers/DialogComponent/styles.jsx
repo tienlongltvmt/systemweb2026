@@ -8,6 +8,7 @@ const styles = () => createStyles({
     // cover bug không thể scroll xuống phần button "Mời đánh giá" và "Đánh giá" ở các màn hình nhỏ
     scrollCtrl: {
         maxHeight: '700px',
+        overflowY: 'auto',
     },
     dialogTitle: {
         justifyContent: 'space-between',
@@ -71,13 +72,10 @@ const styles = () => createStyles({
     boxDialog: {
         '& .MuiDialog-container': {
             '& .MuiDialog-paper': {
-                borderRadius: 0,
-                overflow: 'visible',
+                borderRadius: 0
             },
             '& .MuiDialogContent-root': {
                 width: '100%',
-                padding: '8px 16px',
-                overflow: 'visible',
                 // maxHeight:window.innerHeight < 800 ? 550 : 700, // Giá trị không cập nhật khi resize window & Có thể undefined trong SSR, lỗi không thể scroll xuông phần button đánh giá ở màn hình nhỏ
             },
             '& .MuiPaper-root': {
