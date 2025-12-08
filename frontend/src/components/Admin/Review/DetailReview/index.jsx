@@ -11,7 +11,7 @@ import './index.scss';
 import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
-import { COMPONENT_TYPE } from '../constant';
+import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
 import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
 
@@ -491,15 +491,17 @@ export default function DetailReview() {
     const handleAddTask = (e, request) => {
         e.stopPropagation();
         const requestAssignState =
-            { ...state, mode, id, pageRoot: 'create-request-assign', taskId: id };
+            {
+                ...state, mode, id,
+                pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
+                taskId: id,
+                backUrl: window.location.pathname + window.location.search,
+            };
         dispatch(setRequestAssignState(requestAssignState));
-        if (request.type === 'cms') {
-            history.push(`${PATH_ROUTE.requestAssignCreateNewCms}?taskId=${request.id}`);
-        } else if (request.type === 'task') {
-            history.push(`${PATH_ROUTE.requestAssignCreateNewTask}?taskId=${request.id}`);
-        } else if (request.type === 'service_desk') {
-            history.push(`${PATH_ROUTE.requestAssignCreateNewService}?taskId=${request.id}`);
-        }
+        history.push({
+            pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
+            state: requestAssignState,
+        });
     };
 
     const handleMouseDown = useCallback((e) => {
