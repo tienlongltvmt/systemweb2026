@@ -355,12 +355,10 @@ const KPIReview = () => {
         (round) => round.status === 'assessed'
     );
     
-    // Kiểm tra điều kiện hiển thị button Submit: state = 'draft' và uId có trong user_ids của round đầu tiên
-    const firstRound = assessmentRoundsFromApi.length > 0 ? assessmentRoundsFromApi[0] : null;
-    const hasPermissionToSubmit = firstRound 
-        ? (firstRound.user_ids || []).includes(Number(uId))
-        : false;
-    const shouldShowSubmitButton = isDraftState && hasPermissionToSubmit;
+    // Kiểm tra điều kiện hiển thị button Submit: state = 'draft' và uId = create_uid.id
+    const creatorId = kpiReviewData?.create_uid?.id;
+    const hasPermissionToSubmit = isDraftState && creatorId ? Number(uId) === Number(creatorId) : false;
+    const shouldShowSubmitButton = hasPermissionToSubmit;
     
     // Kiểm tra quyền: uId có trong user_ids của round hiện tại không (cho phần đánh giá)
     const currentRoundForAssessment = assessmentRoundsFromApi.find(
@@ -1195,7 +1193,7 @@ const KPIReview = () => {
                             onClick={handleCancel}
                         />
 
-                        {/* Button "Submit" chỉ hiển thị khi state = 'draft' và uId có trong user_ids của round đầu tiên */}
+                        {/* Kiểm tra điều kiện hiển thị button Submit: state = 'draft' và uId = create_uid.id */}
                         {shouldShowSubmitButton && (
                             <ButtonContainer
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
