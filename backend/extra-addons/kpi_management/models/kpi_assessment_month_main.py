@@ -124,8 +124,7 @@ class KPIAssessmentMonthMain(models.Model):
                                      report_period_id)], limit=1)
         if not exist_record:
             child_departments = self.env['hr.department'].search(
-                [('id', 'child_of', department_id),
-                 ('id', '!=', department_id)])
+                [('id', 'child_of', department_id)])
             approved_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(
