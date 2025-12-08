@@ -248,6 +248,7 @@ const KPIReview = () => {
     const [hasInitialSubmit, setHasInitialSubmit] = useState(false); // theo dõi đã submit lần đầu chưa khi caseType === 'create'.
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
+    const uId = userInfo?.uid;
 
     // Expand tất cả tree khi data được load
     useEffect(() => {
@@ -315,7 +316,7 @@ const KPIReview = () => {
     // Nếu không hiển thị phần đánh giá, các cột sẽ dàn đều với flex
     // Yêu cầu: các cột từ "Trọng số" tới "% Hoàn thành" và các cột ĐG.Lần 1,2,3... có width bằng nhau
     // Dùng width cố định (px) để tránh layout bị vỡ khi dùng clamp
-    const uniformColWidth = 120;
+    const uniformColWidth = 138;
     const uniformColWidth2 = 80;
     const baseColumnWidths = showEvaluationSection 
         ? [
@@ -344,7 +345,16 @@ const KPIReview = () => {
     const allRoundsAssessed = (data?.assessmentRounds || []).every(
         (round) => round.status === 'assessed'
     );
-    const canEditEvaluation = showEvaluationSection && !allRoundsAssessed;
+    
+    // Kiểm tra quyền: uId có trong user_ids của round hiện tại không
+    const currentRoundForAssessment = (kpiReviewData?.assessment_rounds || []).find(
+        (round) => round.status === 'to_assessment'
+    );
+    const hasPermissionToEdit = currentRoundForAssessment 
+        ? (currentRoundForAssessment.user_ids || []).includes(Number(uId))
+        : false;
+    
+    const canEditEvaluation = showEvaluationSection && !allRoundsAssessed && hasPermissionToEdit;
 
     const baseColumns = [
         { 
@@ -1164,7 +1174,7 @@ const KPIReview = () => {
                             onClick={handleViewOverview}
                         />
 
-                        {canEditEvaluation && (
+                        {showEvaluationSection && !allRoundsAssessed && hasPermissionToEdit && (
                             <ButtonIconText
                                 style={{
                                     alignTtems: 'center',
