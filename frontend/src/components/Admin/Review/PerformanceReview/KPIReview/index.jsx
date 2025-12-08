@@ -947,27 +947,27 @@ const KPIReview = () => {
         const rounds = data?.assessmentRounds || [];
         const totalRounds = rounds.length;
 
-        if (!totalRounds) return 'Xác nhận';
+        if (!totalRounds) return 'Xác nhận';
 
         // Tìm vòng đang chờ đánh giá (to_assessment)
         const currentIdx = rounds.findIndex((round) => round.status === 'to_assessment');
 
         // Nếu không có vòng nào đang chờ đánh giá → coi như đã xong
-        if (currentIdx === -1) return 'Xác nhận';
+        if (currentIdx === -1) return 'Xác nhận';
 
         // Nếu đang ở vòng cuối cùng → Xác nhận
         if (currentIdx === totalRounds - 1) {
-            return 'Xác nhận';
+            return 'Xác nhận';
         }
 
         // Nếu đang ở vòng kế cuối → Gửi duyệt
         if (currentIdx === totalRounds - 2) {
-            return 'Xác nhận';
+            return 'Xác nhận';
         }
 
         // Các vòng còn lại → Gửi đánh giá lần {currentIdx + 2}
         // return `Gửi đánh giá lần ${currentIdx + 2}`;
-        return `Xác nhận`;
+        return `Xác nhận`;
     };
 
     return (
@@ -1203,7 +1203,7 @@ const KPIReview = () => {
                                     padding: '10px 46px',
                                     height: 'auto',
                                 }}
-                                title='Xác nhận'
+                                title='Xác nhận'
                                 onClick={handleInitialSubmit}
                             />
                         )}
