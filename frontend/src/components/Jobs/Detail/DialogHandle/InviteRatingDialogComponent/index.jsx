@@ -203,7 +203,7 @@ const InviteRatingDialogComponent = (props) => {
                     <TextField
                         label={''}
                         showSearchIcon={true}
-                        placeholder="Tên hoặc mã nhân viên"
+                        placeholder="Tên hoặc email nhân viên"
                         onChange={_.debounce(hanldeSearchUser, 1000)}
                         value={dataSearch?.data?.params?.keyword || ''}
                         customWidth={'100%'}
