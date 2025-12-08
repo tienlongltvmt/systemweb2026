@@ -166,21 +166,21 @@ export default function PopupCreatePerformance(props) {
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
-                // params: {
-                //     department_id: Number(block.id),
-                //     // department_id: 666,
-                //     name: `Đánh giá ${block.data?.name || ''}`,
-                //     code: block.data?.code || '',
-                //     // code: 'DG001',
-                //     report_period_id: Number(reportPeriod.id)
-                // }
-
                 params: {
-                    department_id: 666,
-                    name: `Đánh gia 1`,
-                    code: 'DG001',
-                    report_period_id: 2
+                    department_id: Number(block.id),
+                    // department_id: 666,
+                    name: `Đánh giá chỉ tiêu ${block.data?.name || ''}`,
+                    code: block.data?.code || '',
+                    // code: 'DG001',
+                    report_period_id: Number(reportPeriod.id)
                 }
+
+                // params: {
+                //     department_id: 666,
+                //     name: `Đánh gia 1`,
+                //     code: 'DG001',
+                //     report_period_id: 2
+                // }
             };
 
             const response = await checkCreatePerformanceApi(payload);
