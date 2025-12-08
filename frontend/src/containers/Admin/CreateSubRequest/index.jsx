@@ -63,6 +63,7 @@ function CreateSubRequest(props) {
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
     const [dataViewProcessFlow, setDataViewProcessFlow] = useState('');
+    const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     const userInfoAruze =getUserInfoAruze();
 
@@ -673,6 +674,12 @@ function CreateSubRequest(props) {
                                 planId: location?.state?.planId,
                             }
                         });
+                    } else if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-request-assign')) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                            search: '?mode=edit',
+                            state: requestAssignState,
+                        });
                     } else {
                         // Default: Sang detail
                         history.push({pathname: `${PATH_ROUTE.detailRequestNew}/${requestId.id}`});
@@ -696,6 +703,12 @@ function CreateSubRequest(props) {
                                 pageRoot: location?.state?.pageRoot,
                                 planId: location?.state?.planId,
                             }
+                        });
+                    } else if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-request-assign')) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                            search: '?mode=edit',
+                            state: requestAssignState,
                         });
                     } else {
                         // Default: Sang detail
