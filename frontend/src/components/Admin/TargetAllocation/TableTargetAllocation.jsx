@@ -1332,7 +1332,7 @@ console.log(item, 'item')
                                         {isExpanded &&
                                             items?.map((item, itemIndex) => {
                                                 const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                const rawValue = item?.amount ?? '';
+                                                const rawValue = item?.kpi_id?.amount ?? '';
                                                 const isZeroValue =
                                                     rawValue !== null &&
                                                     rawValue !== undefined &&

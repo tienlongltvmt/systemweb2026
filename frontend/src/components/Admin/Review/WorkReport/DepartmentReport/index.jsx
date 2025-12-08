@@ -745,14 +745,26 @@ export default function DepartmentReport() {
 
         // Chuẩn bị requests_data từ reportWorkData
         const requests_data = [];
-        Object.values(reportWorkData).forEach(section => {
+        
+        // Map section name to report_period_type
+        const sectionToPeriodType = {
+            'backlogTasks': 'pre',
+            'currentTasks': 'current',
+            'futureTasks': 'next'
+        };
+
+        // Duyệt qua từng section với key để xác định period type
+        Object.entries(reportWorkData).forEach(([sectionKey, section]) => {
             if (Array.isArray(section)) {
+                const periodType = sectionToPeriodType[sectionKey] || 'current';
+                
                 section.forEach(milestone => {
                     if (milestone.tasks && Array.isArray(milestone.tasks)) {
                         milestone.tasks.forEach(task => {
                             requests_data.push({
                                 request_id: task.id,
                                 objective_month_item_id: task.objectiveId,
+                                report_period_type: periodType,
                                 report_period_id: reportPeriod,
                                 note: task.note || ''
                             });
@@ -777,16 +789,28 @@ export default function DepartmentReport() {
         const userInfo = getUserInfoAruze();
         const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
 
-        // Chuẩn bị requests_data chỉ với item_id và note cho update
+        // Chuẩn bị requests_data chỉ với item_id, report_period_type và note cho update
         const requests_data = [];
-        Object.values(reportWorkData).forEach(section => {
+        
+        // Map section name to report_period_type
+        const sectionToPeriodType = {
+            'backlogTasks': 'pre',
+            'currentTasks': 'current',
+            'futureTasks': 'next'
+        };
+
+        // Duyệt qua từng section với key để xác định period type
+        Object.entries(reportWorkData).forEach(([sectionKey, section]) => {
             if (Array.isArray(section)) {
+                const periodType = sectionToPeriodType[sectionKey] || 'current';
+                
                 section.forEach(milestone => {
                     if (milestone.tasks && Array.isArray(milestone.tasks)) {
                         milestone.tasks.forEach(task => {
                             if (task.item_id) { // Chỉ include task có item_id (từ edit)
                                 requests_data.push({
                                     item_id: task.item_id,
+                                    report_period_type: periodType,
                                     note: task.note || ''
                                 });
                             }
