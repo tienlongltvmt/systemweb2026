@@ -81,8 +81,7 @@ class KPIAssessmentMonthMain(models.Model):
     def get_child_department(self, filter_conditions, sort="name ASC"):
         department_id = filter_conditions.get('department_id', False)
         keyword = filter_conditions.get('keyword', False)
-        domain = [('id', 'child_of', department_id),
-                  ('id', '!=', department_id)]
+        domain = [('id', 'child_of', department_id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip())])
