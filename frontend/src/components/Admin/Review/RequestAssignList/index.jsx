@@ -551,7 +551,7 @@ export default function RequestAssignList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.status, searchParams.term, searchParams.plan]);
+    }, [searchParams.status, searchParams.term, searchParams.plan, searchParams.unit]);
     useEffect(() => {
         fetchDataList();
     }, [page, limit]);
