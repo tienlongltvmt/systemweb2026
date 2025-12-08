@@ -122,7 +122,7 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport) =>
         id: 8,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 150,
+        minWidth: 170,
         align: 'center',
         isSortable: false,
         render: (row) => {

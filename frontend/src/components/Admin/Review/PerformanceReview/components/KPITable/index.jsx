@@ -51,7 +51,8 @@ const KPITable = ({
 }) => {
     const baseColumns = columns.slice(0, baseColumnsCount);
     const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
-    const inputColumns = canEditEvaluation ? columns.slice(baseColumnsCount + evaluationColumnsCount) : [];
+    // Luôn tạo inputColumns khi showEvaluationSection là true để có thể disable input
+    const inputColumns = showEvaluationSection ? columns.slice(baseColumnsCount + evaluationColumnsCount) : [];
 
     const renderEvaluationCells = (item) =>
         !showEvaluationSection
@@ -98,7 +99,7 @@ const KPITable = ({
               });
 
     const renderInputCells = (contextPath, item) =>
-        showEvaluationSection && canEditEvaluation && inputColumns.length === 2 ? (
+        showEvaluationSection && inputColumns.length === 2 ? (
             <>
                 <Box style={{ width: inputColumns[0].width, display: 'flex', flexDirection: 'column' }}>
                     <NumberTextField
@@ -108,7 +109,7 @@ const KPITable = ({
                         type='number'
                         center
                         placeholder='0'
-                        disabled={false}
+                        disabled={!canEditEvaluation}
                         clearErrors={clearErrors}
                         watch={watch}
                     />
@@ -120,7 +121,7 @@ const KPITable = ({
                         error={errors[`${contextPath}${item.id}.evaluatedNote`]}
                         type='text'
                         placeholder='Ghi chú'
-                        disabled={false}
+                        disabled={!canEditEvaluation}
                         clearErrors={clearErrors}
                     />
                 </Box>
@@ -315,11 +316,11 @@ const KPITable = ({
         const colWidth = typeof col.width === 'number' ? col.width : 0;
         return sum + colWidth;
     }, 0);
-    const inputWidth = canEditEvaluation ? inputColumns.reduce((sum, col) => sum + (col.width || 0), 0) : 0;
+    const inputWidth = showEvaluationSection ? inputColumns.reduce((sum, col) => sum + (col.width || 0), 0) : 0;
     const minWidth = showEvaluationSection ? `${headerWidth + inputWidth}px` : undefined;
 
     const groupTitle =
-        canEditEvaluation && showEvaluationSection
+        showEvaluationSection
             ? `Đánh giá lần ${currentRound}`
             : '';
 
@@ -342,7 +343,7 @@ const KPITable = ({
                             {col.label}
                         </Box>
                     ))}
-                    {showEvaluationSection && canEditEvaluation && inputColumns.length >= 2 && (
+                    {showEvaluationSection && inputColumns.length >= 2 && (
                         <Box className='header-group' style={{ width: inputWidth }}>
                             <Box className='group-title'>{groupTitle}</Box>
                             <Box className='group-children'>
