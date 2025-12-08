@@ -83,6 +83,22 @@ export default function PopupSelectYear(props) {
     const handleCreate = async (formData) => {
         const { term, unit, plan } = formData;
 
+        // Check modify_deadline trước khi tạo
+        const modifyDeadline = plan?.data?.modify_deadline;
+        if (modifyDeadline) {
+            const deadlineDate = new Date(modifyDeadline);
+            const currentDate = new Date();
+            
+            // So sánh chỉ ngày (bỏ qua giờ)
+            deadlineDate.setHours(0, 0, 0, 0);
+            currentDate.setHours(0, 0, 0, 0);
+            
+            if (deadlineDate < currentDate) {
+                toastFail('Đã quá hạn chỉnh sửa kỳ kế hoạch');
+                return;
+            }
+        }
+
         setIsLoading(true);
         
         try {
@@ -173,7 +189,7 @@ export default function PopupSelectYear(props) {
             // Xử lý case: 3 - Redirect đến màn tạo mới với kpi_assign_id và các thông tin khác
             if (apiData?.case === 3 && apiData?.kpi_assign_id) {
                 // Kiểm tra nếu có inprogress_assign_record thì hiển thị popup confirm
-                if (apiData?.inprogress_assign_record) {
+                if (apiData?.inprogress_assign_record && apiData?.inprogress_assign_record?.id !== 0) {
                     setIsLoading(false);
                     // Lấy tên kỳ kế hoạch từ inprogress_assign_record
                     const inProgressPeriodName = 

@@ -44,7 +44,7 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
 
     // Lấy start_date và to_date từ kỳ lập kế hoạch
     const periodStart = planPeriod?.start_date ? moment(planPeriod.start_date).startOf('day') : null;
-    const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).endOf('day') : null;
+    const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).startOf('day') : null;
 
     // Helper: Transform requests đệ quy
     const transformRequests = (requests, level = 1, expandedState = {}, monthItemId) => {
@@ -55,32 +55,51 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         return requests.map(request => {
                 const hasChildren = request.children && request.children.length > 0;
                 
-                // Skip if no valid dates and no children
-                if (!request.deadline_date && !request.date_assigned && !hasChildren) return null;
+                // Skip only if no dates AND no children
+                if (!request.date_assigned && !request.deadline_date && !hasChildren) return null;
                 
-                // Start date: Ưu tiên date_assigned, không có thì lấy start_date của kỳ
-                let startDate = request.date_assigned
-                    ? moment(request.date_assigned)
-                    : (periodStart ? periodStart.clone() : moment());
+                // Parse dates
+                const assignedDate = request.date_assigned ? moment(request.date_assigned) : null;
+                const deadlineDate = request.deadline_date ? moment(request.deadline_date) : null;
                 
-                // End date: Ưu tiên deadline_date, không có thì lấy to_date của kỳ
-                let endDate = request.deadline_date
-                    ? moment(request.deadline_date)
-                    : (periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day'));
+                // Check if task is completely outside the period
+                const isCompletelyOutside = 
+                    (periodEnd && assignedDate && assignedDate.isAfter(periodEnd)) ||
+                    (periodStart && deadlineDate && deadlineDate.isBefore(periodStart));
                 
-                // Check xem task có bắt đầu trước kỳ không (TRƯỚC KHI clamp)
-                const isStartedBeforePeriod = periodStart && 
-                    request.date_assigned && 
-                    moment(request.date_assigned).isBefore(periodStart);
-                
-                // Clamp startDate vào kỳ: nếu < start_date → gán = start_date
-                if (periodStart && startDate.isBefore(periodStart)) {
-                    startDate = periodStart.clone();
+                // Skip only if no dates AND no children
+                // Keep nodes that are outside period to maintain alignment
+                if (!request.date_assigned && !request.deadline_date && !hasChildren) {
+                    return null;
                 }
                 
-                // Clamp endDate vào kỳ: nếu > to_date → gán = to_date
-                if (periodEnd && endDate.isAfter(periodEnd)) {
-                    endDate = periodEnd.clone();
+                // Determine startDate
+                let startDate;
+                if (assignedDate) {
+                    // Nếu date_assigned nằm trong khoảng start-end thì hiển thị từ date_assigned
+                    // Nếu date_assigned nằm trước start thì bắt đầu từ start
+                    startDate = (periodStart && assignedDate.isBefore(periodStart)) 
+                        ? periodStart.clone() 
+                        : assignedDate.clone();
+                } else {
+                    // Không có date_assigned thì bắt đầu từ start
+                    startDate = periodStart ? periodStart.clone() : moment();
+                }
+                
+                // Check xem task có bắt đầu trước kỳ không
+                const isStartedBeforePeriod = periodStart && assignedDate && assignedDate.isBefore(periodStart);
+                
+                // Determine endDate
+                let endDate;
+                if (deadlineDate) {
+                    // Nếu deadline_date nằm trong khoảng start-end thì hiển thị ngày deadline_date
+                    // Nếu deadline_date nằm sau end thì chạy từ date_assigned tới hết end
+                    endDate = (periodEnd && deadlineDate.isAfter(periodEnd)) 
+                        ? periodEnd.clone() 
+                        : deadlineDate.clone();
+                } else {
+                    // Không có deadline_date thì chạy từ date_assigned tới hết end
+                    endDate = periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day');
                 }
                 const task = {
                     taskId: request.taskId,
@@ -89,9 +108,11 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     startDate: startDate.format('YYYY-MM-DD'),
                     endDate: endDate.format('YYYY-MM-DD'),
                     displayEndDate: endDate.format('DD/MM/YYYY'),
+                    deadlineDate: request.deadline_date ? moment(request.deadline_date).format('DD/MM/YYYY') : null,
                     assignee: request.user_id?.name,
                     assigneeId: request.user_id?.id,
                     isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
+                    isOutsidePeriod: isCompletelyOutside, // Flag to hide task bar
                     canCheckDetail: !hasChildren,
                     stateName: request?.state?.name || '',
                     stateCode: request?.state?.code || '',
@@ -130,15 +151,6 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
         const transformedRequests = monthItem.requests && monthItem.requests.length > 0
             ? transformRequests(monthItem.requests, 1, expandedState, monthItem.obj_month_item_id)
             : [];
-        
-        // Calculate min/max dates from actual requests
-        let minDate = monthItem.date_assigned 
-            ? moment(monthItem.date_assigned).format('YYYY-MM-DD')
-            : (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
-        
-        let maxDate = monthItem.deadline_date 
-            ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
-            : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
 
         // Remove duplicates by id
         const uniqueRequests = [];
@@ -150,9 +162,24 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
             }
         });
 
+        // Calculate min/max dates - only if has children
+        let minDate = null;
+        let maxDate = null;
+        if (uniqueRequests.length > 0) {
+            // Calculate min/max dates from actual requests
+            minDate = monthItem.date_assigned 
+                ? moment(monthItem.date_assigned).format('YYYY-MM-DD')
+                : (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+            
+            maxDate = monthItem.deadline_date 
+                ? moment(monthItem.deadline_date).format('YYYY-MM-DD')
+                : (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+        }
+
         // Month item node (Level 0)
         const monthItemName = removeCodeFromName(monthItem.obj_month_item_name);
         const isMonthExpanded = expandedState[monthItem.obj_month_item_id] === true;
+        
         const monthNode = {
             id: monthItem.obj_month_item_id,
             title: monthItemName,

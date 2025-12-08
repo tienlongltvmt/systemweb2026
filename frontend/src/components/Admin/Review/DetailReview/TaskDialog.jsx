@@ -3,16 +3,18 @@ import { Box } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
 import * as yup from 'yup';
-import DialogComponent from '@helpers/DialogComponent';
+import DialogTaskRequestAssign from '@helpers/DialogTaskRequestAssign';
 import { generateClamp } from './constant';
 import { getUserInfoAruze } from '@commons/storage';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import {
-    getEmployeeListApi,
     getKPIEmployeeListApi,
     getReportPeriodListApi,
+    getUserForAssignmentApi,
 } from '@services/apis/requestAssignApi';
 import { useLocation } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { updateTaskDialog } from '@services/actions/requestAssign';
 
 export default function TaskDialog({
                                        open,
@@ -22,12 +24,14 @@ export default function TaskDialog({
                                        onTaskUpdate,
                                        kpiEmployeeId,
                                        departmentId,
+                                       monthlyPeriodId,
+                                       requestAssignId
                                    }) {
     const schema = yup.object().shape({
-        assignee: yup
+        report: yup
             .mixed()
             .nullable()
-            .test('check-kpi', 'Vui lòng chọn người thực hiện', function(value) {
+            .test('check-kpi', 'Vui lòng chọn kỳ báo cáo', function(value) {
                 const { kpi } = this.parent;
                 if (kpi && !value) return false;
                 return true;
@@ -35,9 +39,9 @@ export default function TaskDialog({
         kpi: yup
             .mixed()
             .nullable()
-            .test('check-assignee', 'Vui lòng chọn chỉ tiêu', function(value) {
-                const { assignee } = this.parent;
-                if (assignee && !value) return false;
+            .test('check-report', 'Vui lòng chọn chỉ tiêu', function(value) {
+                const { report } = this.parent;
+                if (report && !value) return false;
                 return true;
             }),
     });
@@ -67,7 +71,8 @@ export default function TaskDialog({
     const [isFirstLoad, setIsFirstLoad] = useState(true);
     const location = useLocation();
     const searchParams = new URLSearchParams(location.search);
-    const monthlyPeriodId = Number(searchParams.get('monthly_period_id'));
+    const dispatch = useDispatch();
+    const loading = useSelector((state) => state.requestAssign?.status?.isLoading);
 
     useEffect(() => {
         if (open && taskData) {
@@ -115,27 +120,62 @@ export default function TaskDialog({
 
     const onSubmit = (data, e) => {
         e?.preventDefault();
-        setInitialAssignee(assignee);
-        setInitialReport(report);
-        setInitialKpi(kpi);
 
-        const updatedData = {
-            ...taskData,
-            assigneeId: assignee?.value || null,
-            assignee: assignee?.label || null,
-            reportId: report?.value || null,
-            reportName: report?.label || null,
-            kpiId: kpi?.value || null,
-            kpiName: kpi?.label || null,
+        const assigneeChanged = initialAssignee?.value !== assignee?.value;
+        const reportChanged = initialReport?.value !== report?.value;
+        const kpiChanged = initialKpi?.value !== kpi?.value;
+        const kpiOrReportChanged = reportChanged || kpiChanged;
+
+        if (!assigneeChanged && !kpiOrReportChanged) {
+            onClose(taskData);
+            return;
+        }
+
+        const params = {
+            assigneeChanged,
+            kpiOrReportChanged,
+            assigneeParams: assigneeChanged ? {
+                login: userInfo?.email,
+                request_id: [taskData?.id],
+                user_id: assignee?.value,
+                assign_department: departmentId,
+                comment: '',
+                add_follower: false,
+            } : null,
+            kpiParams: kpiOrReportChanged ? {
+                login: userInfo?.email,
+                id: +requestAssignId,
+                params: {
+                    request_id: taskData?.id,
+                    obj_month_item_id: taskData?.monthItemId,
+                    data: {
+                        kpi_id: kpi?.value,
+                        report_period_id: report?.value,
+                    },
+                },
+            } : null,
         };
 
-        if (onTaskUpdate) {
-            onTaskUpdate(updatedData);
-        }
-        // onClose({
-        //     ...updatedData,
-        //     request_id: taskData?.id,
-        // });
+        dispatch(updateTaskDialog(params, () => {
+            setInitialAssignee(assignee);
+            setInitialReport(report);
+            setInitialKpi(kpi);
+
+            const updatedData = {
+                ...taskData,
+                assigneeId: assignee?.value || null,
+                assignee: assignee?.label || null,
+                reportId: report?.value || null,
+                reportName: report?.label || null,
+                kpiId: kpi?.value || null,
+                kpiName: kpi?.label || null,
+            };
+
+            if (onTaskUpdate) {
+                onTaskUpdate(updatedData);
+            }
+            onClose(taskData);
+        }));
     };
 
     const handleClose = () => {
@@ -151,7 +191,7 @@ export default function TaskDialog({
     };
 
     return (
-        <DialogComponent
+        <DialogTaskRequestAssign
             openDialog={open}
             onCloseDialog={handleClose}
             dialogTitle=""
@@ -162,11 +202,12 @@ export default function TaskDialog({
                 onClickSave: onSubmit,
                 actionOnlySave: true,
                 bottomRightTitle: 'Xác nhận',
+                loading,
             })}
         >
             <Box
                 style={{
-                    margin: `${generateClamp(16)} 0 ${generateClamp(-8)} 0`,
+                    margin: `${generateClamp(13)} 0 ${generateClamp(-8)} 0`,
                     width: generateClamp(370),
                 }}
             >
@@ -204,7 +245,7 @@ export default function TaskDialog({
                                     <Box
                                         style={{
                                             color: taskData?.stateLabelColor,
-                                            fontSize: generateClamp(12),
+                                            fontSize: generateClamp(14),
                                             fontWeight: '400',
                                         }}
                                     >
@@ -248,7 +289,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(14),
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
@@ -269,7 +310,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -278,7 +319,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
@@ -295,7 +336,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -304,12 +345,12 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
                                 >
-                                    {taskData?.displayEndDate}
+                                    {taskData?.deadlineDate || '--'}
                                 </Box>
                             </Box>
                             <Box
@@ -322,7 +363,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '600',
                                         color: 'black',
                                     }}
@@ -332,7 +373,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#151515',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                     }}
                                 >
@@ -376,7 +417,7 @@ export default function TaskDialog({
                                     <Box
                                         style={{
                                             color: taskData?.stateLabelColor,
-                                            fontSize: generateClamp(12),
+                                            fontSize: generateClamp(14),
                                             fontWeight: '400',
                                         }}
                                     >
@@ -420,7 +461,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(14),
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
@@ -441,7 +482,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -450,7 +491,7 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
@@ -467,7 +508,7 @@ export default function TaskDialog({
                             >
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '400',
                                         color: 'black',
                                     }}
@@ -476,12 +517,12 @@ export default function TaskDialog({
                                 </Box>
                                 <Box
                                     style={{
-                                        fontSize: generateClamp(12),
+                                        fontSize: generateClamp(16),
                                         fontWeight: '500',
                                         color: 'black',
                                     }}
                                 >
-                                    {taskData?.displayEndDate}
+                                    {taskData?.deadlineDate || '--'}
                                 </Box>
                             </Box>
                         </Box>
@@ -511,23 +552,27 @@ export default function TaskDialog({
                                     isMulti={false}
                                     labelMarginBottom={generateClamp(8)}
                                     apiConfig={{
-                                        customApi: getEmployeeListApi,
+                                        customApi: getUserForAssignmentApi,
                                         transformData: (response) => {
                                             const records =
                                                 response?.data?.result?.DATA?.records || [];
                                             return records.map((item) => ({
-                                                value: item.employee_user_id,
+                                                value: item.id,
                                                 label: item.name,
                                             }));
                                         },
-                                        buildParams: () => ({
+                                        buildParams: (page, searchText) => ({
+                                            login: userInfo?.email,
                                             params: {
-                                                filter_conditions: {
-                                                    department_id: departmentId,
-                                                },
+                                                limit: 20,
+                                                page: page || 1,
+                                                request_id: taskData?.id,
+                                                service_ids: null,
+                                                department_id: departmentId,
+                                                name: searchText || '',
                                             },
                                         }),
-                                        errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách người thực hiện',
                                     }}
                                 />
                             </Box>
@@ -540,6 +585,7 @@ export default function TaskDialog({
                                         setReport(d);
                                         setValue('report', d);
                                     }}
+                                    error={errors?.report || ''}
                                     label="Kỳ báo cáo"
                                     placeholder="Chọn"
                                     isClearable={false}
@@ -622,6 +668,6 @@ export default function TaskDialog({
                     </>
                 )}
             </Box>
-        </DialogComponent>
+        </DialogTaskRequestAssign>
     );
 }

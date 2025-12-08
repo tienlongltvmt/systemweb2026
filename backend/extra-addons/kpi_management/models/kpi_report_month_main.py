@@ -189,7 +189,6 @@ class KPIReportMonthMain(models.Model):
             employee_reports_summary = []
             employee_reports = self.search([('employee_id', 'in', members.ids),
                                             ('report_type', '=', 'employee'),
-                                            ('state', '=', 'approve'),
                                             ('report_period_id', '=',
                                              report_period_id)], order='create_date DESC')
             for member in members:
@@ -542,6 +541,7 @@ class KPIReportMonthMain(models.Model):
                 'id': self.employee_id.id if self.employee_id else 0,
                 'name': self.employee_id.name if self.employee_id else '',
                 'code': self.employee_id.barcode if self.employee_id else '',
+                'work_email': self.employee_id.work_email if self.employee_id and self.employee_id.work_email else '',
             },
             'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
             'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,

@@ -10,7 +10,7 @@ import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
 import { createReportApi, updateReportApi } from '@services/apis/workReport';
-import { approveReportApi, denyReportApi } from '@services/apis/workReport';
+import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
@@ -18,6 +18,7 @@ import TableContainer from '../components/TableContainer';
 import TreeTable from '../components/TreeTable';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import DepartmentPerformanceReport from '../DepartmentPerformanceReport';
+import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 
 const TABLE_HEADERS = [
@@ -95,7 +96,7 @@ export default function DepartmentReport() {
     const dispatch = useDispatch();
     const location = useLocation();
     const history = useHistory();
-    const { control } = useForm();
+    const { control } = useForm(); // Chỉ dùng cho SelectWithPagination
     const [activeTab, setActiveTab] = useState('work');
 
     // Data states
@@ -640,6 +641,33 @@ export default function DepartmentReport() {
         }
     };
 
+    const handleCancelReport = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const response = await cancelReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Hủy báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi hủy báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi hủy báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     // Callback để nhận dữ liệu KPI từ DepartmentPerformanceReport
     const handleKpiDataChange = (newKpiFormData) => {
         // Merge dữ liệu mới với dữ liệu hiện tại để preserve input values
@@ -919,6 +947,10 @@ export default function DepartmentReport() {
         showConfirmModal('approve', 'Bạn đã chắc chắn muốn Duyệt báo cáo?');
     };
 
+    const handleCancelReportWithConfirm = () => {
+        showConfirmModal('cancel', 'Bạn đã chắc chắn muốn Hủy báo cáo?');
+    };
+
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
@@ -931,6 +963,8 @@ export default function DepartmentReport() {
                 await handleDeny();
             } else if (type === 'approve') {
                 await handleApprove();
+            } else if (type === 'cancel') {
+                await handleCancelReport();
             }
         } catch (error) {
             // Error handling đã được xử lý trong từng function riêng
@@ -941,9 +975,11 @@ export default function DepartmentReport() {
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
             <Box className='department-report-wrapper'>
-                <Box className='department-report-header'>
-                    <Box className='title'>{getReportTitle()}</Box>
-                </Box>
+                <Header 
+                    reportData={reportData} 
+                    title={getReportTitle()} 
+                    reportType='department' 
+                />
 
                 <Box className='tabs-container'>
                     <Box>
@@ -1041,6 +1077,12 @@ export default function DepartmentReport() {
                             {location.state?.isFromDetail && canApprove && (
                                 <>
                                     <Box
+                                        className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleCancelReportWithConfirm}
+                                    >
+                                        Hủy
+                                    </Box>
+                                    <Box
                                         className={`btn-deny ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleDenyWithConfirm}
                                     >
@@ -1070,6 +1112,7 @@ export default function DepartmentReport() {
                                 onSubmit={!location.state?.isFromDetail ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove ? handleDenyWithConfirm : null}
+                                onCancelReport={location.state?.isFromDetail && canApprove ? handleCancelReportWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}

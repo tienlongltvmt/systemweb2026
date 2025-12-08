@@ -1,0 +1,261 @@
+import React, { useEffect } from 'react';
+import { Box, Typography } from '@material-ui/core';
+import { useForm } from 'react-hook-form';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { TextFieldDefault } from '@helpers/index';
+import BoxStatus from '@helpers/BoxStatus';
+
+const generateClamp = (value) => {
+  const min = value * 0.5;
+  const mid = `calc(100vw * ${value} / 1920)`;
+  const max = value;
+  return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
+export default function Header({ reportData, title, reportType = 'personal' }) {
+    const {
+        control,
+        setValue,
+        getValues,
+        watch,
+    } = useForm({
+        resolver: yupResolver({}),
+        defaultValues: {},
+    });
+
+    // Map state từ API sang giá trị mà showPlanStatus hiểu được
+    const mapStateToStatus = (state) => {
+        const stateMap = {
+            'sent': 'wait',        // Chờ phê duyệt
+            'approve': 'active',   // Hiệu lực (Phê duyệt)
+            'reject': 'refuse',    // Từ chối
+            'draft': 'draft',      // Đang soạn thảo
+        };
+        return stateMap[state] || state;
+    };
+
+    // Watch boxStatus để component re-render khi giá trị thay đổi
+    const boxStatus = watch('boxStatus');
+
+    // Set giá trị header từ reportData
+    useEffect(() => {
+        if (reportData) {
+            const detailData = reportData?.detailData;
+            const formData = reportData?.formData;
+            
+            // Mã bảng
+            setValue('reportCode', detailData?.code || formData?.code || '', { shouldValidate: false });
+            
+            // Kỳ báo cáo
+            const reportPeriodDesc = detailData?.report_period_id?.description || '';
+            setValue('reportPeriod', reportPeriodDesc, { shouldValidate: false });
+            
+            // Kỳ kế hoạch
+            const monthlyPeriodDesc = detailData?.monthly_period_id?.description || '';
+            setValue('monthlyPeriod', monthlyPeriodDesc, { shouldValidate: false });
+            
+            // Kỳ năm
+            const yearlyPeriodDesc = detailData?.yearly_period_id?.description || '';
+            setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
+            
+            // Đơn vị (chỉ cho department)
+            if (reportType === 'department') {
+                const departmentName = detailData?.department_id?.name || formData?.department_name || '';
+                setValue('department', departmentName, { shouldValidate: false });
+            }
+            
+            // Trạng thái - map từ API state sang status cho BoxStatus
+            const apiState = detailData?.state || formData?.state || '';
+            const mappedStatus = mapStateToStatus(apiState);
+            setValue('boxStatus', mappedStatus, { shouldValidate: false });
+            
+            // Mã phiên bản bảng giao việc
+            setValue('version', detailData?.version || '', { shouldValidate: false });
+        }
+    }, [reportData, reportType, setValue]);
+
+    return (
+        <Box className='work-report-header' style={{
+            marginBottom: 30
+        }}>
+            <Box style={{ marginBottom: 22 }}>
+                <Typography component={'h1'} style={{
+                    color: '#151515',
+                    fontSize: 24,
+                    fontWeight: 600,
+                    marginBottom: 8
+                }}>
+                    {title}
+                </Typography>
+                <Box style={{ display: 'flex', gap: 16 }}>
+                    <BoxStatus status={boxStatus} />
+                </Box>
+            </Box>
+
+            <Box className='header-info-fields' style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '16px'
+            }}>
+                <TextFieldDefault
+                    title='Mã bảng'
+                    control={control}
+                    name='reportCode'
+                    defaultValue={getValues('reportCode')}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                    disabled
+                />
+
+                <TextFieldDefault
+                    title='Kỳ báo cáo'
+                    control={control}
+                    name='reportPeriod'
+                    defaultValue={getValues('reportPeriod')}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                    disabled
+                />
+
+                <TextFieldDefault
+                    title='Kỳ kế hoạch'
+                    control={control}
+                    name='monthlyPeriod'
+                    defaultValue={getValues('monthlyPeriod')}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                    disabled
+                />
+
+                <TextFieldDefault
+                    title='Kỳ năm'
+                    control={control}
+                    name='yearlyPeriod'
+                    defaultValue={getValues('yearlyPeriod')}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                        width: generateClamp(180),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                    disabled
+                />
+
+                {reportType === 'department' && (
+                    <TextFieldDefault
+                        title='Đơn vị'
+                        control={control}
+                        name='department'
+                        defaultValue={getValues('department')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                            width: generateClamp(180),
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+                )}
+
+                <TextFieldDefault
+                    title='Mã phiên bản bảng giao việc'
+                    control={control}
+                    name='version'
+                    defaultValue={getValues('version')}
+                    labelMarginBottom={8}
+                    customTitleStyle={{
+                        fontWeight: 500,
+                        color: '#151515',
+                        fontSize: 14,
+                    }}
+                    textFieldStyle={{
+                        border: '1px solid #E3E3E3',
+                        borderRadius: 8,
+                        padding: '1px 12px',
+                        width: generateClamp(200),
+                    }}
+                    inputStyle={{
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                    }}
+                    titleWrapperStyle={{ marginBottom: 8 }}
+                    disabled
+                />
+            </Box>
+        </Box>
+    );
+}
+

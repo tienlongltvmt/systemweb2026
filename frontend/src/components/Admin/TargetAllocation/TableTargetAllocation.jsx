@@ -182,7 +182,7 @@ const TableTargetAllocation = forwardRef(
             employeeRoleMap.set(empId, {
                 job_standard: jobStandard != null && jobStandard !== '' 
                     ? Number(jobStandard) 
-                    : (isManager ? 0 : 100),
+                    : (isManager ? 0 : 80),
                 is_manager_kpi: isManager,
                 is_employee_kpi: isEmployee,
             });
@@ -292,7 +292,8 @@ const TableTargetAllocation = forwardRef(
     // Function để validate giá trị vs tổng giá trị
     const validateFormData = () => {
         const allFormValues = getValues();
-        const errors = [];
+        const blockingErrors = []; // Lỗi chặn không cho lưu/xác nhận
+        const warningErrors = []; // Lỗi warning nhưng vẫn cho phép xác nhận
 
         listKPI?.forEach((group) => {
             const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
@@ -301,6 +302,7 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const warningValue = item?.amount; // Giá trị từ API
+                const kpiType = item?.kpi_id?.kpi_type; // positive/negative
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -323,19 +325,49 @@ const TableTargetAllocation = forwardRef(
 
                     if (!hasKpiAssigned) {
                         const kpiName = item?.kpi_id?.kpi_name || 'KPI';
-                        errors.push({
+                        blockingErrors.push({
                             kpiName,
                             message: 'cần chọn giao chỉ tiêu cho ít nhất 1 nhân viên',
                         });
                     }
                 }
 
-                // Bỏ validate chặn lưu cho các trường hợp Tổng giá trị != Giá trị giao
-                // Chỉ hiển thị warning icon, không block lưu nháp/xác nhận
+                // Validate positive/negative: chưa giao đủ chỉ tiêu
+                // Tính tổng giá trị đã giao cho tất cả nhân viên
+                let totalValue = 0;
+                employees?.forEach((emp) => {
+                    const empId = emp?.id ?? emp?.code;
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const value = allFormValues[fieldName];
+                    totalValue += parseValue(value);
+                });
+
+                if (targetValueNum > 0 && totalValue >= 0) {
+                    // KPI thuận (positive): giá trị càng cao càng tốt
+                    if (kpiType === 'positive') {
+                        if (totalValue < targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                    // KPI nghịch (negative): giá trị càng thấp càng tốt
+                    else if (kpiType === 'negative') {
+                        if (totalValue > targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                }
             });
         });
 
-        return errors;
+        return { blockingErrors, warningErrors };
     };
 
     // Function để populate data vào form từ API detail
@@ -974,7 +1006,7 @@ const TableTargetAllocation = forwardRef(
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
                                                 const warningValue = item?.amount;
-
+console.log(item, 'item')
                                                 return (
                                                     <TableRow key={itemKey}>
                                                         {/* Tên KPI */}
@@ -1040,7 +1072,7 @@ const TableTargetAllocation = forwardRef(
                                                                 tag='p'
                                                                 style={{ textAlign: 'center' }}
                                                             >
-                                                                {item?.amount}
+                                                                {item?.kpi_id?.amount ?? item?.amount}
                                                             </TypographySystem>
                                                         </TableCell>
 
@@ -1408,7 +1440,7 @@ const TableTargetAllocation = forwardRef(
                                                                 if (val === 'manager') {
                                                                     setValue(jobNormFieldName, 0);
                                                                 } else {
-                                                                    setValue(jobNormFieldName, 100);
+                                                                    setValue(jobNormFieldName, 80);
                                                                 }
                                                             }}
                                                         >
@@ -1448,7 +1480,7 @@ const TableTargetAllocation = forwardRef(
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
                                     const isManager = Boolean(emp?.is_manager);
-                                    const defaultValue = isManager ? 0 : 100;
+                                    const defaultValue = isManager ? 0 : 80;
                                     return (
                                         <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>
                                             <NumberField

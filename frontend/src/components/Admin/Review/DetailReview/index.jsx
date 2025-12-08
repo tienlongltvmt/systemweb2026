@@ -7,14 +7,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useHistory, useLocation, useParams } from 'react-router-dom';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { planPeriod, totalSummaryData } from './mockData';
-import AddTaskMenu from './AddTaskMenu';
 import './index.scss';
 import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastSuccess } from '@commons/utils';
-import { COMPONENT_TYPE } from '../constant';
-import { checkCreateRequestAssign, deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
+import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import { LoadingHelper } from '@helpers/index';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -45,8 +44,6 @@ export default function DetailReview() {
     const [fullRequestList, setFullRequestList] = useState([]);
     const [selectedStaff, setSelectedStaff] = useState('');
     const [selectedStaffName, setSelectedStaffName] = useState('');
-    const [addTaskMenuAnchor, setAddTaskMenuAnchor] = useState(null);
-    const [selectedTaskId, setSelectedTaskId] = useState(null);
     const [leftPanelWidth, setLeftPanelWidth] = useState(null);
     const [isResizing, setIsResizing] = useState(false);
     const leftPanelRef = useRef(null);
@@ -60,9 +57,9 @@ export default function DetailReview() {
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
-    const [upgradeData, setUpgradeData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
+    const loading = useSelector((state) => state?.requestAssign?.status?.isLoading);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -76,51 +73,6 @@ export default function DetailReview() {
     useEffect(() => {
         dispatch(setRequestAssignState(null));
     }, []);
-
-    useEffect(() => {
-        dispatch(requestAssignAction.resetRequestAssignDetail());
-
-        if (componentType === COMPONENT_TYPE.CREATE) {
-            if (isUpgrade) {
-                const params = {
-                    login: userInfo.login,
-                    params: {
-                        department_id: departmentInfo.department_id,
-                        monthly_period_id: departmentInfo.monthly_period_id,
-                    },
-                };
-                const callback = (result) => {
-                    setUpgradeData(result.current_version_data);
-                    setReqAssignData({
-                        departmentInfo: {
-                            department_id: result.current_version_data.department_id.id,
-                            department_name: result.current_version_data.department_id.name,
-                            department_code: result.current_version_data.department_id.code,
-                            yearly_period_year: result.current_version_data.yearly_period_id.year,
-                            yearly_period_description: result.current_version_data.yearly_period_id.description,
-                            monthly_period_description: result.current_version_data.monthly_period_id.description,
-                            monthly_period_id: result.current_version_data.monthly_period_id.id,
-                        },
-                        kpi_plan_id: result.kpi_plan_id,
-                        kpi_employee_id: result.kpi_employee_id,
-                    });
-                };
-                dispatch(checkCreateRequestAssign({ params, callback }));
-            } else {
-                setReqAssignData({
-                    departmentInfo,
-                    kpi_plan_id,
-                    kpi_employee_id,
-                });
-            }
-        }
-    }, []);
-
-    useEffect(() => {
-        if (componentType === COMPONENT_TYPE.CREATE && reqAssignData) {
-            getRequestList('');
-        }
-    }, [reqAssignData]);
 
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.EDIT || componentType === COMPONENT_TYPE.DETAIL) {
@@ -169,7 +121,7 @@ export default function DetailReview() {
         // First pass: build taskMap and identify parents that exist as full objects
         requests.forEach((task) => {
             taskMap[task.id] = {
-                ...task, children: [], level: 1, type: task.type || 'task',
+                ...task, children: [], level: 1, type: task.type,
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
             };
         });
@@ -185,8 +137,8 @@ export default function DetailReview() {
                         ...parentTask,
                         children: [],
                         level: 0,
-                        type: 'cms',
-                        display_type: 'cms',
+                        type: task.type,
+                        display_type: task.type,
                     };
                 } else {
                     // Parent doesn't exist, create placeholder
@@ -194,8 +146,8 @@ export default function DetailReview() {
                         id: task.parent.id,
                         name: task.parent.name,
                         name_request: task.parent.name_request,
-                        type: 'cms',
-                        display_type: 'cms',
+                        type: task.type,
+                        display_type: task.type,
                         children: [],
                         level: 0,
                     };
@@ -258,9 +210,12 @@ export default function DetailReview() {
             ? departmentInfo?.department_id
             : reqAssignData?.departmentInfo?.department_id;
 
-        const kpiPlanId = componentType === COMPONENT_TYPE.CREATE
-            ? kpi_plan_id
-            : reqAssignData?.kpi_plan_id;
+        let kpiPlanId;
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            kpiPlanId = isUpgrade ? reqAssignData?.kpi_plan_id : kpi_plan_id;
+        } else {
+            kpiPlanId = reqAssignData?.kpi_plan_id;
+        }
 
         dispatch(
             requestAssignAction.getRequestList({
@@ -436,140 +391,6 @@ export default function DetailReview() {
         }
     }, [requestListData, requestAssignDetail, componentType]);
 
-    useEffect(() => {
-        if (componentType === COMPONENT_TYPE.CREATE) {
-            if (isUpgrade) {
-                if (requestListData && Array.isArray(requestListData) && upgradeData) {
-                    const apiData = requestListData;
-                    if (apiData && Array.isArray(apiData)) {
-                        const mapData = apiData.map((item) => {
-                            const groupedRequests = groupDataByParentId(item.requests_data);
-
-                            // Calculate month item dates from all requests
-                            const allDates = [];
-                            groupedRequests.forEach((req) => {
-                                if (req.date_assigned && req.deadline_date) {
-                                    allDates.push(
-                                        new Date(req.date_assigned),
-                                        new Date(req.deadline_date),
-                                    );
-                                }
-                                req.children?.forEach((child) => {
-                                    if (child.date_assigned && child.deadline_date) {
-                                        allDates.push(
-                                            new Date(child.date_assigned),
-                                            new Date(child.deadline_date),
-                                        );
-                                    }
-                                });
-                            });
-
-                            // Fallback dates từ monthly_period nếu không có dates từ requests
-                            let fallbackStartDate = null;
-                            let fallbackEndDate = null;
-                            if (upgradeData?.monthly_period_id) {
-                                const monthlyPeriod = upgradeData.monthly_period_id;
-                                if (monthlyPeriod.start_date && monthlyPeriod.to_date) {
-                                    fallbackStartDate = monthlyPeriod.start_date;
-                                    fallbackEndDate = monthlyPeriod.to_date;
-                                }
-                            }
-
-                            return {
-                                obj_month_item_id: item.obj_month_item_id,
-                                obj_month_item_name: item.obj_month_item_name,
-                                requests: groupedRequests,
-                                date_assigned:
-                                    allDates.length > 0
-                                        ? new Date(Math.min(...allDates)).toISOString()
-                                        : fallbackStartDate,
-                                deadline_date:
-                                    allDates.length > 0
-                                        ? new Date(Math.max(...allDates)).toISOString()
-                                        : fallbackEndDate,
-                            };
-                        });
-                        const mergedData = mergeData(mapData, upgradeData);
-                        const newExpandedState = {};
-                        mergedData.forEach((category) => {
-                            newExpandedState[category.obj_month_item_id] = true;
-                            category.requests?.forEach((request) => {
-                                newExpandedState[request.id] = true;
-                            });
-                        });
-                        setExpandedItems(newExpandedState);
-                        setFullRequestList(mergedData);
-                    }
-                }
-            } else {
-                if (requestListData && Array.isArray(requestListData)) {
-                    const apiData = requestListData;
-                    if (apiData && Array.isArray(apiData)) {
-                        let mapData = apiData.map((item) => {
-                            const groupedRequests = groupDataByParentId(item.requests_data);
-
-                            // Calculate month item dates from all requests
-                            const allDates = [];
-                            groupedRequests.forEach((req) => {
-                                if (req.date_assigned && req.deadline_date) {
-                                    allDates.push(
-                                        new Date(req.date_assigned),
-                                        new Date(req.deadline_date),
-                                    );
-                                }
-                                req.children?.forEach((child) => {
-                                    if (child.date_assigned && child.deadline_date) {
-                                        allDates.push(
-                                            new Date(child.date_assigned),
-                                            new Date(child.deadline_date),
-                                        );
-                                    }
-                                });
-                            });
-
-                            // Fallback dates từ departmentInfo nếu không có dates từ requests
-                            let fallbackStartDate = null;
-                            let fallbackEndDate = null;
-                            if (departmentInfo?.monthly_period_id && departmentInfo?.yearly_period_year) {
-                                const calculatedDates = calculateMonthDates(
-                                    departmentInfo.monthly_period_id,
-                                    departmentInfo.yearly_period_year
-                                );
-                                if (calculatedDates) {
-                                    fallbackStartDate = calculatedDates.start_date;
-                                    fallbackEndDate = calculatedDates.to_date;
-                                }
-                            }
-
-                            return {
-                                obj_month_item_id: item.obj_month_item_id,
-                                obj_month_item_name: item.obj_month_item_name,
-                                requests: groupedRequests,
-                                date_assigned:
-                                    allDates.length > 0
-                                        ? new Date(Math.min(...allDates)).toISOString()
-                                        : fallbackStartDate,
-                                deadline_date:
-                                    allDates.length > 0
-                                        ? new Date(Math.max(...allDates)).toISOString()
-                                        : fallbackEndDate,
-                            };
-                        });
-                        const newExpandedState = {};
-                        mapData.forEach((category) => {
-                            newExpandedState[category.obj_month_item_id] = true;
-                            category.requests?.forEach((request) => {
-                                newExpandedState[request.id] = true;
-                            });
-                        });
-                        setExpandedItems(newExpandedState);
-                        setFullRequestList(mapData);
-                    }
-                }
-            }
-        }
-    }, [requestListData, upgradeData, componentType]);
-
     const dynamicPlanPeriod = useMemo(() => {
         // Ưu tiên sử dụng thông tin từ monthly_period_id nếu có
         if (reqAssignData?.departmentInfo?.monthly_period_id && requestAssignDetail?.monthly_period_id) {
@@ -669,12 +490,18 @@ export default function DetailReview() {
 
     const handleAddTask = (e, request) => {
         e.stopPropagation();
-        setAddTaskMenuAnchor(e.currentTarget);
-        setSelectedTaskId(request.id);
-    };
-
-    const handleMenuSelect = (menuId) => {
-        console.log('Menu selected:', menuId);
+        const requestAssignState =
+            {
+                ...state, mode, id,
+                pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
+                taskId: id,
+                backUrl: window.location.pathname + window.location.search,
+            };
+        dispatch(setRequestAssignState(requestAssignState));
+        history.push({
+            pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
+            state: requestAssignState,
+        });
     };
 
     const handleMouseDown = useCallback((e) => {
@@ -761,7 +588,6 @@ export default function DetailReview() {
     const renderRequest = (request, level = 0) => {
         const isExpanded = expandedItems[request.id];
         const hasChildren = request.children && request.children.length > 0;
-        const isCmsType = request.type === 'cms';
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -819,8 +645,10 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
+                            cursor: !hasChildren ? 'pointer' : 'default',
                         }}
                         title={request.name_request || request.name}
+                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -857,7 +685,20 @@ export default function DetailReview() {
                             alignItems: 'center',
                         }}
                     >
-                        <Box>{!isCmsType && request.expect_work_result}</Box>
+                        <Box
+                            style={{
+                                overflow: 'hidden',
+                                display: '-webkit-box',
+                                WebkitLineClamp: 2,
+                                WebkitBoxOrient: 'vertical',
+                                flex: 1,
+                                minWidth: 0,
+                                wordBreak: 'break-word'
+                            }}
+                            title={!hasChildren ? request.expect_work_result : ''}
+                        >
+                            {!hasChildren && request.expect_work_result}
+                        </Box>
                         {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
@@ -960,148 +801,8 @@ export default function DetailReview() {
         );
     };
 
-    const reviewDetails = useSelector(state => state.requestAssign.reviewDetails);
-
-    const handleCreate = () => {
-        const items = Object.values(reviewDetails).map(detail => detail.data);
-        const reassign_data = Object.values(reviewDetails).map(detail => ({
-            request_id: detail.data?.request_id,
-            user_id: detail.user_id
-        }));
-
-        const lastTwoDigits = String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2).padStart(2, '0');
-        const code = `GV.${reqAssignData?.departmentInfo?.yearly_period_year}.${lastTwoDigits}`;
-        const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
-            reqAssignData?.departmentInfo?.monthly_period_description + ',' +
-            reqAssignData?.departmentInfo?.yearly_period_description;
-        let version = code;
-        if (isUpgrade && upgradeData.version) {
-            const currentVersion = upgradeData.version;
-            const versionParts = currentVersion.split('.');
-            const lastPart = versionParts[3];
-            const lastPartNum = parseInt(lastPart, 10) || 0;
-            const newLastPart = String(lastPartNum + 1).padStart(2, '0');
-            versionParts[3] = newLastPart;
-            version = versionParts.join('.');
-        } else {
-            version = `${code}.01`;
-        }
-        dispatch(
-            requestAssignAction.createRequestAssign(
-                {
-                    login: userInfo?.login,
-                    params: {
-                        ...(isUpgrade ? { upgrade: true } : {}),
-                        data: {
-                            code,
-                            name: name,
-                            version: version,
-                            monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
-                            kpi_employee_id: reqAssignData?.kpi_employee_id,
-                            kpi_plan_id: reqAssignData?.kpi_plan_id,
-                            department_id: reqAssignData?.departmentInfo.department_id,
-                            items,
-                            reassign_data: reassign_data,
-                        },
-                    },
-                },
-                (result) => {
-                    if (result?.RESULT === 'SUCCESS') {
-                        toastSuccess('Lưu giao việc chi tiết thành công');
-                        history.push({
-                            pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
-                            search: '?mode=edit',
-                            state: {
-                                componentType: COMPONENT_TYPE.EDIT,
-                                departmentInfo: {
-                                    department_id: result?.DATA?.record.department_id.id,
-                                    department_name: result?.DATA?.record.department_id.name,
-                                    department_code: result?.DATA?.record.department_id.code,
-                                    yearly_period_year: result?.DATA?.record.yearly_period_id.year,
-                                },
-                            },
-                        });
-                    }
-                },
-            ),
-        );
-    };
-
-    const handleEdit = () => {
-        const items = requestAssignDetail.items.map((item) => {
-            return {
-                item_id: item.id,
-                request_id: item.request_id.id,
-                kpi_id: item.kpi_id.id,
-                report_period_id: item.report_period_id.id,
-                objective_month_item_id: item.objective_month_item_id.id
-            };
-        });
-
-        const users = requestAssignDetail.items.map((item) => {
-            return {
-                request_id: item.request_id.id,
-                user_id: item.request_id.user_id.id
-            };
-        });
-
-        const updatedItems = Object.values(reviewDetails).map(detail => detail.data);
-        const updatedUsers = Object.values(reviewDetails).map(detail => ({
-            request_id: detail.data?.request_id,
-            user_id: detail.user_id
-        }));
-
-        if (updatedItems.length > 0) {
-            updatedItems.forEach(updated => {
-                const index = items.findIndex(item => item.request_id === updated.request_id);
-                if (index !== -1) {
-                    items[index] = { ...items[index], ...updated };
-                }
-            });
-        }
-
-        if (updatedUsers.length > 0) {
-            updatedUsers.forEach(updated => {
-                const index = users.findIndex(user => user.request_id === updated.request_id);
-                if (index !== -1) {
-                    users[index] = updated;
-                }
-            });
-        }
-
-        dispatch(
-            requestAssignAction.updateRequestAssign(
-                {
-                    login: userInfo?.login,
-                    id: id,
-                    params: {
-                        data: {
-                            items,
-                            reassign_data: users,
-                        },
-                    },
-                },
-                (result) => {
-                    if (result?.RESULT === 'SUCCESS') {
-                        toastSuccess('Cập nhật giao việc chi tiết thành công');
-                        history.push(PATH_ROUTE.requestAssignConfig);
-                    }
-                },
-            ),
-        );
-    };
-
-    const handleSave = () => {
-        if (!reqAssignData) return;
-        if (mode === 'create') {
-            handleCreate();
-        } else if (mode === 'edit') {
-            handleEdit();
-        }
-    };
-
     const handelConfirm = () => {
-        if (id && mode === 'detail') {
+        if (id) {
             const confirmCallback = () => {
                 if (history) {
                     history.push(PATH_ROUTE.requestAssignConfig);
@@ -1112,127 +813,16 @@ export default function DetailReview() {
                 requestAssignAction.confirmRequestAssign(
                     {
                         login: userInfo?.login,
-                        id: id
+                        id: Number(id)
                     },
                     confirmCallback
-                ),
-            );
-        }
-
-        if (!id) {
-            const items = Object.values(reviewDetails).map(detail => detail.data);
-            const reassign_data = Object.values(reviewDetails).map(detail => ({
-                request_id: detail.data?.request_id,
-                user_id: detail.user_id
-            }));
-
-            const lastTwoDigits = String(reqAssignData?.departmentInfo?.monthly_period_id).slice(-2).padStart(2, '0');
-            const code = `GV.${reqAssignData?.departmentInfo?.yearly_period_year}.${lastTwoDigits}`;
-            const name = 'Bảng giao việc chi tiết ' + reqAssignData?.departmentInfo?.department_name + ' Kỳ ' +
-                reqAssignData?.departmentInfo?.monthly_period_description + ',' +
-                reqAssignData?.departmentInfo?.yearly_period_description;
-            let version = code;
-            if (isUpgrade && upgradeData?.current_version_data?.version) {
-                const currentVersion = upgradeData.current_version_data.version;
-                const versionParts = currentVersion.split('.');
-                const lastPart = versionParts[3];
-                const lastPartNum = parseInt(lastPart, 10) || 0;
-                const newLastPart = String(lastPartNum + 1).padStart(2, '0');
-                versionParts[3] = newLastPart;
-                version = versionParts.join('.');
-            } else {
-                version = `${code}.01`;
-            }
-            const createCallback = (result) => {
-                if (result) {
-                    const confirmCallback = () => {
-                        if (history) {
-                            history.push(PATH_ROUTE.requestAssignConfig);
-                        }
-                    };
-
-                    dispatch(
-                        requestAssignAction.confirmRequestAssign(
-                            {
-                                login: userInfo?.login,
-                                id: result?.DATA?.record.id
-                            },
-                            confirmCallback
-                        ),
-                    );
-                }
-            };
-
-            dispatch(
-                requestAssignAction.createRequestAssign(
-                    {
-                        login: userInfo?.login,
-                        params: {
-                            ...(isUpgrade ? { upgrade: true } : {}),
-                            data: {
-                                code,
-                                name: name,
-                                version: version,
-                                monthly_period_id: reqAssignData?.departmentInfo.monthly_period_id,
-                                kpi_employee_id: reqAssignData?.kpi_employee_id,
-                                kpi_plan_id: reqAssignData?.kpi_plan_id,
-                                department_id: reqAssignData?.departmentInfo.department_id,
-                                items,
-                                reassign_data: reassign_data,
-                            },
-                        },
-                    },
-                    createCallback
-                ),
-            );
-        }
-
-        if (id && mode === 'edit') {
-            const items = Object.values(reviewDetails).map(detail => detail.data);
-            const reassign_data = Object.values(reviewDetails).map(detail => ({
-                request_id: detail.data?.request_id,
-                user_id: detail.user_id
-            }));
-
-            const updateCallback = (result) => {
-                if (result) {
-                    const confirmCallback = () => {
-                        if (history) {
-                            history.push(PATH_ROUTE.requestAssignConfig);
-                        }
-                    };
-
-                    dispatch(
-                        requestAssignAction.confirmRequestAssign(
-                            {
-                                login: userInfo?.login,
-                                id: result?.DATA?.record.id
-                            },
-                            confirmCallback
-                        ),
-                    );
-                }
-            };
-
-            dispatch(
-                requestAssignAction.updateRequestAssign(
-                    {
-                        login: userInfo?.login,
-                        id: id,
-                        params: {
-                            data: {
-                                items,
-                                reassign_data,
-                            },
-                        },
-                    }, updateCallback
                 ),
             );
         }
     };
 
     const handleDelete = () => {
-        if (id && mode === 'edit') {
+        if (id) {
             const params = {
                 login: userInfo.login,
                 params: {
@@ -1255,18 +845,29 @@ export default function DetailReview() {
                 state: {
                     componentType: COMPONENT_TYPE.EDIT,
                     departmentInfo: {
-                        department_id: reqAssignData.department_id,
-                        department_name: reqAssignData.department_name,
-                        department_code: reqAssignData.department_code,
-                        yearly_period_year: reqAssignData.yearly_period_year,
+                        department_id: reqAssignData?.departmentInfo?.department_id,
+                        department_name: reqAssignData?.departmentInfo?.department_name,
+                        department_code: reqAssignData?.departmentInfo?.department_code,
+                        yearly_period_year: reqAssignData?.departmentInfo?.yearly_period_year,
                     },
+                    kpi_plan_id: reqAssignData?.kpi_plan_id,
+                    kpi_employee_id: reqAssignData?.kpi_employee_id,
                 },
             });
         }
     };
 
+    const navigateToTaskDetail = (taskId) => {
+        history.push({
+            pathname: `${PATH_ROUTE.detailRequestNew}/${taskId}`
+        });
+    };
+
     return (
         <MainLayout>
+            <LoadingHelper
+                openDialog={loading}
+            />
             <Box className="detail-review-wrapper">
                 {/* Header */}
                 <Box style={{ marginBottom: generateClamp(24) }}>
@@ -1787,57 +1388,8 @@ export default function DetailReview() {
                         >
                             Đóng
                         </Box>
-                        {(mode === 'create') ? (
+                        {(mode === 'edit' && requestAssignDetail?.state === 'draft') ? (
                             <>
-                                <Box
-                                    onClick={() => {
-                                        handleSave();
-                                    }}
-                                    style={{
-                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
-                                        borderRadius: '50px',
-                                        border: '1px solid #005FAF',
-                                        cursor: 'pointer',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: '#005FAF',
-                                    }}
-                                >
-                                    Lưu nháp
-                                </Box>
-                                <Box
-                                    onClick={() => handelConfirm()}
-                                    style={{
-                                        padding: `${generateClamp(8)} ${generateClamp(16)}`,
-                                        borderRadius: '50px',
-                                        background: '#005FAF',
-                                        cursor: 'pointer',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: 'white',
-                                    }}
-                                >
-                                    Xác nhận
-                                </Box>
-                            </>
-                        ) : (mode === 'edit' && requestAssignDetail?.state === 'draft') ? (
-                            <>
-                                <Box
-                                    onClick={() => {
-                                        handleSave();
-                                    }}
-                                    style={{
-                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
-                                        borderRadius: '50px',
-                                        border: '1px solid #005FAF',
-                                        cursor: 'pointer',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: '#005FAF',
-                                    }}
-                                >
-                                    {mode === 'create' ? 'Lưu nháp' : 'Chỉnh sửa'}
-                                </Box>
                                 <Box
                                     onClick={() => handelConfirm()}
                                     style={{
@@ -1872,36 +1424,59 @@ export default function DetailReview() {
                             </>
                         ) : (
                             requestAssignDetail?.state === 'draft' && (
-                                <Box
-                                    onClick={() => {
-                                        navigateToEdit();
-                                    }}
-                                    style={{
-                                        padding: `${generateClamp(8)} ${generateClamp(28)}`,
-                                        borderRadius: '50px',
-                                        border: '1px solid #005FAF',
-                                        cursor: 'pointer',
-                                        fontSize: generateClamp(16),
-                                        fontWeight: '600',
-                                        color: '#005FAF',
-                                    }}
-                                >
-                                    Chỉnh sửa
-                                </Box>
+                                <>
+                                    <Box
+                                        onClick={() => {
+                                            navigateToEdit();
+                                        }}
+                                        style={{
+                                            padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                            borderRadius: '50px',
+                                            border: '1px solid #005FAF',
+                                            cursor: 'pointer',
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#005FAF',
+                                        }}
+                                    >
+                                        Chỉnh sửa
+                                    </Box>
+                                    <Box
+                                        onClick={() => handelConfirm()}
+                                        style={{
+                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            borderRadius: '50px',
+                                            background: '#005FAF',
+                                            cursor: 'pointer',
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: 'white',
+                                        }}
+                                    >
+                                        Xác nhận
+                                    </Box>
+
+                                    <Box
+                                        onClick={() => {
+                                            handleDelete();
+                                        }}
+                                        style={{
+                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            borderRadius: '50px',
+                                            border: '1px solid #EE0000',
+                                            cursor: 'pointer',
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#EE0000',
+                                        }}
+                                    >
+                                        Xóa
+                                    </Box>
+                                </>
                             )
                         )}
                     </Box>
                 </Box>
-
-                <AddTaskMenu
-                    anchorEl={addTaskMenuAnchor}
-                    taskId={selectedTaskId}
-                    onClose={() => setAddTaskMenuAnchor(null)}
-                    onSelect={handleMenuSelect}
-                    state={state}
-                    mode={mode}
-                    id={id}
-                />
             </Box>
         </MainLayout>
     );
