@@ -87,6 +87,12 @@ const useDynamicTaskListHeight = ({
 
     useEffect(() => {
         const calculateHeight = () => {
+            // Kiểm tra chiều rộng màn hình - chỉ tính toán nếu >= 1920px
+            const viewportWidth = window.innerWidth;
+            if (viewportWidth < 1920) {
+                return;
+            }
+
             // Lấy chiều cao viewport
             const viewportHeight = window.innerHeight;
             
@@ -126,29 +132,36 @@ const useDynamicTaskListHeight = ({
         // Tính toán lần đầu
         calculateHeight();
 
-        // Lắng nghe sự kiện resize
-        window.addEventListener('resize', calculateHeight);
-        
-        // Lắng nghe thay đổi zoom/scale của body
-        const observer = new MutationObserver((mutations) => {
-            mutations.forEach((mutation) => {
-                if (mutation.type === 'attributes' && 
-                    (mutation.attributeName === 'style')) {
-                    calculateHeight();
-                }
+        // Kiểm tra chiều rộng màn hình - chỉ lắng nghe resize nếu >= 1920px
+        const viewportWidth = window.innerWidth;
+        if (viewportWidth >= 1920) {
+            // Lắng nghe sự kiện resize
+            window.addEventListener('resize', calculateHeight);
+            
+            // Lắng nghe thay đổi zoom/scale của body
+            const observer = new MutationObserver((mutations) => {
+                mutations.forEach((mutation) => {
+                    if (mutation.type === 'attributes' && 
+                        (mutation.attributeName === 'style')) {
+                        calculateHeight();
+                    }
+                });
             });
-        });
-        
-        observer.observe(document.body, {
-            attributes: true,
-            attributeFilter: ['style']
-        });
+            
+            observer.observe(document.body, {
+                attributes: true,
+                attributeFilter: ['style']
+            });
 
-        // Cleanup
-        return () => {
-            window.removeEventListener('resize', calculateHeight);
-            observer.disconnect();
-        };
+            // Cleanup
+            return () => {
+                window.removeEventListener('resize', calculateHeight);
+                observer.disconnect();
+            };
+        }
+
+        // Nếu < 1920px, không có cleanup (không có event listeners)
+        return () => {};
     }, [headerHeight, pageTitleHeight, actualFilterVersionsHeight, searchHeight, actualFooterHeight, showFooter, padding, minHeight, maxHeight]);
 
     return taskListHeight;
