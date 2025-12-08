@@ -92,14 +92,11 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                 // Determine endDate
                 let endDate;
                 if (deadlineDate) {
-                    // Nếu deadline_date nằm trong khoảng start-end thì hiển thị ngày deadline_date
-                    // Nếu deadline_date nằm sau end thì chạy từ date_assigned tới hết end
                     endDate = (periodEnd && deadlineDate.isAfter(periodEnd)) 
                         ? periodEnd.clone() 
                         : deadlineDate.clone();
                 } else {
-                    // Không có deadline_date thì chạy từ date_assigned tới hết end
-                    endDate = periodEnd ? periodEnd.clone() : startDate.clone().add(1, 'day');
+                    endDate = periodEnd ? periodEnd.clone() : startDate.clone();
                 }
                 const task = {
                     taskId: request.taskId,

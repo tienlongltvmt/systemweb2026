@@ -219,8 +219,7 @@ export default function FilterAssignList(props) {
     // Tính tổng số filter đang active - CHỈ tính các filter trong popup "tìm kiếm nâng cao"
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
-        // Tính các filter trong popup: status, createDate và createUser
-        if (searchParams.status?.id) total += 1;
+        // Tính các filter trong popup: createDate và createUser (status đã được di chuyển ra ngoài)
         const hasCreateDate = Array.isArray(searchParams.createDate)
             && searchParams.createDate.length === 2
             && searchParams.createDate[0]
@@ -228,7 +227,7 @@ export default function FilterAssignList(props) {
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
         return total;
-    }, [searchParams.status, searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
@@ -332,6 +331,20 @@ export default function FilterAssignList(props) {
                                 }}
                             />
                         </Box>
+
+                        <Box>
+                            <SelectFieldSearch
+                                name="status"
+                                error=""
+                                control={control}
+                                label="Trạng thái"
+                                placeholder="Tất cả"
+                                value={searchParams.status}
+                                dataOption={statusRequestAssign}
+                                labelMarginBottom={12}
+                                handleChange={onChangeStatus}
+                            />
+                        </Box>
                     </Box>
 
                     <Box className="group-action" style={{ width: 150 }}>
@@ -388,20 +401,6 @@ export default function FilterAssignList(props) {
                         style={{ gap: '16px', marginBottom: '16px' }}
                     >
                         <Box flex={1}>
-                            <SelectFieldSearch
-                                name="status"
-                                error=""
-                                control={control}
-                                label="Trạng thái"
-                                placeholder="Tất cả"
-                                value={searchParams.status}
-                                dataOption={statusRequestAssign}
-                                labelMarginBottom={12}
-                                handleChange={onChangeStatus}
-                            />
-                        </Box>
-
-                        <Box flex={1}>
                             <SelectWithPagination
                                 name="createUser"
                                 error={errors?.createUser || ''}
@@ -421,9 +420,7 @@ export default function FilterAssignList(props) {
                                 }}
                             />
                         </Box>
-                    </Box>
 
-                    <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
                         <Box flex={1}>
                             <Typography
                                 style={{
@@ -447,8 +444,6 @@ export default function FilterAssignList(props) {
                                 placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
                             />
                         </Box>
-
-                        <Box flex={1}>{/* Placeholder để giữ layout cân đối */}</Box>
                     </Box>
 
                     <Box
