@@ -169,7 +169,7 @@ export default function PopupCreatePerformance(props) {
                 params: {
                     department_id: Number(block.id),
                     // department_id: 666,
-                    name: `Đánh giá ${block.data?.name || ''}`,
+                    name: `Đánh giá chỉ tiêu ${block.data?.name || ''}`,
                     code: block.data?.code || '',
                     // code: 'DG001',
                     report_period_id: Number(reportPeriod.id)

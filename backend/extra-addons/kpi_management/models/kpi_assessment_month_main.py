@@ -81,8 +81,7 @@ class KPIAssessmentMonthMain(models.Model):
     def get_child_department(self, filter_conditions, sort="name ASC"):
         department_id = filter_conditions.get('department_id', False)
         keyword = filter_conditions.get('keyword', False)
-        domain = [('id', 'child_of', department_id),
-                  ('id', '!=', department_id)]
+        domain = [('id', 'child_of', department_id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip())])
@@ -124,8 +123,7 @@ class KPIAssessmentMonthMain(models.Model):
                                      report_period_id)], limit=1)
         if not exist_record:
             child_departments = self.env['hr.department'].search(
-                [('id', 'child_of', department_id),
-                 ('id', '!=', department_id)])
+                [('id', 'child_of', department_id)])
             approved_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(

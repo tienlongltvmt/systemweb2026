@@ -21,6 +21,8 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import { useParams } from 'react-router-dom';
 import TypographySystem from '@newCommon/Typography';
 import icons from '@assets/icon';
+import { deletePerformanceApi } from '@services/apis/performanceReview';
+import CommonDialog from '@newCommon/Dialog';
 
 // Hàm chuyển đổi dữ liệu từ API sang cấu trúc của component
 const transformKPIData = (apiData) => {
@@ -136,14 +138,13 @@ const transformKPIData = (apiData) => {
         };
     }).filter(Boolean);
 
-    // Lấy tên bộ phận đầu tiên để tạo title
-    const departmentName = apiData.report_data[0]?.department_id?.name || '';
-    const reportTitle = departmentName ? `Đánh giá chỉ tiêu ${departmentName}` : 'Đánh giá chỉ tiêu';
+    // Lấy reportTitle từ name của API detail
+    const reportTitle = apiData.name || 'Đánh giá chỉ tiêu';
 
     return {
         reportTitle,
         evaluationInfo: {
-            period: 'Tháng 9',
+            // period: 'Tháng 9',
             phase: currentAssessmentRound?.name || '',
             currentEvaluationRound: currentRoundIndex >= 0 ? currentRoundIndex + 1 : 1,
             totalAssignedQuota: apiData.total_assign_standard || 0,
@@ -245,9 +246,10 @@ const KPIReview = () => {
     const [expandedGroups, setExpandedGroups] = useState({});
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
     const [selectedPerson, setSelectedPerson] = useState(null);
-    const [hasInitialSubmit, setHasInitialSubmit] = useState(false); // theo dõi đã submit lần đầu chưa khi caseType === 'create'.
+    const [openDeleteModal, setOpenDeleteModal] = useState(false);
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
+    const uId = userInfo?.uid;
 
     // Expand tất cả tree khi data được load
     useEffect(() => {
@@ -302,20 +304,28 @@ const KPIReview = () => {
         fetchDetail();
     }, [assignId])
 
-    // Tính toán currentRound: nếu caseType === 'create' và đã submit lần đầu, thì currentRound = 1
-    const currentRound = (caseType === 'create' && hasInitialSubmit) 
-        ? 1 
-        : (data?.evaluationInfo.currentEvaluationRound || 1);
+    // Kiểm tra bản ghi đã submit lần đầu chưa
+    // Đã submit lần đầu = state !== 'draft' HOẶC có round nào đó không phải 'pending'
+    const assessmentRoundsFromApi = kpiReviewData?.assessment_rounds || [];
+    const isDraftState = kpiReviewData?.state === 'draft';
+    const allRoundsPending = assessmentRoundsFromApi.length > 0 && 
+        assessmentRoundsFromApi.every(round => round.status === 'pending');
+    const hasInitialSubmit = !isDraftState || !allRoundsPending;
     
-    // Kiểm tra mode hiển thị
-    const showEvaluationSection = caseType !== 'create' || hasInitialSubmit;
+    // Tính toán currentRound: nếu đã submit lần đầu, thì currentRound = 1 hoặc theo data
+    const currentRound = hasInitialSubmit 
+        ? (data?.evaluationInfo.currentEvaluationRound || 1)
+        : 1;
+    
+    // Kiểm tra mode hiển thị - chỉ hiển thị phần đánh giá khi đã submit lần đầu
+    const showEvaluationSection = hasInitialSubmit;
     const showFilterControls = caseType !== 'create';
 
     // Tính toán width cho các cột cơ bản
     // Nếu không hiển thị phần đánh giá, các cột sẽ dàn đều với flex
     // Yêu cầu: các cột từ "Trọng số" tới "% Hoàn thành" và các cột ĐG.Lần 1,2,3... có width bằng nhau
     // Dùng width cố định (px) để tránh layout bị vỡ khi dùng clamp
-    const uniformColWidth = 120;
+    const uniformColWidth = 138;
     const uniformColWidth2 = 80;
     const baseColumnWidths = showEvaluationSection 
         ? [
@@ -344,14 +354,36 @@ const KPIReview = () => {
     const allRoundsAssessed = (data?.assessmentRounds || []).every(
         (round) => round.status === 'assessed'
     );
-    const canEditEvaluation = showEvaluationSection && !allRoundsAssessed;
+    
+    // Kiểm tra điều kiện hiển thị button Submit: state = 'draft' và uId có trong user_ids của round đầu tiên
+    const firstRound = assessmentRoundsFromApi.length > 0 ? assessmentRoundsFromApi[0] : null;
+    const hasPermissionToSubmit = firstRound 
+        ? (firstRound.user_ids || []).includes(Number(uId))
+        : false;
+    const shouldShowSubmitButton = isDraftState && hasPermissionToSubmit;
+    
+    // Kiểm tra quyền: uId có trong user_ids của round hiện tại không (cho phần đánh giá)
+    const currentRoundForAssessment = assessmentRoundsFromApi.find(
+        (round) => round.status === 'to_assessment'
+    ) || assessmentRoundsFromApi.find(
+        (round) => round.status === 'pending'
+    ) || assessmentRoundsFromApi.find(
+        (round) => round.status !== 'assessed'
+    );
+    
+    const hasPermissionToEdit = currentRoundForAssessment 
+        ? (currentRoundForAssessment.user_ids || []).includes(Number(uId))
+        : false;
+    
+    const canEditEvaluation = showEvaluationSection && !allRoundsAssessed && hasPermissionToEdit;
 
     const baseColumns = [
         { 
             key: 'name', 
             label: 'Đơn vị/Bộ phận/Chỉ tiêu', 
             width: baseColumnWidths[0], 
-            flex: showEvaluationSection ? undefined : 2, // Cột đầu lớn hơn
+            // flex: showEvaluationSection ? undefined : 2, 
+            flex: showEvaluationSection ? undefined : '2 1 1.7%', // Cột đầu lớn hơn
             minWidth: showEvaluationSection ? undefined : 200,
             maxWidth: showEvaluationSection ? undefined : 400
         },
@@ -377,31 +409,31 @@ const KPIReview = () => {
             key: 'unit', 
             label: 'DVT', 
             width: baseColumnWidths[4],
-            flex: showEvaluationSection ? undefined : 0.8
+            flex: showEvaluationSection ? undefined : 1
         },
         { 
             key: 'progress', 
             label: 'Tiến độ CV', 
             width: baseColumnWidths[5],
-            flex: showEvaluationSection ? undefined : 1.2
+            flex: showEvaluationSection ? undefined : 1
         },
         { 
             key: 'system', 
             label: 'GT Hệ thống', 
             width: baseColumnWidths[6],
-            flex: showEvaluationSection ? undefined : 1.2
+            flex: showEvaluationSection ? undefined : 1
         },
         { 
             key: 'actual', 
             label: 'GT Thực hiện', 
             width: baseColumnWidths[7],
-            flex: showEvaluationSection ? undefined : 1.2
+            flex: showEvaluationSection ? undefined : 1
         },
         { 
             key: 'completion', 
             label: '% Hoàn thành', 
             width: baseColumnWidths[8],
-            flex: showEvaluationSection ? undefined : 1.2
+            flex: showEvaluationSection ? undefined : 1
         },
     ];
 
@@ -470,6 +502,35 @@ const KPIReview = () => {
         history.push({
             pathname: PATH_ROUTE.performanceList,
         });
+    };
+
+    const handleDelete = () => {
+        setOpenDeleteModal(true);
+    };
+
+    const handleConfirmDelete = async () => {
+        setOpenDeleteModal(false);
+        setIsLoading(true);
+        try {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    record_id: Number(assignId || kpiReviewData?.id),
+                },
+            };
+            await deletePerformanceApi(params);
+            
+            // Redirect về list sau khi xóa thành công
+            toastSuccess('Xóa đánh giá thành công');
+            history.push({
+                pathname: PATH_ROUTE.performanceList,
+            });
+        } catch (error) {
+            console.error('Delete performance review error:', error);
+            toastFail('Có lỗi xảy ra khi xóa đánh giá');
+        } finally {
+            setIsLoading(false);
+        }
     };
 
     const handleViewOverview = () => setIsPopupOverviewOpen(true);
@@ -669,7 +730,7 @@ const KPIReview = () => {
     }
     
     const handleInitialSubmit = async () => {
-        if (caseType === 'create' && !hasInitialSubmit) {
+        if (shouldShowSubmitButton) {
             setIsLoading(true);
             try {
                 const res = await submitInitialApi();
@@ -687,7 +748,7 @@ const KPIReview = () => {
                         if (detailRes?.data?.result?.RESULT === 'SUCCESS') {
                             const detailData = detailRes?.data?.result?.DATA;
                             setKpiReviewData(detailData);
-                            setHasInitialSubmit(true);
+                            // hasInitialSubmit sẽ được tính lại từ logic dựa trên state và assessment_rounds
                         } else {
                             toastFail(detailRes?.data?.result?.MESSAGE || 'Không thể lấy thông tin chi tiết');
                         }
@@ -888,26 +949,27 @@ const KPIReview = () => {
         const rounds = data?.assessmentRounds || [];
         const totalRounds = rounds.length;
 
-        if (!totalRounds) return 'Hoàn tất';
+        if (!totalRounds) return 'Xác nhận';
 
         // Tìm vòng đang chờ đánh giá (to_assessment)
         const currentIdx = rounds.findIndex((round) => round.status === 'to_assessment');
 
         // Nếu không có vòng nào đang chờ đánh giá → coi như đã xong
-        if (currentIdx === -1) return 'Hoàn tất';
+        if (currentIdx === -1) return 'Xác nhận';
 
-        // Nếu đang ở vòng cuối cùng → Hoàn tất
+        // Nếu đang ở vòng cuối cùng → Xác nhận
         if (currentIdx === totalRounds - 1) {
-            return 'Hoàn tất';
+            return 'Xác nhận';
         }
 
         // Nếu đang ở vòng kế cuối → Gửi duyệt
         if (currentIdx === totalRounds - 2) {
-            return 'Gửi duyệt';
+            return 'Xác nhận';
         }
 
         // Các vòng còn lại → Gửi đánh giá lần {currentIdx + 2}
-        return `Gửi đánh giá lần ${currentIdx + 2}`;
+        // return `Gửi đánh giá lần ${currentIdx + 2}`;
+        return `Xác nhận`;
     };
 
     return (
@@ -917,89 +979,85 @@ const KPIReview = () => {
                 <Box className='kpi-review-header'>
                     <TypographySystem variant="h1" tag="h1" className='report-title'>{data?.reportTitle}</TypographySystem>
                     <Box className='header-actions'>
-                        {showFilterControls && (
-                            <>
-                                <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo đơn vị</TypographySystem>
-                                <Box className='select-field-search'>
-                                    <SelectWithPagination
-                                        key={rootDepartmentId || 'department-select'}
-                                        name='departmentId'
-                                        control={control}
-                                        placeholder='Chọn đơn vị'
-                                        isNoLabel={true}
-                                        isDisable={false}
-                                        isMulti={false}
-                                        menuPosition='absolute'
-                                        apiConfig={{
-                                            key: 'kpi.assessment.month.main',
-                                            method: 'get_child_department',
-                                            transformData: (response) => {
-                                                const data = response?.data?.result?.DATA;
-                                                const records = Array.isArray(data?.records)
-                                                    ? data.records
-                                                    : Array.isArray(data)
-                                                        ? data
-                                                        : data
-                                                            ? [data]
-                                                            : [];
-                                                return records.map(dept => ({
-                                                    value: dept.id,
-                                                    label: dept.code
-                                                        ? `[${dept.code}] - ${dept.name || ''}`
-                                                        : dept.name || '',
-                                                }));
-                                            },
-                                            buildParams: (page, limit, search) => {
-                                                const filterConditions = {};
-                                                if (rootDepartmentId) {
-                                                filterConditions.department_id = rootDepartmentId;
-                                                }
+                        <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo đơn vị</TypographySystem>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                key={rootDepartmentId || 'department-select'}
+                                name='departmentId'
+                                control={control}
+                                placeholder='Chọn đơn vị'
+                                isNoLabel={true}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    key: 'kpi.assessment.month.main',
+                                    method: 'get_child_department',
+                                    transformData: (response) => {
+                                        const data = response?.data?.result?.DATA;
+                                        const records = Array.isArray(data?.records)
+                                            ? data.records
+                                            : Array.isArray(data)
+                                                ? data
+                                                : data
+                                                    ? [data]
+                                                    : [];
+                                        return records.map(dept => ({
+                                            value: dept.id,
+                                            label: dept.code
+                                                ? `[${dept.code}] - ${dept.name || ''}`
+                                                : dept.name || '',
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => {
+                                        const filterConditions = {};
+                                        if (rootDepartmentId) {
+                                        filterConditions.department_id = rootDepartmentId;
+                                        }
 
-                                                if (search && typeof search === 'string' && search.trim() !== '') {
-                                                    filterConditions.keyword = search.trim();
-                                                }
+                                        if (search && typeof search === 'string' && search.trim() !== '') {
+                                            filterConditions.keyword = search.trim();
+                                        }
 
-                                                return {
-                                                    filter_conditions: filterConditions,
-                                                };
-                                            },
-                                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
-                                        }}
-                                        handleChange={onChangeUnit}
-                                    />
-                                </Box>
-                                
-                                {/* <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo cá nhân</TypographySystem>
-                                <Box className='select-field-search'>
-                                    <SelectWithPagination
-                                        name='personalId'
-                                        control={control}
-                                        value={selectedPerson}
-                                        setValue={setSelectedPerson}
-                                        placeholder='Chọn cá nhân'
-                                        isNoLabel={true}
-                                        isClearable={false}
-                                        isDisable={false}
-                                        isMulti={false}
-                                        menuPosition='absolute'
-                                        apiConfig={{
-                                            transformData: () => personalOptions,
-                                            buildParams: () => ({}),
-                                            customApi: async () => ({
-                                                data: {
-                                                    result: {
-                                                        DATA: {
-                                                            records: personalOptions,
-                                                            total_record: personalOptions.length,
-                                                        },
-                                                    },
+                                        return {
+                                            filter_conditions: filterConditions,
+                                        };
+                                    },
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
+                                handleChange={onChangeUnit}
+                            />
+                        </Box>
+                        
+                        {/* <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo cá nhân</TypographySystem>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                name='personalId'
+                                control={control}
+                                value={selectedPerson}
+                                setValue={setSelectedPerson}
+                                placeholder='Chọn cá nhân'
+                                isNoLabel={true}
+                                isClearable={false}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    transformData: () => personalOptions,
+                                    buildParams: () => ({}),
+                                    customApi: async () => ({
+                                        data: {
+                                            result: {
+                                                DATA: {
+                                                    records: personalOptions,
+                                                    total_record: personalOptions.length,
                                                 },
-                                            }),
-                                        }}
-                                    />
-                                </Box> */}
-                            </>
-                        )}
+                                            },
+                                        },
+                                    }),
+                                }}
+                            />
+                        </Box> */}
                        
                         <ButtonContainer
                             isLoading={false}
@@ -1137,8 +1195,8 @@ const KPIReview = () => {
                             onClick={handleCancel}
                         />
 
-                        {/* Button "Submit" chỉ hiển thị khi caseType === 'create' và chưa submit lần đầu */}
-                        {caseType === 'create' && !hasInitialSubmit && (
+                        {/* Button "Submit" chỉ hiển thị khi state = 'draft' và uId có trong user_ids của round đầu tiên */}
+                        {shouldShowSubmitButton && (
                             <ButtonContainer
                                 styleTitle={{ fontWeight: 600, fontSize: '16px', color: '#fff' }}
                                 style={{
@@ -1147,7 +1205,7 @@ const KPIReview = () => {
                                     padding: '10px 46px',
                                     height: 'auto',
                                 }}
-                                title='Submit'
+                                title='Xác nhận'
                                 onClick={handleInitialSubmit}
                             />
                         )}
@@ -1164,7 +1222,7 @@ const KPIReview = () => {
                             onClick={handleViewOverview}
                         />
 
-                        {canEditEvaluation && (
+                        {showEvaluationSection && !allRoundsAssessed && hasPermissionToEdit && (
                             <ButtonIconText
                                 style={{
                                     alignTtems: 'center',
@@ -1184,6 +1242,26 @@ const KPIReview = () => {
                                 onClick={handleSubmit}
                             />
                         )}
+
+                        {isDraftState && (
+                            <ButtonIconText
+                                style={{
+                                    alignTtems: 'center',
+                                    width: 'unset',
+                                    height: 'unset',
+                                    padding: '9px 28px',
+                                    background: '#005FAF',
+                                    borderRadius: '50px',
+                                }}
+                                styleTitle={{
+                                    color: '#fff',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                }}
+                                title='Xóa'
+                                onClick={handleDelete}
+                            />
+                        )}
                       
                     </Box>
                 </Box>
@@ -1197,6 +1275,47 @@ const KPIReview = () => {
                     data={overviewData}
                 />
             )}
+
+             {/* Modal xác nhận xóa */}
+             <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có muốn xóa bảng đánh giá này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 };
