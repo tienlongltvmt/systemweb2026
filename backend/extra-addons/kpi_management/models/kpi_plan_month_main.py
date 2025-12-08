@@ -458,37 +458,12 @@ class KpiPlanMonthMain(models.Model):
                             if plan_item.request_id.id in obj_request_ids:
                                 continue
                             obj_request_ids.append(plan_item.request_id.id)
-                            request_val = {
-                                'id': plan_item.request_id.id,
-                                'item_id': plan_item.id,
-                                'source_item_id': plan_item.source_item_id.id,
-                                'item_create_uid': {
-                                    'id': plan_item.create_uid.id,
-                                    'name': plan_item.create_uid.name,
-                                },
-                                'name': plan_item.request_id.name or '',
-                                'state': plan_item.request_id.get_style_by_status(),
-                                'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
-                                'type': plan_item.request_id.type or '',
-                                'expect_work_result': plan_item.request_id.expect_work_result or '',
-                                "assign_department": {
-                                    "id": plan_item.request_id.assign_department.id or 0,
-                                    "name": plan_item.request_id.assign_department.name or '',
-                                    "code": plan_item.request_id.assign_department.code or ''
-                                },
-                                'user_id': {
-                                    'id': plan_item.request_id.user_id.id or 0,
-                                    'name': plan_item.request_id.user_id.name or '',
-                                    'email': plan_item.request_id.user_id.email or '',
-                                },
-                                'display_type': plan_item.request_id.display_type or '',
-                                'deadline_date': plan_item.request_id.deadline_date or '',
-                                'name_request': plan_item.request_id.name_request or '',
-                                'parent': {
-                                    'id': plan_item.request_id.parent_id.id or 0,
-                                    'name': plan_item.request_id.parent_id.name or '',
-                                    'name_request': plan_item.request_id.parent_id.name_request or '',
-                                }
+                            request_val = self._get_request_summary_data(plan_item.request_id)
+                            request_val['item_id'] = plan_item.id
+                            request_val['source_item_id'] = plan_item.source_item_id.id
+                            request_val['item_create_uid'] = {
+                                'id': plan_item.create_uid.id,
+                                'name': plan_item.create_uid.name,
                             }
                             objective_month_item_val['requests'].append(request_val)
                     objective_year_item_val['obj_month_items'].append(objective_month_item_val)
@@ -1095,4 +1070,50 @@ class KpiPlanMonthMain(models.Model):
                 'email': request.user_id.email or '',
             },
             'display_type': request.display_type or '',
+        }
+
+    def _get_request_summary_data(self, request):
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'state': request.get_style_by_status(),
+            'date_assigned': request.date_assigned or request.create_date,
+            'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
+            "assign_department": {
+                "id": request.assign_department.id or 0,
+                "name": request.assign_department.name or '',
+                "code": request.assign_department.code or ''
+            },
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+                'email': request.user_id.email or '',
+            },
+            'service_id': {
+                'id': request.service_id.id or 0,
+                'name': request.service_id.name or '',
+                'code': request.service_id.code or '',
+            },
+            'type_id': {
+                'id': request.type_id.id or 0,
+                'name': request.type_id.name or '',
+                'code': request.type_id.code or '',
+            },
+            'category_id': {
+                'id': request.category_id.id or 0,
+                'name': request.category_id.name or '',
+                'code': request.category_id.code or '',
+            },
+            'display_type': request.display_type or '',
+            'deadline_date': request.deadline_date or '',
+            'name_request': request.name_request or '',
+            'default_impact': request.default_impact,
+            'bas_limit_time': request.get_bas_limit_time_format(),
+            'project_id': {
+                'id': request.project_id.id or 0,
+                'name': request.project_id.name or '',
+                'code': request.project_id.code or '',
+                'name_sap': request.project_id.name_sap or '',
+            },
         }
