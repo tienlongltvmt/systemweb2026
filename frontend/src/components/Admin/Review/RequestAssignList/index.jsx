@@ -179,9 +179,9 @@ export default function RequestAssignList() {
             monthly_period_data,
         } = data;
 
-        if (monthly_period_data?.to_date) {
+        if (monthly_period_data?.modify_deadline) {
             const currentDate = new Date();
-            const endDate = new Date(monthly_period_data.to_date);
+            const endDate = new Date(monthly_period_data.modify_deadline);
 
             if (currentDate >= endDate) {
                 toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
