@@ -295,7 +295,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'deadline_date': request.deadline_date or '',
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',
-            'request_progress': request.request_progress,
+            'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
             'job_standard': request.performance_standard,
             'user_id': {
@@ -386,7 +386,7 @@ class KPIAssignTargetMonthMain(models.Model):
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
-            total_actual_standard += (job_standard * request.request_progress / 100)
+            total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if total_job_standard != 0:

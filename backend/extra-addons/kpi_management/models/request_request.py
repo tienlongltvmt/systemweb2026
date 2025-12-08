@@ -201,6 +201,7 @@ class RequestRequest(models.Model):
         return self.id
 
     def get_performance_standard(self):
+        self.ensure_one()
         performance_standard = self.performance_standard
         if self.sla_tag_id and self.sla_tag_id.tag_line_id:
             sla_rule = self.env['generic.assign.policy.rule'].search(
@@ -208,3 +209,13 @@ class RequestRequest(models.Model):
             if sla_rule:
                 performance_standard = sla_rule.performance_standard
         return performance_standard
+
+    def get_job_standard_data(self):
+        self.ensure_one()
+        employee_factor = 1
+        if self.user_id and self.user_id.employee_id:
+            employee_factor = self.user_id.employee_id.employee_factor
+        request_performance_standard = self.get_performance_standard()
+        job_standard = round((request_performance_standard * self.number_of_artifacts) / employee_factor, 2)
+        actual_standard = (job_standard * self.get_display_request_progress() / 100)
+        return job_standard, actual_standard
