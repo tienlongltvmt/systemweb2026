@@ -1,5 +1,5 @@
-import { ChevronRight, Search, FileText, FolderOpen } from 'lucide-react';
-import React, { useState } from 'react';
+import { ChevronRight, FileText } from 'lucide-react';
+import React from 'react';
 import './index.scss';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
