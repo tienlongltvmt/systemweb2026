@@ -14,7 +14,7 @@ export const columns = (
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 130,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -41,6 +41,18 @@ export const columns = (
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleDelete(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleDelete(row)}
                     />
                 </Box>
             );
