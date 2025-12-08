@@ -59,6 +59,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_request_list',
             'get_request_kpi',
             'update_request_kpi',
+            'update_lastest_kpi_employee',
         ])
         return published_model_action
 
@@ -89,6 +90,8 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_request_kpi': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'update_request_kpi': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'update_lastest_kpi_employee': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -145,14 +148,19 @@ class KPIAssignTargetMonthMain(models.Model):
                 'case': 3,
                 'kpi_employee_id': active_assign_employee_record.id or 0,
                 'kpi_plan_id': active_plan_record.id or 0,
-                'inprogress_assign_record': self.prepare_inprogress_data(
+                'inprogress_assign_record': self.prepare_record_general_data(
                     inprogress_assign_record),
-                'inprogress_plan_record': self.prepare_inprogress_data(
+                'inprogress_plan_record': self.prepare_record_general_data(
                     inprogress_plan_record),
             }
         else:
             if exist_record.state == 'draft':
-                data = {'case': 1, 'record_id': exist_record.get_detail()}
+                data = {
+                    'case': 1,
+                    'record_id': exist_record.get_detail(),
+                    'lastest_kpi_employee_id': self.prepare_record_general_data(
+                        active_assign_employee_record),
+                }
             else:
                 data = {
                     'case': 2,
@@ -162,12 +170,48 @@ class KPIAssignTargetMonthMain(models.Model):
                 }
         return data
 
-    def prepare_inprogress_data(self, record):
+    def update_lastest_kpi_employee(self, kpi_employee_id):
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        if self.kpi_employee_id.id != kpi_employee_id:
+            lastest_kpi_employee = self.env[
+                'kpi.assign.employee.month.main'].browse(kpi_employee_id)
+            if not lastest_kpi_employee.exists():
+                raise ValidationError(
+                    'Không tồn tại bản ghi Bảng phân bổ chỉ tiêu cá nhân!')
+            self.kpi_employee_id = kpi_employee_id
+            employee_assign_data = {}
+            for employee_assign_item in lastest_kpi_employee.item_ids:
+                if employee_assign_item.objective_month_item_id:
+                    if employee_assign_item.objective_month_item_id.id not in employee_assign_data:
+                        employee_assign_data[
+                            employee_assign_item.objective_month_item_id.id] = []
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+                    else:
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+            for item in self.item_ids:
+                if item.objective_month_item_id.id not in employee_assign_data:
+                    item.unlink()
+                else:
+                    if item.request_id and item.request_id.user_id and item.request_id.user_id.id not in \
+                            employee_assign_data[
+                                item.objective_month_item_id.id]:
+                        item.unlink()
+        return self.get_detail()
+
+    def prepare_record_general_data(self, record):
         return {
             'id': record.id or 0,
             'name': record.name or '',
             'code': record.code or '',
             'version': record.version or '',
+            'state': record.state,
             'monthly_period_id': record.monthly_period_id.get_detail(),
             'yearly_period_id': record.yearly_period_id.get_detail(),
         }
@@ -196,7 +240,8 @@ class KPIAssignTargetMonthMain(models.Model):
                     'requests_data': []
                 }
         # danh sách công việc của đơn vị và nằm trong kế hoạch công việc của đơn vị
-        domain = ['|', ('id', 'in', plan_request_ids), ('parent_id', 'in', plan_request_ids)]
+        domain = ['|', ('id', 'in', plan_request_ids),
+                  ('parent_id', 'in', plan_request_ids)]
         if keyword:
             keyword = keyword.strip()
             domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
@@ -460,6 +505,8 @@ class KPIAssignTargetMonthMain(models.Model):
                 'code': self.department_id.code if self.department_id else '',
             },
             'kpi_employee_id': self.kpi_employee_id.id if self.kpi_employee_id else 0,
+            'kpi_employee_data': self.prepare_record_general_data(
+                self.kpi_employee_id),
             'kpi_plan_id': self.kpi_plan_id.id if self.kpi_plan_id else 0,
         }
         return result
@@ -611,7 +658,7 @@ class KPIAssignTargetMonthMain(models.Model):
             item = self.env['kpi.assign.target.month.item'].create({
                 'request_id': request_id,
                 'kpi_assign_target_id': self.id,
-                'obj_month_item_id': obj_month_item_id,
+                'objective_month_item_id': obj_month_item_id,
                 'kpi_id': data.get('kpi_id', False),
                 'report_period_id': data.get('report_period_id', False),
             })
