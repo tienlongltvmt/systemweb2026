@@ -343,18 +343,6 @@ export default function FilterPlan(props) {
                     />
 
                     <SelectFieldSearch
-                        name='status'
-                        error=''
-                        control={control}
-                        label='Trạng thái'
-                        placeholder='Tất cả'
-                        value={searchParams.status}
-                        dataOption={statusEmployeeAssign}
-                        labelMarginBottom={12}
-                        handleChange={onChangeStatus}
-                    />
-
-                    <SelectFieldSearch
                         name='unit'
                         error=''
                         control={control}
@@ -365,6 +353,18 @@ export default function FilterPlan(props) {
                         labelMarginBottom={12}
                         handleChange={onChangeUnit}
                         onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                    />
+
+                    <SelectFieldSearch
+                        name='status'
+                        error=''
+                        control={control}
+                        label='Trạng thái'
+                        placeholder='Tất cả'
+                        value={searchParams.status}
+                        dataOption={statusEmployeeAssign}
+                        labelMarginBottom={12}
+                        handleChange={onChangeStatus}
                     />
                 </Box>
 
