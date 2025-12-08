@@ -30,7 +30,7 @@ import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
-import { toastFail, toastSuccess } from '@commons/utils';
+import { toastFail } from '@commons/utils';
 import * as requestAssignAction from '@actions/requestAssign';
 
 export default function RequestAssignList() {
