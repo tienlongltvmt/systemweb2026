@@ -100,6 +100,7 @@ function SelectFieldSearch(props) {
         loadMoreThreshold = LOAD_MORE_THRESHOLD,
         showEndMessage = false,
         endOfListLabel = 'Đã tải hết dữ liệu',
+        filterOption,
     } = props;
     const {
         field: { ref, value: controllerValue, ...inputProps }, // SUAP-1568
@@ -128,6 +129,20 @@ function SelectFieldSearch(props) {
             setIsLocalSearching(false);
         }
     }, [isSearching, dataOption]);
+
+    const defaultFilterOption = React.useCallback((option, rawInput) => {
+        const input = rawInput.toLowerCase().trim();
+        if (!input) return true;
+        
+        const label = option.label?.toLowerCase() || '';
+        const description = option.data?.description?.toLowerCase() || '';
+        
+        // Match nếu input xuất hiện trong label hoặc description
+        return label.includes(input) || description.includes(input);
+    }, []);
+
+    // Sử dụng filterOption từ props hoặc defaultFilterOption
+    const effectiveFilterOption = filterOption || defaultFilterOption;
 
     // Get or create scroll state cho select này
     if (!globalScrollStates.has(name)) {
@@ -441,6 +456,7 @@ function SelectFieldSearch(props) {
                         setIsLocalSearching(false);
                     }}
                     options={isLocalSearching ? [] : dataOption}
+                    filterOption={effectiveFilterOption}
                     inputValue={searchInput}
                     onInputChange={(inputValue, { action }) => {
                         if (action === 'input-change') {
