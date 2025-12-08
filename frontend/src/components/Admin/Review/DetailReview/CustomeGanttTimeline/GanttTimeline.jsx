@@ -258,8 +258,10 @@ export const GanttTimeline = ({
         const effectiveEnd = taskEnd > end ? end : taskEnd;
 
         if (viewType === 'day') {
-            const left = Math.floor((effectiveStart - start) / msPerDay) * 40;
-            const width = Math.ceil((effectiveEnd - effectiveStart) / msPerDay) * 40;
+            const startDay = Math.floor((effectiveStart - start) / msPerDay);
+            const endDay = Math.floor((effectiveEnd - start) / msPerDay);
+            const left = startDay * 40;
+            const width = (endDay - startDay + 1) * 40;
             return [{ left, width }];
         }
 
@@ -337,19 +339,6 @@ export const GanttTimeline = ({
                 endMonthIdx = idx;
                 const daysFromMonthStart = Math.round((taskEndDate - monthStart) / msPerDay);
                 endDayOffsetPx = (daysFromMonthStart + 1) * dayWidthPx;
-                console.log('Month view calc:', {
-                    taskId: task.id,
-                    monthIdx: idx,
-                    monthStart: monthStart.toISOString().split('T')[0],
-                    monthEnd: monthEnd.toISOString().split('T')[0],
-                    taskStartDate: taskStartDate.toISOString().split('T')[0],
-                    taskEndDate: taskEndDate.toISOString().split('T')[0],
-                    monthDays,
-                    daysFromMonthStart,
-                    dayWidthPx,
-                    endDayOffsetPx,
-                    startDayOffsetPx
-                });
             }
         });
         

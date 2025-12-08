@@ -979,89 +979,85 @@ const KPIReview = () => {
                 <Box className='kpi-review-header'>
                     <TypographySystem variant="h1" tag="h1" className='report-title'>{data?.reportTitle}</TypographySystem>
                     <Box className='header-actions'>
-                        {showFilterControls && (
-                            <>
-                                <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo đơn vị</TypographySystem>
-                                <Box className='select-field-search'>
-                                    <SelectWithPagination
-                                        key={rootDepartmentId || 'department-select'}
-                                        name='departmentId'
-                                        control={control}
-                                        placeholder='Chọn đơn vị'
-                                        isNoLabel={true}
-                                        isDisable={false}
-                                        isMulti={false}
-                                        menuPosition='absolute'
-                                        apiConfig={{
-                                            key: 'kpi.assessment.month.main',
-                                            method: 'get_child_department',
-                                            transformData: (response) => {
-                                                const data = response?.data?.result?.DATA;
-                                                const records = Array.isArray(data?.records)
-                                                    ? data.records
-                                                    : Array.isArray(data)
-                                                        ? data
-                                                        : data
-                                                            ? [data]
-                                                            : [];
-                                                return records.map(dept => ({
-                                                    value: dept.id,
-                                                    label: dept.code
-                                                        ? `[${dept.code}] - ${dept.name || ''}`
-                                                        : dept.name || '',
-                                                }));
-                                            },
-                                            buildParams: (page, limit, search) => {
-                                                const filterConditions = {};
-                                                if (rootDepartmentId) {
-                                                filterConditions.department_id = rootDepartmentId;
-                                                }
+                        <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo đơn vị</TypographySystem>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                key={rootDepartmentId || 'department-select'}
+                                name='departmentId'
+                                control={control}
+                                placeholder='Chọn đơn vị'
+                                isNoLabel={true}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    key: 'kpi.assessment.month.main',
+                                    method: 'get_child_department',
+                                    transformData: (response) => {
+                                        const data = response?.data?.result?.DATA;
+                                        const records = Array.isArray(data?.records)
+                                            ? data.records
+                                            : Array.isArray(data)
+                                                ? data
+                                                : data
+                                                    ? [data]
+                                                    : [];
+                                        return records.map(dept => ({
+                                            value: dept.id,
+                                            label: dept.code
+                                                ? `[${dept.code}] - ${dept.name || ''}`
+                                                : dept.name || '',
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => {
+                                        const filterConditions = {};
+                                        if (rootDepartmentId) {
+                                        filterConditions.department_id = rootDepartmentId;
+                                        }
 
-                                                if (search && typeof search === 'string' && search.trim() !== '') {
-                                                    filterConditions.keyword = search.trim();
-                                                }
+                                        if (search && typeof search === 'string' && search.trim() !== '') {
+                                            filterConditions.keyword = search.trim();
+                                        }
 
-                                                return {
-                                                    filter_conditions: filterConditions,
-                                                };
-                                            },
-                                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
-                                        }}
-                                        handleChange={onChangeUnit}
-                                    />
-                                </Box>
-                                
-                                {/* <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo cá nhân</TypographySystem>
-                                <Box className='select-field-search'>
-                                    <SelectWithPagination
-                                        name='personalId'
-                                        control={control}
-                                        value={selectedPerson}
-                                        setValue={setSelectedPerson}
-                                        placeholder='Chọn cá nhân'
-                                        isNoLabel={true}
-                                        isClearable={false}
-                                        isDisable={false}
-                                        isMulti={false}
-                                        menuPosition='absolute'
-                                        apiConfig={{
-                                            transformData: () => personalOptions,
-                                            buildParams: () => ({}),
-                                            customApi: async () => ({
-                                                data: {
-                                                    result: {
-                                                        DATA: {
-                                                            records: personalOptions,
-                                                            total_record: personalOptions.length,
-                                                        },
-                                                    },
+                                        return {
+                                            filter_conditions: filterConditions,
+                                        };
+                                    },
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
+                                handleChange={onChangeUnit}
+                            />
+                        </Box>
+                        
+                        {/* <TypographySystem variant="contentMedium" tag="p" className='select-label'>Tìm theo cá nhân</TypographySystem>
+                        <Box className='select-field-search'>
+                            <SelectWithPagination
+                                name='personalId'
+                                control={control}
+                                value={selectedPerson}
+                                setValue={setSelectedPerson}
+                                placeholder='Chọn cá nhân'
+                                isNoLabel={true}
+                                isClearable={false}
+                                isDisable={false}
+                                isMulti={false}
+                                menuPosition='absolute'
+                                apiConfig={{
+                                    transformData: () => personalOptions,
+                                    buildParams: () => ({}),
+                                    customApi: async () => ({
+                                        data: {
+                                            result: {
+                                                DATA: {
+                                                    records: personalOptions,
+                                                    total_record: personalOptions.length,
                                                 },
-                                            }),
-                                        }}
-                                    />
-                                </Box> */}
-                            </>
-                        )}
+                                            },
+                                        },
+                                    }),
+                                }}
+                            />
+                        </Box> */}
                        
                         <ButtonContainer
                             isLoading={false}
