@@ -261,13 +261,9 @@ export default function FilterPlan(props) {
         handleSearch(searchParams);
     };
 
-    // Tính tổng số filter đang active
+    // Tính tổng số filter đang active - CHỈ tính các filter trong popup
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
-        // Đếm đơn vị
-        if (searchParams.unit && (searchParams.unit.id || searchParams.unit.value)) {
-            total += 1;
-        }
         // Đếm người tạo
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) {
             total += 1;
@@ -281,7 +277,7 @@ export default function FilterPlan(props) {
             total += 1;
         }
         return total;
-    }, [searchParams.unit, searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
@@ -357,6 +353,19 @@ export default function FilterPlan(props) {
                         labelMarginBottom={12}
                         handleChange={onChangeStatus}
                     />
+
+                    <SelectFieldSearch
+                        name='unit'
+                        error=''
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Tất cả'
+                        value={searchParams.unit}
+                        dataOption={listDataUnit}
+                        labelMarginBottom={12}
+                        handleChange={onChangeUnit}
+                        onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                    />
                 </Box>
 
                 <Box style={{ display: 'flex', gap: '8px', alignItems: 'end' }}>
@@ -403,27 +412,6 @@ export default function FilterPlan(props) {
                 <Box sx={{ width: '100%' }}>
                     <Box display="flex" alignItems="start" style={{ gap: '16px' }}>
                         <Box flex={1}>
-                            <SelectFieldSearch
-                                name='unit'
-                                error=''
-                                control={control}
-                                label='Đơn vị'
-                                placeholder='Tất cả'
-                                value={searchParams.unit}
-                                dataOption={listDataUnit}
-                                labelMarginBottom={12}
-                                handleChange={(val) => {
-                                    setCanSearchWhenSelectOption(true);
-                                    setSearchParams(prev => ({
-                                        ...prev,
-                                        unit: val,
-                                    }));
-                                }}
-                                onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
-                            />
-                        </Box>
-
-                        <Box flex={1}>
                             <SelectWithPagination
                                 name="createUser"
                                 error={errors?.createUser || ''}
@@ -443,29 +431,29 @@ export default function FilterPlan(props) {
                                 }}
                             />
                         </Box>
-                    </Box>
 
-                    <Box flex={1} style={{ marginTop: '16px' }}>
-                        <Typography style={{ 
-                            fontSize: '14px', 
-                            fontWeight: 500, 
-                            color: '#151515',
-                            marginBottom: '12px',
-                            lineHeight: 1.5,
-                        }}>
-                            Ngày tạo
-                        </Typography>
-                        <RangeDatePicker
-                            value={searchParams.createDate}
-                            onChange={(v) => {
-                                setCanSearchWhenSelectOption(true);
-                                setSearchParams(prev => ({
-                                    ...prev,
-                                    createDate: v,
-                                }));
-                            }}
-                            placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
-                        />
+                        <Box flex={1}>
+                            <Typography style={{ 
+                                fontSize: '14px', 
+                                fontWeight: 500, 
+                                color: '#151515',
+                                marginBottom: '12px',
+                                lineHeight: 1.5,
+                            }}>
+                                Ngày tạo
+                            </Typography>
+                            <RangeDatePicker
+                                value={searchParams.createDate}
+                                onChange={(v) => {
+                                    setCanSearchWhenSelectOption(true);
+                                    setSearchParams(prev => ({
+                                        ...prev,
+                                        createDate: v,
+                                    }));
+                                }}
+                                placeHolder="dd/mm/yyyy ~ dd/mm/yyyy"
+                            />
+                        </Box>
                     </Box>
 
                     <Box 
