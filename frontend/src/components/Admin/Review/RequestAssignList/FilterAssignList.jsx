@@ -219,8 +219,8 @@ export default function FilterAssignList(props) {
     // Tính tổng số filter đang active - CHỈ tính các filter trong popup "tìm kiếm nâng cao"
     const activeFiltersTotal = useMemo(() => {
         let total = 0;
-        // Tính các filter trong popup: unit, createDate và createUser
-        if (searchParams.unit?.id) total += 1;
+        // Tính các filter trong popup: status, createDate và createUser
+        if (searchParams.status?.id) total += 1;
         const hasCreateDate = Array.isArray(searchParams.createDate)
             && searchParams.createDate.length === 2
             && searchParams.createDate[0]
@@ -228,7 +228,7 @@ export default function FilterAssignList(props) {
         if (hasCreateDate) total += 1;
         if (Array.isArray(searchParams.createUser) && searchParams.createUser.length > 0) total += 1;
         return total;
-    }, [searchParams.unit, searchParams.createDate, searchParams.createUser]);
+    }, [searchParams.status, searchParams.createDate, searchParams.createUser]);
 
     return (
         <>
@@ -301,16 +301,35 @@ export default function FilterAssignList(props) {
                         </Box>
 
                         <Box>
-                            <SelectFieldSearch
-                                name="status"
-                                error=""
+                            <SelectWithPagination
+                                name="unit"
+                                error={errors?.unit?.message || ''}
                                 control={control}
-                                label="Trạng thái"
+                                label="Đơn vị"
                                 placeholder="Tất cả"
-                                value={searchParams.status}
-                                dataOption={statusRequestAssign}
+                                value={searchParams.unit}
+                                handleChange={onChangeUnit}
                                 labelMarginBottom={12}
-                                handleChange={onChangeStatus}
+                                filter_conditions={{
+                                    hierarchy: true,
+                                }}
+                                apiConfig={{
+                                    key: 'hr.department',
+                                    method: 'get_contact_department_list',
+                                    transformData: (response) => {
+                                        const { data = {} } = response;
+                                        const dataDepartment = data?.result?.DATA?.records || [];
+                                        return convertDataListDescription(dataDepartment);
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        filter_conditions: {
+                                            keyword: search ? search : '',
+                                        },
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Box>
                     </Box>
@@ -369,49 +388,16 @@ export default function FilterAssignList(props) {
                         style={{ gap: '16px', marginBottom: '16px' }}
                     >
                         <Box flex={1}>
-                            {/* <SelectFieldSearch
-                                name='unit'
-                                error=''
+                            <SelectFieldSearch
+                                name="status"
+                                error=""
                                 control={control}
-                                label='Đơn vị'
-                                placeholder='Tất cả'
-                                value={searchParams.unit}
-                                dataOption={listDataUnit}
-                                labelMarginBottom={12}
-                                handleChange={onChangeUnit}
-                                onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
-                            /> */}
-
-                            <SelectWithPagination
-                                name="unit"
-                                error={errors?.unit?.message || ''}
-                                control={control}
-                                label="Đơn vị"
+                                label="Trạng thái"
                                 placeholder="Tất cả"
-                                value={searchParams.unit}
-                                handleChange={onChangeUnit}
+                                value={searchParams.status}
+                                dataOption={statusRequestAssign}
                                 labelMarginBottom={12}
-                                filter_conditions={{
-                                    hierarchy: true,
-                                }}
-                                apiConfig={{
-                                    key: 'hr.department',
-                                    method: 'get_contact_department_list',
-                                    transformData: (response) => {
-                                        const { data = {} } = response;
-                                        const dataDepartment = data?.result?.DATA?.records || [];
-                                        return convertDataListDescription(dataDepartment);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        limit,
-                                        page,
-                                        filter_conditions: {
-                                            keyword: search ? search : '',
-                                            org_level: 3,
-                                        },
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
-                                }}
+                                handleChange={onChangeStatus}
                             />
                         </Box>
 

@@ -30,7 +30,7 @@ import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
-import { toastFail, toastSuccess } from '@commons/utils';
+import { toastFail } from '@commons/utils';
 import * as requestAssignAction from '@actions/requestAssign';
 
 export default function RequestAssignList() {
@@ -179,9 +179,9 @@ export default function RequestAssignList() {
             monthly_period_data,
         } = data;
 
-        if (monthly_period_data?.to_date) {
+        if (monthly_period_data?.modify_deadline) {
             const currentDate = new Date();
-            const endDate = new Date(monthly_period_data.to_date);
+            const endDate = new Date(monthly_period_data.modify_deadline);
 
             if (currentDate >= endDate) {
                 toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
@@ -551,7 +551,7 @@ export default function RequestAssignList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.status, searchParams.term, searchParams.plan]);
+    }, [searchParams.status, searchParams.term, searchParams.plan, searchParams.unit]);
     useEffect(() => {
         fetchDataList();
     }, [page, limit]);
