@@ -50,6 +50,9 @@ const TableTargetAllocation = forwardRef(
         return initialExpanded;
     });
 
+    // State để lưu giá trị job_norm của từng employee khi chuyển đổi role
+    const [savedJobNormValues, setSavedJobNormValues] = useState({});
+
     // Đồng bộ lại expandedGroups khi listKPI thay đổi
     useEffect(() => {
         if (!Array.isArray(listKPI)) return;
@@ -1435,12 +1438,31 @@ console.log(item, 'item')
                                                             style={{ flexDirection: 'column', alignItems: 'flex-start' }}
                                                             onChange={(e) => {
                                                                 const val = e.target.value;
+                                                                const prevVal = field.value;
                                                                 field.onChange(val);
                                                                 
-                                                                if (val === 'manager') {
-                                                                    setValue(jobNormFieldName, 0);
+                                                                // Lưu giá trị hiện tại trước khi thay đổi
+                                                                const currentValue = getValues(jobNormFieldName);
+                                                                
+                                                                // Lưu giá trị của role hiện tại vào savedJobNormValues
+                                                                setSavedJobNormValues(prev => ({
+                                                                    ...prev,
+                                                                    [`${empId}_${prevVal}`]: currentValue
+                                                                }));
+                                                                
+                                                                // Kiểm tra xem role mới đã có giá trị đã lưu chưa
+                                                                const savedValue = savedJobNormValues[`${empId}_${val}`];
+                                                                
+                                                                if (savedValue !== undefined && savedValue !== null && savedValue !== '') {
+                                                                    // Nếu đã có giá trị đã lưu, khôi phục lại
+                                                                    setValue(jobNormFieldName, savedValue);
                                                                 } else {
-                                                                    setValue(jobNormFieldName, 80);
+                                                                    // Nếu chưa có, set giá trị mặc định
+                                                                    if (val === 'manager') {
+                                                                        setValue(jobNormFieldName, 0);
+                                                                    } else {
+                                                                        setValue(jobNormFieldName, 100);
+                                                                    }
                                                                 }
                                                             }}
                                                         >
@@ -1480,7 +1502,7 @@ console.log(item, 'item')
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
                                     const isManager = Boolean(emp?.is_manager);
-                                    const defaultValue = isManager ? 0 : 80;
+                                    const defaultValue = isManager ? 0 : 100;
                                     return (
                                         <TableCell key={`norm-${empId}`} style={{padding: '0 10px'}}>
                                             <NumberField
