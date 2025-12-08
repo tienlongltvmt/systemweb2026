@@ -35,10 +35,16 @@ class HrDepartment(models.Model):
         domain = []
         keyword = filter_conditions.get('keyword', False)
         org_level = filter_conditions.get('org_level', False)
+        has_child = filter_conditions.get('has_child', None)
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
         if org_level:
             domain.extend([('org_level', '=', org_level)])
+        if has_child is not None:
+            if not has_child:
+                domain.extend([('child_ids', '=', False)])
+            else:
+                domain.extend([('child_ids', '!=', False)])
         offset = limit * (page - 1)
 
         data = []
