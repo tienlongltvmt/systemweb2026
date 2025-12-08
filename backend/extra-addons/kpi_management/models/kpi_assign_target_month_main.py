@@ -60,6 +60,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_request_kpi',
             'update_request_kpi',
             'update_lastest_kpi_employee',
+            'get_employee_work_detail',
         ])
         return published_model_action
 
@@ -92,6 +93,8 @@ class KPIAssignTargetMonthMain(models.Model):
             'update_request_kpi': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'update_lastest_kpi_employee': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_employee_work_detail': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -294,7 +297,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.request_progress,
             'state': request.get_style_by_status(),
-            'job_standard': 0,  # todo compute job_standard
+            'job_standard': request.performance_standard,
             'user_id': {
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
@@ -334,14 +337,80 @@ class KPIAssignTargetMonthMain(models.Model):
                     'name': employee.job_id.name or '',
                     'code': employee.job_id.code or '',
                 },
-                'professional_work_standard': 0,  # todo Định mức CV chuyên môn
-                'job_standard': 0,  # todo Định mức công việc
-                'actual_standard': 0,  # todo Định mức thực tế
-                'standard_ratio_percent': 0,  # todo Tỷ lệ % định mức
+                # các tham số dưới đây trả về ở api get_employee_work_detail
+                'professional_work_standard': 0,
+                'job_standard': 0,
+                'actual_standard': 0,
+                'standard_ratio_percent': 0,
             }
             employee_list_data.append(employee_info)
         return {
             'records': employee_list_data,
+        }
+
+    def get_employee_work_detail(self, employee_id):
+        employee = self.env['hr.employee'].browse(employee_id)
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        if not employee.exists():
+            raise ValidationError('Không tồn tại bản ghi Nhân viên!')
+        employee_factor = 1
+        if employee.employee_factor > 0:
+            employee_factor = employee.employee_factor
+        emp_workhours_standard = 0
+        emp_workhours_standard_config = self.env[
+            'kpi.masterdata.working.hours.standard'].search(
+            [('report_period_id.monthly_period_id', '=',
+              self.monthly_period_id.id),
+             ('working_hours_type', '=', employee.working_hours_type)], limit=1)
+        if emp_workhours_standard_config:
+            emp_workhours_standard = emp_workhours_standard_config.working_standard
+        plan_request_ids = self.kpi_plan_id.item_ids.request_id.ids
+        domain = [('user_id', '=', employee.user_id.id), '|',
+                  ('id', 'in', plan_request_ids),
+                  ('parent_id', 'in', plan_request_ids)]
+        employee_requests = self.env['request.request'].search(domain)
+        assign_employee_item = self.env[
+            'kpi.assign.employee.month.item'].search(
+            [('employee_id', '=', employee_id), ('kpi_id', '=', False),
+             ('kpi_employee_id', '=', self.kpi_employee_id.id)], limit=1)
+        total_request = len(employee_requests)  # Tổng số công việc
+
+        professional_work_standard = 0  # Chỉ tiêu định mức công việc chuyên môn => lấy từ bảng phân bổ chỉ tiêu cá nhân
+        if assign_employee_item:
+            professional_work_standard = assign_employee_item.job_standard
+
+        total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
+        total_actual_standard = 0  # Tổng định mức thực tế
+        for request in employee_requests:
+            request_performance_standard = request.get_performance_standard()
+            job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
+            total_job_standard += job_standard
+            total_actual_standard += (job_standard * request.request_progress / 100)
+
+        required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
+        if total_job_standard != 0:
+            standard_percent = round(total_actual_standard / total_job_standard * 100, 2)  # Tỷ lệ % định mức
+        else:
+            standard_percent = 0
+        return {
+            'employee': {
+                'id': employee_id,
+                'name': employee.name,
+                'code': employee.barcode,
+                'avatar': employee.user_id.get_avatar_url(),
+                'position': {
+                    'id': employee.job_id.id or 0,
+                    'name': employee.job_id.name or '',
+                    'code': employee.job_id.code or '',
+                },
+                'total_request': total_request,
+                'professional_work_standard': professional_work_standard,
+                'total_job_standard': total_job_standard,
+                'total_actual_standard': total_actual_standard,
+                'required_standard': required_standard,
+                'standard_percent': standard_percent,
+            }
         }
 
     def get_kpi_employee_list(self, kpi_employee_id, user_id,
