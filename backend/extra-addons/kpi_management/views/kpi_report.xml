@@ -48,7 +48,7 @@
                                 <tree>
                                     <field name="request_id"/>
                                     <field name="objective_month_item_id"/>
-                                    <field name="report_period_id"/>
+                                    <field name="report_period_type"/>
                                     <field name="note"/>
                                 </tree>
                             </field>
