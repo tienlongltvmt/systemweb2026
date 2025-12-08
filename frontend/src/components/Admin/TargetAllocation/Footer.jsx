@@ -721,7 +721,7 @@ export default function Footer({
                     height: 'auto',
                     marginRight: 12,
                 }}
-                title='Xác nhận'
+                title='Xác nhận'
                 onClick={handleConfirm}
             />
         </Box>
