@@ -184,51 +184,25 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             case_type = 'create'
-            members = department.member_ids
-            employee_approve_report_count = 0
-            employee_reports_summary = []
-            employee_reports = self.search([('employee_id', 'in', members.ids),
-                                            ('report_type', '=', 'employee'),
-                                            ('report_period_id', '=',
-                                             report_period_id)],
-                                           order='create_date DESC')
-            for member in members:
-                has_report = False
-                for report in employee_reports:
-                    if report.employee_id.id == member.id:
-                        employee_reports_summary.append({
-                            'report_id': report.id,
-                            'employee_id': report.employee_id.id,
-                            'employee_name': report.employee_id.name or '',
-                            'employee_code': report.employee_id.barcode or '',
-                            'report_state': report.state,
-                        })
-                        has_report = True
-                        if report.state == 'approve':
-                            employee_approve_report_count += 1
-                        break
-                if not has_report:
-                    employee_reports_summary.append({
-                        'report_id': 0,
-                        'employee_id': member.id,
-                        'employee_name': member.name or '',
-                        'employee_code': member.barcode or '',
-                        'report_state': '',
-                    })
-            if employee_approve_report_count != len(members):
-                case_type = 'error'
-            prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence)],
-                order='sequence desc',
-                limit=1
-            )
-            next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence)],
-                order='sequence asc',
-                limit=1
-            )
-            employee_report_request_items = employee_reports.request_item_ids
-            employee_report_kpi_items = employee_reports.kpi_item_ids
+            employee_reports_summary = {}
+            child_department_report_summary = {}
+            # Nếu đơn vị có con thì load từ báo cáo đơn vị con, nếu ko có con thì load từ báo cáo nhân viên
+            if not department.child_ids:
+                members = department.member_ids
+                employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
+                    report_period_id, members, False)
+                if employee_approve_report_count != len(members):
+                    case_type = 'error'
+                report_request_items = employee_reports.request_item_ids
+                report_kpi_items = employee_reports.kpi_item_ids
+            else:
+                child_department_report_summary, child_department_approve_report_count, child_department_reports = self.get_child_department_reports(
+                    report_period_id, department.child_ids, False)
+                if child_department_approve_report_count != len(
+                        department.child_ids):
+                    case_type = 'error'
+                report_request_items = child_department_reports.request_item_ids
+                report_kpi_items = child_department_reports.kpi_item_ids
 
             objective_month_item_data = {}  # cache objective item data
             prev_period_requests = []
@@ -236,12 +210,12 @@ class KPIReportMonthMain(models.Model):
             next_period_requests = []
 
             # prefetch
-            employee_report_request_items.mapped('objective_month_item_id')
-            employee_report_request_items.mapped('request_id')
-            employee_report_request_items.mapped('report_period_id')
-            employee_report_kpi_items.mapped('kpi_id')
+            report_request_items.mapped('objective_month_item_id')
+            report_request_items.mapped('request_id')
+            report_request_items.mapped('report_period_id')
+            report_kpi_items.mapped('kpi_id')
 
-            for request_item in employee_report_request_items:
+            for request_item in report_request_items:
                 if request_item.objective_month_item_id.id not in objective_month_item_data:
                     objective_month_item_data[
                         request_item.objective_month_item_id.id] = {
@@ -255,18 +229,18 @@ class KPIReportMonthMain(models.Model):
                     'objective_month_item_id': objective_month_item_data[
                         request_item.objective_month_item_id.id],
                 }
-                if request_item.report_period_id.id == current_period.id:
+                if request_item.report_period_type == 'current':
                     current_period_requests.append(item_data)
-                elif request_item.report_period_id.id == prev_period.id:
+                elif request_item.report_period_type == 'pre':
                     prev_period_requests.append(item_data)
-                elif request_item.report_period_id.id == next_period.id:
+                elif request_item.report_period_type == 'next':
                     next_period_requests.append(item_data)
 
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
             kpi_ids = []
-            for kpi_item in employee_report_kpi_items:
+            for kpi_item in report_kpi_items:
                 if kpi_item.kpi_id.id in kpi_ids:
                     continue
                 kpi_ids.append(kpi_item.kpi_id.id)
@@ -297,6 +271,7 @@ class KPIReportMonthMain(models.Model):
                 'case': 3,
                 'case_type': case_type,
                 'employee_reports_summary': employee_reports_summary,
+                'child_department_report_summary': child_department_report_summary,
                 'kpi_personal_percent': 10,  # todo
                 'kpi_management_percent': 10,  # todo
                 'kpi_professional_percent': 80,  # todo
@@ -524,7 +499,8 @@ class KPIReportMonthMain(models.Model):
                     'objective_month_item_id', False),
                 'report_period_id': request_item.get('report_period_id', False),
                 'note': request_item.get('note', False),
-                'report_period_type': request_item.get('report_period_type', 'current'),
+                'report_period_type': request_item.get('report_period_type',
+                                                       'current'),
             }
             request_vals.append((0, 0, item_val))
         for kpi_item in kpi_data:
@@ -675,8 +651,8 @@ class KPIReportMonthMain(models.Model):
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
-            employee_reports_summary = self.get_employee_reports(
-                self.report_period_id.id, members)
+            employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
+                self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
         return data
 
@@ -750,14 +726,17 @@ class KPIReportMonthMain(models.Model):
         })
         return self.id
 
-    def get_employee_reports(self, report_period_id, members):
+    def get_employee_reports(self, report_period_id, members,
+                             get_approved=True):
         employee_reports_summary = []
-        employee_reports = self.search([('employee_id', 'in', members.ids),
-                                        ('report_type', '=', 'employee'),
-                                        ('state', '=', 'approve'),
-                                        ('report_period_id', '=',
-                                         report_period_id)],
-                                       order='create_date DESC')
+        employee_approve_report_count = 0
+        domain = [('employee_id', 'in', members.ids),
+                  ('report_type', '=', 'employee'),
+                  ('report_period_id', '=',
+                   report_period_id)]
+        if get_approved:
+            domain.append(('state', '=', 'approve'))
+        employee_reports = self.search(domain, order='create_date DESC')
         for member in members:
             has_report = False
             for report in employee_reports:
@@ -770,6 +749,8 @@ class KPIReportMonthMain(models.Model):
                         'report_state': report.state,
                     })
                     has_report = True
+                    if report.state == 'approve':
+                        employee_approve_report_count += 1
                     break
             if not has_report:
                 employee_reports_summary.append({
@@ -779,7 +760,43 @@ class KPIReportMonthMain(models.Model):
                     'employee_code': member.barcode or '',
                     'report_state': '',
                 })
-        return employee_reports_summary
+        return employee_reports_summary, employee_approve_report_count, employee_reports
+
+    def get_child_department_reports(self, report_period_id, child_departments,
+                                     get_approved=True):
+        child_department_report_summary = []
+        child_department_approve_report_count = 0
+        domain = [('department_id', 'in', child_departments.ids),
+                  ('report_type', '=', 'department'),
+                  ('report_period_id', '=',
+                   report_period_id)]
+        if get_approved:
+            domain.append(('state', '=', 'approve'))
+        child_department_reports = self.search(domain, order='create_date DESC')
+        for department in child_departments:
+            has_report = False
+            for report in child_department_reports:
+                if report.department_id.id == department.id:
+                    child_department_report_summary.append({
+                        'report_id': report.id,
+                        'department_id': report.department_id.id,
+                        'department_name': report.department_id.name or '',
+                        'department_code': report.department_id.code or '',
+                        'report_state': report.state,
+                    })
+                    has_report = True
+                    if report.state == 'approve':
+                        child_department_approve_report_count += 1
+                    break
+            if not has_report:
+                child_department_report_summary.append({
+                    'report_id': 0,
+                    'department_id': department.id,
+                    'department_name': department.name or '',
+                    'department_code': department.code or '',
+                    'report_state': '',
+                })
+        return child_department_report_summary, child_department_approve_report_count, child_department_reports
 
     def action_update(self, data, submit=False):
         if self.state != 'draft':
