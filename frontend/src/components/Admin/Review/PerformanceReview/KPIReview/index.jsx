@@ -1191,7 +1191,7 @@ const KPIReview = () => {
                                 fontSize: '16px',
                                 fontWeight: '600',
                             }}
-                            title='Hủy'
+                            title='Đóng'
                             onClick={handleCancel}
                         />
 
@@ -1243,7 +1243,7 @@ const KPIReview = () => {
                             />
                         )}
 
-                        {isDraftState && (
+                        {isDraftState && hasPermissionToSubmit && (
                             <ButtonIconText
                                 style={{
                                     alignTtems: 'center',
