@@ -447,7 +447,33 @@ export default function DetailReview() {
 
     const handleSearchKeyDown = (e) => {
         if (e.key === 'Enter') {
-            getRequestList(searchTerm);
+            if (!searchTerm.trim()) {
+                setRequestList(fullRequestList);
+                return;
+            }
+            const keyword = searchTerm.toLowerCase();
+            const filtered = fullRequestList.map(item => {
+                const matchObjName = item.obj_month_item_name?.toLowerCase().includes(keyword);
+                if (matchObjName) return item;
+                
+                const filteredRequests = item.requests?.map(req => {
+                    const matchReqName = req.name_request?.toLowerCase().includes(keyword);
+                    if (matchReqName) return req;
+                    
+                    if (req.children?.length > 0) {
+                        const matchedChildren = req.children.filter(child => 
+                            child.name_request?.toLowerCase().includes(keyword)
+                        );
+                        if (matchedChildren.length > 0) {
+                            return { ...req, children: matchedChildren };
+                        }
+                    }
+                    return null;
+                }).filter(Boolean);
+                
+                return { ...item, requests: filteredRequests };
+            }).filter(item => item.requests?.length > 0);
+            setRequestList(filtered);
         }
     };
 
