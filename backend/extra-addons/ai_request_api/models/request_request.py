@@ -1817,8 +1817,8 @@ class RequestRequest(models.Model):
             project = {
                 'id': rec.project_id.id,
                 'name': rec.project_id.name,
-                'code': rec.project_id.name,
-                'name_sap': rec.project_id.name,
+                'code': rec.project_id.code,
+                'name_sap': rec.project_id.name_sap,
             }
         res = {
             'attributes': attributes,
