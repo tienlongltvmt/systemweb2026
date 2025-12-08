@@ -186,7 +186,7 @@ useEffect(() => {
         mergeKey: 'value',
         immediate, // Có thể tắt auto fetch khi mount
     });
-
+    console.log('options',options)
     // Auto reload khi params hoặc filter_conditions thay đổi
     // Chỉ reload khi params hoặc filter_conditions thực sự thay đổi (không phải undefined)
     const paramsKey = useMemo(() => {
