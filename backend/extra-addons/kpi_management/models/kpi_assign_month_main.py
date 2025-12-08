@@ -177,7 +177,7 @@ class KPIAssignMonthMain(models.Model):
             if exist_record.state == 'draft':
                 data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
-                child_department_plans_summary = {'has_plan': [], 'no_plan': []}
+                child_department_assign_summary = {'has_assign': [], 'no_assign': []}
                 case_type = 'can_upgrade'
                 if exist_record.department_id.child_ids:
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
@@ -186,7 +186,7 @@ class KPIAssignMonthMain(models.Model):
                 data = {
                     'case': 2,
                     'case_type': case_type,
-                    'child_department_plans_summary': child_department_plans_summary,
+                    'child_department_assign_summary': child_department_assign_summary,
                     'current_version_data': exist_record.get_detail()
                 }
         return data
