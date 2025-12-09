@@ -1,6 +1,32 @@
 import React, { useMemo, useRef, useEffect } from 'react';
 import './index.scss';
 
+/**
+ * Loại bỏ mã số khỏi tên (ví dụ: "MT.30000002.2027.00.01. R&D và Phát triển đối tác" -> "R&D và Phát triển đối tác")
+ * @param {string} name - Tên có thể chứa mã số
+ * @returns {string} - Tên đã loại bỏ mã số
+ */
+const removeCodeFromName = (name) => {
+  if (!name) return '';
+  // Nếu không bắt đầu bằng MT. thì trả về nguyên bản
+  if (!name.startsWith('MT.')) return name;
+  
+  // Tìm vị trí khoảng trắng đầu tiên sau mã số (sau dấu chấm cuối cùng của mã số)
+  // Pattern: MT. theo sau bởi các số và dấu chấm, kết thúc bằng dấu chấm và khoảng trắng
+  const match = name.match(/^MT\.[\d.]+\.\s+/);
+  if (match) {
+    return name.substring(match[0].length).trim();
+  }
+  
+  // Fallback: Tìm khoảng trắng đầu tiên sau "MT." và lấy phần sau
+  const spaceIndex = name.indexOf(' ', 3); // Bắt đầu tìm từ vị trí 3 (sau "MT.")
+  if (spaceIndex > 0) {
+    return name.substring(spaceIndex + 1).trim();
+  }
+  
+  return name; // Nếu không tìm thấy thì trả về nguyên bản
+};
+
 export const GanttTimeline = ({
     tree = [],
     startDate='', 
@@ -53,17 +79,25 @@ export const GanttTimeline = ({
 
 
 // --- Flatten cây (giữ lại level) ---
-const flattenTree = (nodes, level = 1) =>
-  nodes.reduce((acc, node) => {
+const flattenTree = (nodes, level = 1) => {
+  if (!nodes || !Array.isArray(nodes)) return [];
+  
+  return nodes.reduce((acc, node) => {
+    if (!node || !node.id) return acc; // Bỏ qua node không hợp lệ
+    
     acc.push({ ...node, level }); // giữ lại cấp hiện tại
-    if (node.children && node.isExpanded !== false) {
+    if (node.children && Array.isArray(node.children) && node.isExpanded !== false) {
       acc.push(...flattenTree(node.children, level + 1)); // đệ quy tăng level
     }
     return acc;
   }, []);
+};
 
 
-  const flatNodes = useMemo(() => flattenTree(tree), [tree]);
+  const flatNodes = useMemo(() => {
+    if (!tree || !Array.isArray(tree)) return [];
+    return flattenTree(tree);
+  }, [tree]);
 
   // --- Hàm chia task thành các chunk ---
   const getTaskChunks = (node) => {
@@ -202,6 +236,8 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
       {/* --- Body --- */}
       <div className="gantt-body" ref={bodyRef}>
         {flatNodes.map((node) => {
+          if (!node || !node.id) return null; // Bỏ qua node không hợp lệ
+          
           const chunks = getTaskChunks(node);
           return (
             <div key={node.id} className="gantt-row" >
@@ -218,7 +254,10 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                 const formatDateForTooltip = (dateStr) => {
                   if (!dateStr) return '';
                   const d = new Date(dateStr);
-                  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                  const day = String(d.getDate()).padStart(2, '0');
+                  const month = String(d.getMonth() + 1).padStart(2, '0');
+                  const year = d.getFullYear();
+                  return `${day}/${month}/${year}`;
                 };
                 
                 // Format dates để hiển thị trên bar (DD/MM)
@@ -241,9 +280,12 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                   ? `${node.title} - [${startDateTooltip} - ${endDateTooltip}]`
                   : `${node.task.title || node.task.assignee} - [${startDateTooltip} - ${endDateTooltip}]`;
                 
-                // Level 0 và 1: Chỉ hiển thị tên
+                // Level 0 và 1: Chỉ hiển thị tên (không có mã số, không hiển thị ngày tháng)
                 // Level 2+: Hiển thị tên + ngày tháng
-                const showDates = node.level >= 2;
+                const showDates = node.level >= 3;
+                const displayText = node.level <= 2 
+                  ? removeCodeFromName(node.task.assignee || '')
+                  : node.task.assignee;
                 
                 return (
                   <div
@@ -294,9 +336,10 @@ const levelColors = ['#005FAF', '#005FAF', '#005FAF', '#B3CFE7'];
                       textOverflow: 'ellipsis', 
                       fontSize: 10,
                       flex: 1,
-                      color: 'black'
+                      color: 'black',
+                      marginLeft: 4
                     }}>
-                      {node.task.assignee}
+                      {displayText}
                     </div>
                   </div>
                 );

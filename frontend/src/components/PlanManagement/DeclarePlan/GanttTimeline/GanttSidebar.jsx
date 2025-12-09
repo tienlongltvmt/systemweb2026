@@ -25,8 +25,11 @@ export const GanttSidebar = ({
           },
       });
 
-  const renderTreeItem = (node, level = 0, index = 0) => {
-    const hasChildren = node.children && node.children.length > 0;
+  // Component riêng để render tree item (để có thể dùng hooks)
+  const TreeItem = ({ node, level = 0, onToggleNode }) => {
+    if (!node || !node.id) return null;
+    
+    const hasChildren = node.children && Array.isArray(node.children) && node.children.length > 0;
     const isExpanded = node.isExpanded !== false;
     const textRef = useRef(null);
     const [showTooltip, setShowTooltip] = useState(false);
@@ -51,7 +54,7 @@ export const GanttSidebar = ({
       if (level >= 2 && node.task?.assignee) {
         return node.task.assignee; // "Tên công việc - Tên người thực hiện"
       }
-      return node.title;
+      return node.title || '';
     };
 
     const displayText = getDisplayText();
@@ -78,26 +81,11 @@ export const GanttSidebar = ({
       }
     }, [displayText]);
 
-    const content = (
-      <div 
-        ref={textRef}
-        className={`item-title ${node.type === 'group' ? 'bold' : ''}`} 
-        style={{
-          overflow: 'hidden',
-          textOverflow: 'ellipsis',
-          whiteSpace: 'nowrap',
-          flex: showDates ? '0 1 auto' : 1
-        }}
-      >
-        {displayText}
-      </div>
-    );
-
     return (
-      <div key={node.id} className="tree-item">
+      <div className="tree-item">
         <div
           className="tree-item-header"
-          onClick={() => hasChildren && onToggleNode(node.id)}
+          onClick={() => hasChildren && onToggleNode && onToggleNode(node.id)}
           style={{ 
             marginLeft: `${level * 15}px`, 
             backgroundColor: level === 0 ? '#F2F6FA' : 'unset',
@@ -154,7 +142,16 @@ export const GanttSidebar = ({
 
         {hasChildren && (
           <div className={`tree-children ${!isExpanded ? 'collapsed' : ''}`}>
-            {node.children.map((child) => renderTreeItem(child, child?.level))}
+            {node.children
+              .filter(child => child && child.id)
+              .map((child) => (
+                <TreeItem 
+                  key={child.id} 
+                  node={child} 
+                  level={child?.level || level + 1} 
+                  onToggleNode={onToggleNode}
+                />
+              ))}
           </div>
         )}
       </div>
@@ -172,14 +169,31 @@ export const GanttSidebar = ({
             isNoLabel={true}
             placeholder='Từ khoá tìm kiếm'
             value={searchTerm || ''}
-            setValue={(val) => onSearchChange && onSearchChange(val)}
-            handleOnChange={(val) => onSearchChange && onSearchChange(val)}
+            setValue={(val) => {
+                const safeVal = val != null ? String(val) : '';
+                onSearchChange && onSearchChange(safeVal);
+            }}
+            handleOnChange={(val) => {
+                const safeVal = val != null ? String(val) : '';
+                onSearchChange && onSearchChange(safeVal);
+            }}
             style={{marginTop: '10px'}}
         />
       </div>
 
       <div className="sidebar-content">
-        {tree.map((node, index) => renderTreeItem(node, node?.level , index))}
+        {Array.isArray(tree) && tree.length > 0 
+          ? tree
+              .filter(node => node && node.id) // Lọc bỏ node không hợp lệ
+              .map((node) => (
+                <TreeItem 
+                  key={node.id} 
+                  node={node} 
+                  level={node?.level || 0} 
+                  onToggleNode={onToggleNode}
+                />
+              ))
+          : null}
       </div>
     </div>
   );
