@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 
 class RequestRequest(models.Model):
@@ -31,11 +32,12 @@ class RequestRequest(models.Model):
             for child in self.child_ids:
                 total_percent += child.get_display_request_progress()
             if total_percent > 0:
-                request_progress = round(total_percent/len(self.child_ids))
+                request_progress = round(total_percent / len(self.child_ids))
         return request_progress
 
     def _prepare_request_update_vals(self, api_vals):
-        update_vals = super(RequestRequest, self)._prepare_request_update_vals(api_vals)
+        update_vals = super(RequestRequest, self)._prepare_request_update_vals(
+            api_vals)
         if 'expect_work_result' in api_vals:
             update_vals['expect_work_result'] = api_vals['expect_work_result']
         if 'request_progress' in api_vals:
@@ -43,7 +45,8 @@ class RequestRequest(models.Model):
         return update_vals
 
     def get_request_detail_data(self, get_children=False, limit_recs=False):
-        data = super(RequestRequest, self).get_request_detail_data(get_children, limit_recs)
+        data = super(RequestRequest, self).get_request_detail_data(get_children,
+                                                                   limit_recs)
         data.update(expect_work_result=self.expect_work_result or '')
         return data
 
@@ -167,3 +170,52 @@ class RequestRequest(models.Model):
                             'key') == 'action_refuse_after_approved_request_request':
                         buttons.remove(button)
         return res
+
+    def _get_published_model_action(self):
+        published_model_action = super(RequestRequest,
+                                       self)._get_published_model_action()
+        published_model_action.extend([
+            'update_kpi_info',
+        ])
+        return published_model_action
+
+    def _get_model_action_permissions(self):
+        published_action_permissions = super(RequestRequest,
+                                             self)._get_model_action_permissions()
+        published_action_permissions.update({
+            'update_kpi_info': [
+                'sz2_servicedesk_customize.res_permissions_request_general'],
+        })
+        return published_action_permissions
+
+    def update_kpi_info(self, data):
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi!')
+        update_val = {}
+        if 'request_progress' in data:
+            update_val['request_progress'] = data['request_progress']
+        if 'performance_standard' in data:
+            update_val['performance_standard'] = data['performance_standard']
+        if len(update_val) > 0:
+            self.write(update_val)
+        return self.id
+
+    def get_performance_standard(self):
+        self.ensure_one()
+        performance_standard = self.performance_standard
+        if self.sla_tag_id and self.sla_tag_id.tag_line_id:
+            sla_rule = self.env['generic.assign.policy.rule'].search(
+                [('sla_tag_id', '=', self.sla_tag_id.tag_line_id.id)], limit=1)
+            if sla_rule:
+                performance_standard = sla_rule.performance_standard
+        return performance_standard
+
+    def get_job_standard_data(self):
+        self.ensure_one()
+        employee_factor = 1
+        if self.user_id and self.user_id.employee_id:
+            employee_factor = self.user_id.employee_id.employee_factor
+        request_performance_standard = self.get_performance_standard()
+        job_standard = round((request_performance_standard * self.number_of_artifacts) / employee_factor, 2)
+        actual_standard = (job_standard * self.get_display_request_progress() / 100)
+        return job_standard, actual_standard

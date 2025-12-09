@@ -159,18 +159,23 @@ export default function PopupCreatePerformance(props) {
         onClose && onClose();
     };
 
+    const formatDate = (date) => date?.replace(/-/g, "/");
+
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
+        
         const { yearPeriod, planPeriod, reportPeriod, block } = data;
-
+        const nameEvaluation = `Đánh giá chỉ tiêu ${block?.data?.name}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
+        const abbreviatedName = block?.data?.name_short || block?.data?.name;
+        const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearPeriod?.data?.year}.${planPeriod?.data?.description}.${reportPeriod?.data?.sequence}`;
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
                 params: {
                     department_id: Number(block.id),
                     // department_id: 666,
-                    name: `Đánh giá chỉ tiêu ${block.data?.name || ''}`,
-                    code: block.data?.code || '',
+                    name: nameEvaluation,
+                    code: codeEvaluation,
                     // code: 'DG001',
                     report_period_id: Number(reportPeriod.id)
                 }

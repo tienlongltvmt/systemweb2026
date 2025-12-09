@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { Box, Typography } from '@material-ui/core';
-import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import SelectWithPagination from './SelectWithPagination/index';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import InputSearchComponent from '@commons/InputSearchComponent';

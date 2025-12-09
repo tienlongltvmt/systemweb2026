@@ -26,7 +26,8 @@ const PersonalPerformanceReport = ({
     onCancelReport,
     loading = false,
     isFromDetail = false,
-    isNewVersion = false
+    isNewVersion = false,
+    reportState = null
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -339,7 +340,7 @@ const PersonalPerformanceReport = ({
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
                 return (
                     <TextField
-                        value={row.actualValue || 0}
+                        value={row.actualValue}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
@@ -486,7 +487,7 @@ const PersonalPerformanceReport = ({
                                 Đóng
                             </Box>
                         )}
-                        {!isFromDetail && onSaveDraft && (
+                        {(!isFromDetail || reportState === 'draft') && onSaveDraft && (
                             <Box
                                 className={`btn-draft ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSaveDraft}
@@ -494,7 +495,7 @@ const PersonalPerformanceReport = ({
                                 Lưu nháp
                             </Box>
                         )}
-                        {isFromDetail && onCancelReport && (
+                        {isFromDetail && reportState !== 'draft' && onCancelReport && (
                             <Box
                                 className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onCancelReport}
@@ -502,7 +503,7 @@ const PersonalPerformanceReport = ({
                                 Hủy
                             </Box>
                         )}
-                        {!isFromDetail && onSubmit && (
+                        {(!isFromDetail || reportState === 'draft') && onSubmit && (
                             <Box
                                 className={`btn-submit ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSubmit}

@@ -518,9 +518,8 @@ export default function Mainleft(props) {
         // 2. Nó nằng trong draftRequests của month này HOẶC
         // 3. Parent của nó là draft HOẶC
         // 4. Parent trực tiếp có trong draftRequestIds HOẶC
-        // 5. CREATE mode (tất cả items đều xem như draft)
-        const isDraft = isCreateMode ||
-                        draftRequestIds.has(job.id) || 
+        // 5. CREATE mode (tất cả items đều xem như draft) (bỏ logic ngày 9/12 2h20)
+        const isDraft = draftRequestIds.has(job.id) || 
                         isInDraftRequests || 
                         isParentDraft ||
                         (parentRequestInMonth && draftRequestIds.has(parentRequestInMonth.id));

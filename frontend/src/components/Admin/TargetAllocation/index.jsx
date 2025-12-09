@@ -244,6 +244,7 @@ export default function TargetAllocation() {
                         code: item.employee_id.code || '',
                         work_email: item.employee_id.work_email || '',
                         is_manager: item.is_manager_kpi || false,
+                        is_manager_role: item.employee_id.is_manager || false,
                         position: item.employee_id.position || {},
                     });
                 }
@@ -266,6 +267,7 @@ export default function TargetAllocation() {
                     code: emp.code || '',
                     work_email: emp.work_email || '',
                     is_manager: emp.is_manager || false,
+                    is_manager_role: emp.is_manager || false,
                     position: emp.position || {},
                 }))
                 : [];

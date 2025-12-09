@@ -326,7 +326,7 @@ const KPITable = ({
 
     return (
         <Box className='kpi-table-container'>
-            <Box className='table-header'>
+            <Box className={`table-header ${showEvaluationSection ? 'table-header--fixed-width' : 'table-header--flex-width'}`}>
                 <Box className='header-row-1' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     {headerColumns.map((col) => (
                         <Box
