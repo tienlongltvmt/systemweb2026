@@ -1235,9 +1235,19 @@ export default function DeclarePlan() {
                     return ids;
                 };
 
-                // Check xem item có phải từ draftRequests không
+                // Check xem item có phải từ draftRequests không (kể cả khi là task con)
                 const currentMonthRequests = draftRequests[sourceMonthId] || [];
-                const isFromDraft = currentMonthRequests.some(r => r.id === request.id);
+                const existsInDraft = (requests) => {
+                    if (!Array.isArray(requests)) return false;
+                    return requests.some((r) => {
+                        if (r.id === request.id) return true;
+                        if (r.children && r.children.length > 0) {
+                            return existsInDraft(r.children);
+                        }
+                        return false;
+                    });
+                };
+                const isFromDraft = existsInDraft(currentMonthRequests);
                 
                 // Trong CREATE mode (không có id), items từ API check_create cũng coi như "draft"
                 // vì chúng chưa được save, user có thể xóa bỏ tự do
