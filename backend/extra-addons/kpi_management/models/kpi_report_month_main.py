@@ -189,9 +189,14 @@ class KPIReportMonthMain(models.Model):
             # Nếu đơn vị có con thì load từ báo cáo đơn vị con, nếu ko có con thì load từ báo cáo nhân viên
             if not department.child_ids:
                 members = department.member_ids
+                employee_need_report_count = 0
+                for member in members:
+                    if member.id == department.manager_id.id:
+                        continue
+                    employee_need_report_count += 1
                 employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
                     report_period_id, members, False)
-                if employee_approve_report_count != len(members):
+                if employee_approve_report_count != employee_need_report_count:
                     case_type = 'error'
                 report_request_items = employee_reports.request_item_ids
                 report_kpi_items = employee_reports.kpi_item_ids
@@ -366,7 +371,7 @@ class KPIReportMonthMain(models.Model):
                     request.id, {})
             elif request.parent_id.id in plan_request_obj_month_item_rel:
                 request_obj_month_item = plan_request_obj_month_item_rel.get(
-                    request.id, {})
+                    request.parent_id.id, {})
             item_data = {
                 'request_id': self._get_request_general_data(request),
                 'objective_month_item_id': request_obj_month_item,
@@ -756,6 +761,8 @@ class KPIReportMonthMain(models.Model):
             domain.append(('state', '=', 'approve'))
         employee_reports = self.search(domain, order='create_date DESC')
         for member in members:
+            if member.id == member.department_id.manager_id.id:
+                continue
             has_report = False
             for report in employee_reports:
                 if report.employee_id.id == member.id:
