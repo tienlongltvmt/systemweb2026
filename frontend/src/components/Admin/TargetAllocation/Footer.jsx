@@ -14,6 +14,9 @@ import {
   deleteEmployeeAssignAction,
   updateEmployeeAssignAction
 } from '@services/actions/employeeAssignConfig';
+import { checkCreateRequestAssign, createRequestAssign } from '@services/actions/requestAssign';
+import PopupConfirm1 from '@components/Admin/Review/RequestAssignList/PopupConfirm1';
+import PopupConfirm2 from '@components/Admin/Review/RequestAssignList/PopupConfirm2';
 import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useHistory } from 'react-router-dom';
@@ -40,6 +43,12 @@ export default function Footer({
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [openOverviewModal, setOpenOverviewModal] = useToggle();
     const [overviewData, setOverviewData] = React.useState(null);
+    const [isLoadingAssign, setIsLoadingAssign] = React.useState(false);
+    const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
+    const [openConfirmModal2, setOpenConfirmModal2] = useToggle(false);
+    const [requestAssignId, setRequestAssignId] = React.useState(null);
+    const [requestAssignParams, setRequestAssignParams] = React.useState({});
+    const [existingRequestData, setExistingRequestData] = React.useState(null);
 
     const isViewMode = !!id && !isEditMode;
     
@@ -72,6 +81,197 @@ export default function Footer({
             setOverviewData(data);
             setOpenOverviewModal();
         }
+    };
+
+    const handleAssignWork = () => {
+        if (!employeeAssignDetail) {
+            toastFail('Không tìm thấy thông tin phân bổ chỉ tiêu');
+            return;
+        }
+
+        const departmentId = employeeAssignDetail?.department_id?.id;
+        const monthlyPeriodId = employeeAssignDetail?.monthly_period_id?.id;
+        const departmentName = employeeAssignDetail?.department_id?.name;
+        const departmentCode = employeeAssignDetail?.department_id?.code;
+        const yearlyPeriodId = employeeAssignDetail?.yearly_period_id?.id;
+        const yearlyPeriodYear = employeeAssignDetail?.yearly_period_id?.year;
+        const monthlyPeriodDescription = employeeAssignDetail?.monthly_period_id?.description;
+
+        if (!departmentId || !monthlyPeriodId) {
+            toastFail('Thiếu thông tin department_id hoặc monthly_period_id');
+            return;
+        }
+
+        const params = {
+            login: userInfo?.login,
+            params: {
+                department_id: departmentId,
+                monthly_period_id: monthlyPeriodId,
+            },
+        };
+
+        // Callback sau khi call API thành công
+        const callback = (responseData) => {
+            setIsLoadingAssign(false);
+            
+            const caseCheck = responseData.case;
+
+            switch (caseCheck) {
+                case 1:
+                    // Đã có bản ghi nháp, hiển thị popup xác nhận
+                    setRequestAssignId(responseData.record_id.id);
+                    setRequestAssignParams({
+                        monthly_period_id: monthlyPeriodId,
+                        yearly_period_id: yearlyPeriodId,
+                        department_id: departmentId,
+                        department_name: departmentName,
+                        department_code: departmentCode,
+                        yearly_period_year: yearlyPeriodYear,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    });
+                    setOpenConfirmModal1(true);
+                    break;
+                    
+                case 2:
+                    // Đã có bản ghi active, hiển thị popup xác nhận tạo version mới
+                    setExistingRequestData(responseData.current_version_data || null);
+                    setRequestAssignParams({
+                        monthly_period_id: monthlyPeriodId,
+                        yearly_period_id: yearlyPeriodId,
+                        department_id: departmentId,
+                        department_name: departmentName,
+                        department_code: departmentCode,
+                        yearly_period_year: yearlyPeriodYear,
+                        monthly_period_description: monthlyPeriodDescription,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    });
+                    setOpenConfirmModal2(true);
+                    break;
+                    
+                case 3:
+                    // Chưa có bản ghi, tạo mới
+                    handleCreateRequestAssign(
+                        {
+                            monthly_period_id: monthlyPeriodId,
+                            yearly_period_id: yearlyPeriodId,
+                            department_id: departmentId,
+                            department_name: departmentName,
+                            department_code: departmentCode,
+                            yearly_period_year: yearlyPeriodYear,
+                            monthly_period_description: monthlyPeriodDescription,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        },
+                        false,
+                        null
+                    );
+                    break;
+                    
+                default:
+                    toastFail('Có lỗi xảy ra');
+                    break;
+            }
+        };
+
+        setIsLoadingAssign(true);
+        // Dispatch action để gọi API
+        dispatch(checkCreateRequestAssign({ params, callback }));
+    };
+
+    const handleCreateRequestAssign = (paramData, isUpgrade = false, versionData = null) => {
+        const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
+        const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
+        const monthlyPeriodName = paramData.monthly_period_description?.toLowerCase().includes('kỳ')
+            ? paramData.monthly_period_description 
+            : `Kỳ ${paramData.monthly_period_description}`;
+        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ${paramData.yearly_period_year}`;
+        let version = code;
+        
+        if (isUpgrade && versionData) {
+            const currentVersion = versionData;
+            const versionParts = currentVersion.split('.');
+            const lastPart = versionParts[3];
+            const lastPartNum = parseInt(lastPart, 10) || 0;
+            const newLastPart = String(lastPartNum + 1).padStart(2, '0');
+            versionParts[3] = newLastPart;
+            version = versionParts.join('.');
+        } else {
+            version = `${code}.01`;
+        }
+
+        dispatch(createRequestAssign({
+            login: userInfo?.login,
+            params: {
+                ...(isUpgrade ? { upgrade: true } : {}),
+                data: {
+                    code,
+                    name,
+                    version,
+                    monthly_period_id: paramData.monthly_period_id,
+                    kpi_employee_id: paramData.kpi_employee_id,
+                    kpi_plan_id: paramData.kpi_plan_id,
+                    department_id: paramData.department_id,
+                    items: [],
+                    reassign_data: [],
+                },
+            },
+        }, (result) => {
+            if (result?.RESULT === 'SUCCESS' && history) {
+                history.push({
+                    pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
+                    search: '?mode=edit',
+                    state: {
+                        componentType: 'EDIT',
+                        departmentInfo: {
+                            department_id: result?.DATA?.record.department_id.id,
+                            department_name: result?.DATA?.record.department_id.name,
+                            department_code: result?.DATA?.record.department_id.code,
+                            yearly_period_year: result?.DATA?.record.yearly_period_id.year,
+                        },
+                        kpi_plan_id: result?.DATA?.record.kpi_plan_id,
+                        kpi_employee_id: result?.DATA?.record.kpi_employee_id,
+                    },
+                });
+            }
+        }));
+    };
+
+    const handleCloseConfirm1 = () => {
+        setOpenConfirmModal1(false);
+        setRequestAssignId(null);
+        setRequestAssignParams({});
+    };
+
+    const handleOpenConfirm1 = () => {
+        if (history) {
+            history.push({
+                pathname: `${PATH_ROUTE.createRequestAssign}/${requestAssignId}`,
+                search: '?mode=edit',
+                state: {
+                    componentType: 'EDIT',
+                    departmentInfo: {
+                        department_id: requestAssignParams.department_id,
+                        department_name: requestAssignParams.department_name,
+                        department_code: requestAssignParams.department_code,
+                        yearly_period_year: requestAssignParams.yearly_period_year,
+                    },
+                    kpi_plan_id: requestAssignParams.kpi_plan_id,
+                    kpi_employee_id: requestAssignParams.kpi_employee_id,
+                },
+            });
+        }
+    };
+
+    const handleCloseConfirm2 = () => {
+        setOpenConfirmModal2(false);
+        setExistingRequestData(null);
+        setRequestAssignParams({});
+    };
+
+    const handleOpenConfirm2 = () => {
+        handleCreateRequestAssign(requestAssignParams, true, existingRequestData?.version);
     };
 
     const handleConfirmDelete = () => {
@@ -463,6 +663,7 @@ export default function Footer({
         if (isReadOnlyState) {
             return (
                 <>
+                    <LoadingHelper openDialog={isLoadingAssign} />
                     <Box className='footer-area'>
                         <ButtonIconText
                             style={{
@@ -500,11 +701,41 @@ export default function Footer({
                             title='Xem tổng quan'
                             onClick={handleOpenOverview}
                         />
+
+                        <ButtonIconText
+                            style={{
+                                alignTtems: 'center',
+                                width: 'unset',
+                                height: 'unset',
+                                padding: '9px 28px',
+                                background: '#005FAF',
+                                borderRadius: '50px',
+                                border: '1px solid #005FAF',
+                            }}
+                            styleTitle={{
+                                color: '#fff',
+                                fontSize: '16px',
+                                fontWeight: '600',
+                            }}
+                            title='Giao việc chi tiết'
+                            onClick={handleAssignWork}
+                        />
                     </Box>
                     <PopupOverview
                         isOpen={openOverviewModal}
                         onClose={setOpenOverviewModal}
                         data={overviewData}
+                    />
+                    <PopupConfirm1
+                        open={openConfirmModal1}
+                        onClose={handleCloseConfirm1}
+                        onOpenConfirm={handleOpenConfirm1}
+                    />
+                    <PopupConfirm2
+                        open={openConfirmModal2}
+                        onClose={handleCloseConfirm2}
+                        onOpenConfirm={handleOpenConfirm2}
+                        existingData={existingRequestData}
                     />
                 </>
             );
@@ -647,6 +878,17 @@ export default function Footer({
                     onClose={setOpenOverviewModal}
                     data={overviewData}
                 />
+                <PopupConfirm1
+                    open={openConfirmModal1}
+                    onClose={handleCloseConfirm1}
+                    onOpenConfirm={handleOpenConfirm1}
+                />
+                <PopupConfirm2
+                    open={openConfirmModal2}
+                    onClose={handleCloseConfirm2}
+                    onOpenConfirm={handleOpenConfirm2}
+                    existingData={existingRequestData}
+                />
             </>
         );
     }
@@ -729,6 +971,17 @@ export default function Footer({
                 isOpen={openOverviewModal}
                 onClose={setOpenOverviewModal}
                 data={overviewData}
+            />
+            <PopupConfirm1
+                open={openConfirmModal1}
+                onClose={handleCloseConfirm1}
+                onOpenConfirm={handleOpenConfirm1}
+            />
+            <PopupConfirm2
+                open={openConfirmModal2}
+                onClose={handleCloseConfirm2}
+                onOpenConfirm={handleOpenConfirm2}
+                existingData={existingRequestData}
             />
         </>
     );
