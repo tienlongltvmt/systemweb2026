@@ -23,6 +23,7 @@ import TypographySystem from '@newCommon/Typography';
 import icons from '@assets/icon';
 import { deletePerformanceApi } from '@services/apis/performanceReview';
 import CommonDialog from '@newCommon/Dialog';
+import ViewInfo from './ViewInfo';
 
 // Hàm chuyển đổi dữ liệu từ API sang cấu trúc của component
 const transformKPIData = (apiData) => {
@@ -1103,6 +1104,8 @@ const KPIReview = () => {
                         />
                     </Box>
                 </Box>
+
+                <ViewInfo dataSrc={kpiReviewData} />
 
                 {data && (
                     <KPITable

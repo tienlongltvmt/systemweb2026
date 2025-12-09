@@ -868,6 +868,37 @@ export const showPlanStatus = (key) => {
     }
 };
 
+export const showKpiAsssessmentStatus = (key) => {
+    switch (key) {
+        case 'draft':
+            return {
+                label: 'Đang soạn thảo',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: 'draft'
+            };
+
+        case 'sent':
+            return {
+                label: 'Chờ đánh giá',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'sent'
+            };
+
+        case 'approve':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'approve'
+            };
+
+        default:
+            break;
+    }
+};
+
 export const showIconUrgency = (key) => { //showIconUrgency chuyển sang dùng UrgencyBadge()
     switch (key) {
         case '1':

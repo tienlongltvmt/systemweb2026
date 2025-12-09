@@ -21,7 +21,7 @@ import { getReportListApi, getReportDetailApi, deleteReportApi, checkCreateDepar
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
-import { toastFail } from '@commons/utils';
+import { toastFail, showPlanStatus } from '@commons/utils';
 
 export default function WorkReportList() {
     const history = useHistory();
@@ -96,7 +96,7 @@ export default function WorkReportList() {
         setLoading(true);
         try {
             const filter_conditions = {};
-            
+
             // Chỉ thêm vào filter_conditions nếu có giá trị
             if (searchParams.searchText) {
                 filter_conditions.keyword = searchParams.searchText;
@@ -139,7 +139,7 @@ export default function WorkReportList() {
             const response = await getReportListApi(params);
             const records = response?.data?.result?.DATA?.records || [];
             const total = response?.data?.result?.DATA?.total_record || 0;
-            
+
             setWorkReportList(records);
             setTotalDataTable(total);
         } catch (error) {
@@ -462,7 +462,7 @@ export default function WorkReportList() {
                     // Tạo message dựa trên loại báo cáo
                     const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
                     const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
-                    
+
                     // Lưu data để sử dụng khi user confirm edit
                     setEditConfirmData({
                         recordId: responseData?.record_id?.id,
@@ -495,7 +495,7 @@ export default function WorkReportList() {
                     } else {
                         // Hiển thị popup xác nhận tạo phiên bản mới
                         const getStateDisplayName = (state) => {
-                            switch(state) {
+                            switch (state) {
                                 case 'reject': return 'từ chối';
                                 case 'cancel': return 'hủy bỏ';
                                 default: return state || 'không xác định';
@@ -519,16 +519,58 @@ export default function WorkReportList() {
                         return;
                     }
                 } else if (caseValue === 3) {
-                    // Kiểm tra employee_reports_summary cho báo cáo đơn vị
+                    // Kiểm tra employee_reports_summary / child_department_report_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
-                        const employeeReportsSummary = responseData?.employee_reports_summary || [];
-                        const childDepartmentReportsSummary = responseData?.child_department_report_summary || [];
+                        const rawEmployeeSummary = responseData?.employee_reports_summary;
+                        const rawChildDeptSummary = responseData?.child_department_report_summary;
+
+                        const employeeReportsSummary = Array.isArray(rawEmployeeSummary)
+                            ? rawEmployeeSummary
+                            : [];
+
+                        const childDepartmentReportsSummary = Array.isArray(rawChildDeptSummary)
+                            ? rawChildDeptSummary
+                            : [];
+
                         const caseType = responseData?.case_type;
 
                         // Nếu employee_reports_summary rỗng, sử dụng child_department_report_summary
-                        const reportsSummary = employeeReportsSummary.length > 0 
-                            ? employeeReportsSummary 
+                        const reportsSummary = employeeReportsSummary.length > 0
+                            ? employeeReportsSummary
                             : childDepartmentReportsSummary;
+
+                        // Flag: true nếu đang hiển thị theo child_department_report_summary (báo cáo theo ĐƠN VỊ con)
+                        const isChildDepartmentSummary =
+                            Array.isArray(childDepartmentReportsSummary) &&
+                            childDepartmentReportsSummary.length > 0;
+
+                        // Nếu không có summary nào ⇒ không có gì để cảnh báo, đi thẳng flow tạo báo cáo
+                        if (!Array.isArray(reportsSummary) || reportsSummary.length === 0) {
+                            // Đóng modal trước khi redirect
+                            handleCloseCreateModal();
+
+                            const reportData = {
+                                formData: data,
+                                checkResponseData: responseData,
+                                workData: {
+                                    prev_period: responseData?.requests_data?.prev_period || [],
+                                    current_period: responseData?.requests_data?.current_period || [],
+                                    next_period: responseData?.requests_data?.next_period || []
+                                },
+                                kpiData: responseData?.kpi_data || {},
+                                kpi_assign_target_id: responseData?.kpi_assign_target_id,
+                                kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                            };
+
+                            history.push({
+                                pathname: '/request/department-report',
+                                state: {
+                                    reportData: reportData,
+                                    isFromCreate: true
+                                }
+                            });
+                            return;
+                        }
 
                         // Kiểm tra case_type === "error" hoặc có object nào có report_id = 0
                         const hasUncompletedReports = reportsSummary.some(item => item.report_id === 0);
@@ -559,22 +601,29 @@ export default function WorkReportList() {
                             const completedEmploy = reportsSummary
                                 .filter(item => item.report_id > 0)
                                 .map(item => {
+                                    const statusInfo = showPlanStatus(item.report_state);
+                                    const statusValue = statusInfo?.value || item.report_state;
+                                    const statusLabel = statusInfo?.label || '';
+
                                     // Kiểm tra xem là employee hay department
                                     if (item.employee_id) {
                                         return {
                                             name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
                                             id: item.employee_id,
-                                            status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                            statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                            status: statusValue,
+                                            statusLabel: statusLabel,
                                         };
-                                    } else if (item.department_id) {
+                                    }
+
+                                    if (item.department_id) {
                                         return {
                                             name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
                                             id: item.department_id,
-                                            status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                            statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                            status: statusValue,
+                                            statusLabel: statusLabel,
                                         };
                                     }
+
                                     return null;
                                 })
                                 .filter(item => item !== null);
@@ -583,6 +632,9 @@ export default function WorkReportList() {
                             setWarnDepartmentData({
                                 unCompletedEmploy: unCompletedEmploy,
                                 completedEmploy: completedEmploy,
+                                // true: popup đang hiển thị danh sách ĐƠN VỊ (child_department_report_summary)
+                                // false: popup hiển thị danh sách NHÂN VIÊN (employee_reports_summary)
+                                isChildDepartmentSummary,
                                 // Lưu reportData để có thể sử dụng sau này nếu cần
                                 reportData: {
                                     formData: data,
@@ -604,7 +656,7 @@ export default function WorkReportList() {
                         }
 
                     }
-
+                    console.log('3333333333333333')
                     // Đóng modal trước khi redirect
                     handleCloseCreateModal();
 
@@ -621,7 +673,6 @@ export default function WorkReportList() {
                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
                         kpi_assign_employee_id: responseData?.kpi_assign_employee_id
                     };
-
                     // Redirect tới màn hình tương ứng với dữ liệu
                     if (data.report_type === 'personal') {
                         history.push({
@@ -749,12 +800,12 @@ export default function WorkReportList() {
                 checkboxCellStyle={{ padding: '0' }}
                 {...(Array.isArray(workReportList) &&
                     workReportList.length > 0 && {
-                        styleScrollX: {
-                            overflowX: 'auto',
-                            overflowY: 'auto',
-                            xl: { overflowX: 'auto' },
-                        },
-                    })}
+                    styleScrollX: {
+                        overflowX: 'auto',
+                        overflowY: 'auto',
+                        xl: { overflowX: 'auto' },
+                    },
+                })}
             />
 
             <CustomizePagination
@@ -849,9 +900,8 @@ export default function WorkReportList() {
                             marginBottom: '16px',
                         }}
                     >
-                        {editConfirmData?.confirmMessage || 
-                            `Đang tồn tại bản báo cáo ${
-                                editConfirmData?.reportType === 'personal' ? 'cá nhân' : 'đơn vị'
+                        {editConfirmData?.confirmMessage ||
+                            `Đang tồn tại bản báo cáo ${editConfirmData?.reportType === 'personal' ? 'cá nhân' : 'đơn vị'
                             } đang soạn thảo, bạn có muốn sửa không?`
                         }
                     </Typography>

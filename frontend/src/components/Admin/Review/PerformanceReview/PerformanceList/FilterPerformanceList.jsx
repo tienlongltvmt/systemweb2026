@@ -36,8 +36,8 @@ const convertReportPeriodWithoutNumber = (data) => {
 // Trạng thái cho bảng đánh giá chỉ tiêu
 const performanceStatuses = [
     { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
-    { id: 2, value: 1, label: 'Chờ phê duyệt', key: 'sent', code: 'sent' },
-    { id: 3, value: 2, label: 'Đã duyệt', key: 'approve', code: 'approve' },
+    { id: 2, value: 1, label: 'Chờ đánh giá', key: 'sent', code: 'sent' },
+    { id: 3, value: 2, label: 'Hiệu lực', key: 'approve', code: 'approve' },
 ];
 
 export default function FilterPerformanceList(props) {
