@@ -846,7 +846,7 @@ export default function ListWork(props) {
                                     minWidth: '160px',
                                 }}
                             >
-                                <ButtonIconText
+                                {/* <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
                                     iconSvg={icons?.folderWithFiles}
                                     style={{
@@ -862,7 +862,7 @@ export default function ListWork(props) {
                                     }}
                                     title='Tờ trình'
                                     className='btn-in-dropdown'
-                                />
+                                /> */}
                                 <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                                     iconSvg={icons?.checklist}
@@ -881,7 +881,7 @@ export default function ListWork(props) {
                                     className='btn-in-dropdown'
                                 />
 
-                                <ButtonIconText
+                                {/* <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.createServices)}
                                     iconSvg={icons?.settings}
                                     style={{
@@ -897,7 +897,7 @@ export default function ListWork(props) {
                                     }}
                                     title='Dịch vụ nội bộ'
                                     className='btn-in-dropdown'
-                                />
+                                /> */}
                             </Box>
                         )}
                     </Box>
