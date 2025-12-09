@@ -90,6 +90,13 @@
     }
   }
 
+  .view-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
   .kpi-review-footer {
     margin-top: 28px;
     padding: 25px 0;
