@@ -423,9 +423,6 @@ export const GanttTimeline = ({
         const hasFullInfo = node?.task?.assignee;
         
         if (hasFullInfo) {
-            if (node?.task?.stateCode === 'started') {
-                return 'rgba(21, 21, 21, 0.05)';
-            }
             if (node?.task?.stateCode === 'approved_request_request') {
                 return 'rgba(0, 205, 102, 0.34)';
             }

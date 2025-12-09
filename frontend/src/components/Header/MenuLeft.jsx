@@ -18,6 +18,7 @@ import useStyles from "./styles.jsx";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
 import { actionExpandCollapse } from "@services/actions/common";
+import { matchMenuRoute } from "@commons/utils";
 
 function MenuLeft(props) {
     const { t } = useTranslation();
@@ -168,15 +169,69 @@ function MenuLeft(props) {
     // ========= Danh mục (giữ nguyên phần của bạn) =========
     const menuPermissions = useMemo(() => userMenuState, [userMenuState]);
 
+    // Ref để track xem user có vừa click vào menu không
+    const userClickRef = React.useRef(false);
+    const lastPathnameRef = React.useRef(location.pathname);
+
     const [openParentKey, setOpenParentKey] = useState(() => {
         if (!Array.isArray(menuPermissions) || menuPermissions.length === 0) return null;
 
         const parent = menuPermissions.find(p =>
             Array.isArray(p.child) &&
-            p.child.some(c => MAP_MENU_OBJECT[c.key]?.pathRoute === location.pathname)
+            p.child.some(c => {
+                const childRoute = MAP_MENU_OBJECT[c.key]?.pathRoute;
+                return childRoute && matchMenuRoute(location.pathname, childRoute);
+            })
         );
         return parent ? parent.key : null;
     });
+
+    // Wrapper function để set openParentKey và track user click
+    const handleSetOpenParentKey = React.useCallback((newKey) => {
+        userClickRef.current = true;
+        setOpenParentKey(newKey);
+        // Reset flag sau một khoảng thời gian ngắn
+        setTimeout(() => {
+            userClickRef.current = false;
+        }, 100);
+    }, []);
+
+    // Cập nhật openParentKey khi route thay đổi để giữ submenu mở
+    // Chỉ tự động mở submenu khi route match và không phải do user click
+    useEffect(() => {
+        // Nếu pathname không thay đổi, không làm gì
+        if (lastPathnameRef.current === location.pathname) {
+            return;
+        }
+        lastPathnameRef.current = location.pathname;
+
+        // Nếu user vừa click, không tự động cập nhật
+        if (userClickRef.current) {
+            return;
+        }
+
+        if (!Array.isArray(menuPermissions) || menuPermissions.length === 0) {
+            return;
+        }
+
+        const parent = menuPermissions.find(p =>
+            Array.isArray(p.child) &&
+            p.child.some(c => {
+                const childRoute = MAP_MENU_OBJECT[c.key]?.pathRoute;
+                return childRoute && matchMenuRoute(location.pathname, childRoute);
+            })
+        );
+        
+        if (parent) {
+            // Tìm thấy parent phù hợp, tự động mở submenu
+            setOpenParentKey(prevKey => {
+                if (prevKey !== parent.key) {
+                    return parent.key;
+                }
+                return prevKey;
+            });
+        }
+    }, [location.pathname, menuPermissions]);
 
     const onDisplayMenuLeft = () => {
         dispatch(actionExpandCollapse({ status: true }));
@@ -196,7 +251,7 @@ function MenuLeft(props) {
                             child={item.child}
                             open={open}
                             openParentKey={openParentKey}
-                            setOpenParentKey={setOpenParentKey}
+                            setOpenParentKey={handleSetOpenParentKey}
                             {...MAP_MENU_OBJECT[item.key]}
                         />
                     );
@@ -210,13 +265,13 @@ function MenuLeft(props) {
                         name={item.name}
                         open={open}
                         openParentKey={openParentKey}
-                        setOpenParentKey={setOpenParentKey}
+                        setOpenParentKey={handleSetOpenParentKey}
                         {...MAP_MENU_OBJECT[item.key]}
                     />
                 );
             })
         );
-    }, [menuPermissions, open, itemSelected, openParentKey]);
+    }, [menuPermissions, open, itemSelected, openParentKey, handleSetOpenParentKey]);
 
     // ========= EWH App: render phần còn lại (đÃ LOẠI Trang chủ) =========
     const applicationMemo = useMemo(() => {
