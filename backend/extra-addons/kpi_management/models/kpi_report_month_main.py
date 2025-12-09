@@ -365,7 +365,7 @@ class KPIReportMonthMain(models.Model):
                     request.id, {})
             elif request.parent_id.id in plan_request_obj_month_item_rel:
                 request_obj_month_item = plan_request_obj_month_item_rel.get(
-                    request.id, {})
+                    request.parent_id.id, {})
             item_data = {
                 'request_id': self._get_request_general_data(request),
                 'objective_month_item_id': request_obj_month_item,

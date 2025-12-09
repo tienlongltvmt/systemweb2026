@@ -35,11 +35,9 @@ const convertReportPeriodWithoutNumber = (data) => {
 
 // Trạng thái cho bảng đánh giá chỉ tiêu
 const performanceStatuses = [
-    { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
-    { id: 2, value: 'waiting_review', label: 'Chờ đánh giá', code: 'waiting_review' },
-    { id: 3, value: 'waiting_approve', label: 'Chờ phê duyệt', code: 'waiting_approve' },
-    { id: 4, value: 'approved', label: 'Phê duyệt', code: 'approved' },
-    { id: 5, value: 'rejected', label: 'Từ chối', code: 'rejected' },
+    { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
+    { id: 2, value: 1, label: 'Chờ phê duyệt', key: 'sent', code: 'sent' },
+    { id: 3, value: 2, label: 'Đã duyệt', key: 'approve', code: 'approve' },
 ];
 
 export default function FilterPerformanceList(props) {
