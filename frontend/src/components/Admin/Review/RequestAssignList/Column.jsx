@@ -8,7 +8,9 @@ import ButtonIcon from '@commons/Button/ButtonIcon';
 export const columns = (
     requestAssignList,
     handleClickEdit,
-    handleClickDelete
+    handleClickDelete,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod
 ) => [
     {
         id: 1,
@@ -23,6 +25,14 @@ export const columns = (
 
             const handleDelete = (event) => {
                 handleClickDelete(event.id);
+            };
+
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -46,13 +56,13 @@ export const columns = (
                     <ButtonIcon
                         iconSvg={icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
-                        onClick={() => handleDelete(row)}
+                        onClick={() => handleUpgrade(row)}
                     />
 
                     <ButtonIcon
                         iconSvg={icons?.iconCircleCreate}
                         titleTooltip='Tạo mới kỳ sau'
-                        onClick={() => handleDelete(row)}
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
                 </Box>
             );
