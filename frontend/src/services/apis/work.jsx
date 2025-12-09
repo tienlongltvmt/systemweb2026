@@ -62,6 +62,7 @@ import {
     API_GET_REQUEST_ADDITIONAL_REQUESTS,
     API_GET_REQUEST_SUBTASK_DETAIL,
     API_GET_REQUEST_OFFER_CHANGES,
+    API_UPDATE_KPI_INFO
 } from '@types/apiEndPoint';
 
 export const createWorkApi = (data) => {
@@ -294,4 +295,9 @@ export const apiGetRequestSubTaskDetail = (data) => {
 
 export const apiGetRequestOfferChanges = (data) => {
     return axiosBodyToAPI('POST', API_GET_REQUEST_OFFER_CHANGES, data);
+};
+
+
+export const apiUpdateKpiInfo = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_KPI_INFO, data);
 };
