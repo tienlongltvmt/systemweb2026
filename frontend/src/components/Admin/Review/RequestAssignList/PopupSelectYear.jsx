@@ -197,6 +197,7 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
+                                has_child: false
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
