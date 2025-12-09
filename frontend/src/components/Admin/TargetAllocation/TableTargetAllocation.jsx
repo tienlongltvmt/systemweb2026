@@ -480,6 +480,7 @@ const TableTargetAllocation = forwardRef(
 
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
+                    const isManager = Boolean(emp?.is_manager_role);
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
 
@@ -489,8 +490,8 @@ const TableTargetAllocation = forwardRef(
                     if (targetValueNum === 0) {
                         // Nếu giá trị = 0, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
-                        // Tính tổng số checkbox được checked
-                        if (isKpiAssigned) {
+                        // Tính tổng số checkbox được checked (không bao gồm manager)
+                        if (isKpiAssigned && !isManager) {
                             totalAssigned += 1;
                         }
                     } else {
@@ -500,7 +501,10 @@ const TableTargetAllocation = forwardRef(
                             ? Number(assignAmount)
                             : 0;
                         rowData[`emp_${empId}`] = numericAmount;
-                        totalAssigned += numericAmount;
+                        // Chỉ cộng vào total nếu không phải manager
+                        if (!isManager) {
+                            totalAssigned += numericAmount;
+                        }
                     }
                 });
 
@@ -581,10 +585,13 @@ const TableTargetAllocation = forwardRef(
                 const warningValue = item?.amount;
                 const kpiType = item?.kpi_id?.kpi_type;
 
-                // Tính tổng giá trị từ form
+                // Tính tổng giá trị từ form (không bao gồm manager)
                 const totalFromEmployees =
                     employees?.reduce((sum, emp, empIndex) => {
                         const empId = emp?.id ?? emp?.code ?? empIndex;
+                        const isManager = Boolean(emp?.is_manager_role);
+                        // Skip managers in total calculation
+                        if (isManager) return sum;
                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                         const raw = formValues?.[fieldName] ?? 0;
                         const numeric =
@@ -1000,6 +1007,9 @@ const TableTargetAllocation = forwardRef(
                                                 const totalFromEmployees =
                                                     employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                        const isManager = Boolean(emp?.is_manager_role);
+                                                        // Skip managers in total calculation
+                                                        if (isManager) return sum;
                                                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                                                         const raw = formValues?.[fieldName] ?? 0;
                                                         const numeric =
@@ -1350,6 +1360,13 @@ const TableTargetAllocation = forwardRef(
                                                             const isManager = Boolean(emp?.is_manager_role);
                                                             const isKpiInputDisabled = isDisabled || isManager;
                                                             
+                                                            // Lấy giá trị đã nhập
+                                                            const currentValue = formValues[fieldName];
+                                                            const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined;
+                                                            
+                                                            // Lấy giá trị mục tiêu từ cột "Giá trị"
+                                                            const targetValue = item?.kpi_id?.amount ?? item?.amount;
+                                                            
                                                             return (
                                                                 <TableCell
                                                                     key={`${groupKey}-${itemKey}-${empId}`}
@@ -1400,13 +1417,27 @@ const TableTargetAllocation = forwardRef(
                                                                             />
                                                                         )
                                                                     ) : (
-                                                                        <NumberField
-                                                                            control={control}
-                                                                            name={fieldName}
-                                                                            center
-                                                                            placeholder='Nhập giá trị giao'
-                                                                            disabled={isKpiInputDisabled}
-                                                                        />
+                                                                        // Nếu là manager và không có dữ liệu, hiển thị giá trị mục tiêu
+                                                                        isManager && !hasValue ? (
+                                                                            <TypographySystem
+                                                                                variant='label'
+                                                                                tag='p'
+                                                                                style={{ 
+                                                                                    textAlign: 'center',
+                                                                                    color: '#677383',
+                                                                                }}
+                                                                            >
+                                                                                {targetValue}
+                                                                            </TypographySystem>
+                                                                        ) : (
+                                                                            <NumberField
+                                                                                control={control}
+                                                                                name={fieldName}
+                                                                                center
+                                                                                placeholder='Nhập giá trị giao'
+                                                                                disabled={isKpiInputDisabled}
+                                                                            />
+                                                                        )
                                                                     )}
                                                                 </TableCell>
                                                             );
