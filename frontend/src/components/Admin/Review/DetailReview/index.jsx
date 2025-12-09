@@ -907,9 +907,9 @@ export default function DetailReview() {
                                 fontWeight: '600',
                             }}
                         >
-                            Giao việc chi tiết
+                            {requestAssignDetail?.name}
                         </Box>
-                        {mode === 'detail' && requestAssignDetail?.state && (() => {
+                        {requestAssignDetail?.state && (() => {
                             const stateConfig = {
                                 draft: { bg: '#F6F6F6', color: '#758598', label: 'Đang soạn thảo' },
                                 active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
