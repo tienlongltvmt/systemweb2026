@@ -59,6 +59,7 @@ class HrDepartment(models.Model):
                             "id": department.id or 0,
                             "name": department.name or '',
                             "code": department.code or '',
+                            "name_short": department.name_short or '',
                             "parent_department": {
                                 "id": department.parent_id.id or 0,
                                 "name": department.parent_id.name or '',
