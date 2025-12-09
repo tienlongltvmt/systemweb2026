@@ -8,6 +8,7 @@ class HrEmployee(models.Model):
     working_hours_type = fields.Selection(
         selection=[('ew', 'EW'), ('ewh', 'EWH')],
         string='Loại thời gian làm việc')
+    employee_factor = fields.Float(string="Hệ số nhân sự", default=1)
 
 
 class HrEmployeeBase(models.AbstractModel):
@@ -16,3 +17,4 @@ class HrEmployeeBase(models.AbstractModel):
     working_hours_type = fields.Selection(
         selection=[('ew', 'EW'), ('ewh', 'EWH')],
         string='Loại thời gian làm việc')
+    employee_factor = fields.Float(string="Hệ số nhân sự", default=1)
