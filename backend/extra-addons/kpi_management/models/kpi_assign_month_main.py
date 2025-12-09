@@ -486,6 +486,8 @@ class KPIAssignMonthMain(models.Model):
                 related_assign_ids.append(child_department_assign.id)
                 child_dep_assign_objective_year_items = child_department_assign.kpi_plan_id.item_ids.mapped(
                     'objective_year_item_id')
+                if not child_dep_assign_objective_year_items:
+                    child_dep_assign_objective_year_items = child_department_assign.kpi_objective_month_main_id.item_ids.kpi_objective_year_item_id
                 for oyi in child_dep_assign_objective_year_items:
                     if oyi not in objective_year_item_list:
                         objective_year_item_list.append(oyi)
