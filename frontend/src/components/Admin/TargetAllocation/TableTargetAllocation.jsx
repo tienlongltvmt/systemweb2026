@@ -1009,7 +1009,6 @@ const TableTargetAllocation = forwardRef(
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
                                                 const warningValue = item?.amount;
-console.log(item, 'item')
                                                 return (
                                                     <TableRow key={itemKey}>
                                                         {/* Tên KPI */}
@@ -1348,6 +1347,8 @@ console.log(item, 'item')
                                                                 `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
                                                             const isKpiAssignedValue = 
                                                                 formValues[isKpiAssignedFieldName] || false;
+                                                            const isManager = Boolean(emp?.is_manager_role);
+                                                            const isKpiInputDisabled = isDisabled || isManager;
                                                             
                                                             return (
                                                                 <TableCell
@@ -1386,7 +1387,7 @@ console.log(item, 'item')
                                                                                         label='Giao chỉ tiêu'
                                                                                         showLabel
                                                                                         justifyContent='center'
-                                                                                        disabled={isDisabled}
+                                                                                        disabled={isKpiInputDisabled}
                                                                                         restStyle={{padding: 0}}
                                                                                         checked={field.value || false}
                                                                                         onChange={(e) => {
@@ -1404,7 +1405,7 @@ console.log(item, 'item')
                                                                             name={fieldName}
                                                                             center
                                                                             placeholder='Nhập giá trị giao'
-                                                                            disabled={isDisabled}
+                                                                            disabled={isKpiInputDisabled}
                                                                         />
                                                                     )}
                                                                 </TableCell>
@@ -1421,7 +1422,7 @@ console.log(item, 'item')
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager);
+                                    const isManager = Boolean(emp?.is_manager_role);
                                     const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     

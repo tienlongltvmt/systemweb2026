@@ -527,6 +527,12 @@ export default function KpiList() {
                 return;
             }
 
+            // === CASE 2: Lỗi (đơn vị cấp dưới chưa khai báo hoặc có lỗi) ===
+            if (apiData.case === 2 && apiData.case_type === 'error') {
+                handleCase3Error(apiData);
+                return;
+            }
+
             // === CASE 3: Đơn vị cấp dưới chưa khai báo hoặc có lỗi ===
             if (apiData.case === 3 && apiData.case_type === 'error') {
                 handleCase3Error(apiData);
