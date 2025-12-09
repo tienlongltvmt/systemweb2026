@@ -115,6 +115,7 @@ export default function DepartmentReport() {
     const [selectedPerson, setSelectedPerson] = useState(null);
     const [personalOptions, setPersonalOptions] = useState([]);
     const [canApprove, setCanApprove] = useState(false);
+    const [reportState, setReportState] = useState(null);
     const [loading, setLoading] = useState(false);
 
     // State cho modal xác nhận
@@ -367,16 +368,19 @@ export default function DepartmentReport() {
                 setPersonalOptions(options);
             }
 
+            // Lưu reportState để sử dụng cho logic hiển thị button
+            const currentReportState = stateData?.detailData?.state || stateData?.formData?.state;
+            setReportState(currentReportState);
+
             // Kiểm tra quyền approve/deny cho detail mode
             if (isFromDetail) {
                 const userInfo = getUserInfoAruze();
-                const reportState = stateData?.detailData?.state || stateData?.formData?.state;
                 const approverIds = stateData?.detailData?.approver_ids || [];
 
                 // Kiểm tra nếu state = "sent" và user có trong approver_ids
                 // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
-                // const userCanApprove = reportState === 'sent' && approverIds.includes(userInfo.id);
-                const userCanApprove = reportState === 'sent';
+                // const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo.id);
+                const userCanApprove = currentReportState === 'sent';
                 setCanApprove(userCanApprove);
             } else {
                 setCanApprove(false);
@@ -1082,7 +1086,7 @@ export default function DepartmentReport() {
                             >
                                 Đóng
                             </Box>
-                            {!location.state?.isFromDetail && (
+                            {(!location.state?.isFromDetail || reportState === 'draft') && (
                                 <>
                                     <Box
                                         className={`btn-draft ${loading ? 'disabled' : ''}`}
@@ -1098,7 +1102,7 @@ export default function DepartmentReport() {
                                     </Box>
                                 </>
                             )}
-                            {location.state?.isFromDetail && canApprove && (
+                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
                                 <>
                                     <Box
                                         className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
@@ -1132,14 +1136,15 @@ export default function DepartmentReport() {
                                 kpiFormData={kpiFormData}
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
-                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
-                                onSubmit={!location.state?.isFromDetail ? handleSubmitWithConfirm : null}
-                                onApprove={location.state?.isFromDetail && canApprove ? handleApproveWithConfirm : null}
-                                onDeny={location.state?.isFromDetail && canApprove ? handleDenyWithConfirm : null}
-                                onCancelReport={location.state?.isFromDetail && canApprove ? handleCancelReportWithConfirm : null}
+                                onSaveDraft={(!location.state?.isFromDetail || reportState === 'draft') ? handleSaveDraft : null}
+                                onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
+                                onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
+                                onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
+                                onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
+                                reportState={reportState}
                             />
                         ) : (
                             <Box className='no-kpi-data'>
