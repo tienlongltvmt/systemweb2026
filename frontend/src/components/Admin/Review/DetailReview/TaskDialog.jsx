@@ -561,10 +561,10 @@ export default function TaskDialog({
                                                 label: item.name,
                                             }));
                                         },
-                                        buildParams: (page, searchText) => ({
+                                        buildParams: (page, limit, searchText) => ({
                                             login: userInfo?.email,
                                             params: {
-                                                limit: 20,
+                                                limit: limit || 20,
                                                 page: page || 1,
                                                 request_id: taskData?.id,
                                                 service_ids: null,
