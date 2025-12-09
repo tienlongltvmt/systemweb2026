@@ -362,7 +362,7 @@ class KPIAssignMonthMain(models.Model):
         if not objective_year_items and self.kpi_objective_month_main_id:
             objective_year_items = self.kpi_objective_month_main_id.item_ids.kpi_objective_year_item_id
         if not objective_month_items and self.kpi_objective_month_main_id:
-            objective_month_items = self.kpi_objective_month_main_id.item_ids
+            objective_month_items = self.kpi_objective_month_main_id.item_ids.ids
         for objective_year_item in objective_year_items:
             objective_year_item_val = {
                 'obj_year_item_id': objective_year_item.id,

@@ -948,31 +948,42 @@ export default function CreateKPI() {
                             objectivesData={objectivesData}
                             componentType={componentType}
                             onDropToMonthItem={handleDropToMonthItem}
-                            containerStyle={{
-                                flex: '0 0 auto',
-                                width: `calc(${leftPaneWidth}% - 6px)`,
-                                minWidth: '30%',
-                                maxWidth: '75%',
-                            }}
+                            containerStyle={
+                                componentType === COMPONENT_TYPE.VIEW_DETAIL
+                                    ? {
+                                        flex: '1 1 auto',
+                                        width: '100%',
+                                    }
+                                    : {
+                                        flex: '0 0 auto',
+                                        width: `calc(${leftPaneWidth}% - 6px)`,
+                                        minWidth: '30%',
+                                        maxWidth: '75%',
+                                    }
+                            }
                         />
 
-                        <Box
-                            className='resize-divider'
-                            onMouseDown={handleResizeStart}
-                        />
+                        {componentType !== COMPONENT_TYPE.VIEW_DETAIL && (
+                            <>
+                                <Box
+                                    className='resize-divider'
+                                    onMouseDown={handleResizeStart}
+                                />
 
-                        <ZoneRight 
-                            kpiList={getAvailableKpiList()}
-                            onDropToKpiList={handleDropToKpiList}
-                            searchText={searchText}
-                            onSearchKpiList={handleSearchKpiList}
-                            componentType={componentType}
-                            containerStyle={{
-                                flex: '1 1 auto',
-                                width: `calc(${100 - leftPaneWidth}% - 6px)`,
-                                minWidth: '25%',
-                            }}
-                        />
+                                <ZoneRight 
+                                    kpiList={getAvailableKpiList()}
+                                    onDropToKpiList={handleDropToKpiList}
+                                    searchText={searchText}
+                                    onSearchKpiList={handleSearchKpiList}
+                                    componentType={componentType}
+                                    containerStyle={{
+                                        flex: '1 1 auto',
+                                        width: `calc(${100 - leftPaneWidth}% - 6px)`,
+                                        minWidth: '25%',
+                                    }}
+                                />
+                            </>
+                        )}
                     </Box>
                     
                     <Footer 

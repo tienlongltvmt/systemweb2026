@@ -33,7 +33,7 @@ const TABLE_HEADERS = [
     { 
         key: 'deadline',
         label: 'Deadline', 
-        width: '120px',
+        width: '170px',
         align: 'left',
         dataKey: 'deadline',
         hasInput: false
