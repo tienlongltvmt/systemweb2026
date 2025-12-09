@@ -24,7 +24,8 @@ const HeaderDetail = (props) => {
     loading,
     listActions,
     setTypeDialog,
-    setVisibleDialog
+    setVisibleDialog,
+    handleUpdateProgress
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -165,7 +166,12 @@ const HeaderDetail = (props) => {
         </Grid>
 
         <Grid item xs={4}>
-            <Box style={{textAlign: 'right'}}>
+            <Box style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '16px',
+            }}>
                 {isEdit && dataSource?.is_private ? (
                 <CustomizedCheckedLabel label='Private' readOnly checked={true} />
                 ) : null}
@@ -191,6 +197,14 @@ const HeaderDetail = (props) => {
                     {'Luồng xử lý'}
                 </Button>
                 )}
+
+                {/*  */}
+                <Button
+                  variant='outline'
+                  onClick={handleUpdateProgress}
+                  >
+                  Cập nhật tiến độ
+                </Button>
             </Box>
         </Grid>
     </Grid>

@@ -488,3 +488,5 @@ export const API_CREATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.ma
 export const API_APPROVE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_approve`;
 export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_reject`;
 export const API_CANCEL_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_cancel`;
+
+export const API_UPDATE_KPI_INFO = `${API_END_POINT}/v2/common/request.request/update_kpi_info`;
