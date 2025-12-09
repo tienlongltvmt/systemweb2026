@@ -1,7 +1,7 @@
 import React from 'react';
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
-import BoxStatus from '@helpers/BoxStatus';
+import DisplayState from './DisplayState';
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
@@ -126,7 +126,7 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport) =>
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <DisplayState status={row?.state} />;
         },
     },
 
