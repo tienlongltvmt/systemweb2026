@@ -14,12 +14,26 @@
     background: #fff;
     z-index: 999;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    width: max-content;
+
+    &.table-header--flex-width {
+      width: 100%;
+
+      .header-row-1 {
+        width: 100%;
+      }
+    }
+
+    &.table-header--fixed-width {
+      width: fit-content;
+
+      .header-row-1 {
+        width: max-content;
+      }
+    }
 
     .header-row-1 {
       display: flex;
       min-width: 0;
-      width: max-content;
 
       .header-cell {
         padding: 8px;
@@ -328,10 +342,6 @@
           > span {
             text-align: left;
           }
-        }
-
-        &:last-child {
-        //   border-right: none;
         }
       }
 
