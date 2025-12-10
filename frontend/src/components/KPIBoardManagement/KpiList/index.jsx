@@ -734,26 +734,26 @@ export default function KpiList() {
                                     return;
                                 }
 
-                                let nextMonthlyPeriodId = null;
-                                let nextMonthlyPeriodName = null;
+                                let nextMonthlyPeriodData = null;
+                                let yearlyPeriodData = null;
 
                                 if (monthlyIndex < monthlyPeriodList.records.length - 1) {
-                                    nextMonthlyPeriodId = monthlyPeriodList.records[monthlyIndex + 1].id;
-                                    nextMonthlyPeriodName = monthlyPeriodList.records[monthlyIndex + 1].description;
+                                    nextMonthlyPeriodData = monthlyPeriodList.records[monthlyIndex + 1];
+                                    yearlyPeriodData = yearlyPeriodList.records[yearlyIndex];
                                 } else {
                                     if (yearlyIndex === yearlyPeriodList.records.length - 1) {
                                         toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                                         return;
                                     }
 
-                                    const nextYearlyPeriodId = yearlyPeriodList.records[yearlyIndex + 1].id;
+                                    yearlyPeriodData = yearlyPeriodList.records[yearlyIndex + 1];
 
                                     dispatch(
                                         kpiListAction.getKpiListMonthlyPeriod(
                                             {
                                                 login: userInfo.login,
                                                 params: {
-                                                    yearly_period_id: nextYearlyPeriodId,
+                                                    yearly_period_id: yearlyPeriodData.id,
                                                 },
                                             },
                                             (nextMonthlyPeriodList, error) => {
@@ -763,14 +763,14 @@ export default function KpiList() {
                                                 }
 
                                                 const firstMonthlyPeriod = nextMonthlyPeriodList.records[0];
-                                                processCreateNewPeriod(firstMonthlyPeriod.id, firstMonthlyPeriod.description);
+                                                processCreateNewPeriod(firstMonthlyPeriod, yearlyPeriodData);
                                             }
                                         )
                                     );
                                     return;
                                 }
 
-                                processCreateNewPeriod(nextMonthlyPeriodId, nextMonthlyPeriodName);
+                                processCreateNewPeriod(nextMonthlyPeriodData, yearlyPeriodData);
                             }
                         )
                     );
@@ -778,12 +778,12 @@ export default function KpiList() {
             )
         );
 
-        const processCreateNewPeriod = (targetMonthlyPeriodId, targetMonthlyPeriodName) => {
+        const processCreateNewPeriod = (targetMonthlyPeriod, targetYearlyPeriod) => {
             const params = {
                 login: userInfo.login,
                 params: {
                     department_id: department_id,
-                    monthly_period_id: targetMonthlyPeriodId,
+                    monthly_period_id: targetMonthlyPeriod?.id,
                 },
             };
 
@@ -792,9 +792,6 @@ export default function KpiList() {
 
                 switch (caseCheck) {
                     case 3: {
-                        const termData = { id: yearly_period_id, year: yearly_period_year, description: yearly_period_description };
-                        const planningPeriodData = { id: targetMonthlyPeriodId, description: targetMonthlyPeriodName };
-                        
                         const data = {
                             unit: {
                                 id: department_id,
@@ -803,16 +800,16 @@ export default function KpiList() {
                                 data: { id: department_id, name: department_name, code: department_code }
                             },
                             term: {
-                                id: yearly_period_id,
-                                value: yearly_period_id,
-                                label: yearly_period_description,
-                                data: termData
+                                id: targetYearlyPeriod?.id,
+                                value: targetYearlyPeriod?.id,
+                                label: targetYearlyPeriod?.description,
+                                data: targetYearlyPeriod
                             },
                             planning_period: {
-                                id: targetMonthlyPeriodId,
-                                value: targetMonthlyPeriodId,
-                                label: targetMonthlyPeriodName,
-                                data: planningPeriodData
+                                id: targetMonthlyPeriod?.id,
+                                value: targetMonthlyPeriod?.id,
+                                label: targetMonthlyPeriod?.description,
+                                data: targetMonthlyPeriod
                             }
                         };
 
