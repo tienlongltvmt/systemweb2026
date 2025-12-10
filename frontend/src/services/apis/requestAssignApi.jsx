@@ -7,7 +7,7 @@ import {
     API_GET_REQUEST_ASSIGN_DETAIL,
     API_KPI_ACTION_CREATE, API_KPI_ACTION_UPDATE, API_KPI_ACTION_CONFIRM, API_DELETE_REQUEST_ASSIGN,
     API_GET_REPORT_PERIOD_LIST, API_CHECK_CREATE_REQUEST_ASSIGN, API_UPDATE_REQUEST_KPI, API_GET_WORK_REASSIGN,
-    API_USER_FOR_ASSIGNMENT,
+    API_USER_FOR_ASSIGNMENT, API_UPDATE_LATEST_KPI_EMPLOYEE,
 } from '@services/types/apiEndPoint';
 
 export const getRequestListApi = (data) => {
@@ -64,4 +64,8 @@ export const actionReassignApi = (data) => {
 
 export const getUserForAssignmentApi = (data) => {
     return axiosBodyToAPI('POST', API_USER_FOR_ASSIGNMENT, data);
+};
+
+export const updateLatestKpiEmployeeApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_LATEST_KPI_EMPLOYEE, data);
 };

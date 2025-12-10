@@ -24,7 +24,7 @@ import {
     checkCreateRequestAssign,
     deleteRequestAssign,
     getRequestAssignListAction,
-    resetRequestAssignDetail,
+    resetRequestAssignDetail, updateLatestKpiEmployee,
 } from '@services/actions/requestAssign';
 import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
@@ -32,6 +32,7 @@ import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
 import { toastFail } from '@commons/utils';
 import * as requestAssignAction from '@actions/requestAssign';
+import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -80,6 +81,7 @@ export default function RequestAssignList() {
 
     const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
     const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
+    const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
     const [openConfirmModal2, setOpenConfirmModal2] = useToggle(false);
     const [idEdit, setIdEdit] = useState(null);
     const [paramUrlEdit, setParamUrlEdit] = useState({
@@ -207,19 +209,27 @@ export default function RequestAssignList() {
 
             switch (caseCheck) {
                 case 1:
-                    setOpenConfirmModal1(true);
-                    setIdEdit(responseData.record_id.id);
-                    setParamUrlEdit({
-                        monthly_period_id,
-                        yearly_period_id,
-                        department_id,
-                        department_name,
-                        department_code,
-                        yearly_period_year,
-                        yearly_period_description,
-                        kpi_plan_id: responseData.kpi_plan_id,
-                        kpi_employee_id: responseData.kpi_employee_id,
-                    });
+                    if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                        setOpenConfirmModalInactive(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                        });
+                    } else {
+                        setOpenConfirmModal1(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                    }
                     break;
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
@@ -375,6 +385,36 @@ export default function RequestAssignList() {
             yearly_period_year: null,
         });
         setOpenSelectYearModal(true);
+    };
+
+    const handleCloseModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+        setParamUrlEdit({
+            service_id: null,
+            yearly_period_id: null,
+            department_id: null,
+            department_name: null,
+            department_code: null,
+            yearly_period_year: null,
+            kpi_plan_id: null,
+            kpi_employee_id: null,
+        });
+        setOpenSelectYearModal(true);
+    };
+
+    const handleConfirmModalInactive = () => {
+        const params = {
+            login: userInfo.login,
+            id: idEdit,
+            params: {
+                kpi_employee_id: paramUrlEdit.kpi_employee_id,
+            },
+        };
+        const callback = () => {
+            handleSearch();
+            setOpenConfirmModalInactive(false);
+        };
+        dispatch(updateLatestKpiEmployee(params, callback));
     };
 
     const [searchParams, setSearchParams] = useState({
@@ -626,6 +666,11 @@ export default function RequestAssignList() {
                 onClose={handleCloseConfirm2}
                 onOpenConfirm={handleOpenConfirm2}
                 existingData={existingObjectiveData}
+            />
+            <PopupConfirmInactive
+                open={openConfirmModalInactive}
+                onClose={handleCloseModalInactive}
+                onOpenConfirm={handleConfirmModalInactive}
             />
 
             <CommonDialog

@@ -14,14 +14,14 @@ import {
     updateReviewDetailSuccess,
     updateReviewDetailFailed, checkCreateRequestAssignFailed, checkCreateRequestAssignSuccess,
     updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
-    updateTaskDialogSuccess, updateTaskDialogFailed,
+    updateTaskDialogSuccess, updateTaskDialogFailed
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
     getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
-    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi,
+    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, updateLatestKpiEmployeeApi,
 } from '@services/apis/requestAssignApi';
 import {
     FETCH_REQUEST_ASSIGN_LIST,
@@ -31,7 +31,7 @@ import {
     DELETE_REQUEST_ASSIGN,
     CREATE_REVIEW_DETAIL,
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
-    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG,
+    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, UPDATE_LATEST_KPI_EMPLOYEE,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -284,6 +284,29 @@ function* actionUpdateTaskDialog(action) {
     }
 }
 
+function* actionUpdateLatestKpiEmployee(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(updateLatestKpiEmployeeApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật thông tin phân bổ mới nhất thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_REQUEST_ASSIGN, actionCheckCreateRequestAssign);
@@ -297,4 +320,5 @@ export function* watchRequestAssign() {
     yield takeLatest(UPDATE_REQUEST_ASSIGN, actionUpdateRequestAssign);
     yield takeLatest(SET_REQUEST_ASSIGN_STATE, actionSetRequestAssignState);
     yield takeLatest(UPDATE_TASK_DIALOG, actionUpdateTaskDialog);
+    yield takeLatest(UPDATE_LATEST_KPI_EMPLOYEE, actionUpdateLatestKpiEmployee);
 }
