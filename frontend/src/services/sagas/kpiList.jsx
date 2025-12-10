@@ -2,64 +2,78 @@ import { toastFail, toastSuccess } from '@commons/utils';
 import { UNIT_TYPE } from '@components/KPIBoardManagement/constant';
 import { fetchError } from '@services/actions/common';
 import {
-  createAssignedTargetsFailed,
-  createAssignedTargetsSuccess,
-  createAssignmentTableFailed,
-  createAssignmentTableSuccess,
-  deleteKPIV1Failed,
-  deleteKPIV1Success,
-  detailKPIFailed,
-  detailKPISuccess,
-  exportExcelKpiActionFailed,
-  exportExcelKpiActionSuccess,
-  getCloneKpiActionFailed,
-  getCloneKpiActionSuccess,
-  getDetailKpiActionFailed,
-  getDetailKpiActionSuccess,
-  getGroupKpiListFailed,
-  getGroupKpiListSuccess,
-  getKpiListFailed,
-  getKpiListSuccess,
-  getMemberGroupKpiListFailed,
-  getMemberGroupKpiListSuccess,
-  getUnitListFailed,
-  getUnitListSuccess,
-  submitProfileFailed,
-  submitProfileSuccess
+    checkCreateKpiAssign, checkCreateKpiAssignFailed, checkCreateKpiAssignSuccess,
+    createAssignedTargetsFailed,
+    createAssignedTargetsSuccess,
+    createAssignmentTableFailed,
+    createAssignmentTableSuccess,
+    createNewVersionFailed,
+    createNewVersionSuccess,
+    deleteKPIV1Failed,
+    deleteKPIV1Success,
+    detailKPIFailed,
+    detailKPISuccess,
+    exportExcelKpiActionFailed,
+    exportExcelKpiActionSuccess,
+    getCloneKpiActionFailed,
+    getCloneKpiActionSuccess,
+    getDetailKpiActionFailed,
+    getDetailKpiActionSuccess,
+    getGroupKpiListFailed,
+    getGroupKpiListSuccess,
+    getKpiListFailed,
+    getKpiListSuccess,
+    getMemberGroupKpiListFailed,
+    getMemberGroupKpiListSuccess,
+    getUnitListFailed,
+    getUnitListSuccess,
+    submitProfileFailed,
+    submitProfileSuccess,
+    getKpiListYearlyPeriodSuccess,
+    getKpiListYearlyPeriodFailed,
+    getKpiListMonthlyPeriodSuccess,
+    getKpiListMonthlyPeriodFailed,
 } from '@services/actions/kpiList';
 import {
-  createAssignedTargetsApi,
-  createAssignmentTableApi,
-  deleteApi,
-  deleteKpiApi,
-  detailApi,
-  exportExcelApi,
-  getCloneKpiApi,
-  getDepartmentGroupKpiApi,
-  getDetailKpiApi,
-  getGroupKpiListApi,
-  getKpiListApi,
-  getListUnitApi,
-  getMemberGroupKpiApi,
-  submitAssignedTargetsApi,
-  submitProfileApi,
-  updateAssignedTargetsApi
+    checkCreateKpiAssignApi,
+    createAssignedTargetsApi,
+    createAssignmentTableApi,
+    createNewVersionApi,
+    deleteApi,
+    deleteKpiApi,
+    detailApi,
+    exportExcelApi,
+    getCloneKpiApi,
+    getDepartmentGroupKpiApi,
+    getDetailKpiApi,
+    getGroupKpiListApi,
+    getKpiListApi,
+    getListUnitApi,
+    getMemberGroupKpiApi,
+    submitAssignedTargetsApi,
+    submitProfileApi,
+    updateAssignedTargetsApi,
 } from '@services/apis/kpiListApi';
+import { getYearlyPeriodListApi, getMonthlyPeriodListApi } from '@services/apis/requestAssignApi';
 import { fetchListKpiDashboardApi } from '@services/apis/teamLeaderKpiApi';
 import {
-  CREATE_ASSIGNED_TARGETS,
-  CREATE_ASSIGNMENT_TABLE,
-  DELETE_KPI,
-  DELETE_V1_KPI,
-  DETAIL_KPI,
-  EXPORT_EXCEL,
-  FETCH_GROUP_KPI_LIST,
-  FETCH_KPI_LIST,
-  FETCH_MEMBER_GROUP_KPI_LIST,
-  FETCH_UNIT_LIST,
-  GET_CLONE_KPI,
-  GET_DETAIL_KPI,
-  SUBMIT_PROFILE_KPI
+    CHECK_CREATE_KPI_ASSIGN,
+    CREATE_ASSIGNED_TARGETS,
+    CREATE_ASSIGNMENT_TABLE,
+    CREATE_NEW_VERSION, CREATE_NEW_VERSION_KPI_ASSIGN,
+    DELETE_KPI,
+    DELETE_V1_KPI,
+    DETAIL_KPI,
+    EXPORT_EXCEL,
+    FETCH_GROUP_KPI_LIST,
+    FETCH_KPI_LIST,
+    FETCH_MEMBER_GROUP_KPI_LIST,
+    FETCH_UNIT_LIST,
+    GET_CLONE_KPI,
+    GET_DETAIL_KPI,
+    SUBMIT_PROFILE_KPI,
+    KPI_LIST_GET_YEARLY_PERIOD,
+    KPI_LIST_GET_MONTHLY_PERIOD,
 } from '@services/types/kpiList';
 import { call, put, select, takeLatest } from 'redux-saga/effects';
 
@@ -417,6 +431,88 @@ function* asubmitProfileKpi(action) {
     }
 }
 
+function* actionCheckCreateKpiAssign(action) {
+    try {
+        const { params, callback } = action.payload.params;
+        const response = yield call(checkCreateKpiAssignApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(checkCreateKpiAssignFailed(data));
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
+                callback && callback(data?.result?.DATA);
+                yield put(checkCreateKpiAssignSuccess(data.result));
+            } else {
+                console.log('Saga - API failed:', data.result);
+                yield put(checkCreateKpiAssignFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        console.error('Saga - Error:', error);
+        yield put(checkCreateKpiAssignFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionCreateNewVersion(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(createNewVersionApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'SUCCESS') {
+                yield put(createNewVersionSuccess(data.result));
+                if (typeof callback === 'function') {
+                    yield call(callback, data.result.DATA);
+                }
+            } else {
+                const errorMessage = data?.result?.MESSAGE || 'Đã có lỗi khi tạo Phiên bản mới';
+                toastFail(errorMessage);
+                yield put(createNewVersionFailed(data.result));
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        toastFail('Đã có lỗi khi tạo Phiên bản mới');
+        yield put(createNewVersionFailed(error));
+        yield put(fetchError(error));
+    }
+}
+
+function* actionGetKpiListYearlyPeriod(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getYearlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getKpiListYearlyPeriodSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getKpiListYearlyPeriodFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getKpiListYearlyPeriodFailed(error));
+    }
+}
+
+function* actionGetKpiListMonthlyPeriod(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getMonthlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getKpiListMonthlyPeriodSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getKpiListMonthlyPeriodFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getKpiListMonthlyPeriodFailed(error));
+    }
+}
 
 export function* watchKpiList() {
     yield takeLatest(FETCH_KPI_LIST, actionGetKpiList);
@@ -432,4 +528,8 @@ export function* watchKpiList() {
     yield takeLatest(DETAIL_KPI, actionDetailKpi);
     yield takeLatest(DELETE_V1_KPI, actionDeleteV1Kpi);
     yield takeLatest(SUBMIT_PROFILE_KPI, asubmitProfileKpi);
+    yield takeLatest(CHECK_CREATE_KPI_ASSIGN, actionCheckCreateKpiAssign);
+    yield takeLatest(CREATE_NEW_VERSION_KPI_ASSIGN, actionCreateNewVersion);
+    yield takeLatest(KPI_LIST_GET_YEARLY_PERIOD, actionGetKpiListYearlyPeriod);
+    yield takeLatest(KPI_LIST_GET_MONTHLY_PERIOD, actionGetKpiListMonthlyPeriod);
 }
