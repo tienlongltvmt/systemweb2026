@@ -13,7 +13,13 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, handleClickEdit, planList) => [
+export const columns = (
+    clickDeleteButton,
+    handleClickEdit,
+    planList,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod,
+) => [
     {
         id: 1,
         title: '',
@@ -70,6 +76,14 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
 
             const handleExportExcel = (event) => {
                 exportExcelPlan(event.id);
+            };
+            
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;

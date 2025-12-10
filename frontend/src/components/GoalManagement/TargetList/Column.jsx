@@ -11,12 +11,20 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode) => [
+export const columns = (
+    clickDeleteButton,
+    targetList,
+    handleEditTargets,
+    handleClickVersion,
+    submissionCode,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod
+) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 130,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const dispatch = useDispatch();
@@ -49,6 +57,14 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
 
             const handleDeleteTarget = (event) => {
                 clickDeleteButton(event.id);
+            };
+
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
              const getRootElement = (data, id) => {
@@ -89,6 +105,18 @@ export const columns = (clickDeleteButton, targetList, handleEditTargets, handle
                         titleTooltip='Xuất tệp'
                         onClick={() => handleExportExcel(row)}
                     /> */}
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
+                    />
                 </Box>
             );
         },

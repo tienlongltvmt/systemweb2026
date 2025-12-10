@@ -187,7 +187,18 @@ export default function PlanList() {
         setItemIdToDelete(selectedId);
         setOpenDeletePlanModal();
     };
-    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit, planList), [planList]);
+
+    const handleClickUpgrade = () => {};
+    
+    const handleClickCreateNewPeriod = () => {};
+
+    const cols = useMemo(() => columns(
+        clickDeleteButton,
+        handleClickEdit,
+        planList,
+        handleClickUpgrade,
+        handleClickCreateNewPeriod,
+    ), [planList]);
 
     const handExportExcell = () => {};
 
