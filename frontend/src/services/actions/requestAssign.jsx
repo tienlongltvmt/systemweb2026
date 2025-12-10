@@ -289,3 +289,23 @@ export const getMonthlyPeriodListFailed = (error) => ({
         error,
     },
 });
+
+export const getReportPeriodList = (params, callback) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getReportPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getReportPeriodListFailed = (error) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
