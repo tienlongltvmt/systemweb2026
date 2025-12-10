@@ -251,6 +251,8 @@ const KPIReview = () => {
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
     const uId = userInfo?.uid;
+    const DEPARTMENT_TYPE = 'department';
+    const EMPLOYEE_TYPE = 'employee';
 
     // Expand tất cả tree khi data được load
     useEffect(() => {
@@ -929,13 +931,26 @@ const KPIReview = () => {
         await submitNextRound();
     };
     
-    const handleViewReport = (id) => {
-        history.push({
-            pathname: `${PATH_ROUTE.departmentReport}`,
-            state: {
-                detailId: id
-            }
-        });
+    const handleViewReport = (id, type) => {
+        if (type === DEPARTMENT_TYPE) {
+            history.push({
+                pathname: `${PATH_ROUTE.departmentReport}`,
+                state: {
+                    reportId: id,
+                    isFromDetail: true
+                }
+            });
+        }
+        
+        if (type === EMPLOYEE_TYPE) {
+            history.push({
+                pathname: `${PATH_ROUTE.personalReport}`,
+                state: {
+                    reportId: id,
+                    isFromDetail: true
+                }
+            });
+        }
     }
 
     const getSubmitButtonText = () => {

@@ -43,7 +43,7 @@ export default function Footer(props) {
     };
 
     const handleCancel = () => {
-        history.push(PATH_ROUTE.kpiBoardManagement);
+        history.goBack();
     };
 
     const handleOverview = () => {
