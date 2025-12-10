@@ -14,14 +14,15 @@ import {
     updateReviewDetailSuccess,
     updateReviewDetailFailed, checkCreateRequestAssignFailed, checkCreateRequestAssignSuccess,
     updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
-    updateTaskDialogSuccess, updateTaskDialogFailed,
+    updateTaskDialogSuccess, updateTaskDialogFailed, getYearlyPeriodListSuccess, getYearlyPeriodListFailed,
+    getMonthlyPeriodListSuccess, getMonthlyPeriodListFailed,
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
     getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
-    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi,
+    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, getYearlyPeriodListApi, getMonthlyPeriodListApi,
 } from '@services/apis/requestAssignApi';
 import {
     FETCH_REQUEST_ASSIGN_LIST,
@@ -31,7 +32,7 @@ import {
     DELETE_REQUEST_ASSIGN,
     CREATE_REVIEW_DETAIL,
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
-    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG,
+    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, GET_YEARLY_PERIOD_LIST, GET_MONTHLY_PERIOD_LIST,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -284,6 +285,38 @@ function* actionUpdateTaskDialog(action) {
     }
 }
 
+function* actionGetYearlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getYearlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getYearlyPeriodListSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getYearlyPeriodListFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getYearlyPeriodListFailed(error));
+    }
+}
+
+function* actionGetMonthlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getMonthlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getMonthlyPeriodListSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getMonthlyPeriodListFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getMonthlyPeriodListFailed(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_REQUEST_ASSIGN, actionCheckCreateRequestAssign);
@@ -297,4 +330,6 @@ export function* watchRequestAssign() {
     yield takeLatest(UPDATE_REQUEST_ASSIGN, actionUpdateRequestAssign);
     yield takeLatest(SET_REQUEST_ASSIGN_STATE, actionSetRequestAssignState);
     yield takeLatest(UPDATE_TASK_DIALOG, actionUpdateTaskDialog);
+    yield takeLatest(GET_YEARLY_PERIOD_LIST, actionGetYearlyPeriodList);
+    yield takeLatest(GET_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
 }

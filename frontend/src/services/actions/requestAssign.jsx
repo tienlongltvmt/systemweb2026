@@ -249,3 +249,43 @@ export const updateTaskDialogFailed = (error) => ({
         error,
     },
 });
+
+export const getYearlyPeriodList = (params, callback) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getYearlyPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getYearlyPeriodListFailed = (error) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getMonthlyPeriodList = (params, callback) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getMonthlyPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getMonthlyPeriodListFailed = (error) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
