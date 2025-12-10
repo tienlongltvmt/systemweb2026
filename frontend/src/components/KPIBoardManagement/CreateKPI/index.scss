@@ -109,6 +109,18 @@
                     }
                 }
             }
+
+            .zone-left-footer {
+                box-sizing: border-box;
+                height: 40px;
+                background: #DBEDFF;
+                border-top: 1px solid #ABD5FE;
+                margin-left: -12px;
+                margin-right: -12px;
+                margin-bottom: -12px;
+                display: flex;
+                align-items: center;
+            }
         }
 
         .resize-divider {
