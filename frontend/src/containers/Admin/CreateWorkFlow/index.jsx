@@ -271,8 +271,8 @@ function WorkFlowContainer(props) {
                                             Array.isArray(attribute?.value_ids) &&
                                             attribute?.value_ids.length > 0
                                                 ? attribute?.value_ids.map(
-                                                      (valueAttribute) => valueAttribute.id
-                                                  )
+                                                    (valueAttribute) => valueAttribute.id
+                                                )
                                                 : [],
                                     };
                                 }),
@@ -288,32 +288,51 @@ function WorkFlowContainer(props) {
     const onClickSave = (params) => {
         const stages = [...stageFileds];
 
+        // --- ÉP KIỂU ---
+        const getInt = (input) => {
+            if (input === undefined || input === null || input === '') return null;
+            // Nếu là Object select {id, value...}
+            if (typeof input === 'object' && !Array.isArray(input)) {
+                return parseInt(input.id || input.value || 0) || null;
+            }
+            // Nếu là số hoặc chuỗi
+            const num = parseInt(input, 10);
+            return isNaN(num) ? null : num;
+        };
+
+        // Hàm lấy giá trị ưu tiên: Form (params) -> State (Biến lưu trữ)
+        // Giúp tránh việc gửi null khi user không chạm vào ô nhập liệu
+        const getValuePriority = (paramValue, stateValue) => {
+            // Nếu trong Form có dữ liệu (kể cả null do user xóa), dùng Form
+            if (paramValue !== undefined) {
+                return getInt(paramValue);
+            }
+            // Nếu Form không gửi field, dùng giá trị trong State
+            return getInt(stateValue);
+        };
+        // -------------------------------------
+
+        // 1. Xử lý Stages
         const convertStage =
             Array.isArray(stages) &&
             stages.length > 0 &&
             stages
                 .map((item) => {
                     return {
-                        stage_id: parseInt(item.stage.id),
-                        steps: item.steps.map((item, index) => {
+                        stage_id: getInt(item.stage),
+                        steps: item.steps.map((stepItem) => {
                             return {
-                                id: item?.id ? +item?.id : undefined,
-                                step: parseInt(item.step),
-                                category_id: item.category_id
-                                    ? parseInt(item?.category_id?.id)
-                                    : null,
-                                group: parseInt(item.group),
-                                department_id: item.department_id
-                                    ? parseInt(item.department_id?.id)
-                                    : null,
-                                atrributes: item.atrributes.map((attribute) => {
+                                id: stepItem?.id ? +stepItem?.id : undefined,
+                                step: getInt(stepItem.step),
+                                category_id: getInt(stepItem.category_id),
+                                group: getInt(stepItem.group),
+                                department_id: getInt(stepItem.department_id),
+                                atrributes: stepItem.atrributes.map((attribute) => {
                                     return {
-                                        attribute_id: !_.isEmpty(attribute.attribute_id.id)
-                                            ? parseInt(attribute.attribute_id.id)
-                                            : '',
-                                        value_ids: attribute.value_ids.map((value) => {
-                                            return parseInt(value);
-                                        }),
+                                        attribute_id: getInt(attribute.attribute_id) || '',
+                                        value_ids: Array.isArray(attribute.value_ids)
+                                            ? attribute.value_ids.map(getInt).filter(x => x !== null)
+                                            : [],
                                     };
                                 }),
                             };
@@ -322,34 +341,64 @@ function WorkFlowContainer(props) {
                 })
                 .filter((item, index) => index !== stages?.length - 1);
 
+        // 2. Xử lý Attributes chung
         const convertListGeneralAttribute =
             !_.isEmpty(selectFields) &&
-            selectFields.map((item, index) => {
+            selectFields.map((item) => {
                 return {
-                    attribute_id: item?.attribute_id ? item?.attribute_id?.id : null,
-                    value_ids: item?.value_ids.map((item) => {
-                        return item;
-                    }),
+                    attribute_id: getInt(item?.attribute_id),
+                    value_ids: Array.isArray(item?.value_ids)
+                        ? item?.value_ids.map(getInt).filter(x => x !== null)
+                        : [],
                 };
             });
+
+        // Xử lý ID Workflow (Tạo mới hay Clone/Update)
+        let workflowId = null;
+        if (params?.force_create) {
+            workflowId = null; // Bắt buộc tạo mới
+        } else {
+            workflowId = state?.item && state?.type !== 'clone' ? state?.item?.id : null;
+        }
+
+        // Xử lý 4 trường thông tin quan trọng nhất
+
+        const finalServiceId = getValuePriority(params?.service_id, serviceId);
+        const finalTypeId = getValuePriority(params?.type_id, typeId);
+        const finalCategoryId = getValuePriority(params?.category_id, categoryId);
+        // Lưu ý: State lưu Department tên là partnerDepartment
+        const finalDepartmentId = getValuePriority(params?.assign_department_id, partnerDepartment);
+
+
+        // --- Log ---
+        // console.log(">>> FINAL PAYLOAD:", {
+        //     id: workflowId,
+        //     service: finalServiceId,
+        //     subject: finalTypeId,
+        //     category: finalCategoryId,
+        //     department: finalDepartmentId,
+        //     force_create: params?.force_create
+        // });
+        // -----------------------------------------------------------
+
         const data = {
             login: 'admin',
             workflow_data: {
-                id: state?.item && state?.type !== 'clone' ? state?.item?.id : null,
+                id: workflowId,
                 general: {
                     is_private: params.is_private,
-                    service_id: serviceId,
-                    subject_id: Number(typeId),
-                    category_id: categoryId,
-                    department_id:
-                        params?.assign_department_id && params?.assign_department_id?.id
-                            ? params?.assign_department_id?.id
-                            : null,
+
+                    service_id: finalServiceId,
+                    subject_id: finalTypeId,
+                    category_id: finalCategoryId,
+                    department_id: finalDepartmentId,
+
                     atrributes: convertListGeneralAttribute,
                     stages: convertStage,
                 },
             },
         };
+
         const { createListWorkFlowAction } = workFlowActionCreators;
         return createListWorkFlowAction(data);
     };
@@ -477,13 +526,13 @@ function WorkFlowContainer(props) {
                 attribute_value: _.isEmpty(attr?.attribute_value)
                     ? []
                     : attr.attribute_value.map((attrValue) => {
-                          const newAttr = {
-                              attribute_value_id: attrValue.attribute_value_id,
-                              attribute_value: attrValue.attribute_value,
-                              attribute_id: attr.attribute_id,
-                          };
-                          return newAttr;
-                      }),
+                        const newAttr = {
+                            attribute_value_id: attrValue.attribute_value_id,
+                            attribute_value: attrValue.attribute_value,
+                            attribute_id: attr.attribute_id,
+                        };
+                        return newAttr;
+                    }),
             };
             convertAttr = convertAttr.concat(convertNewAttr);
             return convertAttr;
