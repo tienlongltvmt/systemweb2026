@@ -1051,11 +1051,11 @@ class KPIReportMonthMain(models.Model):
         for kpi in kpi_ids:
             kpi_progress = 0
             if kpi in kpi_total_progress:
-                kpi_total_progress = kpi_total_progress[kpi].get(
+                total_progress = kpi_total_progress[kpi].get(
                     'total_progress', 0)
                 kpi_request_count = kpi_total_progress[kpi].get('count', 1)
                 if kpi_request_count != 0:
-                    kpi_progress = round(kpi_total_progress / kpi_request_count,
+                    kpi_progress = round(total_progress / kpi_request_count,
                                          2)
             kpi_progress_detail[kpi] = kpi_progress
         return kpi_progress_detail
