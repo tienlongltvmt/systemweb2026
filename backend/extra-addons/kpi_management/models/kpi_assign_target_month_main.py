@@ -422,6 +422,14 @@ class KPIAssignTargetMonthMain(models.Model):
              ('objective_month_item_id', '=', obj_month_item_id)])
         data = []
         kpi_ids = []
+        if not assign_employee_items:
+            # nếu là user_id là trưởng bộ phận thì lấy all chỉ tiêu của đơn vị
+            employee = self.env['hr.employee'].search(
+                [('user_id', '=', user_id)], limit=1)
+            if employee and employee.department_id.manager_id == employee:
+                kpi_employee = self.env[
+                    'kpi.assign.employee.month.main'].browse(kpi_employee_id)
+                assign_employee_items = kpi_employee.kpi_assign_id.item_ids
         for item in assign_employee_items:
             if item.kpi_id and item.kpi_id.id not in kpi_ids:
                 kpi_ids.append(item.kpi_id.id)
