@@ -18,6 +18,7 @@ import BirthdayPopup from "./BirthdayPopup";
 import QrCode from "./QrCode";
 import { Link, useHistory } from "react-router-dom";
 import { Tooltip } from "@material-ui/core";
+import { PATH_ROUTE } from "@constants/pathRoute";
 
 const ProfileComponent = (props) => {
     const { onClickSave } = props;
@@ -64,7 +65,7 @@ const ProfileComponent = (props) => {
         speed: 500,
         slidesToShow: 1,
         slidesToScroll: 1,
-        autoplay: false,
+        autoplay: true,
         autoplaySpeed: 3000,
         arrows: false,
         responsive: [
@@ -214,8 +215,8 @@ const ProfileComponent = (props) => {
                 isIpad 
                     ? "0px 24px" 
                     : open 
-                        ? "0px 159px" 
-                        : "0px 128px"
+                        ? "0px 80px" 
+                        : "0px 80px"
             }
         >
             <LoadingHelper openDialog={isLoading} onCloseDialog={() => setIsLoading(false)} />
@@ -360,7 +361,7 @@ const ProfileComponent = (props) => {
                             >
                                 <div className={classes.heading4}>Công việc</div>
                                 <div className={classes.workGroup}>
-                                    <div className={classes.workItem} style={{ background: "#E6EFF7" }}>
+                                    <div onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.businessCompleted.slice(1)}`, '_blank')} className={classes.workItem} style={{ cursor: 'pointer', background: "#E6EFF7" }}>
                                         <div
                                             style={{
                                                 display: "flex",
@@ -376,7 +377,7 @@ const ProfileComponent = (props) => {
                                         </div>
                                     </div>
 
-                                    <div className={classes.workItem} style={{ background: "#FFF1E9" }}>
+                                    <div onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.businessCompleted.slice(1)}`, '_blank')} className={classes.workItem} style={{ cursor: 'pointer', background: "#FFF1E9" }}>
                                         <div
                                             style={{
                                                 display: "flex",
@@ -392,7 +393,7 @@ const ProfileComponent = (props) => {
                                         </div>
                                     </div>
 
-                                    <div className={classes.workItem} style={{ background: "#FFEDED" }}>
+                                    <div onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.businessCompleted.slice(1)}`, '_blank')} className={classes.workItem} style={{ cursor: 'pointer', background: "#FFEDED" }}>
                                         <div
                                             style={{
                                                 display: "flex",
@@ -597,7 +598,7 @@ const ProfileComponent = (props) => {
                         </Link>
                     </div>
 
-                    <div className={`${classes.postContainer} post-container`} style={{ marginTop: "20px" }}>
+                    <div className={`${classes.postContainer} post-container`}>
                         {Array.isArray(tabData) && tabData.length > 0 ? (
                             <>
                                 {/* Main Post */}
