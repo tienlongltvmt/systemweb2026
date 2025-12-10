@@ -46,6 +46,8 @@ import {
     updateRequestApi,
     deleteJobsApi,
     createRequestApi,
+    getYearlyPeriodListApi,
+    getMonthlyPeriodListApi,
 } from '@services/apis/planListApi';
 import {
     FETCH_PLAN_LIST,
@@ -64,6 +66,7 @@ import {
     GET_DETAIL_AFTER_ADD,
     DELETE_JOBS,
     CREATE_REQUEST,
+    GET_NEXT_PERIOD,
 } from '@services/types/planList';
 import { call, put, takeLatest } from 'redux-saga/effects';
 
@@ -441,6 +444,92 @@ function* actionCreateRequestSaga(action) {
     }
 }
 
+//get next period
+function* actionGetNextPeriodSaga(action) {
+    const { params, callback, errorCallback } = action.payload.params;
+    try {
+        const { login, yearly_period_id, monthly_period_id, limit = 1000, page = 1 } = params;
+
+        // 1. Get yearly period list
+        const yearlyResponse = yield call(getYearlyPeriodListApi, {
+            login,
+            params: {
+                limit,
+                page,
+                filter_conditions: {
+                    keyword: '',
+                    get_past: false,
+                }
+            }
+        });
+        if (yearlyResponse?.status !== 200 || yearlyResponse?.data?.result?.RESULT !== 'SUCCESS') {
+            throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
+        }
+
+        const yearlyRecords = yearlyResponse?.data?.result?.DATA?.records || [];
+        const yearlyIndex = yearlyRecords.findIndex(item => item.id === yearly_period_id);
+        
+        if (yearlyIndex === -1) {
+            throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
+        }
+
+        // 2. Get monthly period list for current yearly period
+        const monthlyResponse = yield call(getMonthlyPeriodListApi, {
+            login,
+            params: { yearly_period_id }
+        });
+        
+        if (monthlyResponse?.status !== 200 || monthlyResponse?.data?.result?.RESULT !== 'SUCCESS') {
+            throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
+        }
+
+        const monthlyRecords = monthlyResponse?.data?.result?.DATA?.records || [];
+        const monthlyIndex = monthlyRecords.findIndex(item => item.id === monthly_period_id);
+        
+        if (monthlyIndex === -1) {
+            throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
+        }
+
+        let nextMonthlyPeriodId = null;
+
+        // 3. Check if not last monthly period in current year
+        if (monthlyIndex < monthlyRecords.length - 1) {
+            nextMonthlyPeriodId = monthlyRecords[monthlyIndex + 1].id;
+        } else {
+            // 4. If last monthly period, check next yearly period
+            if (yearlyIndex >= yearlyRecords.length - 1) {
+                errorCallback && errorCallback('Không đủ điều kiện tạo báo cáo kỳ sau');
+                return;
+            }
+
+            const nextYearlyPeriodId = yearlyRecords[yearlyIndex + 1].id;
+            
+            // 5. Get monthly periods for next yearly period
+            const nextMonthlyResponse = yield call(getMonthlyPeriodListApi, {
+                login,
+                params: { yearly_period_id: nextYearlyPeriodId }
+            });
+            
+            if (nextMonthlyResponse?.status !== 200 || nextMonthlyResponse?.data?.result?.RESULT !== 'SUCCESS') {
+                throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
+            }
+
+            const nextMonthlyRecords = nextMonthlyResponse?.data?.result?.DATA?.records || [];
+            if (nextMonthlyRecords.length === 0) {
+                errorCallback && errorCallback('Không đủ điều kiện tạo báo cáo kỳ sau');
+                return;
+            }
+
+            nextMonthlyPeriodId = nextMonthlyRecords[0].id;
+        }
+
+        callback && callback(nextMonthlyPeriodId);
+    } catch (error) {
+        console.error('Get next period error:', error);
+        errorCallback && errorCallback(error.message || 'Có lỗi xảy ra');
+    }
+}
+
 export function* watchPlanList() {
     yield takeLatest(FETCH_PLAN_LIST, actionGetPlanList);
     yield takeLatest(FETCH_UNIT_LIST, actionGetUnitList);
@@ -458,4 +547,5 @@ export function* watchPlanList() {
     yield takeLatest(GET_DETAIL_AFTER_ADD, actionGetDetailAfterAddPlan);
     yield takeLatest(DELETE_JOBS, actionDeleteJobs);
     yield takeLatest(CREATE_REQUEST, actionCreateRequestSaga);
+    yield takeLatest(GET_NEXT_PERIOD, actionGetNextPeriodSaga);
 }
