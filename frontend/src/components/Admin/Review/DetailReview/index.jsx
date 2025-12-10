@@ -614,7 +614,7 @@ export default function DetailReview() {
     const renderRequest = (request, level = 0) => {
         const isExpanded = expandedItems[request.id];
         const hasChildren = request.children && request.children.length > 0;
-        const hasNoParent = !request.parent.id;
+        const hasNoParent = !request?.parent?.id;
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
