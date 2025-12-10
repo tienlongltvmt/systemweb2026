@@ -498,12 +498,148 @@ export default function RequestAssignList() {
         dispatch(deleteRequestAssign(params, callback));
     };
 
+    const handleClickUpgrade = (event) => {
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const monthly_period_id = event.monthly_period_id?.id;
+        const monthly_period_description = event.monthly_period_id?.description;
+        const monthly_period_data = event.monthly_period_id;
+
+        if (monthly_period_data?.modify_deadline) {
+            const currentDate = new Date();
+            const endDate = new Date(monthly_period_data.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+                return;
+            }
+        }
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                monthly_period_id: monthly_period_id,
+            },
+        };
+
+        const callback = (responseData) => {
+            let caseCheck = responseData.case;
+
+            switch (caseCheck) {
+                case 2: {
+                    const paramData = {
+                        monthly_period_id,
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                        monthly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    };
+                    handleCreate(paramData, true, responseData.current_version_data?.version);
+                    break;
+                }
+                default:
+                    toastFail('Không đủ điều kiện nâng cấp');
+                    break;
+            }
+        };
+
+        dispatch(checkCreateRequestAssign({ params, callback }));
+    };
+
+    const handleClickCreateNewPeriod = (event) => {
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const monthly_period_id = event.monthly_period_id?.id;
+        const monthly_period_description = event.monthly_period_id?.description;
+        const monthly_period_data = event.monthly_period_id;
+
+        if (monthly_period_data?.modify_deadline) {
+            const currentDate = new Date();
+            const endDate = new Date(monthly_period_data.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+                return;
+            }
+        }
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                monthly_period_id: monthly_period_id + 1,
+            },
+        };
+
+        const callback = (responseData) => {
+            let caseCheck = responseData.case;
+
+            switch (caseCheck) {
+                case 3: {
+                    const paramData = {
+                        monthly_period_id,
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                        monthly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    };
+
+                    dispatch(
+                        requestAssignAction.getRequestList(
+                            {
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        keyword: '',
+                                        kpi_plan_id: responseData.kpi_plan_id,
+                                        assign_department_id: department_id,
+                                    },
+                                },
+                            },
+                            (data) => {
+                                if (data) {
+                                    handleCreate(paramData);
+                                }
+                            },
+                        ),
+                    );
+                    break;
+                }
+                default:
+                    break;
+            }
+        };
+
+        dispatch(checkCreateRequestAssign({ params, callback }));
+    };
+
     const cols = React.useMemo(
         () =>
             columns(
                 requestAssignList,
                 handleClickEdit,
                 handleClickDelete,
+                handleClickUpgrade,
+                handleClickCreateNewPeriod
             ),
         [requestAssignList],
     );

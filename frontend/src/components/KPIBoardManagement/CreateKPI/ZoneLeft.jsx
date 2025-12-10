@@ -640,7 +640,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                     alignItems={'center'}
                                                     style={{
                                                         gap: '8px',
-                                                        padding: '11px 0 11px 40px',
+                                                        padding: '8px 0 8px 40px',
                                                         cursor: 'pointer',
                                                     }}
                                                     onClick={() => toggleMonthItem(child)}
@@ -824,7 +824,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                     </Grid>
 
                                                                     <Grid item container xs={6} spacing={2}>
-                                                                        <Grid item xs={3}>
+                                                                        <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.unit_name`}
@@ -835,7 +835,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             />
                                                                         </Grid>
 
-                                                                        <Grid item xs={3}>
+                                                                        <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.type`}
@@ -846,7 +846,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             />
                                                                         </Grid>
 
-                                                                        <Grid item xs={3}>
+                                                                        <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.weight`}
@@ -858,7 +858,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             />
                                                                         </Grid>
 
-                                                                        <Grid item xs={3}>
+                                                                        <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.value`}

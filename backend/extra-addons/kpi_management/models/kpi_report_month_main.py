@@ -145,15 +145,15 @@ class KPIReportMonthMain(models.Model):
                                                        prev_period,
                                                        current_period,
                                                        next_period)
-            kpi_data = self.get_kpi_list(assign_employee.id,
+            kpi_data = self.get_kpi_list(assign_employee,
                                          employee.id)
             data = {
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
                 'kpi_assign_employee_id': assign_employee.id,
-                'kpi_personal_percent': 10,  # todo
-                'kpi_management_percent': 10,  # todo
-                'kpi_professional_percent': 80,  # todo
+                'kpi_personal_percent': 10,
+                'kpi_management_percent': 10,
+                'kpi_professional_percent': 80,
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
             }
@@ -189,9 +189,14 @@ class KPIReportMonthMain(models.Model):
             # Nếu đơn vị có con thì load từ báo cáo đơn vị con, nếu ko có con thì load từ báo cáo nhân viên
             if not department.child_ids:
                 members = department.member_ids
+                employee_need_report_count = 0
+                for member in members:
+                    if member.id == department.manager_id.id:
+                        continue
+                    employee_need_report_count += 1
                 employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
                     report_period_id, members, False)
-                if employee_approve_report_count != len(members):
+                if employee_approve_report_count != employee_need_report_count:
                     case_type = 'error'
                 report_request_items = employee_reports.request_item_ids
                 report_kpi_items = employee_reports.kpi_item_ids
@@ -255,12 +260,12 @@ class KPIReportMonthMain(models.Model):
                         'name': kpi_item.kpi_id.kpi_name or '',
                         'code': kpi_item.kpi_id.kpi_code or '',
                         'formula': kpi_item.kpi_id.formula or '',
-                        'assign_ratio': 0,  # todo compute Trọng số
-                        'target_amount': 0,  # todo compute Chỉ tiêu giao
-                        'assign_amount': 0,  # todo compute giá trị giao
-                        'system_amount': 0,  # todo compute giá trị hệ thống
+                        'assign_ratio': kpi_item.assign_ratio, #todo trung binh cong
+                        'target_amount': kpi_item.target_amount,
+                        'assign_amount': kpi_item.assign_amount,
+                        'system_amount': kpi_item.system_amount,
                         'progress': 0,  # todo compute tiến độ CV
-                        'completion_rate': 0,  # todo compute % hoàn thành
+                        'completion_rate': 0,
                         'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id]
                     })
             management_kpi_records = self.env['kpi.masterdata.kpi'].search(
@@ -272,9 +277,9 @@ class KPIReportMonthMain(models.Model):
                 'case_type': case_type,
                 'employee_reports_summary': employee_reports_summary,
                 'child_department_report_summary': child_department_report_summary,
-                'kpi_personal_percent': 10,  # todo
-                'kpi_management_percent': 10,  # todo
-                'kpi_professional_percent': 80,  # todo
+                'kpi_personal_percent': 10,
+                'kpi_management_percent': 10,
+                'kpi_professional_percent': 80,
                 'requests_data': {
                     'prev_period': prev_period_requests,
                     'current_period': current_period_requests,
@@ -299,6 +304,7 @@ class KPIReportMonthMain(models.Model):
         return data
 
     def _get_request_general_data(self, request):
+        job_standard, actual_standard = request.get_job_standard_data()
         return {
             'id': request.id,
             'name': request.name or '',
@@ -315,8 +321,8 @@ class KPIReportMonthMain(models.Model):
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
-            'job_standard': 10,  # todo compute job_standard
-            'actual_standard': 10,  # todo compute actual_standard
+            'job_standard': job_standard,
+            'actual_standard': actual_standard,
             'display_type': request.display_type or '',
             'unplanned': False,  # todo compute unplanned
         }
@@ -365,7 +371,7 @@ class KPIReportMonthMain(models.Model):
                     request.id, {})
             elif request.parent_id.id in plan_request_obj_month_item_rel:
                 request_obj_month_item = plan_request_obj_month_item_rel.get(
-                    request.id, {})
+                    request.parent_id.id, {})
             item_data = {
                 'request_id': self._get_request_general_data(request),
                 'objective_month_item_id': request_obj_month_item,
@@ -397,8 +403,18 @@ class KPIReportMonthMain(models.Model):
         kpi_data = {'professional': []}
         assign_employee_items = self.env[
             'kpi.assign.employee.month.item'].search(
-            [('kpi_employee_id', '=', kpi_assign_employee_id),
+            [('kpi_employee_id', '=', kpi_assign_employee_id.id),
              ('employee_id', '=', employee_id)])
+        # Trọng số và Chỉ tiêu giao lấy từ Bảng giao KPI đơn vị
+        kpi_assign_ratio_data = {}
+        kpi_target_amount_data = {}
+        for assign_item in kpi_assign_employee_id.kpi_assign_id.item_ids:
+            if assign_item.kpi_id.id not in kpi_assign_ratio_data:
+                kpi_assign_ratio_data[
+                    assign_item.kpi_id.id] = assign_item.assign_ratio
+            if assign_item.kpi_id.id not in kpi_target_amount_data:
+                kpi_target_amount_data[
+                    assign_item.kpi_id.id] = assign_item.amount
         kpi_unit_data = {}  # cache kpi unit
         has_employee_kpi = False
         has_manager_kpi = False
@@ -413,12 +429,14 @@ class KPIReportMonthMain(models.Model):
                     'id': item.kpi_id.id,
                     'name': item.kpi_id.kpi_name or '',
                     'code': item.kpi_id.kpi_code or '',
-                    'assign_ratio': 0,  # todo compute Trọng số
-                    'target_amount': 0,  # todo compute Chỉ tiêu giao
+                    'assign_ratio': kpi_assign_ratio_data.get(item.kpi_id.id,
+                                                              0),
+                    'target_amount': kpi_target_amount_data.get(item.kpi_id.id,
+                                                                0),
                     'assign_amount': item.assign_amount,
-                    'system_amount': 0,  # todo compute giá trị hệ thống
+                    'system_amount': 0,
                     'progress': 0,  # todo compute tiến độ CV
-                    'completion_rate': 0,  # todo compute % hoàn thành
+                    'completion_rate': 0,
                     'uom': kpi_unit_data[item.kpi_id.kpi_unit_id.id]
                 })
             else:
@@ -446,7 +464,7 @@ class KPIReportMonthMain(models.Model):
             'code': kpi.kpi_code or '',
             'formula': kpi.formula or '',
             'ratio': kpi.ratio,
-            'completion_rate': 0,  # todo compute % hoàn thành
+            'completion_rate': 0,
         }
 
     def create_report(self, data, submit=False, upgrade=False):
@@ -508,6 +526,10 @@ class KPIReportMonthMain(models.Model):
                 'kpi_id': kpi_item.get('kpi_id', False),
                 'actual_amount': kpi_item.get('actual_amount', 0),
                 'completion_rate': kpi_item.get('completion_rate', 0),
+                'assign_ratio': kpi_item.get('assign_ratio', 0),
+                'target_amount': kpi_item.get('target_amount', 0),
+                'assign_amount': kpi_item.get('assign_amount', 0),
+                'system_amount': kpi_item.get('system_amount', 0),
                 'note': kpi_item.get('note', False),
             }
             kpi_vals.append((0, 0, item_val))
@@ -619,10 +641,10 @@ class KPIReportMonthMain(models.Model):
                     'name': kpi_item.kpi_id.kpi_name or '',
                     'code': kpi_item.kpi_id.kpi_code or '',
                     'formula': kpi_item.kpi_id.formula or '',
-                    'assign_ratio': 0,  # todo compute Trọng số
-                    'target_amount': 0,  # todo compute Chỉ tiêu giao
-                    'assign_amount': 0,  # todo compute giá trị giao
-                    'system_amount': 0,  # todo compute giá trị hệ thống
+                    'assign_ratio': kpi_item.assign_ratio,
+                    'target_amount': kpi_item.target_amount,
+                    'assign_amount': kpi_item.assign_amount,
+                    'system_amount': kpi_item.system_amount,
                     'progress': 0,  # todo compute tiến độ CV
                     'completion_rate': kpi_item.completion_rate,
                     'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
@@ -633,6 +655,7 @@ class KPIReportMonthMain(models.Model):
                                                                    'management']:
                 kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)
                 kpi_data['actual_amount'] = kpi_item.actual_amount
+                kpi_data['completion_rate'] = kpi_item.completion_rate
                 kpi_data['note'] = kpi_item.note or ''
                 kpi_data['item_id'] = kpi_item.id
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
@@ -645,9 +668,9 @@ class KPIReportMonthMain(models.Model):
             "personal": personal_kpi_data,
             "management": management_kpi_data,
         }
-        data['kpi_personal_percent'] = 10  # todo
-        data['kpi_management_percent'] = 10  # todo
-        data['kpi_professional_percent'] = 80  # todo
+        data['kpi_personal_percent'] = 10
+        data['kpi_management_percent'] = 10
+        data['kpi_professional_percent'] = 80
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
@@ -738,6 +761,8 @@ class KPIReportMonthMain(models.Model):
             domain.append(('state', '=', 'approve'))
         employee_reports = self.search(domain, order='create_date DESC')
         for member in members:
+            if member.id == member.department_id.manager_id.id:
+                continue
             has_report = False
             for report in employee_reports:
                 if report.employee_id.id == member.id:

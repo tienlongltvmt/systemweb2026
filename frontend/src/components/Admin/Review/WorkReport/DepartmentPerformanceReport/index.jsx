@@ -25,7 +25,8 @@ const DepartmentPerformanceReport = ({
     onCancelReport,
     loading = false,
     isFromDetail = false,
-    isNewVersion = false
+    isNewVersion = false,
+    reportState = null
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
 
@@ -471,7 +472,7 @@ const DepartmentPerformanceReport = ({
                                 Đóng
                             </Box>
                         )}
-                        {!isFromDetail && onSaveDraft && (
+                        {(!isFromDetail || reportState === 'draft') && onSaveDraft && (
                             <Box
                                 className={`btn-draft ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSaveDraft}
@@ -479,7 +480,7 @@ const DepartmentPerformanceReport = ({
                                 Lưu nháp
                             </Box>
                         )}
-                        {isFromDetail && onCancelReport && (
+                        {isFromDetail && reportState !== 'draft' && onCancelReport && (
                             <Box
                                 className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onCancelReport}
@@ -487,7 +488,7 @@ const DepartmentPerformanceReport = ({
                                 Hủy
                             </Box>
                         )}
-                        {!isFromDetail && onSubmit && (
+                        {(!isFromDetail || reportState === 'draft') && onSubmit && (
                             <Box
                                 className={`btn-submit ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSubmit}

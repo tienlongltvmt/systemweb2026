@@ -59,6 +59,10 @@
                                     <field name="kpi_id"/>
                                     <field name="actual_amount"/>
                                     <field name="completion_rate"/>
+                                    <field name="assign_ratio"/>
+                                    <field name="target_amount"/>
+                                    <field name="assign_amount"/>
+                                    <field name="system_amount"/>
                                     <field name="note"/>
                                 </tree>
                             </field>

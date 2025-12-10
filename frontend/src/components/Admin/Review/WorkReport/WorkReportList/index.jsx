@@ -522,29 +522,62 @@ export default function WorkReportList() {
                     // Kiểm tra employee_reports_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
                         const employeeReportsSummary = responseData?.employee_reports_summary || [];
+                        const childDepartmentReportsSummary = responseData?.child_department_report_summary || [];
                         const caseType = responseData?.case_type;
 
+                        // Nếu employee_reports_summary rỗng, sử dụng child_department_report_summary
+                        const reportsSummary = employeeReportsSummary.length > 0 
+                            ? employeeReportsSummary 
+                            : childDepartmentReportsSummary;
+
                         // Kiểm tra case_type === "error" hoặc có object nào có report_id = 0
-                        const hasUncompletedReports = employeeReportsSummary.some(emp => emp.report_id === 0);
+                        const hasUncompletedReports = reportsSummary.some(item => item.report_id === 0);
                         const isErrorCase = caseType === 'error';
 
                         if (isErrorCase || hasUncompletedReports) {
-                            // Phân chia nhân viên thành 2 nhóm cho PopupWarnWorkReportDepartment
-                            const unCompletedEmploy = employeeReportsSummary
-                                .filter(emp => emp.report_id === 0)
-                                .map(emp => ({
-                                    name: `${emp.employee_name} ${emp.employee_code ? `(${emp.employee_code})` : ''}`.trim(),
-                                    id: emp.employee_id
-                                }));
+                            // Phân chia nhân viên/đơn vị thành 2 nhóm cho PopupWarnWorkReportDepartment
+                            // Xử lý cả employee_reports_summary và child_department_report_summary
+                            const unCompletedEmploy = reportsSummary
+                                .filter(item => item.report_id === 0)
+                                .map(item => {
+                                    // Kiểm tra xem là employee hay department
+                                    if (item.employee_id) {
+                                        return {
+                                            name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
+                                            id: item.employee_id
+                                        };
+                                    } else if (item.department_id) {
+                                        return {
+                                            name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
+                                            id: item.department_id
+                                        };
+                                    }
+                                    return null;
+                                })
+                                .filter(item => item !== null);
 
-                            const completedEmploy = employeeReportsSummary
-                                .filter(emp => emp.report_id > 0)
-                                .map(emp => ({
-                                    name: `${emp.employee_name} ${emp.employee_code ? `(${emp.employee_code})` : ''}`.trim(),
-                                    id: emp.employee_id,
-                                    status: emp.report_state === 'sent' ? 'pending' : 'approved',
-                                    statusLabel: emp.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
-                                }));
+                            const completedEmploy = reportsSummary
+                                .filter(item => item.report_id > 0)
+                                .map(item => {
+                                    // Kiểm tra xem là employee hay department
+                                    if (item.employee_id) {
+                                        return {
+                                            name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
+                                            id: item.employee_id,
+                                            status: item.report_state === 'sent' ? 'pending' : 'approved',
+                                            statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                        };
+                                    } else if (item.department_id) {
+                                        return {
+                                            name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
+                                            id: item.department_id,
+                                            status: item.report_state === 'sent' ? 'pending' : 'approved',
+                                            statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                        };
+                                    }
+                                    return null;
+                                })
+                                .filter(item => item !== null);
 
                             // Lưu data để hiển thị trong popup warning
                             setWarnDepartmentData({
@@ -565,10 +598,7 @@ export default function WorkReportList() {
                                 }
                             });
 
-                            // Đóng modal create trước khi hiển thị popup warning
-                            handleCloseCreateModal();
-
-                            // Hiển thị popup warning
+                            // Hiển thị popup warning (giữ popup create mở)
                             setOpenWarnDepartmentModal(true);
                             return;
                         }

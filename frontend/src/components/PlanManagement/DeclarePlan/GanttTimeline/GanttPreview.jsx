@@ -210,15 +210,21 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
     // Transform treeData sang format Gantt
     const ganttData = useMemo(() => {
         const transformed = transformToGanttFormat(treeData, planPeriod);
-        return transformed;
+        return Array.isArray(transformed) ? transformed : [];
     }, [treeData, planPeriod]);
     
-    const [tree, setTree] = useState(ganttData);
+    const [tree, setTree] = useState(() => Array.isArray(ganttData) ? ganttData : []);
     const [searchTerm, setSearchTerm] = useState('');
+    
+    // Wrapper để đảm bảo searchTerm luôn là string
+    const handleSearchChange = React.useCallback((val) => {
+        const safeVal = val != null ? String(val) : '';
+        setSearchTerm(safeVal);
+    }, []);
 
     // Update tree khi ganttData thay đổi
     React.useEffect(() => {
-        setTree(ganttData);
+        setTree(Array.isArray(ganttData) ? ganttData : []);
     }, [ganttData]);
 
     const toggleNode = (nodeId) => {
@@ -247,21 +253,23 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
      */
     const filteredTree = useMemo(() => {
         if (!searchTerm || !searchTerm.trim()) {
-            return tree;
+            return Array.isArray(tree) ? tree : [];
         }
 
-        if (!tree || !Array.isArray(tree)) return tree;
+        if (!tree || !Array.isArray(tree)) return [];
 
         const searchTermLower = searchTerm.toLowerCase().trim();
 
         // Helper: Check xem node có match không (bao gồm cả children)
         const nodeMatches = (node) => {
-            const titleMatch = node.title?.toLowerCase().includes(searchTermLower);
-            const assigneeMatch = node.task?.assignee?.toLowerCase().includes(searchTermLower);
+            if (!node) return false;
+            
+            const titleMatch = node.title?.toLowerCase()?.includes(searchTermLower) || false;
+            const assigneeMatch = node.task?.assignee?.toLowerCase()?.includes(searchTermLower) || false;
             
             // Check children nếu có
-            if (node.children && node.children.length > 0) {
-                const childrenMatch = node.children.some(child => nodeMatches(child));
+            if (node.children && Array.isArray(node.children) && node.children.length > 0) {
+                const childrenMatch = node.children.some(child => child && nodeMatches(child));
                 return titleMatch || assigneeMatch || childrenMatch;
             }
             
@@ -273,10 +281,11 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
             if (!nodes || !Array.isArray(nodes)) return [];
             
             return nodes
+                .filter(node => node != null) // Loại bỏ null/undefined trước
                 .map(node => {
                     // Nếu có children, filter children trước
                     let filteredChildren = [];
-                    if (node.children && node.children.length > 0) {
+                    if (node.children && Array.isArray(node.children) && node.children.length > 0) {
                         filteredChildren = filterNodes(node.children);
                     }
                     
@@ -287,9 +296,12 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
                     // - Node match, hoặc
                     // - Có children match (sau khi filter)
                     if (nodeMatch || filteredChildren.length > 0) {
+                        const childrenToKeep = filteredChildren.length > 0 
+                            ? filteredChildren 
+                            : (Array.isArray(node.children) ? node.children : []);
                         return {
                             ...node,
-                            children: filteredChildren.length > 0 ? filteredChildren : node.children
+                            children: childrenToKeep
                         };
                     }
                     return null;
@@ -356,7 +368,7 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
                     tree={filteredTree}
                     onToggleNode={toggleNode}
                     searchTerm={searchTerm}
-                    onSearchChange={setSearchTerm}
+                    onSearchChange={handleSearchChange}
                 />
 
                 <GanttTimeline

@@ -359,6 +359,10 @@ class KPIAssignMonthMain(models.Model):
             objective_month_items = self.related_assign_ids.kpi_plan_id.item_ids.mapped('objective_month_item_id').ids
         if self.monthly_period_id:
             monthly_period_id = self.monthly_period_id.id
+        if not objective_year_items and self.kpi_objective_month_main_id:
+            objective_year_items = self.kpi_objective_month_main_id.item_ids.kpi_objective_year_item_id
+        if not objective_month_items and self.kpi_objective_month_main_id:
+            objective_month_items = self.kpi_objective_month_main_id.item_ids.ids
         for objective_year_item in objective_year_items:
             objective_year_item_val = {
                 'obj_year_item_id': objective_year_item.id,
@@ -486,6 +490,8 @@ class KPIAssignMonthMain(models.Model):
                 related_assign_ids.append(child_department_assign.id)
                 child_dep_assign_objective_year_items = child_department_assign.kpi_plan_id.item_ids.mapped(
                     'objective_year_item_id')
+                if not child_dep_assign_objective_year_items:
+                    child_dep_assign_objective_year_items = child_department_assign.kpi_objective_month_main_id.item_ids.kpi_objective_year_item_id
                 for oyi in child_dep_assign_objective_year_items:
                     if oyi not in objective_year_item_list:
                         objective_year_item_list.append(oyi)

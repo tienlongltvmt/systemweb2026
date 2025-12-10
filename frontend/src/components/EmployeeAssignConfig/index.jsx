@@ -20,6 +20,8 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
+import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
+import { toastFail } from '@commons/utils';
 
 export default function EmployeeAssignConfigList() {
     const dispatch = useDispatch();
@@ -171,7 +173,117 @@ export default function EmployeeAssignConfigList() {
         setItemIdToDelete(selectedId);
         setOpenDeleteModal();
     };
-    const cols = useMemo(() => columns(clickDeleteButton, handleClickEdit, employeeAssignList), [employeeAssignList]);
+
+    const handleClickUpgrade = async (event) => {
+        const departmentId = event.department_id?.id || '';
+        const monthlyPeriodId = event.monthly_period_id?.id || '';
+        const periodName = event.monthly_period_id?.description || '';
+        const departmentName = event.department_id?.name || '';
+        const yearlyPeriodName = event.yearly_period_id?.code || '';
+        const yearlyPeriodId = event.yearly_period_id?.id || '';
+
+        try {
+            const response = await checkCreateEmployeeAssignApi({
+                login: userInfo?.login,
+                params: {
+                    department_id: departmentId,
+                    monthly_period_id: monthlyPeriodId,
+                }
+            });
+
+            const result = response?.data?.result;
+            const apiData = result?.DATA;
+
+            if (apiData?.case === 2 && apiData?.current_version_data) {
+                const kpiAssignId = apiData?.kpi_assign_id || apiData?.current_version_data?.kpi_assign_id;
+                
+                const queryParams = new URLSearchParams({
+                    department_id: departmentId,
+                    monthly_period_id: monthlyPeriodId,
+                    isUpgrade: '1',
+                });
+                
+                if (kpiAssignId) {
+                    queryParams.append('kpi_assign_id', String(kpiAssignId));
+                }
+                if (periodName) {
+                    queryParams.append('period_name', periodName);
+                }
+                if (departmentName) {
+                    queryParams.append('department_name', departmentName);
+                }
+                if (yearlyPeriodName) {
+                    queryParams.append('yearly_period_name', yearlyPeriodName);
+                }
+                if (yearlyPeriodId) {
+                    queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                }
+                
+                history.push({
+                    pathname: PATH_ROUTE.createEmployeeAssignConfig,
+                    search: `?${queryParams.toString()}`,
+                });
+            } else {
+                toastFail('Không đủ điều kiện nâng cấp');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            toastFail('Không đủ điều kiện nâng cấp');
+        }
+    };
+
+    const handleClickCreateNewPeriod = async (event) => {
+        const departmentId = event.department_id?.id || '';
+        const monthlyPeriodId = (event.monthly_period_id?.id || 0) + 1;
+        const departmentName = event.department_id?.name || '';
+        const yearlyPeriodId = event.yearly_period_id?.id || '';
+
+        try {
+            const response = await checkCreateEmployeeAssignApi({
+                login: userInfo?.login,
+                params: {
+                    department_id: departmentId,
+                    monthly_period_id: monthlyPeriodId,
+                }
+            });
+
+            const result = response?.data?.result;
+            const apiData = result?.DATA;
+
+            if (apiData?.case === 3 && apiData?.kpi_assign_id) {
+                const queryParams = new URLSearchParams({
+                    kpi_assign_id: apiData.kpi_assign_id,
+                    department_id: departmentId,
+                    monthly_period_id: monthlyPeriodId,
+                });
+                
+                if (departmentName) {
+                    queryParams.append('department_name', departmentName);
+                }
+                if (yearlyPeriodId) {
+                    queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                }
+                
+                history.push({
+                    pathname: PATH_ROUTE.createEmployeeAssignConfig,
+                    search: `?${queryParams.toString()}`,
+                });
+            } else {
+                toastFail('Không đủ điều kiện tạo bản ghi kỳ sau');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            toastFail('Không đủ điều kiện tạo bản ghi kỳ sau');
+        }
+    };
+
+    const cols = useMemo(() => columns(
+        clickDeleteButton,
+        handleClickEdit,
+        handleClickUpgrade,
+        handleClickCreateNewPeriod,
+        employeeAssignList
+    ), [employeeAssignList]);
 
     useEffect(() => {
             const handleKeyPress = (event) => {
