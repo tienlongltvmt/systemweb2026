@@ -21,6 +21,7 @@ import {
     getTargetListAction,
     checkCreateObjective,
     createNewVersion,
+    getYearlyPeriodListTarget,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
@@ -446,54 +447,96 @@ export default function TargetList() {
     };
 
     const handleClickCreateNewPeriod = (event) => {
-        console.log(event);
         const department_id = event.department_id?.id;
         const department_name = event.department_id?.name;
         const department_code = event.department_id?.code;
-        const yearly_period_id = event.yearly_period_id?.id + 1;
+        const yearly_period_id = event.yearly_period_id?.id;
         const yearly_period_year = event.yearly_period_id?.year;
         const yearly_period_description = event.yearly_period_id?.description;
         const service_ids = event.service_ids;
 
-        const params = {
-            login: userInfo.login,
-            params: {
-                department_id: department_id,
-                yearly_period_id: yearly_period_id,
-            },
-        };
-
-        const callback = (responseData) => {
-            if (responseData.case === 3) {
-                const serviceIdStr = service_ids.join(',');
-                const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
-                
-                try {
-                    localStorage.removeItem(draftKey);
-                } catch (error) {
-                    console.error('Error clearing draft:', error);
-                }
-                
-                history.push({
-                    pathname: `${PATH_ROUTE.createTarget}/null`,
-                    search: `?service_id=${serviceIdStr}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
-                    state: {
-                        componentType: COMPONENT_TYPE.CREATE,
-                        departmentInfo: {
-                            department_id,
-                            department_name,
-                            department_code,
-                            yearly_period_year,
-                            yearly_period_description,
-                        },
+        // Gọi API lấy danh sách yearly period
+        dispatch(
+            getYearlyPeriodListTarget(
+                {
+                    login: userInfo.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
                     },
-                });
-            } else {
-                toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
-            }
-        };
+                },
+                (yearlyPeriodList) => {
+                    if (!yearlyPeriodList?.records) {
+                        toastFail('Không lấy được danh sách kỳ năm');
+                        return;
+                    }
 
-        dispatch(checkCreateObjective({ params, callback }));
+                    // Tìm index của yearly_period_id hiện tại
+                    const yearlyIndex = yearlyPeriodList.records.findIndex(
+                        (item) => item.id === yearly_period_id
+                    );
+
+                    if (yearlyIndex === -1) {
+                        toastFail('Không tìm thấy kỳ năm hiện tại');
+                        return;
+                    }
+
+                    // Kiểm tra nếu là giá trị cuối
+                    if (yearlyIndex === yearlyPeriodList.records.length - 1) {
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        return;
+                    }
+
+                    // Lấy yearly_period_id tiếp theo
+                    const nextYearlyPeriodId = yearlyPeriodList.records[yearlyIndex + 1].id;
+
+                    // Gọi API check create với yearly_period_id mới
+                    const params = {
+                        login: userInfo.login,
+                        params: {
+                            department_id: department_id,
+                            yearly_period_id: nextYearlyPeriodId,
+                        },
+                    };
+
+                    const callback = (responseData) => {
+                        if (responseData.case === 3) {
+                            const serviceIdStr = service_ids.join(',');
+                            const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriodId}_${department_id}`;
+                            
+                            try {
+                                localStorage.removeItem(draftKey);
+                            } catch (error) {
+                                console.error('Error clearing draft:', error);
+                            }
+                            
+                            history.push({
+                                pathname: `${PATH_ROUTE.createTarget}/null`,
+                                search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriodId}&department_id=${department_id}`,
+                                state: {
+                                    componentType: COMPONENT_TYPE.CREATE,
+                                    departmentInfo: {
+                                        department_id,
+                                        department_name,
+                                        department_code,
+                                        yearly_period_year,
+                                        yearly_period_description,
+                                    },
+                                },
+                            });
+                        } else {
+                            toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
+                        }
+                    };
+
+                    dispatch(checkCreateObjective({ params, callback }));
+                }
+            )
+        );
     };
 
     const cols = React.useMemo(() => columns(
