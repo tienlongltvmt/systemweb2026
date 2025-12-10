@@ -492,21 +492,21 @@ export default function TargetList() {
                     }
 
                     // Lấy yearly_period_id tiếp theo
-                    const nextYearlyPeriodId = yearlyPeriodList.records[yearlyIndex + 1].id;
+                    const nextYearlyPeriod = yearlyPeriodList.records[yearlyIndex + 1];
 
                     // Gọi API check create với yearly_period_id mới
                     const params = {
                         login: userInfo.login,
                         params: {
                             department_id: department_id,
-                            yearly_period_id: nextYearlyPeriodId,
+                            yearly_period_id: nextYearlyPeriod?.id,
                         },
                     };
 
                     const callback = (responseData) => {
                         if (responseData.case === 3) {
                             const serviceIdStr = service_ids.join(',');
-                            const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriodId}_${department_id}`;
+                            const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriod?.id}_${department_id}`;
                             
                             try {
                                 localStorage.removeItem(draftKey);
@@ -516,15 +516,15 @@ export default function TargetList() {
                             
                             history.push({
                                 pathname: `${PATH_ROUTE.createTarget}/null`,
-                                search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriodId}&department_id=${department_id}`,
+                                search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriod?.id}&department_id=${department_id}`,
                                 state: {
                                     componentType: COMPONENT_TYPE.CREATE,
                                     departmentInfo: {
                                         department_id,
                                         department_name,
                                         department_code,
-                                        yearly_period_year,
-                                        yearly_period_description,
+                                        yearly_period_year: nextYearlyPeriod?.year,
+                                        yearly_period_description: nextYearlyPeriod?.description,
                                     },
                                 },
                             });
