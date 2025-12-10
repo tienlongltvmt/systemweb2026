@@ -341,6 +341,11 @@ class GenericAssignPolicy(models.Model):
                     if sheet.cell_value(row, col) == 'Thuộc tính' or (
                             len(attribute_rage) > 0 and sheet.cell_value(row, col) == ''):
                         attribute_name = sheet.cell_value(2, col)
+                        # Convert to string, handling float/int values from Excel
+                        if isinstance(attribute_name, float) and attribute_name.is_integer():
+                            attribute_name = str(int(attribute_name))
+                        else:
+                            attribute_name = str(attribute_name) if attribute_name else ''
                         attribute_code = attribute_name.replace(' ', '').split('-')[0].split('–')[0]
                         attribute_rage.append((col, attribute_code))
 
@@ -399,6 +404,11 @@ class GenericAssignPolicy(models.Model):
                     if attr_value:
                         #   Import nhiều giá trị thuộc tính (phân cách nhau bằng dấu ",")
                         bas_attribute = self.env['bas.attribute'].search([('code', '=', attr_code)], limit=1)
+                        # Convert to string, handling float/int values from Excel
+                        if isinstance(attr_value, float) and attr_value.is_integer():
+                            attr_value = str(int(attr_value))
+                        else:
+                            attr_value = str(attr_value) if attr_value else ''
                         arr_attr_value_code = attr_value.replace(' ', '').split(',')
                         attrs = []
                         for attr_value_code in arr_attr_value_code:
@@ -544,7 +554,7 @@ class GenericAssignPolicy(models.Model):
             # Khi nao thay doi logic ham _constraint_unique_assignment_rule() thi sua ca doan duoi day
             if admin:
                 # Check assignment rule when admin = true
-                existed_admin_rule = self.search([('admin', '=', True),
+                existed_admin_rule =  self.env['generic.assign.policy.rule'].search([('admin', '=', True),
                                                   ('department_id', '=', department_obj.id)
                                                   ], limit=1)
                 if existed_admin_rule:
@@ -607,6 +617,11 @@ class GenericAssignPolicy(models.Model):
                     attr_value = sheet.cell_value(row, col)
                     if attr_value:
                         bas_attribute = self.env['bas.attribute'].search([('code', '=', attr_code)], limit=1)
+                        # Convert to string, handling float/int values from Excel
+                        if isinstance(attr_value, float) and attr_value.is_integer():
+                            attr_value = str(int(attr_value))
+                        else:
+                            attr_value = str(attr_value) if attr_value else ''
                         arr_attr_value_code = attr_value.replace(' ', '').split(',')
                         attrs = []
                         for attr_value_code in arr_attr_value_code:
