@@ -188,7 +188,6 @@ class KPIAssessmentMonthMain(models.Model):
                         item_round_val = {
                             'kpi_round_id': assessment_round.id,
                             'assessment_value': 0
-                            # todo default assessment_value
                         }
                         item_round_data.append((0, 0, item_round_val))
                     if len(item_round_data) > 0:
@@ -407,13 +406,13 @@ class KPIAssessmentMonthMain(models.Model):
                     "name": item.kpi_id.kpi_unit_id.name or ''
                 }
             },
-            "assign_ratio": 100,  # todo
-            "target_amount": 100,  # todo
-            "assign_amount": 100,  # todo
-            "progress": 0,  # todo
-            "system_amount": 0,  # todo
-            "actual_amount": 0,  # todo
-            "completion_rate": 50,  # todo
+            "assign_ratio": item.assign_ratio,
+            "target_amount": item.target_amount,
+            "assign_amount": item.assign_amount,
+            "progress": item.request_progress,
+            "system_amount": item.system_amount,
+            "actual_amount": item.actual_amount,
+            "completion_rate": item.completion_rate,
             "assessment_ids": assessment_ids
         }
 

@@ -113,8 +113,9 @@ const createValidationSchema = (objectivesData) => {
 const getCategoryId = (category) => category?.obj_year_item_id || category?.id;
 
 const ZoneLeft = forwardRef((props, ref) => {
-    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle } = props;
+    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign } = props;
     const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
+    const isDraftState = stateAssign === 'draft';
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
@@ -737,7 +738,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                 // Check if this KPI was dragged from right (has originalGroupId)
                                                                 const isDraggableKpi = !!kpi.originalGroupId;
                                                                 const canDrag = !isViewDetail && isDraggableKpi;
-                                                                
+
                                                                 return (
                                                                 <Box
                                                                     className='grand-child-item flex-title'
@@ -917,7 +918,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                 </Box>
             </Box>
 
-            <Box 
+            <Box
                 className='zone-left-footer'
             >
                 <Grid container alignItems='center' spacing={2}>

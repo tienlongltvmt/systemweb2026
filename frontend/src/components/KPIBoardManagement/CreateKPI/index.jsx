@@ -947,6 +947,7 @@ export default function CreateKPI() {
                             ref={zoneLeftRef} 
                             objectivesData={objectivesData}
                             componentType={componentType}
+                            stateAssign={stateAssign}
                             onDropToMonthItem={handleDropToMonthItem}
                             containerStyle={
                                 componentType === COMPONENT_TYPE.VIEW_DETAIL
