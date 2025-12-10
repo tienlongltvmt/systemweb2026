@@ -28,6 +28,9 @@ const CustomTooltip = withStyles({
     },
 })(Tooltip);
 
+const DEPARTMENT = 'department';
+const EMPLOYEE = 'employee';
+
 const KPITable = ({
     data,
     columns,
@@ -89,7 +92,7 @@ const KPITable = ({
                                   fontWeight: 600,
                               }}
                           >
-                              {evaluatedValue !== '' ? `${evaluatedValue}%` : ''}
+                              {evaluatedValue !== '' ? evaluatedValue : ''}
                           </span>
                           <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
                               <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
@@ -248,7 +251,7 @@ const KPITable = ({
                     <Typography>Định mức giao: <strong>{member.totalAssignedQuota} giờ</strong></Typography>
                     <Typography>Định mức thực tế: <strong>{member.totalActualQuota} giờ</strong></Typography>
                     {member.hasReportLink && (
-                        <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.id); }}>
+                        <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.reportId, EMPLOYEE); }}>
                             <Visibility />
                             <span>Xem báo cáo</span>
                         </Box>
@@ -288,7 +291,7 @@ const KPITable = ({
                         <Typography>Định mức giao: <strong>{dept.assignStandard} giờ</strong></Typography>
                         <Typography>Định mức thực tế: <strong>{dept.actualStandard} giờ</strong></Typography>
                         {dept.hasReportLink && (
-                            <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(dept.reportId); }}>
+                            <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(dept.reportId, DEPARTMENT);}}>
                                 <Visibility />
                                 <span>Xem báo cáo</span>
                             </Box>

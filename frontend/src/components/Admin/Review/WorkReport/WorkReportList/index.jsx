@@ -17,7 +17,7 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, getReportDetailApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
+import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
@@ -155,193 +155,69 @@ export default function WorkReportList() {
         setOpenDeleteModal();
     };
 
-    const handleEditReport = async (reportId) => {
-        try {
-            setLoading(true);
+    const handleEditReport = (reportId, row) => {
+        // Lấy report_type từ row data
+        const reportType = row?.report_type;
 
-            // Gọi API get_detail
-            const params = {
-                login: userInfo.login,
-                id: Number(reportId)
-            };
+        if (!reportType) {
+            toastFail('Không thể xác định loại báo cáo');
+            return;
+        }
 
-            const response = await getReportDetailApi(params);
-
-            const result = response?.data?.result?.RESULT;
-
-            if (result === 'ERROR') {
-                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin báo cáo';
-                toastFail(errorMessage);
-                return;
-            }
-
-            if (result === 'SUCCESS') {
-                const reportDetailData = response?.data?.result?.DATA;
-                const reportType = reportDetailData?.report_type;
-
-
-                // Chuẩn bị dữ liệu để truyền sang màn hình edit
-                const reportData = {
-                    // Thông tin từ API detail
-                    detailData: reportDetailData,
-                    // Mapping công việc (đúng với cấu trúc get_detail)
-                    workData: {
-                        prev_period: reportDetailData?.requests_data?.prev_period || [],
-                        current_period: reportDetailData?.requests_data?.current_period || [],
-                        next_period: reportDetailData?.requests_data?.next_period || []
-                    },
-                    // Dữ liệu KPI từ get_detail (đã có actual_amount và note)
-                    kpiData: reportDetailData?.kpi_data || {},
-                    // Thông tin bổ sung từ response
-                    kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
-                    kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                    // Thêm checkResponseData để tương thích với PersonalPerformanceReport
-                    checkResponseData: {
-                        kpi_data: reportDetailData?.kpi_data || {},
-                        kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
-                        kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                        kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
-                        kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
-                        kpi_management_percent: reportDetailData?.kpi_management_percent || 0
-                    },
-                    // Thông tin form để edit (lấy từ đúng fields trong response)
-                    formData: {
-                        report_id: reportDetailData?.id,
-                        report_type: reportType === 'employee' ? 'personal' : 'department',
-                        report_period_id: reportDetailData?.report_period_id?.id,
-                        employee_id: reportDetailData?.employee_id?.id,
-                        department_id: reportDetailData?.department_id?.id || null,
-                        employee_name: reportDetailData?.employee_id?.name,
-                        employee_code: reportDetailData?.employee_id?.code,
-                        department_name: reportDetailData?.department_id?.name
-                    }
-                };
-
-                // Redirect tới màn hình edit tương ứng với report_type
-                if (reportType === 'employee') {
-                    // Báo cáo cá nhân - redirect tới personal-report với dữ liệu edit
-                    history.push({
-                        pathname: '/request/personal-report',
-                        state: {
-                            reportData: reportData,
-                            isFromEdit: true,
-                            editId: reportId
-                        }
-                    });
-                } else if (reportType === 'department') {
-                    // Báo cáo đơn vị - redirect tới department-report với dữ liệu edit
-                    history.push({
-                        pathname: '/request/department-report',
-                        state: {
-                            reportData: reportData,
-                            isFromEdit: true,
-                            editId: reportId
-                        }
-                    });
-                } else {
-                    toastFail('Loại báo cáo không được hỗ trợ');
+        // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
+        if (reportType === 'employee') {
+            history.push({
+                pathname: '/request/personal-report',
+                state: {
+                    reportId: reportId,
+                    reportType: 'employee',
+                    isFromEdit: true
                 }
-            }
-
-        } catch (error) {
-            toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
-        } finally {
-            setLoading(false);
+            });
+        } else if (reportType === 'department') {
+            history.push({
+                pathname: '/request/department-report',
+                state: {
+                    reportId: reportId,
+                    reportType: 'department',
+                    isFromEdit: true
+                }
+            });
+        } else {
+            toastFail('Loại báo cáo không được hỗ trợ');
         }
     };
 
-    const handleClickRow = async (id, request_id, row) => {
-        try {
-            setLoading(true);
+    const handleClickRow = (id, request_id, row) => {
+        // Lấy report_type từ row data
+        const reportType = row?.report_type;
 
-            // Gọi API get_detail
-            const params = {
-                login: userInfo.login,
-                id: Number(id)
-            };
+        if (!reportType) {
+            toastFail('Không thể xác định loại báo cáo');
+            return;
+        }
 
-            const response = await getReportDetailApi(params);
-
-            const result = response?.data?.result?.RESULT;
-
-            if (result === 'ERROR') {
-                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin báo cáo';
-                toastFail(errorMessage);
-                return;
-            }
-
-            if (result === 'SUCCESS') {
-                const reportDetailData = response?.data?.result?.DATA;
-                const reportType = reportDetailData?.report_type;
-
-
-                // Chuẩn bị dữ liệu để truyền sang màn hình detail
-                const reportData = {
-                    // Thông tin từ API detail
-                    detailData: reportDetailData,
-                    // Mapping công việc (đúng với cấu trúc get_detail)
-                    workData: {
-                        prev_period: reportDetailData?.requests_data?.prev_period || [],
-                        current_period: reportDetailData?.requests_data?.current_period || [],
-                        next_period: reportDetailData?.requests_data?.next_period || []
-                    },
-                    // Dữ liệu KPI từ get_detail (đã có actual_amount và note)
-                    kpiData: reportDetailData?.kpi_data || {},
-                    // Thông tin bổ sung từ response
-                    kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
-                    kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                    // Thêm checkResponseData để tương thích với PersonalPerformanceReport
-                    checkResponseData: {
-                        kpi_data: reportDetailData?.kpi_data || {},
-                        kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
-                        kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
-                        kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
-                        kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
-                        kpi_management_percent: reportDetailData?.kpi_management_percent || 0
-                    },
-                    // Thông tin form để detail (lấy từ đúng fields trong response)
-                    formData: {
-                        report_id: reportDetailData?.id,
-                        report_type: reportType === 'employee' ? 'personal' : 'department',
-                        report_period_id: reportDetailData?.report_period_id?.id,
-                        employee_id: reportDetailData?.employee_id?.id,
-                        department_id: reportDetailData?.department_id?.id || null,
-                        employee_name: reportDetailData?.employee_id?.name,
-                        employee_code: reportDetailData?.employee_id?.code,
-                        department_name: reportDetailData?.department_id?.name
-                    }
-                };
-
-                // Redirect tới màn hình detail tương ứng với report_type
-                if (reportType === 'employee') {
-                    // Báo cáo cá nhân - redirect tới personal-report với dữ liệu detail
-                    history.push({
-                        pathname: '/request/personal-report',
-                        state: {
-                            reportData: reportData,
-                            isFromDetail: true,
-                            detailId: id
-                        }
-                    });
-                } else if (reportType === 'department') {
-                    // Báo cáo đơn vị - redirect tới department-report với dữ liệu detail
-                    history.push({
-                        pathname: '/request/department-report',
-                        state: {
-                            reportData: reportData,
-                            isFromDetail: true,
-                            detailId: id
-                        }
-                    });
-                } else {
-                    toastFail('Loại báo cáo không được hỗ trợ');
+        // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
+        if (reportType === 'employee') {
+            history.push({
+                pathname: '/request/personal-report',
+                state: {
+                    reportId: id,
+                    reportType: 'employee',
+                    isFromDetail: true
                 }
-            }
-
-        } catch (error) {
-            toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
-        } finally {
-            setLoading(false);
+            });
+        } else if (reportType === 'department') {
+            history.push({
+                pathname: '/request/department-report',
+                state: {
+                    reportId: id,
+                    reportType: 'department',
+                    isFromDetail: true
+                }
+            });
+        } else {
+            toastFail('Loại báo cáo không được hỗ trợ');
         }
     };
 
@@ -656,7 +532,6 @@ export default function WorkReportList() {
                         }
 
                     }
-                    console.log('3333333333333333')
                     // Đóng modal trước khi redirect
                     handleCloseCreateModal();
 
