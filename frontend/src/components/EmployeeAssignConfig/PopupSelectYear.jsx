@@ -94,7 +94,7 @@ export default function PopupSelectYear(props) {
             currentDate.setHours(0, 0, 0, 0);
             
             if (deadlineDate < currentDate) {
-                toastFail('Đã quá hạn chỉnh sửa kỳ kế hoạch');
+                toastFail('Đã quá hạn phân bổ chỉ tiêu cá nhân');
                 return;
             }
         }
@@ -293,6 +293,36 @@ export default function PopupSelectYear(props) {
             >
                 <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
                     <SelectWithPagination
+                        name='unit'
+                        error={errors?.unit}
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Chọn đơn vị'
+                        require
+                        labelMarginBottom={12}
+                        filter_conditions={{
+                            hierarchy: true,
+                        }}
+                        apiConfig={{
+                            key: 'hr.department',
+                            method: 'get_contact_department_list',
+                            transformData: (response) => {
+                                const { data = {} } = response;
+                                const dataDepartment = data?.result?.DATA?.records || [];
+                                return convertDataListDescription(dataDepartment);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit,
+                                page,
+                                filter_conditions: {
+                                    keyword: search ? search : '',
+                                    has_child: false
+                                }
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                        }}
+                    />
+                    <SelectWithPagination
                         name='term'
                         error={errors?.term}
                         control={control}
@@ -343,36 +373,6 @@ export default function PopupSelectYear(props) {
                                 };
                             },
                             errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch'
-                        }}
-                    />
-                    <SelectWithPagination
-                        name='unit'
-                        error={errors?.unit}
-                        control={control}
-                        label='Đơn vị'
-                        placeholder='Chọn đơn vị'
-                        require
-                        labelMarginBottom={12}
-                        filter_conditions={{
-                            hierarchy: true,
-                        }}
-                        apiConfig={{
-                            key: 'hr.department',
-                            method: 'get_contact_department_list',
-                            transformData: (response) => {
-                                const { data = {} } = response;
-                                const dataDepartment = data?.result?.DATA?.records || [];
-                                return convertDataListDescription(dataDepartment);
-                            },
-                            buildParams: (page, limit, search) => ({
-                                limit,
-                                page,
-                                filter_conditions: {
-                                    keyword: search ? search : '',
-                                    has_child: false
-                                }
-                            }),
-                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
                         }}
                     />
                 </Box>
