@@ -32,6 +32,11 @@ const HeaderDetail = (props) => {
     cms: 'Mã tờ trình',
     service_desk: 'Mã dịch vụ',
   };
+  const typeWorkParentEnum = {
+    task: 'Mã công việc cha',
+    cms: 'Mã tờ trình cha',
+    service_desk: 'Mã dịch vụ cha',
+  };
 
   const styleCustom = {
     button: {
@@ -63,7 +68,7 @@ const HeaderDetail = (props) => {
   const typeWork =
     dataSource && dataSource?.display_type ? typeWorkEnum[dataSource?.display_type] : '';
   const typeWorkParent =
-    dataSource && dataSource?.parent_id?.id ? typeWorkEnum[dataSource?.type?.code] : '';
+    dataSource && dataSource?.parent_id?.id ? typeWorkParentEnum[dataSource?.parent_id?.type?.code] : '';
   const classes = useStyles();
   const history = useHistory();
   const changePage = (value) => {
