@@ -490,11 +490,13 @@ function* actionGetNextPeriodSaga(action) {
             throw new Error('Không đủ điều kiện tạo báo cáo kỳ sau');
         }
 
-        let nextMonthlyPeriodId = null;
+        let nextMonthlyPeriod = null;
+        let yearlyPeriod = null;
 
         // 3. Check if not last monthly period in current year
         if (monthlyIndex < monthlyRecords.length - 1) {
-            nextMonthlyPeriodId = monthlyRecords[monthlyIndex + 1].id;
+            nextMonthlyPeriod = monthlyRecords[monthlyIndex + 1];
+            yearlyPeriod = yearlyRecords[yearlyIndex];
         } else {
             // 4. If last monthly period, check next yearly period
             if (yearlyIndex >= yearlyRecords.length - 1) {
@@ -502,12 +504,12 @@ function* actionGetNextPeriodSaga(action) {
                 return;
             }
 
-            const nextYearlyPeriodId = yearlyRecords[yearlyIndex + 1].id;
+            yearlyPeriod = yearlyRecords[yearlyIndex + 1];
             
             // 5. Get monthly periods for next yearly period
             const nextMonthlyResponse = yield call(getMonthlyPeriodListApi, {
                 login,
-                params: { yearly_period_id: nextYearlyPeriodId }
+                params: { yearly_period_id: yearlyPeriod?.id }
             });
             
             if (nextMonthlyResponse?.status !== 200 || nextMonthlyResponse?.data?.result?.RESULT !== 'SUCCESS') {
@@ -520,10 +522,10 @@ function* actionGetNextPeriodSaga(action) {
                 return;
             }
 
-            nextMonthlyPeriodId = nextMonthlyRecords[0].id;
+            nextMonthlyPeriod = nextMonthlyRecords[0];
         }
 
-        callback && callback(nextMonthlyPeriodId);
+        callback && callback(nextMonthlyPeriod, yearlyPeriod);
     } catch (error) {
         console.error('Get next period error:', error);
         errorCallback && errorCallback(error.message || 'Có lỗi xảy ra');

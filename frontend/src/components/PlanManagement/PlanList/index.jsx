@@ -274,12 +274,12 @@ export default function PlanList() {
                 limit,
                 page,
             },
-            callback: async (nextMonthlyPeriodId) => {
+            callback: async (nextMonthlyPeriod, yearlyPeriod) => {
                 const checkParams = {
                     login: userInfo.login,
                     params: {
                         department_id: row?.department_id?.id,
-                        monthly_period_id: nextMonthlyPeriodId,
+                        monthly_period_id: nextMonthlyPeriod?.id,
                     }
                 };
 
@@ -303,17 +303,15 @@ export default function PlanList() {
                             ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
                             : rawDeptName;
                         const departmentCode = row?.department_id?.code || '';
-                        const monthlyPeriodName = row?.monthly_period_id?.description || '';
-                        const yearlyPeriodName = row?.yearly_period_id?.description || '';
                         
                         const queryString = new URLSearchParams({
                             department_id: row?.department_id?.id,
-                            monthly_period_id: nextMonthlyPeriodId,
+                            monthly_period_id: nextMonthlyPeriod?.id,
                             department_name: departmentName,
                             department_code: departmentCode,
                             plan_time: planTime,
-                            monthly_period_name: monthlyPeriodName,
-                            yearly_period_name: yearlyPeriodName,
+                            monthly_period_name: nextMonthlyPeriod?.description,
+                            yearly_period_name: yearlyPeriod?.description,
                         }).toString();
                         
                         history.push({
