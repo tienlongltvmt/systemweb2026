@@ -718,7 +718,7 @@ class KPIReportMonthMain(models.Model):
                     'target_amount': kpi_item.target_amount,
                     'assign_amount': kpi_item.assign_amount,
                     'system_amount': kpi_item.system_amount,
-                    'progress': kpi_progress_detail.get(kpi_item.kpi_id.id),
+                    'progress': kpi_progress_detail.get(kpi_item.kpi_id.id, 0),
                     'completion_rate': kpi_item.completion_rate,
                     'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
                     'actual_amount': kpi_item.actual_amount,
@@ -1020,7 +1020,7 @@ class KPIReportMonthMain(models.Model):
                                  request_ids, report_period_id):
         if not kpi_ids or (
                 not user_id and not department_id) or not request_ids or not report_period_id:
-            return 0
+            return {}
         assign_target_item_domain = [('request_id', 'in', request_ids),
                                      ('kpi_assign_target_id.state', '=',
                                       'active'),
@@ -1051,11 +1051,11 @@ class KPIReportMonthMain(models.Model):
         for kpi in kpi_ids:
             kpi_progress = 0
             if kpi in kpi_total_progress:
-                kpi_total_progress = kpi_total_progress[kpi].get(
+                total_progress = kpi_total_progress[kpi].get(
                     'total_progress', 0)
                 kpi_request_count = kpi_total_progress[kpi].get('count', 1)
                 if kpi_request_count != 0:
-                    kpi_progress = round(kpi_total_progress / kpi_request_count,
+                    kpi_progress = round(total_progress / kpi_request_count,
                                          2)
             kpi_progress_detail[kpi] = kpi_progress
         return kpi_progress_detail
