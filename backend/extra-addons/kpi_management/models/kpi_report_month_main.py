@@ -805,12 +805,12 @@ class KPIReportMonthMain(models.Model):
             request_id = request_progress.get('request_id', False)
             progress = request_progress.get('progress', 0)
             if request_id in existing_request_items:
-                existing_request_items[request_id].write(progress)
+                existing_request_items[request_id].write({'request_progress': progress})
         for kpi_request_progress in kpi_requests_progress:
             kpi_id = kpi_request_progress.get('kpi_id', False)
             progress = kpi_request_progress.get('progress', 0)
             if kpi_id in existing_kpi_items:
-                existing_kpi_items[kpi_id].write(progress)
+                existing_kpi_items[kpi_id].write({'request_progress': progress})
         return self.id
 
     def action_cancel(self):
