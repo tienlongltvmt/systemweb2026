@@ -100,7 +100,7 @@ class RequestRequest(models.Model):
 
     def write(self, vals):
         res = super(RequestRequest, self).write(vals)
-        if 'status' in vals or 'flag_closed_change_status' in vals:
+        if 'status' in vals or 'flag_closed_change_status' in vals or 'stage_id' in vals:
             for request in self:
                 if request.status == 'closed' and request.flag_closed_change_status not in [
                     'refuse_request_request', 'save_request_request',
