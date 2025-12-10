@@ -512,7 +512,7 @@ export default makeStyles((theme) => ({
         background: "#005FAF",
         borderRadius: "2px",
     },
-    noticeGroup: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 0", position: "relative" },
+    noticeGroup: { display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 0 8px 0", position: "relative" },
     mainPostImageLink: { cursor: "pointer" },
     postImgItemLink: { cursor: "pointer" },
 
@@ -666,7 +666,7 @@ export default makeStyles((theme) => ({
         heading2: { fontSize: "24px" },
         postItemGroup: { paddingBottom: "16px" },
 
-        dashboardCardBirthdayGroup: { width: "100%" },
+        // dashboardCardBirthdayGroup: { width: "100%" },
         titleThanksGroup: { color: "#151515", fontSize: "16px", fontStyle: "normal", lineHeight: "150%", fontWeight: 400 },
         contentThanksGroup: { color: "#151515", fontSize: "16px", fontStyle: "normal", lineHeight: "150%", fontWeight: 400 },
 
@@ -676,11 +676,10 @@ export default makeStyles((theme) => ({
         dashboardCardAdvertiseContainer: { padding: "24px" },
         dashboardCardImage: {
             width: "auto",
-            height: "374px",
             borderRadius: "24px",
             backgroundSize: "cover",
             backgroundPosition: "center",
-            "& > img": { width: "648px", height: "374px", backgroundSize: "cover", backgroundPosition: "center" },
+            "& > img": { width: "648px", backgroundSize: "cover", backgroundPosition: "center" },
         },
         workGroup: { gap: "24px" },
         workItem: {
@@ -691,8 +690,8 @@ export default makeStyles((theme) => ({
             flexDirection: "column-reverse",
             gap: "8px",
         },
-        dashboardCardWork: { flexDirection: "column", gap: "24px" },
-        dashboardCardWorkGroup: { gap: "24px", width: "100%" },
+        dashboardCardWork: {  gap: "24px" },
+        dashboardCardWorkGroup: { gap: "24px",  },
         dashboardCardThanksGroup: { padding: "16px", height: "112px", "& > div": { gap: "16px" } },
         imgCardThanksGroup: { width: "80px", height: "80px" },
         dashboardCardBirthdayCard: { width: "100%" },
