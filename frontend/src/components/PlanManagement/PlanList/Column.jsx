@@ -102,6 +102,18 @@ export const columns = (
                         onClick={() => handleDeletePlan(row)}
                         isDisabled={isDisabled}
                     />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
+                    />
                 </Box>
             );
         },

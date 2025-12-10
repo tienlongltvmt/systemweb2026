@@ -660,11 +660,8 @@ export default function RequestAssignList() {
                                                     yearly_period_id: nextYearlyPeriodId,
                                                 },
                                             },
-                                            (nextMonthlyPeriodList) => {
-                                                if (
-                                                    !nextMonthlyPeriodList?.records ||
-                                                    nextMonthlyPeriodList.records.length === 0
-                                                ) {
+                                            (nextMonthlyPeriodList, error) => {
+                                                if (error || !nextMonthlyPeriodList?.records || nextMonthlyPeriodList.records.length === 0) {
                                                     toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
                                                     return;
                                                 }

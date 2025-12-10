@@ -192,3 +192,46 @@ export const confirmEmployeeAssignActionFailed = (error) => ({
     },
 });
 
+export const getYearlyPeriodListAction = (params, callback) => ({
+    type: employeeAssignConfigTypes.FETCH_YEARLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getYearlyPeriodListSuccess = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_YEARLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getYearlyPeriodListFailed = (error) => ({
+    type: employeeAssignConfigTypes.FETCH_YEARLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getMonthlyPeriodListAction = (params, callback) => ({
+    type: employeeAssignConfigTypes.FETCH_MONTHLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getMonthlyPeriodListSuccess = (params) => ({
+    type: employeeAssignConfigTypes.FETCH_MONTHLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const getMonthlyPeriodListFailed = (error) => ({
+    type: employeeAssignConfigTypes.FETCH_MONTHLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});

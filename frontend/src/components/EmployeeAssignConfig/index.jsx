@@ -11,6 +11,8 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     deleteEmployeeAssignAction,
     getEmployeeAssignListAction,
+    getYearlyPeriodListAction,
+    getMonthlyPeriodListAction,
 } from '@services/actions/employeeAssignConfig';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
@@ -232,12 +234,82 @@ export default function EmployeeAssignConfigList() {
         }
     };
 
-    const handleClickCreateNewPeriod = async (event) => {
+    const handleClickCreateNewPeriod = (event) => {
         const departmentId = event.department_id?.id || '';
-        const monthlyPeriodId = (event.monthly_period_id?.id || 0) + 1;
+        const currentMonthlyPeriodId = event.monthly_period_id?.id || '';
         const departmentName = event.department_id?.name || '';
         const yearlyPeriodId = event.yearly_period_id?.id || '';
 
+        dispatch(getYearlyPeriodListAction(
+            { login: userInfo?.login, params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    } },
+            (yearlyPeriods, error) => {
+                if (error || !yearlyPeriods) {
+                    toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                    return;
+                }
+
+                const yearlyIndex = yearlyPeriods.findIndex(p => p.id === yearlyPeriodId);
+                if (yearlyIndex === -1) {
+                    toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                    return;
+                }
+
+                dispatch(getMonthlyPeriodListAction(
+                    { login: userInfo?.login, params: { yearly_period_id: yearlyPeriodId } },
+                    (monthlyPeriods, error) => {
+                        if (error || !monthlyPeriods) {
+                            toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                            return;
+                        }
+
+                        const monthlyIndex = monthlyPeriods.findIndex(p => p.id === currentMonthlyPeriodId);
+                        if (monthlyIndex === -1) {
+                            toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                            return;
+                        }
+
+                        let nextMonthlyPeriodId;
+                        let nextYearlyPeriodId = yearlyPeriodId;
+
+                        if (monthlyIndex < monthlyPeriods.length - 1) {
+                            nextMonthlyPeriodId = monthlyPeriods[monthlyIndex + 1].id;
+                        } else {
+                            if (yearlyIndex === yearlyPeriods.length - 1) {
+                                toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                                return;
+                            }
+
+                            nextYearlyPeriodId = yearlyPeriods[yearlyIndex + 1].id;
+                            dispatch(getMonthlyPeriodListAction(
+                                { login: userInfo?.login, params: { yearly_period_id: nextYearlyPeriodId } },
+                                (nextMonthlyPeriods, error) => {
+                                    if (error || !nextMonthlyPeriods || nextMonthlyPeriods.length === 0) {
+                                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                                        return;
+                                    }
+
+                                    nextMonthlyPeriodId = nextMonthlyPeriods[0].id;
+                                    checkAndNavigate(departmentId, nextMonthlyPeriodId, departmentName, nextYearlyPeriodId);
+                                }
+                            ));
+                            return;
+                        }
+
+                        checkAndNavigate(departmentId, nextMonthlyPeriodId, departmentName, nextYearlyPeriodId);
+                    }
+                ));
+            }
+        ));
+    };
+
+    const checkAndNavigate = async (departmentId, monthlyPeriodId, departmentName, yearlyPeriodId) => {
         try {
             const response = await checkCreateEmployeeAssignApi({
                 login: userInfo?.login,
@@ -272,7 +344,6 @@ export default function EmployeeAssignConfigList() {
                 toastFail('Không đủ điều kiện tạo bản ghi kỳ sau');
             }
         } catch (error) {
-            console.error('Error:', error);
             toastFail('Không đủ điều kiện tạo bản ghi kỳ sau');
         }
     };

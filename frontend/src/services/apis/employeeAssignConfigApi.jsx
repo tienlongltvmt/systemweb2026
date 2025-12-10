@@ -52,3 +52,11 @@ export const confirmEmployeeAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_CONFIRM_EMPLOYEE_ASSIGN, data);
 };
 
+
+export const getYearlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', 'https://myewh-api-dev.eurowindow-holding.com/api/v2/common/kpi.masterdata.yearly.period/get_list', data);
+};
+
+export const getMonthlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', 'https://myewh-api-dev.eurowindow-holding.com/api/v2/common/kpi.masterdata.monthly.period/get_list', data);
+};
