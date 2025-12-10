@@ -18,3 +18,5 @@ class KPIReportKPIMonthItem(models.Model):
     assign_amount = fields.Float('Giá trị giao')
     system_amount = fields.Float('Giá trị hệ thống')
     note = fields.Char('Giải trình')
+    request_progress = fields.Float(
+        string="Tiến độ công việc (tại thời điểm xác nhận báo cáo)", default=0)
