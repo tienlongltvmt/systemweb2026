@@ -53,7 +53,7 @@ const NewsPageComponent = () => {
     }, []);
 
     return (
-        <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
+        <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 80px 0 80px'}>
             <LoadingHelper openDialog={loading} />
             <div className='page-layout' ref={ref}>
                 <div className='main-content'>

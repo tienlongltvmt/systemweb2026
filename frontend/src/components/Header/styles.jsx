@@ -27,7 +27,7 @@ export default makeStyles((theme) => ({
         justifyContent: 'space-between',
         background: colors.white,
         borderTopLeftRadius: 24,
-        height: 100,
+        height: 80,
         padding: '0 60px',
     },
     boxProfile: {
@@ -93,7 +93,7 @@ export default makeStyles((theme) => ({
         width: `calc(100% - ${drawerWidth}px)`,
         background: colors.brandMainC1000,
         boxShadow: 'none',
-        height: 100,
+        height: 80,
     },
     closeAppbar: {
         width: 'calc(100% - 103px) !important',
@@ -190,7 +190,7 @@ export default makeStyles((theme) => ({
         ...theme.mixins.toolbar,
         paddingTop: 28,
         paddingLeft: 28,
-        paddingBottom: 60,
+        paddingBottom: 28,
         '@media (max-width: 1025px)': {
           paddingTop: 20,
           paddingLeft: 20,
@@ -212,7 +212,7 @@ export default makeStyles((theme) => ({
       lineHeight: '140%',
       marginLeft: 28,
       marginBottom: 13,
-      marginTop: 60
+    //   marginTop: 60
     },
     menuLeftMain: {
       '& >div:last-child .MuiListItem-root': {
