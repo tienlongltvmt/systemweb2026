@@ -297,8 +297,8 @@
                                 <td style="vertical-align: top; width: 70%;">
                                     <table style="width: 100%;">
                                         <tr>
-                                            <td class="text-bold" width="40%">NỘI DUNG TRÌNH DUYỆT</td>
-                                            <td class="text-bold" width="60%">: <span t-field="o.name_request"/></td>
+                                            <td class="text-bold" width="45%">NỘI DUNG TRÌNH DUYỆT</td>
+                                            <td class="text-bold" width="55%">: <span t-field="o.name_request"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-bold">NGÀY TRÌNH</td>
@@ -328,7 +328,7 @@
                     </div>
 
                     <!-- Approval Content -->
-                    <div class="border-full msgr-session" style="height: 150pt;">
+                    <div class="border-full msgr-session" style="height: 600pt;">
 <!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
 <!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
