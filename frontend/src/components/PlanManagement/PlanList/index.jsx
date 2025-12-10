@@ -12,6 +12,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     deletePlanAction,
     getPlanListAction,
+    getNextPeriodAction,
 } from '@services/actions/planList';
 import { LoadingHelper } from '@helpers/index';
 import './index.scss';
@@ -24,6 +25,8 @@ import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { getYearMonthFromPlanning, getYearMonthFromTermAndPlan } from '../helper';
 import { convertDataList } from '@constants/shared';
+import { checkCreatePlanApi, createNewVersionPlanApi } from '@services/apis/planListApi';
+import { toastFail, toastSuccess } from '@commons/utils';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -188,9 +191,151 @@ export default function PlanList() {
         setOpenDeletePlanModal();
     };
 
-    const handleClickUpgrade = () => {};
+    const handleClickUpgrade = async (row) => {
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: row?.department_id?.id,
+                monthly_period_id: row?.monthly_period_id?.id,
+            }
+        };
+
+        try {
+            const response = await checkCreatePlanApi(params);
+            const result = response?.data?.result;
+
+            if (result?.RESULT === 'ERROR') {
+                toastFail(result?.MESSAGE || 'Có lỗi xảy ra');
+                return;
+            }
+
+            const apiData = result?.DATA;
+            const caseNum = apiData?.case;
+            const caseType = apiData?.case_type;
+
+            if (caseNum === 2 && caseType === 'can_upgrade') {
+                const currentVersionData = apiData?.current_version_data;
+                
+                if (!currentVersionData) {
+                    toastFail('Không tìm thấy thông tin phiên bản hiện tại');
+                    return;
+                }
+
+                const oldVersion = currentVersionData.version || '';
+                let newVersion = oldVersion;
+                
+                const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
+                if (versionMatch) {
+                    const prefix = versionMatch[1];
+                    const number = parseInt(versionMatch[2]);
+                    newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`;
+                }
+
+                const upgradeParams = {
+                    login: userInfo.login,
+                    id: currentVersionData.id,
+                    params: {
+                        code: currentVersionData.code,
+                        name: currentVersionData.name,
+                        version: newVersion
+                    }
+                };
+
+                const upgradeResponse = await createNewVersionPlanApi(upgradeParams);
+                
+                if (upgradeResponse?.data?.result?.RESULT === 'SUCCESS') {
+                    const newPlanId = upgradeResponse?.data?.result?.DATA?.record?.id;
+                    toastSuccess('Tạo phiên bản mới thành công!');
+                    
+                    if (newPlanId) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createPlanConfig}/${newPlanId}`,
+                            state: { componentType: COMPONENT_TYPE.EDIT }
+                        });
+                    }
+                } else {
+                    toastFail('Tạo phiên bản mới thất bại!');
+                }
+            } else {
+                toastFail('Không thể nâng cấp kế hoạch này');
+            }
+        } catch (error) {
+            console.error('Upgrade error:', error);
+            toastFail('Có lỗi xảy ra khi nâng cấp kế hoạch');
+        }
+    };
     
-    const handleClickCreateNewPeriod = () => {};
+    const handleClickCreateNewPeriod = (row) => {
+        const getNextPeriodParams = {
+            params: {
+                login: userInfo.login,
+                yearly_period_id: row?.yearly_period_id?.id,
+                monthly_period_id: row?.monthly_period_id?.id,
+                limit,
+                page,
+            },
+            callback: async (nextMonthlyPeriodId) => {
+                const checkParams = {
+                    login: userInfo.login,
+                    params: {
+                        department_id: row?.department_id?.id,
+                        monthly_period_id: nextMonthlyPeriodId,
+                    }
+                };
+
+                try {
+                    const response = await checkCreatePlanApi(checkParams);
+                    const result = response?.data?.result;
+
+                    if (result?.RESULT === 'ERROR') {
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        return;
+                    }
+
+                    const apiData = result?.DATA;
+                    const caseNum = apiData?.case;
+                    const caseType = apiData?.case_type;
+
+                    if (caseNum === 3 && caseType === 'create') {
+                        const planTime = row?.monthly_period_id?.description || '';
+                        const rawDeptName = row?.department_id?.name || '';
+                        const departmentName = rawDeptName.includes(' - ') 
+                            ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
+                            : rawDeptName;
+                        const departmentCode = row?.department_id?.code || '';
+                        const monthlyPeriodName = row?.monthly_period_id?.description || '';
+                        const yearlyPeriodName = row?.yearly_period_id?.description || '';
+                        
+                        const queryString = new URLSearchParams({
+                            department_id: row?.department_id?.id,
+                            monthly_period_id: nextMonthlyPeriodId,
+                            department_name: departmentName,
+                            department_code: departmentCode,
+                            plan_time: planTime,
+                            monthly_period_name: monthlyPeriodName,
+                            yearly_period_name: yearlyPeriodName,
+                        }).toString();
+                        
+                        history.push({
+                            pathname: PATH_ROUTE.createPlanConfig,
+                            search: `?${queryString}`,
+                            state: { componentType: COMPONENT_TYPE.CREATE }
+                        });
+                    } else {
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                    }
+                } catch (error) {
+                    console.error('Create new period error:', error);
+                    toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                }
+            },
+            errorCallback: (errorMessage) => {
+                toastFail(errorMessage);
+            }
+        };
+
+        dispatch(getNextPeriodAction(getNextPeriodParams));
+    };
 
     const cols = useMemo(() => columns(
         clickDeleteButton,
