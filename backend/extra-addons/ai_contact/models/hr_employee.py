@@ -319,8 +319,11 @@ class HrEmployee(models.Model):
             filter_conditions = {}
         domain = []
         keyword = filter_conditions.get('keyword')
+        user_id = filter_conditions.get('user_id', False)
         if keyword is not None:
             domain.extend(['|', ('name', 'ilike', keyword), ('work_email', 'ilike', keyword)])
+        if user_id:
+            domain.extend(['|', ('user_id', '=', user_id), ('parent_id.user_id', '=', user_id)])
         return domain
 
     def get_list(self, filter_conditions=None, limit=20, page=1, sort='name asc'):
