@@ -33,6 +33,7 @@ import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
+import { toastFail } from '@commons/utils';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';
@@ -154,6 +155,8 @@ export default function TargetList() {
         // Callback sau khi call API thành công
         const callback = (responseData) => {
             let caseCheck = responseData.case;
+            const serviceIdStr = service_ids.join(',');
+            const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
 
             switch(caseCheck){
                 case 1:
@@ -177,8 +180,6 @@ export default function TargetList() {
                 case 3:
                     // Xóa draft cũ từ localStorage trước khi navigate đến màn create
                     // service_ids là mảng từ popup, join thành string cho URL
-                    const serviceIdStr = service_ids.join(',');
-                    const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
                     } catch (error) {
@@ -414,7 +415,96 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
+    const handleClickUpgrade = (event) => {
+        const department_id = event.department_id?.id;
+        const yearly_period_id = event.yearly_period_id?.id;
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                yearly_period_id: yearly_period_id,
+            },
+        };
+
+        const callback = (responseData) => {
+            if (responseData.case === 2 && responseData.current_version_data) {
+                const upgradeData = {
+                    login: userInfo.login,
+                    params: {
+                        record_id: responseData.current_version_data.id,
+                        edit_type: 'upgrade',
+                    },
+                };
+                handleCreateNewVersion(upgradeData);
+            } else {
+                toastFail('Không đủ điều kiện nâng cấp');
+            }
+        };
+
+        dispatch(checkCreateObjective({ params, callback }));
+    };
+
+    const handleClickCreateNewPeriod = (event) => {
+        console.log(event);
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id + 1;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const service_ids = event.service_ids;
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                yearly_period_id: yearly_period_id,
+            },
+        };
+
+        const callback = (responseData) => {
+            if (responseData.case === 3) {
+                const serviceIdStr = service_ids.join(',');
+                const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
+                
+                try {
+                    localStorage.removeItem(draftKey);
+                } catch (error) {
+                    console.error('Error clearing draft:', error);
+                }
+                
+                history.push({
+                    pathname: `${PATH_ROUTE.createTarget}/null`,
+                    search: `?service_id=${serviceIdStr}&yearly_period_id=${yearly_period_id}&department_id=${department_id}`,
+                    state: {
+                        componentType: COMPONENT_TYPE.CREATE,
+                        departmentInfo: {
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                        },
+                    },
+                });
+            } else {
+                toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
+            }
+        };
+
+        dispatch(checkCreateObjective({ params, callback }));
+    };
+
+    const cols = React.useMemo(() => columns(
+        clickDeleteButton,
+        targetList,
+        handleEditTargets,
+        handleClickVersion,
+        submissionCode,
+        handleClickUpgrade,
+        handleClickCreateNewPeriod
+    ), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
