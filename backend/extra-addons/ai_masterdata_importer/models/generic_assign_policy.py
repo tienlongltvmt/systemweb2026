@@ -544,7 +544,7 @@ class GenericAssignPolicy(models.Model):
             # Khi nao thay doi logic ham _constraint_unique_assignment_rule() thi sua ca doan duoi day
             if admin:
                 # Check assignment rule when admin = true
-                existed_admin_rule = self.search([('admin', '=', True),
+                existed_admin_rule =  self.env['generic.assign.policy.rule'].search([('admin', '=', True),
                                                   ('department_id', '=', department_obj.id)
                                                   ], limit=1)
                 if existed_admin_rule:

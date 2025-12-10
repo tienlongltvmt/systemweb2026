@@ -249,3 +249,23 @@ export const updateTaskDialogFailed = (error) => ({
         error,
     },
 });
+
+export const updateLatestKpiEmployee = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const updateLatestKpiEmployeeSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const updateLatestKpiEmployeeFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_FAILED,
+    payload: {
+        error,
+    },
+});
