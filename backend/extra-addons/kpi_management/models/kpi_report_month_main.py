@@ -150,13 +150,19 @@ class KPIReportMonthMain(models.Model):
                                          employee.department_id.id,
                                          requests_data.get('request_ids', []),
                                          report_period_id)
+            kpi_personal_percent = 0
+            kpi_management_percent = 0
+            if len(kpi_data.get('personal', [])) > 0:
+                kpi_personal_percent = 20
+            if len(kpi_data.get('management', [])) > 0:
+                kpi_management_percent = 25
             data = {
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
                 'kpi_assign_employee_id': assign_employee.id,
-                'kpi_personal_percent': 10,
-                'kpi_management_percent': 10,
-                'kpi_professional_percent': 80,
+                'kpi_personal_percent': kpi_personal_percent,
+                'kpi_management_percent': kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
             }
@@ -328,14 +334,17 @@ class KPIReportMonthMain(models.Model):
                 [('kpi_category_id.category_type', '=', 'management')])
             for kpi in management_kpi_records:
                 management_kpi_data.append(self.prepare_kpi_data(kpi))
+            kpi_management_percent = 0
+            if len(management_kpi_data) > 0:
+                kpi_management_percent = 25
             data = {
                 'case': 3,
                 'case_type': case_type,
                 'employee_reports_summary': employee_reports_summary,
                 'child_department_report_summary': child_department_report_summary,
-                'kpi_personal_percent': 10,
-                'kpi_management_percent': 10,
-                'kpi_professional_percent': 80,
+                'kpi_personal_percent': 0,
+                'kpi_management_percent': kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent,
                 'requests_data': {
                     'prev_period': prev_period_requests,
                     'current_period': current_period_requests,
@@ -741,9 +750,15 @@ class KPIReportMonthMain(models.Model):
             "personal": personal_kpi_data,
             "management": management_kpi_data,
         }
-        data['kpi_personal_percent'] = 10
-        data['kpi_management_percent'] = 10
-        data['kpi_professional_percent'] = 80
+        kpi_personal_percent = 0
+        kpi_management_percent = 0
+        if len(personal_kpi_data) > 0:
+            kpi_personal_percent = 20
+        if len(management_kpi_data) > 0:
+            kpi_management_percent = 25
+        data['kpi_personal_percent'] = kpi_personal_percent
+        data['kpi_management_percent'] = kpi_management_percent
+        data['kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
