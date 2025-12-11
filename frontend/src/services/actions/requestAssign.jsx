@@ -257,6 +257,14 @@ export const getYearlyPeriodList = (params, callback) => ({
         callback,
     },
 });
+
+export const updateLatestKpiEmployee = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE,
+    payload: {
+        params,
+        callback,
+    },
+});
 export const getYearlyPeriodListSuccess = (data) => ({
     type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_SUCCESS,
     payload: {
@@ -305,6 +313,18 @@ export const getReportPeriodListSuccess = (data) => ({
 });
 export const getReportPeriodListFailed = (error) => ({
     type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+export const updateLatestKpiEmployeeSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const updateLatestKpiEmployeeFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_FAILED,
     payload: {
         error,
     },

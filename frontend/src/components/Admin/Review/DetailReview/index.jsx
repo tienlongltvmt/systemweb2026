@@ -614,6 +614,7 @@ export default function DetailReview() {
     const renderRequest = (request, level = 0) => {
         const isExpanded = expandedItems[request.id];
         const hasChildren = request.children && request.children.length > 0;
+        const hasNoParent = !request?.parent?.id;
 
         const today = new Date();
         today.setHours(0, 0, 0, 0);
@@ -725,7 +726,7 @@ export default function DetailReview() {
                         >
                             {!hasChildren && request.expect_work_result}
                         </Box>
-                        {mode !== 'detail' && hasChildren && !selectedStaff?.value && (
+                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{

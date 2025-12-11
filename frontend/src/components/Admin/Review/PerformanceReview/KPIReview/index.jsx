@@ -23,6 +23,7 @@ import TypographySystem from '@newCommon/Typography';
 import icons from '@assets/icon';
 import { deletePerformanceApi } from '@services/apis/performanceReview';
 import CommonDialog from '@newCommon/Dialog';
+import ViewInfo from './ViewInfo';
 
 // Hàm chuyển đổi dữ liệu từ API sang cấu trúc của component
 const transformKPIData = (apiData) => {
@@ -250,6 +251,8 @@ const KPIReview = () => {
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
     const uId = userInfo?.uid;
+    const DEPARTMENT_TYPE = 'department';
+    const EMPLOYEE_TYPE = 'employee';
 
     // Expand tất cả tree khi data được load
     useEffect(() => {
@@ -806,7 +809,6 @@ const KPIReview = () => {
     // Hàm validation
     const validateEvaluationData = () => {
         const fieldNames = getAllFieldNames();
-        let hasValidRecord = false;
         let firstErrorField = null;
         let firstErrorMessage = '';
         
@@ -831,7 +833,6 @@ const KPIReview = () => {
             }
             
             // Xử lý empty string: nếu là empty string thì coi như không có giá trị
-            // Nhưng chỉ khi thực sự là empty string, không phải khi đã có giá trị
             if (evaluatedValue === '') {
                 evaluatedValue = undefined;
             }
@@ -866,54 +867,30 @@ const KPIReview = () => {
                 }
             }
             
-            // Nếu nhập một trong hai thì phải nhập cả hai
-            if (hasValue || hasNote) {
-                let hasError = false;
-                if (!hasValue) {
-                    setError(field.evaluatedValue, {
-                        type: 'manual',
-                        message: 'Vui lòng nhập giá trị đánh giá'
-                    });
-                    hasError = true;
-                    if (!firstErrorField) {
-                        firstErrorField = field.evaluatedValue;
-                        firstErrorMessage = 'Vui lòng nhập giá trị đánh giá';
-                    }
-                }
-                if (!hasNote) {
-                    setError(field.evaluatedNote, {
-                        type: 'manual',
-                        message: 'Vui lòng nhập nội dung đánh giá'
-                    });
-                    hasError = true;
-                    if (!firstErrorField) {
-                        firstErrorField = field.evaluatedNote;
-                        firstErrorMessage = 'Vui lòng nhập nội dung đánh giá';
-                    }
-                }
-                if (hasError) {
-                    return false;
-                }
-                // Có cả hai thì đây là record hợp lệ
-                hasValidRecord = true;
-            }
-        }
-
-        // Kiểm tra có ít nhất 1 record được nhập
-        if (!hasValidRecord) {
-            if (fieldNames.length > 0) {
-                const firstField = fieldNames[0];
-                setError(firstField.evaluatedValue, {
+            // Rule: Nếu nhập một trong hai thì phải nhập cả hai
+            // Có thể để trống cả 2 field, nhưng nếu đã nhập một thì phải nhập cả hai
+            if (hasValue && !hasNote) {
+                setError(field.evaluatedNote, {
                     type: 'manual',
-                    message: ''
+                    message: 'Vui lòng nhập nội dung đánh giá'
                 });
-                setError(firstField.evaluatedNote, {
-                    type: 'manual',
-                    message: ''
-                });
-                toastFail('Vui lòng nhập giá trị và nội dung đánh giá');
+                if (!firstErrorField) {
+                    firstErrorField = field.evaluatedNote;
+                    firstErrorMessage = 'Vui lòng nhập nội dung đánh giá';
+                }
+                return false;
             }
-            return false;
+            if (hasNote && !hasValue) {
+                setError(field.evaluatedValue, {
+                    type: 'manual',
+                    message: 'Vui lòng nhập giá trị đánh giá'
+                });
+                if (!firstErrorField) {
+                    firstErrorField = field.evaluatedValue;
+                    firstErrorMessage = 'Vui lòng nhập giá trị đánh giá';
+                }
+                return false;
+            }
         }
 
         return true;
@@ -928,13 +905,26 @@ const KPIReview = () => {
         await submitNextRound();
     };
     
-    const handleViewReport = (id) => {
-        history.push({
-            pathname: `${PATH_ROUTE.departmentReport}`,
-            state: {
-                detailId: id
-            }
-        });
+    const handleViewReport = (id, type) => {
+        if (type === DEPARTMENT_TYPE) {
+            history.push({
+                pathname: `${PATH_ROUTE.departmentReport}`,
+                state: {
+                    reportId: id,
+                    isFromDetail: true
+                }
+            });
+        }
+        
+        if (type === EMPLOYEE_TYPE) {
+            history.push({
+                pathname: `${PATH_ROUTE.personalReport}`,
+                state: {
+                    reportId: id,
+                    isFromDetail: true
+                }
+            });
+        }
     }
 
     const getSubmitButtonText = () => {
@@ -1103,6 +1093,8 @@ const KPIReview = () => {
                         />
                     </Box>
                 </Box>
+
+                <ViewInfo dataSrc={kpiReviewData} />
 
                 {data && (
                     <KPITable

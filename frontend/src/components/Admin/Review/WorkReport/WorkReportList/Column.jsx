@@ -22,7 +22,7 @@ export const columns = (
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
-                handleEditReport(event.id);
+                handleEditReport(event.id, event);
             };
 
             const handleDelete = (event) => {

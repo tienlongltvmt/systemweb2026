@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -33,7 +33,7 @@ const TABLE_HEADERS = [
     { 
         key: 'deadline',
         label: 'Deadline', 
-        width: '120px',
+        width: '170px',
         align: 'left',
         dataKey: 'deadline',
         hasInput: false
@@ -299,117 +299,107 @@ export default function PersonalReport() {
     };
 
     useEffect(() => {
+        const fetchReportDetail = async (reportId) => {
+            try {
+                setLoading(true);
+                const userInfo = getUserInfoAruze();
+                const params = {
+                    login: userInfo.login,
+                    id: Number(reportId)
+                };
+
+                const response = await getReportDetailApi(params);
+                const result = response?.data?.result?.RESULT;
+
+                if (result === 'ERROR') {
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra khi lấy thông tin báo cáo';
+                    toastFail(errorMessage);
+                    history.replace('/request/work-report-list');
+                    return null;
+                }
+
+                if (result === 'SUCCESS') {
+                    const reportDetailData = response?.data?.result?.DATA;
+                    const reportType = reportDetailData?.report_type;
+
+                    // Chuẩn bị dữ liệu để truyền vào component
+                    const reportData = {
+                        detailData: reportDetailData,
+                        workData: {
+                            prev_period: reportDetailData?.requests_data?.prev_period || [],
+                            current_period: reportDetailData?.requests_data?.current_period || [],
+                            next_period: reportDetailData?.requests_data?.next_period || []
+                        },
+                        kpiData: reportDetailData?.kpi_data || {},
+                        kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                        kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                        checkResponseData: {
+                            kpi_data: reportDetailData?.kpi_data || {},
+                            kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                            kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                            kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
+                            kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
+                            kpi_management_percent: reportDetailData?.kpi_management_percent || 0
+                        },
+                        formData: {
+                            report_id: reportDetailData?.id,
+                            report_type: reportType === 'employee' ? 'personal' : 'department',
+                            report_period_id: reportDetailData?.report_period_id?.id,
+                            employee_id: reportDetailData?.employee_id?.id,
+                            department_id: reportDetailData?.department_id?.id || null,
+                            employee_name: reportDetailData?.employee_id?.name,
+                            employee_code: reportDetailData?.employee_id?.code,
+                            department_name: reportDetailData?.department_id?.name,
+                            state: reportDetailData?.state
+                        }
+                    };
+
+                    return reportData;
+                }
+            } catch (error) {
+                toastFail('Đã có lỗi xảy ra khi lấy thông tin báo cáo');
+                history.replace('/request/work-report-list');
+                return null;
+            } finally {
+                setLoading(false);
+            }
+        };
+
         // Nhận dữ liệu từ state nếu có
         let stateData = location.state?.reportData;
         let isFromEdit = location.state?.isFromEdit;
         let isFromCreate = location.state?.isFromCreate;
         let isFromDetail = location.state?.isFromDetail;
         let isNewVersion = location.state?.isNewVersion;
+        let reportId = location.state?.reportId;
 
-        // Kiểm tra nếu có stateKey trong URL (từ tab mới)
+        // Kiểm tra nếu có reportId trong URL query string (từ tab mới từ DepartmentReport)
         const urlParams = new URLSearchParams(window.location.search);
-        const stateKey = urlParams.get('stateKey');
+        const reportIdFromUrl = urlParams.get('reportId');
 
-        if (stateKey && !stateData) {
-            // Thử lấy dữ liệu từ localStorage trước
-            let storageData = localStorage.getItem(stateKey);
-
-            // Nếu không có trong localStorage, thử sessionStorage
-            if (!storageData) {
-                storageData = sessionStorage.getItem(stateKey);
-            }
-
-            if (storageData) {
-                try {
-                    const parsedData = JSON.parse(storageData);
-
-                    // Xóa dữ liệu khỏi storage ngay sau khi lấy thành công
-                    localStorage.removeItem(stateKey);
-                    sessionStorage.removeItem(stateKey);
-
-                    // Sử dụng dữ liệu từ storage và cập nhật flags
-                    stateData = parsedData.reportData;
-                    isFromEdit = parsedData.isFromEdit;
-                    isFromCreate = parsedData.isFromCreate;
-                    isFromDetail = parsedData.isFromDetail;
-                    isNewVersion = parsedData.isNewVersion;
-
-                    // Cập nhật URL để loại bỏ stateKey
-                    const newUrl = window.location.pathname;
-                    window.history.replaceState({}, '', newUrl);
-
-                    // Cập nhật location.state cho lần useEffect tiếp theo
-                    setTimeout(() => {
-                        history.replace({
-                            pathname: location.pathname,
-                            state: parsedData
-                        });
-                    }, 0);
-                } catch (error) {
-                    // Lỗi parse JSON, redirect về danh sách
-                    history.replace('/request/work-report-list');
-                    return;
-                }
-            } else {
-                // Không có data với stateKey này, redirect về danh sách
-                history.replace('/request/work-report-list');
-                return;
-            }
+        if (reportIdFromUrl) {
+            // Nếu có reportId từ URL, sử dụng nó và set isFromDetail = true
+            reportId = reportIdFromUrl;
+            isFromDetail = true;
+            
+            // Xóa reportId khỏi URL sau khi đọc
+            urlParams.delete('reportId');
+            const newUrl = urlParams.toString() 
+                ? `${window.location.pathname}?${urlParams.toString()}`
+                : window.location.pathname;
+            window.history.replaceState({}, '', newUrl);
         }
 
-        if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
-            setReportData(stateData);
-
-            let transformedData;
-            let processedKpiData;
-
-            if (isFromEdit || isFromDetail) {
-                // Xử lý dữ liệu từ edit/detail (API get_detail)
-                transformedData = transformEditDataToComponentFormat(stateData, isNewVersion);
-
-                // Xử lý dữ liệu KPI từ detail
-                processedKpiData = {
-                    professional: stateData?.kpiData?.professional || [],
-                    personal: stateData?.kpiData?.personal || [],
-                    management: stateData?.kpiData?.management || []
-                };
-            } else {
-                // Xử lý dữ liệu từ create (API check_create)
-                transformedData = transformApiDataToComponentFormat(stateData, isNewVersion);
-
-                // Xử lý dữ liệu KPI từ check_create
-                const kpiResponseData = stateData?.checkResponseData?.kpi_data || stateData?.kpiData || {};
-                processedKpiData = {
-                    professional: kpiResponseData.professional || [],
-                    personal: kpiResponseData.personal || [],
-                    management: kpiResponseData.management || []
-                };
-            }
-
-            setReportWorkData(transformedData);
-            setKpiData(processedKpiData);
-
-            // Khởi tạo kpiFormData với flag để biết là edit hay create
-            const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
-            setKpiFormData(initialFormData);
-
-            // Lưu reportState để sử dụng cho logic hiển thị button
-            const currentReportState = stateData?.detailData?.state || stateData?.formData?.state;
-            setReportState(currentReportState);
-
-            // Kiểm tra quyền approve/deny cho detail mode
-            if (isFromDetail) {
-                const userInfo = getUserInfoAruze();
-                const approverIds = stateData?.detailData?.approver_ids || [];
-
-                // Kiểm tra nếu state = "sent" và user có trong approver_ids
-                // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
-                // const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo.id);
-                const userCanApprove = currentReportState === 'sent';
-                setCanApprove(userCanApprove);
-            } else {
-                setCanApprove(false);
-            }
+        // Nếu có reportId (từ edit, detail, URL hoặc từ màn hình khác), call API để lấy dữ liệu
+        if (reportId && (isFromEdit || isFromDetail)) {
+            fetchReportDetail(reportId).then((reportData) => {
+                if (reportData) {
+                    processReportData(reportData, isFromEdit, isFromDetail, isNewVersion);
+                }
+            });
+        } else if (stateData && (isFromCreate || isFromEdit || isFromDetail)) {
+            // Xử lý dữ liệu từ create (đã có sẵn từ check_create API)
+            processReportData(stateData, isFromEdit, isFromDetail, isNewVersion);
         } else {
             // Không có dữ liệu reportData -> redirect về danh sách báo cáo
             history.replace('/request/work-report-list');
@@ -427,7 +417,62 @@ export default function PersonalReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.pathname, location.state, history]); // Thêm location.pathname để detect URL changes
+    }, [dispatch, location.pathname, location.state, history]);
+
+    const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
+        setReportData(stateData);
+
+        let transformedData;
+        let processedKpiData;
+
+        if (isFromEdit || isFromDetail) {
+            // Xử lý dữ liệu từ edit/detail (API get_detail)
+            transformedData = transformEditDataToComponentFormat(stateData, isNewVersion);
+
+            // Xử lý dữ liệu KPI từ detail
+            processedKpiData = {
+                professional: stateData?.kpiData?.professional || [],
+                personal: stateData?.kpiData?.personal || [],
+                management: stateData?.kpiData?.management || []
+            };
+        } else {
+            // Xử lý dữ liệu từ create (API check_create)
+            transformedData = transformApiDataToComponentFormat(stateData, isNewVersion);
+
+            // Xử lý dữ liệu KPI từ check_create
+            const kpiResponseData = stateData?.checkResponseData?.kpi_data || stateData?.kpiData || {};
+            processedKpiData = {
+                professional: kpiResponseData.professional || [],
+                personal: kpiResponseData.personal || [],
+                management: kpiResponseData.management || []
+            };
+        }
+
+        setReportWorkData(transformedData);
+        setKpiData(processedKpiData);
+
+        // Khởi tạo kpiFormData với flag để biết là edit hay create
+        const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
+        setKpiFormData(initialFormData);
+
+        // Lưu reportState để sử dụng cho logic hiển thị button
+        const currentReportState = stateData?.detailData?.state || stateData?.formData?.state;
+        setReportState(currentReportState);
+
+        // Kiểm tra quyền approve/deny cho detail mode
+        if (isFromDetail) {
+            const userInfo = getUserInfoAruze();
+            const approverIds = stateData?.detailData?.approver_ids || [];
+
+            // Kiểm tra nếu state = "sent" và user có trong approver_ids
+            // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
+            // const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo.id);
+            const userCanApprove = currentReportState === 'sent';
+            setCanApprove(userCanApprove);
+        } else {
+            setCanApprove(false);
+        }
+    };
 
     const toggleMilestone = (section, milestoneId) => {
         setReportWorkData(prev => ({

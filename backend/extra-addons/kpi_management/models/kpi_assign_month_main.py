@@ -424,7 +424,7 @@ class KPIAssignMonthMain(models.Model):
             raise ValidationError('Kế hoạch của đơn vị chưa trình hoặc chưa được duyệt!')
 
     def get_kpi_list(self, keyword=None, selected_ids=[]):
-        domain = [('id', 'not in', selected_ids)]
+        domain = [('id', 'not in', selected_ids), ('kpi_category_id.category_type', '=', 'professional')]
         data = []
         if keyword is not None:
             domain = expression.AND([domain, ['|', ('kpi_code', 'ilike', keyword.strip()), ('kpi_name', 'ilike', keyword.strip())]])

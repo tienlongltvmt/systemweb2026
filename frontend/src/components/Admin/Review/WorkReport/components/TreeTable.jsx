@@ -135,7 +135,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                     {header.hasInput ? (
                                                         <input
                                                             type='text'
-                                                            placeholder={header.inputPlaceholder || ''}
+                                                            placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
                                                             value={task[header.dataKey] || ''}
                                                             onChange={(e) => {
                                                                 if (!isFromDetail && onInputChange) {
