@@ -215,6 +215,7 @@ export default makeStyles((theme) => ({
     //   marginTop: 60
     },
     menuLeftMain: {
+        marginBottom: 10,
       '& >div:last-child .MuiListItem-root': {
         borderBottom: 'none !important',
     },
