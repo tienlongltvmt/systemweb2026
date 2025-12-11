@@ -29,6 +29,8 @@ import {
     CREATE_EMPLOYEE_ASSIGN,
     UPDATE_EMPLOYEE_ASSIGN,
     CONFIRM_EMPLOYEE_ASSIGN,
+    FETCH_YEARLY_PERIOD_LIST,
+    FETCH_MONTHLY_PERIOD_LIST,
 } from '@services/types/employeeAssignConfig';
 import {
     getEmployeeAssignDetailSuccess,
@@ -43,8 +45,13 @@ import {
     updateEmployeeAssignFailed,
     confirmEmployeeAssignActionSuccess,
     confirmEmployeeAssignActionFailed,
+    getYearlyPeriodListSuccess,
+    getYearlyPeriodListFailed,
+    getMonthlyPeriodListSuccess,
+    getMonthlyPeriodListFailed,
 } from '@services/actions/employeeAssignConfig';
 import { call, put, takeLatest } from 'redux-saga/effects';
+import { getYearlyPeriodListApi, getMonthlyPeriodListApi } from '@services/apis/employeeAssignConfigApi';
 
 // Employee Assign List
 function* actionGetEmployeeAssignList(action) {
@@ -344,6 +351,58 @@ function* actionConfirmEmployeeAssign(action) {
     }
 }
 
+// Get Yearly Period List
+function* actionGetYearlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getYearlyPeriodListApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getYearlyPeriodListFailed(response || { error: 'Network error' }));
+            if (callback) callback(null, response);
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200 && data && data.result.RESULT === 'SUCCESS') {
+            yield put(getYearlyPeriodListSuccess(data.result));
+            if (callback) callback(data.result.DATA?.records || [], null);
+        } else {
+            yield put(getYearlyPeriodListFailed(data.result));
+            if (callback) callback(null, data.result);
+        }
+    } catch (error) {
+        yield put(getYearlyPeriodListFailed(error));
+        if (action.payload.callback) action.payload.callback(null, error);
+    }
+}
+
+// Get Monthly Period List
+function* actionGetMonthlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getMonthlyPeriodListApi, params);
+        
+        if (!response || response instanceof Error || !response.status) {
+            yield put(getMonthlyPeriodListFailed(response || { error: 'Network error' }));
+            if (callback) callback(null, response);
+            return;
+        }
+        
+        const { status, data } = response;
+        if (status === 200 && data && data.result.RESULT === 'SUCCESS') {
+            yield put(getMonthlyPeriodListSuccess(data.result));
+            if (callback) callback(data.result.DATA?.records || [], null);
+        } else {
+            yield put(getMonthlyPeriodListFailed(data.result));
+            if (callback) callback(null, data.result);
+        }
+    } catch (error) {
+        yield put(getMonthlyPeriodListFailed(error));
+        if (action.payload.callback) action.payload.callback(null, error);
+    }
+}
+
 export function* watchEmployeeAssignConfig() {
     yield takeLatest(FETCH_EMPLOYEE_ASSIGN_LIST, actionGetEmployeeAssignList);
     yield takeLatest(FETCH_UNIT_LIST_EMPLOYEE_ASSIGN, actionGetUnitList);
@@ -354,5 +413,7 @@ export function* watchEmployeeAssignConfig() {
     yield takeLatest(CREATE_EMPLOYEE_ASSIGN, actionCreateEmployeeAssign);
     yield takeLatest(UPDATE_EMPLOYEE_ASSIGN, actionUpdateEmployeeAssign);
     yield takeLatest(CONFIRM_EMPLOYEE_ASSIGN, actionConfirmEmployeeAssign);
+    yield takeLatest(FETCH_YEARLY_PERIOD_LIST, actionGetYearlyPeriodList);
+    yield takeLatest(FETCH_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
 }
 

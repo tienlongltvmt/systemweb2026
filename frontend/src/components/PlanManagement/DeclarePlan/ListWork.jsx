@@ -691,7 +691,9 @@ export default function ListWork(props) {
                                 padding: isHighlight ? '2px 4px' : '0',
                                 borderRadius: isHighlight ? '2px' : '0',
                                 flex: 1,
-                                minWidth: 0
+                                minWidth: 0,
+                                color: '#005FAF',
+                                textDecoration: 'underline'
                             }}
                             title={getWorkTooltip(item)}
                             onClick={(e) => {
