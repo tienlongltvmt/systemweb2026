@@ -416,6 +416,23 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
+    const incrementVersion = (version) => {
+        if (!version) return '001';
+
+        // Tách version thành các phần (ví dụ: "MT.2025.001" -> ["MT", "2025", "001"])
+        const parts = version.split('.');
+
+        // Lấy phần số cuối cùng
+        const lastPart = parts[parts.length - 1];
+
+        // Tăng số lên 1
+        const incremented = String(Number(lastPart) + 1).padStart(lastPart.length, '0');
+
+        // Ghép lại
+        parts[parts.length - 1] = incremented;
+        return parts.join('.');
+    };
+
     const handleClickUpgrade = (event) => {
         const department_id = event.department_id?.id;
         const yearly_period_id = event.yearly_period_id?.id;
@@ -432,9 +449,12 @@ export default function TargetList() {
             if (responseData.case === 2 && responseData.current_version_data) {
                 const upgradeData = {
                     login: userInfo.login,
+                    id: responseData?.current_version_data?.id,
                     params: {
-                        record_id: responseData.current_version_data.id,
-                        edit_type: 'upgrade',
+                        code: responseData?.current_version_data?.code,
+                        name: responseData?.current_version_data?.name,
+                        version: incrementVersion(responseData?.current_version_data?.version),
+                        edit_type: responseData?.current_version_data?.edit_type,
                     },
                 };
                 handleCreateNewVersion(upgradeData);
