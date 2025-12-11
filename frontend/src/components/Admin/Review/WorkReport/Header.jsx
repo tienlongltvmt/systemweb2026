@@ -42,25 +42,43 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
         if (reportData) {
             const detailData = reportData?.detailData;
             const formData = reportData?.formData;
+            const checkResponseData = reportData?.checkResponseData;
             
             // Mã bảng
-            setValue('reportCode', detailData?.code || formData?.code || '', { shouldValidate: false });
+            // Ưu tiên từ detailData, sau đó từ formData, cuối cùng từ checkResponseData
+            const reportCode = detailData?.code || formData?.code || checkResponseData?.code || '';
+            setValue('reportCode', reportCode, { shouldValidate: false });
             
             // Kỳ báo cáo
-            const reportPeriodDesc = detailData?.report_period_id?.description || '';
+            // Ưu tiên từ detailData (description), sau đó từ formData (name)
+            const reportPeriodDesc = detailData?.report_period_id?.description 
+                || formData?.report_period_name 
+                || checkResponseData?.report_period_name 
+                || '';
             setValue('reportPeriod', reportPeriodDesc, { shouldValidate: false });
             
             // Kỳ kế hoạch
-            const monthlyPeriodDesc = detailData?.monthly_period_id?.description || '';
+            // Ưu tiên từ detailData (description), sau đó từ formData (name)
+            const monthlyPeriodDesc = detailData?.monthly_period_id?.description 
+                || formData?.monthly_period_name 
+                || checkResponseData?.monthly_period_name 
+                || '';
             setValue('monthlyPeriod', monthlyPeriodDesc, { shouldValidate: false });
             
             // Kỳ năm
-            const yearlyPeriodDesc = detailData?.yearly_period_id?.description || '';
+            // Ưu tiên từ detailData (description), sau đó từ formData (year)
+            const yearlyPeriodDesc = detailData?.yearly_period_id?.description 
+                || (formData?.yearly_period_year ? `Năm ${formData.yearly_period_year}` : '')
+                || (checkResponseData?.yearly_period_year ? `Năm ${checkResponseData.yearly_period_year}` : '')
+                || '';
             setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
             
             // Đơn vị (chỉ cho department)
             if (reportType === 'department') {
-                const departmentName = detailData?.department_id?.name || formData?.department_name || '';
+                const departmentName = detailData?.department_id?.name 
+                    || formData?.department_name 
+                    || checkResponseData?.department_name 
+                    || '';
                 setValue('department', departmentName, { shouldValidate: false });
             }
             
@@ -70,7 +88,12 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
             setValue('boxStatus', mappedStatus, { shouldValidate: false });
             
             // Mã phiên bản bảng giao việc
-            setValue('version', detailData?.version || '', { shouldValidate: false });
+            // Ưu tiên từ detailData, sau đó từ formData, cuối cùng từ checkResponseData
+            const version = detailData?.version 
+                || formData?.version 
+                || checkResponseData?.version 
+                || '';
+            setValue('version', version, { shouldValidate: false });
         }
     }, [reportData, reportType, setValue]);
 
