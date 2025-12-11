@@ -21,7 +21,7 @@ class KPIMasterDataKpi(models.Model):
     frequency = fields.Char('Tần suất')
     ratio = fields.Float('Trọng số mẫu')
     kpi_type = fields.Selection(
-        selection=[('positive', 'Thuận'), ('negative', 'Nghịch')],
+        selection=[('positive', 'Thuận'), ('negative', 'Nghịch'), ('qualitative', 'Định tính')],
         string='Loại KPI', )
 
     @api.constrains('kpi_code')
