@@ -9,7 +9,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -1019,6 +1019,51 @@ export default function DepartmentReport() {
         showConfirmModal('cancel', 'Bạn đã chắc chắn muốn Hủy báo cáo?');
     };
 
+    const handleEdit = () => {
+        const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+        history.push({
+            pathname: '/request/department-report',
+            state: {
+                reportId,
+                isFromEdit: true
+            }
+        });
+    };
+
+    const handleDeleteWithConfirm = () => {
+        showConfirmModal('delete', 'Bạn đã chắc chắn muốn Xoá báo cáo?');
+    };
+
+    const handleDelete = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            const params = {
+                login: userInfo.login,
+                id: Number(reportId),
+                params: {
+                    record_id: Number(reportId)
+                }
+            };
+
+            const response = await deleteReportApi(params);
+
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Xoá báo cáo thành công');
+                history.push('/request/work-report-list');
+            } else {
+                const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi xoá báo cáo';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi khi xoá báo cáo');
+        } finally {
+            setLoading(false);
+        }
+    };
+
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
@@ -1033,6 +1078,8 @@ export default function DepartmentReport() {
                 await handleApprove();
             } else if (type === 'cancel') {
                 await handleCancelReport();
+            } else if (type === 'delete') {
+                await handleDelete();
             }
         } catch (error) {
             // Error handling đã được xử lý trong từng function riêng
@@ -1126,7 +1173,7 @@ export default function DepartmentReport() {
                             >
                                 Đóng
                             </Box>
-                            {(!location.state?.isFromDetail || reportState === 'draft') && (
+                            {!location.state?.isFromDetail && (
                                 <>
                                     <Box
                                         className={`btn-draft ${loading ? 'disabled' : ''}`}
@@ -1139,6 +1186,46 @@ export default function DepartmentReport() {
                                         onClick={loading ? null : handleContinue}
                                     >
                                         Tiếp tục
+                                    </Box>
+                                </>
+                            )}
+                            {location.state?.isFromDetail && reportState === 'draft' && (
+                                <>
+                                    <Box
+                                        className={`btn-edit ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleEdit}
+                                        style={{
+                                            padding: '8px 28px',
+                                            borderRadius: '50px',
+                                            border: '1px solid #005FAF',
+                                            cursor: loading ? 'not-allowed' : 'pointer',
+                                            fontSize: '16px',
+                                            fontWeight: '600',
+                                            color: '#005FAF',
+                                        }}
+                                    >
+                                        Chỉnh sửa
+                                    </Box>
+                                    <Box
+                                        className={`btn-submit ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleSubmitWithConfirm}
+                                    >
+                                        Gửi duyệt
+                                    </Box>
+                                    <Box
+                                        className={`btn-delete ${loading ? 'disabled' : ''}`}
+                                        onClick={loading ? null : handleDeleteWithConfirm}
+                                        style={{
+                                            padding: '8px 16px',
+                                            borderRadius: '50px',
+                                            border: '1px solid #EE0000',
+                                            cursor: loading ? 'not-allowed' : 'pointer',
+                                            fontSize: '16px',
+                                            fontWeight: '600',
+                                            color: '#EE0000',
+                                        }}
+                                    >
+                                        Xoá
                                     </Box>
                                 </>
                             )}
