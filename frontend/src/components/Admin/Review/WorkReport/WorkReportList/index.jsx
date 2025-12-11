@@ -157,6 +157,7 @@ export default function WorkReportList() {
     };
 
     const handleEditReport = (reportId, row) => {
+      console.log('row', row)
         // Lấy report_type từ row data
         const reportType = row?.report_type;
 
@@ -190,9 +191,10 @@ export default function WorkReportList() {
     };
 
     const handleClickRow = (id, request_id, row) => {
+      console.log('row', row)
         // Lấy report_type từ row data
         const reportType = row?.report_type;
-
+        console.log('reportType', reportType)
         if (!reportType) {
             toastFail('Không thể xác định loại báo cáo');
             return;
@@ -940,11 +942,12 @@ export default function WorkReportList() {
     const handleConfirmEdit = async () => {
         setOpenConfirmEditModal(false);
 
+        const { formData, responseData, reportType } = editConfirmData;
+        console.log('reportType', reportType)
         if (editConfirmData?.isNewVersion) {
             // Trường hợp tạo phiên bản mới (case 2)
             handleCloseCreateModal();
 
-            const { formData, responseData } = editConfirmData;
 
             // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
             const reportData = {
@@ -990,7 +993,7 @@ export default function WorkReportList() {
             }
         } else if (editConfirmData?.recordId) {
             // Trường hợp edit báo cáo tồn tại (case 1)
-            await handleEditReport(editConfirmData.recordId);
+            await handleEditReport(editConfirmData.recordId, {report_type: reportType});
         }
 
         // Reset data

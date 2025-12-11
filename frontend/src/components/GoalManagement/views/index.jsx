@@ -524,7 +524,7 @@ export default function ObjectiveDetailView() {
 
                         {/* Mã tờ trình - CHỈ hiển thị khi KHÔNG phải draft VÀ có request_id.id !== 0 VÀ name khác rỗng */}
                         { 
-                         detailData?.state !== 'draft' && (
+                         detailData?.state !== 'draft' && detailData?.request_id && detailData?.request_id?.name && (
                             <Box display="flex" alignItems="center">
                                 <Typography
                                     style={{ 
@@ -553,7 +553,7 @@ export default function ObjectiveDetailView() {
                                         cursor: detailData?.request_id?.id ? 'pointer' : 'default',
                                     }}
                                 >
-                                    {detailData.request_id.name}
+                                    {detailData?.request_id?.name}
                                 </Typography>
                             </Box>
                         )}
