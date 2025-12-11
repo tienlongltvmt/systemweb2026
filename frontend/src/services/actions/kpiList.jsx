@@ -1,4 +1,5 @@
 import * as kpiListTypes from '@types/kpiList';
+import { CHECK_CREATE_KPI_ASSIGN, CREATE_NEW_VERSION_KPI_ASSIGN } from '@types/kpiList';
 
 export const setAssignTypeAction = (payload) => ({
   type: kpiListTypes.SET_ASSIGN_TYPE,
@@ -277,6 +278,86 @@ export const submitProfileSuccess = (params) => ({
 });
 export const submitProfileFailed = (error) => ({
     type: kpiListTypes.SUBMIT_PROFILE_KPI_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const checkCreateKpiAssign = (params, callback) => ({
+    type: kpiListTypes.CHECK_CREATE_KPI_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const checkCreateKpiAssignSuccess = (params) => ({
+    type: kpiListTypes.CHECK_CREATE_KPI_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const checkCreateKpiAssignFailed = (error) => ({
+    type: kpiListTypes.CHECK_CREATE_KPI_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const createNewVersion = (params, callback) => ({
+    type: kpiListTypes.CREATE_NEW_VERSION_KPI_ASSIGN,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const createNewVersionSuccess = (params) => ({
+    type: kpiListTypes.CREATE_NEW_VERSION_KPI_ASSIGN_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const createNewVersionFailed = (error) => ({
+    type: kpiListTypes.CREATE_NEW_VERSION_KPI_ASSIGN_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getKpiListYearlyPeriod = (params, callback) => ({
+    type: kpiListTypes.KPI_LIST_GET_YEARLY_PERIOD,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getKpiListYearlyPeriodSuccess = (data) => ({
+    type: kpiListTypes.KPI_LIST_GET_YEARLY_PERIOD_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getKpiListYearlyPeriodFailed = (error) => ({
+    type: kpiListTypes.KPI_LIST_GET_YEARLY_PERIOD_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getKpiListMonthlyPeriod = (params, callback) => ({
+    type: kpiListTypes.KPI_LIST_GET_MONTHLY_PERIOD,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getKpiListMonthlyPeriodSuccess = (data) => ({
+    type: kpiListTypes.KPI_LIST_GET_MONTHLY_PERIOD_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getKpiListMonthlyPeriodFailed = (error) => ({
+    type: kpiListTypes.KPI_LIST_GET_MONTHLY_PERIOD_FAILED,
     payload: {
         error,
     },

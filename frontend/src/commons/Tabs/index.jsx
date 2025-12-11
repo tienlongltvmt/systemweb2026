@@ -33,7 +33,8 @@ export default function CustomizedTabs(props) {
                     minWidth: 'unset',
                     fontSize: '14px',
                     height: '39px',
-                    padding: '0 16px',
+                    padding: '0',
+                    margin: '0 16px',
                     zIndex: 1,
                     fontWeight: 600,
                     lineHeight: '140%',
@@ -41,7 +42,7 @@ export default function CustomizedTabs(props) {
                     color: '#677383 !important',
                     '&.Mui-selected': {
                         color: '#151515 !important',
-                        backgroundColor: '#F8F8F8',
+                        backgroundColor: 'transparent',
                         '&::after': {
                             content: '""',
                             position: 'absolute',
@@ -52,7 +53,7 @@ export default function CustomizedTabs(props) {
                         },
                     },
                     '&:first-of-type': {
-                        marginLeft: 0
+                        marginLeft: 0,
                     },
                     '&:last-of-type': {
                         marginRight: 0

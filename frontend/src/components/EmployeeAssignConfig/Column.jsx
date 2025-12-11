@@ -7,12 +7,18 @@ import BoxStatus from '@helpers/BoxStatus';
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 
-export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) => [
+export const columns = (
+    clickDeleteButton,
+    handleClickEdit,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod,
+    employeeAssignList
+) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 120,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -21,6 +27,14 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
 
             const handleDelete = (event) => {
                 clickDeleteButton(event.id);
+            };
+
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -38,6 +52,18 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
                 </Box>
             );

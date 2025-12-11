@@ -7,12 +7,12 @@ import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 
-export const columns = (clickDeleteButton, performanceList, handleEditReport) => [
+export const columns = (clickDeleteButton, performanceList, handleEditReport, handleCreateNewPeriod) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 130,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -21,6 +21,10 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport) =>
 
             const handleDelete = (event) => {
                 clickDeleteButton(event.id);
+            };
+
+            const handleClickCreateNewPeriod = (event) => {
+                handleCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -39,6 +43,12 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport) =>
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleClickCreateNewPeriod(row)}
                     />
                 </Box>
             );

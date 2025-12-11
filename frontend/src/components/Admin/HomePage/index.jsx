@@ -509,16 +509,12 @@ const ProfileComponent = (props) => {
                                                                 style={{ borderRadius: "50%" }}
                                                             />
                                                             <div className={classes.birthdayNameWrapper}>
-                                                                <Tooltip title={u.name || ""} placement="top">
                                                                     <div className={classes.birthdayName}>
                                                                         {u.name}
                                                                         {isLogin ? <b> (Bạn)</b> : null}
                                                                     </div>
-                                                                </Tooltip>
                                                                 {/* Thêm dòng code/mã nhân sự ở đây */}
-                                                                <Tooltip title={getMeta(u) || ""} placement="top">
                                                                     <div className={classes.birthdayCode}>{getMeta(u)}</div>
-                                                                </Tooltip>
                                                             </div>
                                                         </div>
 

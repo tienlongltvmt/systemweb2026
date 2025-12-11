@@ -38,7 +38,7 @@ export const ItemNormalNew = (props) => {
 
     const isAlbum = false;
     return (
-        <div>
+        <div className='item-normal-menu'>
             {external ? (
                 // use a tag for external links
                 <a
