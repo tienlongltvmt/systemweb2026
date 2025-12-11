@@ -159,6 +159,11 @@ class KPIReportMonthMain(models.Model):
             data = {
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
+                'kpi_assign_target_data': {
+                    'name': assign_target.name or '',
+                    'code': assign_target.code or '',
+                    'version': assign_target.version or '',
+                },
                 'kpi_assign_employee_id': assign_employee.id,
                 'kpi_personal_percent': kpi_personal_percent,
                 'kpi_management_percent': kpi_management_percent,
@@ -647,6 +652,11 @@ class KPIReportMonthMain(models.Model):
                 'work_email': self.employee_id.work_email if self.employee_id and self.employee_id.work_email else '',
             },
             'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
+            'kpi_assign_target_data': {
+                'name': self.kpi_assign_target_id.name or '',
+                'code': self.kpi_assign_target_id.code or '',
+                'version': self.kpi_assign_target_id.version or '',
+            },
             'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,
         }
         if self.old_version_id:
