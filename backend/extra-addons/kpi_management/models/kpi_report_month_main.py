@@ -337,6 +337,7 @@ class KPIReportMonthMain(models.Model):
                         'name': kpi_item.kpi_id.kpi_name or '',
                         'code': kpi_item.kpi_id.kpi_code or '',
                         'formula': kpi_item.kpi_id.formula or '',
+                        'kpi_type': kpi_item.kpi_id.kpi_type or '',
                         'assign_ratio': kpi_assign_ratio,
                         'target_amount': kpi_target_amount,
                         'assign_amount': kpi_assign_amount,
@@ -554,6 +555,7 @@ class KPIReportMonthMain(models.Model):
             'name': kpi.kpi_name or '',
             'code': kpi.kpi_code or '',
             'formula': kpi.formula or '',
+            'kpi_type': kpi.kpi_type or '',
             'ratio': kpi.ratio,
             'completion_rate': 0,
         }
@@ -745,6 +747,7 @@ class KPIReportMonthMain(models.Model):
                     'name': kpi_item.kpi_id.kpi_name or '',
                     'code': kpi_item.kpi_id.kpi_code or '',
                     'formula': kpi_item.kpi_id.formula or '',
+                    'kpi_type': kpi_item.kpi_id.kpi_type or '',
                     'assign_ratio': kpi_item.assign_ratio,
                     'target_amount': kpi_item.target_amount,
                     'assign_amount': kpi_item.assign_amount,
