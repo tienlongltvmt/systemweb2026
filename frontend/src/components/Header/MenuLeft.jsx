@@ -365,7 +365,7 @@ function MenuLeft(props) {
                 
 
                 {/* TRANG CHỦ — ĐẨY RA NGOÀI, NGANG CẤP VỚI TIÊU ĐỀ */}
-                <div className={classes.menuLeftMain}>
+                <div className={`${classes.menuLeftMain} menuLeftMain`}>
                     {homeApp &&
                         (() => {
                             const hm = mapApplicationToMenuItem(homeApp);
