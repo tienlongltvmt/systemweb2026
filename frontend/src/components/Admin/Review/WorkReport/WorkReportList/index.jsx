@@ -21,6 +21,7 @@ import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, chec
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
+import { getYearlyPeriodList, getMonthlyPeriodList, getReportPeriodList } from '@services/actions/requestAssign';
 import { toastFail, showPlanStatus } from '@commons/utils';
 
 export default function WorkReportList() {
@@ -221,8 +222,368 @@ export default function WorkReportList() {
         }
     };
 
+    const handleClickUpgrade = async (row) => {
+        try {
+            setLoading(true);
+
+            const reportType = row.report_type === 'employee' ? 'personal' : 'department';
+            const apiParams = {
+                login: userInfo.login,
+                params: {
+                    report_period_id: row.report_period_id?.id,
+                },
+            };
+
+            if (reportType === 'personal') {
+                apiParams.params.employee_id = row.employee_id?.id;
+            } else {
+                apiParams.params.department_id = row.department_id?.id;
+            }
+
+            const res = reportType === 'personal'
+                ? await checkCreateEmployeeReportApi(apiParams)
+                : await checkCreateDepartmentReportApi(apiParams);
+
+            const result = res?.data?.result?.RESULT;
+
+            if (result === 'ERROR') {
+                toastFail(res?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra');
+                return;
+            }
+
+            if (result === 'SUCCESS') {
+                const responseData = res?.data?.result?.DATA;
+                const caseValue = responseData?.case;
+
+                if (caseValue === 2) {
+                    const currentVersionData = responseData?.current_version_data;
+                    const reportState = currentVersionData?.state;
+
+                    if (reportState === 'sent' || reportState === 'approve') {
+                        let message = '';
+                        if (reportType === 'personal') {
+                            const employeeCode = currentVersionData?.employee_id?.code || '';
+                            const employeeName = currentVersionData?.employee_id?.name || '';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
+                        } else {
+                            const departmentCode = currentVersionData?.department_id?.code || '';
+                            const departmentName = currentVersionData?.department_id?.name || '';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
+                        }
+                        toastFail(message);
+                        return;
+                    }
+
+                    const formData = {
+                        report_type: reportType,
+                        report_period_id: row.report_period_id?.id,
+                        employee_id: row.employee_id?.id,
+                        department_id: row.department_id?.id
+                    };
+
+                    const reportData = {
+                        formData: formData,
+                        checkResponseData: {
+                            ...responseData,
+                            kpi_data: responseData?.current_version_data?.kpi_data || {},
+                            kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                            kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                            kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                            kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                            kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                        },
+                        workData: {
+                            prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                            current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                            next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                        },
+                        kpiData: responseData?.current_version_data?.kpi_data || {},
+                        kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                        kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
+                    };
+
+                    if (reportType === 'personal') {
+                        history.push({
+                            pathname: '/request/personal-report',
+                            state: {
+                                reportData: reportData,
+                                isFromCreate: true,
+                                isNewVersion: true
+                            }
+                        });
+                    } else {
+                        history.push({
+                            pathname: '/request/department-report',
+                            state: {
+                                reportData: reportData,
+                                isFromCreate: true,
+                                isNewVersion: true
+                            }
+                        });
+                    }
+                } else {
+                    toastFail('Không đủ điều kiện nâng cấp bản ghi');
+                }
+            }
+        } catch (error) {
+            // Handle error silently
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleClickCreateNewPeriod = (row) => {
+        const reportType = row.report_type === 'employee' ? 'personal' : 'department';
+        const department_id = row.department_id?.id;
+        const employee_id = row.employee_id?.id;
+        const report_period_id = row.report_period_id?.id;
+        const monthly_period_id = row.monthly_period_id?.id;
+        const yearly_period_id = row.yearly_period_id?.id;
+
+        dispatch(
+            getYearlyPeriodList(
+                {
+                    login: userInfo.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: { keyword: '', get_past: false }
+                    },
+                },
+                (yearlyPeriodList) => {
+                    if (!yearlyPeriodList?.records) {
+                        toastFail('Không lấy được danh sách kỳ năm');
+                        return;
+                    }
+
+                    const yearlyIndex = yearlyPeriodList.records.findIndex(item => item.id === yearly_period_id);
+                    if (yearlyIndex === -1) {
+                        toastFail('Không tìm thấy kỳ năm hiện tại');
+                        return;
+                    }
+
+                    dispatch(
+                        getMonthlyPeriodList(
+                            { login: userInfo.login, params: { yearly_period_id } },
+                            (monthlyPeriodList) => {
+                                if (!monthlyPeriodList?.records) {
+                                    toastFail('Không lấy được danh sách kỳ tháng');
+                                    return;
+                                }
+
+                                const monthlyIndex = monthlyPeriodList.records.findIndex(item => item.id === monthly_period_id);
+                                if (monthlyIndex === -1) {
+                                    toastFail('Không tìm thấy kỳ tháng hiện tại');
+                                    return;
+                                }
+
+                                dispatch(
+                                    getReportPeriodList(
+                                        { login: userInfo.login, params: { monthly_period_id } },
+                                        (reportPeriodList) => {
+                                            if (!reportPeriodList?.records) {
+                                                toastFail('Không lấy được danh sách kỳ báo cáo');
+                                                return;
+                                            }
+
+                                            const reportIndex = reportPeriodList.records.findIndex(item => item.id === report_period_id);
+                                            if (reportIndex === -1) {
+                                                toastFail('Không tìm thấy kỳ báo cáo hiện tại');
+                                                return;
+                                            }
+
+                                            if (reportIndex < reportPeriodList.records.length - 1) {
+                                                processCreateReport(reportPeriodList.records[reportIndex + 1].id);
+                                            } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
+                                                const nextMonthlyId = monthlyPeriodList.records[monthlyIndex + 1].id;
+                                                dispatch(
+                                                    getReportPeriodList(
+                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthlyId } },
+                                                        (nextReportList) => {
+                                                            if (!nextReportList?.records?.length) {
+                                                                toastFail('Không có kỳ báo cáo trong kỳ tháng tiếp theo');
+                                                                return;
+                                                            }
+                                                            processCreateReport(nextReportList.records[0].id);
+                                                        }
+                                                    )
+                                                );
+                                            } else if (yearlyIndex < yearlyPeriodList.records.length - 1) {
+                                                const nextYearlyId = yearlyPeriodList.records[yearlyIndex + 1].id;
+                                                dispatch(
+                                                    getMonthlyPeriodList(
+                                                        { login: userInfo.login, params: { yearly_period_id: nextYearlyId } },
+                                                        (nextMonthlyList) => {
+                                                            if (!nextMonthlyList?.records?.length) {
+                                                                toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
+                                                                return;
+                                                            }
+                                                            dispatch(
+                                                                getReportPeriodList(
+                                                                    { login: userInfo.login, params: { monthly_period_id: nextMonthlyList.records[0].id } },
+                                                                    (finalReportList) => {
+                                                                        if (!finalReportList?.records?.length) {
+                                                                            toastFail('Không có kỳ báo cáo');
+                                                                            return;
+                                                                        }
+                                                                        processCreateReport(finalReportList.records[0].id);
+                                                                    }
+                                                                )
+                                                            );
+                                                        }
+                                                    )
+                                                );
+                                            } else {
+                                                toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                                            }
+                                        }
+                                    )
+                                );
+                            }
+                        )
+                    );
+                }
+            )
+        );
+
+        const processCreateReport = async (targetReportPeriodId) => {
+            try {
+                setLoading(true);
+                const apiParams = {
+                    login: userInfo.login,
+                    params: { report_period_id: targetReportPeriodId },
+                };
+
+                if (reportType === 'personal') {
+                    apiParams.params.employee_id = employee_id;
+                } else {
+                    apiParams.params.department_id = department_id;
+                }
+
+                const res = reportType === 'personal'
+                    ? await checkCreateEmployeeReportApi(apiParams)
+                    : await checkCreateDepartmentReportApi(apiParams);
+
+                if (res?.data?.result?.RESULT === 'ERROR') {
+                    toastFail(res?.data?.result?.MESSAGE || 'Đã có lỗi xảy ra');
+                    return;
+                }
+
+                if (res?.data?.result?.RESULT === 'SUCCESS') {
+                    const responseData = res?.data?.result?.DATA;
+                    if (responseData?.case === 3) {
+                        if (reportType === 'department') {
+                            const employeeReportsSummary = responseData?.employee_reports_summary || [];
+                            const childDepartmentReportsSummary = responseData?.child_department_report_summary || [];
+                            const caseType = responseData?.case_type;
+                            const reportsSummary = employeeReportsSummary.length > 0 ? employeeReportsSummary : childDepartmentReportsSummary;
+                            const hasUncompletedReports = reportsSummary.some(item => item.report_id === 0);
+                            const isErrorCase = caseType === 'error';
+
+                            if (isErrorCase || hasUncompletedReports) {
+                                const unCompletedEmploy = reportsSummary
+                                    .filter(item => item.report_id === 0)
+                                    .map(item => {
+                                        if (item.employee_id) {
+                                            return {
+                                                name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
+                                                id: item.employee_id
+                                            };
+                                        } else if (item.department_id) {
+                                            return {
+                                                name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
+                                                id: item.department_id
+                                            };
+                                        }
+                                        return null;
+                                    })
+                                    .filter(item => item !== null);
+
+                                const completedEmploy = reportsSummary
+                                    .filter(item => item.report_id > 0)
+                                    .map(item => {
+                                        if (item.employee_id) {
+                                            return {
+                                                name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
+                                                id: item.employee_id,
+                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
+                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                            };
+                                        } else if (item.department_id) {
+                                            return {
+                                                name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
+                                                id: item.department_id,
+                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
+                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                            };
+                                        }
+                                        return null;
+                                    })
+                                    .filter(item => item !== null);
+
+                                setWarnDepartmentData({
+                                    unCompletedEmploy: unCompletedEmploy,
+                                    completedEmploy: completedEmploy,
+                                    reportData: {
+                                        formData: { report_type: reportType, report_period_id: targetReportPeriodId, employee_id, department_id },
+                                        checkResponseData: responseData,
+                                        workData: {
+                                            prev_period: responseData?.requests_data?.prev_period || [],
+                                            current_period: responseData?.requests_data?.current_period || [],
+                                            next_period: responseData?.requests_data?.next_period || []
+                                        },
+                                        kpiData: responseData?.kpi_data || {},
+                                        kpi_assign_target_id: responseData?.kpi_assign_target_id,
+                                        kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                                    }
+                                });
+
+                                setOpenWarnDepartmentModal(true);
+                                return;
+                            }
+                        }
+
+                        const reportData = {
+                            formData: { report_type: reportType, report_period_id: targetReportPeriodId, employee_id, department_id },
+                            checkResponseData: responseData,
+                            workData: {
+                                prev_period: responseData?.requests_data?.prev_period || [],
+                                current_period: responseData?.requests_data?.current_period || [],
+                                next_period: responseData?.requests_data?.next_period || []
+                            },
+                            kpiData: responseData?.kpi_data || {},
+                            kpi_assign_target_id: responseData?.kpi_assign_target_id,
+                            kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                        };
+
+                        history.push({
+                            pathname: reportType === 'personal' ? '/request/personal-report' : '/request/department-report',
+                            state: { reportData, isFromCreate: true }
+                        });
+                    } else {
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                    }
+                } else {
+                    toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                }
+            } catch (error) {
+                toastFail('Đã có lỗi xảy ra');
+            } finally {
+                setLoading(false);
+            }
+        };
+    };
+
     const cols = React.useMemo(
-        () => columns(clickDeleteButton, workReportList, handleEditReport),
+        () => columns(
+            clickDeleteButton,
+            workReportList,
+            handleEditReport,
+            handleClickUpgrade,
+            handleClickCreateNewPeriod
+        ),
         [workReportList, handleEditReport]
     );
 

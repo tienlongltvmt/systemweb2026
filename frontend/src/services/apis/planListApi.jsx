@@ -18,6 +18,8 @@ import {
     API_DELETE_JOBS,
     API_CREATE_REQUEST,
     API_CHECK_CREATE_PLAN,
+    API_GET_MONTHLY_PERIOD_LIST,
+    API_GET_YEARLY_PERIOD_LIST,
 } from '@services/types/apiEndPoint';
 
 export const getPlanListApi = (data) => {
@@ -104,4 +106,14 @@ export const createRequestApi = (data) => {
 //check create plan
 export const checkCreatePlanApi = (data) => {
     return axiosBodyToAPI('POST', API_CHECK_CREATE_PLAN, data);
+};
+
+//get yearly period list
+export const getYearlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_YEARLY_PERIOD_LIST, data);
+};
+
+//get monthly period list
+export const getMonthlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_MONTHLY_PERIOD_LIST, data);
 };
