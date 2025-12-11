@@ -356,6 +356,33 @@ export default function TaskDialog({
                             <Box
                                 style={{
                                     padding: `${generateClamp(6)} 0`,
+                                    justifyContent: 'space-between',
+                                    display: 'flex',
+                                }}
+                            >
+                                <Box
+                                    style={{
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '400',
+                                        color: 'black',
+                                    }}
+                                >
+                                    Kỳ báo cáo
+                                </Box>
+                                <Box
+                                    style={{
+                                        color: '#151515',
+                                        fontSize: generateClamp(16),
+                                        fontWeight: '500',
+                                    }}
+                                >
+                                    {taskData?.reportName || ''}
+                                </Box>
+
+                            </Box>
+                            <Box
+                                style={{
+                                    padding: `${generateClamp(6)} 0`,
                                     flexDirection: 'column',
                                     gap: generateClamp(6),
                                     display: 'flex',
@@ -473,7 +500,7 @@ export default function TaskDialog({
 
                         {/* Info Section */}
                         <Box style={{ margin: `${generateClamp(12)} 0` }}>
-                            <Box
+                            {isDetail && (<Box
                                 style={{
                                     display: 'flex',
                                     justifyContent: 'space-between',
@@ -498,7 +525,7 @@ export default function TaskDialog({
                                 >
                                     {taskData?.assignee}
                                 </Box>
-                            </Box>
+                            </Box>)}
                             <Box
                                 style={{
                                     display: 'flex',

@@ -251,6 +251,10 @@ export default function DetailReview() {
     };
 
     const handleTaskUpdate = (updatedTask) => {
+        const matchedItem = requestAssignDetail?.items?.find(
+            item => item.request_id.id === updatedTask.id
+        );
+        
         const updateTaskInList = (requests) => {
             return requests.map(monthItem => {
                 const updatedRequests = monthItem.requests?.map(request => {
@@ -259,7 +263,10 @@ export default function DetailReview() {
                             ...request,
                             user_id: { id: updatedTask.assigneeId, name: updatedTask.assignee },
                             kpiData: { id: updatedTask.kpiId, name: updatedTask.kpiName },
-                            reportData: { id: updatedTask.reportId, name: updatedTask.reportName }
+                            reportData: matchedItem ? {
+                                id: matchedItem.report_period_id.id,
+                                name: matchedItem.report_period_id.description
+                            } : { id: updatedTask.reportId, name: updatedTask.reportName }
                         };
                     }
                     if (request.children) {
@@ -271,7 +278,10 @@ export default function DetailReview() {
                                         ...child,
                                         user_id: { id: updatedTask.assigneeId, name: updatedTask.assignee },
                                         kpiData: { id: updatedTask.kpiId, name: updatedTask.kpiName },
-                                        reportData: { id: updatedTask.reportId, name: updatedTask.reportName }
+                                        reportData: matchedItem ? {
+                                            id: matchedItem.report_period_id.id,
+                                            name: matchedItem.report_period_id.description
+                                        } : { id: updatedTask.reportId, name: updatedTask.reportName }
                                     };
                                 }
                                 return child;

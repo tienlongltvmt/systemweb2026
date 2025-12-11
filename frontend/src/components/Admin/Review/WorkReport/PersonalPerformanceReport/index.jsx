@@ -174,7 +174,12 @@ const PersonalPerformanceReport = ({
                             actualValue: item.actualValue || 0,
                             explanation: item.explanation || '',
                             groupId: group.id,
-                            item_id: item.item_id || null // Đảm bảo item_id được truyền
+                            item_id: item.item_id || null,
+                            completion_rate: item.completionRate,
+                            assign_ratio: item.weight,
+                            target_amount: item.targetValue,
+                            assign_amount: item.value,
+                            system_amount: item.systemValue
                         });
                     });
                 });
@@ -231,7 +236,12 @@ const PersonalPerformanceReport = ({
                             actualValue: item.actualValue || 0,
                             explanation: item.explanation || '',
                             groupId: group.id,
-                            item_id: item.item_id || null // Đảm bảo item_id được truyền
+                            item_id: item.item_id || null,
+                            completion_rate: item.completionRate,
+                            assign_ratio: item.weight,
+                            target_amount: item.targetValue,
+                            assign_amount: item.value,
+                            system_amount: item.systemValue
                         });
                     });
                 });
