@@ -473,7 +473,7 @@ export default function TargetList() {
         const yearly_period_id = event.yearly_period_id?.id;
         const yearly_period_year = event.yearly_period_id?.year;
         const yearly_period_description = event.yearly_period_id?.description;
-        const service_ids = event.service_ids;
+        const service_ids = event.service_ids || [];
 
         // Gọi API lấy danh sách yearly period
         dispatch(
@@ -525,7 +525,7 @@ export default function TargetList() {
 
                     const callback = (responseData) => {
                         if (responseData.case === 3) {
-                            const serviceIdStr = service_ids.join(',');
+                            const serviceIdStr = service_ids.map(service => service.id).join(',');
                             const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriod?.id}_${department_id}`;
                             
                             try {
