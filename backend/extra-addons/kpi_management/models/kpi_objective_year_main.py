@@ -158,8 +158,7 @@ class KpiObjectiveYearMain(models.Model):
         """
         if not department_id or not yearly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc kỳ năm!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('yearly_period_id', '=',
                                      yearly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
