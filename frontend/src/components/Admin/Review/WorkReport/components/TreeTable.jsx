@@ -5,6 +5,7 @@ import './TreeTable.scss';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { formatTimeDisplay } from '../utils/timeUtils';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 const CustomTooltip = styled(({ className, ...props }) => (
     <Tooltip 
@@ -86,6 +87,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                             <Box
                                 className='milestone-header'
                                 onClick={() => onToggleMilestone(section.id, milestone.id)}
+                                title={hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
                             >
                                 <svg
                                     width='20'
@@ -108,7 +110,8 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                     />
                                 </svg>
                                 <span>
-                                    {hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
+                                    {/* SUAP-2112 */}
+                                    {milestone.name}
                                 </span>
                             </Box>
 
@@ -164,23 +167,18 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                             {header.key === 'work' ? (
                                                                 <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                                                     <div style={{
-                                                                        overflow: 'hidden',
-                                                                        textOverflow: 'ellipsis',
-                                                                        whiteSpace: 'nowrap',
-                                                                        flex: 1,
-                                                                        minWidth: 0
-                                                                    }}>
-                                                                        {hideCode ? (
-                                                                            task.name
-                                                                        ) : (
-                                                                            <>
-                                                                                <span className='task-code'>
-                                                                                    {task.code}
-                                                                                </span>
-                                                                                {' - '}
-                                                                                {task.name}
-                                                                            </>
-                                                                        )}
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            whiteSpace: 'nowrap',
+                                                                            flex: 1,
+                                                                            minWidth: 0,
+                                                                            color: '#005FAF',
+                                                                            cursor: 'pointer',
+                                                                        }}
+                                                                        onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
+                                                                    >
+                                                                        {/* SUAP-2112 */}
+                                                                        {task.name}
                                                                     </div>
                                                                     {task.unplanned && (
                                                                         <CustomTooltip
