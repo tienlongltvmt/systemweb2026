@@ -45,7 +45,8 @@ export default function ListWork(props) {
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
         returnedToPool = [], // Items được kéo từ Mainleft về
-        selectedMonthItemId // ID của mục tiêu cấp 2 đang được chọn
+        selectedMonthItemId, // ID của mục tiêu cấp 2 đang được chọn
+        hasManualDragAction = false // Flag để track xem có hành động kéo thả THỦ CÔNG chưa
     } = props;
     const history = useHistory();
 
@@ -351,37 +352,46 @@ export default function ListWork(props) {
 
 
     /**
-     * Kiểm tra xem có công việc đã kéo từ ListWork sang mục tiêu nhưng chưa lưu không
-     * Chỉ hiển thị dialog khi có công việc mới kéo thả (isNewJobDrag: true) chưa lưu
-     * @returns {boolean} true nếu có công việc đã kéo thả chưa lưu
+     * Kiểm tra xem có công việc đã kéo THỦ CÔNG từ ListWork sang mục tiêu nhưng chưa lưu không
+     * CHỈ hiển thị dialog khi có hành động kéo thả THỦ CÔNG chưa lưu
+     * 
+     * Logic:
+     * - CHỈ cảnh báo khi có flag hasManualDragAction = true (có hành động kéo thả thủ công)
+     * - Không cảnh báo nếu chỉ có auto-drag (tự động sau khi tạo công việc mới)
+     * - Khi tạo công việc mới từ "Thêm công việc" → auto-drag (không set hasManualDragAction)
+     *   → auto-save thành công → draftRequests được clear → không có thông báo
+     * 
+     * @returns {boolean} true nếu có công việc đã kéo thả THỦ CÔNG chưa lưu
      */
     const hasDraftRequests = () => {
+        // CHỈ cảnh báo khi có hành động kéo thả THỦ CÔNG (hasManualDragAction = true)
+        // Và có draft requests chưa lưu
+        if (!hasManualDragAction) return false;
+        
         if (!draftRequests || typeof draftRequests !== 'object') return false;
         
-        // Helper: Kiểm tra đệ quy xem có request nào có isNewJobDrag: true không
-        const hasNewJobDrag = (requests) => {
-            if (!Array.isArray(requests)) return false;
+        // Helper: Đếm số lượng requests (bao gồm cả children đệ quy)
+        const countRequests = (requests) => {
+            if (!Array.isArray(requests) || requests.length === 0) return 0;
             
-            return requests.some(request => {
-                // Check chính request này
-                if (request.isNewJobDrag === true) return true;
-                
-                // Check children đệ quy
+            let count = 0;
+            requests.forEach(request => {
+                count++; // Đếm chính request này
+                // Đếm children đệ quy
                 if (request.children && Array.isArray(request.children) && request.children.length > 0) {
-                    return hasNewJobDrag(request.children);
+                    count += countRequests(request.children);
                 }
-                
-                return false;
             });
+            return count;
         };
         
-        // Kiểm tra xem có ít nhất 1 monthItemId có requests với isNewJobDrag: true không
+        // Kiểm tra xem có ít nhất 1 monthItemId có requests không
         return Object.keys(draftRequests).some(monthItemId => {
             const monthRequests = draftRequests[monthItemId];
             if (!Array.isArray(monthRequests) || monthRequests.length === 0) return false;
             
-            // Chỉ return true nếu có ít nhất 1 request có isNewJobDrag: true
-            return hasNewJobDrag(monthRequests);
+            // Return true nếu có ít nhất 1 request (bao gồm cả children)
+            return countRequests(monthRequests) > 0;
         });
     };
 
