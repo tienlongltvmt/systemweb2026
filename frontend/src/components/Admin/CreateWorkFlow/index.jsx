@@ -806,7 +806,7 @@ const CreateWorkFlowComponent = (props) => {
             });
         }
         // Set isPrivate params
-        onClickSave({ ...params, is_private: isPrivate });
+        onClickSave({ ...params, is_private: isPrivate, force_create: type === 'null' });
     };
     useEffect(() => {
         // clear error if choose attribute
