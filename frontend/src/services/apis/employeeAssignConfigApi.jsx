@@ -10,6 +10,8 @@ import {
     API_GET_UNIT_LIST,
     API_CHECK_CREATE_EMPLOYEE_ASSIGN,
     API_CONFIRM_EMPLOYEE_ASSIGN,
+    API_GET_MONTHLY_PERIOD_LIST,
+    API_GET_YEARLY_PERIOD_LIST
 } from '@services/types/apiEndPoint';
 
 export const getEmployeeAssignListApi = (data) => {
@@ -52,3 +54,11 @@ export const confirmEmployeeAssignApi = (data) => {
     return axiosBodyToAPI('POST', API_CONFIRM_EMPLOYEE_ASSIGN, data);
 };
 
+
+export const getYearlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_YEARLY_PERIOD_LIST, data);
+};
+
+export const getMonthlyPeriodListApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_MONTHLY_PERIOD_LIST, data);
+};

@@ -8,13 +8,15 @@ import ButtonIcon from '@commons/Button/ButtonIcon';
 export const columns = (
     requestAssignList,
     handleClickEdit,
-    handleClickDelete
+    handleClickDelete,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod
 ) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 130,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -23,6 +25,14 @@ export const columns = (
 
             const handleDelete = (event) => {
                 handleClickDelete(event.id);
+            };
+
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -41,6 +51,18 @@ export const columns = (
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
                 </Box>
             );

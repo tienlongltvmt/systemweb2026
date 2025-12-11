@@ -19,10 +19,13 @@ import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { commonApi } from '@services/apis/common';
-import { getPerformanceListApi, deletePerformanceApi, getDetailPerformanceApi } from '@services/apis/performanceReview';
+import { getPerformanceListApi, deletePerformanceApi, getDetailPerformanceApi, checkCreatePerformanceApi } from '@services/apis/performanceReview';
+import { getYearlyPeriodList, getMonthlyPeriodList, getReportPeriodList } from '@services/actions/requestAssign';
+import { toastFail } from '@commons/utils';
 import PopupCreatePerformance from './PopupCreatePerformance';
 import { COMPONENT_TYPE } from '@constants/options';
 import PopupConfirmCase2 from './PopupConfirmCase2';
+import PopupWarningUnits from './PopupWarningUnits';
 
 export default function PerformanceList() {
     const history = useHistory();
@@ -62,8 +65,13 @@ export default function PerformanceList() {
     const [openDeleteModal, setOpenDeleteModal] = useToggle(false);
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
     const [openConfirmCase2, setOpenConfirmCase2] = useToggle(false);
+    const [openWarningPopup, setOpenWarningPopup] = useState(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [messageCase2, setMessageCase2] = useState('');
+    const [warningData, setWarningData] = useState({
+        unreportedUnits: [],
+        reportedUnits: [],
+    });
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -195,8 +203,213 @@ export default function PerformanceList() {
         });
     };
 
+    const handleCreateNewPeriod = (row) => {
+        const department_id = row.department_id?.id;
+        const department_name = row.department_id?.name;
+        const department_name_short = row.department_id?.name_short;
+        const report_period_id = row.report_period_id?.id;
+        const monthly_period_id = row.monthly_period_id?.id;
+        const yearly_period_id = row.yearly_period_id?.id;
+        const yearly_period_year = row.yearly_period_id?.year;
+        const monthly_period_description = row.monthly_period_id?.description;
+
+        dispatch(
+            getYearlyPeriodList(
+                {
+                    login: userInfo.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: { keyword: '', get_past: false }
+                    },
+                },
+                (yearlyPeriodList) => {
+                    if (!yearlyPeriodList?.records) {
+                        toastFail('Không lấy được danh sách kỳ năm');
+                        return;
+                    }
+
+                    const yearlyIndex = yearlyPeriodList.records.findIndex(item => item.id === yearly_period_id);
+                    if (yearlyIndex === -1) {
+                        toastFail('Không tìm thấy kỳ năm hiện tại');
+                        return;
+                    }
+
+                    dispatch(
+                        getMonthlyPeriodList(
+                            { login: userInfo.login, params: { yearly_period_id } },
+                            (monthlyPeriodList) => {
+                                if (!monthlyPeriodList?.records) {
+                                    toastFail('Không lấy được danh sách kỳ tháng');
+                                    return;
+                                }
+
+                                const monthlyIndex = monthlyPeriodList.records.findIndex(item => item.id === monthly_period_id);
+                                if (monthlyIndex === -1) {
+                                    toastFail('Không tìm thấy kỳ tháng hiện tại');
+                                    return;
+                                }
+
+                                dispatch(
+                                    getReportPeriodList(
+                                        { login: userInfo.login, params: { monthly_period_id } },
+                                        (reportPeriodList) => {
+                                            if (!reportPeriodList?.records) {
+                                                toastFail('Không lấy được danh sách kỳ báo cáo');
+                                                return;
+                                            }
+
+                                            const reportIndex = reportPeriodList.records.findIndex(item => item.id === report_period_id);
+                                            if (reportIndex === -1) {
+                                                toastFail('Không tìm thấy kỳ báo cáo hiện tại');
+                                                return;
+                                            }
+
+                                            if (reportIndex < reportPeriodList.records.length - 1) {
+                                                processCreatePerformance(
+                                                    reportPeriodList.records[reportIndex + 1].id,
+                                                    reportPeriodList.records[reportIndex + 1],
+                                                    yearly_period_year,
+                                                    monthly_period_description
+                                                );
+                                            } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
+                                                const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
+                                                dispatch(
+                                                    getReportPeriodList(
+                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthly.id } },
+                                                        (nextReportList) => {
+                                                            if (!nextReportList?.records?.length) {
+                                                                toastFail('Không có kỳ báo cáo trong kỳ tháng tiếp theo');
+                                                                return;
+                                                            }
+                                                            processCreatePerformance(
+                                                                nextReportList.records[0].id,
+                                                                nextReportList.records[0],
+                                                                yearly_period_year,
+                                                                nextMonthly.description
+                                                            );
+                                                        }
+                                                    )
+                                                );
+                                            } else if (yearlyIndex < yearlyPeriodList.records.length - 1) {
+                                                const nextYearly = yearlyPeriodList.records[yearlyIndex + 1];
+                                                dispatch(
+                                                    getMonthlyPeriodList(
+                                                        { login: userInfo.login, params: { yearly_period_id: nextYearly.id } },
+                                                        (nextMonthlyList) => {
+                                                            if (!nextMonthlyList?.records?.length) {
+                                                                toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
+                                                                return;
+                                                            }
+                                                            const firstMonthly = nextMonthlyList.records[0];
+                                                            dispatch(
+                                                                getReportPeriodList(
+                                                                    { login: userInfo.login, params: { monthly_period_id: firstMonthly.id } },
+                                                                    (finalReportList) => {
+                                                                        if (!finalReportList?.records?.length) {
+                                                                            toastFail('Không có kỳ báo cáo');
+                                                                            return;
+                                                                        }
+                                                                        processCreatePerformance(
+                                                                            finalReportList.records[0].id,
+                                                                            finalReportList.records[0],
+                                                                            nextYearly.year,
+                                                                            firstMonthly.description
+                                                                        );
+                                                                    }
+                                                                )
+                                                            );
+                                                        }
+                                                    )
+                                                );
+                                            } else {
+                                                toastFail('Không đủ điều kiện tạo đánh giá kỳ sau');
+                                            }
+                                        }
+                                    )
+                                );
+                            }
+                        )
+                    );
+                }
+            )
+        );
+
+        const processCreatePerformance = async (targetReportPeriodId, reportPeriodData, yearValue, monthlyDesc) => {
+            try {
+                setLoading(true);
+                
+                const formatDate = (date) => date?.replace(/-/g, '/');
+                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name}, từ ${formatDate(reportPeriodData?.start_date)} - ${formatDate(reportPeriodData?.to_date)}`;
+                const abbreviatedName = department_name_short || department_name;
+                const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearValue}.${monthlyDesc}.${reportPeriodData?.sequence}`;
+                
+                const payload = {
+                    params: {
+                        department_id: department_id,
+                        report_period_id: targetReportPeriodId,
+                        name: nameEvaluation,
+                        code: codeEvaluation
+                    }
+                };
+
+                const response = await checkCreatePerformanceApi(payload);
+                const result = response?.data?.result;
+
+                if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'error') {
+                    const childDepartments = result?.DATA?.child_departments_reports_summary || [];
+                    
+                    const unreportedUnits = [];
+                    const reportedUnits = [];
+
+                    childDepartments.forEach(dept => {
+                        if (dept.report_state === '') {
+                            unreportedUnits.push({
+                                name: dept.department_name
+                            });
+                        } else if (dept.report_state === 'sent') {
+                            reportedUnits.push({
+                                name: dept.department_name,
+                                status: 'pending',
+                                statusLabel: 'Chờ duyệt'
+                            });
+                        } else if (dept.report_state === 'approve') {
+                            reportedUnits.push({
+                                name: dept.department_name,
+                                status: 'approved',
+                                statusLabel: 'Đã duyệt'
+                            });
+                        }
+                    });
+
+                    setWarningData({
+                        unreportedUnits,
+                        reportedUnits
+                    });
+                    setOpenWarningPopup(true);
+                    return;
+                }
+
+                if (result?.DATA?.case === 3 && result?.DATA?.case_type === 'create') {
+                    const recordData = result?.DATA?.record_data;
+                    const caseType = result?.DATA?.case_type;
+                    history.push('/request/kpi-review', {
+                        kpiReviewData: recordData,
+                        caseType
+                    });
+                } else {
+                    toastFail('Không đủ điều kiện tạo đánh giá kỳ sau');
+                }
+            } catch (error) {
+                toastFail('Không đủ điều kiện tạo đánh giá kỳ sau');
+            } finally {
+                setLoading(false);
+            }
+        };
+    };
+
     const cols = React.useMemo(
-        () => columns(clickDeleteButton, performanceList, handleEditReport),
+        () => columns(clickDeleteButton, performanceList, handleEditReport, handleCreateNewPeriod),
         [performanceList, handleEditReport]
     );
 
@@ -344,6 +557,13 @@ export default function PerformanceList() {
                 open={openConfirmCase2}
                 messageCase2={messageCase2}
                 onClose={setOpenConfirmCase2}
+            />
+
+            {/* Popup cảnh báo các đơn vị chưa báo cáo */}
+            <PopupWarningUnits
+                open={openWarningPopup}
+                onClose={() => setOpenWarningPopup(false)}
+                data={warningData}
             />
 
             {/* Modal xác nhận xóa */}

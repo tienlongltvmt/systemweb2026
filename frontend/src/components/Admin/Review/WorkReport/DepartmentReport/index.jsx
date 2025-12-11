@@ -129,45 +129,40 @@ export default function DepartmentReport() {
     const initializeKpiFormData = (kpiData, isFromEdit = false, isNewVersion = false) => {
         const initialData = [];
 
+        // Helper để merge các trường KPI
+        const mergeKpiFields = (item, groupId) => ({
+            id: item.id,
+            kpi_id: item.id,
+            actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
+            explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
+            groupId,
+            item_id: item.item_id || null,
+            completion_rate: item.completion_rate,
+            assign_ratio: item.assign_ratio,
+            target_amount: item.target_amount,
+            assign_amount: item.assign_amount,
+            system_amount: item.system_amount,
+            progress: item.progress,
+        });
+
         // Professional KPI
         if (kpiData.professional && kpiData.professional.length > 0) {
             kpiData.professional.forEach(item => {
-                initialData.push({
-                    id: item.id,
-                    kpi_id: item.id,
-                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
-                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
-                    groupId: 'professional',
-                    item_id: item.item_id || null
-                });
+                initialData.push(mergeKpiFields(item, 'professional'));
             });
         }
 
         // Personal KPI
         if (kpiData.personal && kpiData.personal.length > 0) {
             kpiData.personal.forEach(item => {
-                initialData.push({
-                    id: item.id,
-                    kpi_id: item.id,
-                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
-                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
-                    groupId: 'personal',
-                    item_id: item.item_id || null
-                });
+                initialData.push(mergeKpiFields(item, 'personal'));
             });
         }
 
         // Management KPI
         if (kpiData.management && kpiData.management.length > 0) {
             kpiData.management.forEach(item => {
-                initialData.push({
-                    id: item.id,
-                    kpi_id: item.id,
-                    actualValue: (isFromEdit && !isNewVersion) ? (item.actual_amount || 0) : 0,
-                    explanation: (isFromEdit && !isNewVersion) ? (item.note || '') : '',
-                    groupId: 'management',
-                    item_id: item.item_id || null
-                });
+                initialData.push(mergeKpiFields(item, 'management'));
             });
         }
 
@@ -587,9 +582,58 @@ export default function DepartmentReport() {
             const userInfo = getUserInfoAruze();
             const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
 
+            // Tạo requests_progress từ tab Công việc
+            const requests_progress = [];
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                if (task.id && task.progress !== undefined) {
+                                    // Lấy số tiến độ, loại bỏ ký tự % nếu có
+                                    let progressValue = task.progress;
+                                    if (typeof progressValue === 'string' && progressValue.endsWith('%')) {
+                                        progressValue = progressValue.replace('%', '');
+                                    }
+                                    progressValue = Number(progressValue);
+                                    requests_progress.push({
+                                        request_id: task.id,
+                                        progress: isNaN(progressValue) ? 0 : progressValue
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
+
+            // Tạo kpi_requests_progress từ tab Chỉ tiêu
+            const kpi_requests_progress = [];
+            if (Array.isArray(kpiFormData)) {
+                kpiFormData.forEach(item => {
+                    if ((item.kpi_id || item.id) && item.progress !== undefined) {
+                        let progressValue = item.progress;
+                        if (typeof progressValue === 'string' && progressValue.endsWith('%')) {
+                            progressValue = progressValue.replace('%', '');
+                        }
+                        progressValue = Number(progressValue);
+                        kpi_requests_progress.push({
+                            kpi_id: item.kpi_id || item.id,
+                            progress: isNaN(progressValue) ? 0 : progressValue
+                        });
+                    }
+                });
+            }
+
             const params = {
                 login: userInfo.login,
-                id: Number(reportId)
+                id: Number(reportId),
+                params: {
+                    progress_data: {
+                        requests_progress,
+                        kpi_requests_progress
+                    }
+                }
             };
 
             const response = await approveReportApi(params);
@@ -760,7 +804,8 @@ export default function DepartmentReport() {
                                 objective_month_item_id: task.objectiveId,
                                 report_period_type: periodType,
                                 report_period_id: reportPeriod,
-                                note: task.note || ''
+                                note: task.note || '',
+                                unplanned: task.unplanned || false
                             });
                         });
                     }
@@ -773,7 +818,12 @@ export default function DepartmentReport() {
         params.params.data.kpi_data = kpiFormData.map(item => ({
             kpi_id: item.kpi_id || item.id,
             actual_amount: item.actualValue || item.actual_amount || 0,
-            note: item.explanation || item.note || ''
+            note: item.explanation || item.note || '',
+            completion_rate: item.completion_rate,
+            assign_ratio: item.assign_ratio,
+            target_amount: item.target_amount,
+            assign_amount: item.assign_amount,
+            system_amount: item.system_amount
         }));
 
         return params;

@@ -14,14 +14,17 @@ import {
     updateReviewDetailSuccess,
     updateReviewDetailFailed, checkCreateRequestAssignFailed, checkCreateRequestAssignSuccess,
     updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
-    updateTaskDialogSuccess, updateTaskDialogFailed
+    updateTaskDialogSuccess, updateTaskDialogFailed, getYearlyPeriodListSuccess, getYearlyPeriodListFailed,
+    getMonthlyPeriodListSuccess, getMonthlyPeriodListFailed, getReportPeriodListSuccess, getReportPeriodListFailed,
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
     getRequestListApi,
     createRequestAssignApi,
     getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
-    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, updateLatestKpiEmployeeApi,
+    updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, getYearlyPeriodListApi, getMonthlyPeriodListApi,
+    getReportPeriodListApi,
+    updateLatestKpiEmployeeApi,
 } from '@services/apis/requestAssignApi';
 import {
     FETCH_REQUEST_ASSIGN_LIST,
@@ -31,9 +34,11 @@ import {
     DELETE_REQUEST_ASSIGN,
     CREATE_REVIEW_DETAIL,
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
-    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, UPDATE_LATEST_KPI_EMPLOYEE,
+    SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, GET_YEARLY_PERIOD_LIST, GET_MONTHLY_PERIOD_LIST,
+    REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST,
+    UPDATE_LATEST_KPI_EMPLOYEE,
 } from '@services/types/requestAssign';
-import { call, put, takeLatest } from 'redux-saga/effects';
+import { call, put, takeLatest, takeEvery } from 'redux-saga/effects';
 
 function* actionGetRequestAssignList(action) {
     try {
@@ -284,6 +289,54 @@ function* actionUpdateTaskDialog(action) {
     }
 }
 
+function* actionGetYearlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getYearlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getYearlyPeriodListSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getYearlyPeriodListFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getYearlyPeriodListFailed(error));
+    }
+}
+
+function* actionGetMonthlyPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getMonthlyPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getMonthlyPeriodListSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getMonthlyPeriodListFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getMonthlyPeriodListFailed(error));
+    }
+}
+
+function* actionGetReportPeriodList(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getReportPeriodListApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getReportPeriodListSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getReportPeriodListFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getReportPeriodListFailed(error));
+    }
+}
+
 function* actionUpdateLatestKpiEmployee(action) {
     try {
         const { params, callback } = action.payload;
@@ -320,5 +373,8 @@ export function* watchRequestAssign() {
     yield takeLatest(UPDATE_REQUEST_ASSIGN, actionUpdateRequestAssign);
     yield takeLatest(SET_REQUEST_ASSIGN_STATE, actionSetRequestAssignState);
     yield takeLatest(UPDATE_TASK_DIALOG, actionUpdateTaskDialog);
+    yield takeEvery(GET_YEARLY_PERIOD_LIST, actionGetYearlyPeriodList);
+    yield takeEvery(GET_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
+    yield takeEvery(REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST, actionGetReportPeriodList);
     yield takeLatest(UPDATE_LATEST_KPI_EMPLOYEE, actionUpdateLatestKpiEmployee);
 }

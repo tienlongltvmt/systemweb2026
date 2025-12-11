@@ -23,6 +23,7 @@ import {
     API_CHECK_CREATE_OBJECTIVE,
     API_GET_MONTHLY_PERIOD_LIST,
     API_SUBMIT_OBJECTIVE_REQUEST,
+    API_GET_YEARLY_PERIOD_LIST,
 } from '@services/types/apiEndPoint';
 
 export const getListUnitApi = (data) => {
@@ -124,4 +125,9 @@ export const getMonthlyPeriodListApi = (data) => {
 //API_SUBMIT_OBJECTIVE_REQUEST
 export const submitObjectiveRequestApi = (data) => {
     return axiosBodyToAPI('POST', API_SUBMIT_OBJECTIVE_REQUEST, data);
+};
+
+//API_GET_YEARLY_PERIOD_LIST
+export const getYearlyPeriodListTargetApi = (data) => {
+    return axiosBodyToAPI('POST', API_GET_YEARLY_PERIOD_LIST, data);
 };

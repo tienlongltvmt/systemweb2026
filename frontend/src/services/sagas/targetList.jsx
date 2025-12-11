@@ -43,6 +43,8 @@ import {
     getMonthlyPeriodListFailed,
     submitObjectiveRequestSuccess,
     submitObjectiveRequestFailed,
+    getYearlyPeriodListTargetSuccess,
+    getYearlyPeriodListTargetFailed,
 } from '@services/actions/targetList';
 import {
     addTargetForMonthApi,
@@ -69,6 +71,7 @@ import {
     exportExcelApiTarget,
     checkCreateObjectiveApi,
     getMonthlyPeriodListApi,
+    getYearlyPeriodListTargetApi,
 } from '@services/apis/targetListApi';
 import {
     ADD_TARGET_FOR_MONTH,
@@ -93,8 +96,9 @@ import {
     CHECK_CREATE_OBJECTIVE,
     GET_MONTHLY_PERIOD_LIST,
     SUBMIT_OBJECTIVE_REQUEST,
+    TARGET_GET_YEARLY_PERIOD_LIST,
 } from '@services/types/targetList';
-import { call, put, takeLatest } from 'redux-saga/effects';
+import { call, put, takeLatest, takeEvery } from 'redux-saga/effects';
 import { downloadBase64Excel } from '@components/GoalManagement/helper';
 
 //Unit
@@ -583,6 +587,23 @@ function* actionSubmitObjectiveRequest(action) {
     }
 }
 
+//Get Yearly Period List
+function* actionGetYearlyPeriodListTarget(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getYearlyPeriodListTargetApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getYearlyPeriodListTargetSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getYearlyPeriodListTargetFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getYearlyPeriodListTargetFailed(error));
+    }
+}
+
 export function* watchTargetList() {
     yield takeLatest(FETCH_UNIT_LIST_TARGET, actionGetUnitList);
     yield takeLatest(FETCH_POSSITION_LIST, actionGetPossitionList);
@@ -606,4 +627,5 @@ export function* watchTargetList() {
     yield takeLatest(CHECK_CREATE_OBJECTIVE, actionCheckCreateObjective);
     yield takeLatest(GET_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
     yield takeLatest(SUBMIT_OBJECTIVE_REQUEST, actionSubmitObjectiveRequest);
+    yield takeEvery(TARGET_GET_YEARLY_PERIOD_LIST, actionGetYearlyPeriodListTarget);
 }

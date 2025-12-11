@@ -448,3 +448,24 @@ export const submitObjectiveRequestFailed = (error) => ({
 export const clearTargetDetailData = () => ({
     type: targetListTypes.CLEAR_TARGET_DETAIL_DATA,
 });
+
+// get yearly period list
+export const getYearlyPeriodListTarget = (params, callback) => ({
+    type: targetListTypes.TARGET_GET_YEARLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getYearlyPeriodListTargetSuccess = (data) => ({
+    type: targetListTypes.TARGET_GET_YEARLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getYearlyPeriodListTargetFailed = (error) => ({
+    type: targetListTypes.TARGET_GET_YEARLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
