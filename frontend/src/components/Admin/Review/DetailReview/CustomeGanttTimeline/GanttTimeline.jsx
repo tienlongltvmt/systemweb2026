@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useParams, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { createReviewDetailAction } from '@services/actions/requestAssign';
+import { createReviewDetailAction, getEmployeeWorkDetail } from '@services/actions/requestAssign';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import TaskDialog from '@components/Admin/Review/DetailReview/TaskDialog';
 import './index.scss';
@@ -521,6 +521,36 @@ export const GanttTimeline = ({
                                         } : val;
                                         setStaffValue(updatedVal);
                                         onStaffChange(updatedVal);
+                                        
+                                        // Gọi API khi select nhân sự
+                                        if (val?.value) {
+                                            const params = {
+                                                login: userInfo?.login || '',
+                                                id: parseInt(id),
+                                                params: {
+                                                    employee_id: parseInt(val.value)
+                                                }
+                                            };
+                                            dispatch(getEmployeeWorkDetail(params, (data) => {
+                                                if (data?.employee) {
+                                                    const employeeData = data.employee;
+                                                    const enrichedVal = {
+                                                        ...updatedVal,
+                                                        label: employeeData.name || updatedVal.label,
+                                                        avatar: employeeData.avatar,
+                                                        position: employeeData.position?.name || updatedVal.position,
+                                                        totalWork: employeeData.total_request || updatedVal.totalWork,
+                                                        proWorkStandard: employeeData.professional_work_standard,
+                                                        jobStandard: employeeData.total_job_standard,
+                                                        actualStandard: employeeData.total_actual_standard,
+                                                        requiredStandard: employeeData.required_standard,
+                                                        standardPercent: employeeData.standard_percent
+                                                    };
+                                                    setStaffValue(enrichedVal);
+                                                    onStaffChange(enrichedVal);
+                                                }
+                                            }));
+                                        }
                                     }}
                                     placeholder="Tất cả"
                                     isNoLabel={true}
