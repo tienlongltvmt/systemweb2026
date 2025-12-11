@@ -70,6 +70,7 @@ class KPIReportMonthMain(models.Model):
             'action_update',
             'get_list',
             'action_cancel',
+            'update_lastest_kpi_assign_target',
         ])
         return published_model_action
 
@@ -98,6 +99,8 @@ class KPIReportMonthMain(models.Model):
             'get_list': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_cancel': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'update_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -159,6 +162,12 @@ class KPIReportMonthMain(models.Model):
             data = {
                 'case': 3,
                 'kpi_assign_target_id': assign_target.id,
+                'kpi_assign_target_data': {
+                    'name': assign_target.name or '',
+                    'code': assign_target.code or '',
+                    'version': assign_target.version or '',
+                    'state': assign_target.state or '',
+                },
                 'kpi_assign_employee_id': assign_employee.id,
                 'kpi_personal_percent': kpi_personal_percent,
                 'kpi_management_percent': kpi_management_percent,
@@ -170,6 +179,13 @@ class KPIReportMonthMain(models.Model):
             if exist_record.state == 'draft':
                 data = {
                     'case': 1,
+                    'lastest_kpi_assign_target': {
+                        'id': assign_target.id,
+                        'name': assign_target.name or '',
+                        'code': assign_target.code or '',
+                        'version': assign_target.version or '',
+                        'state': assign_target.state or '',
+                    },
                     'record_id': exist_record.get_detail()
                 }
             else:
@@ -647,6 +663,12 @@ class KPIReportMonthMain(models.Model):
                 'work_email': self.employee_id.work_email if self.employee_id and self.employee_id.work_email else '',
             },
             'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
+            'kpi_assign_target_data': {
+                'name': self.kpi_assign_target_id.name or '',
+                'code': self.kpi_assign_target_id.code or '',
+                'version': self.kpi_assign_target_id.version or '',
+                'state': self.kpi_assign_target_id.state or '',
+            },
             'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,
         }
         if self.old_version_id:
@@ -758,7 +780,8 @@ class KPIReportMonthMain(models.Model):
             kpi_management_percent = 25
         data['kpi_personal_percent'] = kpi_personal_percent
         data['kpi_management_percent'] = kpi_management_percent
-        data['kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
+        data[
+            'kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
@@ -820,7 +843,8 @@ class KPIReportMonthMain(models.Model):
             request_id = request_progress.get('request_id', False)
             progress = request_progress.get('progress', 0)
             if request_id in existing_request_items:
-                existing_request_items[request_id].write({'request_progress': progress})
+                existing_request_items[request_id].write(
+                    {'request_progress': progress})
         for kpi_request_progress in kpi_requests_progress:
             kpi_id = kpi_request_progress.get('kpi_id', False)
             progress = kpi_request_progress.get('progress', 0)
@@ -1074,3 +1098,49 @@ class KPIReportMonthMain(models.Model):
                                          2)
             kpi_progress_detail[kpi] = kpi_progress
         return kpi_progress_detail
+
+    def update_lastest_kpi_assign_target(self, lastest_kpi_assign_target_id):
+        # update kpi_assign_target_id và tab danh sách công việc
+        if self.report_type != 'employee':
+            return False
+        self.kpi_assign_target_id = lastest_kpi_assign_target_id
+        prev_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '<', self.report_period_id.sequence)],
+            order='sequence desc',
+            limit=1
+        )
+        next_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '>', self.report_period_id.sequence)],
+            order='sequence asc',
+            limit=1
+        )
+        employee_requests = self.get_employee_requests(
+            self.kpi_assign_target_id, self.employee_id.user_id.id, prev_period,
+            self.report_period_id, next_period)
+        prev_period_requests = employee_requests.get('prev_period', [])
+        current_period_requests = employee_requests.get('current_period', [])
+        next_period_requests = employee_requests.get('next_period', [])
+        request_vals = self._prepare_request_item_val(prev_period_requests,
+                                                      'pre')
+        request_vals += self._prepare_request_item_val(current_period_requests,
+                                                       'current')
+        request_vals += self._prepare_request_item_val(next_period_requests,
+                                                       'next')
+        self.request_item_ids.unlink()
+        self.request_item_ids = request_vals
+        return self.get_detail()
+
+    def _prepare_request_item_val(self, request_item_data, period_type):
+        request_item_vals = []
+        for item in request_item_data:
+            request_data = item.get('request_id', {})
+            objective_month_item_data = item.get('objective_month_item_id', {})
+            item_val = {
+                'request_id': request_data.get('id', False),
+                'objective_month_item_id': objective_month_item_data.get('id',
+                                                                         False),
+                'unplanned': request_data.get('unplanned', False),
+                'report_period_type': period_type,
+            }
+            request_item_vals.append((0, 0, item_val))
+        return request_item_vals
