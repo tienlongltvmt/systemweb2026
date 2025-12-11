@@ -477,10 +477,18 @@ class KPIAssignMonthMain(models.Model):
                 },
                 'assign_state': '',
             }
+            # check xem có bản ghi hiệu lực chưa, nếu chưa thì lấy bản mới nhất
             child_department_assign = self.search(
                 [('department_id', '=', department.id),
+                 ('state', '=', 'active'),
                  ('monthly_period_id', '=', monthly_period_id)], limit=1,
                 order='create_date DESC')
+            if not child_department_assign:
+                child_department_assign = self.search(
+                    [('department_id', '=', department.id),
+                     ('monthly_period_id', '=', monthly_period_id)], limit=1,
+                    order='create_date DESC')
+
             if not child_department_assign:
                 child_department_assign_summary['no_assign'].append(
                     department_val)
