@@ -14,15 +14,15 @@ export default function PopupWarnWorkReportDepartment(props) {
     // - isChildDepartmentSummary = true  => dữ liệu từ child_department_report_summary (ĐƠN VỊ)
     // - isChildDepartmentSummary = false => dữ liệu từ employee_reports_summary (NHÂN VIÊN)
     const mainWarningText = isChildDepartmentSummary
-        ? 'Không thể tạo báo cáo công việc cho đơn vị bởi vì chưa Phê duyệt báo cáo của đơn vị'
+        ? 'Không thể tạo báo cáo đơn vị cha do báo cáo đơn vị con chưa tạo/chưa được phê duyệt'
         : 'Không thể tạo báo cáo công việc cho đơn vị bởi vì chưa Phê duyệt báo cáo của nhân viên';
 
     const unCompletedTitle = isChildDepartmentSummary
-        ? 'Đơn vị chưa báo cáo'
+        ? 'Đơn vị con chưa báo cáo'
         : 'Nhân viên chưa báo cáo';
 
     const completedTitle = isChildDepartmentSummary
-        ? 'Đơn vị đã báo cáo'
+        ? 'Đơn vị con đã báo cáo'
         : 'Nhân viên đã báo cáo';
 
     return (
