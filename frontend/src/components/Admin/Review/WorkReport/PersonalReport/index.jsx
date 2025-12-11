@@ -1007,7 +1007,7 @@ export default function PersonalReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    history.push('/request/work-report-list');
+                    // history.push('/request/work-report-list'); SUAP-2159
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1020,7 +1020,7 @@ export default function PersonalReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    history.push('/request/work-report-list');
+                    // history.push('/request/work-report-list'); SUAP-2159
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);

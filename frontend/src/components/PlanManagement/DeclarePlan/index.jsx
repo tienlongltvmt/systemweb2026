@@ -492,6 +492,14 @@ export default function DeclarePlan() {
     const [returnedToPool, setReturnedToPool] = useState([]);
 
     /**
+     * Flag để track xem có hành động kéo thả THỦ CÔNG từ ListWork sang Mainleft chưa
+     * Dùng để phân biệt với auto-drag (tự động sau khi tạo công việc mới)
+     * - true: Có hành động kéo thả thủ công chưa lưu → cần cảnh báo
+     * - false: Không có hành động kéo thả thủ công → không cảnh báo
+     */
+    const [hasManualDragAction, setHasManualDragAction] = useState(false);
+
+    /**
      * Sync movedRequestIds với items từ detailData hoặc objectives_data
      * Khi có plan detail, các items đã được gán vào plan phải ẩn khỏi ListWork
      * Extract tất cả request IDs (bao gồm cả children) từ cấu trúc lồng nhau
@@ -1151,6 +1159,7 @@ export default function DeclarePlan() {
                         setDraftRequests({});
                         setMovedRequestIds(new Set());
                         setRemovedFromMainleft(new Set());
+                        setHasManualDragAction(false); // Clear flag sau khi save thành công
                         // Refresh data để lấy data mới từ API (bao gồm job vừa kéo)
                         dispatch(getDetailPlanAction({ 
                             login: userInfo.login, 
@@ -1185,6 +1194,7 @@ export default function DeclarePlan() {
                     setDraftRequests({});
                     setMovedRequestIds(new Set());
                     setRemovedFromMainleft(new Set());
+                    setHasManualDragAction(false); // Clear flag sau khi save thành công
                     
                     // Redirect đến URL mới với id và giữ nguyên ở CREATE mode
                     history.push({
@@ -1763,6 +1773,9 @@ export default function DeclarePlan() {
             const { source, request, monthId: sourceMonthId, isDraft, parentRequest, isNewJobDrag } = payload;
 
             if (source === 'pool') {
+                // Đánh dấu có hành động kéo thả THỦ CÔNG (không phải auto-drag)
+                setHasManualDragAction(true);
+                
                 // Lưu isNewJobDrag vào request để biết task này được kéo từ ListWork
                 const requestToAdd = { ...request, isNewJobDrag: isNewJobDrag || false };
 
@@ -2192,6 +2205,7 @@ export default function DeclarePlan() {
         setDraftRequests({});
         setMovedRequestIds(new Set());
         setRemovedFromMainleft(new Set());
+        setHasManualDragAction(false); // Clear flag sau khi save thành công
         // Refresh data
         if (id) {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
@@ -2985,6 +2999,7 @@ export default function DeclarePlan() {
                                             planTimeFromQuery={queryParamsData.planTime}
                                             returnedToPool={returnedToPool}
                                             selectedMonthItemId={selectedMonthItemId}
+                                            hasManualDragAction={hasManualDragAction}
                                         />
                                     </Box>
                                 )
