@@ -1263,8 +1263,22 @@ const TableTargetAllocation = forwardRef(
                         width: `${100 - leftWidth}%`,
                         flex: 1,
                         minWidth: 0,
+                        position: 'relative',
                     }}
                 >
+                    {filteredEmployees?.length === 0 && (
+                        <Box style={{ 
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            zIndex: 10,
+                        }}>
+                            <TypographySystem variant='contentMedium' tag='p' style={{ color: '#999', fontSize: 18, fontWeight: 500 }}>
+                                Không có dữ liệu
+                            </TypographySystem>
+                        </Box>
+                    )}
                     <Table className='ta-table'>
                         <TableHead>
                             <TableRow>
@@ -1316,138 +1330,137 @@ const TableTargetAllocation = forwardRef(
                         </TableHead>
 
                         <TableBody>
-                            {/* group headers + detail rows, khớp với bên trái */}
                             {filteredListKPI?.map((group, groupIndex) => {
-                                const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
-                                const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-                                const isExpanded = expandedGroups[groupKey] !== false;
+                                    const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
+                                    const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                                    const isExpanded = expandedGroups[groupKey] !== false;
 
-                                return (
-                                    <React.Fragment key={`g-right-${groupKey}`}>
-                                        {/* spacer/header row cho từng group */}
-                                        <TableRow>
-                                            {filteredEmployees?.map((emp, empIndex) => {
-                                                const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                return (
-                                                    <TableCell
-                                                        key={`${groupKey}-${empId}-header`}
-                                                        className='ta-section-header-row'
-                                                    />
-                                                );
-                                            })}
-                                        </TableRow>
+                                    return (
+                                        <React.Fragment key={`g-right-${groupKey}`}>
+                                            {/* spacer/header row cho từng group */}
+                                            <TableRow>
+                                                {filteredEmployees?.map((emp, empIndex) => {
+                                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                    return (
+                                                        <TableCell
+                                                            key={`${groupKey}-${empId}-header`}
+                                                            className='ta-section-header-row'
+                                                        />
+                                                    );
+                                                })}
+                                            </TableRow>
 
-                                        {/* các dòng chi tiết tương ứng với từng group */}
-                                        {isExpanded &&
-                                            items?.map((item, itemIndex) => {
-                                                const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                const rawValue = item?.kpi_id?.amount ?? '';
-                                                const isZeroValue =
-                                                    rawValue !== null &&
-                                                    rawValue !== undefined &&
-                                                    rawValue !== '' &&
-                                                    Number(rawValue) === 0;
+                                            {/* các dòng chi tiết tương ứng với từng group */}
+                                            {isExpanded &&
+                                                items?.map((item, itemIndex) => {
+                                                    const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
+                                                    const rawValue = item?.kpi_id?.amount ?? '';
+                                                    const isZeroValue =
+                                                        rawValue !== null &&
+                                                        rawValue !== undefined &&
+                                                        rawValue !== '' &&
+                                                        Number(rawValue) === 0;
 
-                                                return (
-                                                    <TableRow key={`r-${groupKey}-${itemKey}`}>
-                                                        {filteredEmployees?.map((emp, empIndex) => {
-                                                            const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                            const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                            const isKpiAssignedFieldName = 
-                                                                `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-                                                            const isKpiAssignedValue = 
-                                                                formValues[isKpiAssignedFieldName] || false;
-                                                            const isManager = Boolean(emp?.is_manager_role);
-                                                            const isKpiInputDisabled = isDisabled || isManager;
-                                                            
-                                                            // Lấy giá trị đã nhập
-                                                            const currentValue = formValues[fieldName];
-                                                            const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined;
-                                                            
-                                                            // Lấy giá trị mục tiêu từ cột "Giá trị"
-                                                            const targetValue = item?.kpi_id?.amount ?? item?.amount;
-                                                            
-                                                            return (
-                                                                <TableCell
-                                                                    key={`${groupKey}-${itemKey}-${empId}`}
-                                                                    className='ta-td-cell'
-                                                                    style={{ textAlign: 'center' }}
-                                                                >
-                                                                    {isZeroValue ? (
-                                                                        // View mode: hiển thị icon nếu true
-                                                                        isViewMode ? (
-                                                                            isKpiAssignedValue ? (
-                                                                                <Box
-                                                                                    style={{
-                                                                                        display: 'flex',
-                                                                                        justifyContent: 'center',
-                                                                                        alignItems: 'center',
+                                                    return (
+                                                        <TableRow key={`r-${groupKey}-${itemKey}`}>
+                                                            {filteredEmployees?.map((emp, empIndex) => {
+                                                                const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                                const isKpiAssignedFieldName = 
+                                                                    `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                                                                const isKpiAssignedValue = 
+                                                                    formValues[isKpiAssignedFieldName] || false;
+                                                                const isManager = Boolean(emp?.is_manager_role);
+                                                                const isKpiInputDisabled = isDisabled || isManager;
+                                                                
+                                                                // Lấy giá trị đã nhập
+                                                                const currentValue = formValues[fieldName];
+                                                                const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
+                                                                
+                                                                // Lấy giá trị mục tiêu từ cột "Giá trị"
+                                                                const targetValue = item?.kpi_id?.amount ?? item?.amount;
+                                                                
+                                                                return (
+                                                                    <TableCell
+                                                                        key={`${groupKey}-${itemKey}-${empId}`}
+                                                                        className='ta-td-cell'
+                                                                        style={{ textAlign: 'center' }}
+                                                                    >
+                                                                        {isZeroValue ? (
+                                                                            // View mode: hiển thị icon nếu true
+                                                                            isViewMode ? (
+                                                                                isKpiAssignedValue ? (
+                                                                                    <Box
+                                                                                        style={{
+                                                                                            display: 'flex',
+                                                                                            justifyContent: 'center',
+                                                                                            alignItems: 'center',
+                                                                                        }}
+                                                                                    >
+                                                                                        <img
+                                                                                            src={CheckedBangGiaoIcon}
+                                                                                            alt='Giao chỉ tiêu'
+                                                                                            style={{
+                                                                                                width: 30,
+                                                                                                height: 30,
+                                                                                            }}
+                                                                                        />
+                                                                                    </Box>
+                                                                                ) : null
+                                                                            ) : (
+                                                                                <Controller
+                                                                                    name={isKpiAssignedFieldName}
+                                                                                    control={control}
+                                                                                    defaultValue={false}
+                                                                                    render={({ field }) => (
+                                                                                        <Checkbox
+                                                                                            label='Giao chỉ tiêu'
+                                                                                            showLabel
+                                                                                            justifyContent='center'
+                                                                                            disabled={isKpiInputDisabled}
+                                                                                            restStyle={{padding: 0}}
+                                                                                            checked={field.value || false}
+                                                                                            onChange={(e) => {
+                                                                                                field.onChange(
+                                                                                                    e.target.checked
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            )
+                                                                        ) : (
+                                                                            // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
+                                                                            isManager ? (
+                                                                                <TypographySystem
+                                                                                    variant='label'
+                                                                                    tag='p'
+                                                                                    style={{ 
+                                                                                        textAlign: 'center',
+                                                                                        color: '#677383',
                                                                                     }}
                                                                                 >
-                                                                                    <img
-                                                                                        src={CheckedBangGiaoIcon}
-                                                                                        alt='Giao chỉ tiêu'
-                                                                                        style={{
-                                                                                            width: 30,
-                                                                                            height: 30,
-                                                                                        }}
-                                                                                    />
-                                                                                </Box>
-                                                                            ) : null
-                                                                        ) : (
-                                                                            <Controller
-                                                                                name={isKpiAssignedFieldName}
-                                                                                control={control}
-                                                                                defaultValue={false}
-                                                                                render={({ field }) => (
-                                                                                    <Checkbox
-                                                                                        label='Giao chỉ tiêu'
-                                                                                        showLabel
-                                                                                        justifyContent='center'
-                                                                                        disabled={isKpiInputDisabled}
-                                                                                        restStyle={{padding: 0}}
-                                                                                        checked={field.value || false}
-                                                                                        onChange={(e) => {
-                                                                                            field.onChange(
-                                                                                                e.target.checked
-                                                                                            );
-                                                                                        }}
-                                                                                    />
-                                                                                )}
-                                                                            />
-                                                                        )
-                                                                    ) : (
-                                                                        // Nếu là manager và không có dữ liệu, hiển thị giá trị mục tiêu
-                                                                        isManager && !hasValue ? (
-                                                                            <TypographySystem
-                                                                                variant='label'
-                                                                                tag='p'
-                                                                                style={{ 
-                                                                                    textAlign: 'center',
-                                                                                    color: '#677383',
-                                                                                }}
-                                                                            >
-                                                                                {targetValue}
-                                                                            </TypographySystem>
-                                                                        ) : (
-                                                                            <NumberField
-                                                                                control={control}
-                                                                                name={fieldName}
-                                                                                center
-                                                                                placeholder='Nhập giá trị giao'
-                                                                                disabled={isKpiInputDisabled}
-                                                                            />
-                                                                        )
-                                                                    )}
-                                                                </TableCell>
-                                                            );
-                                                        })}
-                                                    </TableRow>
-                                                );
-                                            })}
-                                    </React.Fragment>
-                                );
-                            })}
+                                                                                    {hasValue ? currentValue : (targetValue || 0)}
+                                                                                </TypographySystem>
+                                                                            ) : (
+                                                                                <NumberField
+                                                                                    control={control}
+                                                                                    name={fieldName}
+                                                                                    center
+                                                                                    placeholder='Nhập giá trị giao'
+                                                                                    disabled={isKpiInputDisabled}
+                                                                                />
+                                                                            )
+                                                                        )}
+                                                                    </TableCell>
+                                                                );
+                                                            })}
+                                                        </TableRow>
+                                                    );
+                                                })}
+                                        </React.Fragment>
+                                    );
+                                })}
 
                             {/* footer row với checkbox groups cho từng nhân viên */}
                             <TableRow>
