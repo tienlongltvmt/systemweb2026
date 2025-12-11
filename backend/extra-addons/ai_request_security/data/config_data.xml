@@ -221,7 +221,7 @@
     </record>
 
     <record id="button_action_approved_request_request" model="model.button">
-        <field name="name">Duyệt hồ sơ</field>
+        <field name="name">Duyệt tờ trình</field>
         <field name="key">action_approved_request_request</field>
         <field name="sequence">220</field>
         <field name="model">request.request</field>
