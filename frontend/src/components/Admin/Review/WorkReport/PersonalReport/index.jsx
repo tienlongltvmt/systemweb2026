@@ -768,10 +768,10 @@ export default function PersonalReport() {
         }
 
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        const yearCode = yearlyPeriod.code || new Date().getFullYear().toString();
-        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
-        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
-        const reportCode = `BCCN.${yearCode}.${monthlyCode}.${reportSequence}.01`;
+        const yearCode = yearlyPeriod?.code;
+        const lastTwoDigitMonthlyCode = monthlyPeriod?.code.toString().slice(-2).padStart(2, '0');
+        const lastTwoDigitReportCode = reportPeriodInfo?.code.toString().slice(-2).padStart(2, '0');
+        const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
 
         // Chuẩn bị dữ liệu cho API create_report
         const params = {

@@ -713,10 +713,10 @@ export default function DepartmentReport() {
         }
 
         // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
-        const yearCode = yearlyPeriod.code || new Date().getFullYear().toString();
-        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
-        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
-        const reportCode = `BCDV.${yearCode}.${monthlyCode}.${reportSequence}`;
+        const yearCode = yearlyPeriod?.code;
+        const lastTwoDigitMonthlyCode = monthlyPeriod?.code.toString().slice(-2).padStart(2, '0');
+        const lastTwoDigitReportCode = reportPeriodInfo?.code.toString().slice(-2).padStart(2, '0');
+        const reportCode = `BCDV.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
 
         // Chuẩn bị dữ liệu cho API create_report
         const params = {
