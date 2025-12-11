@@ -23,7 +23,7 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport, ha
                 clickDeleteButton(event.id);
             };
 
-            const handleCreateNewPeriod = (event) => {
+            const handleClickCreateNewPeriod = (event) => {
                 handleCreateNewPeriod(event);
             };
 
@@ -48,7 +48,7 @@ export const columns = (clickDeleteButton, performanceList, handleEditReport, ha
                     <ButtonIcon
                         iconSvg={icons?.iconCircleCreate}
                         titleTooltip='Tạo mới kỳ sau'
-                        onClick={() => handleCreateNewPeriod(row)}
+                        onClick={() => handleClickCreateNewPeriod(row)}
                     />
                 </Box>
             );
