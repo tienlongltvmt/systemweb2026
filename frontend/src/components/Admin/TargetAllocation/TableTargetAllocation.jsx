@@ -1362,7 +1362,7 @@ const TableTargetAllocation = forwardRef(
                                                             
                                                             // Lấy giá trị đã nhập
                                                             const currentValue = formValues[fieldName];
-                                                            const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined;
+                                                            const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
                                                             
                                                             // Lấy giá trị mục tiêu từ cột "Giá trị"
                                                             const targetValue = item?.kpi_id?.amount ?? item?.amount;
@@ -1417,8 +1417,8 @@ const TableTargetAllocation = forwardRef(
                                                                             />
                                                                         )
                                                                     ) : (
-                                                                        // Nếu là manager và không có dữ liệu, hiển thị giá trị mục tiêu
-                                                                        isManager && !hasValue ? (
+                                                                        // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
+                                                                        isManager ? (
                                                                             <TypographySystem
                                                                                 variant='label'
                                                                                 tag='p'
@@ -1427,7 +1427,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     color: '#677383',
                                                                                 }}
                                                                             >
-                                                                                {targetValue}
+                                                                                {hasValue ? currentValue : (targetValue || 0)}
                                                                             </TypographySystem>
                                                                         ) : (
                                                                             <NumberField
