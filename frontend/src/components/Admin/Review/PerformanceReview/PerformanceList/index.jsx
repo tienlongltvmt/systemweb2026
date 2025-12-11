@@ -401,7 +401,7 @@ export default function PerformanceList() {
                     toastFail('Không đủ điều kiện tạo đánh giá kỳ sau');
                 }
             } catch (error) {
-                toastFail('Đã có lỗi xảy ra');
+                toastFail('Không đủ điều kiện tạo đánh giá kỳ sau');
             } finally {
                 setLoading(false);
             }
