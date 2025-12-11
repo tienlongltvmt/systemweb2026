@@ -1248,7 +1248,7 @@ function Detail(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         error={errors?.request_progress || null}
-                        placeholder='Nhập tiến độ công việc'
+                        placeholder='Nhập tiến độ công việc'
                         require
                     />
 

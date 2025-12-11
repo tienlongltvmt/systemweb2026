@@ -493,3 +493,6 @@ export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main
 export const API_CANCEL_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_cancel`;
 
 export const API_UPDATE_KPI_INFO = `${API_END_POINT}/v2/common/request.request/update_kpi_info`;
+
+// Lấy thông tin chi tiết công việc của nhân viên
+export const API_GET_EMPLOYEE_WORK_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_work_detail`;
