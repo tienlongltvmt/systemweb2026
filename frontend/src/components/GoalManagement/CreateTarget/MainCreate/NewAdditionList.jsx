@@ -483,7 +483,7 @@ export default function NewAdditionList(props) {
                                     fontWeight: 500,
                                 }}
                             >
-                                ℹ️ Chỉ được chỉnh sửa mục tiêu tháng trong chế độ này
+                                ℹ️ Chỉ được chỉnh sửa mục tiêu kỳ kế hoạch trong chế độ này
                             </Typography>
                         </Box>
                     )}
