@@ -329,3 +329,25 @@ export const updateLatestKpiEmployeeFailed = (error) => ({
         error,
     },
 });
+
+export const getEmployeeWorkDetail = (params, callback) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getEmployeeWorkDetailSuccess = (data) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL_SUCCESS,
+    payload: {
+        data,
+    },
+});
+
+export const getEmployeeWorkDetailFailed = (error) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});

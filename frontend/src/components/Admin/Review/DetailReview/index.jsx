@@ -1211,7 +1211,8 @@ export default function DetailReview() {
                                         height: generateClamp(38),
                                         borderRadius: '50%',
                                     }}
-                                    src="https://flagcdn.com/w320/vn.png"
+                                    src={selectedStaff?.avatar || 'https://flagcdn.com/w320/vn.png'}
+                                    onError={(e) => { e.target.src = 'https://flagcdn.com/w320/vn.png'; }}
                                     alt="avatar"
                                 />
                                 <Box
@@ -1269,7 +1270,7 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {selectedStaff?.totalWork}
+                                        {selectedStaff?.totalWork || 0}
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1289,7 +1290,7 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {selectedStaff?.proWorkStandard}%
+                                        {selectedStaff?.proWorkStandard || 0}%
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1303,7 +1304,21 @@ export default function DetailReview() {
                                             color: '#151515',
                                         }}
                                     >
-                                        {selectedStaff?.jobStandard}
+                                        {selectedStaff?.jobStandard || 0}h
+                                    </Box>
+                                </Box>
+                                <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
+                                    <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
+                                        Tổng định mức thực tế
+                                    </Box>
+                                    <Box
+                                        style={{
+                                            fontSize: generateClamp(16),
+                                            fontWeight: '600',
+                                            color: '#005FAF',
+                                        }}
+                                    >
+                                        {selectedStaff?.actualStandard || 0}h
                                     </Box>
                                 </Box>
                                 <Box style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -1317,7 +1332,7 @@ export default function DetailReview() {
                                             color: '#005FAF',
                                         }}
                                     >
-                                        {selectedStaff?.actualStandard}
+                                        {selectedStaff?.requiredStandard || 0}h
                                     </Box>
                                 </Box>
                                 <Box
@@ -1342,16 +1357,16 @@ export default function DetailReview() {
                                                 fontSize: generateClamp(16),
                                                 fontWeight: '600',
                                                 color:
-                                                    selectedStaff?.standardPercent > 100
+                                                    (selectedStaff?.standardPercent || 0) > 100
                                                         ? '#EE0000'
-                                                        : selectedStaff?.standardPercent === 100
+                                                        : (selectedStaff?.standardPercent || 0) === 100
                                                         ? '#000000'
                                                         : '#EE6300',
                                             }}
                                         >
-                                            {selectedStaff?.standardPercent}%
+                                            {selectedStaff?.standardPercent || 0}%
                                         </Box>
-                                        {selectedStaff?.standardPercent > 100 && (
+                                        {(selectedStaff?.standardPercent || 0) > 100 && (
                                             <Box
                                                 style={{
                                                     fontSize: generateClamp(14),
@@ -1361,7 +1376,7 @@ export default function DetailReview() {
                                                 Quá tải
                                             </Box>
                                         )}
-                                        {selectedStaff?.standardPercent < 100 && (
+                                        {(selectedStaff?.standardPercent || 0) < 100 && (
                                             <Box
                                                 style={{
                                                     fontSize: generateClamp(14),
