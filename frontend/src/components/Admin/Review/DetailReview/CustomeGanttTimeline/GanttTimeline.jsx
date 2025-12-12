@@ -564,7 +564,7 @@ export const GanttTimeline = ({
 
                                             const employeeList = records.map((item) => {
                                                 return {
-                                                    value: item.employee_user_id.toString(),
+                                                    value: item.id.toString(),
                                                     label: item.name,
                                                     position: item?.position?.name,
                                                     proWorkStandard:
