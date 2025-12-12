@@ -169,6 +169,18 @@ export default function DepartmentReport() {
         return initialData;
     };
 
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    const formatDeadline = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    };
+
     // Hàm chuyển đổi dữ liệu API thành format cho component
     const transformApiDataToComponentFormat = (apiData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
@@ -183,7 +195,7 @@ export default function DepartmentReport() {
                     name: request?.name_request,
                     code: request?.name,
                     assignee: request?.user_id?.name || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -253,7 +265,7 @@ export default function DepartmentReport() {
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
                     assignee: request?.user_id?.name || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -738,14 +750,14 @@ export default function DepartmentReport() {
         // Lấy thông tin kỳ báo cáo từ response
         const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
         // Ưu tiên lấy từ detailData (edit/detail), sau đó từ checkResponseData (create), cuối cùng là object rỗng
-        const reportPeriodInfo = reportData?.detailData?.report_period_id 
-            || reportData?.checkResponseData?.report_period_id 
+        const reportPeriodInfo = reportData?.checkResponseData?.report_period_id 
+            || reportData?.formData?.report_period_id 
             || {};
-        const yearlyPeriod = reportData?.detailData?.yearly_period_id 
-            || reportData?.checkResponseData?.yearly_period_id 
+        const yearlyPeriod = reportData?.checkResponseData?.yearly_period_id 
+            || reportData?.formData?.yearly_period_id 
             || {};
-        const monthlyPeriod = reportData?.detailData?.monthly_period_id 
-            || reportData?.checkResponseData?.monthly_period_id 
+        const monthlyPeriod = reportData?.checkResponseData?.monthly_period_id 
+            || reportData?.formData?.monthly_period_id 
             || {};
 
         // Lấy thông tin đơn vị
@@ -772,17 +784,16 @@ export default function DepartmentReport() {
             reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
         }
 
-        // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
-        const lastTwoDigitMonthlyCode = monthlyPeriod?.code.toString().slice(-2).padStart(2, '0');
-        const lastTwoDigitReportCode = reportPeriodInfo?.code.toString().slice(-2).padStart(2, '0');
-        const reportCode = `BCDV.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
-            || reportData?.checkResponseData?.yearly_period_year 
-            || yearlyPeriod.code 
-            || new Date().getFullYear().toString();
-        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
-        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
+        || reportData?.checkResponseData?.yearly_period_year 
+        || yearlyPeriod.code 
+        | new Date().getFullYear().toString();
+
+        // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
+        const lastTwoDigitMonthlyCode = monthlyPeriod?.toString().slice(-2).padStart(2, '0');
+        const lastTwoDigitReportCode = reportPeriodInfo?.toString().slice(-2).padStart(2, '0');
+        const reportCode = `BCDV.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
 
         // Tính version: mặc định .01, nếu nâng version (caseValue === 2) thì tăng số cuối cùng
         const computeVersion = () => {
