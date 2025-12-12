@@ -99,14 +99,13 @@ const flattenTree = (nodes, level = 1) => {
     return flattenTree(tree);
   }, [tree]);
 
-  // --- Hàm chia task thành các chunk ---
+  // --- Hàm tính đoạn task (không chia chunk, vẽ 1 đoạn duy nhất) ---
   const getTaskChunks = (node) => {
-    const {task , level} = node;
+    const { task, level } = node;
     if (!task || !task.startDate || !task.endDate) return [];
+
     const taskStart = new Date(task.startDate);
     const taskEnd = new Date(task.endDate);
-
-
     const timelineStart = new Date(startDate);
     const timelineEnd = new Date(endDate);
     const msPerDay = 1000 * 60 * 60 * 24;
@@ -114,51 +113,14 @@ const flattenTree = (nodes, level = 1) => {
     // Nếu task hoàn toàn nằm ngoài timeline => không vẽ
     if (taskEnd < timelineStart || taskStart > timelineEnd) return [];
 
-    // --- 1) Tính tổng số ngày của task (toàn bài) để quyết định chia chunk ---
-    // +1 để tính inclusive (vd: start 1 -> end 1 => 1 ngày)
-    const taskTotalDays = Math.ceil((taskEnd - taskStart) / msPerDay) + 1;
+    // Cắt theo phạm vi timeline để lấy đoạn hiển thị
+    const renderStart = taskStart < timelineStart ? timelineStart : taskStart;
+    const renderEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
 
-    // Nếu <= 31 ngày => không chia (1 chunk)
-    if (taskTotalDays <= 31) {
-      // nhưng vẽ phần trong timeline (cắt theo timeline)
-      const effectiveStart = taskStart < timelineStart ? timelineStart : taskStart;
-      const effectiveEnd = taskEnd > timelineEnd ? timelineEnd : taskEnd;
-      const left = Math.floor((effectiveStart - timelineStart) / msPerDay) * 40;
-      const width = (Math.ceil((effectiveEnd - effectiveStart) / msPerDay) + 1) * 40;
-      return [{ left, width, label: 'Toàn bộ' }];
-    }
+    const left = Math.floor((renderStart - timelineStart) / msPerDay) * 40;
+    const width = (Math.ceil((renderEnd - renderStart) / msPerDay) + 1) * 40;
 
-    // --- 2) Nếu >31, quyết định chunkSize theo rule của bạn ---
-    const chunkSize = taskTotalDays % 7 <= 1 ? 7 : 30;
-
-    // Chia từ taskStart -> taskEnd theo chunkSize, nhưng khi push chunk dùng phần nằm trong timeline
-    const chunks = [];
-    let chunkStart = new Date(taskStart);
-
-    while (chunkStart <= taskEnd) {
-      // chunkEnd (theo chunk size, inclusive)
-      const chunkEndCandidate = new Date(chunkStart.getTime() + (chunkSize - 1) * msPerDay);
-      const chunkEnd = chunkEndCandidate > taskEnd ? new Date(taskEnd) : chunkEndCandidate;
-
-      // cắt theo timeline để vẽ
-      const renderStart = chunkStart < timelineStart ? timelineStart : chunkStart;
-      const renderEnd = chunkEnd > timelineEnd ? timelineEnd : chunkEnd;
-
-      if (renderEnd >= renderStart) {
-        const left = Math.floor((renderStart - timelineStart) / msPerDay) * 40;
-        const width = (Math.ceil((renderEnd - renderStart) / msPerDay) + 1) * 40;
-        const label =
-          chunkSize === 7
-            ? `Tuần ${Math.floor((chunkStart - taskStart) / (7 * msPerDay)) + 1}`
-            : `Tháng ${chunkStart.getMonth() + 1}`;
-        chunks.push({ left, width, label, origStart: chunkStart, origEnd: chunkEnd, level });
-      }
-
-      // next chunkStart = chunkStart + chunkSize days
-      chunkStart = new Date(chunkStart.getTime() + chunkSize * msPerDay);
-    }
-
-    return chunks;
+    return [{ left, width, label: 'Toàn bộ', origStart: taskStart, origEnd: taskEnd, level }];
   };
 
   // --- Tạo header tháng ---

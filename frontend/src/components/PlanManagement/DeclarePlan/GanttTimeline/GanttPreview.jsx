@@ -41,6 +41,34 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
     if (!treeData || !Array.isArray(treeData)) return [];
     const result = [];
 
+    // Helper: lấy min/max start/end từ danh sách node (đệ quy)
+    const getMinMaxDates = (nodes) => {
+        let min = null;
+        let max = null;
+
+        const scan = (list) => {
+            if (!list || !Array.isArray(list)) return;
+            list.forEach((node) => {
+                if (!node || !node.task) return;
+                const s = node.task.startDate ? moment(node.task.startDate) : null;
+                const e = node.task.endDate ? moment(node.task.endDate) : null;
+                if (s && s.isValid()) {
+                    if (!min || s.isBefore(min)) min = s;
+                }
+                if (e && e.isValid()) {
+                    if (!max || e.isAfter(max)) max = e;
+                }
+                if (node.children) scan(node.children);
+            });
+        };
+
+        scan(nodes);
+        return {
+            minDate: min ? min.format('YYYY-MM-DD') : null,
+            maxDate: max ? max.format('YYYY-MM-DD') : null,
+        };
+    };
+
     // Lấy start_date và to_date từ kỳ lập kế hoạch
     const periodStart = planPeriod?.start_date ? moment(planPeriod.start_date).startOf('day') : null;
     const periodEnd = planPeriod?.to_date ? moment(planPeriod.to_date).endOf('day') : null;
@@ -133,15 +161,6 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
             if (!monthItem.requests || monthItem.requests.length === 0) return;
 
             // Tính min startDate và max endDate cho month_item
-            // Dùng start_date và to_date của kỳ lập kế hoạch
-            let minDate = periodStart 
-                ? periodStart.format('YYYY-MM-DD')
-                : moment().format('YYYY-MM-DD');
-            
-            let maxDate = periodEnd 
-                ? periodEnd.format('YYYY-MM-DD')
-                : moment().format('YYYY-MM-DD');
-
             // Transform requests (chỉ lấy deadline >= now) - Level 2+
             const transformedRequests = transformRequests(monthItem.requests, 2);
             
@@ -150,6 +169,10 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
 
             // Month item node (Level 1)
             const monthItemName = removeCodeFromName(monthItem.name);
+            const { minDate: monthMin, maxDate: monthMax } = getMinMaxDates(transformedRequests);
+            const monthStart = monthMin || (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+            const monthEnd = monthMax || (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+
             const monthNode = {
                 id: `month-${monthItem.id}`,
                 title: monthItemName, // Sidebar: không có mã số
@@ -159,8 +182,8 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                 task: {
                     id: `task-month-${monthItem.id}`,
                     title: monthItemName,
-                    startDate: minDate,
-                    endDate: maxDate,
+                    startDate: monthStart,
+                    endDate: monthEnd,
                     assignee: monthItem.name, // Timeline: giữ nguyên mã số
                 },
                 children: transformedRequests
@@ -172,15 +195,10 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
         // Chỉ thêm category nếu có month_items sau khi filter
         if (categoryMonthNodes.length === 0) return;
 
-        // Tính startDate và endDate cho category (Level 0)
-        // Dùng start_date và to_date của kỳ lập kế hoạch
-        const categoryStartDate = periodStart 
-            ? periodStart.format('YYYY-MM-DD')
-            : moment().format('YYYY-MM-DD');
-        
-        const categoryEndDate = periodEnd 
-            ? periodEnd.format('YYYY-MM-DD')
-            : moment().format('YYYY-MM-DD');
+        // Tính startDate và endDate cho category (Level 0) theo min/max của month_items
+        const { minDate: categoryMin, maxDate: categoryMax } = getMinMaxDates(categoryMonthNodes);
+        const categoryStartDate = categoryMin || (periodStart ? periodStart.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
+        const categoryEndDate = categoryMax || (periodEnd ? periodEnd.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD'));
 
         // Category node (Level 0)
         const categoryName = removeCodeFromName(category.name);
