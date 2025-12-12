@@ -175,6 +175,8 @@ export default function PopupCreateWorkReport(props) {
             report_type_label: reportType.label,
             report_period_id: Number(reportPeriod.id),
             report_period_name: reportPeriod.label || reportPeriod.data?.name,
+            report_period_start_date: reportPeriod.data?.start_date || null,
+            report_period_to_date: reportPeriod.data?.to_date || null,
             yearly_period_id: Number(yearPeriod.id),
             yearly_period_year: yearPeriod.data?.year,
             monthly_period_id: Number(planPeriod.id),
