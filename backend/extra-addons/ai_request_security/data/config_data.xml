@@ -15,12 +15,12 @@
         <field name="model">request.request</field>
     </record>
 
-<!--    <record id="button_action_done_2" model="model.button">-->
-<!--        <field name="name">Thực hiện</field>-->
-<!--        <field name="key">action_done</field>-->
-<!--        <field name="sequence">1</field>-->
-<!--        <field name="model">request.request</field>-->
-<!--    </record>-->
+    <!--    <record id="button_action_done_2" model="model.button">-->
+    <!--        <field name="name">Thực hiện</field>-->
+    <!--        <field name="key">action_done</field>-->
+    <!--        <field name="sequence">1</field>-->
+    <!--        <field name="model">request.request</field>-->
+    <!--    </record>-->
 
     <record id="button_cancel" model="model.button">
         <field name="name">Hủy</field>
@@ -225,6 +225,28 @@
         <field name="key">action_approved_request_request</field>
         <field name="sequence">220</field>
         <field name="model">request.request</field>
+    </record>
+
+    <!-- 1. Khai báo button Cập nhật tiến độ -->
+    <record id="button_update_progress" model="model.button">
+        <field name="name">Cập nhật tiến độ</field>
+        <field name="key">update_progress</field>
+        <field name="sequence">230</field>
+        <field name="model">request.request</field>
+    </record>
+
+    <!-- 2. Gắn vào trạng thái Cần tiếp nhận (started) -->
+    <record id="state_button_update_progress_started" model="access.info.screen.state.button">
+        <field name="sequence">235</field>
+        <field name="button_id" search="[('key', '=', 'update_progress')]"/>
+        <field name="parent_id" ref="ai_request_security.button_started"/>
+    </record>
+
+    <!-- 3. Gắn vào trạng thái Đang thực hiện (doing) -->
+    <record id="state_button_update_progress_doing" model="access.info.screen.state.button">
+        <field name="sequence">240</field>
+        <field name="button_id" search="[('key', '=', 'update_progress')]"/>
+        <field name="parent_id" ref="ai_request_security.button_doing"/>
     </record>
 
 
@@ -460,7 +482,8 @@
         <field name="parent_id" ref="ai_request_security.button_started"/>
     </record>
 
-    <record id="state_button_started_action_refuse_after_approved_request_request_14_1" model="access.info.screen.state.button">
+    <record id="state_button_started_action_refuse_after_approved_request_request_14_1"
+            model="access.info.screen.state.button">
         <field name="sequence">14</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -730,7 +753,8 @@
         <field name="parent_id" ref="ai_request_security.button_doing"/>
     </record>
 
-    <record id="state_button_doing_action_refuse_after_approved_request_request_18_2" model="access.info.screen.state.button">
+    <record id="state_button_doing_action_refuse_after_approved_request_request_18_2"
+            model="access.info.screen.state.button">
         <field name="sequence">18</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -772,7 +796,8 @@
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
     </record>
 
-    <record id="state_approved_request_request_action_refuse_request_request_1_8" model="access.info.screen.state.button">
+    <record id="state_approved_request_request_action_refuse_request_request_1_8"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -800,7 +825,8 @@
         <field name="parent_id" ref="ai_request_security.state_approved_request_request"/>
     </record>
 
-    <record id="state_approved_request_request_action_refuse_after_approved_request_request_3_8" model="access.info.screen.state.button">
+    <record id="state_approved_request_request_action_refuse_after_approved_request_request_3_8"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -827,7 +853,8 @@
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
     </record>
 
-    <record id="state_refuse_request_request_action_approved_request_request_1_9" model="access.info.screen.state.button">
+    <record id="state_refuse_request_request_action_approved_request_request_1_9"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -855,7 +882,8 @@
         <field name="parent_id" ref="ai_request_security.state_refuse_request_request"/>
     </record>
 
-    <record id="state_refuse_request_request_action_refuse_after_approved_request_request_3_9" model="access.info.screen.state.button">
+    <record id="state_refuse_request_request_action_refuse_after_approved_request_request_3_9"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -882,7 +910,8 @@
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
     </record>
 
-    <record id="state_save_request_request_action_approved_request_request_1_10" model="access.info.screen.state.button">
+    <record id="state_save_request_request_action_approved_request_request_1_10"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -910,7 +939,8 @@
         <field name="parent_id" ref="ai_request_security.state_save_request_request"/>
     </record>
 
-    <record id="state_save_request_request_action_refuse_after_approved_request_request_3_10" model="access.info.screen.state.button">
+    <record id="state_save_request_request_action_refuse_after_approved_request_request_3_10"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -937,7 +967,8 @@
         <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
     </record>
 
-    <record id="state_refuse_after_approved_request_request_action_approved_request_request_1_11" model="access.info.screen.state.button">
+    <record id="state_refuse_after_approved_request_request_action_approved_request_request_1_11"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -951,7 +982,8 @@
         <field name="parent_id" ref="ai_request_security.state_refuse_after_approved_request_request"/>
     </record>
 
-    <record id="state_refuse_after_approved_request_request_action_refuse_request_request_2_11" model="access.info.screen.state.button">
+    <record id="state_refuse_after_approved_request_request_action_refuse_request_request_2_11"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -965,7 +997,8 @@
         <field name="parent_id" ref="ai_request_security.state_refuse_after_approved_request_request"/>
     </record>
 
-    <record id="state_refuse_after_approved_request_request_action_save_request_request_3_11" model="access.info.screen.state.button">
+    <record id="state_refuse_after_approved_request_request_action_save_request_request_3_11"
+            model="access.info.screen.state.button">
         <field name="sequence">1</field>
         <field name="button_id" search="[('key', '=', 'action_save_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
@@ -1107,7 +1140,8 @@
         <field name="parent_id" ref="ai_request_security.button_closed"/>
     </record>
 
-    <record id="state_button_closed_action_refuse_after_approved_request_request_9_3" model="access.info.screen.state.button">
+    <record id="state_button_closed_action_refuse_after_approved_request_request_9_3"
+            model="access.info.screen.state.button">
         <field name="sequence">9</field>
         <field name="button_id" search="[('key', '=', 'action_refuse_after_approved_request_request')]"/>
         <field name="bg_color">rgba(247, 194, 69, 1)</field>
