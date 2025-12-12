@@ -56,9 +56,10 @@ export const columns = (
                     />
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isDisabled}
                     />
 
                     <ButtonIcon
@@ -78,6 +79,27 @@ export const columns = (
         minWidth: 250,
         isSortable: false,
         render: (row) => {
+            // Nếu là báo cáo cá nhân (employee), format tên theo quy tắc
+            if (row?.report_type === 'employee') {
+                const employeeName = row?.employee_id?.name || '';
+                let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+                
+                // Lấy thông tin ngày từ report_period_id
+                const startDateStr = row?.report_period_id?.start_date || null;
+                const endDateStr = row?.report_period_id?.to_date || null;
+                const startDate = startDateStr ? new Date(startDateStr) : null;
+                const endDate = endDateStr ? new Date(endDateStr) : null;
+                
+                if (startDate && endDate) {
+                    const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+                    const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+                    reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+                }
+                
+                return <Box>{reportName}</Box>;
+            }
+            
+            // Nếu không phải cá nhân, hiển thị tên gốc
             return <Box>{row?.name ?? ''}</Box>;
         },
     },
