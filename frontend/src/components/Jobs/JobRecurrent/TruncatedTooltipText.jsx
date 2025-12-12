@@ -1,5 +1,5 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { Tooltip, Typography } from '@material-ui/core';
+import React, { useRef, useState, useEffect } from "react";
+import { Typography, Box } from "@material-ui/core";
 
 const TruncatedTooltipText = ({ children, fullText, maxLine = 3 }) => {
     const ref = useRef(null);
@@ -9,47 +9,43 @@ const TruncatedTooltipText = ({ children, fullText, maxLine = 3 }) => {
         const checkTruncation = () => {
             const el = ref.current;
             if (el) {
-                // Kiểm tra nếu text bị cắt bằng cách so sánh scrollHeight với clientHeight
-                const truncated = el.scrollHeight > el.clientHeight || el.scrollWidth > el.clientWidth;
+                const truncated =
+                    el.scrollHeight > el.clientHeight ||
+                    el.scrollWidth > el.clientWidth;
+
                 setIsTruncated(truncated);
             }
         };
 
-        // Delay để đảm bảo element đã render xong
-        const timer = setTimeout(checkTruncation, 100);
-        
+        const timer = setTimeout(checkTruncation, 80);
         return () => clearTimeout(timer);
     }, [children, fullText, maxLine]);
 
-    const content = (
-        <Typography
-            ref={ref}
-            component="div"
-            style={{
-                display: '-webkit-box',
-                WebkitLineClamp: maxLine,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-                wordBreak: 'break-word',
-                fontWeight: 500,
-                fontSize: 14,
-                cursor: 'pointer',
-            }}
+    return (
+        <Box
+            title={isTruncated ? fullText : ""}   // chỉ hiện tooltip khi bị truncate
+            display="inline-block"
+            maxWidth="100%"
         >
-            {children}
-        </Typography>
-    );
-
-    // Luôn wrap với Tooltip, nhưng chỉ hiển thị khi fullText có giá trị
-    return fullText ? (
-        <Tooltip title={fullText} arrow placement="top">
-            {content}
-        </Tooltip>
-    ) : (
-        content
+            <Typography
+                ref={ref}
+                component="div"
+                style={{
+                    display: "-webkit-box",
+                    WebkitLineClamp: maxLine,
+                    WebkitBoxOrient: "vertical",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    wordBreak: "break-word",
+                    fontWeight: 500,
+                    fontSize: 14,
+                    cursor: isTruncated ? "pointer" : "default",
+                }}
+            >
+                {children}
+            </Typography>
+        </Box>
     );
 };
 
 export default TruncatedTooltipText;
-

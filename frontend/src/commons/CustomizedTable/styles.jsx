@@ -134,15 +134,16 @@ export default makeStyles((theme) => ({
     },
     tableRow: {
         '&:hover': {
-            backgroundColor: '#FFEDED !important',
+            backgroundColor: '#E4EEFF !important',
         },
         '& .MuiTableCell-root': {
             padding: '10px 16px',
         },
     },
     tableRowChild: {
+        backgroundColor: '#F2F6FA',
         '&:hover': {
-            backgroundColor: '#F2F6FA !important',
+            backgroundColor: '#E4EEFF !important',
         },
         '& .MuiTableCell-root': {
             padding: '10px 16px',

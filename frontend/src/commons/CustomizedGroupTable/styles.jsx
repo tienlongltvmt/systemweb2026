@@ -157,7 +157,7 @@ const useStyles = makeStyles((theme) => ({
 
   tableRow: {
     '&:hover': {
-      backgroundColor: '#FFEDED !important',
+      backgroundColor: '#E4EEFF !important',
     },
     '&.open': {
       backgroundColor: '#E6EFF7 !important',
@@ -168,8 +168,9 @@ const useStyles = makeStyles((theme) => ({
   },
 
   tableRowChild: {
+    backgroundColor: '#F2F6FA !important',
     '&:hover': {
-      backgroundColor: '#F2F6FA !important',
+      backgroundColor: '#E4EEFF !important',
     },
     '& .MuiTableCell-root': {
       padding: '10px 16px',

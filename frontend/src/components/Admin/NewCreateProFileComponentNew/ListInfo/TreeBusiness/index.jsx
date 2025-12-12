@@ -413,7 +413,7 @@ const TreeBusiness = (props) => {
           additional_request && additional_request?.length > 0
             &&
             <Box className={classes.rootTrees}>
-              <Typography className={classes.titleRootTree}>Công việc bổ sung</Typography>
+              <Typography className={classes.titleRootTree}>Công việc bổ sung </Typography>
               <div style={{ display: 'flex', gap: 16, flexDirection: 'column', width: '100%', paddingLeft: "21px", }}>
                 {additional_request.map((i, index) => {
                   return <>{renderContentTreeItem(i, setIsVisible, setIsLoading, changePageSubTask)}</>;

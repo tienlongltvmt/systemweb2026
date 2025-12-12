@@ -1,6 +1,5 @@
 import React, { useEffect, useState, useRef } from 'react';
 import {
-    Popover,
     ListItemIcon,
     ListItem,
     List,
@@ -96,6 +95,29 @@ function AddWorkPopover(props) {
     const handleClose = () => {
         setAnchorEl(null);
     };
+
+    // Handle click outside to close dropdown
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (open) {
+                const dropdown = document.getElementById('notification-dropdown');
+                const iconButton = anchorEl;
+                // Check if click is not inside the dropdown and not on the icon button
+                if (dropdown && !dropdown.contains(event.target) && 
+                    iconButton && !iconButton.contains(event.target)) {
+                    handleClose();
+                }
+            }
+        };
+
+        if (open) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [open, anchorEl]);
     const handleReadNoti = (value) => {
         handleRedirect(value);
         onReadNoti(value);
@@ -149,7 +171,6 @@ function AddWorkPopover(props) {
         }
     };
     const open = Boolean(anchorEl);
-    const id = open ? 'simple-popover' : undefined;
 
     // notice - hide function temporarily
     // const getToken = async () => {
@@ -233,149 +254,153 @@ function AddWorkPopover(props) {
     return (
         <div>
             <LoadingHelper openDialog={isLoadingUpdate} />
-            <IconButton
-                edge='end'
-                aria-label='account of current user'
-                aria-haspopup='true'
-                className={clsx(classes.iconNotificationStyles, {
-                    [classes.iconChecked]: anchorEl,
-                })}
-                onClick={handleClick}
-                title={'Thông báo'}
-            >
-                <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
-                        {/* <NotificationsIcon style={{
-                            color:'#007FFF'
-                        }}/> */}
-                    <img src={iconMenu.ICON_BELL} width={30} height={30} />
-                </Badge>
-            </IconButton>
-            <Popover
-                id={id}
-                open={open}
-                anchorEl={anchorEl}
-                onClose={handleClose}
-                anchorOrigin={{
-                    vertical: 'bottom',
-                    horizontal: 'center',
-                }}
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'center',
-                }}
-                classes={{ paper: classes?.containerPopover }}
-            >
-                <Box display={'flex'} justifyContent='space-between' padding={'10px 18px 0px'}>
-                    <Typography style={{ fontSize: '20px', fontWeight: 600 }}>Thông báo</Typography>
-                    <DotSelection getNotification={getNotification} />
-                </Box>
-                <List className={classes.root}>
-                    {/*  */}
-                    {!isLoading &&
-                        listNotiHead &&
-                        Array.isArray(listNotiHead) &&
-                        listNotiHead.length > 0 &&
-                        listNotiHead.map((value, index) => {
-                            const labelId = `checkbox-list-label-${value}`;
-                            const dateLocal = convertDateStringToLocal(value?.date);
-                            const nameIcon = keyIcon[value?.app_code];
+            <Box position={'relative'}>
+                <IconButton
+                    edge='end'
+                    aria-label='account of current user'
+                    aria-haspopup='true'
+                    className={clsx(classes.iconNotificationStyles, {
+                        [classes.iconChecked]: anchorEl,
+                    })}
+                    onClick={handleClick}
+                    title={'Thông báo'}
+                >
+                    <Badge color='error' badgeContent={numberNoti <= 99 ? numberNoti : '99+'}>
+                            {/* <NotificationsIcon style={{
+                                color:'#007FFF'
+                            }}/> */}
+                        <img src={iconMenu.ICON_BELL} width={30} height={30} />
+                    </Badge>
+                </IconButton>
+                
+                {open && (
+                    <Box
+                        id="notification-dropdown"
+                        position="absolute"
+                        top="100%"
+                        left="50%"
+                        style={{
+                            transform: 'translateX(-50%)',
+                            marginTop: 10,
+                            zIndex: 1300,
+                        }}
+                        className={classes.containerPopover}
+                        bgcolor="white"
+                        boxShadow={3}
+                    >
+                        <Box display={'flex'} justifyContent='space-between' padding={'10px 18px 0px'}>
+                            <Typography style={{ fontSize: '20px', fontWeight: 600 }}>Thông báo</Typography>
+                            <DotSelection getNotification={getNotification} />
+                        </Box>
+                        <List className={classes.root}>
+                            {/*  */}
+                            {!isLoading &&
+                                listNotiHead &&
+                                Array.isArray(listNotiHead) &&
+                                listNotiHead.length > 0 &&
+                                listNotiHead.map((value, index) => {
+                                    const labelId = `checkbox-list-label-${value}`;
+                                    const dateLocal = convertDateStringToLocal(value?.date);
+                                    const nameIcon = keyIcon[value?.app_code];
 
-                            return (
-                                <ListItem
-                                    key={index}
-                                    role={undefined}
-                                    dense
-                                    button
-                                    onClick={() => handleReadNoti(value)}
-                                    className={
-                                        value.read_status
-                                            ? classes.listItem
-                                            : classes.listItemUnread
-                                    }
-                                >
-                                    <Box
-                                        display={'flex'}
-                                        style={{ marginTop: 10, width: '100%' }}
-                                        alignContent='space-between'
-                                    >
-                                        <div className={classes.divIcon}>
-                                            <img src={icons[nameIcon]} />
-                                        </div>
-                                        <Box display='flex' flexDirection='column' width='100%'>
+                                    return (
+                                        <ListItem
+                                            key={index}
+                                            role={undefined}
+                                            dense
+                                            button
+                                            onClick={() => handleReadNoti(value)}
+                                            className={
+                                                value.read_status
+                                                    ? classes.listItem
+                                                    : classes.listItemUnread
+                                            }
+                                        >
                                             <Box
-                                                style={{
-                                                    display: 'flex',
-                                                    justifyContent: 'space-between',
-                                                }}
+                                                display={'flex'}
+                                                style={{ marginTop: 10, width: '100%' }}
+                                                alignContent='space-between'
                                             >
-                                                <Typography
-                                                    className={
-                                                        value.read_status
-                                                            ? classes.notyTitle
-                                                            : classes.notyTitleUnread
-                                                    }
-                                                >
-                                                    {value.title}
-                                                </Typography>
-                                                <Box
-                                                    className={
-                                                        value.read_status
-                                                            ? classes.notyTime
-                                                            : classes.notyTimeUnread
-                                                    }
-                                                >
-                                                    {dateLocal}
+                                                <div className={classes.divIcon}>
+                                                    <img src={icons[nameIcon]} />
+                                                </div>
+                                                <Box display='flex' flexDirection='column' width='100%'>
+                                                    <Box
+                                                        style={{
+                                                            display: 'flex',
+                                                            justifyContent: 'space-between',
+                                                        }}
+                                                    >
+                                                        <Typography
+                                                            className={
+                                                                value.read_status
+                                                                    ? classes.notyTitle
+                                                                    : classes.notyTitleUnread
+                                                            }
+                                                        >
+                                                            {value.title}
+                                                        </Typography>
+                                                        <Box
+                                                            className={
+                                                                value.read_status
+                                                                    ? classes.notyTime
+                                                                    : classes.notyTimeUnread
+                                                            }
+                                                        >
+                                                            {dateLocal}
+                                                        </Box>
+                                                    </Box>
+                                                    <Box
+                                                        className={
+                                                            value.read_status
+                                                                ? classes.notyBody
+                                                                : classes.notyBodyUnread
+                                                        }
+                                                    >
+                                                        {value.body}&emsp;
+                                                    </Box>
                                                 </Box>
                                             </Box>
-                                            <Box
-                                                className={
-                                                    value.read_status
-                                                        ? classes.notyBody
-                                                        : classes.notyBodyUnread
-                                                }
-                                            >
-                                                {value.body}&emsp;
-                                            </Box>
-                                        </Box>
+                                        </ListItem>
+                                    );
+                                })}
+                            {!isLoading &&
+                                listNotiHead &&
+                                Array.isArray(listNotiHead) &&
+                                listNotiHead.length == 0 && (
+                                    <Box
+                                        style={{
+                                            display: 'flex',
+                                            width: '100%',
+                                            justifyContent: 'center',
+                                            padding: 30,
+                                            minWidth: 300,
+                                        }}
+                                    >
+                                        Không có thông báo
                                     </Box>
-                                </ListItem>
-                            );
-                        })}
-                    {!isLoading &&
-                        listNotiHead &&
-                        Array.isArray(listNotiHead) &&
-                        listNotiHead.length == 0 && (
-                            <Box
-                                style={{
-                                    display: 'flex',
-                                    width: '100%',
-                                    justifyContent: 'center',
-                                    padding: 30,
-                                    minWidth: 300,
-                                }}
-                            >
-                                Không có thông báo
-                            </Box>
-                        )}
-                    {isLoading && (
-                        <Box
-                            style={{
-                                display: 'flex',
-                                width: '100%',
-                                justifyContent: 'center',
-                                padding: 30,
-                                minWidth: 300,
-                            }}
-                        >
-                            <CircularProgress />
-                        </Box>
-                    )}
-                    <Divider />
-                    <Button className={classes.ButtonNoti} onClick={handleViewNoti}>
-                        Xem Tất Cả
-                    </Button>
-                </List>
-            </Popover>
+                                )}
+                            {isLoading && (
+                                <Box
+                                    style={{
+                                        display: 'flex',
+                                        width: '100%',
+                                        justifyContent: 'center',
+                                        padding: 30,
+                                        minWidth: 300,
+                                    }}
+                                >
+                                    <CircularProgress />
+                                </Box>
+                            )}
+                            <Divider />
+                            <Button className={classes.ButtonNoti} onClick={handleViewNoti}>
+                                Xem Tất Cả
+                            </Button>
+                        </List>
+                    </Box>
+                )}
+            </Box>
         </div>
     );
 }

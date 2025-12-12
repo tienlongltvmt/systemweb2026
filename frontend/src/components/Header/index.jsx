@@ -486,7 +486,7 @@ function Header(props) {
                                     </div>
                                 </div>
                                 <>
-                                    <div className={`${classes.iconHeader} bbbbbb`}>
+                                    <div className={`${classes.iconHeader} noti-and-acc`}>
                                         <>
                                             {' '}
                                             {isRouteNews && (
@@ -519,7 +519,7 @@ function Header(props) {
                                                 dataListNoti={dataListNoti}
                                                 isListNotificaltion={isListNotificaltion}
                                             />
-                                            <div className={classes.boxProfile}>
+                                            <div className={`box-profile ${classes.boxProfile}`}>
                                                 <img
                                                     src={
                                                         dataUserInfo?.avatar_url
@@ -628,7 +628,7 @@ const ListMenuIconHeader = (props) => {
 const SupportHotLine = () => {
     const classes = useStyles();
     return (
-        <div className={classes.infoDrawer}>
+        <div className={`info-drawer ${classes.infoDrawer}`}>
             <div
                 className={classes.mail}
                 onClick={() => window.open('mailto:gopy@systemzlabs.tech')}
