@@ -380,7 +380,6 @@ export default function DepartmentReport() {
 
         // Nhận dữ liệu từ state nếu có
         let stateData = location.state?.reportData;
-        console.log('stateData', stateData)
         let isFromEdit = location.state?.isFromEdit;
         let isFromCreate = location.state?.isFromCreate;
         let isFromDetail = location.state?.isFromDetail;
@@ -936,10 +935,8 @@ export default function DepartmentReport() {
             const isFromEdit = location.state?.isFromEdit;
 
             if (isFromEdit) {
-              console.log('isFromEdit', isFromEdit)
                 // Edit mode - gọi API update
                 const params = buildUpdateReportParams(false);
-                console.log('params', params)
                 const response = await updateReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
@@ -950,10 +947,8 @@ export default function DepartmentReport() {
                     toastFail(errorMessage);
                 }
             } else {
-              console.log('create mode')
                 // Create mode - gọi API create
                 const params = buildCreateReportParams(false);
-                console.log('params', params)
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
