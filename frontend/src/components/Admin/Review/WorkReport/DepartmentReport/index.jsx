@@ -1018,6 +1018,11 @@ export default function DepartmentReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
+        // Nếu là flow "Tạo mới kỳ sau", lấy từ sourceRowData
+        if (location.state?.isFromCreateNewPeriod && reportData?.sourceRowData?.report_name) {
+            return reportData.sourceRowData.report_name;
+        }
+        
         const isFromEdit = location.state?.isFromEdit;
         const isFromDetail = location.state?.isFromDetail;
 
@@ -1164,7 +1169,8 @@ export default function DepartmentReport() {
                 <Header 
                     reportData={reportData} 
                     title={getReportTitle()} 
-                    reportType='department' 
+                    reportType='department'
+                    isFromCreateNewPeriod={location.state?.isFromCreateNewPeriod}
                 />
 
                 <Box className='tabs-container'>

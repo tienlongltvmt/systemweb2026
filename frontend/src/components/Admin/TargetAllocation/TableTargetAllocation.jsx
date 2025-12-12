@@ -206,6 +206,7 @@ const TableTargetAllocation = forwardRef(
                     const empId = emp?.id ?? emp?.code;
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                    const isManager = Boolean(emp?.is_manager_role);
 
                     const assignAmount = allFormValues[fieldName];
                     const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
@@ -224,11 +225,19 @@ const TableTargetAllocation = forwardRef(
                         itemData.item_id = existingItemId;
                     }
 
-                    // Set assign_amount: nếu có giá trị thì dùng giá trị đó, nếu không thì = 0
-                    if (assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))) {
-                        itemData.assign_amount = Number(assignAmount);
+                    // Set assign_amount - dùng logic giống như hiển thị
+                    if (isManager) {
+                        // Logic giống với hiển thị: hasValue ? currentValue : targetValue
+                        const hasValue = assignAmount != null && assignAmount !== '' && assignAmount !== undefined && Number(assignAmount) !== 0;
+                        const targetValue = item?.kpi_id?.amount ?? item?.amount;
+                        itemData.assign_amount = hasValue ? Number(assignAmount) : Number(targetValue || 0);
                     } else {
-                        itemData.assign_amount = 0;
+                        // Nhân viên thường: nếu có giá trị thì dùng, không thì = 0
+                        if (assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))) {
+                            itemData.assign_amount = Number(assignAmount);
+                        } else {
+                            itemData.assign_amount = 0;
+                        }
                     }
 
                     // Nếu is_kpi_assigned = true thì truyền lên

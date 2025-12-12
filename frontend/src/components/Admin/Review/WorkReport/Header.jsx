@@ -12,7 +12,7 @@ const generateClamp = (value) => {
   return `clamp(${min}px, ${mid}, ${max}px)`;
 };
 
-export default function Header({ reportData, title, reportType = 'personal' }) {
+export default function Header({ reportData, title, reportType = 'personal', isFromCreateNewPeriod = false }) {
     const {
         control,
         setValue,
@@ -43,37 +43,48 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
             const detailData = reportData?.detailData;
             const formData = reportData?.formData;
             const checkResponseData = reportData?.checkResponseData;
+            const sourceRowData = reportData?.sourceRowData;
             
-            // Mã bảng
-            // Ưu tiên từ detailData, sau đó từ formData, cuối cùng từ checkResponseData
-            const reportCode = detailData?.code || formData?.code || checkResponseData?.code || '';
+            // Mã bảng - xử lý tăng số cuối cùng nếu là flow "Tạo mới kỳ sau"
+            let reportCode = detailData?.code || formData?.code || checkResponseData?.code || '';
+            
+            if (isFromCreateNewPeriod && sourceRowData?.report_code) {
+                // Tách mã bảng theo dấu chấm: BCCN.2025.t1.43 -> ['BCCN', '2025', 't1', '43']
+                const parts = sourceRowData.report_code.split('.');
+                if (parts.length > 0) {
+                    // Lấy số cuối cùng và tăng lên 1
+                    const lastPart = parts[parts.length - 1];
+                    const lastNumber = parseInt(lastPart, 10);
+                    if (!isNaN(lastNumber)) {
+                        parts[parts.length - 1] = String(lastNumber + 1).padStart(lastPart.length, '0');
+                        reportCode = parts.join('.');
+                    }
+                }
+            }
+            
             setValue('reportCode', reportCode, { shouldValidate: false });
-            
-            // Kỳ báo cáo
-            // Ưu tiên từ detailData (description), sau đó từ formData (name)
-            const reportPeriodDesc = detailData?.report_period_id?.description 
+
+            const reportPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.report_period)
+                || detailData?.report_period_id?.description 
                 || formData?.report_period_name 
                 || checkResponseData?.report_period_name 
                 || '';
             setValue('reportPeriod', reportPeriodDesc, { shouldValidate: false });
-            
-            // Kỳ kế hoạch
-            // Ưu tiên từ detailData (description), sau đó từ formData (name)
-            const monthlyPeriodDesc = detailData?.monthly_period_id?.description 
+
+            const monthlyPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.monthly_period)
+                || detailData?.monthly_period_id?.description 
                 || formData?.monthly_period_name 
                 || checkResponseData?.monthly_period_name 
                 || '';
             setValue('monthlyPeriod', monthlyPeriodDesc, { shouldValidate: false });
-            
-            // Kỳ năm
-            // Ưu tiên từ detailData (description), sau đó từ formData (year)
-            const yearlyPeriodDesc = detailData?.yearly_period_id?.description 
+
+            const yearlyPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.yearly_period)
+                || detailData?.yearly_period_id?.description 
                 || (formData?.yearly_period_year ? `Năm ${formData.yearly_period_year}` : '')
                 || (checkResponseData?.yearly_period_year ? `Năm ${checkResponseData.yearly_period_year}` : '')
                 || '';
             setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
-            
-            // Đơn vị (chỉ cho department)
+
             if (reportType === 'department') {
                 const departmentName = detailData?.department_id?.name 
                     || formData?.department_name 
@@ -88,15 +99,16 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
             setValue('boxStatus', mappedStatus, { shouldValidate: false });
             
             // Mã phiên bản bảng giao việc (chỉ cho báo cáo cá nhân)
-            // Lấy từ kpi_assign_target_data.version của get_detail hoặc check_create
+            // Chỉ lấy từ sourceRowData nếu là flow "Tạo mới kỳ sau"
             if (reportType === 'personal') {
-                const version = detailData?.kpi_assign_target_data?.version 
+                const version = (isFromCreateNewPeriod && sourceRowData?.version_code)
+                    || detailData?.kpi_assign_target_data?.version 
                     || checkResponseData?.kpi_assign_target_data?.version 
                     || '';
                 setValue('version', version, { shouldValidate: false });
             }
         }
-    }, [reportData, reportType, setValue]);
+    }, [reportData, reportType, isFromCreateNewPeriod, setValue]);
 
     return (
         <Box className='work-report-header' style={{

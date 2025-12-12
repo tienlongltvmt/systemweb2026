@@ -245,6 +245,7 @@ const CreateSubRequestComponent = (props) => {
     const [isCheckedDepartment, setIsCheckedDepartment] = React.useState(false);
     const [isPrivate, setIsPrivate] = React.useState(false);
     const [defaultDate, setDefaultDate] = useState(new Date());
+    const [isCategoryInitialized, setIsCategoryInitialized] = useState(false);
 
     const listTemplate = getTemplate('sub-request') || [];
 
@@ -639,14 +640,25 @@ const CreateSubRequestComponent = (props) => {
         setValue('isUnitCode', false);
     }, []);
 
-    // useEffect(() => {
-    //     if (!_.isEmpty(listConvertDataSearchCategory) && listConvertDataSearchCategory.length === 1){
-    //         if (String(listConvertDataSearchCategory[0].value) !== String(getValues('category_id')?.value)) {
-    //             setValue('category_id',listConvertDataSearchCategory[0])
-    //             handleChangeCategory(listConvertDataSearchCategory[0])
-    //         }
-    //     }
-    // }, [listCategory])
+    useEffect(() => {
+        if (isCategoryInitialized || _.isEmpty(listConvertDataSearchCategory)) return;
+        
+        const currentCategoryId = getValues('category_id')?.value;
+        
+        if (currentCategoryId) {
+            const matchedCategory = listConvertDataSearchCategory.find(
+                (item) => String(item.value) === String(currentCategoryId)
+            );
+            if (matchedCategory) {
+                handleChangeCategory(matchedCategory);
+                setIsCategoryInitialized(true);
+            }
+        } else if (listConvertDataSearchCategory.length === 1) {
+            setValue('category_id', listConvertDataSearchCategory[0]);
+            handleChangeCategory(listConvertDataSearchCategory[0]);
+            setIsCategoryInitialized(true);
+        }
+    }, [listConvertDataSearchCategory, isCategoryInitialized]);
 
     const handlePlanned = (e) => {
         setValue('isPlanned', !isPlanned);

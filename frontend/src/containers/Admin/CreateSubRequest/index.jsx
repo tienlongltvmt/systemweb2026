@@ -302,9 +302,6 @@ function CreateSubRequest(props) {
         userActionCreators.resetAssignUser();
         const typeId = event?.value;
         setTypeIdId(typeId);
-        if (!partnerDepartment && event?.value) {
-            getListAttributes({ category_id: null, type_id: Number(typeId) });
-        }
     };
 
     useEffect(()=>{
@@ -440,7 +437,7 @@ function CreateSubRequest(props) {
             unit_code_id: currentUnitCode
         });
         if (!partnerDepartment && event?.value) {
-            // getListAttributes({ category_id: Number(event?.value), type_id: Number(typeId) });
+            getListAttributes({ category_id: Number(event?.value), type_id: Number(typeId) });
         }
         getInfoSLA(typeId, categoryId);
 
@@ -573,7 +570,7 @@ function CreateSubRequest(props) {
     const getListAttributes = (data) => {
         const payload = {
           login: userInfoAruze?.login,
-          type:'task',
+          type_menu:'task',
           page:1,
           limit:100,
           ...data
