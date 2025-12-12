@@ -26,6 +26,7 @@ export default makeStyles((theme)=>({
         whiteSpace: 'nowrap',
         textOverflow: 'ellipsis',
         alignItems:'center',
+        justifyContent: 'center',
     },
     titleDetailProcess: {
         height:35,

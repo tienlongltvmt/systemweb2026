@@ -186,7 +186,7 @@ export const columns = (
         id: 5,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 150,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {
