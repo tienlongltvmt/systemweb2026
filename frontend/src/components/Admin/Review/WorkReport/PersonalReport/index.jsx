@@ -1107,6 +1107,11 @@ export default function PersonalReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
+        // Nếu là flow "Tạo mới kỳ sau", lấy từ sourceRowData
+        if (location.state?.isFromCreateNewPeriod && reportData?.sourceRowData?.report_name) {
+            return reportData.sourceRowData.report_name;
+        }
+        
         // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
         // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
         const employeeName = reportData?.detailData?.employee_id?.name 
@@ -1143,7 +1148,8 @@ export default function PersonalReport() {
                 <Header 
                     reportData={reportData} 
                     title={getReportTitle()} 
-                    reportType='personal' 
+                    reportType='personal'
+                    isFromCreateNewPeriod={location.state?.isFromCreateNewPeriod}
                 />
 
                 <Box className='tabs-container'>
