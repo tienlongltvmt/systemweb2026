@@ -157,7 +157,6 @@ export default function WorkReportList() {
     };
 
     const handleEditReport = (reportId, row) => {
-      console.log('row', row)
         // Lấy report_type từ row data
         const reportType = row?.report_type;
 
@@ -191,10 +190,8 @@ export default function WorkReportList() {
     };
 
     const handleClickRow = (id, request_id, row) => {
-      console.log('row', row)
         // Lấy report_type từ row data
         const reportType = row?.report_type;
-        console.log('reportType', reportType)
         if (!reportType) {
             toastFail('Không thể xác định loại báo cáo');
             return;
@@ -538,7 +535,15 @@ export default function WorkReportList() {
                                         },
                                         kpiData: responseData?.kpi_data || {},
                                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
-                                        kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                                        kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
+                                        sourceRowData: {
+                                            report_period: row?.report_period_id?.description,
+                                            monthly_period: row?.monthly_period_id?.description,
+                                            yearly_period: row?.yearly_period_id?.description,
+                                            version_code: row?.old_version_id?.version,
+                                            report_name: row?.name,
+                                            report_code: row?.code
+                                        }
                                     }
                                 });
 
@@ -557,12 +562,20 @@ export default function WorkReportList() {
                             },
                             kpiData: responseData?.kpi_data || {},
                             kpi_assign_target_id: responseData?.kpi_assign_target_id,
-                            kpi_assign_employee_id: responseData?.kpi_assign_employee_id
+                            kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
+                            sourceRowData: {
+                                report_period: row?.report_period_id?.description,
+                                monthly_period: row?.monthly_period_id?.description,
+                                yearly_period: row?.yearly_period_id?.description,
+                                version_code: row?.old_version_id?.version,
+                                report_name: row?.name,
+                                report_code: row?.code
+                            }
                         };
 
                         history.push({
                             pathname: reportType === 'personal' ? '/request/personal-report' : '/request/department-report',
-                            state: { reportData, isFromCreate: true }
+                            state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true }
                         });
                     } else {
                         toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
@@ -943,7 +956,6 @@ export default function WorkReportList() {
         setOpenConfirmEditModal(false);
 
         const { formData, responseData, reportType } = editConfirmData;
-        console.log('reportType', reportType)
         if (editConfirmData?.isNewVersion) {
             // Trường hợp tạo phiên bản mới (case 2)
             handleCloseCreateModal();
