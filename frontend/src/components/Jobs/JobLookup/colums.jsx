@@ -40,6 +40,22 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
+        {
+            id: 4,
+            title:  'Hình thức',
+            key: 'type',
+            minWidth: 110,
+            align: 'center',
+            render: (row) => {
+                const { display_type, type } = row;
+                const typeWorkObj = showTypeWork(display_type ? display_type : '');
+                return (
+                    <Box textAlign={'center'}>
+                        <TableCellIcon isTypeWorkCell contentCell={typeWorkObj.label} iconCell={typeWorkObj?.icon} />
+                    </Box>
+                );
+            },
+        },
         // {
         //     id: 2,
         //     title: 'uu_tien',
@@ -56,7 +72,7 @@ export const getColumns = (t, natureOptions) =>
             id: 3,
             title: 'ma_ho_so_cong_viec',
             key: 'name',
-            minWidth: 200,
+            minWidth: 130,
             isSortable: true,
             render: (row) => {
                 return <Box style={{ color: '#005FAF', fontSize: 14, fontWeight: 500 }}>
@@ -64,21 +80,7 @@ export const getColumns = (t, natureOptions) =>
                 </Box>;
             },
         },
-        {
-            id: 4,
-            title:  'Hình thức',
-            key: 'type',
-            minWidth: 70,
-            render: (row) => {
-                const { display_type, type } = row;
-                const typeWorkObj = showTypeWork(display_type ? display_type : '');
-                return (
-                    <div>
-                        <TableCellIcon isTypeWorkCell contentCell={typeWorkObj.label} iconCell={typeWorkObj?.icon} />
-                    </div>
-                );
-            },
-        },
+       
         {
             id: 5,
             title: 'tieu_de',
@@ -91,7 +93,7 @@ export const getColumns = (t, natureOptions) =>
                 const fullText = `${deadlineText}${nameRequest}`;
 
                 return (
-                    <TruncatedTooltipText fullText={fullText} maxLine={3}>
+                    <TruncatedTooltipText fullText={fullText} maxLine={2} title={fullText}>
                         <Typography component="span" style={{ color: '#EE0000' }}>
                             {deadlineText}
                         </Typography>
@@ -103,6 +105,73 @@ export const getColumns = (t, natureOptions) =>
             },
         },
         {
+            id: 11,
+            title: 'don_vi_yeu_cau',
+            key: 'author_department',
+            minWidth: 200,
+            render: (row) => {
+                const departmentName = row?.author_department?.name || '';
+                return (
+                    <TruncatedTooltipText fullText={departmentName} maxLine={2}>
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {departmentName}
+                        </Typography>
+                    </TruncatedTooltipText>
+                );
+            },
+        },
+        {
+            id: 20,
+            title: 'trang_thai',
+            key: 'state',
+            minWidth: 160,
+            isSortable: true,
+            align: 'center',
+            styleHead: { textAlign: 'center' },
+            render: (row) => {
+                return (
+                    <>
+                        {row?.state?.code && (
+                            <Box
+                                style={{
+                                    display: 'inline-block',
+                                    padding: 8,
+                                    borderRadius: 8,
+                                    fontSize: 14,
+                                    fontWeight: 400,
+                                    color: row?.state?.light_mode?.label_color,
+                                    backgroundColor: row?.state?.light_mode?.bg_color,
+                                    textAlign: 'center',
+                                    width: '100%',
+                                }}
+                            >
+                                {row?.state?.name}
+                            </Box>
+                        )}
+                    </>
+                );
+            },
+        },
+        {
+            id: 18,
+            title: 'Người yêu cầu',
+            key: 'create_uid',
+            minWidth: 250,
+            isSortable: true,
+            render: (row) => {
+                return (
+                    <>
+                        <TableCellIcon
+                            hiddenTooltip={true}
+                            isAvatarCell
+                            contentCell={row.create_uid.name}
+                            iconCell={row.create_uid.avatar ? getAvatarUrl(row.create_uid) : null}
+                        />
+                    </>
+                );
+            },
+        },
+        {
             id: 6,
             title: 'loai_cong_viec',
             key: 'category_id',
@@ -110,6 +179,47 @@ export const getColumns = (t, natureOptions) =>
             type: 'object',
             isSortable: true,
         },
+        {
+            id: 15,
+            title: 'don_vi_thuc_hien',
+            key: 'assign_department',
+            minWidth: 250,
+            render: (row) => {
+                const departmentName = row?.assign_department?.name || '';
+                return (
+                    <TruncatedTooltipText fullText={departmentName} maxLine={3}>
+                        <Typography component="span" style={{ color: '#151515' }}>
+                            {departmentName}
+                        </Typography>
+                    </TruncatedTooltipText>
+                );
+            },
+        },
+        {
+            id: 21,
+            title: 'nguoi_thuc_hien',
+            key: 'user_id',
+            minWidth: 250,
+            isSortable: true,
+            render: (row) => {
+                return (
+                    <>
+                    {
+                      row?.children?.length > 0 ?
+                        ''
+                      :
+                        <TableCellIcon
+                            hiddenTooltip={true}
+                            isAvatarCell
+                            contentCell={row.user_id.name}
+                            iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
+                        />
+                    }
+                    </>
+                );
+            },
+        },
+        
         // {
         //     id: 7,
         //     title: 'muc_do',
@@ -171,22 +281,7 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
-        {
-            id: 11,
-            title: 'don_vi_yeu_cau',
-            key: 'author_department',
-            minWidth: 250,
-            render: (row) => {
-                const departmentName = row?.author_department?.name || '';
-                return (
-                    <TruncatedTooltipText fullText={departmentName} maxLine={3}>
-                        <Typography component="span" style={{ color: '#151515' }}>
-                            {departmentName}
-                        </Typography>
-                    </TruncatedTooltipText>
-                );
-            },
-        },
+       
         {
             id: 12,
             title: 'deadline',
@@ -231,22 +326,7 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
-        {
-            id: 15,
-            title: 'don_vi_thuc_hien',
-            key: 'assign_department',
-            minWidth: 250,
-            render: (row) => {
-                const departmentName = row?.assign_department?.name || '';
-                return (
-                    <TruncatedTooltipText fullText={departmentName} maxLine={3}>
-                        <Typography component="span" style={{ color: '#151515' }}>
-                            {departmentName}
-                        </Typography>
-                    </TruncatedTooltipText>
-                );
-            },
-        },
+        
         {
             id: 16,
             title: 'du_an',
@@ -273,25 +353,7 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
-        {
-            id: 18,
-            title: 'nguoi_tao',
-            key: 'create_uid',
-            minWidth: 250,
-            isSortable: true,
-            render: (row) => {
-                return (
-                    <>
-                        <TableCellIcon
-                            hiddenTooltip={true}
-                            isAvatarCell
-                            contentCell={row.create_uid.name}
-                            iconCell={row.create_uid.avatar ? getAvatarUrl(row.create_uid) : null}
-                        />
-                    </>
-                );
-            },
-        },
+        
         {
             id: 19,
             title: 'ngay_tao',
@@ -303,64 +365,6 @@ export const getColumns = (t, natureOptions) =>
                     <Box style={{ fontSize: 14, fontWeight: 500 }}>
                         {row?.create_date ? convertDateStringToLocal(row?.create_date) : ''}
                     </Box>
-                );
-            },
-        },
-        {
-            id: 20,
-            title: 'trang_thai',
-            key: 'state',
-            minWidth: 180,
-            isSortable: true,
-            align: 'center',
-            styleHead: { textAlign: 'center' },
-            render: (row) => {
-                return (
-                    <>
-                        {row?.state?.code && (
-                            <Box style={{ textAlign:'center' }}>
-                                <Box
-                                    style={{
-                                        display: 'inline-block',
-                                        padding: 12,
-                                        borderRadius: 8,
-                                        fontSize: 14,
-                                        fontWeight: 400,
-                                        color: row?.state?.light_mode?.label_color,
-                                        backgroundColor: row?.state?.light_mode?.bg_color,
-                                        textAlign: 'center',
-                                        minWidth: '100px',
-                                    }}
-                                >
-                                    {row?.state?.name}
-                                </Box>
-                            </Box>
-                        )}
-                    </>
-                );
-            },
-        },
-        {
-            id: 21,
-            title: 'nguoi_thuc_hien',
-            key: 'user_id',
-            minWidth: 250,
-            isSortable: true,
-            render: (row) => {
-                return (
-                    <>
-                    {
-                      row?.children?.length > 0 ?
-                        ''
-                      :
-                        <TableCellIcon
-                            hiddenTooltip={true}
-                            isAvatarCell
-                            contentCell={row.user_id.name}
-                            iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
-                        />
-                    }
-                    </>
                 );
             },
         },
