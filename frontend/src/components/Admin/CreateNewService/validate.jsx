@@ -26,9 +26,7 @@ const validate = Yup.object().shape({
     //             .required('Chọn người thực hiện'),
     //         otherwise:  Yup.object().nullable(true),
     // }),
-    date_assigned: Yup.string()
-        .typeError('chon_deadline_yeu_cau')
-        .required('chon_deadline_yeu_cau'),
+    date_assigned: Yup.string().nullable(),
     name_request: Yup.string()
         .required('nhap_tieu_de')
         .typeError('nhap_tieu_de')
