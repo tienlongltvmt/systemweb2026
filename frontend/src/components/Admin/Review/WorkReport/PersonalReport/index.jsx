@@ -161,6 +161,18 @@ export default function PersonalReport() {
         return initialData;
     };
 
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    const formatDeadline = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    };
+
     // Hàm chuyển đổi dữ liệu API thành format cho component
     const transformApiDataToComponentFormat = (apiData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
@@ -174,7 +186,7 @@ export default function PersonalReport() {
                     id: request?.id,
                     name: request?.name_request,
                     code: request?.name,
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -243,7 +255,7 @@ export default function PersonalReport() {
                     id: request?.id || request,
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
