@@ -90,7 +90,7 @@ const PersonalPerformanceReport = ({
                     return {
                         id: item.id,
                         kpiName: item.name,
-                        weight: item.assign_ratio || 0,
+                        weight: item?.ratio || 0,
                         targetValue: item.target_amount || 0,
                         value: item.assign_amount || 0,
                         unit: item.uom?.name || '',
@@ -117,7 +117,7 @@ const PersonalPerformanceReport = ({
                     return {
                         id: item.id,
                         kpiName: item.name,
-                        weight: item.assign_ratio || 0,
+                        weight: item?.ratio || 0,
                         targetValue: item.target_amount || 0,
                         value: item.assign_amount || 0,
                         unit: item.uom?.name || '',
