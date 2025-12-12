@@ -452,8 +452,9 @@ export default function DepartmentReport() {
         setKpiFormData(initialFormData);
 
         // Xử lý dropdown personal options từ employee_reports_summary
-        if (stateData?.checkResponseData?.employee_reports_summary) {
-            const options = stateData.checkResponseData.employee_reports_summary.map(emp => ({
+        const employeeReportsSummary = stateData?.checkResponseData?.employee_reports_summary;
+        if (Array.isArray(employeeReportsSummary) && employeeReportsSummary.length > 0) {
+            const options = employeeReportsSummary.map(emp => ({
                 value: emp.employee_id,
                 label: `${emp.employee_name} ${emp.employee_code || ''}`.trim(),
                 data: emp
