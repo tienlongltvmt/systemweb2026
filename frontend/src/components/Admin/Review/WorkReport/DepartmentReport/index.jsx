@@ -169,6 +169,18 @@ export default function DepartmentReport() {
         return initialData;
     };
 
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    const formatDeadline = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    };
+
     // Hàm chuyển đổi dữ liệu API thành format cho component
     const transformApiDataToComponentFormat = (apiData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
@@ -183,7 +195,7 @@ export default function DepartmentReport() {
                     name: request?.name_request,
                     code: request?.name,
                     assignee: request?.user_id?.name || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -253,7 +265,7 @@ export default function DepartmentReport() {
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
                     assignee: request?.user_id?.name || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -380,7 +392,6 @@ export default function DepartmentReport() {
 
         // Nhận dữ liệu từ state nếu có
         let stateData = location.state?.reportData;
-        console.log('stateData', stateData)
         let isFromEdit = location.state?.isFromEdit;
         let isFromCreate = location.state?.isFromCreate;
         let isFromDetail = location.state?.isFromDetail;
@@ -937,37 +948,32 @@ export default function DepartmentReport() {
             const isFromEdit = location.state?.isFromEdit;
 
             if (isFromEdit) {
-              console.log('isFromEdit', isFromEdit)
                 // Edit mode - gọi API update
                 const params = buildUpdateReportParams(false);
-                console.log('params', params)
                 const response = await updateReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 1';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
                 }
             } else {
-              console.log('create mode')
                 // Create mode - gọi API create
                 const params = buildCreateReportParams(false);
-                console.log('params', params)
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 2';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
                 }
             }
         } catch (error) {
-            console.log('error', error)
-            toastFail('Đã có lỗi khi lưu nháp 3');
+            toastFail('Đã có lỗi khi lưu nháp');
         } finally {
             setLoading(false);
         }

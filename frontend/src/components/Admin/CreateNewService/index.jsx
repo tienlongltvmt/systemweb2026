@@ -446,18 +446,18 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
             // Convert date_assigned từ UTC sang local trước khi reset
-            const convertedDate = dataClone?.date_assigned 
+            const convertedDate = dataClone?.date_assigned
                 ? convertDateStringToLocal(dataClone.date_assigned, 'DD/MM/YYYY HH:mm')
                 : '';
-            
+
             // Reset với date_assigned đã convert sang local
             const resetData = {
                 ...dataClone,
                 date_assigned: convertedDate
             };
-            
+
             reset(resetData);
-            
+
             setIsUserChangeDeadline(false);
             
             // Fix service_id và category_id để hiển thị đúng format [code] - name
@@ -726,11 +726,11 @@ const NewServiceComponent = (props) => {
     const onSubmit = async (values) => {
         // Validate date_assigned thủ công vì DatePickerHelper không register đúng
         const dateAssignedValue = getValues('date_assigned');
-        
+
         if (!dateAssignedValue || dateAssignedValue.trim() === '') {
-            setError('date_assigned', { 
-                type: 'manual', 
-                message: 'chon_deadline_yeu_cau' 
+            setError('date_assigned', {
+                type: 'manual',
+                message: 'chon_deadline_yeu_cau'
             });
             const elem = document.getElementById('date_assigned');
             if (elem) {
@@ -738,12 +738,12 @@ const NewServiceComponent = (props) => {
             }
             return;
         }
-        
+
         // Giữ nguyên format DD/MM/YYYY HH:mm, backend sẽ xử lý
         values.date_assigned = dateAssignedValue;
-        
+
         clearErrors('date_assigned');
-        
+
         // If user manually changed deadline, validate holiday before submit
         try {
             if (isUserChangeDeadline) {
@@ -1083,14 +1083,22 @@ const NewServiceComponent = (props) => {
                                                             isDisabledDateAssign
                                                         }
                                                         selectTimeStamp={true}
-                                                        customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
                                                         handleChangeDate={handleChangeDeadline}
                                                         value={watch('date_assigned')}
                                                         defaultValue={watch('date_assigned') || convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        styleTitle={{ marginBottom: 12, color: '#151515' }}
-                                                        textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
+                                                        textFieldStyle={{
+                                                            minHeight: 40,
+                                                            height: 40,
+                                                            padding: '4px 0px 7px 15px',
+                                                        }}
+                                                        styleTitle={{
+                                                            fontSize: 14,
+                                                            fontWeight: 500,
+                                                            color: '#151515',
+                                                            marginBottom: 12
+                                                        }}
                                                     />
                                                 </Box>
                                             </Grid>

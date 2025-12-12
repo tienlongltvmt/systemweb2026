@@ -27,7 +27,7 @@ const ItemTreeBusiness = (props) => {
             : false;
     const isHightLightText = isActive || unStepActive ? true : false;
     return (
-        <Box display={'flex'}>
+        <Box display={'flex'} className='item-tree-business-2' style={{gap: '16px'}}>
             <Box width='30px' marginTop='-8px'>
                 <Box display={'flex'} sx={{marginLeft: 12}}>
                     <CustomizedCheckedLabel
@@ -50,7 +50,7 @@ const ItemTreeBusiness = (props) => {
             >
                 <Item {...props} isActive={isHightLightText} />
                 {props?.item?.additional_request?.length > 0 ? (
-                    <Box className={classes.wrap}>
+                    <Box className={`wrap ${classes.wrap}`}>
                         <CollapseTaskComponent
                             title={'CÔNG VIỆC BỔ SUNG'}
                             defaultShow={true}
@@ -71,6 +71,7 @@ const ItemTreeBusiness = (props) => {
                                     return (
                                         <Box
                                             className={clsx(
+                                                'addtional',
                                                 classes.addtional,
                                                 { [classes.started]: isActive && !unStepActive },
                                                 {
@@ -193,7 +194,7 @@ const Item = (props) => {
     // moved to shared helpers
 
     return (
-        <Box>
+        <Box className='item-tree-business'>
             <Grid className={classes.rootHeaderTree}>
                 <Grid item xs={12} md={12} lg={12} className={classes.headerGroup}>
                     <Box className={classes?.boxIconValue}>
@@ -371,11 +372,73 @@ const Item = (props) => {
                                 display: 'flex',
                                 justifyContent: 'space-between',
                                 alignItems: 'center',
-                                paddingTop: 4,
+                                // paddingTop: 4,
+                                gap: '16px'
                             }}
                         >
-                            <Box>
+                            <Box className='reason-content' style={{wordBreak: 'break-word'}}>
+                                {loadingDetail ? (
+                                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                                        <CircularProgress size={24} />
+                                        <Typography
+                                            style={{ fontSize: 14, color: '#ccccb3', marginLeft: 8 }}
+                                        >
+                                            {`${t('dang_tai_du_lieu')}...`}
+                                        </Typography>
+                                    </div>
+                                ) : item?.protected_reason ? (
+                                    <div style={{ display: 'flex', alignItems: 'center' }}>
+                                        <LockIcon style={{ width: '18px' }}></LockIcon>
+                                        <Typography style={{ fontSize: 14, color: '#ccccb3' }}>
+                                            {t('noi_dung_bao_mat')}
+                                        </Typography>
+                                    </div>
+                                ) : (
+                                    <>
+                                        {String(reason) && reason?.length > 500 && !isLoadMore ? (
+                                            <>
+                                                <div
+                                                    className={classes?.richText}
+                                                    dangerouslySetInnerHTML={createMarkup(
+                                                        DOMPurify.sanitize(reason),
+                                                        500
+                                                    )}
+                                                />
+                                                <span
+                                                    className={classes.oneMore}
+                                                    onClick={() => handleLoadMore(id)}
+                                                >
+                                                    {t('xem_them')}
+                                                </span>
+                                            </>
+                                        ) : isLoadMore && reason?.length > 500 ? (
+                                            <Typography className={classes.subText}>
+                                                <div
+                                                    className={classes?.richText}
+                                                    dangerouslySetInnerHTML={{
+                                                        __html: DOMPurify.sanitize(reason),
+                                                    }}
+                                                    style={{ marginBottom: 10 }}
+                                                ></div>
+                                                <span
+                                                    className={classes.oneMore}
+                                                    onClick={() => handleLoadMore(id)}
+                                                >
+                                                    {t('thu_gon')}
+                                                </span>
+                                            </Typography>
+                                        ) : String(reason) !== '' ? (
+                                            <div
+                                                className={classes?.richText}
+                                                dangerouslySetInnerHTML={{
+                                                    __html: DOMPurify.sanitize(reason),
+                                                }}
+                                            />
+                                        ) : null}
+                                    </>
+                                )}
                             </Box>
+
                             <Box
                                 style={{
                                     display: 'flex',
@@ -395,7 +458,7 @@ const Item = (props) => {
                                         </Box>
                                 )}
                                
-                                <Box className={classes.boxIconAction}>
+                                <Box className={`view-history ${classes.boxIconAction}`}>
                                     <HistoryIcon
                                         className={classes.iconAction}
                                         onClick={() =>
@@ -406,68 +469,7 @@ const Item = (props) => {
                                 </Box>
                             </Box>
                         </Box>
-                        <div>
-                            {loadingDetail ? (
-                                <div style={{ display: 'flex', alignItems: 'center' }}>
-                                    <CircularProgress size={24} />
-                                    <Typography
-                                        style={{ fontSize: 14, color: '#ccccb3', marginLeft: 8 }}
-                                    >
-                                        {`${t('dang_tai_du_lieu')}...`}
-                                    </Typography>
-                                </div>
-                            ) : item?.protected_reason ? (
-                                <div style={{ display: 'flex', alignItems: 'center' }}>
-                                    <LockIcon style={{ width: '18px' }}></LockIcon>
-                                    <Typography style={{ fontSize: 14, color: '#ccccb3' }}>
-                                        {t('noi_dung_bao_mat')}
-                                    </Typography>
-                                </div>
-                            ) : (
-                                <>
-                                    {String(reason) && reason?.length > 500 && !isLoadMore ? (
-                                        <>
-                                            <div
-                                                className={classes?.richText}
-                                                dangerouslySetInnerHTML={createMarkup(
-                                                    DOMPurify.sanitize(reason),
-                                                    500
-                                                )}
-                                            />
-                                            <span
-                                                className={classes.oneMore}
-                                                onClick={() => handleLoadMore(id)}
-                                            >
-                                                {t('xem_them')}
-                                            </span>
-                                        </>
-                                    ) : isLoadMore && reason?.length > 500 ? (
-                                        <Typography className={classes.subText}>
-                                            <div
-                                                className={classes?.richText}
-                                                dangerouslySetInnerHTML={{
-                                                    __html: DOMPurify.sanitize(reason),
-                                                }}
-                                                style={{ marginBottom: 10 }}
-                                            ></div>
-                                            <span
-                                                className={classes.oneMore}
-                                                onClick={() => handleLoadMore(id)}
-                                            >
-                                                {t('thu_gon')}
-                                            </span>
-                                        </Typography>
-                                    ) : String(reason) !== '' ? (
-                                        <div
-                                            className={classes?.richText}
-                                            dangerouslySetInnerHTML={{
-                                                __html: DOMPurify.sanitize(reason),
-                                            }}
-                                        />
-                                    ) : null}
-                                </>
-                            )}
-                        </div>
+                        
                     </Box>
                 </Box>
             </Box>

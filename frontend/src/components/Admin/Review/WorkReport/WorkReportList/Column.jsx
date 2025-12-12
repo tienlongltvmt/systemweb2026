@@ -56,9 +56,10 @@ export const columns = (
                     />
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isDisabled}
                     />
 
                     <ButtonIcon
@@ -195,11 +196,11 @@ export const columns = (
         id: 10,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 150,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}}/>;
         },
     },
 
