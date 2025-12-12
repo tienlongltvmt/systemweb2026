@@ -1096,21 +1096,23 @@ export default function PersonalReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
-        const isFromEdit = location.state?.isFromEdit;
-        const isFromDetail = location.state?.isFromDetail;
-
-        // Nếu là detail mode hoặc edit mode, lấy tên từ detailData.name
-        if ((isFromDetail || isFromEdit) && reportData?.detailData?.name) {
-            return reportData.detailData.name;
-        }
-
-        // Trường hợp create - tự tạo từ formData với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        const employeeName = reportData?.formData?.employee_name || '';
+        // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
+        // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
+        const employeeName = reportData?.detailData?.employee_id?.name 
+            || reportData?.formData?.employee_name 
+            || '';
         let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
         
-        // Lấy thông tin ngày từ formData (từ popup)
-        const startDateStr = reportData?.formData?.report_period_start_date || null;
-        const endDateStr = reportData?.formData?.report_period_to_date || null;
+        // Lấy thông tin ngày: ưu tiên từ detailData.report_period_id (detail/edit), sau đó từ formData (create từ popup)
+        const reportPeriodInfo = reportData?.detailData?.report_period_id 
+            || reportData?.checkResponseData?.report_period_id 
+            || {};
+        const startDateStr = reportPeriodInfo.start_date 
+            || reportData?.formData?.report_period_start_date 
+            || null;
+        const endDateStr = reportPeriodInfo.to_date 
+            || reportData?.formData?.report_period_to_date 
+            || null;
         const startDate = startDateStr ? new Date(startDateStr) : null;
         const endDate = endDateStr ? new Date(endDateStr) : null;
         
