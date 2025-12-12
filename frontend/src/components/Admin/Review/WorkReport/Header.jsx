@@ -87,13 +87,14 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
             const mappedStatus = mapStateToStatus(apiState);
             setValue('boxStatus', mappedStatus, { shouldValidate: false });
             
-            // Mã phiên bản bảng giao việc
-            // Ưu tiên từ detailData, sau đó từ formData, cuối cùng từ checkResponseData
-            const version = detailData?.version 
-                || formData?.version 
-                || checkResponseData?.version 
-                || '';
-            setValue('version', version, { shouldValidate: false });
+            // Mã phiên bản bảng giao việc (chỉ cho báo cáo cá nhân)
+            // Lấy từ kpi_assign_target_data.version của get_detail hoặc check_create
+            if (reportType === 'personal') {
+                const version = detailData?.kpi_assign_target_data?.version 
+                    || checkResponseData?.kpi_assign_target_data?.version 
+                    || '';
+                setValue('version', version, { shouldValidate: false });
+            }
         }
     }, [reportData, reportType, setValue]);
 
@@ -252,31 +253,33 @@ export default function Header({ reportData, title, reportType = 'personal' }) {
                     />
                 )}
 
-                <TextFieldDefault
-                    title='Mã phiên bản bảng giao việc'
-                    control={control}
-                    name='version'
-                    defaultValue={getValues('version')}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                        width: generateClamp(200),
-                    }}
-                    inputStyle={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                    }}
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                    disabled
-                />
+                {reportType === 'personal' && (
+                    <TextFieldDefault
+                        title='Mã phiên bản bảng giao việc'
+                        control={control}
+                        name='version'
+                        defaultValue={getValues('version')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                            width: generateClamp(200),
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+                )}
             </Box>
         </Box>
     );
