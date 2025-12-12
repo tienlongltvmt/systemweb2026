@@ -380,6 +380,7 @@ export default function DepartmentReport() {
 
         // Nhận dữ liệu từ state nếu có
         let stateData = location.state?.reportData;
+        console.log('stateData', stateData)
         let isFromEdit = location.state?.isFromEdit;
         let isFromCreate = location.state?.isFromCreate;
         let isFromDetail = location.state?.isFromDetail;
@@ -738,14 +739,14 @@ export default function DepartmentReport() {
         // Lấy thông tin kỳ báo cáo từ response
         const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
         // Ưu tiên lấy từ detailData (edit/detail), sau đó từ checkResponseData (create), cuối cùng là object rỗng
-        const reportPeriodInfo = reportData?.detailData?.report_period_id 
-            || reportData?.checkResponseData?.report_period_id 
+        const reportPeriodInfo = reportData?.checkResponseData?.report_period_id 
+            || reportData?.formData?.report_period_id 
             || {};
-        const yearlyPeriod = reportData?.detailData?.yearly_period_id 
-            || reportData?.checkResponseData?.yearly_period_id 
+        const yearlyPeriod = reportData?.checkResponseData?.yearly_period_id 
+            || reportData?.formData?.yearly_period_id 
             || {};
-        const monthlyPeriod = reportData?.detailData?.monthly_period_id 
-            || reportData?.checkResponseData?.monthly_period_id 
+        const monthlyPeriod = reportData?.checkResponseData?.monthly_period_id 
+            || reportData?.formData?.monthly_period_id 
             || {};
 
         // Lấy thông tin đơn vị
@@ -772,17 +773,16 @@ export default function DepartmentReport() {
             reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
         }
 
-        // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
-        const lastTwoDigitMonthlyCode = monthlyPeriod?.code.toString().slice(-2).padStart(2, '0');
-        const lastTwoDigitReportCode = reportPeriodInfo?.code.toString().slice(-2).padStart(2, '0');
-        const reportCode = `BCDV.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
-            || reportData?.checkResponseData?.yearly_period_year 
-            || yearlyPeriod.code 
-            || new Date().getFullYear().toString();
-        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
-        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
+        || reportData?.checkResponseData?.yearly_period_year 
+        || yearlyPeriod.code 
+        | new Date().getFullYear().toString();
+
+        // Tạo mã báo cáo theo quy tắc mới: BCDV.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
+        const lastTwoDigitMonthlyCode = monthlyPeriod?.toString().slice(-2).padStart(2, '0');
+        const lastTwoDigitReportCode = reportPeriodInfo?.toString().slice(-2).padStart(2, '0');
+        const reportCode = `BCDV.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
 
         // Tính version: mặc định .01, nếu nâng version (caseValue === 2) thì tăng số cuối cùng
         const computeVersion = () => {
@@ -937,32 +937,37 @@ export default function DepartmentReport() {
             const isFromEdit = location.state?.isFromEdit;
 
             if (isFromEdit) {
+              console.log('isFromEdit', isFromEdit)
                 // Edit mode - gọi API update
                 const params = buildUpdateReportParams(false);
+                console.log('params', params)
                 const response = await updateReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 1';
                     toastFail(errorMessage);
                 }
             } else {
+              console.log('create mode')
                 // Create mode - gọi API create
                 const params = buildCreateReportParams(false);
+                console.log('params', params)
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 2';
                     toastFail(errorMessage);
                 }
             }
         } catch (error) {
-            toastFail('Đã có lỗi khi lưu nháp');
+            console.log('error', error)
+            toastFail('Đã có lỗi khi lưu nháp 3');
         } finally {
             setLoading(false);
         }
