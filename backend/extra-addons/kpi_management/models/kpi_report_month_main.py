@@ -683,6 +683,13 @@ class KPIReportMonthMain(models.Model):
         else:
             result['old_version_id'] = {'id': 0, 'version': '', 'name': '',
                                         'code': ''}
+
+        if not self.department_id and self.employee_id and self.employee_id.department_id:
+            result['department_id'] = {
+                'id': self.employee_id.department_id.id,
+                'name': self.employee_id.department_id.name or '',
+                'code': self.employee_id.department_id.code or '',
+            }
         return result
 
     def get_detail(self):
