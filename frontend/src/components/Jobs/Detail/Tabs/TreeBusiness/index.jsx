@@ -276,7 +276,7 @@ const TreeBusiness = (props) => {
                                         children?.length > 0 &&
                                         children?.map((item, index) => {
                                             return (
-                                                <Box className={classes.styleTrees}>
+                                                <Box className={`style-trees ${classes.styleTrees}`}>
                                                     {/* <StyledTreeItem
                                                         nodeId={index}
                                                         label={item?.department?.name || ''}
@@ -404,12 +404,12 @@ const TreeBusiness = (props) => {
                 ) : (
                     <>
                         {additional_request && additional_request?.length > 0 && (
-                            <Box className={classes.rootTrees}>
+                            <Box className={`root-trees ${classes.rootTrees}`}>
                                 <Typography
                                     className={classes.titleRootTree}
                                     style={{ marginBottom: '16px' }}
                                 >
-                                    {t('cong_viec_bo_sung')}
+                                    Công việc bổ sung
                                 </Typography>
                                 <div
                                     style={{

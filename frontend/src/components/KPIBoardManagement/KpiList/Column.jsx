@@ -179,7 +179,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         id: 5,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 180,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {

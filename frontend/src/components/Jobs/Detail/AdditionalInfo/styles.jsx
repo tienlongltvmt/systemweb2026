@@ -18,6 +18,7 @@ export default makeStyles((theme) => ({
     lineHeight: '150%',
     letterSpacing: '0px',
     color: colors.brandThirdC900,
+    marginBottom: 6
   },
   valueItem: {
     fontWeight: 400,
