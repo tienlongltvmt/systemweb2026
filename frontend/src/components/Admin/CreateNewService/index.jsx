@@ -1049,13 +1049,21 @@ const NewServiceComponent = (props) => {
                                                             isDisabledDateAssign
                                                         }
                                                         selectTimeStamp={true}
-                                                        customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
                                                         handleChangeDate={handleChangeDeadline}
                                                         defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        styleTitle={{ marginBottom: 12, color: '#151515' }}
-                                                        textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
+                                                        textFieldStyle={{
+                                                            minHeight: 40,
+                                                            height: 40,
+                                                            padding: '4px 0px 7px 15px',
+                                                        }}
+                                                        styleTitle={{
+                                                            fontSize: 14,
+                                                            fontWeight: 500,
+                                                            color: '#151515',
+                                                            marginBottom: 12
+                                                        }}
                                                     />
                                                 </Box>
                                             </Grid>
