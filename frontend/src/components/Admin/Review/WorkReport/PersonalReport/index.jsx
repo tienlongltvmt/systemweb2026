@@ -1053,7 +1053,7 @@ export default function PersonalReport() {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 1';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
                 }
             } else {
@@ -1066,12 +1066,12 @@ export default function PersonalReport() {
                     toastSuccess('Lưu nháp thành công');
                     // history.push('/request/work-report-list'); SUAP-2159
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp 2';
+                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
                 }
             }
         } catch (error) {
-            toastFail('Đã có lỗi khi lưu nháp 3');
+            toastFail('Đã có lỗi khi lưu nháp');
         } finally {
             setLoading(false);
         }
