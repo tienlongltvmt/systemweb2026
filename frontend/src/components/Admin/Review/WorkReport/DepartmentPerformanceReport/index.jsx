@@ -29,6 +29,26 @@ const DepartmentPerformanceReport = ({
     reportState = null
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
+    const POSITIVE = 'positive';
+    const NEGATIVE = 'negative';
+
+    const displayCompletionRate = (data) => {
+        const actual = data?.actual_amount ?? 0;
+        const assign = data?.assign_amount ?? 0;
+        // Không có giá trị giao => 0%
+        if (assign === 0) return 0;
+        // TH.2.1: Nếu Loại KPI = Thuận: thì % hoàn thành = (giá trị thực hiện/ giá trị giao) * 100% 
+        if (data?.kpi_type === POSITIVE) {
+            return (actual / assign) * 100;
+        } else if (data?.kpi_type === NEGATIVE) {
+            // TH.2.2: Nếu Loại KPI = Nghịch: thì % hoàn thành = [(1 - giá trị thực tế / giá trị giao) + 1] *100%
+           return ((1 - (actual / assign)) + 1) * 100;
+        } else {
+            // TODO TH1: Nếu loại KPI = KPI định tính (là loại Đạt/ không đạt): Nếu Đạt thì = 100%; nếu không Đạt thì = 0%
+            // Fake return 0
+            return 0
+        }
+    }
 
     // Transform KPI data từ API thành table format
     const transformKpiDataToTableFormat = (kpiData, reportData, existingFormData = [], isNewVersion = false) => {
@@ -63,7 +83,8 @@ const DepartmentPerformanceReport = ({
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: item.completion_rate || 0,
+                        // completionRate: item.completion_rate || 0,
+                        completionRate: displayCompletionRate(item),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
@@ -89,7 +110,7 @@ const DepartmentPerformanceReport = ({
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: item.completion_rate || 0,
+                        completionRate: displayCompletionRate(item),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
@@ -115,7 +136,7 @@ const DepartmentPerformanceReport = ({
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: item.completion_rate || 0,
+                        completionRate: displayCompletionRate(item),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
                     };
@@ -436,7 +457,7 @@ const DepartmentPerformanceReport = ({
         progress: '',
         systemValue: '',
         actualValue: '',
-        completionRate: '',
+        completionRate: null,
         explanation: '',
         children: group.items
     }));
