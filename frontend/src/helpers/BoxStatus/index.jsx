@@ -18,7 +18,6 @@ const BoxStatus = ({ status, style, title, titleStyles }) => {
         fontWeight: 500,
         backgroundColor: statusInfo.bgr,
         color: statusInfo.color,
-        width: '100%',
         ...style,
       }}
     >
