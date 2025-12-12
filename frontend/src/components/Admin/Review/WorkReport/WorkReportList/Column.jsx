@@ -56,9 +56,10 @@ export const columns = (
                     />
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isDisabled}
                     />
 
                     <ButtonIcon
