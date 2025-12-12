@@ -183,7 +183,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}}/>;
         },
     },
 

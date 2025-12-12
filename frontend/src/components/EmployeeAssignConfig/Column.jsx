@@ -144,11 +144,11 @@ export const columns = (
         id: 8,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 180,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}} />;
         },
     },
 

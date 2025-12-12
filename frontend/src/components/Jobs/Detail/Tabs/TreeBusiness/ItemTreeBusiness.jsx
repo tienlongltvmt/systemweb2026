@@ -27,7 +27,7 @@ const ItemTreeBusiness = (props) => {
             : false;
     const isHightLightText = isActive || unStepActive ? true : false;
     return (
-        <Box display={'flex'} className='aaaaaaaaa' style={{gap: '16px'}}>
+        <Box display={'flex'} className='item-tree-business-2' style={{gap: '16px'}}>
             <Box width='30px' marginTop='-8px'>
                 <Box display={'flex'} sx={{marginLeft: 12}}>
                     <CustomizedCheckedLabel
