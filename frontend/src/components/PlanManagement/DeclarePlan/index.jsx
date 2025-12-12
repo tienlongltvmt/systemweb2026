@@ -303,6 +303,21 @@ export default function DeclarePlan() {
                                 }
                             }
 
+                            // Nếu request có inferred parent (detected từ tên) và parent KHÔNG ở trong objective này
+                            // → Lấy parent từ global map và add vào display
+                            if (hasInferredParent) {
+                                const parentReq = globalRequestMap.get(mappedReq._parentId);
+                                if (
+                                    parentReq &&
+                                    !currentRequestIds.has(parentReq.id) &&
+                                    !addedIds.has(parentReq.id)
+                                ) {
+                                    // Parent ở objective khác → clone và filter children
+                                    displayRequests.push(cloneWithFilteredChildren(parentReq));
+                                    addedIds.add(parentReq.id);
+                                }
+                            }
+
                             // Nếu là root request (không có parent explicit/inferred trong objective này)
                             if (!hasParentExplicit && !hasInferredParent) {
                                 if (!addedIds.has(mappedReq.id)) {
@@ -417,6 +432,21 @@ export default function DeclarePlan() {
                         // → Lấy parent từ global map và add vào display
                         if (hasExplicitParent && hasParentExplicit) {
                             const parentReq = globalRequestMap.get(mappedReq.parent.id);
+                            if (
+                                parentReq &&
+                                !currentRequestIds.has(parentReq.id) &&
+                                !addedIds.has(parentReq.id)
+                            ) {
+                                // Parent ở objective khác → clone và filter children đệ quy
+                                displayRequests.push(cloneWithFilteredChildren(parentReq));
+                                addedIds.add(parentReq.id);
+                            }
+                        }
+
+                        // Nếu request có inferred parent (detected từ tên) và parent KHÔNG ở trong objective này
+                        // → Lấy parent từ global map và add vào display
+                        if (hasInferredParent) {
+                            const parentReq = globalRequestMap.get(mappedReq._parentId);
                             if (
                                 parentReq &&
                                 !currentRequestIds.has(parentReq.id) &&
@@ -1596,16 +1626,25 @@ export default function DeclarePlan() {
                     return newSet;
                 });
                 
-                // Bước 2.5: Xóa khỏi removedFromMainleft (để item hiện lại ở Mainleft nếu có trong treeData gốc)
+                // Bước 2.5: Xóa khỏi removedFromMainleft (chỉ khi item là draft, không phải từ API)
+                // - Nếu item từ draftRequests: Không cần thêm vào removedFromMainleft (vì không có trong treeData gốc)
+                //   → Có thể xóa nếu đã có (nhưng thường không có)
+                // - Nếu item từ API (treeData): Đã thêm vào removedFromMainleft ở bước 1 để ẩn khỏi Mainleft
+                //   → KHÔNG xóa, giữ nguyên để ẩn khỏi Mainleft
                 // Sử dụng format "monthItemId:requestId" để khớp với logic trong mappedTreeData
-                setRemovedFromMainleft(prev => {
-                    const newSet = new Set(prev);
-                    allIds.forEach(id => {
-                        // Xóa với format "sourceMonthId:requestId"
-                        newSet.delete(`${sourceMonthId}:${id}`);
+                if (isFromDraft) {
+                    // Chỉ xóa khi item là draft (từ draftRequests)
+                    setRemovedFromMainleft(prev => {
+                        const newSet = new Set(prev);
+                        allIds.forEach(id => {
+                            // Xóa với format "sourceMonthId:requestId"
+                            newSet.delete(`${sourceMonthId}:${id}`);
+                        });
+                        return newSet;
                     });
-                    return newSet;
-                });
+                }
+                // Nếu item từ API (isFromDraft = false), không xóa khỏi removedFromMainleft
+                // để giữ nguyên việc ẩn item khỏi Mainleft
 
                 // Bước 3: Thêm item vào returnedToPool để hiển thị ở ListWork
                 // Cần merge children từ cả draftRequests và mappedTreeData
