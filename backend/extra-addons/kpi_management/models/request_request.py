@@ -102,9 +102,7 @@ class RequestRequest(models.Model):
         res = super(RequestRequest, self).write(vals)
         if 'status' in vals or 'flag_closed_change_status' in vals or 'stage_id' in vals:
             for request in self:
-                if request.status == 'closed' and request.flag_closed_change_status not in [
-                    'refuse_request_request', 'save_request_request',
-                    'refuse_after_approved_request_request']:
+                if request.status == 'closed' and request.flag_closed_change_status == 'approved_request_request':
                     if request.kpi_objective_year_main_id:
                         request.inactive_old_kpi_objective()
                     if request.kpi_plan_id:
