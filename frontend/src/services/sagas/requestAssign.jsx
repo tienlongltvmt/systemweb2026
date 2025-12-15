@@ -151,12 +151,13 @@ function* actionUpdateRequestAssign(action) {
 
 function* actionGetRequestAssignDetail(action) {
     try {
-        const { params } = action.payload;
+        const { params, callback } = action.payload;
         const response = yield call(getRequestAssignDetailApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
                 yield put(getRequestAssignDetailSuccess(data.result.DATA));
+                callback && callback(data.result.DATA);
             } else {
                 toastFail(data?.result?.MESSAGE || 'Đã có lỗi khi lấy chi tiết bảng giao việc');
                 yield put(getRequestAssignDetailFailed(data.result));

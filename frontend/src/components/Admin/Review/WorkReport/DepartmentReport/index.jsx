@@ -428,7 +428,12 @@ export default function DepartmentReport() {
     }, [dispatch, location.state, history]);
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
-        setReportData(stateData);
+        // Giữ lại sourceRowData nếu có từ location.state
+        const fullReportData = {
+            ...stateData,
+            sourceRowData: stateData?.sourceRowData || location.state?.reportData?.sourceRowData
+        };
+        setReportData(fullReportData);
 
         let transformedData;
         let processedKpiData;
@@ -761,7 +766,13 @@ export default function DepartmentReport() {
             || {};
 
         // Lấy thông tin đơn vị
-        const departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+        let departmentName = '';
+        if (location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            departmentName = sourceData?.department_name || '';
+        } else {
+            departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+        }
 
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
@@ -1018,26 +1029,38 @@ export default function DepartmentReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
-        // Nếu là flow "Tạo mới kỳ sau", lấy từ sourceRowData
-        if (location.state?.isFromCreateNewPeriod && reportData?.sourceRowData?.report_name) {
-            return reportData.sourceRowData.report_name;
+        let departmentName = '';
+        
+        if (location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            departmentName = sourceData?.department_name || '';
+        } else {
+            departmentName = reportData?.detailData?.department_id?.name 
+                || reportData?.formData?.department_name 
+                || '';
         }
         
-        const isFromEdit = location.state?.isFromEdit;
-        const isFromDetail = location.state?.isFromDetail;
-
-        // Nếu là detail mode hoặc edit mode, lấy tên từ detailData.name
-        if ((isFromDetail || isFromEdit) && reportData?.detailData?.name) {
-            return reportData.detailData.name;
-        }
-
-        // Trường hợp create - tự tạo từ formData với format: Báo cáo [Tên đơn vị], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        const departmentName = reportData?.formData?.department_name || '';
         let reportName = `Báo cáo ${departmentName}`;
+
+        let startDateStr = null;
+        let endDateStr = null;
         
-        // Lấy thông tin ngày từ formData (từ popup)
-        const startDateStr = reportData?.formData?.report_period_start_date || null;
-        const endDateStr = reportData?.formData?.report_period_to_date || null;
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy trực tiếp từ location.state thay vì từ reportData state
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            startDateStr = sourceData?.start_date;
+            endDateStr = sourceData?.end_date;
+        } else {
+            startDateStr = reportData?.detailData?.report_period_id?.start_date
+                || reportData?.checkResponseData?.report_period_id?.start_date
+                || reportData?.formData?.report_period_start_date
+                || null;
+            endDateStr = reportData?.detailData?.report_period_id?.to_date
+                || reportData?.checkResponseData?.report_period_id?.to_date
+                || reportData?.formData?.report_period_to_date
+                || null;
+        }
+        
         const startDate = startDateStr ? new Date(startDateStr) : null;
         const endDate = endDateStr ? new Date(endDateStr) : null;
         

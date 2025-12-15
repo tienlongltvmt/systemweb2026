@@ -430,6 +430,15 @@ export default function ListWork(props) {
         currentSearchParams.forEach((value, key) => {
             originalQueryParams[key] = value;
         });
+        const backLocation = {
+            pathname: window.location.pathname,
+            search: window.location.search,
+            state: {
+                componentType,
+                pageRoot: PAGE_ROOT.PLAN,
+                planId: id,
+            },
+        };
 
         history.push({
             pathname: route,
@@ -438,6 +447,7 @@ export default function ListWork(props) {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
                 planId: id,
+                backLocation,
                 originalQueryParams: Object.keys(originalQueryParams).length > 0 ? originalQueryParams : null, // Lưu query params ban đầu
             },
         });
@@ -834,7 +844,7 @@ export default function ListWork(props) {
                             }}
                             title='Thêm công việc'
                             className='btn-add-work'
-                            onClick={onAddWork}
+                            onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                             disabled={isReadOnly}
                         />
 

@@ -51,6 +51,12 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
         lineHeight: '120%',
         opacity: 0.4,
+        maxWidth: '215px',
+        display: '-webkit-box',
+        '-webkit-line-clamp': 1,
+        '-webkit-box-orient': 'vertical',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
     },
     accountContainer: {
         width: 240,
