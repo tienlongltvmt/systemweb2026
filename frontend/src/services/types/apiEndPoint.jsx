@@ -490,6 +490,7 @@ export const API_CHECK_CREATE_EMPLOYEE_REPORT = `${API_END_POINT}/v2/common/kpi.
 export const API_UPDATE_LATEST_EMPLOYEE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/update_lastest_kpi_assign_target`;
 export const API_CREATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/create_report`;
 export const API_APPROVE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_approve`;
+export const API_SUBMIT_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_submit`;
 export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_reject`;
 export const API_CANCEL_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_cancel`;
 
