@@ -53,6 +53,7 @@ const FooterCpn = ({
 
     // Sử dụng useRef để lưu throttled function, tránh tạo lại mỗi lần render
     const throttledCreateRequestRef = useRef(null);
+    const throttledSaveDraftRef = useRef(null);
 
     // Button "Trình hiệu lực" - Call API create_request (hoặc create_plan + create_request nếu chưa có id)
     const onClickCreateRequest = useCallback(() => {
@@ -129,83 +130,99 @@ const FooterCpn = ({
     ]);
 
     // Button "Lưu" - Call API create_plan hoặc update_plan
-    const onClickSaveDraft = _.throttle(async () => {
-        // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
-        if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
-            toastFail('Bạn chưa gán công việc vào mục tiêu');
-            return;
-        }
-        
-        // Collect data từ Mainleft
-        const planData = collectPlanData ? collectPlanData() : null;
-        
-        if (!planData) {
-            return;
-        }
+    const onClickSaveDraft = useCallback(() => {
+        if (!throttledSaveDraftRef.current) {
+            throttledSaveDraftRef.current = _.throttle(async () => {
+                // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
+                if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
+                    toastFail('Bạn chưa gán công việc vào mục tiêu');
+                    return;
+                }
+                
+                // Collect data từ Mainleft
+                const planData = collectPlanData ? collectPlanData() : null;
+                
+                if (!planData) {
+                    return;
+                }
 
-        if (id) {
-            // Case: Có id → Update plan (edit mode)
-            const params = {
-                login: userInfo.login,
-                id: Number(id),
-                params: {
-                    data: {
-                        items: planData.items // Chỉ gửi items khi update
+                if (id) {
+                    // Case: Có id → Update plan (edit mode)
+                    const params = {
+                        login: userInfo.login,
+                        id: Number(id),
+                        params: {
+                            data: {
+                                items: planData.items // Chỉ gửi items khi update
+                            }
+                        }
+                    };
+
+                    setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+                    try {
+                        const response = await updatePlanApi(params);
+                        if (response?.data?.result?.RESULT === 'SUCCESS') {
+                            toastSuccess('Cập nhật kế hoạch thành công!');
+                            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                            // Sau khi lưu thành công, chuyển sang VIEW mode
+                            handleAfterSave && handleAfterSave();
+                        } else {
+                            // Hiển thị toast lỗi với message từ API
+                            const errorMessage = response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                            toastFail(errorMessage);
+                            setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                        }
+                    } catch (error) {
+                        console.error('Update plan error:', error);
+                        const errorMessage = error?.response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
+                        toastFail(errorMessage);
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                     }
-                }
-            };
-
-            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-            try {
-                const response = await updatePlanApi(params);
-                if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Cập nhật kế hoạch thành công!');
-                    setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                    // Sau khi lưu thành công, chuyển sang VIEW mode
-                    handleAfterSave && handleAfterSave();
                 } else {
-                    // Hiển thị toast lỗi với message từ API
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
-                    toastFail(errorMessage);
-                    setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                }
-            } catch (error) {
-                console.error('Update plan error:', error);
-                const errorMessage = error?.response?.data?.result?.MESSAGE || 'Cập nhật kế hoạch thất bại!';
-                toastFail(errorMessage);
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-            }
-        } else {
-            // Case: Không có id → Create plan (create mode)
-            const params = {
-                login: userInfo.login,
-                params: {
-                    data: planData
-                }
-            };
+                    // Case: Không có id → Create plan (create mode)
+                    const params = {
+                        login: userInfo.login,
+                        params: {
+                            data: planData
+                        }
+                    };
 
-            setIsLoadingSavePlan && setIsLoadingSavePlan(true);
-            
-            const callback = (planId) => {
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-                toastSuccess('Lưu kế hoạch thành công!');
-                // Sau khi tạo thành công, redirect và chuyển sang VIEW mode
-                if (planId) {
-                    history.push({
-                        pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,
-                        state: { componentType: COMPONENT_TYPE.VIEW_DETAIL }
-                    });
+                    setIsLoadingSavePlan && setIsLoadingSavePlan(true);
+                    
+                    const callback = (planId) => {
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                        toastSuccess('Lưu kế hoạch thành công!');
+                        // Sau khi tạo thành công, redirect và chuyển sang VIEW mode
+                        if (planId) {
+                            history.push({
+                                pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,
+                                state: { componentType: COMPONENT_TYPE.VIEW_DETAIL }
+                            });
+                        }
+                    };
+
+                    const errorCallback = () => {
+                        setIsLoadingSavePlan && setIsLoadingSavePlan(false);
+                    };
+
+                    // Dispatch với errorCallback
+                    dispatch(addPlanAction({ params, callback, errorCallback }));
                 }
-            };
-
-            const errorCallback = () => {
-                setIsLoadingSavePlan && setIsLoadingSavePlan(false);
-            };
-
-            // Dispatch với errorCallback
-            dispatch(addPlanAction({ params, callback, errorCallback }));
+            }, 2000);
         }
-    }, 2000);
+        
+        throttledSaveDraftRef.current();
+    }, [
+        componentType,
+        id,
+        hasAnyWork,
+        collectPlanData,
+        setIsLoadingSavePlan,
+        handleAfterSave,
+        userInfo.login,
+        history,
+        dispatch
+    ]);
 
     return (
         <Box className='wrap-bottom'>
