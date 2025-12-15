@@ -253,7 +253,7 @@ export default makeStyles((theme) => ({
       padding: '24px 0'
     },
     notFoundFileText: {
-      fontSize: 18,
+      fontSize: 14,
       lineHeight: '150%',
       color: colors.systemBlack,
       fontWeight: 400,

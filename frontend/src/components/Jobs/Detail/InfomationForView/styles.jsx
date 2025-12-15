@@ -28,7 +28,7 @@ export default makeStyles((theme) => ({
     fontSize: '14px',
     lineHeight: '150%',
     letterSpacing: '0px',
-    color: '#526172',
+    color: '#333333e3',
   },
   valueItem: {
     flexBasis: '55%',

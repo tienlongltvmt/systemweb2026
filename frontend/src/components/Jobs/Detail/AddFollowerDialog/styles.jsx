@@ -44,7 +44,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: 12,
+        padding: '0px',
     },
     activeBoxStyle: {
       background: '#F2F6FA',
