@@ -123,7 +123,7 @@ const AdditionalInfo = (props) => {
                     <Typography className={classes.titleItem}>
                         Phân loại thông tin
                     </Typography>
-                    <Typography classNames={classes.valueItem}>
+                    <Typography classNames={classes.valueItem} style={{fontSize: 16}}>
                       <img src={icons[objImpact?.icon]}></img>
                     </Typography>
                 </Box>

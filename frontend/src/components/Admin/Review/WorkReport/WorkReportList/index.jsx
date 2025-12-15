@@ -394,26 +394,31 @@ export default function WorkReportList() {
                                             }
 
                                             if (reportIndex < reportPeriodList.records.length - 1) {
-                                                processCreateReport(reportPeriodList.records[reportIndex + 1].id);
+                                                const nextReport = reportPeriodList.records[reportIndex + 1];
+                                                const currentMonthly = monthlyPeriodList.records[monthlyIndex];
+                                                const currentYearly = yearlyPeriodList.records[yearlyIndex];
+                                                processCreateReport(nextReport.id, nextReport.description, currentMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                             } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
-                                                const nextMonthlyId = monthlyPeriodList.records[monthlyIndex + 1].id;
+                                                const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
+                                                const currentYearly = yearlyPeriodList.records[yearlyIndex];
                                                 dispatch(
                                                     getReportPeriodList(
-                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthlyId } },
+                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthly.id } },
                                                         (nextReportList) => {
                                                             if (!nextReportList?.records?.length) {
                                                                 toastFail('Không có kỳ báo cáo trong kỳ tháng tiếp theo');
                                                                 return;
                                                             }
-                                                            processCreateReport(nextReportList.records[0].id);
+                                                            const nextReport = nextReportList.records[0];
+                                                            processCreateReport(nextReport.id, nextReport.description, nextMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                                         }
                                                     )
                                                 );
                                             } else if (yearlyIndex < yearlyPeriodList.records.length - 1) {
-                                                const nextYearlyId = yearlyPeriodList.records[yearlyIndex + 1].id;
+                                                const nextYearly = yearlyPeriodList.records[yearlyIndex + 1];
                                                 dispatch(
                                                     getMonthlyPeriodList(
-                                                        { login: userInfo.login, params: { yearly_period_id: nextYearlyId } },
+                                                        { login: userInfo.login, params: { yearly_period_id: nextYearly.id } },
                                                         (nextMonthlyList) => {
                                                             if (!nextMonthlyList?.records?.length) {
                                                                 toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
@@ -427,7 +432,8 @@ export default function WorkReportList() {
                                                                             toastFail('Không có kỳ báo cáo');
                                                                             return;
                                                                         }
-                                                                        processCreateReport(finalReportList.records[0].id);
+                                                                        const nextReport = finalReportList.records[0];
+                                                                        processCreateReport(nextReport.id, nextReport.description, nextMonthlyList.records[0].description, nextYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                                                     }
                                                                 )
                                                             );
@@ -447,7 +453,7 @@ export default function WorkReportList() {
             )
         );
 
-        const processCreateReport = async (targetReportPeriodId) => {
+        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate) => {
             try {
                 setLoading(true);
                 const apiParams = {
@@ -472,7 +478,20 @@ export default function WorkReportList() {
 
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
                     const responseData = res?.data?.result?.DATA;
-                    if (responseData?.case === 3) {
+                    const caseValue = responseData?.case;
+
+                    if (caseValue === 1) {
+                        // Tồn tại báo cáo đang soạn thảo
+                        const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                        const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
+
+                        setEditConfirmData({
+                            recordId: responseData?.record_id?.id,
+                            reportType: reportType,
+                            confirmMessage: confirmMessage
+                        });
+                        setOpenConfirmEditModal(true);
+                    } else if (caseValue === 3) {
                         if (reportType === 'department') {
                             const employeeReportsSummary = responseData?.employee_reports_summary || [];
                             const childDepartmentReportsSummary = responseData?.child_department_report_summary || [];
@@ -537,12 +556,15 @@ export default function WorkReportList() {
                                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
                                         kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
                                         sourceRowData: {
-                                            report_period: row?.report_period_id?.description,
-                                            monthly_period: row?.monthly_period_id?.description,
-                                            yearly_period: row?.yearly_period_id?.description,
+                                            report_period: reportPeriodDesc,
+                                            monthly_period: monthlyPeriodDesc,
+                                            yearly_period: yearlyPeriodDesc,
+                                            start_date: startDate,
+                                            end_date: endDate,
                                             version_code: row?.old_version_id?.version,
                                             report_name: row?.name,
-                                            report_code: row?.code
+                                            report_code: row?.code,
+                                            department_name: row?.department_id.name,
                                         }
                                     }
                                 });
@@ -564,12 +586,15 @@ export default function WorkReportList() {
                             kpi_assign_target_id: responseData?.kpi_assign_target_id,
                             kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
                             sourceRowData: {
-                                report_period: row?.report_period_id?.description,
-                                monthly_period: row?.monthly_period_id?.description,
-                                yearly_period: row?.yearly_period_id?.description,
+                                report_period: reportPeriodDesc,
+                                monthly_period: monthlyPeriodDesc,
+                                yearly_period: yearlyPeriodDesc,
+                                start_date: startDate,
+                                end_date: endDate,
                                 version_code: row?.old_version_id?.version,
                                 report_name: row?.name,
-                                report_code: row?.code
+                                report_code: row?.code,
+                                employee_name: row?.employee_id.name,
                             }
                         };
 

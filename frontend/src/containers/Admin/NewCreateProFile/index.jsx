@@ -158,8 +158,8 @@ const NewCreateProFileContainer = (props) => {
           // Set breadcrumb for news list page
           dispatch(
               settingCommonAction.setBreadcrumb([
-                  { label: 'EWH', path: '/home-page' },
-                  { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                  { label: 'EWG', path: '/home-page' },
+                  { label: 'Công việc', path: PATH_ROUTE.dashboard },
                   { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới tờ trình' },
               ])
           );

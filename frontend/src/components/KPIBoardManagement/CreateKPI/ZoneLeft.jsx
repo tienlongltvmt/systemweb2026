@@ -898,27 +898,27 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             </Grid>
 
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
-                                                                                <NumberInputField
-                                                                                    control={control}
-                                                                                    name={`kpi_data.${kpiId}.weight`}
-                                                                                    type='number'
-                                                                                    center
-                                                                                    disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                    error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
-                                                                                    placeholder=''
-                                                                                />
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpiId}.weight`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={!isDraftState} // chỉ nháp mới có edit mode) SUAP-2117
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
                                                                             </Grid>
 
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
-                                                                                <NumberInputField
-                                                                                    control={control}
-                                                                                    name={`kpi_data.${kpiId}.value`}
-                                                                                    type='number'
-                                                                                    center
-                                                                                    disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                    error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
-                                                                                    placeholder=''
-                                                                                />
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpiId}.value`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={!isDraftState} // chỉ nháp mới có edit mode) SUAP-2117
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
                                                                             </Grid>
                                                                         </Grid>
                                                                     </Grid>
