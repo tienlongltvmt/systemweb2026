@@ -1197,8 +1197,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}
-                                style={{flexDirection: 'row', alignItems: 'center', gap: 40}}>
+                                <Box className={classes.rootTitle}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1611,7 +1610,7 @@ function NewCreateProFile(props) {
                             className='zone-sidebar'
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
                             style={{
-                                marginTop: '20px',
+                                marginTop: '30px',
                                 marginLeft: '20px',
                             }}
                         >
