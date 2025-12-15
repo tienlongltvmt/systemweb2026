@@ -10,7 +10,7 @@ import {
     API_UPDATE_REPORT,
     API_APPROVE_REPORT,
     API_DENY_REPORT,
-    API_CANCEL_REPORT, API_UPDATE_LATEST_EMPLOYEE_REPORT,
+    API_CANCEL_REPORT, API_UPDATE_LATEST_EMPLOYEE_REPORT, API_SUBMIT_REPORT,
 } from '@services/types/apiEndPoint';
 
 const getReportPeriodListApi = (params) => {
@@ -53,6 +53,10 @@ const approveReportApi = (params) => {
     return axiosBodyToAPI('POST', API_APPROVE_REPORT, params);
 };
 
+const submitReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_REPORT, params);
+};
+
 const denyReportApi = (params) => {
     return axiosBodyToAPI('POST', API_DENY_REPORT, params);
 };
@@ -73,5 +77,6 @@ export {
     approveReportApi,
     denyReportApi,
     cancelReportApi,
+    submitReportApi,
     updateLatestEmployeeReportApi
 };
