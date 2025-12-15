@@ -1601,6 +1601,7 @@ const NewWorkComponent = (props) => {
                                                     value={getValues('s_user_id')}
                                                     error={_.get(errors, 's_user_id', '')}
                                                     labelMarginBottom={12}
+                                                    disabled={!watch('partner_department_id')?.id}
                                                     params={{
                                                         partner_department_id: watch('partner_department_id'),
                                                     }}
@@ -1610,16 +1611,19 @@ const NewWorkComponent = (props) => {
                                                             const records = response?.data?.result?.DATA?.list_user || [];
                                                             return convertDataList(records);
                                                         },
-                                                        buildParams: (page, limit, search) => ({
-                                                            login: userInfoAruze.login,
-                                                            params:{
-                                                                limit,
-                                                                page,
-                                                                partner_department_id: getValues('partner_department_id')?.id,
-                                                                ...(search ? { keyword: search } : {}),
-                                                            }
-                                                            
-                                                        }),
+                                                        buildParams: (page, limit, search) => {
+                                                            const partnerDeptId = getValues('partner_department_id')?.id;
+                                                            if (!partnerDeptId) return null;
+                                                            return {
+                                                                login: userInfoAruze.login,
+                                                                params: {
+                                                                    limit,
+                                                                    page,
+                                                                    partner_department_id: partnerDeptId,
+                                                                    ...(search ? { keyword: search } : {}),
+                                                                }
+                                                            };
+                                                        },
                                                         errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
                                                     }}
                                                 />
