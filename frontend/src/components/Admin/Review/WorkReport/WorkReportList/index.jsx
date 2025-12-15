@@ -17,7 +17,7 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
+import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
@@ -62,9 +62,11 @@ export default function WorkReportList() {
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
     const [openConfirmEditModal, setOpenConfirmEditModal] = useToggle(false);
     const [openWarnDepartmentModal, setOpenWarnDepartmentModal] = useToggle(false);
+    const [openUpdateDataModal, setOpenUpdateDataModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
+    const [updateDataInfo, setUpdateDataInfo] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -479,8 +481,23 @@ export default function WorkReportList() {
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
                     const responseData = res?.data?.result?.DATA;
                     const caseValue = responseData?.case;
+                    const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                     if (caseValue === 1) {
+                        // Kiểm tra state của lastest_kpi_assign_target
+                        if (lastestKpiState === 'inactive') {
+                            setUpdateDataInfo({
+                                targetReportPeriodId,
+                                reportPeriodDesc,
+                                monthlyPeriodDesc,
+                                yearlyPeriodDesc,
+                                startDate,
+                                endDate,
+                                responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
                         // Tồn tại báo cáo đang soạn thảo
                         const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
                         const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
@@ -733,9 +750,19 @@ export default function WorkReportList() {
                 // Lấy data từ response
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
+                const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                 // Kiểm tra case và xử lý tương ứng
                 if (caseValue === 1) {
+                    // Kiểm tra state của lastest_kpi_assign_target
+                    if (lastestKpiState === 'inactive') {
+                        setUpdateDataInfo({
+                            formData: data,
+                            responseData: responseData
+                        });
+                        setOpenUpdateDataModal(true);
+                        return;
+                    }
                     // Tạo message dựa trên loại báo cáo
                     const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
                     const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
@@ -1049,6 +1076,68 @@ export default function WorkReportList() {
         setWarnDepartmentData(null);
     };
 
+    const handleConfirmUpdateData = async () => {
+        setOpenUpdateDataModal(false);
+        if (!updateDataInfo) return;
+
+        const { formData, responseData } = updateDataInfo;
+        setUpdateDataInfo(null);
+
+        try {
+            setLoading(true);
+
+            // Gọi API update latest employee report
+            const updateParams = {
+                login: userInfo.login,
+                id: responseData?.record_id?.id,
+                params: {
+                    lastest_kpi_assign_target_id: responseData?.lastest_kpi_assign_target?.id
+                }
+            };
+
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                return;
+            }
+
+            // Chuyển đến màn detail của report
+            handleCloseCreateModal();
+            const reportId = responseData?.record_id?.id;
+            const reportType = formData?.report_type || responseData?.record_id?.report_type;
+
+            if (reportType === 'personal' || reportType === 'employee') {
+                history.push({
+                    pathname: '/request/personal-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'employee',
+                        isFromEdit: true
+                    }
+                });
+            } else if (reportType === 'department') {
+                history.push({
+                    pathname: '/request/department-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'department',
+                        isFromEdit: true
+                    }
+                });
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCancelUpdateData = () => {
+        setOpenUpdateDataModal(false);
+        setUpdateDataInfo(null);
+    };
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
@@ -1190,6 +1279,47 @@ export default function WorkReportList() {
                 onClose={handleCloseWarnDepartment}
                 data={warnDepartmentData}
             />
+
+            {/* Modal xác nhận cập nhật dữ liệu mới */}
+            <CommonDialog
+                open={openUpdateDataModal}
+                onClose={setOpenUpdateDataModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmUpdateData,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelUpdateData,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bảng giao việc chi tiết tương ứng đã được cập nhật, bạn có muốn cập nhật dữ liệu mới nhất không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }
