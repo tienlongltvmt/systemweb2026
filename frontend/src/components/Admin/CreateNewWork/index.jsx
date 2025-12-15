@@ -21,7 +21,7 @@ import validate from './validate';
 import {
     listOptionAction,
 } from '@constants/defaultValue';
-import { useHistory, useParams } from 'react-router';
+import { useHistory, useParams, useLocation } from 'react-router';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { connect, useSelector, useDispatch } from 'react-redux';
 import { getUserInfoAruze, setTemplate } from '@commons/storage';
@@ -159,6 +159,7 @@ const NewWorkComponent = (props) => {
     const { t } = useTranslation();
     const classes = useStyles();
     const history = useHistory();
+    const location = useLocation();
     const { id } = useParams();
     const statusWork = useSelector((state) => state.work.status);
     const statusCommon = useSelector((state) => state.common.status);
@@ -1071,7 +1072,15 @@ const NewWorkComponent = (props) => {
     };
     const handleCancelWork = () => {
         reset(dataItem);
-        history.push(PATH_ROUTE.businessCompleted);
+        const backLocation = location?.state?.backLocation;
+        const backUrl = location?.state?.backUrl; // fallback legacy
+        if (backLocation) {
+            history.push(backLocation);
+        } else if (backUrl) {
+            history.push(backUrl);
+        } else {
+            history.goBack();
+        }
     };
 
     useEffect(() => {
