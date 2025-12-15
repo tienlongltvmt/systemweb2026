@@ -434,7 +434,12 @@ export default function PersonalReport() {
     }, [dispatch, location.pathname, location.state, history]);
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
-        setReportData(stateData);
+        // Giữ lại sourceRowData nếu có từ location.state
+        const fullReportData = {
+            ...stateData,
+            sourceRowData: stateData?.sourceRowData || location.state?.reportData?.sourceRowData
+        };
+        setReportData(fullReportData);
 
         let transformedData;
         let processedKpiData;
@@ -1107,28 +1112,41 @@ export default function PersonalReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
-        // Nếu là flow "Tạo mới kỳ sau", lấy từ sourceRowData
-        if (location.state?.isFromCreateNewPeriod && reportData?.sourceRowData?.report_name) {
-            return reportData.sourceRowData.report_name;
+        // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
+        let employeeName = '';
+        
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            employeeName = sourceData?.employee_name || '';
+        } else {
+            // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
+            employeeName = reportData?.detailData?.employee_id?.name 
+                || reportData?.formData?.employee_name 
+                || '';
         }
         
-        // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
-        const employeeName = reportData?.detailData?.employee_id?.name 
-            || reportData?.formData?.employee_name 
-            || '';
         let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+
+        let startDateStr = null;
+        let endDateStr = null;
         
-        // Lấy thông tin ngày: ưu tiên từ detailData.report_period_id (detail/edit), sau đó từ formData (create từ popup)
-        const reportPeriodInfo = reportData?.detailData?.report_period_id 
-            || reportData?.checkResponseData?.report_period_id 
-            || {};
-        const startDateStr = reportPeriodInfo.start_date 
-            || reportData?.formData?.report_period_start_date 
-            || null;
-        const endDateStr = reportPeriodInfo.to_date 
-            || reportData?.formData?.report_period_to_date 
-            || null;
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy trực tiếp từ location.state thay vì từ reportData state
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            startDateStr = sourceData?.start_date;
+            endDateStr = sourceData?.end_date;
+        } else {
+            startDateStr = reportData?.detailData?.report_period_id?.start_date
+                || reportData?.checkResponseData?.report_period_id?.start_date
+                || reportData?.formData?.report_period_start_date
+                || null;
+            endDateStr = reportData?.detailData?.report_period_id?.to_date
+                || reportData?.checkResponseData?.report_period_id?.to_date
+                || reportData?.formData?.report_period_to_date
+                || null;
+        }
+        
         const startDate = startDateStr ? new Date(startDateStr) : null;
         const endDate = endDateStr ? new Date(endDateStr) : null;
         
