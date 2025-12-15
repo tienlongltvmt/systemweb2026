@@ -34,6 +34,7 @@ export const GanttTimeline = ({
     const mode = searchParams.get('mode');
     const dispatch = useDispatch();
     const [staffValue, setStaffValue] = useState(staffOptions[0]);
+    const [assigneeId, setAssigneeId] = useState(null);
     const [openTaskDialog, setOpenTaskDialog] = useState(false);
     const [selectedTask, setSelectedTask] = useState(null);
     const [newTaskList, setNewTaskList] = useState([]);
@@ -503,6 +504,7 @@ export const GanttTimeline = ({
                                     control={control}
                                     value={staffValue}
                                     setValue={(val) => {
+                                        console.log(val);
                                         const countTasksByAssigneeId = (nodes, assigneeId) => {
                                             let count = 0;
                                             nodes.forEach(node => {
@@ -528,7 +530,7 @@ export const GanttTimeline = ({
                                                 login: userInfo?.login || '',
                                                 id: parseInt(id),
                                                 params: {
-                                                    employee_id: parseInt(val.value)
+                                                    employee_id: parseInt(val.employee_id)
                                                 }
                                             };
                                             dispatch(getEmployeeWorkDetail(params, (data) => {
@@ -564,7 +566,7 @@ export const GanttTimeline = ({
 
                                             const employeeList = records.map((item) => {
                                                 return {
-                                                    value: item.id.toString(),
+                                                    value: item.employee_user_id.toString(),
                                                     label: item.name,
                                                     position: item?.position?.name,
                                                     proWorkStandard:
@@ -574,6 +576,7 @@ export const GanttTimeline = ({
                                                     standardPercent:
                                                     item?.standard_ratio_percent,
                                                     totalWork: 0,
+                                                    employee_id: item.id.toString()
                                                 };
                                             });
                                             employeeList.unshift({ value: '', label: 'Tất cả' });
