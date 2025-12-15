@@ -31,6 +31,7 @@ export default function CreateKPI() {
     const zoneLeftRef = useRef(null);
     const dragContainerRef = useRef(null);
     const isResizingRef = useRef(false);
+    const openOverviewFromStateRef = useRef(false);
     const [objectivesData, setObjectivesData] = useState([]);
     const [kpiList, setKpiList] = useState([]);
     const [searchText, setSearchText] = useState('');
@@ -325,6 +326,7 @@ export default function CreateKPI() {
     useEffect(() => {
         if (location.state?.openOverview) {
             setIsOverview(true);
+            openOverviewFromStateRef.current = true;
             const { openOverview, ...restState } = location.state;
             history.replace({
                 pathname: location.pathname,
@@ -334,6 +336,14 @@ export default function CreateKPI() {
             });
         }
     }, [history, location]);
+
+    const handleCloseOverview = () => {
+        setIsOverview(false);
+        if (openOverviewFromStateRef.current) {
+            openOverviewFromStateRef.current = false;
+            history.goBack();
+        }
+    };
 
     // Đồng bộ dữ liệu nhập ở ZoneLeft vào objectivesData để Overview hiển thị
     const updateObjectivesDataWithFormValues = (formValues = []) => {
@@ -1000,9 +1010,7 @@ export default function CreateKPI() {
             </Box>
             <OverviewAssign 
                 open={isOverview} 
-                onClose={() => 
-                    setIsOverview(false)
-                }
+                onClose={handleCloseOverview}
                 objectivesData={objectivesData}
             />
         </MainLayout>
