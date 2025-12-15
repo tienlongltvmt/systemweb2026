@@ -539,6 +539,7 @@ function Header(props) {
                                                         </Typography>
                                                         <Typography
                                                             className={classes.textAccountIcon}
+                                                            title={userInfoAzure?.department_name || ''}
                                                         >
                                                             {userInfoAzure?.department_name || ''}
                                                         </Typography>

@@ -267,6 +267,7 @@ const AddFollowerDialog = (props) => {
             //     isNotScroll={true}
             //     showIconClose={false}
             paddingTitle={'40px 36px 30px 36px'}
+            contentPadding={'0px'}
             primaryButton={{
                 width: '180px',
                 text: 'Thêm mới',
@@ -343,7 +344,7 @@ const AddFollowerDialog = (props) => {
                             <Box style={{
                                 display: 'flex',
                                 flexDirection: 'column',
-                                gap: 8
+                                gap: 16
                             }}>
                                 {dataShow.filter((item) => item.available).map((item) => {
                                     return (
