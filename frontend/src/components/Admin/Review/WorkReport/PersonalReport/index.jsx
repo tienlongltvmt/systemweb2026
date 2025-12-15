@@ -432,7 +432,6 @@ export default function PersonalReport() {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
     }, [dispatch, location.pathname, location.state, history])
-    console.log(reportData, 'log1');
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
         // Giữ lại sourceRowData nếu có từ location.state
