@@ -431,7 +431,8 @@ export default function PersonalReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.pathname, location.state, history]);
+    }, [dispatch, location.pathname, location.state, history])
+    console.log(reportData, 'log1');
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
         // Giữ lại sourceRowData nếu có từ location.state
@@ -873,8 +874,14 @@ export default function PersonalReport() {
             || {};
 
         // Lấy thông tin nhân viên
-        const employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
-
+        let employeeName = '';
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            employeeName = sourceData?.employee_name || '';
+        } else {
+            employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
+        }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
 

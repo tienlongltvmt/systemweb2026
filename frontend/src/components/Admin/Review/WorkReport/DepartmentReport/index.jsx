@@ -766,7 +766,13 @@ export default function DepartmentReport() {
             || {};
 
         // Lấy thông tin đơn vị
-        const departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+        let departmentName = '';
+        if (location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            departmentName = sourceData?.department_name || '';
+        } else {
+            departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+        }
 
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
