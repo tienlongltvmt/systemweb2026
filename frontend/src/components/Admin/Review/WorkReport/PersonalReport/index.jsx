@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -776,6 +776,7 @@ export default function PersonalReport() {
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
+        console.log(type, 'log1');
         hideConfirmModal();
 
         try {
@@ -798,12 +799,13 @@ export default function PersonalReport() {
     const handleSubmit = async () => {
         try {
             setLoading(true);
-            const isFromEdit = location.state?.isFromEdit;
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
 
-            if (isFromEdit) {
-                // Edit mode - gọi API update với submit = true
-                const params = buildUpdateReportParams(true);
-                const response = await updateReportApi(params);
+            if (!reportId) {
+                // Chưa có reportId -> gọi createReportApi với submit = true
+                const params = buildCreateReportParams(true);
+                const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -813,9 +815,13 @@ export default function PersonalReport() {
                     toastFail(errorMessage);
                 }
             } else {
-                // Create mode - gọi API create với submit = true
-                const params = buildCreateReportParams(true);
-                const response = await createReportApi(params);
+                // Đã có reportId -> gọi submitReportApi
+                const params = {
+                    login: userInfo.login,
+                    id: Number(reportId)
+                };
+
+                const response = await submitReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
