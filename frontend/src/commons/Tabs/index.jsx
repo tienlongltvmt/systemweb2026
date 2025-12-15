@@ -40,6 +40,7 @@ export default function CustomizedTabs(props) {
                     lineHeight: '140%',
                     letterSpacing: '0px',
                     color: '#677383 !important',
+                    textTransform: 'initial',
                     '&.Mui-selected': {
                         color: '#151515 !important',
                         backgroundColor: 'transparent',

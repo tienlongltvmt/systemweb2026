@@ -17,7 +17,7 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
+import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
@@ -62,9 +62,11 @@ export default function WorkReportList() {
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
     const [openConfirmEditModal, setOpenConfirmEditModal] = useToggle(false);
     const [openWarnDepartmentModal, setOpenWarnDepartmentModal] = useToggle(false);
+    const [openUpdateDataModal, setOpenUpdateDataModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
+    const [updateDataInfo, setUpdateDataInfo] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -394,26 +396,31 @@ export default function WorkReportList() {
                                             }
 
                                             if (reportIndex < reportPeriodList.records.length - 1) {
-                                                processCreateReport(reportPeriodList.records[reportIndex + 1].id);
+                                                const nextReport = reportPeriodList.records[reportIndex + 1];
+                                                const currentMonthly = monthlyPeriodList.records[monthlyIndex];
+                                                const currentYearly = yearlyPeriodList.records[yearlyIndex];
+                                                processCreateReport(nextReport.id, nextReport.description, currentMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                             } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
-                                                const nextMonthlyId = monthlyPeriodList.records[monthlyIndex + 1].id;
+                                                const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
+                                                const currentYearly = yearlyPeriodList.records[yearlyIndex];
                                                 dispatch(
                                                     getReportPeriodList(
-                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthlyId } },
+                                                        { login: userInfo.login, params: { monthly_period_id: nextMonthly.id } },
                                                         (nextReportList) => {
                                                             if (!nextReportList?.records?.length) {
                                                                 toastFail('Không có kỳ báo cáo trong kỳ tháng tiếp theo');
                                                                 return;
                                                             }
-                                                            processCreateReport(nextReportList.records[0].id);
+                                                            const nextReport = nextReportList.records[0];
+                                                            processCreateReport(nextReport.id, nextReport.description, nextMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                                         }
                                                     )
                                                 );
                                             } else if (yearlyIndex < yearlyPeriodList.records.length - 1) {
-                                                const nextYearlyId = yearlyPeriodList.records[yearlyIndex + 1].id;
+                                                const nextYearly = yearlyPeriodList.records[yearlyIndex + 1];
                                                 dispatch(
                                                     getMonthlyPeriodList(
-                                                        { login: userInfo.login, params: { yearly_period_id: nextYearlyId } },
+                                                        { login: userInfo.login, params: { yearly_period_id: nextYearly.id } },
                                                         (nextMonthlyList) => {
                                                             if (!nextMonthlyList?.records?.length) {
                                                                 toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
@@ -427,7 +434,8 @@ export default function WorkReportList() {
                                                                             toastFail('Không có kỳ báo cáo');
                                                                             return;
                                                                         }
-                                                                        processCreateReport(finalReportList.records[0].id);
+                                                                        const nextReport = finalReportList.records[0];
+                                                                        processCreateReport(nextReport.id, nextReport.description, nextMonthlyList.records[0].description, nextYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
                                                                     }
                                                                 )
                                                             );
@@ -447,7 +455,7 @@ export default function WorkReportList() {
             )
         );
 
-        const processCreateReport = async (targetReportPeriodId) => {
+        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate) => {
             try {
                 setLoading(true);
                 const apiParams = {
@@ -472,7 +480,35 @@ export default function WorkReportList() {
 
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
                     const responseData = res?.data?.result?.DATA;
-                    if (responseData?.case === 3) {
+                    const caseValue = responseData?.case;
+                    const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
+
+                    if (caseValue === 1) {
+                        // Kiểm tra state của lastest_kpi_assign_target
+                        if (lastestKpiState === 'inactive') {
+                            setUpdateDataInfo({
+                                targetReportPeriodId,
+                                reportPeriodDesc,
+                                monthlyPeriodDesc,
+                                yearlyPeriodDesc,
+                                startDate,
+                                endDate,
+                                responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
+                        // Tồn tại báo cáo đang soạn thảo
+                        const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                        const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
+
+                        setEditConfirmData({
+                            recordId: responseData?.record_id?.id,
+                            reportType: reportType,
+                            confirmMessage: confirmMessage
+                        });
+                        setOpenConfirmEditModal(true);
+                    } else if (caseValue === 3) {
                         if (reportType === 'department') {
                             const employeeReportsSummary = responseData?.employee_reports_summary || [];
                             const childDepartmentReportsSummary = responseData?.child_department_report_summary || [];
@@ -537,12 +573,15 @@ export default function WorkReportList() {
                                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
                                         kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
                                         sourceRowData: {
-                                            report_period: row?.report_period_id?.description,
-                                            monthly_period: row?.monthly_period_id?.description,
-                                            yearly_period: row?.yearly_period_id?.description,
+                                            report_period: reportPeriodDesc,
+                                            monthly_period: monthlyPeriodDesc,
+                                            yearly_period: yearlyPeriodDesc,
+                                            start_date: startDate,
+                                            end_date: endDate,
                                             version_code: row?.old_version_id?.version,
                                             report_name: row?.name,
-                                            report_code: row?.code
+                                            report_code: row?.code,
+                                            department_name: row?.department_id.name,
                                         }
                                     }
                                 });
@@ -564,12 +603,15 @@ export default function WorkReportList() {
                             kpi_assign_target_id: responseData?.kpi_assign_target_id,
                             kpi_assign_employee_id: responseData?.kpi_assign_employee_id,
                             sourceRowData: {
-                                report_period: row?.report_period_id?.description,
-                                monthly_period: row?.monthly_period_id?.description,
-                                yearly_period: row?.yearly_period_id?.description,
+                                report_period: reportPeriodDesc,
+                                monthly_period: monthlyPeriodDesc,
+                                yearly_period: yearlyPeriodDesc,
+                                start_date: startDate,
+                                end_date: endDate,
                                 version_code: row?.old_version_id?.version,
                                 report_name: row?.name,
-                                report_code: row?.code
+                                report_code: row?.code,
+                                employee_name: row?.employee_id.name,
                             }
                         };
 
@@ -708,9 +750,19 @@ export default function WorkReportList() {
                 // Lấy data từ response
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
+                const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                 // Kiểm tra case và xử lý tương ứng
                 if (caseValue === 1) {
+                    // Kiểm tra state của lastest_kpi_assign_target
+                    if (lastestKpiState === 'inactive') {
+                        setUpdateDataInfo({
+                            formData: data,
+                            responseData: responseData
+                        });
+                        setOpenUpdateDataModal(true);
+                        return;
+                    }
                     // Tạo message dựa trên loại báo cáo
                     const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
                     const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
@@ -1024,6 +1076,68 @@ export default function WorkReportList() {
         setWarnDepartmentData(null);
     };
 
+    const handleConfirmUpdateData = async () => {
+        setOpenUpdateDataModal(false);
+        if (!updateDataInfo) return;
+
+        const { formData, responseData } = updateDataInfo;
+        setUpdateDataInfo(null);
+
+        try {
+            setLoading(true);
+
+            // Gọi API update latest employee report
+            const updateParams = {
+                login: userInfo.login,
+                id: responseData?.record_id?.id,
+                params: {
+                    lastest_kpi_assign_target_id: responseData?.lastest_kpi_assign_target?.id
+                }
+            };
+
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                return;
+            }
+
+            // Chuyển đến màn detail của report
+            handleCloseCreateModal();
+            const reportId = responseData?.record_id?.id;
+            const reportType = formData?.report_type || responseData?.record_id?.report_type;
+
+            if (reportType === 'personal' || reportType === 'employee') {
+                history.push({
+                    pathname: '/request/personal-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'employee',
+                        isFromEdit: true
+                    }
+                });
+            } else if (reportType === 'department') {
+                history.push({
+                    pathname: '/request/department-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'department',
+                        isFromEdit: true
+                    }
+                });
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCancelUpdateData = () => {
+        setOpenUpdateDataModal(false);
+        setUpdateDataInfo(null);
+    };
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
@@ -1165,6 +1279,47 @@ export default function WorkReportList() {
                 onClose={handleCloseWarnDepartment}
                 data={warnDepartmentData}
             />
+
+            {/* Modal xác nhận cập nhật dữ liệu mới */}
+            <CommonDialog
+                open={openUpdateDataModal}
+                onClose={setOpenUpdateDataModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmUpdateData,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelUpdateData,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bảng giao việc chi tiết tương ứng đã được cập nhật, bạn có muốn cập nhật dữ liệu mới nhất không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }
