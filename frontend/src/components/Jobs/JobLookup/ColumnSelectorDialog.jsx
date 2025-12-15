@@ -83,12 +83,16 @@ const ColumnSelectorDialog = ({ open, onClose, allColumns, selectedColumns, onAp
                 <Box style={{ 
                     maxHeight: 400, 
                     overflowY: 'auto',
-                    paddingRight: 8,
+                    paddingRight: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '16px',
+                    flexWrap: 'wrap'
                 }}>
                     {allColumns.map((column) => {
                         const columnId = column.id;
                         return (
-                            <Box key={columnId} style={{ marginBottom: 8 }}>
+                            <Box key={columnId} style={{ marginBottom: 8, width: '46%'}}>
                                 <Checkbox
                                     checked={tempSelected.includes(columnId)}
                                     onChange={() => handleToggle(columnId)}
