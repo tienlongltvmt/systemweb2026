@@ -22,6 +22,7 @@ class KPIReportMonthMain(models.Model):
                              string=_('Trạng thái'))
     name = fields.Char(string="Tên", required=True)
     code = fields.Char(string='Mã', required=True)
+    version = fields.Char(string='Version')
     old_version_id = fields.Many2one('kpi.report.month.main',
                                      'Phiên bản cũ',
                                      index=True)
@@ -591,6 +592,7 @@ class KPIReportMonthMain(models.Model):
         create_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
+            'version': data.get('version', False),
             'old_version_id': data.get('old_version_id', False),
             'report_type': report_type,
             'report_period_id': report_period_id,
@@ -642,6 +644,7 @@ class KPIReportMonthMain(models.Model):
             'state': self.state or '',
             'name': self.name or '',
             'code': self.code or '',
+            'version': self.version or '',
             'report_type': self.report_type,
             'report_period_id': self.report_period_id.get_detail(),
             'monthly_period_id': self.monthly_period_id.get_detail(),
