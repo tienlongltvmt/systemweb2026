@@ -57,9 +57,12 @@ export default function ViewWork(props) {
                     ),
                 },
                 {
-                    label: t('thoi_gian_bat_dau'),
+                    label: 'Thời gian bắt đầu',
                     value: getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned),
-                    visible: !!(dataDetail?.bas_from_date || dataDetail?.date_assigned),
+                    visible: (() => {
+                        const date = getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned);
+                        return !!date && date.trim() !== '';
+                    })(),
                 },
                 {
                     label: 'Định mức thời hạn',
@@ -87,12 +90,18 @@ export default function ViewWork(props) {
                 {
                     label: t('deadline'),
                     value: getDate(dataDetail?.deadline_date),
-                    visible: !!dataDetail?.deadline_date,
+                    visible: (() => {
+                        const date = getDate(dataDetail?.deadline_date);
+                        return !!date && date.trim() !== '';
+                    })(),
                 },
                 {
                     label: 'Thời gian hoàn thành thực tế',
                     value: getDate(dataDetail?.employee_actual_complete_date),
-                    visible: !!dataDetail?.employee_actual_complete_date,
+                    visible: (() => {
+                        const date = getDate(dataDetail?.employee_actual_complete_date);
+                        return !!date && date.trim() !== '';
+                    })(),
                 },
                 {
                     label: 'Hiệu suất thực tế',
@@ -108,6 +117,9 @@ export default function ViewWork(props) {
                     {
                         label: 'Phòng ban thực hiện',
                         value: dataDetail?.assign_department_id?.name || dataDetail?.assign_department?.name,
+                        visible: !!(
+                            dataDetail?.assign_department_id?.name || dataDetail?.assign_department?.name
+                        ),
                     },
                     {
                         label: 'Người thực hiện',
@@ -125,7 +137,10 @@ export default function ViewWork(props) {
                     {
                         label: t('thoi_gian_bat_dau'),
                         value: getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned),
-                        visible: !!(dataDetail?.bas_from_date || dataDetail?.date_assigned),
+                        visible: (() => {
+                            const date = getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned);
+                            return !!date && date.trim() !== '';
+                        })(),
                     },
                     {
                         label: 'Định mức thời hạn',
@@ -153,7 +168,10 @@ export default function ViewWork(props) {
                     {
                     label: t('deadline'),
                     value: getDate(dataDetail?.deadline_date),
-                    visible: !!dataDetail?.deadline_date,
+                    visible: (() => {
+                        const date = getDate(dataDetail?.deadline_date);
+                        return !!date && date.trim() !== '';
+                    })(),
                 },
                     {
                         label: 'Thời gian hoàn thành thực tế',
@@ -194,7 +212,10 @@ export default function ViewWork(props) {
                     {
                         label: t('thoi_gian_bat_dau'),
                         value: getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned),
-                        visible: !!(dataDetail?.bas_from_date || dataDetail?.date_assigned),
+                        visible: (() => {
+                            const date = getDate(dataDetail?.bas_from_date || dataDetail?.date_assigned);
+                            return !!date && date.trim() !== '';
+                        })(),
                     },
                     {
                         label: 'Định mức thời hạn',
