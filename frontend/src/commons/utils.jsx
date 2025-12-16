@@ -1025,7 +1025,7 @@ export const showTypeWork = (key) => {
     switch (key) {
         case 'task':
             return result = {
-                label: 'Giao việc',
+                label: 'Công việc',
                 value: 'task',
                 icon: 'iconCV'
             };
@@ -1039,7 +1039,7 @@ export const showTypeWork = (key) => {
 
         case 'cms':
             return result = {
-                label: 'Hồ sơ',
+                label: 'Tờ trình',
                 value: 'cms',
                 icon: 'iconHS'
             };
