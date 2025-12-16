@@ -1049,13 +1049,13 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data = self._get_request_summary_data(parent)
                     parent_request_data['children'] = []
                     data_group[parent.id] = parent_request_data
-                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
+                data_group[parent.id]['children'].append(self._get_request_summary_data(rec))
             else:
                 if rec.id not in data_group:
-                    request_data = self._get_request_general_data(rec)
+                    request_data = self._get_request_summary_data(rec)
                     request_data['children'] = []
                     data_group[rec.id] = request_data
         results = list(data_group.values())
@@ -1123,5 +1123,10 @@ class KpiPlanMonthMain(models.Model):
                 'name': request.project_id.name or '',
                 'code': request.project_id.code or '',
                 'name_sap': request.project_id.name_sap or '',
+            },
+            'number_of_artifacts': request.number_of_artifacts,
+            'document_type_id': {
+                'id': request.document_type_id.id or 0,
+                'name': request.document_type_id.name or '',
             },
         }
