@@ -394,8 +394,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmEditDraft();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmEditDraft();
@@ -434,8 +432,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmNewVersion();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmNewVersion();
@@ -504,8 +500,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmInProgressAssign();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={() => {
                     setOpenConfirmInProgressAssign();
