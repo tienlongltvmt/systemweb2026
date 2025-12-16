@@ -1097,6 +1097,7 @@ class KpiPlanMonthMain(models.Model):
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
                 'email': request.user_id.email or '',
+                'avatar': request.user_id.get_avatar_url(),
             },
             'service_id': {
                 'id': request.service_id.id or 0,
