@@ -894,6 +894,7 @@ class KPIReportMonthMain(models.Model):
     def get_employee_reports(self, report_period_id, members,
                              get_approved=True):
         employee_reports_summary = []
+        report_records = self
         employee_approve_report_count = 0
         domain = [('employee_id', 'in', members.ids),
                   ('report_type', '=', 'employee'),
@@ -916,6 +917,7 @@ class KPIReportMonthMain(models.Model):
                         'report_state': report.state,
                     })
                     has_report = True
+                    report_records = report_records | report
                     if report.state == 'approve':
                         employee_approve_report_count += 1
                     break
@@ -927,7 +929,7 @@ class KPIReportMonthMain(models.Model):
                     'employee_code': member.barcode or '',
                     'report_state': '',
                 })
-        return employee_reports_summary, employee_approve_report_count, employee_reports
+        return employee_reports_summary, employee_approve_report_count, report_records
 
     def get_child_department_reports(self, report_period_id, child_departments,
                                      get_approved=True):
