@@ -418,6 +418,8 @@ class KPIReportMonthMain(models.Model):
         plan_request_ids = []
         for item in kpi_assign_target.kpi_plan_id.item_ids:
             plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
             plan_request_obj_month_item_rel[
                 item.request_id.id] = {
                 'id': item.objective_month_item_id.id,
@@ -522,6 +524,7 @@ class KPIReportMonthMain(models.Model):
                     'id': item.kpi_id.id,
                     'name': item.kpi_id.kpi_name or '',
                     'code': item.kpi_id.kpi_code or '',
+                    'kpi_type': item.kpi_id.kpi_type or '',
                     'assign_ratio': kpi_assign_ratio_data.get(item.kpi_id.id,
                                                               0),
                     'target_amount': kpi_target_amount_data.get(item.kpi_id.id,
@@ -894,6 +897,7 @@ class KPIReportMonthMain(models.Model):
     def get_employee_reports(self, report_period_id, members,
                              get_approved=True):
         employee_reports_summary = []
+        report_records = self
         employee_approve_report_count = 0
         domain = [('employee_id', 'in', members.ids),
                   ('report_type', '=', 'employee'),
@@ -916,6 +920,7 @@ class KPIReportMonthMain(models.Model):
                         'report_state': report.state,
                     })
                     has_report = True
+                    report_records = report_records | report
                     if report.state == 'approve':
                         employee_approve_report_count += 1
                     break
@@ -927,7 +932,7 @@ class KPIReportMonthMain(models.Model):
                     'employee_code': member.barcode or '',
                     'report_state': '',
                 })
-        return employee_reports_summary, employee_approve_report_count, employee_reports
+        return employee_reports_summary, employee_approve_report_count, report_records
 
     def get_child_department_reports(self, report_period_id, child_departments,
                                      get_approved=True):
