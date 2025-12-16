@@ -70,9 +70,9 @@ export const getColumns = (t, natureOptions) =>
         // },
         {
             id: 3,
-            title: 'ma_ho_so_cong_viec',
+            title: 'Mã cv/ tờ trình',
             key: 'name',
-            minWidth: 130,
+            minWidth: 150,
             isSortable: true,
             render: (row) => {
                 return <Box style={{ color: '#005FAF', fontSize: 14, fontWeight: 500 }}>

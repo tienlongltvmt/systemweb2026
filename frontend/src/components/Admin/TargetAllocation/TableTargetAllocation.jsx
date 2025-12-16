@@ -345,13 +345,17 @@ const TableTargetAllocation = forwardRef(
                 }
 
                 // Validate positive/negative: chưa giao đủ chỉ tiêu
-                // Tính tổng giá trị đã giao cho tất cả nhân viên
+                // Tính tổng giá trị đã giao (không bao gồm những trường disabled)
                 let totalValue = 0;
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
+                    const isDisabledField = Boolean(emp?.is_manager_role);
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const value = allFormValues[fieldName];
-                    totalValue += parseValue(value);
+                    const parsedValue = parseValue(value);
+                    // Skip disabled fields in total calculation
+                    if (isDisabledField) return;
+                    totalValue += parsedValue;
                 });
 
                 if (targetValueNum > 0 && totalValue >= 0) {
@@ -489,7 +493,7 @@ const TableTargetAllocation = forwardRef(
 
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const isManager = Boolean(emp?.is_manager_role);
+                    const isDisabledField = Boolean(emp?.is_manager_role);
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
 
@@ -499,8 +503,8 @@ const TableTargetAllocation = forwardRef(
                     if (targetValueNum === 0) {
                         // Nếu giá trị = 0, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
-                        // Tính tổng số checkbox được checked (không bao gồm manager)
-                        if (isKpiAssigned && !isManager) {
+                        // Tính tổng số checkbox được checked (không bao gồm disabled fields)
+                        if (isKpiAssigned && !isDisabledField) {
                             totalAssigned += 1;
                         }
                     } else {
@@ -510,8 +514,8 @@ const TableTargetAllocation = forwardRef(
                             ? Number(assignAmount)
                             : 0;
                         rowData[`emp_${empId}`] = numericAmount;
-                        // Chỉ cộng vào total nếu không phải manager
-                        if (!isManager) {
+                        // Chỉ cộng vào total nếu không phải disabled field
+                        if (!isDisabledField) {
                             totalAssigned += numericAmount;
                         }
                     }
@@ -594,13 +598,13 @@ const TableTargetAllocation = forwardRef(
                 const warningValue = item?.amount;
                 const kpiType = item?.kpi_id?.kpi_type;
 
-                // Tính tổng giá trị từ form (không bao gồm manager)
+                // Tính tổng giá trị từ form (không bao gồm những trường disabled)
                 const totalFromEmployees =
                     employees?.reduce((sum, emp, empIndex) => {
                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                        const isManager = Boolean(emp?.is_manager_role);
-                        // Skip managers in total calculation
-                        if (isManager) return sum;
+                        const isDisabledField = Boolean(emp?.is_manager_role);
+                        // Skip disabled fields in total calculation
+                        if (isDisabledField) return sum;
                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                         const raw = formValues?.[fieldName] ?? 0;
                         const numeric =
@@ -1016,18 +1020,18 @@ const TableTargetAllocation = forwardRef(
                                                 const totalFromEmployees =
                                                     employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        const isManager = Boolean(emp?.is_manager_role);
-                                                        // Skip managers in total calculation
-                                                        if (isManager) return sum;
+                                                        const isDisabledField = Boolean(emp?.is_manager_role);
                                                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                                                         const raw = formValues?.[fieldName] ?? 0;
                                                         const numeric =
                                                             raw === '' || raw === null || raw === undefined
                                                                 ? 0
                                                                 : Number(raw);
+                                                        // Skip disabled fields in total calculation
+                                                        if (isDisabledField) return sum;
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
-                                                const warningValue = item?.amount;
+                                                const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey}>
                                                         {/* Tên KPI */}
