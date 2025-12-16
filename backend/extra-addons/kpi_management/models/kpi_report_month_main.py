@@ -524,6 +524,7 @@ class KPIReportMonthMain(models.Model):
                     'id': item.kpi_id.id,
                     'name': item.kpi_id.kpi_name or '',
                     'code': item.kpi_id.kpi_code or '',
+                    'kpi_type': item.kpi_id.kpi_type or '',
                     'assign_ratio': kpi_assign_ratio_data.get(item.kpi_id.id,
                                                               0),
                     'target_amount': kpi_target_amount_data.get(item.kpi_id.id,

@@ -663,9 +663,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,
@@ -693,9 +699,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,
