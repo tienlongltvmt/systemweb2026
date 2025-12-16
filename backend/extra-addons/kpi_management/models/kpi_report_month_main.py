@@ -418,6 +418,8 @@ class KPIReportMonthMain(models.Model):
         plan_request_ids = []
         for item in kpi_assign_target.kpi_plan_id.item_ids:
             plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
             plan_request_obj_month_item_rel[
                 item.request_id.id] = {
                 'id': item.objective_month_item_id.id,
