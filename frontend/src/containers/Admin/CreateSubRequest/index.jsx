@@ -135,6 +135,7 @@ function CreateSubRequest(props) {
             type_id: Number(params.type_id?.value), // chu de
             user_id: Number(params?.user_id?.value), // nguoi thuc hien 
             name_request: params.name_request, // tieu de
+            expect_work_result: params?.expect_work_result, // ket qua can dat duoc
             request_text_validate: params.request_text, // mo ta cong viec
             s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false,  // nguoi chu tri 
             date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
@@ -662,9 +663,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,
@@ -692,9 +699,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,
