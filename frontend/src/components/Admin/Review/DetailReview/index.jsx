@@ -235,11 +235,18 @@ export default function DetailReview() {
         if (!assigneeId) return requests;
         return requests.reduce((acc, monthItem) => {
             const filteredRequests = monthItem.requests?.reduce((reqAcc, request) => {
-                const hasMatchingTask = request.user_id?.id === assigneeId;
+                const parentBelongsToUser = request.user_id?.id === assigneeId;
                 const filteredChildren = request.children ?
                     request.children.filter(child => child.user_id?.id === assigneeId) : [];
-                if (hasMatchingTask || filteredChildren.length > 0) {
+                
+                if (parentBelongsToUser) {
+                    // Parent thuộc user, hiển thị parent và children của user đó
                     reqAcc.push({ ...request, children: filteredChildren });
+                } else if (filteredChildren.length > 0) {
+                    // Parent không thuộc user nhưng có children thuộc user, chỉ hiển thị children
+                    filteredChildren.forEach(child => {
+                        reqAcc.push({ ...child, children: [], level: 0 });
+                    });
                 }
                 return reqAcc;
             }, []);
