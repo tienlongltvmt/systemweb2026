@@ -168,7 +168,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
@@ -200,7 +200,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
