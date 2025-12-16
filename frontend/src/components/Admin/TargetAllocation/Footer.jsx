@@ -186,7 +186,8 @@ export default function Footer({
         const monthlyPeriodName = paramData.monthly_period_description?.toLowerCase().includes('kỳ')
             ? paramData.monthly_period_description 
             : `Kỳ ${paramData.monthly_period_description}`;
-        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ${paramData.yearly_period_year}`;
+        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ` +
+            `${paramData.yearly_period_year}`;
         let version = code;
         
         if (isUpgrade && versionData) {
@@ -302,7 +303,27 @@ export default function Footer({
         }
 
         const formData = tableRef.current.collectFormData();
-        const items = formData.items || [];
+        const rawItems = formData.items || [];
+
+        // Tách role/job_standard theo employee, bỏ khỏi item
+        const employeeRoleMap = new Map();
+        rawItems.forEach((item) => {
+            const empId = item?.employee_id;
+            if (!empId) return;
+            if (!employeeRoleMap.has(empId)) {
+                employeeRoleMap.set(empId, {
+                    employee_id: empId,
+                    is_employee_kpi: !!item?.is_employee_kpi,
+                    is_manager_kpi: !!item?.is_manager_kpi,
+                    job_standard: Number(item?.job_standard) || 0,
+                });
+            }
+        });
+        const employee_roles = Array.from(employeeRoleMap.values());
+
+        // Loại bỏ các field role khỏi items (kpi_id vẫn giữ nguyên)
+        const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
+        const mergedItems = [...items, ...employee_roles];
 
         // Nếu ở edit mode (có id và isEditMode), call API update
         if (id && isEditMode) {
@@ -311,7 +332,7 @@ export default function Footer({
                 id: Number(id),
                 params: {
                     data: {
-                        items,
+                        items: mergedItems,
                     },
                 },
             }, history, () => {
@@ -430,7 +451,7 @@ export default function Footer({
             monthly_period_id: Number(monthlyPeriodId),
             kpi_assign_id: Number(kpiAssignId),
             department_id: Number(departmentId),
-            items,
+            items: mergedItems,
         };
 
         // Nếu là case upgrade/copy, thêm old_version_id
@@ -490,7 +511,25 @@ export default function Footer({
             }
 
             const formData = tableRef.current.collectFormData();
-            const items = formData.items || [];
+            const rawItems = formData.items || [];
+
+            const employeeRoleMap = new Map();
+            rawItems.forEach((item) => {
+                const empId = item?.employee_id;
+                if (!empId) return;
+                if (!employeeRoleMap.has(empId)) {
+                    employeeRoleMap.set(empId, {
+                        employee_id: empId,
+                        is_employee_kpi: !!item?.is_employee_kpi,
+                        is_manager_kpi: !!item?.is_manager_kpi,
+                        job_standard: Number(item?.job_standard) || 0,
+                    });
+                }
+            });
+            const employee_roles = Array.from(employeeRoleMap.values());
+
+            const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
+            const mergedItems = [...items, ...employee_roles];
 
             // Lấy thông tin từ queryParams
             const kpiAssignId = queryParams.kpi_assign_id;
@@ -603,7 +642,7 @@ export default function Footer({
                 monthly_period_id: Number(monthlyPeriodId),
                 kpi_assign_id: Number(kpiAssignId),
                 department_id: Number(departmentId),
-                items,
+                items: mergedItems,
             };
 
             // Nếu là case upgrade/copy, thêm old_version_id
@@ -625,7 +664,24 @@ export default function Footer({
         // Nếu ở edit mode (có id và isEditMode), update trước rồi confirm
         if (id && isEditMode) {
             const formData = tableRef.current.collectFormData();
-            const items = formData.items || [];
+            const rawItems = formData.items || [];
+
+            const employeeRoleMap = new Map();
+            rawItems.forEach((item) => {
+                const empId = item?.employee_id;
+                if (!empId) return;
+                if (!employeeRoleMap.has(empId)) {
+                    employeeRoleMap.set(empId, {
+                        employee_id: empId,
+                        is_employee_kpi: !!item?.is_employee_kpi,
+                        is_manager_kpi: !!item?.is_manager_kpi,
+                        job_standard: Number(item?.job_standard) || 0,
+                    });
+                }
+            });
+            const employee_roles = Array.from(employeeRoleMap.values());
+            const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
+            const mergedItems = [...items, ...employee_roles];
 
             const updateCallback = () => {
                 // Sau khi update thành công, gọi API confirm
@@ -649,7 +705,7 @@ export default function Footer({
                 id: Number(id),
                 params: {
                     data: {
-                        items,
+                        items: mergedItems,
                     },
                 },
             }, history, updateCallback, true)); // skipUpdateToast = true vì đang ở flow xác nhận

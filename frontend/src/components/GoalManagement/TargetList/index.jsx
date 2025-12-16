@@ -236,6 +236,7 @@ export default function TargetList() {
             department_code: null,
             yearly_period_year: null,
         });
+        setOpenSelectYearModal(true);
     };
 
     const handleOpenConfirm1 = () => {
@@ -308,6 +309,7 @@ export default function TargetList() {
 
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
+        setOpenSelectYearModal(true);
         // Không clear data ở đây vì có thể user click "Nâng cấp" để sang popup tiếp theo
         // Data sẽ được clear ở PopupChooseEditType (popup cuối cùng)
     };
@@ -315,6 +317,7 @@ export default function TargetList() {
     const handleClosePopupChooseEditType = () => {
         setOpenPopupChooseEditType(false);
         setExistingObjectiveData(null);
+        setOpenSelectYearModal(true);
     };
 
     // Handler tạo version mới

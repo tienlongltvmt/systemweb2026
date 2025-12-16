@@ -1067,8 +1067,6 @@ export default function WorkReportList() {
     const handleCancelEdit = () => {
         setOpenConfirmEditModal(false);
         setEditConfirmData(null);
-        // Đóng popup create modal
-        handleCloseCreateModal();
     };
 
     const handleCloseWarnDepartment = () => {
