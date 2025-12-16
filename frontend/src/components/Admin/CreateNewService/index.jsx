@@ -813,7 +813,7 @@ const NewServiceComponent = (props) => {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
                 { label: 'Tạo mới dịch vụ nội bộ', path: PATH_ROUTE.createServices },
             ])

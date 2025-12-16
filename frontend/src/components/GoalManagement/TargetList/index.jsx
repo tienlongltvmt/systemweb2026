@@ -322,9 +322,18 @@ export default function TargetList() {
 
     // Handler tạo version mới
     const handleCreateNewVersion = (upgradeData) => {
+        if (existingObjectiveData?.yearly_period_id?.modify_deadline && upgradeData?.params?.edit_type === 'year') {
+            const currentDate = new Date();
+            const endDate = new Date(existingObjectiveData?.yearly_period_id?.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn chỉnh sửa mục tiêu kỳ năm');
+                return;
+            }
+        }
         const callback = (responseData) => {
             const serviceIdStr = convertServiceIdsToString(responseData.record.service_ids);
-            
+
             history.push({
                 pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
                 search: `?service_id=${serviceIdStr}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
@@ -340,7 +349,7 @@ export default function TargetList() {
                 },
             });
         };
-        
+
         dispatch(createNewVersion({ params: upgradeData, callback }));
     };
 
@@ -450,6 +459,16 @@ export default function TargetList() {
 
         const callback = (responseData) => {
             if (responseData.case === 2 && responseData.current_version_data) {
+                if (responseData?.current_version_data?.yearly_period_id?.modify_deadline &&
+                    responseData?.current_version_data?.edit_type === 'year') {
+                    const currentDate = new Date();
+                    const endDate = new Date(responseData?.current_version_data?.yearly_period_id?.modify_deadline);
+
+                    if (currentDate >= endDate) {
+                        toastFail('Đã quá hạn chỉnh sửa mục tiêu kỳ năm');
+                        return;
+                    }
+                }
                 const upgradeData = {
                     login: userInfo.login,
                     id: responseData?.current_version_data?.id,
