@@ -545,10 +545,10 @@ export default function Mainleft(props) {
         // 2. (KHÔNG phải isNewJobDrag) VÀ (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
-        const isDisabled = isParentDisabled || 
+        const isDisabled = isParentDisabled ||
                           (!isNewJobDrag && (
-                              hasSourceItemId || 
-                              (sourceItemIdIsFalse && !isCreateMode && !isCreatedByCurrentUser)
+                              hasSourceItemId ||
+                              (sourceItemIdIsFalse && !isCreatedByCurrentUser)
                           ));
 
         const tooltipText = formatTaskTooltip(job);
