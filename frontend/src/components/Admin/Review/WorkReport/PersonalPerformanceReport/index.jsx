@@ -3,6 +3,7 @@ import { Box, Typography, TextField } from '@material-ui/core';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
 import './styles.scss';
+import Checkbox from '@newCommon/Checkbox';
 
 const generateClamp = (value) => {
   const min = value * 0.5;
@@ -39,6 +40,7 @@ const PersonalPerformanceReport = ({
 
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
+    const QUALITATIVE = 'qualitative';
 
     const toNumber = (value) => {
         const num = Number(value);
@@ -46,9 +48,16 @@ const PersonalPerformanceReport = ({
     };
 
     const displayCompletionRate = (data) => {
+        console.log('data', data)
         const actual = toNumber(data?.actualValue ?? data?.actual_amount ?? 0);
         const assign = toNumber(data?.assign_amount ?? data?.value ?? 0);
-        const kpiType = data?.kpi_type;
+        const kpiType = (data?.kpi_type || '').toLowerCase();
+
+        // Định tính: Đạt = 100%, Không đạt = 0% (không phụ thuộc chỉ tiêu giao)
+        if (kpiType === QUALITATIVE) {
+            return actual > 0 ? 100 : 0;
+        }
+
         // Không có giá trị giao => 0%
         if (assign === 0) return 0;
         // TH.2.1: Nếu Loại KPI = Thuận: thì % hoàn thành = (giá trị thực hiện/ giá trị giao) * 100% 
@@ -57,11 +66,9 @@ const PersonalPerformanceReport = ({
         } else if (kpiType === NEGATIVE) {
             // TH.2.2: Nếu Loại KPI = Nghịch: thì % hoàn thành = [(1 - giá trị thực tế / giá trị giao) + 1] *100%
            return ((1 - (actual / assign)) + 1) * 100;
-        } else {
-            // TODO TH1: Nếu loại KPI = KPI định tính (là loại Đạt/ không đạt): Nếu Đạt thì = 100%; nếu không Đạt thì = 0%
-            // Fake return 0
-            return 0
         }
+
+        return 0;
     }
 
     // Function để transform dữ liệu API thành format component
@@ -408,6 +415,23 @@ const PersonalPerformanceReport = ({
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+
+                if (kpiType === QUALITATIVE) {
+                    const isChecked = Number(row.actualValue ?? 0) > 0;
+                    return (
+                        <Checkbox
+                            checked={isChecked}
+                            disabled={isFromDetail}
+                            onChange={(e) => {
+                                if (isFromDetail) return;
+                                const newValue = e?.target?.checked ? 100 : 0;
+                                handleInputChange(groupId, row.id, 'actualValue', newValue);
+                            }}
+                        />
+                    );
+                }
+
                 return (
                     <TextField
                         value={row.actualValue}
