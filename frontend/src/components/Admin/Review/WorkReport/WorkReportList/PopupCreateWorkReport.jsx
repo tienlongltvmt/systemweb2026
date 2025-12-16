@@ -198,9 +198,6 @@ export default function PopupCreateWorkReport(props) {
         }
 
         onSubmit && onSubmit(submitData);
-
-        // Đóng dialog hiện tại
-        handleCloseDialog();
     };
 
     return (

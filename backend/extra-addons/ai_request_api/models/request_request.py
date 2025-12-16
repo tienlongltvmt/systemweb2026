@@ -672,6 +672,7 @@ class RequestRequest(models.Model):
 
         """
 
+        default_domain = [('status', '!=', 'flag_cancel')]
         if not filter_conditions:
             filter_conditions = {}
         if not filter_statistic:
@@ -680,6 +681,7 @@ class RequestRequest(models.Model):
         self._validate_params_for_list(filter_conditions)
 
         domain = self._prepare_domain_for_list_request(filter_conditions=filter_conditions)
+        domain = expression.AND([default_domain, domain])
         keyword = filter_conditions.get('keyword', False)
         if keyword and keyword.strip() != '':
             keyword = keyword.strip()
