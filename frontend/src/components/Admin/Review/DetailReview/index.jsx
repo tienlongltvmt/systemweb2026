@@ -744,6 +744,7 @@ export default function DetailReview() {
                                     color: '#005FAF',
                                     marginRight: generateClamp(11),
                                 }}
+                                title="Thêm công việc"
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path
