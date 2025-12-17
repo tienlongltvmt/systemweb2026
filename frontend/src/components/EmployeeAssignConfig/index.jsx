@@ -24,6 +24,7 @@ import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
 import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
 import { toastFail } from '@commons/utils';
+import ConfirmEditDraft from './ConfirmEditDraft';
 
 export default function EmployeeAssignConfigList() {
     const dispatch = useDispatch();
@@ -155,6 +156,8 @@ export default function EmployeeAssignConfigList() {
 
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
+    const [savedUpgradeData, setSavedUpgradeData] = useState(null);
 
     const handleConfirmDelete = () => {
         const params = {
@@ -183,6 +186,8 @@ export default function EmployeeAssignConfigList() {
         const departmentName = event.department_id?.name || '';
         const yearlyPeriodName = event.yearly_period_id?.code || '';
         const yearlyPeriodId = event.yearly_period_id?.id || '';
+        const planCode = event.monthly_period_id?.code || '';
+        const termCode = event.yearly_period_id?.code || '';
 
         try {
             const response = await checkCreateEmployeeAssignApi({
@@ -196,6 +201,20 @@ export default function EmployeeAssignConfigList() {
             const result = response?.data?.result;
             const apiData = result?.DATA;
 
+            // Xử lý case 1: Đã có record_id với state 'draft'
+            if (apiData?.case === 1 && apiData?.record_id) {
+                const recordState = apiData?.record_id?.state || apiData?.record_id?.state_code;
+                if (recordState === 'draft' || recordState === 0) {
+                    // Lưu data và hiển thị popup xác nhận
+                    setSavedUpgradeData({
+                        recordId: apiData.record_id.id
+                    });
+                    setOpenConfirmEditDraft();
+                    return;
+                }
+            }
+
+            // Xử lý case 2: Tạo phiên bản mới
             if (apiData?.case === 2 && apiData?.current_version_data) {
                 const kpiAssignId = apiData?.kpi_assign_id || apiData?.current_version_data?.kpi_assign_id;
                 
@@ -219,6 +238,12 @@ export default function EmployeeAssignConfigList() {
                 }
                 if (yearlyPeriodId) {
                     queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                }
+                if (planCode) {
+                    queryParams.append('plan_code', planCode);
+                }
+                if (termCode) {
+                    queryParams.append('term_code', termCode);
                 }
                 
                 history.push({
@@ -275,47 +300,47 @@ export default function EmployeeAssignConfigList() {
                             return;
                         }
 
-                        let nextMonthlyPeriodId;
-                        let nextYearlyPeriodId = yearlyPeriodId;
+                        let nextMonthlyPeriod;
+                        let nextYearlyPeriod = yearlyPeriods[yearlyIndex];
 
                         if (monthlyIndex < monthlyPeriods.length - 1) {
-                            nextMonthlyPeriodId = monthlyPeriods[monthlyIndex + 1].id;
+                            nextMonthlyPeriod = monthlyPeriods[monthlyIndex + 1];
                         } else {
                             if (yearlyIndex === yearlyPeriods.length - 1) {
                                 toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                                 return;
                             }
 
-                            nextYearlyPeriodId = yearlyPeriods[yearlyIndex + 1].id;
+                            nextYearlyPeriod = yearlyPeriods[yearlyIndex + 1];
                             dispatch(getMonthlyPeriodListAction(
-                                { login: userInfo?.login, params: { yearly_period_id: nextYearlyPeriodId } },
+                                { login: userInfo?.login, params: { yearly_period_id: nextYearlyPeriod.id } },
                                 (nextMonthlyPeriods, error) => {
                                     if (error || !nextMonthlyPeriods || nextMonthlyPeriods.length === 0) {
                                         toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                                         return;
                                     }
 
-                                    nextMonthlyPeriodId = nextMonthlyPeriods[0].id;
-                                    checkAndNavigate(departmentId, nextMonthlyPeriodId, departmentName, nextYearlyPeriodId);
+                                    nextMonthlyPeriod = nextMonthlyPeriods[0];
+                                    checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
                                 }
                             ));
                             return;
                         }
 
-                        checkAndNavigate(departmentId, nextMonthlyPeriodId, departmentName, nextYearlyPeriodId);
+                        checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
                     }
                 ));
             }
         ));
     };
 
-    const checkAndNavigate = async (departmentId, monthlyPeriodId, departmentName, yearlyPeriodId) => {
+    const checkAndNavigate = async (departmentId, monthlyPeriod, departmentName, yearlyPeriod) => {
         try {
             const response = await checkCreateEmployeeAssignApi({
                 login: userInfo?.login,
                 params: {
                     department_id: departmentId,
-                    monthly_period_id: monthlyPeriodId,
+                    monthly_period_id: monthlyPeriod.id,
                 }
             });
 
@@ -326,14 +351,26 @@ export default function EmployeeAssignConfigList() {
                 const queryParams = new URLSearchParams({
                     kpi_assign_id: apiData.kpi_assign_id,
                     department_id: departmentId,
-                    monthly_period_id: monthlyPeriodId,
+                    monthly_period_id: monthlyPeriod.id,
                 });
                 
                 if (departmentName) {
                     queryParams.append('department_name', departmentName);
                 }
-                if (yearlyPeriodId) {
-                    queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                if (yearlyPeriod?.id) {
+                    queryParams.append('yearly_period_id', String(yearlyPeriod.id));
+                }
+                if (monthlyPeriod?.description) {
+                    queryParams.append('period_name', monthlyPeriod.description);
+                }
+                if (yearlyPeriod?.code) {
+                    queryParams.append('yearly_period_name', yearlyPeriod.code);
+                }
+                if (monthlyPeriod?.code) {
+                    queryParams.append('plan_code', monthlyPeriod.code);
+                }
+                if (yearlyPeriod?.code) {
+                    queryParams.append('term_code', yearlyPeriod.code);
                 }
                 
                 history.push({
@@ -490,6 +527,21 @@ export default function EmployeeAssignConfigList() {
                     </Typography>
                 </Box>
             </CommonDialog>
+
+            <ConfirmEditDraft
+                open={openConfirmEditDraft}
+                onClose={() => {
+                    setOpenConfirmEditDraft();
+                    setSavedUpgradeData(null);
+                }}
+                onConfirm={() => {
+                    setOpenConfirmEditDraft();
+                    if (savedUpgradeData?.recordId) {
+                        history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${savedUpgradeData.recordId}?edit=true`);
+                    }
+                    setSavedUpgradeData(null);
+                }}
+            />
         </MainLayout>
     );
 }
