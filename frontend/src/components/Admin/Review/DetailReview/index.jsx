@@ -769,6 +769,7 @@ export default function DetailReview() {
                                     color: '#005FAF',
                                     marginRight: generateClamp(11),
                                 }}
+                                title="Thêm công việc"
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path
@@ -1069,7 +1070,7 @@ export default function DetailReview() {
                         <Box
                             style={{
                                 display: 'flex',
-                                marginBottom: '15px',
+                                marginBottom: '20px',
                                 paddingLeft: generateClamp(4),
                             }}
                         >

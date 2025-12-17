@@ -70,7 +70,7 @@ export default function TargetAllocation() {
     
     const [isEditMode, setIsEditMode] = useState(shouldAutoEdit);
     const tableRef = useRef(null);
-    
+
     // Tự động set edit mode khi có query parameter edit=true
     useEffect(() => {
         if (shouldAutoEdit && id) {
@@ -122,7 +122,7 @@ export default function TargetAllocation() {
     const [isLoadingUpgrade, setIsLoadingUpgrade] = useState(false);
     
     useEffect(() => {
-        if (!id && queryParams.isUpgrade === '1' && queryParams.department_id && queryParams.monthly_period_id) {
+        if (!id && queryParams.department_id && queryParams.monthly_period_id && (queryParams.isUpgrade === '1' || queryParams.kpi_assign_id)) {
             const fetchUpgradeData = async () => {
                 setIsLoadingUpgrade(true);
                 try {
@@ -278,6 +278,29 @@ export default function TargetAllocation() {
         return { listKPI: [], employees: [] };
     }, [id, employeeAssignDetail, employeeListData, kpiListData]);
 
+    const generateVersionCode = (planCode, termCode, existingVersion = '') => {
+        // Mã phiên bản: BG.[2 ký tự cuối ID Kỳ kế hoạch] [Kỳ năm].[YY]
+        // Ví dụ: BG.012025.01; BG.012025.02
+        if (!planCode || !termCode) return '';
+
+        // Lấy 2 ký tự cuối của plan code (ví dụ: "2030.00.01" -> "01")
+        const planLastTwo = planCode.slice(-2);
+        
+        // Tạo prefix: BG.[planLastTwo][termCode]
+        const prefix = `BG.${planLastTwo}${termCode}`;
+        
+        // Nếu có existingVersion và cùng prefix, tăng YY lên
+        if (existingVersion && existingVersion.startsWith(prefix)) {
+            const parts = existingVersion.split('.');
+            const lastPart = parts[parts.length - 1];
+            const nextNumber = String(Number(lastPart) + 1).padStart(2, '0');
+            return `${prefix}.${nextNumber}`;
+        }
+        
+        // Nếu không có hoặc khác prefix, bắt đầu từ 01
+        return `${prefix}.01`;
+    };
+
     // Update state khi mappedData thay đổi
     useEffect(() => {
         if (mappedData.listKPI.length > 0 || mappedData.employees.length > 0) {
@@ -360,6 +383,41 @@ export default function TargetAllocation() {
         // Nếu là view hoặc chỉnh sửa (có id): lấy từ name trong employeeAssignDetail
         return employeeAssignDetail?.name || 'Phân bổ chỉ tiêu cá nhân';
     }, [id, employeeAssignDetail?.name, upgradeData]);
+
+    const getVersionCode = () => {
+        const searchParams = new URLSearchParams(location.search);
+
+        if (searchParams.get('isUpgrade') === '1') {
+            const version = upgradeData?.current_version_data?.version || '';
+            if (!version) return '';
+
+            const parts = version.split('.');
+            const lastPart = parts[parts.length - 1];
+            const nextNumber = String(Number(lastPart) + 1).padStart(2, '0');
+            parts[parts.length - 1] = nextNumber;
+
+            return parts.join('.');
+        }
+
+        if (id) {
+            return employeeAssignDetail?.version || '';
+        }
+
+        const planCode = searchParams.get('plan_code') || '';
+        const termCode = searchParams.get('term_code') || '';
+
+        if (planCode && termCode) {
+            const existingVersion =
+                upgradeData?.current_version_data?.version ||
+                upgradeData?.kpi_assign_data?.version ||
+                '';
+
+            return generateVersionCode(planCode, termCode, existingVersion);
+        }
+
+        return upgradeData?.current_version_data?.version || '';
+    };
+
     return (
         <MainLayout>
             <LoadingHelper 
@@ -379,12 +437,17 @@ export default function TargetAllocation() {
                 <Filter 
                     periodName={
                         !id 
-                            ? (upgradeData?.current_version_data 
+                            ? (upgradeData?.current_version_data
                                 ? [
                                     upgradeData.current_version_data.monthly_period_id?.description,
                                     upgradeData.current_version_data.yearly_period_id?.code
                                   ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
-                                : finalQueryParams.period_name)
+                                : [
+                                    finalQueryParams?.period_name,
+                                    finalQueryParams?.yearly_period_name,
+                                ]
+                                    .filter(Boolean)
+                                    .join(', '))
                             : [
                                 employeeAssignDetail?.monthly_period_id?.description,
                                 employeeAssignDetail?.yearly_period_id?.code
@@ -400,15 +463,11 @@ export default function TargetAllocation() {
                             ? (employeeAssignDetail?.old_version_id?.version || '') 
                             : (upgradeData?.current_version_data?.old_version_id?.version || '')
                     }
-                    versionCode={
-                        id 
-                            ? (employeeAssignDetail?.version || '') 
-                            : (upgradeData?.current_version_data?.version || '')
-                    }
+                    versionCode= {getVersionCode()}
                     kpiAssignVersion={
                         id 
                             ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
-                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || '')
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.code || '')
                     }
                 />
 

@@ -168,7 +168,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
@@ -200,7 +200,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
@@ -619,6 +619,58 @@ export default function WorkReportList() {
                             pathname: reportType === 'personal' ? '/request/personal-report' : '/request/department-report',
                             state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true }
                         });
+                    } else if (caseValue === 2) {
+                        const currentVersionData = responseData?.current_version_data;
+                        const reportState = currentVersionData?.state;
+
+                        if (reportState === 'reject') {
+                            const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                            
+                            const reportData = {
+                                formData: { report_type: reportType, report_period_id: targetReportPeriodId, employee_id, department_id },
+                                checkResponseData: {
+                                    ...responseData,
+                                    kpi_data: responseData?.current_version_data?.kpi_data || {},
+                                    kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                                    kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                                    kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                                    kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                                },
+                                workData: {
+                                    prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                                    current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                                    next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                                },
+                                kpiData: responseData?.current_version_data?.kpi_data || {},
+                                kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                                kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                                sourceRowData: {
+                                    report_period: reportPeriodDesc,
+                                    monthly_period: monthlyPeriodDesc,
+                                    yearly_period: yearlyPeriodDesc,
+                                    start_date: startDate,
+                                    end_date: endDate,
+                                    version_code: row?.old_version_id?.version,
+                                    report_name: row?.name,
+                                    report_code: row?.code,
+                                    employee_name: row?.employee_id?.name,
+                                    department_name: row?.department_id?.name,
+                                }
+                            };
+
+                            // Hiển thị popup xác nhận tạo phiên bản mới
+                            setEditConfirmData({
+                                isNewVersion: true,
+                                isFromCreateNewPeriod: true,
+                                reportType: reportType,
+                                reportData: reportData,
+                                confirmMessage: `Đã tồn tại bản báo cáo ${reportTypeText} trước đó bị từ chối, bạn có muốn tạo phiên bản mới không?`
+                            });
+                            setOpenConfirmEditModal(true);
+                        } else {
+                            toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        }
                     } else {
                         toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                     }
@@ -1007,53 +1059,67 @@ export default function WorkReportList() {
     const handleConfirmEdit = async () => {
         setOpenConfirmEditModal(false);
 
-        const { formData, responseData, reportType } = editConfirmData;
+        const { formData, responseData, reportType, reportData } = editConfirmData;
         if (editConfirmData?.isNewVersion) {
             // Trường hợp tạo phiên bản mới (case 2)
             handleCloseCreateModal();
 
-
-            // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
-            const reportData = {
-                formData: formData,
-                checkResponseData: {
-                    ...responseData,
-                    kpi_data: responseData?.current_version_data?.kpi_data || {},
+            // Nếu là từ CreateNewPeriod, sử dụng reportData có sẵn
+            if (editConfirmData?.isFromCreateNewPeriod && reportData) {
+                if (reportType === 'personal') {
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true, isNewVersion: true }
+                    });
+                } else {
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true, isNewVersion: true }
+                    });
+                }
+            } else {
+                // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
+                const preparedReportData = {
+                    formData: formData,
+                    checkResponseData: {
+                        ...responseData,
+                        kpi_data: responseData?.current_version_data?.kpi_data || {},
+                        kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                        kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                        kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                        kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                        kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                    },
+                    workData: {
+                        prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                        current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                        next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                    },
+                    kpiData: responseData?.current_version_data?.kpi_data || {},
                     kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
-                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
-                    kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
-                    kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
-                    kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
-                },
-                workData: {
-                    prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
-                    current_period: responseData?.current_version_data?.requests_data?.current_period || [],
-                    next_period: responseData?.current_version_data?.requests_data?.next_period || []
-                },
-                kpiData: responseData?.current_version_data?.kpi_data || {},
-                kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
-                kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
-            };
+                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
+                };
 
-            // Redirect tới màn hình tương ứng
-            if (formData.report_type === 'personal') {
-                history.push({
-                    pathname: '/request/personal-report',
-                    state: {
-                        reportData: reportData,
-                        isFromCreate: true,
-                        isNewVersion: true
-                    }
-                });
-            } else if (formData.report_type === 'department') {
-                history.push({
-                    pathname: '/request/department-report',
-                    state: {
-                        reportData: reportData,
-                        isFromCreate: true,
-                        isNewVersion: true
-                    }
-                });
+                // Redirect tới màn hình tương ứng
+                if (formData.report_type === 'personal') {
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportData: preparedReportData,
+                            isFromCreate: true,
+                            isNewVersion: true
+                        }
+                    });
+                } else if (formData.report_type === 'department') {
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: {
+                            reportData: preparedReportData,
+                            isFromCreate: true,
+                            isNewVersion: true
+                        }
+                    });
+                }
             }
         } else if (editConfirmData?.recordId) {
             // Trường hợp edit báo cáo tồn tại (case 1)
