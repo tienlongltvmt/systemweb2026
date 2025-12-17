@@ -511,11 +511,6 @@ class KPIReportMonthMain(models.Model):
                 order='create_date DESC', limit=1)
             if plan:
                 objective_month_item_data = {}
-                objective_month_item_none = {
-                    'id': 0,
-                    'name': '',
-                    'code': '',
-                }
                 plan_request_obj_month_item_rel = {}
                 plan_request_ids = []
                 plan.item_ids.mapped('objective_month_item_id')
@@ -550,10 +545,21 @@ class KPIReportMonthMain(models.Model):
                     if request.id not in plan_request_ids:
                         unplanned = True
                     request_data['unplanned'] = unplanned
+                    request_obj_month_item_data = {
+                        'id': 0,
+                        'name': '',
+                        'code': '',
+                    }
+                    if request.id in plan_request_obj_month_item_rel:
+                        request_obj_month_item_data = \
+                        plan_request_obj_month_item_rel[request.id]
+                    elif request.parent_id.id in plan_request_obj_month_item_rel:
+                        request_obj_month_item_data = \
+                        plan_request_obj_month_item_rel[request.parent_id.id]
                     report_item = {
                         'request_id': request_data,
                         'objective_month_item_id': objective_month_item_data.get(
-                            request.id, objective_month_item_none),
+                            request.id, request_obj_month_item_data),
                     }
                     if request.deadline_date.date() > current_period.to_date:
                         next_period_requests.append(report_item)
