@@ -915,8 +915,51 @@ export default function PersonalReport() {
         || new Date().getFullYear().toString();
 
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        const lastTwoDigitMonthlyCode = monthlyPeriod?.toString().slice(-2).padStart(2, '0');
-        const lastTwoDigitReportCode = reportPeriodInfo?.toString().slice(-2).padStart(2, '0');
+        // Lấy monthlyPeriod code: ưu tiên từ checkResponseData, sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
+        let monthlyPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.monthly_period_id?.code) {
+            monthlyPeriodCode = reportData.checkResponseData.monthly_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!monthlyPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.monthly_period_id?.code) {
+                monthlyPeriodCode = sourceData.monthly_period_id.code;
+            } else if (sourceData?.monthly_period) {
+                // Parse từ description: "[t1] - Tháng 1" -> "t1"
+                const match = sourceData.monthly_period.match(/\[([^\]]+)\]/);
+                monthlyPeriodCode = match ? match[1] : sourceData.monthly_period;
+            }
+        }
+        // Ưu tiên 3: Từ monthlyPeriod object
+        if (!monthlyPeriodCode && monthlyPeriod?.code) {
+            monthlyPeriodCode = monthlyPeriod.code;
+        }
+        const lastTwoDigitMonthlyCode = monthlyPeriodCode ? monthlyPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
+        // Lấy reportPeriod code tương tự
+        let reportPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.report_period_id?.code) {
+            reportPeriodCode = reportData.checkResponseData.report_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!reportPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.report_period_id?.code) {
+                reportPeriodCode = sourceData.report_period_id.code;
+            } else if (sourceData?.report_period) {
+                const match = sourceData.report_period.match(/\[([^\]]+)\]/);
+                reportPeriodCode = match ? match[1] : sourceData.report_period;
+            }
+        }
+        // Ưu tiên 3: Từ reportPeriodInfo object
+        if (!reportPeriodCode && reportPeriodInfo?.code) {
+            reportPeriodCode = reportPeriodInfo.code;
+        }
+        const lastTwoDigitReportCode = reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
         const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
 
