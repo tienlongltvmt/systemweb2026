@@ -714,7 +714,11 @@ const CreateSubRequestComponent = (props) => {
     };
 
     const handleGoBackParentPage = () => {
-        history.push(`${PATH_ROUTE.detailRequestNew}/${id}`);
+        if (state?.fromDetailReview && state?.backUrl) {
+            history.push(state.backUrl);
+        } else {
+            history.push(`${PATH_ROUTE.detailRequestNew}/${id}`);
+        }
     };
 
     useEffect(() => {
