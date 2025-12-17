@@ -1448,7 +1448,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     )}
                                                                                 />
                                                                             )
-                                                                        ) : (
+                                                                        ) : item?.kpi_id?.kpi_type === 'qualitative' ? '' : (
                                                                             // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
                                                                             isManager ? (
                                                                                 <TypographySystem
