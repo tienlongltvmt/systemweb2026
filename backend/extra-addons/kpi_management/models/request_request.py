@@ -16,6 +16,13 @@ class RequestRequest(models.Model):
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc", default=0)
+    report_period_id = fields.Many2one('kpi.masterdata.report.period',
+                                       string='Kỳ báo cáo')
+    monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
+                                        string='Kỳ kế hoạch')
+    yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
+                                       string='Kỳ năm')
+    kpi_id = fields.Many2one('kpi.masterdata.kpi', 'Danh mục KPI/ Chỉ tiêu')
 
     def get_display_request_progress(self):
         self.ensure_one()
@@ -42,12 +49,29 @@ class RequestRequest(models.Model):
             update_vals['expect_work_result'] = api_vals['expect_work_result']
         if 'request_progress' in api_vals:
             update_vals['request_progress'] = api_vals['request_progress']
+        if 'report_period_id' in api_vals:
+            update_vals['report_period_id'] = api_vals['report_period_id']
+        if 'yearly_period_id' in api_vals:
+            update_vals['yearly_period_id'] = api_vals['yearly_period_id']
+        if 'monthly_period_id' in api_vals:
+            update_vals['monthly_period_id'] = api_vals['monthly_period_id']
+        if 'kpi_id' in api_vals:
+            update_vals['kpi_id'] = api_vals['kpi_id']
         return update_vals
 
     def get_request_detail_data(self, get_children=False, limit_recs=False):
         data = super(RequestRequest, self).get_request_detail_data(get_children,
                                                                    limit_recs)
         data.update(expect_work_result=self.expect_work_result or '')
+        data.update(report_period_id=self.report_period_id.get_detail())
+        data.update(monthly_period_id=self.monthly_period_id.get_detail())
+        data.update(yearly_period_id=self.yearly_period_id.get_detail())
+        kpi_id = {
+            'id': self.kpi_id.id or 0,
+            'name': self.kpi_id.kpi_name or '',
+            'code': self.kpi_id.kpi_code or '',
+        }
+        data.update(kpi_id=kpi_id)
         return data
 
     def clone_request(self, source_id, user, **kwargs):
@@ -76,6 +100,10 @@ class RequestRequest(models.Model):
         result['execution_end_date'] = api_vals.get('execution_end_date', False)
         result['kpi_assign_id'] = api_vals.get('kpi_assign_id', False)
         result['expect_work_result'] = api_vals.get('expect_work_result', False)
+        result['report_period_id'] = api_vals.get('report_period_id', False)
+        result['yearly_period_id'] = api_vals.get('yearly_period_id', False)
+        result['monthly_period_id'] = api_vals.get('monthly_period_id', False)
+        result['kpi_id'] = api_vals.get('kpi_id', False)
         return result
 
     def get_request_detail_data_v2(self, get_children=False, limit_recs=False):
@@ -94,6 +122,14 @@ class RequestRequest(models.Model):
         res["assign_data"] = {
             "id": self.root_request_id.kpi_assign_id.id or 0,
             "version": self.root_request_id.kpi_assign_id.version or '',
+        }
+        res["report_period_id"] = self.report_period_id.get_detail()
+        res["monthly_period_id"] = self.monthly_period_id.get_detail()
+        res["yearly_period_id"] = self.yearly_period_id.get_detail()
+        res["kpi_id"] = {
+            'id': self.kpi_id.id or 0,
+            'name': self.kpi_id.kpi_name or '',
+            'code': self.kpi_id.kpi_code or '',
         }
         res["expect_work_result"] = self.expect_work_result or ''
         return res

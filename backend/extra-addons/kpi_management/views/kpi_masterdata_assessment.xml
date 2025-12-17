@@ -7,6 +7,10 @@
             <tree>
                 <field name="department_id"/>
                 <field name="name"/>
+                <field name="yearly_period_id"/>
+                <field name="monthly_period_id"/>
+                <field name="start_date"/>
+                <field name="to_date"/>
                 <field name="description"/>
                 <field name="sequence"/>
             </tree>
@@ -21,6 +25,11 @@
                     <group>
                         <field name="department_id"/>
                         <field name="name"/>
+                        <field name="yearly_period_id"/>
+                        <field name="monthly_period_id"
+                               domain="[('yearly_period_id', '=', yearly_period_id)]"/>
+                        <field name="start_date"/>
+                        <field name="to_date"/>
                         <field name="description"/>
                         <field name="sequence"/>
                     </group>
