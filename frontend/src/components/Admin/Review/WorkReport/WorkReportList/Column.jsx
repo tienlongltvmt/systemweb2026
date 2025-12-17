@@ -123,7 +123,12 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.old_version_id?.version ?? ''}</Box>;
+            const oldVersion = row?.old_version_id?.version ?? '';
+            const currentVersion = row?.version ?? '';
+            const versionText = oldVersion && currentVersion 
+                ? `${oldVersion} - ${currentVersion}` 
+                : oldVersion || currentVersion || '';
+            return <Box>{versionText}</Box>;
         },
     },
 
