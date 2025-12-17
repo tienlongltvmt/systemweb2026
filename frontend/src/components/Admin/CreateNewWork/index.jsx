@@ -963,6 +963,22 @@ const NewWorkComponent = (props) => {
         </div>
     );
 
+    const getType = (type) => {
+        switch (type) {
+            case PATH_ROUTE.newCreateProfile:
+                return 'cms';
+            case PATH_ROUTE.createBusiness:
+                return 'task';
+            case PATH_ROUTE.createServices:
+                return 'service_desk';
+            case PATH_ROUTE.createSubrequest:
+                return 'task';
+
+            default:
+                return '';
+        }
+    };
+
     const handleClickSave = async (params) => {
         // If user manually changed deadline, validate holiday before submit
         try {
@@ -998,6 +1014,33 @@ const NewWorkComponent = (props) => {
         if (params.isSaveTemplate) {
             if (!params.name_clone || params.name_clone.trim() === '') {
                 return toastFail('Chưa nhập tên biểu mẫu');
+            }
+            if (params.name_clone && params.name_clone.trim() !== '') {
+                try {
+                    const type = getType(
+                        location?.pathname.split('/')[2] === 'create-sub-request'
+                            ? PATH_ROUTE.createSubrequest
+                            : location?.pathname,
+                    );
+                    const payload = {
+                        data: {
+                            login: userInfo?.login || userInfoAruze?.login,
+                            params: { type },
+                        },
+                        key: 'request.template',
+                        method: 'get_list',
+                    };
+                    const response = await commonApi(payload);
+                    const templates = response?.data?.result?.DATA?.records || [];
+                    const isDuplicate = templates.some(temp => 
+                        temp.name === params.name_clone.trim()
+                    );
+                    if (isDuplicate) {
+                        return toastFail('Trùng tên biểu mẫu');
+                    }
+                } catch (error) {
+                    console.error('Error checking template name:', error);
+                }
             }
         }
         

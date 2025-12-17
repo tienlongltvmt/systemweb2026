@@ -120,7 +120,21 @@ const transformToGanttFormat = (treeData, planPeriod = null, expandedState = {})
                     kpiId: request.kpiData?.id,
                     kpiName: request.kpiData?.name,
                     reportId: request.reportData?.id,
-                    reportName: request.reportData?.name
+                    reportName: request.reportData?.name,
+                    user_id: request.user_id, // Lưu user_id để hiển thị avatar
+                    // Lưu thông tin request gốc để hiển thị trong tooltip
+                    requestData: {
+                        id: request.id, // ID của request để mở detail
+                        code: request.name, // Mã công việc (ID)
+                        name: request.name_request, // Tên công việc
+                        user: request.user_id, // Thông tin người thực hiện (có thể có avatar)
+                        dateAssigned: request.date_assigned 
+                            ? moment(request.date_assigned).format('YYYY-MM-DD') 
+                            : null,
+                        deadlineDate: request.deadline_date 
+                            ? moment(request.deadline_date).format('YYYY-MM-DD') 
+                            : null,
+                    }
                 };
 
                 const isExpanded = expandedState[request.id] === true;
