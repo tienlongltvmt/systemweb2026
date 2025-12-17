@@ -586,8 +586,18 @@ export default function CreateKPI() {
                 const result = res?.data?.result;
                 if (result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp bảng giao thành công');
+                    const savedId = assignId || result?.DATA?.record?.id;
                     if (!assignId && result?.DATA?.record?.id) {
                         setCreatedAssignId(result?.DATA?.record?.id);
+                    }
+                    // Redirect về màn xem chi tiết sau khi lưu thành công
+                    if (savedId) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createKPI}/${savedId}`,
+                            state: {
+                                componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                            },
+                        });
                     }
                 } else {
                     toastFail(result?.MESSAGE || 'Đã có lỗi khi lưu nháp bảng giao');
