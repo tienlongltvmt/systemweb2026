@@ -79,7 +79,24 @@ export default function DetailReview() {
             dispatch(requestAssignAction.resetRequestAssignDetail());
             getRequestAssignDetail();
         }
-    }, []);
+    }, [componentType]);
+
+    // Reload data khi quay lại từ CreateSubRequest
+    useEffect(() => {
+        if (!componentType && id) {
+            // Set componentType để trigger các useEffect khác xử lý data
+            history.replace({
+                pathname: location.pathname,
+                search: location.search,
+                state: {
+                    ...state,
+                    componentType: COMPONENT_TYPE.DETAIL
+                }
+            });
+            dispatch(requestAssignAction.resetRequestAssignDetail());
+            getRequestAssignDetail();
+        }
+    }, [id, componentType]);
 
     useEffect(() => {
         if (requestAssignDetail) {
@@ -539,6 +556,7 @@ export default function DetailReview() {
                 pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
                 taskId: id,
                 backUrl: window.location.pathname + window.location.search,
+                fromDetailReview: true,
             };
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
