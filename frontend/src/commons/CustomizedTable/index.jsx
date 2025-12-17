@@ -67,6 +67,7 @@ const CustomizedTable = (props) => {
         height, // set height cho table
         defaultCollapse = false, // mặc định là sẽ không collapse
         showExpandCollapse = true,
+        disableAutoHeight = false, // vô hiệu hóa tính height tự động
         // Callback
         handleClickActionHover, // Sử dụng trong màn danh sách công việc chờ đánh giá, chỗ khác không cần truyền
         handleClickRow, // call back khi click vào 1 row,
@@ -80,7 +81,7 @@ const CustomizedTable = (props) => {
     const [listOpenDefault, setListOpenDefault] = React.useState([]);
     const [showActionId, setShowActionId] = useState(-1);
     const contentPage = useContext(PageContentContext);
-    const heightTabel = height || contentPage?.height;
+    const heightTabel = disableAutoHeight ? height : (height || contentPage?.height);
 
     // Inherit header checkbox props by default if body-specific ones are not provided
     const effectiveCheckboxWidth = (props.checkboxCellWidth || props.checkboxHeaderWidth || '80px');
@@ -242,7 +243,7 @@ const CustomizedTable = (props) => {
                 component={Paper}
                 ref={refTableContainer}
                 style={{ 
-                    height: !isLoading && heightTabel,
+                    height: !isLoading && !disableAutoHeight && heightTabel,
                     ...(isEmptyData ? { position: 'relative'} : {})}}
             >
                 <Table

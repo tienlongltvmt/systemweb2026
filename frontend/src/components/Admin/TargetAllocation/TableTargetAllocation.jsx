@@ -439,12 +439,18 @@ const TableTargetAllocation = forwardRef(
             }
         });
 
-        // Set job_standard cho mỗi employee từ map
-        employeeRoleMap.forEach((roleInfo, empId) => {
-            const jobNormFieldName = `job_norm_${empId}`;
-            if (roleInfo.job_standard != null && roleInfo.job_standard !== undefined) {
-                setValue(jobNormFieldName, roleInfo.job_standard);
+        // Set job_standard cho mỗi employee từ map (chỉ lấy từ employee KPI items)
+        const employeeJobStandardMap = new Map();
+        items.forEach((item) => {
+            const empId = item.employee_id?.id;
+            if (empId && item.is_employee_kpi && item.job_standard != null) {
+                employeeJobStandardMap.set(empId, item.job_standard);
             }
+        });
+        
+        employeeJobStandardMap.forEach((jobStandard, empId) => {
+            const jobNormFieldName = `job_norm_${empId}`;
+            setValue(jobNormFieldName, jobStandard);
         });
     };
 
