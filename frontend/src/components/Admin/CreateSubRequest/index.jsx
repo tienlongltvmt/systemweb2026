@@ -714,11 +714,34 @@ const CreateSubRequestComponent = (props) => {
     };
 
     const handleGoBackParentPage = () => {
+        // Kiểm tra từ detailReview sang
         if (state?.fromDetailReview && state?.backUrl) {
             history.push(state.backUrl);
-        } else {
-            history.push(`${PATH_ROUTE.detailRequestNew}/${id}`);
+            return;
         }
+        
+        // Kiểm tra từ màn kế hoạch sang (pageRoot === 'create-plan-config')
+        if (state?.pageRoot === 'create-plan-config' && state?.backUrl) {
+            // Parse backUrl để lấy pathname và search
+            const urlParts = state.backUrl.split('?');
+            const pathname = urlParts[0];
+            const search = urlParts[1] ? `?${urlParts[1]}` : '';
+            
+            // Navigate về với state để giữ đúng componentType
+            history.push({
+                pathname: pathname,
+                search: search,
+                state: {
+                    componentType: state.componentType, // Giữ nguyên componentType từ khi sang
+                    pageRoot: state.pageRoot,
+                    planId: state.planId,
+                }
+            });
+            return;
+        }
+        
+        // Nếu không có backUrl thì quay về detail của request cha
+        history.push(`${PATH_ROUTE.detailRequestNew}/${id}`);
     };
 
     useEffect(() => {
