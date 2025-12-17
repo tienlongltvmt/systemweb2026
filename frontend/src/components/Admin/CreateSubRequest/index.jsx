@@ -975,9 +975,16 @@ const CreateSubRequestComponent = (props) => {
     }, [dataSearch]);
 
     useEffect(() => {
-        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
-        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
-    }, [sla_normal, performance_standard]);
+        if (sla_normal && performance_standard) {
+            setValue('sla_normal', `${sla_normal}h`);
+            setValue('performance_standard', `${performance_standard}h`);
+            setValue('counter_unit', counter_unit?.name || '');
+        } else {
+            setValue('sla_normal', '');
+            setValue('performance_standard', '');
+            setValue('counter_unit', '');
+        }
+    }, [sla_normal, performance_standard, counter_unit]);
 
     const handleChangeCategoryComponent = (e) => {
         handleChangeCategory(e);

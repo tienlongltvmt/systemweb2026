@@ -201,6 +201,11 @@ function CreateSubRequest(props) {
         }else {
             getData();
         }
+        
+        // Cleanup khi unmount để reset sla_normal và performance_standard
+        return () => {
+            getConfigInfoActionCreators.resetConfig();
+        };
     }, []);
     const getData = ()=>{
         reasonActionCreators.getListReason({
@@ -621,14 +626,26 @@ function CreateSubRequest(props) {
                     ...dataItem,
                     ...convertData(dataCloneWork)
                 });
-                // getDeadLine({
-                //     urgency: dataCloneWork.default_urgency, 
-                //     assignDepartmentId: dataCloneWork.assign_department_id,
-                //     category_id: dataCloneWork.category_id,
-                //     type_id: dataCloneWork.type_id,
-                //     attribute_ids: dataCloneWork.list_attribute_id,
-                //     attribute_value_ids: dataCloneWork.list_attribute_value_id
-                // });
+                
+                // Gọi API getDeadline để lấy sla_normal và performance_standard
+                let arrAttrValue = [];
+                if (dataCloneWork?.list_attribute_id?.length > 0) {
+                    for(var i=0; i < dataCloneWork.list_attribute_id.length; i++) {
+                        const selectedValue = dataCloneWork.list_attribute_id[i]?.attribute_value?.find(val => val?.select);
+                        if (selectedValue) {
+                            arrAttrValue.push(selectedValue.id);
+                        }
+                    }
+                }
+                
+                getDeadLine({
+                    urgency: dataCloneWork.default_urgency, 
+                    assignDepartmentId: dataCloneWork.assign_department_id,
+                    category_id: dataCloneWork.category_id,
+                    type_id: dataCloneWork.type_id,
+                    attribute_ids: dataCloneWork.list_attribute_id?.map(attr => attr.id) || [],
+                    attribute_value_ids: arrAttrValue
+                });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
                 workActionCreators.resetWork();
             }
