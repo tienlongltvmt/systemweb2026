@@ -78,7 +78,7 @@ const MappingComponent = props => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: PATH_ROUTE.homePage },
+            { label: 'EWG', path: PATH_ROUTE.homePage },
             { label: 'Công việc', path: PATH_ROUTE.dashboard },
             { label: 'Định mức - Quy tắc giao việc', path: PATH_ROUTE.mapping }
         ]));
