@@ -1208,7 +1208,7 @@ const KPIReview = () => {
                                 padding: '10px 46px',
                                 height: 'auto',
                             }}
-                            title='Xem tổng quát'
+                            title='Xem tổng quan'
                             onClick={handleViewOverview}
                         />
 
