@@ -394,6 +394,7 @@ class KPIReportMonthMain(models.Model):
             'name_request': request.name_request or '',
             'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'type': request.type or '',
             "user_id": {
                 "id": request.user_id.id or 0,
