@@ -1052,7 +1052,7 @@ export default function DetailReview() {
                         <Box
                             style={{
                                 display: 'flex',
-                                marginBottom: '15px',
+                                marginBottom: '20px',
                                 paddingLeft: generateClamp(4),
                             }}
                         >
