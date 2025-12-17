@@ -912,6 +912,14 @@ export default function CreateTarget() {
             
             const callback = (responseData) => {
                 toastSuccess('Cập nhật mục tiêu thành công');
+                // Navigate đến màn preview sau khi lưu thành công
+                history.push({
+                    pathname: `${PATH_ROUTE.previewTarget}/${id}`,
+                    search: `?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                    state: {
+                        backUrl: PATH_ROUTE.targetList,
+                    }
+                });
             };
             dispatch(updateObjective({ params, callback }));
             
@@ -948,8 +956,14 @@ export default function CreateTarget() {
                 } catch (error) {
                     console.error('Error clearing draft from localStorage:', error);
                 }
-                // Mode CREATE: Navigate về màn list
-                history.push(PATH_ROUTE.targetList);
+                // Navigate đến màn preview sau khi tạo thành công
+                history.push({
+                    pathname: `${PATH_ROUTE.previewTarget}/${newTargetId}`,
+                    search: `?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                    state: {
+                        backUrl: PATH_ROUTE.targetList,
+                    }
+                });
             };
             dispatch(createObjective({ params, callback }));
         }
@@ -1039,7 +1053,6 @@ export default function CreateTarget() {
                 
                 const submitErrorCallback = () => {
                     console.log('[CreateTarget] Submit error, navigating to list');
-                    history.push(PATH_ROUTE.targetList);
                 };
                 
                 console.log('[CreateTarget] No changes, directly dispatching submitObjectiveRequest');
@@ -1092,7 +1105,6 @@ export default function CreateTarget() {
                 const submitErrorCallback = () => {
                     // Nếu submit bị lỗi → Push về màn list
                     console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
-                    history.push(PATH_ROUTE.targetList);
                 };
                 
                 console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');
