@@ -1855,6 +1855,7 @@ const NewWorkComponent = (props) => {
                         isSaveTemplate={isSaveTemplate}
                         handleCancelWork={handleCancelWork}
                         handleSaveTemplate={handleSaveTemplate}
+                        isCreateFrequence={isCreateFrequence}
                     />
                 </Grid>
             </Box>
