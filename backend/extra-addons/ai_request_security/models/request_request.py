@@ -1197,6 +1197,7 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
+            # nút
             if button_key == 'update_progress' and self.status not in ('started', 'doing'):
                 continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
@@ -1206,8 +1207,8 @@ class RequestRequest(models.Model):
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
                 'action_approved_request_request',  # Duyệt tờ trình
-                'approved_request_request',  # Đồng ý
-                'flag_reject',  # Từ chối
+                'button_action_execute_done',  # Đồng ý
+                'action_reject_approve',  # Từ chối
             )
 
             # Nhóm duyệt/từ chối: chỉ hiển thị ở trạng thái Đang thực hiện

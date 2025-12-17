@@ -221,7 +221,7 @@
     </record>
 
     <record id="button_action_approved_request_request" model="model.button">
-        <field name="name">Duyệt hồ sơ</field>
+        <field name="name">Duyệt tờ trình</field>
         <field name="key">action_approved_request_request</field>
         <field name="sequence">220</field>
         <field name="model">request.request</field>
@@ -231,20 +231,20 @@
     <record id="button_update_progress" model="model.button">
         <field name="name">Cập nhật tiến độ</field>
         <field name="key">update_progress</field>
-        <field name="sequence">230</field>
+        <field name="sequence">270</field>
         <field name="model">request.request</field>
     </record>
 
     <!-- 2. Gắn vào trạng thái Cần tiếp nhận (started) -->
     <record id="state_button_update_progress_started" model="access.info.screen.state.button">
-        <field name="sequence">235</field>
+        <field name="sequence">275</field>
         <field name="button_id" search="[('key', '=', 'update_progress')]"/>
         <field name="parent_id" ref="ai_request_security.button_started"/>
     </record>
 
     <!-- 3. Gắn vào trạng thái Đang thực hiện (doing) -->
     <record id="state_button_update_progress_doing" model="access.info.screen.state.button">
-        <field name="sequence">240</field>
+        <field name="sequence">280</field>
         <field name="button_id" search="[('key', '=', 'update_progress')]"/>
         <field name="parent_id" ref="ai_request_security.button_doing"/>
     </record>
