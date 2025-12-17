@@ -142,7 +142,7 @@ function Detail(props) {
     const [initialDataLoaded, setInitialDataLoaded] = useState(false);
 
     dispatch(settingCommonAction.setBreadcrumb([
-        { label: 'EWH', path: PATH_ROUTE.homePage },
+        { label: 'EWG', path: PATH_ROUTE.homePage },
         { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
         { label: 'Tra cứu công việc', path: '#' }
     ]));

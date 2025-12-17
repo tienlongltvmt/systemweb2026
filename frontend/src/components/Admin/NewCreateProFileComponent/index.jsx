@@ -955,7 +955,7 @@ function NewCreateProFile(props) {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'EWG', path: PATH_ROUTE.homePage },
                 { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
                 { label: 'Tạo mới tờ trình', path: PATH_ROUTE.newCreateProfile },
             ])
