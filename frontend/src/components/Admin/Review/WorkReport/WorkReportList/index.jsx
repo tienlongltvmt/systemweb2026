@@ -399,7 +399,17 @@ export default function WorkReportList() {
                                                 const nextReport = reportPeriodList.records[reportIndex + 1];
                                                 const currentMonthly = monthlyPeriodList.records[monthlyIndex];
                                                 const currentYearly = yearlyPeriodList.records[yearlyIndex];
-                                                processCreateReport(nextReport.id, nextReport.description, currentMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                processCreateReport(
+                                                    nextReport.id, 
+                                                    nextReport.description, 
+                                                    currentMonthly.description, 
+                                                    currentYearly.description, 
+                                                    nextReport.start_date, 
+                                                    nextReport.to_date || nextReport.end_date,
+                                                    nextReport, // reportPeriod object
+                                                    currentMonthly, // monthlyPeriod object
+                                                    currentYearly // yearlyPeriod object
+                                                );
                                             } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
                                                 const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
                                                 const currentYearly = yearlyPeriodList.records[yearlyIndex];
@@ -412,7 +422,17 @@ export default function WorkReportList() {
                                                                 return;
                                                             }
                                                             const nextReport = nextReportList.records[0];
-                                                            processCreateReport(nextReport.id, nextReport.description, nextMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                            processCreateReport(
+                                                                nextReport.id, 
+                                                                nextReport.description, 
+                                                                nextMonthly.description, 
+                                                                currentYearly.description, 
+                                                                nextReport.start_date, 
+                                                                nextReport.to_date || nextReport.end_date,
+                                                                nextReport, // reportPeriod object
+                                                                nextMonthly, // monthlyPeriod object
+                                                                currentYearly // yearlyPeriod object
+                                                            );
                                                         }
                                                     )
                                                 );
@@ -435,7 +455,17 @@ export default function WorkReportList() {
                                                                             return;
                                                                         }
                                                                         const nextReport = finalReportList.records[0];
-                                                                        processCreateReport(nextReport.id, nextReport.description, nextMonthlyList.records[0].description, nextYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                                        processCreateReport(
+                                                                            nextReport.id, 
+                                                                            nextReport.description, 
+                                                                            nextMonthlyList.records[0].description, 
+                                                                            nextYearly.description, 
+                                                                            nextReport.start_date, 
+                                                                            nextReport.to_date || nextReport.end_date,
+                                                                            nextReport, // reportPeriod object
+                                                                            nextMonthlyList.records[0], // monthlyPeriod object
+                                                                            nextYearly // yearlyPeriod object
+                                                                        );
                                                                     }
                                                                 )
                                                             );
@@ -455,7 +485,7 @@ export default function WorkReportList() {
             )
         );
 
-        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate) => {
+        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate, reportPeriodObj = null, monthlyPeriodObj = null, yearlyPeriodObj = null) => {
             try {
                 setLoading(true);
                 const apiParams = {
@@ -609,9 +639,14 @@ export default function WorkReportList() {
                                 start_date: startDate,
                                 end_date: endDate,
                                 version_code: row?.old_version_id?.version,
+                                version: row?.version, // Thêm version hiện tại
                                 report_name: row?.name,
                                 report_code: row?.code,
                                 employee_name: row?.employee_id.name,
+                                // Thêm objects với code để tạo version đúng
+                                report_period_id: reportPeriodObj || { id: targetReportPeriodId, description: reportPeriodDesc },
+                                monthly_period_id: monthlyPeriodObj || { description: monthlyPeriodDesc },
+                                yearly_period_id: yearlyPeriodObj || { description: yearlyPeriodDesc },
                             }
                         };
 
