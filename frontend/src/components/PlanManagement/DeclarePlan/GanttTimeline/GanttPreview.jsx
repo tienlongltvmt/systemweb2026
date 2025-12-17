@@ -134,6 +134,19 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                             : null,
                         assignee: assigneeText,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
+                        // Lưu thông tin request gốc để hiển thị trong tooltip
+                        requestData: {
+                            id: request.id, // ID của request để mở detail
+                            code: request.name, // Mã công việc (ID)
+                            name: request.name_request, // Tên công việc
+                            user: request.user_id, // Thông tin người thực hiện (có thể có avatar)
+                            dateAssigned: request.date_assigned 
+                                ? moment(request.date_assigned).format('YYYY-MM-DD') 
+                                : null,
+                            deadlineDate: request.deadline_date 
+                                ? moment(request.deadline_date).format('YYYY-MM-DD') 
+                                : null,
+                        }
                     }
                 };
 
