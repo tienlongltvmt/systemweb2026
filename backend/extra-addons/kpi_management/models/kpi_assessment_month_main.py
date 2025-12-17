@@ -118,12 +118,21 @@ class KPIAssessmentMonthMain(models.Model):
         return employee_reports
 
     def check_create(self, department_id, report_period_id, name, code):
+        report_period = self.env['kpi.masterdata.report.period'].browse(
+            report_period_id)
+        if not report_period.exists():
+            raise ValidationError('Không tồn tại bản ghi Kỳ báo cáo!')
+        department = self.env['hr.department'].browse(department_id)
+        if not department.exists():
+            raise ValidationError('Không tồn tại bản ghi đơn vị!')
         exist_record = self.search([('department_id', '=', department_id),
                                     ('report_period_id', '=',
                                      report_period_id)], limit=1)
         if not exist_record:
-            child_departments = self.env['hr.department'].search(
-                [('id', 'child_of', department_id)])
+            child_department_domain = [('id', 'child_of', department_id)]
+            if department.org_level == 3:
+                child_department_domain.append(('id', '!=', department_id))
+            child_departments = self.env['hr.department'].search(child_department_domain)
             approved_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(
@@ -160,7 +169,7 @@ class KPIAssessmentMonthMain(models.Model):
                 })
                 assessment_round_config = self.env[
                     'kpi.masterdata.assessment.round'].search(
-                    [('department_id', '=', department_id)],
+                    [('department_id', '=', department_id), ('monthly_period_id', '=', report_period.monthly_period_id.id)],
                     order='sequence ASC')
                 if not assessment_round_config:
                     raise ValidationError(
