@@ -129,6 +129,7 @@ function Detail(props) {
     const [loadingAttachment, setLoadingAttachment] = useState(true);
     const [loadingGetDetail, setLoadingGetDetail] = useState(false);
     const [loadingRequestMessages, setLoadingRequestMessages] = useState(false);
+    const [viewData, setViewData] = useState(null);
 
     const [loadingSubtask, setLoadingSubtask] = useState(false);
     const [loadingAdditionalRequest, setLoadingAdditionalRequest] = useState(false);
@@ -248,6 +249,7 @@ function Detail(props) {
         const res = await apiGetViewDetail(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             const data = res?.data?.result?.DATA;
+            setViewData(data?.VIEW);
             const newViews = {
                 ...data.VIEW,
                 fields:
@@ -986,6 +988,7 @@ function Detail(props) {
                                     setTypeDialog={setTypeDialog}
                                     setVisibleDialog={setVisibleDialog}
                                     handleUpdateProgress={handleUpdateProgress}
+                                    viewData={viewData}
                                 />
                             </Box>
                             <Grid container spacing={6} style={{ marginTop: 24 }}>
