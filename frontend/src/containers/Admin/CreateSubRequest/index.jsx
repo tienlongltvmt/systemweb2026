@@ -201,6 +201,11 @@ function CreateSubRequest(props) {
         }else {
             getData();
         }
+        
+        // Cleanup khi unmount để reset sla_normal và performance_standard
+        return () => {
+            getConfigInfoActionCreators.resetConfig();
+        };
     }, []);
     const getData = ()=>{
         reasonActionCreators.getListReason({
@@ -582,14 +587,20 @@ function CreateSubRequest(props) {
     useEffect(() => {
         if (statusConfigGruation.isGetListAttribute && listNewAttribute?.attribute?.length > 0) {
            const convertAttr =   Array.isArray(listNewAttribute.attribute) && listNewAttribute.attribute.length > 0 ? listNewAttribute.attribute.map((att)=>{
+               // Tìm attribute tương ứng trong dataClone để lấy giá trị đã chọn
+               const existingAttr = dataClone?.attributes?.find(attr => attr.attribute_id?.value === att.attribute_id);
+               
                return{
                    attribute_id: {id: att.attribute_id, value: att.attribute_id, label: att.attribute},
                    attribute_value:att.value_ids?.map((value)=>{
+                       // Kiểm tra xem value này có được chọn trong dataClone không
+                       const isSelected = existingAttr?.attribute_value?.some(v => v.attribute_value_id === value.id && v.select);
                        return{
                         attribute_id:value.id,
                         attribute_value_id:value.id,
                         attribute_value:value.name,
                         code:value.code,
+                        select: isSelected || false
                        }
                    }),
                    isFund: !att?.is_required,
@@ -597,7 +608,7 @@ function CreateSubRequest(props) {
            }) : [];
             setListAttribute(convertAttr);
         }
-    }, [statusConfigGruation.isGetListAttribute]);
+    }, [statusConfigGruation.isGetListAttribute, dataClone]);
 
     useEffect(() => { // get data clone
         const {isCloneWork} = statusWork;
@@ -615,14 +626,26 @@ function CreateSubRequest(props) {
                     ...dataItem,
                     ...convertData(dataCloneWork)
                 });
-                // getDeadLine({
-                //     urgency: dataCloneWork.default_urgency, 
-                //     assignDepartmentId: dataCloneWork.assign_department_id,
-                //     category_id: dataCloneWork.category_id,
-                //     type_id: dataCloneWork.type_id,
-                //     attribute_ids: dataCloneWork.list_attribute_id,
-                //     attribute_value_ids: dataCloneWork.list_attribute_value_id
-                // });
+                
+                // Gọi API getDeadline để lấy sla_normal và performance_standard
+                let arrAttrValue = [];
+                if (dataCloneWork?.list_attribute_id?.length > 0) {
+                    for(var i=0; i < dataCloneWork.list_attribute_id.length; i++) {
+                        const selectedValue = dataCloneWork.list_attribute_id[i]?.attribute_value?.find(val => val?.select);
+                        if (selectedValue) {
+                            arrAttrValue.push(selectedValue.id);
+                        }
+                    }
+                }
+                
+                getDeadLine({
+                    urgency: dataCloneWork.default_urgency, 
+                    assignDepartmentId: dataCloneWork.assign_department_id,
+                    category_id: dataCloneWork.category_id,
+                    type_id: dataCloneWork.type_id,
+                    attribute_ids: dataCloneWork.list_attribute_id?.map(attr => attr.id) || [],
+                    attribute_value_ids: arrAttrValue
+                });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
                 workActionCreators.resetWork();
             }
