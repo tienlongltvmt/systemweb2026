@@ -582,14 +582,20 @@ function CreateSubRequest(props) {
     useEffect(() => {
         if (statusConfigGruation.isGetListAttribute && listNewAttribute?.attribute?.length > 0) {
            const convertAttr =   Array.isArray(listNewAttribute.attribute) && listNewAttribute.attribute.length > 0 ? listNewAttribute.attribute.map((att)=>{
+               // Tìm attribute tương ứng trong dataClone để lấy giá trị đã chọn
+               const existingAttr = dataClone?.attributes?.find(attr => attr.attribute_id?.value === att.attribute_id);
+               
                return{
                    attribute_id: {id: att.attribute_id, value: att.attribute_id, label: att.attribute},
                    attribute_value:att.value_ids?.map((value)=>{
+                       // Kiểm tra xem value này có được chọn trong dataClone không
+                       const isSelected = existingAttr?.attribute_value?.some(v => v.attribute_value_id === value.id && v.select);
                        return{
                         attribute_id:value.id,
                         attribute_value_id:value.id,
                         attribute_value:value.name,
                         code:value.code,
+                        select: isSelected || false
                        }
                    }),
                    isFund: !att?.is_required,
@@ -597,7 +603,7 @@ function CreateSubRequest(props) {
            }) : [];
             setListAttribute(convertAttr);
         }
-    }, [statusConfigGruation.isGetListAttribute]);
+    }, [statusConfigGruation.isGetListAttribute, dataClone]);
 
     useEffect(() => { // get data clone
         const {isCloneWork} = statusWork;
