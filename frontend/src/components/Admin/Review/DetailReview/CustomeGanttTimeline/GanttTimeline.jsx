@@ -441,24 +441,53 @@ export const GanttTimeline = ({
         return result;
     }, [start, end, viewType]);
 
-    // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
-    const levelColors = [
-        'rgba(0, 111, 238, 0.6)',
-        'rgba(77, 143, 199, 0.5)',
-        'rgba(0, 95, 175, 0.1)',
-        '#B3CFE7',
+    // Level 0: Category (đậm hơn), Level 1+: Month item, Request, Children
+    const levelStyles = [
+        { background: '#005FAF', color: '#FFFFFF' }, // Level 0
+        { background: '#80AFD7', color: '#FFFFFF' }, // Level 1
+        { background: '#80AFD7', color: '#FFFFFF' }, // Level 2
+        { background: '#80AFD7', color: '#FFFFFF' }, // Level 3+
     ];
 
     const getBackgroundColor = (node) => {
-        const hasFullInfo = node?.task?.assignee;
+        // Kiểm tra nếu startDate > deadlineDate thì hiển thị màu đỏ
+        const startDateObj = node.task?.startDate ? new Date(node.task.startDate) : null;
+        const deadlineDateObj = node.task?.deadlineDate 
+            ? new Date(node.task.deadlineDate.split('/').reverse().join('-'))
+            : (node.task?.endDate ? new Date(node.task.endDate) : null);
         
-        if (hasFullInfo) {
-            if (node?.task?.stateCode === 'approved_request_request') {
-                return 'rgba(0, 205, 102, 0.34)';
-            }
-            return 'rgba(0, 95, 175, 0.1)';
+        const isInvalidDateRange = startDateObj && deadlineDateObj && startDateObj > deadlineDateObj;
+        
+        if (isInvalidDateRange) {
+            return '#EE0000';
         }
-        return (node?.children && node?.children.length > 0) ? levelColors[node?.level] : 'rgba(21, 21, 21, 0.05)';
+        
+        // Level 0: #005FAF
+        if (node.level === 0) {
+            return levelStyles[0].background;
+        }
+        
+        // Level 1, 2, 3+: #80AFD7
+        const levelIndex = node.level >= 3 ? 3 : (node.level || 1);
+        return levelStyles[levelIndex]?.background || '#80AFD7';
+    };
+    
+    const getTextColor = (node) => {
+        // Kiểm tra nếu startDate > deadlineDate thì hiển thị màu trắng
+        const startDateObj = node.task?.startDate ? new Date(node.task.startDate) : null;
+        const deadlineDateObj = node.task?.deadlineDate 
+            ? new Date(node.task.deadlineDate.split('/').reverse().join('-'))
+            : (node.task?.endDate ? new Date(node.task.endDate) : null);
+        
+        const isInvalidDateRange = startDateObj && deadlineDateObj && startDateObj > deadlineDateObj;
+        
+        if (isInvalidDateRange) {
+            return '#FFFFFF';
+        }
+        
+        // Tất cả các level đều dùng màu trắng
+        const levelIndex = node.level >= 3 ? 3 : (node.level || 0);
+        return levelStyles[levelIndex]?.color || '#FFFFFF';
     };
 
     return (
@@ -753,7 +782,7 @@ export const GanttTimeline = ({
                                 style={{ height: `${rowHeight}px`, position: 'relative' }}
                             >
                                 {chunks && chunks.length > 0 ? chunks.map((chunk, i) => {
-                                    // Format dates để hiển thị
+                                    // Format dates để hiển thị (DD/MM)
                                     const formatDate = (dateStr) => {
                                         if (!dateStr) return '';
                                         const d = new Date(dateStr);
@@ -761,20 +790,36 @@ export const GanttTimeline = ({
                                             d.getMonth() + 1,
                                         ).padStart(2, '0')}`;
                                     };
-
+                                    
                                     const startDateText = formatDate(node.task.startDate);
                                     const endDateText = formatDate(node.task.endDate);
                                     const dateRangeText = `${startDateText} - ${endDateText}`;
                                     const dateRangeTextWithDeadline = `${startDateText} - ${
                                         node?.task?.deadlineDate ? node?.task?.deadlineDate :'[--]'
                                     }`;
-                                    const ganttTitle =
+                                    const tooltipText =
                                         node.task.assignee
                                             ? `${node.task.assignee} (${dateRangeTextWithDeadline})`
                                             : dateRangeText;
-
-                                    // Show dates if level >= 2 OR has full info
+                                    
+                                    // Giữ nguyên cách hiển thị text như cũ
                                     const showDates = node.level >= 2 || hasFullInfo;
+                                    const displayText = node.task.assignee || '';
+                                    
+                                    // Lấy màu text
+                                    const taskColor = getTextColor(node);
+                                    const taskBackground = getBackgroundColor(node);
+                                    
+                                    // Padding giữ nguyên logic cũ
+                                    const needsPadding = showDates;
+                                    
+                                    // Xử lý click cho task
+                                    const handleTaskBarClick = (event) => {
+                                        if (canClick) {
+                                            setSelectedTask(node.task);
+                                            setOpenTaskDialog(true);
+                                        }
+                                    };
 
                                     const showProgressBar = (node?.level > 1 || hasFullInfo) &&
                                         node?.task?.stateCode !== 'started' &&
@@ -791,37 +836,33 @@ export const GanttTimeline = ({
                                             data-id={node.task?.id}
                                             data-node-id={node.id}
                                             data-chunk-index={i}
-                                            onClick={() => {
-                                                if (canClick) {
-                                                    setSelectedTask(node.task);
-                                                    setOpenTaskDialog(true);
-                                                }
-                                            }}
+                                            onClick={handleTaskBarClick}
                                             style={{
                                                 left: typeof chunk.left === 'string' ? chunk.left : `${chunk.left}px`,
                                                 width: typeof chunk.width === 'string' ? chunk.width : `${chunk.width}px`,
-                                                background: getBackgroundColor(node),
+                                                background: taskBackground,
                                                 opacity: 1,
                                                 display: 'flex',
                                                 flexDirection: 'row',
                                                 justifyContent: 'flex-start',
                                                 alignItems: 'center',
-                                                padding: showDates
+                                                padding: needsPadding
                                                     ? `${generateClamp(2)} ${generateClamp(8)}`
                                                     : `0 ${generateClamp(8)}`,
                                                 paddingLeft: node.task.isStartedBeforePeriod
                                                     ? '0'
-                                                    : showDates
+                                                    : needsPadding
                                                         ? generateClamp(2)
                                                         : '0',
-                                                fontSize: generateClamp(11),
-                                                lineHeight: showDates ? '1.3' : 'normal',
+                                                fontSize: generateClamp(12),
+                                                lineHeight: '150%',
+                                                fontWeight: 500,
                                                 gap: generateClamp(4),
                                                 cursor: canClick ? 'pointer' : 'default',
                                                 position: 'relative',
                                                 overflow: 'hidden',
                                             }}
-                                            title={ganttTitle}
+                                            title={tooltipText}
                                         >
                                             {/* Progress bar background */}
                                             {showProgressBar && (
@@ -838,22 +879,97 @@ export const GanttTimeline = ({
                                                     }}
                                                 />
                                             )}
+                                            
+                                            {/* Icon cho task bắt đầu trước kỳ */}
+                                            {node.task.isStartedBeforePeriod && (
+                                                <svg 
+                                                    width="14" 
+                                                    height="14" 
+                                                    viewBox="0 0 14 14" 
+                                                    fill="none"
+                                                    style={{ 
+                                                        flexShrink: 0
+                                                    }}
+                                                    title="Task đã bắt đầu từ trước kỳ kế hoạch"
+                                                >
+                                                    <path 
+                                                        d="M2 7L12 7M12 7L8 3M12 7L8 11" 
+                                                        stroke={taskColor}
+                                                        strokeWidth="2" 
+                                                        strokeLinecap="round" 
+                                                        strokeLinejoin="round"
+                                                    />
+                                                </svg>
+                                            )}
+                                            
+                                            {/* Avatar icon trước công việc */}
+                                            {(() => {
+                                                const user = node.task?.user_id || node.task?.requestData?.user;
+                                                // Kiểm tra user có tồn tại và có id hợp lệ (không phải 0)
+                                                const isValidUser = user && user.id && user.id !== 0;
+                                                
+                                                if (isValidUser) {
+                                                    const userAvatar = user.avatar || user.avatar_url || '';
+                                                    const userName = user.name || '';
+                                                    
+                                                    if (userAvatar && userAvatar !== null) {
+                                                        return (
+                                                            <img 
+                                                                src={userAvatar} 
+                                                                alt={userName}
+                                                                style={{
+                                                                    width: '16px',
+                                                                    height: '16px',
+                                                                    borderRadius: '50%',
+                                                                    objectFit: 'cover',
+                                                                    flexShrink: 0,
+                                                                    display: 'block',
+                                                                    visibility: 'visible',
+                                                                    opacity: 1,
+                                                                    marginLeft: '8px'
+                                                                }}
+                                                            />
+                                                        );
+                                                    } else if (userName) {
+                                                        return (
+                                                            <div style={{
+                                                                width: '16px',
+                                                                height: '16px',
+                                                                borderRadius: '50%',
+                                                                background: taskBackground === '#EE0000' ? '#FFFFFF' : '#005FAF',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                color: taskBackground === '#EE0000' ? '#EE0000' : '#FFFFFF',
+                                                                fontSize: '10px',
+                                                                fontWeight: 500,
+                                                                flexShrink: 0,
+                                                                marginLeft: '8px'
+                                                            }}>
+                                                                {userName.charAt(0).toUpperCase()}
+                                                            </div>
+                                                        );
+                                                    }
+                                                }
+                                                return null;
+                                            })()}
 
                                             <div
                                                 style={{
-                                                    fontWeight: 400,
+                                                    fontWeight: 500,
                                                     whiteSpace: 'nowrap',
                                                     overflow: 'hidden',
                                                     textOverflow: 'ellipsis',
                                                     fontSize: generateClamp(12),
+                                                    lineHeight: '150%',
                                                     flex: 1,
-                                                    color: '#515E71',
-                                                    marginLeft: generateClamp(13),
+                                                    color: taskColor,
+                                                    marginLeft: generateClamp(4),
                                                     position: 'relative',
                                                     zIndex: 1,
                                                 }}
                                             >
-                                                {node.task.assignee}
+                                                {displayText}
                                             </div>
                                         </div>
                                     );
