@@ -118,6 +118,10 @@ class KPIAssessmentMonthMain(models.Model):
         return employee_reports
 
     def check_create(self, department_id, report_period_id, name, code):
+        report_period = self.env['kpi.masterdata.report.period'].browse(
+            report_period_id)
+        if not report_period.exists():
+            raise ValidationError('Không tồn tại bản ghi Kỳ báo cáo!')
         exist_record = self.search([('department_id', '=', department_id),
                                     ('report_period_id', '=',
                                      report_period_id)], limit=1)
@@ -160,7 +164,7 @@ class KPIAssessmentMonthMain(models.Model):
                 })
                 assessment_round_config = self.env[
                     'kpi.masterdata.assessment.round'].search(
-                    [('department_id', '=', department_id)],
+                    [('department_id', '=', department_id), ('monthly_period_id', '=', report_period.monthly_period_id.id)],
                     order='sequence ASC')
                 if not assessment_round_config:
                     raise ValidationError(
