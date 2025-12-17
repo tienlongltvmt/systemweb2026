@@ -264,6 +264,7 @@ const TableMapping = props => {
                 isLoading={isLoading}
                 checkboxHeaderWidth="56px"
                 checkboxHeaderAlign="center"
+                disableAutoHeight={true}
             />
     );
 };
