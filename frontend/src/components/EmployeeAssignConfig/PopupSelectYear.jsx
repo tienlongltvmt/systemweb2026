@@ -238,6 +238,15 @@ export default function PopupSelectYear(props) {
                 if (yearlyPeriodId) {
                     queryParams.append('yearly_period_id', String(yearlyPeriodId));
                 }
+
+                const planCode = plan?.data?.code || '';
+                const termCode = term?.data?.code || '';
+                if (planCode) {
+                    queryParams.append('plan_code', planCode);
+                }
+                if (termCode) {
+                    queryParams.append('term_code', termCode);
+                }
                 
                 // Đóng popup
                 handleCloseDialog();
@@ -478,6 +487,16 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
                         
+                        // Thêm plan_code và term_code để generate version code
+                        const planCode = savedFormData.plan?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
+                        }
+                        
                         // Đóng popup chính
                         handleCloseDialog();
                         // Redirect đến màn tạo mới với các query params
@@ -534,6 +553,15 @@ export default function PopupSelectYear(props) {
                         }
                         if (yearlyPeriodId) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                        }
+
+                        const planCode = savedFormData.term?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
                         }
                         
                         // Đóng popup chính
