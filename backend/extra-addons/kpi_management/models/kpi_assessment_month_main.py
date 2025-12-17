@@ -122,12 +122,17 @@ class KPIAssessmentMonthMain(models.Model):
             report_period_id)
         if not report_period.exists():
             raise ValidationError('Không tồn tại bản ghi Kỳ báo cáo!')
+        department = self.env['hr.department'].browse(department_id)
+        if not department.exists():
+            raise ValidationError('Không tồn tại bản ghi đơn vị!')
         exist_record = self.search([('department_id', '=', department_id),
                                     ('report_period_id', '=',
                                      report_period_id)], limit=1)
         if not exist_record:
-            child_departments = self.env['hr.department'].search(
-                [('id', 'child_of', department_id)])
+            child_department_domain = [('id', 'child_of', department_id)]
+            if department.org_level == 3:
+                child_department_domain.append(('id', '!=', department_id))
+            child_departments = self.env['hr.department'].search(child_department_domain)
             approved_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(
