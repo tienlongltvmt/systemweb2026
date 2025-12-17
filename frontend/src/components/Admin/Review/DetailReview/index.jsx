@@ -921,9 +921,7 @@ export default function DetailReview() {
     };
 
     const navigateToTaskDetail = (taskId) => {
-        history.push({
-            pathname: `${PATH_ROUTE.detailRequestNew}/${taskId}`
-        });
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${taskId}`, '_blank');
     };
 
     return (
