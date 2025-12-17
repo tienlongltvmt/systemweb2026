@@ -241,7 +241,7 @@ export const GanttTimeline = ({
     }, [viewType, days.length, days]);
 
     // --- Hàm chia task thành các chunk ---
-    const getTaskChunks = (node) => {
+    const getTaskChunks = (node, nodeIndex, allFlatNodes) => {
         const { task } = node;
         if (!task) return [];
         
@@ -254,6 +254,35 @@ export const GanttTimeline = ({
         
         if (isNaN(taskStart.getTime()) || isNaN(taskEnd.getTime())) return [];
         if (taskEnd < start || taskStart > end) return [];
+        
+        // Nếu là group node (có children), kiểm tra xem có children nào được hiển thị trong flatNodes không
+        if (node.type === 'group') {
+            // Tìm tất cả children của node này trong flatNodes (những node có level lớn hơn và đến trước node tiếp theo cùng level)
+            const childrenInFlat = [];
+            for (let i = nodeIndex + 1; i < allFlatNodes.length; i++) {
+                const nextNode = allFlatNodes[i];
+                if (nextNode.level <= node.level) break; // Hết children
+                if (nextNode.level === node.level + 1) {
+                    childrenInFlat.push(nextNode);
+                }
+            }
+            
+            // Kiểm tra xem có children nào có chart không (bằng cách kiểm tra đệ quy)
+            const hasVisibleChildren = childrenInFlat.some(child => {
+                if (child.type === 'group') {
+                    // Nếu child cũng là group, kiểm tra xem nó có descendants không
+                    const childIndex = allFlatNodes.indexOf(child);
+                    const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
+                    return childChunks && childChunks.length > 0;
+                } else {
+                    // Nếu là task node, kiểm tra xem nó có chart không
+                    return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
+                }
+            });
+            
+            // Nếu không có children nào có chart, không hiển thị chart cover
+            if (!hasVisibleChildren) return [];
+        }
 
         const effectiveStart = taskStart < start ? start : taskStart;
         const effectiveEnd = taskEnd > end ? end : taskEnd;
@@ -713,11 +742,9 @@ export const GanttTimeline = ({
                 {/* Rows with tasks */}
                 <div style={{ position: 'relative', zIndex: 1, paddingTop: '6px' }}>
                     {flatNodes.map((node, nodeIndex) => {
-                        const chunks = getTaskChunks(node);
+                        const chunks = getTaskChunks(node, nodeIndex, flatNodes);
                         const hasFullInfo = node?.task?.assignee;
                         const canClick = !staffValue.value && (node?.task?.canCheckDetail || hasFullInfo);
-                        
-                        console.log(`Gantt[${nodeIndex}] ID:${node.id} Level:${node.level} Chunks:${chunks?.length || 0}`);
                         
                         return (
                             <div

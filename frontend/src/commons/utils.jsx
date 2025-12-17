@@ -1678,8 +1678,8 @@ const SPECIAL_MENU_MAP = {
     '/request/assign-config': ['/request/create-personal-kpi-evaluation'],
     '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation'],
     '/request/objective-config': ['/request/objective-view-detail', '/request/create-objective-config'],
-    '/request/work-report-list': ['/request/department-report', '/request/personal-report'],
-    '/request/request-assign-config': ['/request/create-request-assign', '/request/personal-report'],
+    '/request/work-report-list': ['/request/department-report', '/request/personal-report', '/request/department-performance-report', '/request/personal-performance-report'],
+    '/request/request-assign-config': ['/request/create-request-assign'],
     '/request/request-kpi-assessment': ['/request/kpi-review'],
     
 };
