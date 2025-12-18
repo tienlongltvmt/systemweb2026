@@ -360,8 +360,8 @@ export default function ViewWork(props) {
                                     },
                                     {
                                         label: t('nguoi_yeu_cau'),
-                                        value: dataDetail?.item_create_uid?.name,
-                                        visible: !!dataDetail?.item_create_uid?.name,
+                                        value: dataDetail?.request_create_uid?.name,
+                                        visible: !!dataDetail?.request_create_uid?.name,
                                     },
                                     {
                                         label: 'Số lượng',
@@ -401,8 +401,8 @@ export default function ViewWork(props) {
                                     },
                                     {
                                         label: t('nguoi_yeu_cau'),
-                                        value: dataDetail?.item_create_uid?.name,
-                                        visible: !!dataDetail?.item_create_uid?.name,
+                                        value: dataDetail?.request_create_uid?.name,
+                                        visible: !!dataDetail?.request_create_uid?.name,
                                     },
                                 ]}
                             />
