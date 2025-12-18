@@ -102,7 +102,7 @@ class KPIAssessmentMonthMain(models.Model):
             ('report_period_id', '=', report_period_id),
             ('report_type', '=', 'department'),
             ('department_id', 'in', child_department_ids),
-            ('state', '=', 'approve')]
+            ('state', 'in', ['approve', 'sent'])]
         child_departments_reports = self.env['kpi.report.month.main'].search(
             domain)
         return child_departments_reports
@@ -133,7 +133,7 @@ class KPIAssessmentMonthMain(models.Model):
             if department.org_level == 3:
                 child_department_domain.append(('id', '!=', department_id))
             child_departments = self.env['hr.department'].search(child_department_domain)
-            approved_report_count = 0
+            valid_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(
                 child_departments.ids, report_period_id)
@@ -145,16 +145,19 @@ class KPIAssessmentMonthMain(models.Model):
                     'report_id': 0,
                     'report_state': '',
                 }
+                # SUAP-2268
+                # ưu tiên lấy BC hiệu lực, nếu ko có thì lấy BC đang chờ duyệt
                 for department_report in child_departments_reports:
                     if child_department.id == department_report.department_id.id:
                         department_data['report_id'] = department_report.id
                         department_data[
                             'report_state'] = department_report.state
                         if department_report.state == 'approve':
-                            approved_report_count += 1
-                        break
+                            break
+                if department_data['report_state'] in ['approve', 'sent']:
+                    valid_report_count += 1
                 child_departments_reports_summary.append(department_data)
-            if approved_report_count < len(child_departments):
+            if valid_report_count < len(child_departments):
                 data = {
                     'case': 3,
                     'case_type': 'error',
