@@ -277,12 +277,33 @@ export default function WorkReportList() {
                         return;
                     }
 
+                    // Chuẩn bị formData giống format từ PopupCreateWorkReport để đảm bảo đồng nhất
                     const formData = {
                         report_type: reportType,
-                        report_period_id: row.report_period_id?.id,
-                        employee_id: row.employee_id?.id,
-                        department_id: row.department_id?.id
+                        report_type_label: reportType === 'personal' ? 'Cá nhân' : 'Đơn vị',
+                        report_period_id: Number(row.report_period_id?.id),
+                        report_period_name: row.report_period_id?.description || row.report_period_id?.name || null,
+                        report_period_start_date: row.report_period_id?.start_date || null,
+                        report_period_to_date: row.report_period_id?.to_date || null,
+                        yearly_period_id: Number(row.yearly_period_id?.id),
+                        yearly_period_year: row.yearly_period_id?.year || null,
+                        monthly_period_id: Number(row.monthly_period_id?.id),
+                        monthly_period_name: row.monthly_period_id?.description || row.monthly_period_id?.name || null,
                     };
+
+                    // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
+                    if (reportType === 'department' && row.department_id) {
+                        formData.department_id = Number(row.department_id.id);
+                        formData.department_name = row.department_id.name || '';
+                        formData.department_code = row.department_id.code || '';
+                    }
+
+                    // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"
+                    if (reportType === 'personal' && row.employee_id) {
+                        formData.employee_id = Number(row.employee_id.id);
+                        formData.employee_name = row.employee_id.name || '';
+                        formData.employee_code = row.employee_id.code || '';
+                    }
 
                     const reportData = {
                         formData: formData,
