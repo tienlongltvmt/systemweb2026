@@ -1130,6 +1130,8 @@ class KpiPlanMonthMain(models.Model):
             'deadline_date': request.deadline_date or '',
             'name_request': request.name_request or '',
             'default_impact': request.default_impact,
+            'actual_performance': request.actual_performance,
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'bas_limit_time': request.get_bas_limit_time_format(),
             'project_id': {
                 'id': request.project_id.id or 0,
