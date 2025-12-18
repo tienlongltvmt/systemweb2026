@@ -460,7 +460,7 @@ export default function KpiList() {
             : '';
 
         // Lấy tên đơn vị từ dialog
-        const departmentName = data?.unit?.label || data?.unit?.data?.name || '';
+        const departmentName = data?.unit?.data?.name || '';
         // Lấy mã đơn vị từ dialog
         const departmentCode = data?.unit?.data?.code || '';
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
