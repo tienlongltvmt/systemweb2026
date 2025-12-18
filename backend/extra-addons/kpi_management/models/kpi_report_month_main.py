@@ -162,6 +162,7 @@ class KPIReportMonthMain(models.Model):
                 kpi_management_percent = 25
             data = {
                 'case': 3,
+                'approver_ids': employee.parent_id.user_id.ids,
                 'kpi_assign_target_id': assign_target.id,
                 'kpi_assign_target_data': {
                     'name': assign_target.name or '',
@@ -364,6 +365,7 @@ class KPIReportMonthMain(models.Model):
             data = {
                 'case': 3,
                 'case_type': case_type,
+                'approver_ids': department.manager_id.parent_id.user_id.ids,
                 'employee_reports_summary': employee_reports_summary,
                 'child_department_report_summary': child_department_report_summary,
                 'kpi_personal_percent': 0,
@@ -794,6 +796,12 @@ class KPIReportMonthMain(models.Model):
 
         objective_month_item_data = {}  # cache objective item data
         prev_period_requests = []
+        approver_ids = []
+        if self.employee_id and self.employee_id.parent_id and self.employee_id.parent_id.user_id:
+            approver_ids.append(self.employee_id.parent_id.user_id.id)
+        if self.department_id and self.department_id.manager_id and self.department_id.manager_id.user_id:
+            approver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+        data['approver_ids'] = approver_ids
         current_period_requests = []
         next_period_requests = []
         for request_item in self.request_item_ids:
