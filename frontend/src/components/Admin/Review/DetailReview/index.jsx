@@ -421,10 +421,7 @@ export default function DetailReview() {
                                     : fallbackEndDate,
                         };
                     });
-                    console.log('OKKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
-                           console.log('OKKKK1', requestAssignDetail);
-                           console.log('OKKKK2', mergedData);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
                         newExpandedState[category.obj_month_item_id] = true;
