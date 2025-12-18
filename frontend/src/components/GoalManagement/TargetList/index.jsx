@@ -546,32 +546,53 @@ export default function TargetList() {
                     };
 
                     const callback = (responseData) => {
-                        if (responseData.case === 3) {
-                            const serviceIdStr = service_ids.map(service => service.id).join(',');
-                            const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriod?.id}_${department_id}`;
-                            
-                            try {
-                                localStorage.removeItem(draftKey);
-                            } catch (error) {
-                                console.error('Error clearing draft:', error);
-                            }
-                            
-                            history.push({
-                                pathname: `${PATH_ROUTE.createTarget}/null`,
-                                search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriod?.id}&department_id=${department_id}`,
-                                state: {
-                                    componentType: COMPONENT_TYPE.CREATE,
-                                    departmentInfo: {
-                                        department_id,
-                                        department_name,
-                                        department_code,
-                                        yearly_period_year: nextYearlyPeriod?.year,
-                                        yearly_period_description: nextYearlyPeriod?.description,
+                        let caseCheck = responseData.case;
+                        const serviceIdStr = service_ids.map(service => service.id).join(',');
+                        const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriod?.id}_${department_id}`;
+
+                        switch(caseCheck){
+                            case 1:
+                                setOpenConfirmModal1(true);
+                                setIdEdit(responseData.record_id.id);
+                                setParamUrlEdit({
+                                    service_ids: service_ids.map(service => service.id),
+                                    yearly_period_id: nextYearlyPeriod?.id,
+                                    department_id,
+                                    department_name,
+                                    department_code,
+                                    yearly_period_year: nextYearlyPeriod?.year,
+                                    yearly_period_description: nextYearlyPeriod?.description,
+                                })
+                                break;
+                            case 2:
+                                setExistingObjectiveData(responseData.current_version_data || null);
+                                setOpenConfirmModal2(true);
+                                break;
+                            case 3:
+                                try {
+                                    localStorage.removeItem(draftKey);
+                                } catch (error) {
+                                    console.error('Error clearing draft:', error);
+                                }
+                                
+                                history.push({
+                                    pathname: `${PATH_ROUTE.createTarget}/null`,
+                                    search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriod?.id}&department_id=${department_id}`,
+                                    state: {
+                                        componentType: COMPONENT_TYPE.CREATE,
+                                        departmentInfo: {
+                                            department_id,
+                                            department_name,
+                                            department_code,
+                                            yearly_period_year: nextYearlyPeriod?.year,
+                                            yearly_period_description: nextYearlyPeriod?.description,
+                                        },
                                     },
-                                },
-                            });
-                        } else {
-                            toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
+                                });
+                                break;
+                            default:
+                                toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
+                                break;
                         }
                     };
 
