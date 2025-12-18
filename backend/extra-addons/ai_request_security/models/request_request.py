@@ -61,6 +61,13 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
 
@@ -159,6 +166,13 @@ workflow_request = {
                 'required': [
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
                     'request._is_allow_adjust()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -574,6 +588,13 @@ non_workflow_request = {
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
         'doing': {
@@ -688,6 +709,13 @@ non_workflow_request = {
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
+            }
         },
         'waiting_done': {
             'confirm_done': {
@@ -859,8 +887,16 @@ non_workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
+
         'cancelled': {
         }
     },
@@ -890,6 +926,13 @@ task_or_service_desk_root_request = {
                 'label': 'Bổ sung File đính kèm',
                 'required': [
                     'request._is_create_uid()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -1197,10 +1240,17 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            if button_key == 'update_progress' and self.status not in ('started', 'doing'):
-                continue
+                # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
+                continue
+
+            button_config = request_type_config.get(button_key)
+
+            if not button_config:
+                # filter_buttons.append(button)
                 continue
 
             # only_doing = (
@@ -1210,14 +1260,9 @@ class RequestRequest(models.Model):
             #     'flag_reject',  # Từ chối
             # )
             #
-            # # Nhóm duyệt/từ chối: chỉ hiển thị ở trạng thái Đang thực hiện
+            # # CHỈ hiển thị ở trạng thái Đang thực hiện
             # if button_key in only_doing and self.status != 'doing':
             #     continue
-            button_config = request_type_config.get(button_key)
-
-            if not button_config:
-                # filter_buttons.append(button)
-                continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':
