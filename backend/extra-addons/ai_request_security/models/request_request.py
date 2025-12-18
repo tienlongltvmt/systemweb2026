@@ -61,6 +61,13 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
 
@@ -159,6 +166,13 @@ workflow_request = {
                 'required': [
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
                     'request._is_allow_adjust()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -891,6 +905,13 @@ task_or_service_desk_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
         'doing': {
@@ -921,6 +942,13 @@ task_or_service_desk_root_request = {
                 'label': 'Bổ sung File đính kèm',
                 'required': [
                     'request._is_create_uid()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -1020,7 +1048,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()
@@ -1181,14 +1209,6 @@ class RequestRequest(models.Model):
                 'MESSAGE': 'Config for request not found!'
             }
 
-        only_doing = (
-            'action_refuse_request_request',
-            'action_approved_request_request',
-            'action_execute_done',
-            'action_reject',
-            'action_reject_approve',
-        )
-
         old_button_approved = False
         filter_buttons = []
         is_last_request = self._is_last_approval_request()
@@ -1205,13 +1225,18 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # ẩn nút cập nhật tiến độ
-            if button_key == 'update_progress' and self.status not in ('started', 'doing'):
+            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
                 continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
 
+            button_config = request_type_config.get(button_key)
+
+            if not button_config:
+                # filter_buttons.append(button)
+                continue
             button_config = request_type_config.get(button_key)
 
             if not button_config:
@@ -1305,7 +1330,8 @@ class RequestRequest(models.Model):
         if isinstance(actions, str):
             actions = [actions]
         allowed_actions = self._get_allowed_actions()
-        if (self.status in ['started', 'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
+        if (self.status in ['started',
+                            'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
             allowed_actions.extend(['action_done', 'action_execute_done', 'start_request', 'start_request_receipt'])
         return any([action in allowed_actions for action in actions])
 
