@@ -21,6 +21,7 @@ export const columns = (
         minWidth: 150,
         isClickRow: false,
         render: (row) => {
+            console.log(row, 'row');
             const handleEdit = (event) => {
                 handleClickEdit(event.id);
             };
@@ -92,7 +93,11 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.code}</Box>;
+            const yearlyCode = row?.yearly_period_id?.code || '';
+            const monthlyCode = row?.monthly_period_id?.code || '';
+            const lastTwoDigits = monthlyCode.slice(-2);
+            const displayCode = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : row?.code;
+            return <Box>{displayCode}</Box>;
         },
     },
 
