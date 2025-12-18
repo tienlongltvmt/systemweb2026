@@ -336,9 +336,20 @@ export default function DetailReview() {
             );
 
             if (targetObjMonthItem) {
-                const targetRequest = targetObjMonthItem.requests.find(
+                let targetRequest = targetObjMonthItem.requests.find(
                     request => request.id === requestIdToMatch,
                 );
+
+                if (!targetRequest) {
+                    for (const parentRequest of targetObjMonthItem.requests) {
+                        if (parentRequest.children && Array.isArray(parentRequest.children)) {
+                            targetRequest = parentRequest.children.find(
+                                child => child.id === requestIdToMatch,
+                            );
+                            if (targetRequest) break;
+                        }
+                    }
+                }
 
                 if (targetRequest) {
                     targetRequest.taskId = item.id;
@@ -410,7 +421,10 @@ export default function DetailReview() {
                                     : fallbackEndDate,
                         };
                     });
+                    console.log('OKKKK', mapData);
                     const mergedData = mergeData(mapData, requestAssignDetail);
+                           console.log('OKKKK1', requestAssignDetail);
+                           console.log('OKKKK2', mergedData);
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
                         newExpandedState[category.obj_month_item_id] = true;
