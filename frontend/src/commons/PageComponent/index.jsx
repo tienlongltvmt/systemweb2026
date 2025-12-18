@@ -128,14 +128,11 @@ function PageComponent(props) {
                                 </Box>
                             )}
                             <Box
-                                // height={heightPageContent || heightPageContentCal}
                                 px={paddingLeftRight ? 0 : 3}
                                 className={clsx(classes.componentPage,{[classContent]:!!classContent})}
                                 sx={{ overflow: noScroll ? 'hidden' : 'auto' }}
                             >
-                                <PageContentContext.Provider
-                                    value={{ height: heightPageContent || heightPageContentCal }}
-                                >
+                                <PageContentContext.Provider value={{}}>
                                     {children}
                                 </PageContentContext.Provider>
                             </Box>
