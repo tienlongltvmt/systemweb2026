@@ -1063,7 +1063,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()
@@ -1240,22 +1240,11 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+                # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
             if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
-                continue
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
-                continue
-
-            button_config = request_type_config.get(button_key)
-
-            if not button_config:
-                # filter_buttons.append(button)
-                continue
-            button_config = request_type_config.get(button_key)
-
-            if not button_config:
-                # filter_buttons.append(button)
                 continue
 
             # only_doing = (
@@ -1265,9 +1254,14 @@ class RequestRequest(models.Model):
             #     'flag_reject',  # Từ chối
             # )
             #
-            # # CHỈ hiển thị ở trạng thái Đang thực hiện
+            # # Nhóm duyệt/từ chối: chỉ hiển thị ở trạng thái Đang thực hiện
             # if button_key in only_doing and self.status != 'doing':
             #     continue
+            button_config = request_type_config.get(button_key)
+
+            if not button_config:
+                # filter_buttons.append(button)
+                continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':
@@ -1345,8 +1339,7 @@ class RequestRequest(models.Model):
         if isinstance(actions, str):
             actions = [actions]
         allowed_actions = self._get_allowed_actions()
-        if (self.status in ['started',
-                            'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
+        if (self.status in ['started', 'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
             allowed_actions.extend(['action_done', 'action_execute_done', 'start_request', 'start_request_receipt'])
         return any([action in allowed_actions for action in actions])
 
