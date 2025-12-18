@@ -1080,6 +1080,19 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def _get_request_summary_data(self, request):
+        create_uid = request.s_user_id if request.s_user_id else request.create_uid
+        if request.partner_department_id:
+            author_department_id = {
+                "id": request.partner_department_id.id or 0,
+                "name": request.partner_department_id.name or '',
+                "code": request.partner_department_id.code or '',
+            }
+        else:
+            author_department_id = {
+                "id": request.author_department_id.id or 0,
+                "name": request.author_department_id.name or '',
+                "code": request.author_department_id.code or '',
+            }
         return {
             'id': request.id,
             'name': request.name or '',
@@ -1133,5 +1146,18 @@ class KpiPlanMonthMain(models.Model):
                 'id': request.counter_unit_id.id or 0,
                 'name': request.counter_unit_id.name or '',
                 'code': request.counter_unit_id.code or ''
+            },
+            "author_department_id": author_department_id,
+            "request_create_uid": {
+                "id": create_uid.id,
+                "name": create_uid.name or '',
+                "avatar": create_uid.get_avatar_url(),
+                "login": create_uid.login,
+                "email": create_uid.email or '',
+                'user_department_id': {
+                    'id': create_uid.current_department_id.id,
+                    'name': create_uid.current_department_id.name,
+                    'code': create_uid.current_department_id.code or '',
+                }
             },
         }
