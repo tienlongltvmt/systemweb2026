@@ -908,9 +908,9 @@ task_or_service_desk_root_request = {
         'start': {
             'start_request_receipt': {
                 'key': 'start_request_receipt',
-                'label': 'Bat dau thuc hien',
+                'label': 'Tiếp nhận',
                 'required': [
-                    'request._is_create_uid()'
+                    'request._is_assign_user()'
                 ]
             },
             'adjust_sla': {
@@ -928,6 +928,25 @@ task_or_service_desk_root_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'action_refuse': {
+                'key': 'action_refuse',
+                'label': 'Tu choi',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': []
+            },
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
@@ -941,10 +960,32 @@ task_or_service_desk_root_request = {
                 'key': 'action_cancel',
                 'label': 'Huy',
                 'required': [
-                    'request._is_create_uid()',
+                    'request._is_assign_user()',
                     'request.check_cancellable()'
                 ]
 
+            },
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Thuc hien',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reject': {
+                'key': 'action_reject',
+                'label': 'Tra lai',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '((self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
             },
             'add_request': {
                 'key': 'add_request',
@@ -967,6 +1008,27 @@ task_or_service_desk_root_request = {
                 ]
             }
         },
+        'waiting_done': {
+            'confirm_done': {
+                'key': 'confirm_done',
+                'label': 'Xac nhan hoan thanh',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'reject_done': {
+                'key': 'reject_done',
+                'label': 'Tu choi xac nhan',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Them cong viec',
+                'required': []
+            }
+        },
         'closed': {
             'department_reviews': {
                 'key': 'department_reviews',
@@ -975,11 +1037,62 @@ task_or_service_desk_root_request = {
                     'request.is_rating_department()'
                 ]
             },
+            'personal_reviews': {
+                'key': 'personal_reviews',
+                'label': 'Danh gia',
+                'required': [
+                    'request.is_rating_personal()'
+                ]
+            },
             'invite_rating': {
                 'key': 'invite_rating',
                 'label': 'Moi danh gia',
                 'required': [
                     'request._is_create_uid()'
+                ]
+            }
+        },
+        'refuse_done': {
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Thuc hien',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reject': {
+                'key': 'action_reject',
+                'label': 'Tra lai',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Them cong viec',
+                'required': []
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
+            },
+            'adjust_sla': {
+                'key': 'adjust_sla',
+                'label': 'Điều chỉnh SLA',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
+                    'request._is_allow_adjust()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
