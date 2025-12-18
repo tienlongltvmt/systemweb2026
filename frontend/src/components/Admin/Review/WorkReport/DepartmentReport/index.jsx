@@ -49,6 +49,14 @@ const TABLE_HEADERS = [
         hasInput: false,
     },
     {
+        key: 'complete_date',
+        label: 'Ngày hoàn thành thực tế',
+        width: '183px',
+        align: 'left',
+        dataKey: 'complete_date',
+        hasInput: false
+    },
+    {
         key: 'result',
         label: 'Kết quả cần đạt được',
         width: '178px',
@@ -196,6 +204,7 @@ export default function DepartmentReport() {
                     code: request?.name,
                     assignee: request?.user_id?.name || '',
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -266,6 +275,7 @@ export default function DepartmentReport() {
                     code: request?.name || request?.name_request || '',
                     assignee: request?.user_id?.name || '',
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
