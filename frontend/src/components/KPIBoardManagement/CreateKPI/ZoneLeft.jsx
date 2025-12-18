@@ -184,7 +184,7 @@ const ZoneLeft = forwardRef((props, ref) => {
     // Theo dõi thay đổi của kpi_data
     const kpiDataValues = useWatch({ control, name: 'kpi_data' });
 
-    const dynamicListHeight = useDynamicTaskListHeight({
+    const calculatedHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
         pageTitleHeight: 209, // phần Header page
         searchHeight: 60, // thanh search trong Mainleft
@@ -193,6 +193,25 @@ const ZoneLeft = forwardRef((props, ref) => {
         padding: 70, // tổng padding/margin dọc
         // minHeight: 200,
     });
+
+    // Trên laptop (< 1920px) thì set cố định 560px
+    const [dynamicListHeight, setDynamicListHeight] = useState(() => {
+        return window.innerWidth < 1920 ? 560 : calculatedHeight;
+    });
+
+    // Update khi resize hoặc calculatedHeight thay đổi
+    useEffect(() => {
+        const updateHeight = () => {
+            setDynamicListHeight(window.innerWidth < 1920 ? 560 : calculatedHeight);
+        };
+        
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => {
+            window.removeEventListener('resize', updateHeight);
+        };
+    }, [calculatedHeight]);
 
 
     // Cập nhật form values khi objectivesData thay đổi
@@ -879,27 +898,27 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             </Grid>
 
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
-                                                                                <NumberInputField
-                                                                                    control={control}
-                                                                                    name={`kpi_data.${kpiId}.weight`}
-                                                                                    type='number'
-                                                                                    center
-                                                                                    disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                    error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
-                                                                                    placeholder=''
-                                                                                />
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpiId}.weight`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
                                                                             </Grid>
 
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
-                                                                                <NumberInputField
-                                                                                    control={control}
-                                                                                    name={`kpi_data.${kpiId}.value`}
-                                                                                    type='number'
-                                                                                    center
-                                                                                    disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
-                                                                                    error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
-                                                                                    placeholder=''
-                                                                                />
+                                                                            <NumberInputField
+                                                                                control={control}
+                                                                                name={`kpi_data.${kpiId}.value`}
+                                                                                type='number'
+                                                                                center
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
+                                                                                placeholder=''
+                                                                            />
                                                                             </Grid>
                                                                         </Grid>
                                                                     </Grid>

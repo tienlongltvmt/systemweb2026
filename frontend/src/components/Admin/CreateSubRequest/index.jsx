@@ -245,6 +245,7 @@ const CreateSubRequestComponent = (props) => {
     const [isCheckedDepartment, setIsCheckedDepartment] = React.useState(false);
     const [isPrivate, setIsPrivate] = React.useState(false);
     const [defaultDate, setDefaultDate] = useState(new Date());
+    const [isCategoryInitialized, setIsCategoryInitialized] = useState(false);
 
     const listTemplate = getTemplate('sub-request') || [];
 
@@ -265,7 +266,7 @@ const CreateSubRequestComponent = (props) => {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Giao việc', path: PATH_ROUTE.dashboard },
                 { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
             ])
@@ -639,14 +640,25 @@ const CreateSubRequestComponent = (props) => {
         setValue('isUnitCode', false);
     }, []);
 
-    // useEffect(() => {
-    //     if (!_.isEmpty(listConvertDataSearchCategory) && listConvertDataSearchCategory.length === 1){
-    //         if (String(listConvertDataSearchCategory[0].value) !== String(getValues('category_id')?.value)) {
-    //             setValue('category_id',listConvertDataSearchCategory[0])
-    //             handleChangeCategory(listConvertDataSearchCategory[0])
-    //         }
-    //     }
-    // }, [listCategory])
+    useEffect(() => {
+        if (isCategoryInitialized || _.isEmpty(listConvertDataSearchCategory)) return;
+        
+        const currentCategoryId = getValues('category_id')?.value;
+        
+        if (currentCategoryId) {
+            const matchedCategory = listConvertDataSearchCategory.find(
+                (item) => String(item.value) === String(currentCategoryId)
+            );
+            if (matchedCategory) {
+                handleChangeCategory(matchedCategory);
+                setIsCategoryInitialized(true);
+            }
+        } else if (listConvertDataSearchCategory.length === 1) {
+            setValue('category_id', listConvertDataSearchCategory[0]);
+            handleChangeCategory(listConvertDataSearchCategory[0]);
+            setIsCategoryInitialized(true);
+        }
+    }, [listConvertDataSearchCategory, isCategoryInitialized]);
 
     const handlePlanned = (e) => {
         setValue('isPlanned', !isPlanned);
@@ -702,6 +714,33 @@ const CreateSubRequestComponent = (props) => {
     };
 
     const handleGoBackParentPage = () => {
+        // Kiểm tra từ detailReview sang
+        if (state?.fromDetailReview && state?.backUrl) {
+            history.push(state.backUrl);
+            return;
+        }
+        
+        // Kiểm tra từ màn kế hoạch sang (pageRoot === 'create-plan-config')
+        if (state?.pageRoot === 'create-plan-config' && state?.backUrl) {
+            // Parse backUrl để lấy pathname và search
+            const urlParts = state.backUrl.split('?');
+            const pathname = urlParts[0];
+            const search = urlParts[1] ? `?${urlParts[1]}` : '';
+            
+            // Navigate về với state để giữ đúng componentType
+            history.push({
+                pathname: pathname,
+                search: search,
+                state: {
+                    componentType: state.componentType, // Giữ nguyên componentType từ khi sang
+                    pageRoot: state.pageRoot,
+                    planId: state.planId,
+                }
+            });
+            return;
+        }
+        
+        // Nếu không có backUrl thì quay về detail của request cha
         history.push(`${PATH_ROUTE.detailRequestNew}/${id}`);
     };
 
@@ -959,9 +998,16 @@ const CreateSubRequestComponent = (props) => {
     }, [dataSearch]);
 
     useEffect(() => {
-        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
-        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
-    }, [sla_normal, performance_standard]);
+        if (sla_normal && performance_standard) {
+            setValue('sla_normal', `${sla_normal}h`);
+            setValue('performance_standard', `${performance_standard}h`);
+            setValue('counter_unit', counter_unit?.name || '');
+        } else {
+            setValue('sla_normal', '');
+            setValue('performance_standard', '');
+            setValue('counter_unit', '');
+        }
+    }, [sla_normal, performance_standard, counter_unit]);
 
     const handleChangeCategoryComponent = (e) => {
         handleChangeCategory(e);

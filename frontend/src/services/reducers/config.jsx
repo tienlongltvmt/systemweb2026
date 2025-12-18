@@ -172,6 +172,10 @@ const reducer = (state = initialState, action) => {
             ...initialState,
             dataConfigInfo: state.dataConfigInfo,
             dataServiceConfig: state.dataServiceConfig,
+            performance_standard: null,
+            counter_unit: null,
+            counter_unit_name: null,
+            sla_normal: null,
         };
     }
     // service

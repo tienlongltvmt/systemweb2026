@@ -905,13 +905,6 @@ task_or_service_desk_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
             }
         },
         'doing': {
@@ -942,13 +935,6 @@ task_or_service_desk_root_request = {
                 'label': 'Bổ sung File đính kèm',
                 'required': [
                     'request._is_create_uid()'
-                ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -1048,7 +1034,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()
@@ -1330,8 +1316,7 @@ class RequestRequest(models.Model):
         if isinstance(actions, str):
             actions = [actions]
         allowed_actions = self._get_allowed_actions()
-        if (self.status in ['started',
-                            'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
+        if (self.status in ['started', 'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
             allowed_actions.extend(['action_done', 'action_execute_done', 'start_request', 'start_request_receipt'])
         return any([action in allowed_actions for action in actions])
 

@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -161,6 +161,18 @@ export default function PersonalReport() {
         return initialData;
     };
 
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    const formatDeadline = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        return `${day}/${month}/${year} ${hours}:${minutes}`;
+    };
+
     // Hàm chuyển đổi dữ liệu API thành format cho component
     const transformApiDataToComponentFormat = (apiData, isNewVersion = false) => {
         const transformRequestsToTasks = (requests) => {
@@ -174,7 +186,7 @@ export default function PersonalReport() {
                     id: request?.id,
                     name: request?.name_request,
                     code: request?.name,
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -243,7 +255,7 @@ export default function PersonalReport() {
                     id: request?.id || request,
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
-                    deadline: request?.deadline_date || '',
+                    deadline: formatDeadline(request?.deadline_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -419,10 +431,15 @@ export default function PersonalReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.pathname, location.state, history]);
+    }, [dispatch, location.pathname, location.state, history])
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
-        setReportData(stateData);
+        // Giữ lại sourceRowData nếu có từ location.state
+        const fullReportData = {
+            ...stateData,
+            sourceRowData: stateData?.sourceRowData || location.state?.reportData?.sourceRowData
+        };
+        setReportData(fullReportData);
 
         let transformedData;
         let processedKpiData;
@@ -759,6 +776,7 @@ export default function PersonalReport() {
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
+        console.log(type, 'log1');
         hideConfirmModal();
 
         try {
@@ -781,12 +799,13 @@ export default function PersonalReport() {
     const handleSubmit = async () => {
         try {
             setLoading(true);
-            const isFromEdit = location.state?.isFromEdit;
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
 
-            if (isFromEdit) {
-                // Edit mode - gọi API update với submit = true
-                const params = buildUpdateReportParams(true);
-                const response = await updateReportApi(params);
+            if (!reportId) {
+                // Chưa có reportId -> gọi createReportApi với submit = true
+                const params = buildCreateReportParams(true);
+                const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -796,9 +815,13 @@ export default function PersonalReport() {
                     toastFail(errorMessage);
                 }
             } else {
-                // Create mode - gọi API create với submit = true
-                const params = buildCreateReportParams(true);
-                const response = await createReportApi(params);
+                // Đã có reportId -> gọi submitReportApi
+                const params = {
+                    login: userInfo.login,
+                    id: Number(reportId)
+                };
+
+                const response = await submitReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -845,19 +868,25 @@ export default function PersonalReport() {
         // Lấy thông tin kỳ báo cáo từ response
         const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
         // Ưu tiên lấy từ detailData (edit/detail), sau đó từ checkResponseData (create), cuối cùng là object rỗng
-        const reportPeriodInfo = reportData?.detailData?.report_period_id 
-            || reportData?.checkResponseData?.report_period_id 
+        const reportPeriodInfo = reportData?.checkResponseData?.report_period_id 
+            || reportData?.formData?.report_period_id 
             || {};
-        const yearlyPeriod = reportData?.detailData?.yearly_period_id 
-            || reportData?.checkResponseData?.yearly_period_id 
+        const yearlyPeriod = reportData?.checkResponseData?.yearly_period_id 
+            || reportData?.formData?.yearly_period_id 
             || {};
-        const monthlyPeriod = reportData?.detailData?.monthly_period_id 
-            || reportData?.checkResponseData?.monthly_period_id 
+        const monthlyPeriod = reportData?.checkResponseData?.monthly_period_id 
+            || reportData?.formData?.monthly_period_id 
             || {};
 
         // Lấy thông tin nhân viên
-        const employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
-
+        let employeeName = '';
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            employeeName = sourceData?.employee_name || '';
+        } else {
+            employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
+        }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
 
@@ -879,18 +908,60 @@ export default function PersonalReport() {
             reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
         }
 
-        // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        const lastTwoDigitMonthlyCode = monthlyPeriod?.code.toString().slice(-2).padStart(2, '0');
-        const lastTwoDigitReportCode = reportPeriodInfo?.code.toString().slice(-2).padStart(2, '0');
-        const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
-        // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
-            || reportData?.checkResponseData?.yearly_period_year 
-            || yearlyPeriod.code 
-            || new Date().getFullYear().toString();
-        const monthlyCode = (monthlyPeriod.code || '01').toString().padStart(2, '0');
-        const reportSequence = (reportPeriodInfo.sequence || 1).toString().padStart(2, '0');
+        || reportData?.checkResponseData?.yearly_period_year 
+        || yearlyPeriod.code
+        || new Date().getFullYear().toString();
+
+        // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
+        // Lấy monthlyPeriod code: ưu tiên từ checkResponseData, sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
+        let monthlyPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.monthly_period_id?.code) {
+            monthlyPeriodCode = reportData.checkResponseData.monthly_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!monthlyPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.monthly_period_id?.code) {
+                monthlyPeriodCode = sourceData.monthly_period_id.code;
+            } else if (sourceData?.monthly_period) {
+                // Parse từ description: "[t1] - Tháng 1" -> "t1"
+                const match = sourceData.monthly_period.match(/\[([^\]]+)\]/);
+                monthlyPeriodCode = match ? match[1] : sourceData.monthly_period;
+            }
+        }
+        // Ưu tiên 3: Từ monthlyPeriod object
+        if (!monthlyPeriodCode && monthlyPeriod?.code) {
+            monthlyPeriodCode = monthlyPeriod.code;
+        }
+        const lastTwoDigitMonthlyCode = monthlyPeriodCode ? monthlyPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
+        // Lấy reportPeriod code tương tự
+        let reportPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.report_period_id?.code) {
+            reportPeriodCode = reportData.checkResponseData.report_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!reportPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.report_period_id?.code) {
+                reportPeriodCode = sourceData.report_period_id.code;
+            } else if (sourceData?.report_period) {
+                const match = sourceData.report_period.match(/\[([^\]]+)\]/);
+                reportPeriodCode = match ? match[1] : sourceData.report_period;
+            }
+        }
+        // Ưu tiên 3: Từ reportPeriodInfo object
+        if (!reportPeriodCode && reportPeriodInfo?.code) {
+            reportPeriodCode = reportPeriodInfo.code;
+        }
+        const lastTwoDigitReportCode = reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
+        const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
+        // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
 
         // Tính version: mặc định .01, nếu nâng version (caseValue === 2) thì tăng số cuối cùng
         const computeVersion = () => {
@@ -1097,22 +1168,40 @@ export default function PersonalReport() {
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
         // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
-        const employeeName = reportData?.detailData?.employee_id?.name 
-            || reportData?.formData?.employee_name 
-            || '';
-        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+        let employeeName = '';
         
-        // Lấy thông tin ngày: ưu tiên từ detailData.report_period_id (detail/edit), sau đó từ formData (create từ popup)
-        const reportPeriodInfo = reportData?.detailData?.report_period_id 
-            || reportData?.checkResponseData?.report_period_id 
-            || {};
-        const startDateStr = reportPeriodInfo.start_date 
-            || reportData?.formData?.report_period_start_date 
-            || null;
-        const endDateStr = reportPeriodInfo.to_date 
-            || reportData?.formData?.report_period_to_date 
-            || null;
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            employeeName = sourceData?.employee_name || '';
+        } else {
+            // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
+            employeeName = reportData?.detailData?.employee_id?.name 
+                || reportData?.formData?.employee_name 
+                || '';
+        }
+        
+        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+
+        let startDateStr = null;
+        let endDateStr = null;
+        
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy trực tiếp từ location.state thay vì từ reportData state
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            startDateStr = sourceData?.start_date;
+            endDateStr = sourceData?.end_date;
+        } else {
+            startDateStr = reportData?.detailData?.report_period_id?.start_date
+                || reportData?.checkResponseData?.report_period_id?.start_date
+                || reportData?.formData?.report_period_start_date
+                || null;
+            endDateStr = reportData?.detailData?.report_period_id?.to_date
+                || reportData?.checkResponseData?.report_period_id?.to_date
+                || reportData?.formData?.report_period_to_date
+                || null;
+        }
+        
         const startDate = startDateStr ? new Date(startDateStr) : null;
         const endDate = endDateStr ? new Date(endDateStr) : null;
         
@@ -1132,7 +1221,8 @@ export default function PersonalReport() {
                 <Header 
                     reportData={reportData} 
                     title={getReportTitle()} 
-                    reportType='personal' 
+                    reportType='personal'
+                    isFromCreateNewPeriod={location.state?.isFromCreateNewPeriod}
                 />
 
                 <Box className='tabs-container'>

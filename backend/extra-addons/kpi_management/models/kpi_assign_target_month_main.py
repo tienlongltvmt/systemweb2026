@@ -234,6 +234,8 @@ class KPIAssignTargetMonthMain(models.Model):
         plan.item_ids.mapped('objective_month_item_id')
         for item in plan.item_ids:
             plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
             plan_request_obj_month_item_rel[
                 item.request_id.id] = item.objective_month_item_id.id
             if item.objective_month_item_id.id not in plan_obj_month_item_data:
@@ -365,7 +367,11 @@ class KPIAssignTargetMonthMain(models.Model):
              ('working_hours_type', '=', employee.working_hours_type)], limit=1)
         if emp_workhours_standard_config:
             emp_workhours_standard = emp_workhours_standard_config.working_standard
-        plan_request_ids = self.kpi_plan_id.item_ids.request_id.ids
+        plan_request_ids = []
+        for plan_request in self.kpi_plan_id.item_ids.request_id:
+            plan_request_ids.append(plan_request.id)
+            if plan_request.parent_id:
+                plan_request_ids.append(plan_request.parent_id.id)
         domain = [('user_id', '=', employee.user_id.id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
@@ -383,6 +389,8 @@ class KPIAssignTargetMonthMain(models.Model):
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
         for request in employee_requests:
+            if request.child_ids: # không tính định mức công việc cha
+                continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard

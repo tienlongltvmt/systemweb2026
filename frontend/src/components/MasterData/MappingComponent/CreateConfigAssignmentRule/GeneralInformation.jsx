@@ -454,6 +454,7 @@ function GeneralInformation(props, ref) {
                                     fontWeight: 500,
                                 }}
                                 countByChildren
+                                isDisable={id ? true : false}
                             />
                         </Grid>
 

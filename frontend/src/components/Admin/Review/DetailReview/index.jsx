@@ -79,7 +79,24 @@ export default function DetailReview() {
             dispatch(requestAssignAction.resetRequestAssignDetail());
             getRequestAssignDetail();
         }
-    }, []);
+    }, [componentType]);
+
+    // Reload data khi quay lại từ CreateSubRequest
+    useEffect(() => {
+        if (!componentType && id) {
+            // Set componentType để trigger các useEffect khác xử lý data
+            history.replace({
+                pathname: location.pathname,
+                search: location.search,
+                state: {
+                    ...state,
+                    componentType: COMPONENT_TYPE.DETAIL
+                }
+            });
+            dispatch(requestAssignAction.resetRequestAssignDetail());
+            getRequestAssignDetail();
+        }
+    }, [id, componentType]);
 
     useEffect(() => {
         if (requestAssignDetail) {
@@ -235,11 +252,18 @@ export default function DetailReview() {
         if (!assigneeId) return requests;
         return requests.reduce((acc, monthItem) => {
             const filteredRequests = monthItem.requests?.reduce((reqAcc, request) => {
-                const hasMatchingTask = request.user_id?.id === assigneeId;
+                const parentBelongsToUser = request.user_id?.id === assigneeId;
                 const filteredChildren = request.children ?
                     request.children.filter(child => child.user_id?.id === assigneeId) : [];
-                if (hasMatchingTask || filteredChildren.length > 0) {
+                
+                if (parentBelongsToUser) {
+                    // Parent thuộc user, hiển thị parent và children của user đó
                     reqAcc.push({ ...request, children: filteredChildren });
+                } else if (filteredChildren.length > 0) {
+                    // Parent không thuộc user nhưng có children thuộc user, chỉ hiển thị children
+                    filteredChildren.forEach(child => {
+                        reqAcc.push({ ...child, children: [], level: 0 });
+                    });
                 }
                 return reqAcc;
             }, []);
@@ -312,9 +336,20 @@ export default function DetailReview() {
             );
 
             if (targetObjMonthItem) {
-                const targetRequest = targetObjMonthItem.requests.find(
+                let targetRequest = targetObjMonthItem.requests.find(
                     request => request.id === requestIdToMatch,
                 );
+
+                if (!targetRequest) {
+                    for (const parentRequest of targetObjMonthItem.requests) {
+                        if (parentRequest.children && Array.isArray(parentRequest.children)) {
+                            targetRequest = parentRequest.children.find(
+                                child => child.id === requestIdToMatch,
+                            );
+                            if (targetRequest) break;
+                        }
+                    }
+                }
 
                 if (targetRequest) {
                     targetRequest.taskId = item.id;
@@ -532,6 +567,7 @@ export default function DetailReview() {
                 pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
                 taskId: id,
                 backUrl: window.location.pathname + window.location.search,
+                fromDetailReview: true,
             };
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
@@ -744,6 +780,7 @@ export default function DetailReview() {
                                     color: '#005FAF',
                                     marginRight: generateClamp(11),
                                 }}
+                                title="Thêm công việc"
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path
@@ -895,9 +932,7 @@ export default function DetailReview() {
     };
 
     const navigateToTaskDetail = (taskId) => {
-        history.push({
-            pathname: `${PATH_ROUTE.detailRequestNew}/${taskId}`
-        });
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${taskId}`, '_blank');
     };
 
     return (
@@ -1044,7 +1079,7 @@ export default function DetailReview() {
                         <Box
                             style={{
                                 display: 'flex',
-                                marginBottom: '15px',
+                                marginBottom: '20px',
                                 paddingLeft: generateClamp(4),
                             }}
                         >

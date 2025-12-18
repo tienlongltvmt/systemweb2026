@@ -99,10 +99,11 @@ export const updateRequestAssignFailed = (error) => ({
     },
 });
 
-export const getRequestAssignDetail = (params) => ({
+export const getRequestAssignDetail = (params, callback) => ({
     type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL,
     payload: {
         params,
+        callback
     },
 });
 export const getRequestAssignDetailSuccess = (data) => ({

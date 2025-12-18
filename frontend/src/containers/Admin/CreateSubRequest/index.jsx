@@ -135,6 +135,7 @@ function CreateSubRequest(props) {
             type_id: Number(params.type_id?.value), // chu de
             user_id: Number(params?.user_id?.value), // nguoi thuc hien 
             name_request: params.name_request, // tieu de
+            expect_work_result: params?.expect_work_result, // ket qua can dat duoc
             request_text_validate: params.request_text, // mo ta cong viec
             s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false,  // nguoi chu tri 
             date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
@@ -200,6 +201,11 @@ function CreateSubRequest(props) {
         }else {
             getData();
         }
+        
+        // Cleanup khi unmount để reset sla_normal và performance_standard
+        return () => {
+            getConfigInfoActionCreators.resetConfig();
+        };
     }, []);
     const getData = ()=>{
         reasonActionCreators.getListReason({
@@ -302,9 +308,6 @@ function CreateSubRequest(props) {
         userActionCreators.resetAssignUser();
         const typeId = event?.value;
         setTypeIdId(typeId);
-        if (!partnerDepartment && event?.value) {
-            getListAttributes({ category_id: null, type_id: Number(typeId) });
-        }
     };
 
     useEffect(()=>{
@@ -440,7 +443,7 @@ function CreateSubRequest(props) {
             unit_code_id: currentUnitCode
         });
         if (!partnerDepartment && event?.value) {
-            // getListAttributes({ category_id: Number(event?.value), type_id: Number(typeId) });
+            getListAttributes({ category_id: Number(event?.value), type_id: Number(typeId) });
         }
         getInfoSLA(typeId, categoryId);
 
@@ -573,7 +576,7 @@ function CreateSubRequest(props) {
     const getListAttributes = (data) => {
         const payload = {
           login: userInfoAruze?.login,
-          type:'task',
+          type_menu:'task',
           page:1,
           limit:100,
           ...data
@@ -584,14 +587,20 @@ function CreateSubRequest(props) {
     useEffect(() => {
         if (statusConfigGruation.isGetListAttribute && listNewAttribute?.attribute?.length > 0) {
            const convertAttr =   Array.isArray(listNewAttribute.attribute) && listNewAttribute.attribute.length > 0 ? listNewAttribute.attribute.map((att)=>{
+               // Tìm attribute tương ứng trong dataClone để lấy giá trị đã chọn
+               const existingAttr = dataClone?.attributes?.find(attr => attr.attribute_id?.value === att.attribute_id);
+               
                return{
                    attribute_id: {id: att.attribute_id, value: att.attribute_id, label: att.attribute},
                    attribute_value:att.value_ids?.map((value)=>{
+                       // Kiểm tra xem value này có được chọn trong dataClone không
+                       const isSelected = existingAttr?.attribute_value?.some(v => v.attribute_value_id === value.id && v.select);
                        return{
                         attribute_id:value.id,
                         attribute_value_id:value.id,
                         attribute_value:value.name,
                         code:value.code,
+                        select: isSelected || false
                        }
                    }),
                    isFund: !att?.is_required,
@@ -599,7 +608,7 @@ function CreateSubRequest(props) {
            }) : [];
             setListAttribute(convertAttr);
         }
-    }, [statusConfigGruation.isGetListAttribute]);
+    }, [statusConfigGruation.isGetListAttribute, dataClone]);
 
     useEffect(() => { // get data clone
         const {isCloneWork} = statusWork;
@@ -617,14 +626,26 @@ function CreateSubRequest(props) {
                     ...dataItem,
                     ...convertData(dataCloneWork)
                 });
-                // getDeadLine({
-                //     urgency: dataCloneWork.default_urgency, 
-                //     assignDepartmentId: dataCloneWork.assign_department_id,
-                //     category_id: dataCloneWork.category_id,
-                //     type_id: dataCloneWork.type_id,
-                //     attribute_ids: dataCloneWork.list_attribute_id,
-                //     attribute_value_ids: dataCloneWork.list_attribute_value_id
-                // });
+                
+                // Gọi API getDeadline để lấy sla_normal và performance_standard
+                let arrAttrValue = [];
+                if (dataCloneWork?.list_attribute_id?.length > 0) {
+                    for(var i=0; i < dataCloneWork.list_attribute_id.length; i++) {
+                        const selectedValue = dataCloneWork.list_attribute_id[i]?.attribute_value?.find(val => val?.select);
+                        if (selectedValue) {
+                            arrAttrValue.push(selectedValue.id);
+                        }
+                    }
+                }
+                
+                getDeadLine({
+                    urgency: dataCloneWork.default_urgency, 
+                    assignDepartmentId: dataCloneWork.assign_department_id,
+                    category_id: dataCloneWork.category_id,
+                    type_id: dataCloneWork.type_id,
+                    attribute_ids: dataCloneWork.list_attribute_id?.map(attr => attr.id) || [],
+                    attribute_value_ids: arrAttrValue
+                });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
                 workActionCreators.resetWork();
             }
@@ -665,9 +686,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,
@@ -695,9 +722,15 @@ function CreateSubRequest(props) {
                     // Check backUrl để quay lại màn trước, nếu không có thì sang detail
                     const backUrl = location?.state?.backUrl;
                     if (backUrl && typeof backUrl === 'string' && backUrl.includes('create-plan-config')) {
+                        // Tách pathname và search từ backUrl
+                        const urlParts = backUrl.split('?');
+                        const pathname = urlParts[0];
+                        const search = urlParts[1] ? `?${urlParts[1]}` : '';
+                        
                         // Quay lại màn DeclarePlan với state (componentType, pageRoot, planId)
                         history.replace({
-                            pathname: backUrl,
+                            pathname,
+                            search,
                             state: {
                                 componentType: location?.state?.componentType,
                                 pageRoot: location?.state?.pageRoot,

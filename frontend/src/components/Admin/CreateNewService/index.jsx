@@ -177,6 +177,7 @@ const NewServiceComponent = (props) => {
         setValue,
         setError,
         resetField,
+        trigger,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -444,7 +445,19 @@ const NewServiceComponent = (props) => {
 
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
-            reset(dataClone);
+            // Convert date_assigned từ UTC sang local trước khi reset
+            const convertedDate = dataClone?.date_assigned
+                ? convertDateStringToLocal(dataClone.date_assigned, 'DD/MM/YYYY HH:mm')
+                : '';
+
+            // Reset với date_assigned đã convert sang local
+            const resetData = {
+                ...dataClone,
+                date_assigned: convertedDate
+            };
+
+            reset(resetData);
+
             setIsUserChangeDeadline(false);
             
             // Fix service_id và category_id để hiển thị đúng format [code] - name
@@ -577,21 +590,19 @@ const NewServiceComponent = (props) => {
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline && dataDeadline) {
-            setValue(
-                'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
-            );
+            const convertedDeadline = convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss');
+            setValue('date_assigned', convertedDeadline);
             setIsDisabledDateAssign(true);
             setIsUserChangeDeadline(false);
             setValue(
                 'bas_from_date',
                 convertDateStringToLocal(dataBasFromDate, 'DD/MM/YYYY HH:mm:ss')
             );
-            // setMinDeadline(moment(dataDeadline).format('YYYY-MM-DD HH:mm:ss'));
             clearErrors('date_assigned');
             dispatch(actionResetDeadline());
         }
-        if (!dataDeadline) {
+        // Không xóa date_assigned nếu đang có dataClone
+        if (!dataDeadline && _.isEmpty(dataClone?.name_request)) {
             setIsDisabledDateAssign(false);
             setValue('date_assigned', '');
             setIsUserChangeDeadline(false);
@@ -656,7 +667,10 @@ const NewServiceComponent = (props) => {
     };
 
     useEffect(() => {
-        handleRefresh();
+        // Không refresh nếu đang có dataClone
+        if (_.isEmpty(dataClone?.name_request)) {
+            handleRefresh();
+        }
     }, []);
 
     useEffect(() => {
@@ -710,6 +724,26 @@ const NewServiceComponent = (props) => {
     }, [statusTheme]);
 
     const onSubmit = async (values) => {
+        // Validate date_assigned thủ công vì DatePickerHelper không register đúng
+        const dateAssignedValue = getValues('date_assigned');
+
+        if (!dateAssignedValue || dateAssignedValue.trim() === '') {
+            setError('date_assigned', {
+                type: 'manual',
+                message: 'chon_deadline_yeu_cau'
+            });
+            const elem = document.getElementById('date_assigned');
+            if (elem) {
+                elem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        }
+
+        // Giữ nguyên format DD/MM/YYYY HH:mm, backend sẽ xử lý
+        values.date_assigned = dateAssignedValue;
+
+        clearErrors('date_assigned');
+
         // If user manually changed deadline, validate holiday before submit
         try {
             if (isUserChangeDeadline) {
@@ -779,7 +813,7 @@ const NewServiceComponent = (props) => {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
                 { label: 'Tạo mới dịch vụ nội bộ', path: PATH_ROUTE.createServices },
             ])
@@ -1045,17 +1079,26 @@ const NewServiceComponent = (props) => {
                                                         control={control}
                                                         name='date_assigned'
                                                         disabled={
-                                                            !!getValues().date_assigned &&
+                                                            !!watch('date_assigned') &&
                                                             isDisabledDateAssign
                                                         }
                                                         selectTimeStamp={true}
-                                                        customPosition='top'
                                                         error={_.get(errors, 'date_assigned', '')}
                                                         minDate={minDeadline}
                                                         handleChangeDate={handleChangeDeadline}
-                                                        defaultValue={getValues().date_assigned ||  convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
-                                                        styleTitle={{ marginBottom: 12, color: '#151515' }}
-                                                        textFieldStyle={{ minHeight: 40, padding: '7px 0 7px 15px' }}
+                                                        value={watch('date_assigned')}
+                                                        defaultValue={watch('date_assigned') || convertDateStringToLocal(dataClone?.date_assigned, 'DD/MM/YYYY HH:mm')}
+                                                        textFieldStyle={{
+                                                            minHeight: 40,
+                                                            height: 40,
+                                                            padding: '4px 0px 7px 15px',
+                                                        }}
+                                                        styleTitle={{
+                                                            fontSize: 14,
+                                                            fontWeight: 500,
+                                                            color: '#151515',
+                                                            marginBottom: 12
+                                                        }}
                                                     />
                                                 </Box>
                                             </Grid>

@@ -213,10 +213,18 @@ class KpiPlanMonthMain(models.Model):
                 'plan_state': '',
                 'plan_id': 0,
             }
+            # check xem có bản ghi hiệu lực chưa, nếu chưa thì lấy bản mới nhất
             child_department_plan = self.search(
                 [('department_id', '=', department.id),
+                 ('state', '=', 'active'),
                  ('monthly_period_id', '=', monthly_period_id)], limit=1,
                 order='create_date DESC')
+            if not child_department_plan:
+                child_department_plan = self.search(
+                    [('department_id', '=', department.id),
+                     ('monthly_period_id', '=', monthly_period_id)], limit=1,
+                    order='create_date DESC')
+
             if not child_department_plan:
                 child_department_plans_summary['no_plan'].append(department_val)
             else:
@@ -1041,13 +1049,13 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data = self._get_request_summary_data(parent)
                     parent_request_data['children'] = []
                     data_group[parent.id] = parent_request_data
-                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
+                data_group[parent.id]['children'].append(self._get_request_summary_data(rec))
             else:
                 if rec.id not in data_group:
-                    request_data = self._get_request_general_data(rec)
+                    request_data = self._get_request_summary_data(rec)
                     request_data['children'] = []
                     data_group[rec.id] = request_data
         results = list(data_group.values())
@@ -1089,6 +1097,7 @@ class KpiPlanMonthMain(models.Model):
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
                 'email': request.user_id.email or '',
+                'avatar': request.user_id.get_avatar_url(),
             },
             'service_id': {
                 'id': request.service_id.id or 0,
@@ -1115,5 +1124,15 @@ class KpiPlanMonthMain(models.Model):
                 'name': request.project_id.name or '',
                 'code': request.project_id.code or '',
                 'name_sap': request.project_id.name_sap or '',
+            },
+            'number_of_artifacts': request.number_of_artifacts,
+            'document_type_id': {
+                'id': request.document_type_id.id or 0,
+                'name': request.document_type_id.name or '',
+            },
+            'counter_unit': {
+                'id': request.counter_unit_id.id or 0,
+                'name': request.counter_unit_id.name or '',
+                'code': request.counter_unit_id.code or ''
             },
         }

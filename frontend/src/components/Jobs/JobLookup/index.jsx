@@ -320,7 +320,7 @@ const JobLookup = props => {
     useEffect(() => {
         // Set breadcrumb for news list page
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: '/home-page' },
+            { label: 'EWG', path: '/home-page' },
             { label: 'Công việc', path: PATH_ROUTE.dashboard },
             { label: 'Tra cứu công việc', path: PATH_ROUTE.businessCompleted }
         ]));

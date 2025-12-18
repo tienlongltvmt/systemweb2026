@@ -158,10 +158,23 @@ class KpiObjectiveYearMain(models.Model):
         """
         if not department_id or not yearly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc kỳ năm!')
+        yearly_period = self.env['kpi.masterdata.yearly.period'].browse(
+            yearly_period_id)
+        local_date = self.get_local_date()
+        if not yearly_period.exists():
+            raise ValidationError('Không tồn tại bản ghi kỳ năm!')
+        # Nếu Quá hạn chỉnh sửa của kỳ kế hoạch cuối cùng, hiển thị thông báo lỗi
+        last_monthly_period = self.env['kpi.masterdata.monthly.period'].search([
+            ('yearly_period_id', '=', yearly_period_id)], limit=1, order='sequence DESC')
+        if last_monthly_period and last_monthly_period.modify_deadline and local_date > last_monthly_period.modify_deadline:
+            raise ValidationError('Đã quá hạn chỉnh sửa mục tiêu kỳ kế hoạch cuối cùng!')
         exist_record = self.search([('department_id', '=', department_id),
                                     ('yearly_period_id', '=',
                                      yearly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
+            # Nếu đã Quá hạn chỉnh sửa của kỳ năm => hiển thị thông báo lỗi
+            if yearly_period.modify_deadline and local_date > yearly_period.modify_deadline:
+                raise ValidationError('Đã quá hạn chỉnh sửa mục tiêu kỳ năm!')
             data = {'case': 3}
         else:
             if exist_record.state == 'draft':

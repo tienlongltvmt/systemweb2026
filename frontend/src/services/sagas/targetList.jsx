@@ -506,13 +506,15 @@ function* actionCheckCreateObjective(action) {
                 callback && callback(data?.result?.DATA);
                 yield put(checkCreateObjectiveSuccess(data.result));
             } else {
-                console.log('Saga - API failed:', data.result);
+                const errorMessage = data.result?.MESSAGE || 'Có lỗi xảy ra';
+                toastFail(errorMessage);
                 yield put(checkCreateObjectiveFailed(data.result));
                 yield put(fetchError(data.result));
             }
         }
     } catch (error) {
-        console.error('Saga - Error:', error);
+        const errorMessage = error?.result?.MESSAGE || error?.message || 'Có lỗi xảy ra';
+        toastFail(errorMessage);
         yield put(checkCreateObjectiveFailed(error));
         yield put(fetchError(error));
     }
