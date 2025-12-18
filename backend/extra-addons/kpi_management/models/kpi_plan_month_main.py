@@ -1130,4 +1130,9 @@ class KpiPlanMonthMain(models.Model):
                 'id': request.document_type_id.id or 0,
                 'name': request.document_type_id.name or '',
             },
+            'counter_unit': {
+                'id': request.counter_unit_id.id or 0,
+                'name': request.counter_unit_id.name or '',
+                'code': request.counter_unit_id.code or ''
+            },
         }
