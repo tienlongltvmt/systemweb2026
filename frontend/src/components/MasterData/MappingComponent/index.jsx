@@ -378,6 +378,7 @@ const MappingComponent = props => {
 
    return (
         <PageComponent
+            useFullHeight
             showFilter
             filter={<FilterMapping 
                     onClickSearch={onClickSearch}
