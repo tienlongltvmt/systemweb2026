@@ -21,7 +21,6 @@ export const columns = (
         minWidth: 150,
         isClickRow: false,
         render: (row) => {
-            console.log(row, 'row');
             const handleEdit = (event) => {
                 handleClickEdit(event.id);
             };
