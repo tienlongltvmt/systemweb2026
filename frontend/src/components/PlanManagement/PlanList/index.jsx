@@ -27,6 +27,9 @@ import { getYearMonthFromPlanning, getYearMonthFromTermAndPlan } from '../helper
 import { convertDataList } from '@constants/shared';
 import { checkCreatePlanApi, createNewVersionPlanApi } from '@services/apis/planListApi';
 import { toastFail, toastSuccess } from '@commons/utils';
+import PopupConfirm1 from '@components/PlanManagement/PlanList/PopupConfirm1';
+import PopupConfirm2 from '@components/PlanManagement/PlanList/PopupConfirm2';
+import PopupConfirm3 from '@components/PlanManagement/PlanList/PopupConfirm3';
 
 export default function PlanList() {
     const dispatch = useDispatch();
@@ -50,6 +53,11 @@ export default function PlanList() {
     const [limit, setLimit] = useState(20);
     const [page, setPage] = useState(1);
     const [canSearchWhenSelectOption, setCanSearchWhenSelectOption] = useState(false);
+    const [openConfirm1, setOpenConfirm1] = useToggle();
+    const [openConfirm2, setOpenConfirm2] = useToggle();
+    const [openConfirm3, setOpenConfirm3] = useToggle();
+    const [existingPlanData, setExistingPlanData] = useState(null);
+    const [subordinateUnitsData, setSubordinateUnitsData] = useState(null);
 
     // -------- Store selects --------
 
@@ -191,6 +199,93 @@ export default function PlanList() {
         setOpenDeletePlanModal();
     };
 
+    const handleCancelConfirm = () => {
+        setOpenConfirm1(false); // Đóng PopupConfirm1
+    };
+
+    const handleEditExisting = () => {
+        if (existingPlanData?.planId) {
+            // Navigate đến trang edit với planId từ API
+            history.push({
+                pathname: `${PATH_ROUTE.createPlanConfig}/${existingPlanData.planId}`,
+                state: { componentType: COMPONENT_TYPE.EDIT },
+            });
+          setOpenConfirm1(false);
+        }
+    };
+
+    // Xử lý khi click "Không" trong PopupConfirm2
+    const handleCancelConfirm2 = () => {
+        setOpenConfirm2(); // Đóng PopupConfirm2
+    };
+
+    // Xử lý khi đóng PopupConfirm3 (đơn vị cấp dưới chưa khai báo)
+    const handleCloseConfirm3 = () => {
+        setOpenConfirm3(); // Đóng PopupConfirm3
+        // Không đóng PopupSelectYear để user có thể thử lại
+    };
+
+    const handleAgreeCreate = async () => {
+        // Case: CAN_UPGRADE → Call API create_new_version
+        if (existingPlanData?.status === 'CAN_UPGRADE') {
+            const currentVersionData = existingPlanData?.data?.current_version_data;
+
+            if (!currentVersionData) {
+                toastFail('Không tìm thấy thông tin phiên bản hiện tại');
+                return;
+            }
+
+            // Tính version mới: KH.202501.01 → KH.202501.02
+            const oldVersion = currentVersionData.version || '';
+            let newVersion = oldVersion;
+
+            // Extract số cuối và increment
+            const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
+            if (versionMatch) {
+                const prefix = versionMatch[1]; // "KH.202501."
+                const number = parseInt(versionMatch[2]); // 1
+                newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
+            }
+
+            try {
+                const params = {
+                    login: userInfo.login,
+                    id: currentVersionData.id,
+                    params: {
+                        code: currentVersionData.code,
+                        name: currentVersionData.name,
+                        version: newVersion,
+                    },
+                };
+
+                const response = await createNewVersionPlanApi(params);
+
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    const newPlanId = response?.data?.result?.DATA?.record?.id;
+                    toastSuccess('Tạo phiên bản mới thành công!');
+
+                    // Navigate đến trang edit với planId mới
+                    if (newPlanId) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createPlanConfig}/${newPlanId}`,
+                            state: { componentType: COMPONENT_TYPE.EDIT },
+                        });
+                    }
+
+                    // Đóng cả 2 popup
+                    setOpenConfirm2();
+                } else {
+                    toastFail('Tạo phiên bản mới thất bại!');
+                }
+            } catch (error) {
+                console.error('Create new version error:', error);
+                toastFail('Có lỗi xảy ra khi tạo phiên bản mới!');
+            }
+        } else {
+            setOpenConfirm2();
+        }
+    };
+
     const handleClickUpgrade = async (row) => {
         const params = {
             login: userInfo.login,
@@ -264,6 +359,31 @@ export default function PlanList() {
             toastFail('Có lỗi xảy ra khi nâng cấp kế hoạch');
         }
     };
+
+    const mapApiResponseToStatus = (apiData) => {
+        const caseNum = apiData?.case;
+        const caseType = apiData?.case_type;
+        if (caseNum === 1) {
+            return 'DRAFT';
+        } else if (caseNum === 2 && caseType === 'success') {
+            // Kiểm tra xem có child_department không
+            const childSummary = apiData?.child_department_plans_summary;
+            const hasChildren = childSummary &&
+                (childSummary.has_plan?.length > 0 || childSummary.no_plan?.length > 0);
+
+            return hasChildren ? 'ALL_APPROVE_UNIT' : 'NO_UNIT_SUB';
+        } else if (caseNum === 2 && caseType === 'can_upgrade') {
+            return 'CAN_UPGRADE';
+        } else if (caseNum === 3 && caseType === 'error') {
+            return 'HAVECHILD';
+        } else if (caseNum === 3 && caseType === 'create') {
+            return 'CREATE_NEW';
+        } else if (caseNum === 4 && caseType === 'error') {
+            return 'OVERTIME_EDIT';
+        }
+
+        return null;
+    };
     
     const handleClickCreateNewPeriod = (row) => {
         const getNextPeriodParams = {
@@ -296,31 +416,75 @@ export default function PlanList() {
                     const caseNum = apiData?.case;
                     const caseType = apiData?.case_type;
 
-                    if (caseNum === 3 && caseType === 'create') {
-                        const planTime = row?.monthly_period_id?.description || '';
-                        const rawDeptName = row?.department_id?.name || '';
-                        const departmentName = rawDeptName.includes(' - ') 
-                            ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
-                            : rawDeptName;
-                        const departmentCode = row?.department_id?.code || '';
-                        
-                        const queryString = new URLSearchParams({
-                            department_id: row?.department_id?.id,
-                            monthly_period_id: nextMonthlyPeriod?.id,
-                            department_name: departmentName,
-                            department_code: departmentCode,
-                            plan_time: planTime,
-                            monthly_period_name: nextMonthlyPeriod?.description,
-                            yearly_period_name: yearlyPeriod?.description,
-                        }).toString();
-                        
-                        history.push({
-                            pathname: PATH_ROUTE.createPlanConfig,
-                            search: `?${queryString}`,
-                            state: { componentType: COMPONENT_TYPE.CREATE }
-                        });
-                    } else {
-                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                    const status = mapApiResponseToStatus(apiData);
+                    const planId = apiData?.record_id?.id
+                        || apiData?.current_version_data?.id
+                        || apiData?.plan_id;
+                    const checkResult = {
+                        exists: true,
+                        status,
+                        planId: planId,
+                        data: apiData,
+                    };
+
+                    if (checkResult.exists) {
+                        setExistingPlanData(checkResult);
+
+                        if (caseNum === 1) {
+                            setOpenConfirm1();
+                        } else if (caseNum === 2 && caseType === 'success') {
+                            setOpenConfirm2();
+                        } else if (caseNum === 2 && caseType === 'can_upgrade') {
+                            setOpenConfirm2();
+                        } else if (caseNum === 3 && caseType === 'create') {
+                            const planTime = row?.monthly_period_id?.description || '';
+                            const rawDeptName = row?.department_id?.name || '';
+                            const departmentName = rawDeptName.includes(' - ')
+                                ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
+                                : rawDeptName;
+                            const departmentCode = row?.department_id?.code || '';
+
+                            const queryString = new URLSearchParams({
+                                department_id: row?.department_id?.id,
+                                monthly_period_id: nextMonthlyPeriod?.id,
+                                department_name: departmentName,
+                                department_code: departmentCode,
+                                plan_time: planTime,
+                                monthly_period_name: nextMonthlyPeriod?.description,
+                                yearly_period_name: yearlyPeriod?.description,
+                            }).toString();
+
+                            history.push({
+                                pathname: PATH_ROUTE.createPlanConfig,
+                                search: `?${queryString}`,
+                                state: { componentType: COMPONENT_TYPE.CREATE },
+                            });
+                        } else if (caseNum === 3 && caseType === 'error') {
+                            // Case 6: Đơn vị cấp dưới chưa khai báo/chưa duyệt → Mở PopupConfirm3
+                            const childSummary = apiData?.child_department_plans_summary || {};
+
+                            // Parse data từ API - chưa khai báo
+                            const unitsNotDeclared = (childSummary.no_plan || []).map(item => ({
+                                name: item?.department?.name || '',
+                            }));
+
+                            // Parse data từ API - đã khai báo (giữ nguyên plan_state và plan_id)
+                            const unitsDeclared = (childSummary.has_plan || []).map(item => ({
+                                name: item?.department?.name || '',
+                                status: item?.plan_state || '',
+                                plan_id: item?.plan_id || 0,
+                            }));
+
+                            setSubordinateUnitsData({
+                                unitsNotDeclared: unitsNotDeclared,
+                                unitsDeclared: unitsDeclared,
+                            });
+                            setOpenConfirm3();
+                        } else if (caseNum === 4 && caseType === 'error') {
+                            toastFail('Đã quá hạn chỉnh sửa kế hoạch');
+                        } else {
+                            toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        }
                     }
                 } catch (error) {
                     console.error('Create new period error:', error);
@@ -495,6 +659,35 @@ export default function PlanList() {
                     </Typography>
                 </Box>
             </CommonDialog>
+
+            {/* Popup confirm khi đã có kế hoạch đang soạn thảo (DRAFT) */}
+            <PopupConfirm1
+                open={openConfirm1}
+                onClose={handleCancelConfirm}
+                onEdit={handleEditExisting}
+                planId={existingPlanData?.planId}
+            />
+
+            {/*
+            Popup confirm khi:
+            - Đơn vị không có đơn vị con (NO_UNIT_SUB)
+            - Tất cả cấp dưới đã duyệt (ALL_APPROVE_UNIT)
+            - Có thể nâng cấp phiên bản (CAN_UPGRADE)
+        */}
+            <PopupConfirm2
+                open={openConfirm2}
+                onClose={handleCancelConfirm2}
+                onAgree={handleAgreeCreate}
+                existingData={existingPlanData}
+            />
+
+            {/* Popup thông báo đơn vị cấp dưới chưa khai báo */}
+            <PopupConfirm3
+                open={openConfirm3}
+                onClose={handleCloseConfirm3}
+                unitsNotDeclared={subordinateUnitsData?.unitsNotDeclared}
+                unitsDeclared={subordinateUnitsData?.unitsDeclared}
+            />
         </MainLayout>
     );
 }
