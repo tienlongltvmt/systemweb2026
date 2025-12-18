@@ -336,9 +336,20 @@ export default function DetailReview() {
             );
 
             if (targetObjMonthItem) {
-                const targetRequest = targetObjMonthItem.requests.find(
+                let targetRequest = targetObjMonthItem.requests.find(
                     request => request.id === requestIdToMatch,
                 );
+
+                if (!targetRequest) {
+                    for (const parentRequest of targetObjMonthItem.requests) {
+                        if (parentRequest.children && Array.isArray(parentRequest.children)) {
+                            targetRequest = parentRequest.children.find(
+                                child => child.id === requestIdToMatch,
+                            );
+                            if (targetRequest) break;
+                        }
+                    }
+                }
 
                 if (targetRequest) {
                     targetRequest.taskId = item.id;
