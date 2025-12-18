@@ -100,8 +100,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')

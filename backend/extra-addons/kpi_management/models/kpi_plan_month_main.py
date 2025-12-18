@@ -345,8 +345,7 @@ class KpiPlanMonthMain(models.Model):
         monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
         if not monthly_period.exists():
             raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
@@ -1131,6 +1130,8 @@ class KpiPlanMonthMain(models.Model):
             'deadline_date': request.deadline_date or '',
             'name_request': request.name_request or '',
             'default_impact': request.default_impact,
+            'actual_performance': request.actual_performance,
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'bas_limit_time': request.get_bas_limit_time_format(),
             'project_id': {
                 'id': request.project_id.id or 0,
