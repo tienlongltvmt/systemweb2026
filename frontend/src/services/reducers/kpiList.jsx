@@ -47,8 +47,6 @@ const reducer = (state = initialState, action) => {
             };
         }
         case kpiListTypes.FETCH_KPI_LIST_SUCCESS: {
-            console.log(action.payload.params.DATA?.records, 'action.payload.params.DATA?.records');
-            
             return {
                 ...state,
                 status: statusDefault,

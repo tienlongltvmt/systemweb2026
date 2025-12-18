@@ -461,7 +461,7 @@ export default function TargetAllocation() {
                     copyVersion={
                         id 
                             ? (employeeAssignDetail?.old_version_id?.version || '') 
-                            : (upgradeData?.current_version_data?.old_version_id?.version || '')
+                            : (upgradeData?.current_version_data?.version || '')
                     }
                     versionCode= {getVersionCode()}
                     kpiAssignVersion={
