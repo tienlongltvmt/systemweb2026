@@ -45,6 +45,14 @@ const TABLE_HEADERS = [
         dataKey: 'deadline',
         hasInput: false
     },
+    {
+        key: 'complete_date',
+        label: 'Ngày hoàn thành thực tế',
+        width: '183px',
+        align: 'left',
+        dataKey: 'complete_date',
+        hasInput: false
+    },
     { 
         key: 'result',
         label: 'Kết quả cần đạt được', 
@@ -187,6 +195,7 @@ export default function PersonalReport() {
                     name: request?.name_request,
                     code: request?.name,
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -256,6 +265,7 @@ export default function PersonalReport() {
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -1159,6 +1169,7 @@ export default function PersonalReport() {
         { className: 'summary-label', content: 'Tổng định mức' },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
+        { className: 'summary-complete', content: null },
         { className: 'summary-progress', content: null },
         { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
         { className: 'summary-actual', content: calculateTotalTime('actualTime') },
