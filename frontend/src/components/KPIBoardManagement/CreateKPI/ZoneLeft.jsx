@@ -903,7 +903,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 name={`kpi_data.${kpiId}.weight`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={!isDraftState} // chỉ nháp mới có edit mode) SUAP-2117
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
@@ -915,7 +915,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 name={`kpi_data.${kpiId}.value`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={!isDraftState} // chỉ nháp mới có edit mode) SUAP-2117
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
