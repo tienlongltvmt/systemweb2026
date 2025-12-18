@@ -25,6 +25,7 @@ const HeaderDetail = (props) => {
     listActions,
     setTypeDialog,
     setVisibleDialog,
+    handleUpdateProgress
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
