@@ -67,7 +67,6 @@ const CustomizedTable = (props) => {
         height, // set height cho table
         defaultCollapse = false, // mặc định là sẽ không collapse
         showExpandCollapse = true,
-        disableAutoHeight = false, // vô hiệu hóa tính height tự động
         // Callback
         handleClickActionHover, // Sử dụng trong màn danh sách công việc chờ đánh giá, chỗ khác không cần truyền
         handleClickRow, // call back khi click vào 1 row,
@@ -81,7 +80,7 @@ const CustomizedTable = (props) => {
     const [listOpenDefault, setListOpenDefault] = React.useState([]);
     const [showActionId, setShowActionId] = useState(-1);
     const contentPage = useContext(PageContentContext);
-    const heightTabel = disableAutoHeight ? height : (height || contentPage?.height);
+    const heightTabel = height || contentPage?.height;
 
     // Inherit header checkbox props by default if body-specific ones are not provided
     const effectiveCheckboxWidth = (props.checkboxCellWidth || props.checkboxHeaderWidth || '80px');
@@ -236,30 +235,13 @@ const CustomizedTable = (props) => {
             }
         }
     }, [isEmptyData]);
-
-    useEffect(() => {
-        if (disableAutoHeight) {
-            if (refTable.current) {
-                refTable.current.style.setProperty('overflow', 'visible', 'important');
-                let parent = refTable.current.parentElement;
-                while (parent) {
-                    parent.style.setProperty('overflow', 'visible', 'important');
-                    parent = parent.parentElement;
-                }
-            }
-            if (refTableContainer.current) {
-                refTableContainer.current.style.setProperty('overflow', 'visible', 'important');
-            }
-        }
-    }, [disableAutoHeight]);
-
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
             <TableContainer 
                 component={Paper}
                 ref={refTableContainer}
-                style={{ 
-                    height: !isLoading && !disableAutoHeight && heightTabel,
+                style={{
+                    height: !isLoading && heightTabel,
                     ...(isEmptyData ? { position: 'relative'} : {})}}
             >
                 <Table
