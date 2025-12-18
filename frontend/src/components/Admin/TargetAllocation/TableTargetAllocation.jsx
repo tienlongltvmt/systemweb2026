@@ -120,12 +120,11 @@ const TableTargetAllocation = forwardRef(
             const currentValues = getValues();
             employees.forEach((emp) => {
                 const empId = emp?.id ?? emp?.code;
-                const roleFieldName = `employee_role_${empId}`; // Tên field mới
+                const roleFieldName = `employee_role_${empId}`;
                 const isManager = Boolean(emp?.is_manager);
 
                 // Chỉ set default value nếu chưa có giá trị
                 if (currentValues[roleFieldName] === undefined) {
-                    // Set giá trị là string 'manager' hoặc 'employee'
                     setValue(roleFieldName, isManager ? 'manager' : 'employee');
                 }
             });
@@ -391,66 +390,57 @@ const TableTargetAllocation = forwardRef(
         if (!Array.isArray(items)) return;
 
         // Tạo map để lưu job_standard và role info cho mỗi employee
-        // (vì có thể có nhiều items cho cùng một employee)
         const employeeRoleMap = new Map();
 
-        items.forEach((item) => {
+        items.forEach((item, index) => {
             const objectiveId = item.objective_month_item_id?.id;
             const kpiId = item.kpi_id?.id;
             const empId = item.employee_id?.id;
             
-            if (!objectiveId || !kpiId || !empId) return;
+            if (!empId) return;
 
-            const groupKey = objectiveId;
-            const itemKey = kpiId;
-            const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-            const roleFieldName = `employee_role_${empId}`;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
-            const jobNormFieldName = `job_norm_${empId}`;
-            const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+            // Set assign_amount cho KPI items (kpiId > 0)
+            if (objectiveId && kpiId && kpiId > 0) {
+                const groupKey = objectiveId;
+                const itemKey = kpiId;
+                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
 
-            // Set assign_amount
-            if (item.assign_amount != null) {
-                setValue(fieldName, item.assign_amount);
+                if (item.assign_amount != null) {
+                    setValue(fieldName, item.assign_amount);
+                }
+
+                if (item.is_kpi_assigned) {
+                    setValue(isKpiAssignedFieldName, true);
+                }
             }
 
-            // Set checkbox manager/employee
-            if (item.is_manager_kpi) {
-                setValue(managerFieldName, true);
-                setValue(employeeFieldName, false);
-            } else if (item.is_employee_kpi) {
-                setValue(managerFieldName, false);
-                setValue(employeeFieldName, true);
-            }
-
-            // Lưu job_standard và role info vào map (lấy từ bất kỳ item nào của employee)
-            if (!employeeRoleMap.has(empId)) {
-                employeeRoleMap.set(empId, {
+            if (kpiId === 0 && !employeeRoleMap.has(empId)) {
+                const roleInfo = {
                     job_standard: item.job_standard,
                     is_manager_kpi: item.is_manager_kpi || false,
                     is_employee_kpi: item.is_employee_kpi || false,
-                });
-            }
-
-            // Set is_kpi_assigned
-            if (item.is_kpi_assigned) {
-                setValue(isKpiAssignedFieldName, true);
+                };
+                employeeRoleMap.set(empId, roleInfo);
             }
         });
 
-        // Set job_standard cho mỗi employee từ map (chỉ lấy từ employee KPI items)
-        const employeeJobStandardMap = new Map();
-        items.forEach((item) => {
-            const empId = item.employee_id?.id;
-            if (empId && item.is_employee_kpi && item.job_standard != null) {
-                employeeJobStandardMap.set(empId, item.job_standard);
-            }
-        });
-        
-        employeeJobStandardMap.forEach((jobStandard, empId) => {
+        // Set role và job_standard cho mỗi employee
+        employeeRoleMap.forEach((roleInfo, empId) => {
+            const roleFieldName = `employee_role_${empId}`;
             const jobNormFieldName = `job_norm_${empId}`;
-            setValue(jobNormFieldName, jobStandard);
+            
+            // Set role: 'manager' hoặc 'employee'
+            if (roleInfo.is_manager_kpi) {
+                setValue(roleFieldName, 'manager');
+            } else if (roleInfo.is_employee_kpi) {
+                setValue(roleFieldName, 'employee');
+            }
+            
+            // Set job_standard
+            if (roleInfo.job_standard != null) {
+                setValue(jobNormFieldName, roleInfo.job_standard);
+            }
         });
     };
 

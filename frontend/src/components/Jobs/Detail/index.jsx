@@ -204,13 +204,13 @@ function Detail(props) {
             org_level: 4,
             type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
         };
-            payload.params = {
-                request_password: enterPassword?.value
-            };
+        payload.params = {
+            request_password: enterPassword?.value
+        };
         const res = await apiGetDetailRequestV2(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
-            
+
             // Lưu objective_data nếu có
             const objectiveDataFromAPI = res?.data?.result?.DATA?.DATA?.objective_data;
             if (objectiveDataFromAPI && objectiveDataFromAPI.id !== 0) {
@@ -218,22 +218,22 @@ function Detail(props) {
             } else {
                 setObjectiveData(null);
             }
-            
+
             setLoadingGetDetail(false);
             setOpenDialogPassword(false);
         } else {
-          if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
-            toastFail('Thông tin mật khẩu không đúng');
-            setOpenDialogPassword(true);
-            setLoadingGetDetail(false);
+            if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
+                toastFail('Thông tin mật khẩu không đúng');
+                setOpenDialogPassword(true);
+                setLoadingGetDetail(false);
             } else {
-            toastFail(
-                res?.data?.result?.MESSAGE?.[0] ||
-                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
-            );
-            setLoadingGetDetail(false);
-            checkPermissions(res);
-          }
+                toastFail(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                );
+                setLoadingGetDetail(false);
+                checkPermissions(res);
+            }
         }
     };
 
@@ -550,14 +550,14 @@ function Detail(props) {
         const requestTextFromForm = getValues('request_text');
         const requestTextFromChangeData = changeData?.request_text;
         const requestTextFromDataSource = dataSource?.request_text;
-        
+
         // Ưu tiên: form values > changeData > dataSource
         const requestTextValue = requestTextFromForm !== undefined && requestTextFromForm !== null
-            ? requestTextFromForm 
+            ? requestTextFromForm
             : (requestTextFromChangeData !== undefined && requestTextFromChangeData !== null
-                ? requestTextFromChangeData 
+                ? requestTextFromChangeData
                 : requestTextFromDataSource || '');
-        
+
         // Tạo payload cho API /api/v2/common/request.request/action_update
         const payloadWork = {
             data: {
@@ -572,7 +572,7 @@ function Detail(props) {
             key: 'request.request',
             method: 'action_update',
         };
-        
+
         setIsLoadingGetData(true);
         try {
             const response = await commonApi(payloadWork);
@@ -695,7 +695,7 @@ function Detail(props) {
                     date_assigned:
                         (dataForEdit?.deadline_date !== 'Invalid date' &&
                             dataForEdit?.deadline_date) ||
-                            dataSource?.deadline_date
+                        dataSource?.deadline_date
                             ? convertDateStringToLocal(dataSource?.deadline_date)
                             : null,
                     user_id: dataForEdit?.user_id || null,
@@ -949,11 +949,11 @@ function Detail(props) {
 
     return (
         <PageComponent
-        showAll
-        onClickSave={onClickSave}
-        handleSubmit={handleSubmit}
-        showFotter={false}
-        paddingX={'0 60px 100px 60px'}
+            showAll
+            onClickSave={onClickSave}
+            handleSubmit={handleSubmit}
+            showFotter={false}
+            paddingX={'0 60px 100px 60px'}
         >
             <LoadingHelper
                 openDialog={isLoadingGetData || workStatus?.isLoading || loadingGetDetail}
@@ -1032,13 +1032,13 @@ function Detail(props) {
                                             )}
                                         </CollapseTaskComponent>
                                         {
-                                          dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
-                                            <div className={classes.otherInfoContainer}>
-                                                <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
-                                                    <OtherInfo dataSource={dataSource} />
-                                                </CollapseTaskComponent>
-                                            </div>
-                                          : null
+                                            dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
+                                                <div className={classes.otherInfoContainer}>
+                                                    <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
+                                                        <OtherInfo dataSource={dataSource} />
+                                                    </CollapseTaskComponent>
+                                                </div>
+                                                : null
                                         }
                                     </Box>
                                     <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3} pt={3}>
@@ -1102,9 +1102,9 @@ function Detail(props) {
                                             defaultShow={true}
                                             actionsRight
                                         > */}
-                                            <AdditionalInfo
-                                                dataSource={dataSource}
-                                                setDataSource={setDataSource} />
+                                        <AdditionalInfo
+                                            dataSource={dataSource}
+                                            setDataSource={setDataSource} />
                                         {/* </CollapseTaskComponent> */}
                                     </Box>
                                 </Grid>
@@ -1197,7 +1197,7 @@ function Detail(props) {
                 </div>
 
             </CommonDialog>
-            
+
             {/* Dialog cập nhật tiến độ */}
             <CommonDialog
                 open={openUpdateProgressModal}
