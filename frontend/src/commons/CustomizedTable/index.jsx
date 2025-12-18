@@ -237,6 +237,22 @@ const CustomizedTable = (props) => {
         }
     }, [isEmptyData]);
 
+    useEffect(() => {
+        if (disableAutoHeight) {
+            if (refTable.current) {
+                refTable.current.style.setProperty('overflow', 'visible', 'important');
+                let parent = refTable.current.parentElement;
+                while (parent) {
+                    parent.style.setProperty('overflow', 'visible', 'important');
+                    parent = parent.parentElement;
+                }
+            }
+            if (refTableContainer.current) {
+                refTableContainer.current.style.setProperty('overflow', 'visible', 'important');
+            }
+        }
+    }, [disableAutoHeight]);
+
     return (
         <Box sx={{ width: '100%' }} className={classes.rootTable} ref={refTable}>
             <TableContainer 
