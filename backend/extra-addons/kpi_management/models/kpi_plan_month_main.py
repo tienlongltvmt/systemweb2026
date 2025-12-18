@@ -345,8 +345,7 @@ class KpiPlanMonthMain(models.Model):
         monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
         if not monthly_period.exists():
             raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
