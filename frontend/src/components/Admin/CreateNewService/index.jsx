@@ -1027,11 +1027,7 @@ const NewServiceComponent = (props) => {
                                                         label={t('don_vi_thuc_hien')}
                                                         placeholder={t('chon_don_vi_thuc_hien')}
                                                         name='assign_department_id'
-                                                        error={_.get(
-                                                            errors,
-                                                            'assign_department_id',
-                                                            ''
-                                                        )}
+                                                        errors={errors}
                                                         filter_conditions={{
                                                             service_ids: watch('service_id')?.id,
                                                             user_id: watch().user_id?.id,
@@ -1058,7 +1054,7 @@ const NewServiceComponent = (props) => {
                                                         label={t('nguoi_thuc_hien')}
                                                         placeholder={t('chon_nguoi_thuc_hien')}
                                                         name='user_id'
-                                                        error={_.get(errors, 'user_id', '')}
+                                                        errors={errors}
                                                         value={userID ?? null}
                                                         filter_conditions={{
                                                             department_id: watch('assign_department_id')?.id,
@@ -1145,7 +1141,7 @@ const NewServiceComponent = (props) => {
                                                             type='number'
                                                             placeholder='Nhập số lượng'
                                                             // handleOnChange={budGetAdvance}
-                                                            name={`number_of_artifacts`}
+                                                            name='number_of_artifacts'
                                                             isInteger
                                                             decimalPlaces={0}
                                                             styleInput={{
