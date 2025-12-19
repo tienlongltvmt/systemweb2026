@@ -481,7 +481,7 @@ const KPIReview = () => {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'MyEWG', path: '/home-page' },
-                { label: 'Đánh giá', path: PATH_ROUTE.planConfig },
+                { label: 'Đánh giá', path: PATH_ROUTE.performanceList },
                 { label: 'Đánh giá chỉ tiêu' },
             ])
         );
