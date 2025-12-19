@@ -75,7 +75,7 @@
             }
 
             span {
-                max-width: 1400px;
+                max-width: generateClamp(1400);
                 overflow: hidden;
                 text-overflow: ellipsis;
                 white-space: nowrap;
