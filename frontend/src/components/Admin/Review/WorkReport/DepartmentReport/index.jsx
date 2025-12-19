@@ -79,6 +79,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'estimatedTime',
         hasInput: false,
+        marginLeft: '-15px'
     },
     {
         key: 'actual',
@@ -1131,6 +1132,7 @@ export default function DepartmentReport() {
         { className: 'summary-spacer', content: null },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
+        { className: 'summary-complete', content: null },
         { className: 'summary-progress', content: null },
         { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
         { className: 'summary-actual', content: calculateTotalTime('actualTime') },
