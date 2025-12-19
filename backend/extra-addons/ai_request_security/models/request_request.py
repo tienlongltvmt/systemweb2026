@@ -418,9 +418,7 @@ workflow_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
-                'required': [
-                    # 'request.status in ["started", "doing", "refuse_done"]',
-                ]
+                'required': []
             },
             'action_approved_request_request': {
                 'key': 'action_approved_request_request',
