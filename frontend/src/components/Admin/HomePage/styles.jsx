@@ -293,7 +293,7 @@ export default makeStyles((theme) => ({
     birthdayHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" },
 
     birthdayScroll: {
-        maxHeight: "310px",
+        maxHeight: "350px",
         overflowY: "auto",
         width: "100%",
         display: "flex",

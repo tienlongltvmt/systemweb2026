@@ -55,6 +55,10 @@ export default makeStyles((theme) => ({
     content: {
         display: 'flex',
         justifyContent: 'space-between',
+        marginLeft: 41,
+        borderTop: '1px solid #e3e3e3',
+        marginTop: 16,
+        paddingTop: 16,
     },
     root: {
         display: 'flex',
@@ -465,7 +469,7 @@ export default makeStyles((theme) => ({
         minWidth: 104,
         fontSize: '10px',
         lineHeight: '12px',
-        padding: '0px 12px 0 12px',
+        padding: '0px 0px 0 12px',
         borderRadius: '8px 0px',
         color: '#fff',
         display: 'flex',
