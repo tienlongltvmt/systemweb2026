@@ -135,12 +135,12 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence)],
+                [('sequence', '<', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence desc',
                 limit=1
             )
             next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence)],
+                [('sequence', '>', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence asc',
                 limit=1
             )
@@ -1217,12 +1217,12 @@ class KPIReportMonthMain(models.Model):
             return False
         self.kpi_assign_target_id = lastest_kpi_assign_target_id
         prev_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '<', self.report_period_id.sequence)],
+            [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence desc',
             limit=1
         )
         next_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '>', self.report_period_id.sequence)],
+            [('sequence', '>', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence asc',
             limit=1
         )
