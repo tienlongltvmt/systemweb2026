@@ -5,6 +5,13 @@ import { Box } from '@material-ui/core';
 import './TableContainer.scss';
 import { formatTimeDisplay } from '../utils/timeUtils';
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 const TableContainer = ({ 
     children,
     summary,
@@ -32,8 +39,8 @@ const TableContainer = ({
                                 key={idx} 
                                 className={item.className}
                                 style={{
-                                    width: width,
-                                    flexShrink: 1,
+                                    width: width ? generateClamp(parseInt(width)) : 'auto',
+                                    flexShrink: 0,
                                     flexGrow: 0,
                                     boxSizing: 'border-box',
                                     overflow: 'hidden',
