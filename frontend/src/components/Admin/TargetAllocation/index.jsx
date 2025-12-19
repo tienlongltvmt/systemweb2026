@@ -383,15 +383,19 @@ export default function TargetAllocation() {
         const searchParams = new URLSearchParams(location.search);
 
         if (searchParams.get('isUpgrade') === '1') {
-            const version = upgradeData?.current_version_data?.version || '';
-            if (!version) return '';
-
-            const parts = version.split('.');
-            const lastPart = parts[parts.length - 1];
-            const nextNumber = String(Number(lastPart) + 1).padStart(2, '0');
-            parts[parts.length - 1] = nextNumber;
-
-            return parts.join('.');
+            const yearlyCode = upgradeData?.current_version_data?.yearly_period_id?.code || '';
+            const monthlyCode = upgradeData?.current_version_data?.monthly_period_id?.code || '';
+            const lastTwoDigits = monthlyCode.slice(-2);
+            const currentVersion = upgradeData?.current_version_data?.version || '';
+            
+            if (!yearlyCode || !lastTwoDigits) return currentVersion;
+            
+            const versionPrefix = `CT.${yearlyCode}.${lastTwoDigits}`;
+            const versionParts = currentVersion.split('.');
+            const currentVersionNumber = versionParts[versionParts.length - 1] || '01';
+            const nextNumber = String(Number(currentVersionNumber) + 1).padStart(2, '0');
+            
+            return `${versionPrefix}.${nextNumber}`;
         }
 
         if (id) {
