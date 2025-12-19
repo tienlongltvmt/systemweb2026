@@ -95,7 +95,7 @@ const ResultDoneComponent = (props) => {
                     }
                     />
                     <Typography>{userName}</Typography>
-                    <Typography className={classes.textTime}>{ processWork && processWork?.actual_completion_date ? convertTimeStampUTCToLocal(processWork.actual_completion_date) : ''}</Typography>
+                    <Typography className={`text-time ${classes.textTime}`}>{ processWork && processWork?.actual_completion_date ? convertTimeStampUTCToLocal(processWork.actual_completion_date) : ''}</Typography>
                 </Box>
                 <ItemRichText text={request_rich_text}/>
                 {
