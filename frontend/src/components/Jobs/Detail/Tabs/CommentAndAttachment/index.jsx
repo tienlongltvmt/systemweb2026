@@ -631,7 +631,7 @@ const CommentAndAttachComponent = (props) => {
                         {errorMessage ? errorMessage : ''}
                     </FormHelperText>
 
-                    <Box className={classes?.boxComment}>
+                    <Box className={`box-comment ${classes?.boxComment}`}>
                         <Box className={classes.tabStyles}>
                             <Tabs
                                 value={valueTab}
@@ -667,8 +667,8 @@ const CommentAndAttachComponent = (props) => {
                                                 />
                                             </div>
                                         </Box>
-                                        <Box className={classes.groupNameView}>
-                                            <div style={{ display: 'flex' }}>
+                                        <Box className={`group-name-view ${classes.groupNameView}`}>
+                                            <div style={{ display: 'flex' }} className='aaa'>
                                                 <Typography
                                                     className={classes.titleFileNameView}
                                                     style={{ paddingTop: '2px' }}
@@ -725,7 +725,7 @@ const CommentAndAttachComponent = (props) => {
                                                                 : images?.avatarDefault
                                                         }
                                                     />
-                                                    <Box className={classes.boxItemComment}>
+                                                    <Box className={`box-item-comment ${classes.boxItemComment}`}>
                                                         <Box className={classes.boxShowTag}>
                                                             <Box className={classes.groupFlexTitle}>
                                                                 <Typography

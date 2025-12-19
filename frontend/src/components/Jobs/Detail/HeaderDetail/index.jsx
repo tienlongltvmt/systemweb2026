@@ -128,7 +128,7 @@ const HeaderDetail = (props) => {
                     <Box className={classes.headingCreateUser}>
                     {dataSource?.parent_id?.id && (
                         <Box style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className={classes.typeOfWork}>
+                        <Typography className={`type-of-work ${classes.typeOfWork}`}>
                             {`${typeWorkParent}:`}&nbsp;
                         </Typography>
                         <Typography className={classes.codeOfWork}
@@ -141,7 +141,7 @@ const HeaderDetail = (props) => {
                     )}
                     {dataSource && dataSource?.name && (
                         <Box style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className={classes.typeOfWork}>
+                        <Typography className={classes.typeOfWork} style={{marginLeft: 0}}>
                             &nbsp;{`${typeWork}: `}
                         </Typography>
                         <span className={classes.codeOfWork}>
