@@ -137,7 +137,7 @@ export default makeStyles(() => ({
 
   titleVertical: {
     fontWeight: 500,
-    fontSize: 16,
+    fontSize: 14,
     lineHeight: "150%",
     color: colors.systemBlack,
     marginBottom: 8,

@@ -436,70 +436,72 @@ const OtherInformation = ({
                     label={t('trinh_ho')}
                 />
                 <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
-                    <Grid container spacing={2}>
-                        <Grid md={6} item xs={12}>
-                            <SelectWithPagination
-                                name='phong_ban_chu_tri'
-                                require
-                                error={_.get(errors, 'phong_ban_chu_tri', '')}
-                                control={control}
-                                label={t('phong_ban_chu_tri')}
-                                placeholder={t('chon_phong_ban_chu_tri')}
-                                handleChange={handleClickPartnerDepartment}
-                                labelMarginBottom={12}
-                                apiConfig={{
-                                    customApi: getListDepartmentApi,
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.list_department || [];
-                                        return convertDataListDescription(records);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        login: userInfoAruze.login,
-                                        limit,
-                                        page,
-                                        ...(search ? { key_word: search, keyword: search } : {}),
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
-                                }}
-                            />
-                        </Grid>
-                        <Grid md={6} item xs={12}>
-                            <SelectWithPagination
-                                id='nguoi_chu_tri'
-                                require
-                                label={t('nguoi_chu_tri')}
-                                placeholder={t('chon_nguoi_chu_tri')}
-                                control={control}
-                                // handleChange={handleClickSUserId}
-                                name='nguoi_chu_tri'
-                                value={watch('nguoi_chu_tri')}
-                                setValue={(val) => setValue('nguoi_chu_tri', val)}
-                                error={_.get(errors, 'nguoi_chu_tri', '')}
-                                labelMarginBottom={12}
-                                params={{
-                                    partner_department_id: watch('phong_ban_chu_tri'),
-                                }}
-                                apiConfig={{
-                                    customApi: userDepartment2Api,
-                                    transformData: (response) => {
-                                        const records = response?.data?.result?.DATA?.list_user || [];
-                                        return convertDataList(records);
-                                    },
-                                    buildParams: (page, limit, search) => ({
-                                        login: userInfoAruze.login,
-                                        params:{
+                    <Box style={{padding: 20}}>
+                        <Grid container spacing={2}>
+                            <Grid md={6} item xs={12}>
+                                <SelectWithPagination
+                                    name='phong_ban_chu_tri'
+                                    require
+                                    error={_.get(errors, 'phong_ban_chu_tri', '')}
+                                    control={control}
+                                    label={t('phong_ban_chu_tri')}
+                                    placeholder={t('chon_phong_ban_chu_tri')}
+                                    handleChange={handleClickPartnerDepartment}
+                                    labelMarginBottom={12}
+                                    apiConfig={{
+                                        customApi: getListDepartmentApi,
+                                        transformData: (response) => {
+                                            const records = response?.data?.result?.list_department || [];
+                                            return convertDataListDescription(records);
+                                        },
+                                        buildParams: (page, limit, search) => ({
+                                            login: userInfoAruze.login,
                                             limit,
                                             page,
-                                            partner_department_id: getValues('phong_ban_chu_tri')?.id,
-                                            ...(search ? { keyword: search } : {}),
-                                        }
-                                        
-                                    }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
-                                }}
-                            />
+                                            ...(search ? { key_word: search, keyword: search } : {}),
+                                        }),
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách phòng ban'
+                                    }}
+                                />
+                            </Grid>
+                            <Grid md={6} item xs={12}>
+                                <SelectWithPagination
+                                    id='nguoi_chu_tri'
+                                    require
+                                    label={t('nguoi_chu_tri')}
+                                    placeholder={t('chon_nguoi_chu_tri')}
+                                    control={control}
+                                    // handleChange={handleClickSUserId}
+                                    name='nguoi_chu_tri'
+                                    value={watch('nguoi_chu_tri')}
+                                    setValue={(val) => setValue('nguoi_chu_tri', val)}
+                                    error={_.get(errors, 'nguoi_chu_tri', '')}
+                                    labelMarginBottom={12}
+                                    params={{
+                                        partner_department_id: watch('phong_ban_chu_tri'),
+                                    }}
+                                    apiConfig={{
+                                        customApi: userDepartment2Api,
+                                        transformData: (response) => {
+                                            const records = response?.data?.result?.DATA?.list_user || [];
+                                            return convertDataList(records);
+                                        },
+                                        buildParams: (page, limit, search) => ({
+                                            login: userInfoAruze.login,
+                                            params:{
+                                                limit,
+                                                page,
+                                                partner_department_id: getValues('phong_ban_chu_tri')?.id,
+                                                ...(search ? { keyword: search } : {}),
+                                            }
+                                            
+                                        }),
+                                        errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
+                                    }}
+                                />
+                            </Grid>
                         </Grid>
-                    </Grid>
+                    </Box>
                 </Collapse>
             </Box>
 
