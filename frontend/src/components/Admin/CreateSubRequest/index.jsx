@@ -267,8 +267,8 @@ const CreateSubRequestComponent = (props) => {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Giao việc', path: PATH_ROUTE.dashboard },
-                { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
+                { label: 'Công việc', path: PATH_ROUTE.dashboard },
+                { label: 'Tạo mới công việc', path: PATH_ROUTE.createBusiness },
             ])
         );
         return () => {
