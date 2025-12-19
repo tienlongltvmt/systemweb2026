@@ -1828,6 +1828,7 @@ class RequestRequest(models.Model):
             'type': request_type,
             'state': rec.get_style_by_status(),
             "name": rec.name,
+            "request_progress": rec.get_display_request_progress(),
             "name_request": rec.name_request or '',
             'bas_limit_time': rec.get_bas_limit_time_format(),
             'current_task_type': current_task_type,
