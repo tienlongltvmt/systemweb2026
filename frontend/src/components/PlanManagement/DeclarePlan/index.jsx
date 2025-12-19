@@ -85,6 +85,14 @@ export default function DeclarePlan() {
 
     const componentType = location?.state?.componentType || DEFAULT_COMPONENT_TYPE;
     const [componentTypeNew, setComponentTypeNew] = useState(componentType || DEFAULT_COMPONENT_TYPE);
+    
+    // Cập nhật componentTypeNew khi location.state.componentType thay đổi (khi redirect)
+    // Đảm bảo ưu tiên location.state.componentType nếu có (đặc biệt khi redirect từ Footer)
+    useEffect(() => {
+        if (location?.state?.componentType) {
+            setComponentTypeNew(location.state.componentType);
+        }
+    }, [location?.state?.componentType, location?.pathname]);
     const pageRoot = location?.state?.pageRoot || '';
     const monthItemId = location?.state?.monthItemId || '';
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
