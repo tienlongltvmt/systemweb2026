@@ -257,17 +257,17 @@
         // --- Task bar ---
         .task-bar {
           position: absolute;
-          height: 24px;
+          height: 32px;
           border-radius: 6px;
           display: flex;
           align-items: center;
-          top: 50%;
-          transform: translateY(-50%);
+          top: 8.5px;
           color: #ffffff;
           font-size: generateClamp(12);
           white-space: nowrap;
           z-index: 1;
           transition: opacity 0.2s;
+          opacity: 1;
 
           &.light {
             background: #60a5fa;

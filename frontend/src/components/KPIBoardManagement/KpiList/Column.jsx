@@ -10,7 +10,8 @@ import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelKpiAction, getCloneKpiAction } from '@services/actions/kpiList';
 import { UNIT_TYPE } from '../constant';
 
-export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion, handleClickLink, unitType) => [
+export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersion,
+                        handleClickLink, unitType, handleClickUpgrade, handleClickCreateNewPeriod) => [
     {
         id: 1,
         title: '',
@@ -67,6 +68,14 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                 clickDeleteButton(event.id);
             };
 
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
+            };
+
             const isDisabled = row.state === 'draft' ? false : true;
 
             return (
@@ -83,6 +92,18 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                         titleTooltip="Xóa bản ghi"
                         onClick={() => handleDeletePlan(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
 
                     {/* <ButtonIcon
@@ -158,11 +179,11 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         id: 5,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 180,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}}/>;
         },
     },
 

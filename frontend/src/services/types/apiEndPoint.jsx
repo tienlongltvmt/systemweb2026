@@ -343,6 +343,7 @@ export const API_GET_TARGET_YEAR_BY_REQUEST_TYPE = `${API_END_POINT}/v2/common/k
 export const API_GET_CHILD_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_year_by_request_type`;
 export const API_GET_TARGET_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/get_objective_month_by_objective_year`;
 export const API_GET_MONTHLY_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.monthly.period/get_list`;
+export const API_GET_YEARLY_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.yearly.period/get_list`;
 export const API_ADD_TARGET_FOR_MONTH = `${API_END_POINT}/v2/common/kpi.objective.year.main/create_update_objective_month_item`;
 export const API_GET_CLONE_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/clone_objective`;
 export const API_EXPORT_EXCEL_TARGET = `${API_END_POINT}/v2/common/kpi.objective.year.main/export_objective`;
@@ -461,9 +462,12 @@ export const API_CHECK_CREATE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.a
 export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_detail`;
 export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
 
+export const API_UPDATE_LATEST_KPI_EMPLOYEE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/update_lastest_kpi_employee`;
+
 
 // Báo cáo công việc
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
+export const API_UPDATE_REQUEST_KPI = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/update_request_kpi`;
 export const API_GET_REPORT_LIST = `${API_END_POINT}/v2/common/kpi.report.month.main/get_list`;
 export const API_GET_REPORT_DETAIL = `${API_END_POINT}/v2/common/kpi.report.month.main/get_detail`;
 export const API_UPDATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_update`;
@@ -483,6 +487,14 @@ export const API_ACTION_APPROVE = `${API_END_POINT}/v2/common/kpi.assessment.mon
 
 export const API_CHECK_CREATE_DEPARTMENT_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/check_create_department_report`;
 export const API_CHECK_CREATE_EMPLOYEE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/check_create_employee_report`;
+export const API_UPDATE_LATEST_EMPLOYEE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/update_lastest_kpi_assign_target`;
 export const API_CREATE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/create_report`;
 export const API_APPROVE_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_approve`;
+export const API_SUBMIT_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_submit`;
 export const API_DENY_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_reject`;
+export const API_CANCEL_REPORT = `${API_END_POINT}/v2/common/kpi.report.month.main/action_cancel`;
+
+export const API_UPDATE_KPI_INFO = `${API_END_POINT}/v2/common/request.request/update_kpi_info`;
+
+// Lấy thông tin chi tiết công việc của nhân viên
+export const API_GET_EMPLOYEE_WORK_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_work_detail`;

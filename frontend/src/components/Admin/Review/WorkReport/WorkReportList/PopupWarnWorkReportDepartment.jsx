@@ -1,12 +1,29 @@
 import React from 'react';
 import { Dialog } from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
+import { showPlanStatus } from '@commons/utils';
 
 export default function PopupWarnWorkReportDepartment(props) {
     const { open, onClose, data } = props;
 
     const unCompletedEmploy = data?.unCompletedEmploy || [];
     const completedEmploy = data?.completedEmploy || [];
+    const isChildDepartmentSummary = data?.isChildDepartmentSummary;
+
+    // Text hiển thị tuỳ theo nguồn dữ liệu:
+    // - isChildDepartmentSummary = true  => dữ liệu từ child_department_report_summary (ĐƠN VỊ)
+    // - isChildDepartmentSummary = false => dữ liệu từ employee_reports_summary (NHÂN VIÊN)
+    const mainWarningText = isChildDepartmentSummary
+        ? 'Không thể tạo báo cáo đơn vị cha do báo cáo đơn vị con chưa tạo/chưa được phê duyệt'
+        : 'Không thể tạo báo cáo công việc cho đơn vị bởi vì chưa Phê duyệt báo cáo của nhân viên';
+
+    const unCompletedTitle = isChildDepartmentSummary
+        ? 'Đơn vị con chưa báo cáo'
+        : 'Nhân viên chưa báo cáo';
+
+    const completedTitle = isChildDepartmentSummary
+        ? 'Đơn vị con đã báo cáo'
+        : 'Nhân viên đã báo cáo';
 
     return (
         <Dialog
@@ -33,11 +50,15 @@ export default function PopupWarnWorkReportDepartment(props) {
                     </div>
                 </div>
                 <div style={{width: '100%', paddingLeft: 24, paddingRight: 24, paddingTop: 16, paddingBottom: 16, flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 24, display: 'flex'}}>
-                    <div style={{width: '100%', color: '#EE0000', fontSize: 16, fontFamily: 'Inter', fontWeight: '400', lineHeight: '24px', wordWrap: 'break-word'}}>Không thể tạo báo cáo công việc cho đơn vị bởi vì chưa Phê duyệt báo cáo của nhân viên</div>
+                    <div style={{width: '100%', color: '#EE0000', fontSize: 16, fontFamily: 'Inter', fontWeight: '400', lineHeight: '24px', wordWrap: 'break-word'}}>
+                        {mainWarningText}
+                    </div>
 
                     {unCompletedEmploy.length > 0 && (
                         <div style={{width: '100%', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 12, display: 'flex'}}>
-                            <div style={{width: '100%', color: '#151515', fontSize: 16, fontFamily: 'Inter', fontWeight: '600', lineHeight: '24px', wordWrap: 'break-word'}}>Nhân viên chưa báo cáo ({unCompletedEmploy.length})</div>
+                            <div style={{width: '100%', color: '#151515', fontSize: 16, fontFamily: 'Inter', fontWeight: '600', lineHeight: '24px', wordWrap: 'break-word'}}>
+                                {unCompletedTitle} ({unCompletedEmploy.length})
+                            </div>
                             <div style={{width: '100%', maxHeight: 248, overflowY: 'auto', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 8, display: 'flex'}}>
                                 {unCompletedEmploy.map((unit, index) => (
                                     <div key={index} style={{width: '100%', height: 56, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: '#F2F6FA', borderRadius: 12, justifyContent: 'flex-start', alignItems: 'center', gap: 10, display: 'flex'}}>
@@ -50,18 +71,21 @@ export default function PopupWarnWorkReportDepartment(props) {
 
                     {completedEmploy.length > 0 && (
                         <div style={{width: '100%', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 12, display: 'flex'}}>
-                            <div style={{width: '100%', color: '#151515', fontSize: 16, fontFamily: 'Inter', fontWeight: '600', lineHeight: '24px', wordWrap: 'break-word'}}>Nhân viên đã báo cáo ({completedEmploy.length})</div>
+                            <div style={{width: '100%', color: '#151515', fontSize: 16, fontFamily: 'Inter', fontWeight: '600', lineHeight: '24px', wordWrap: 'break-word'}}>
+                                {completedTitle} ({completedEmploy.length})
+                            </div>
                             <div style={{width: '100%', flexDirection: 'column', justifyContent: 'flex-start', alignItems: 'flex-start', gap: 8, display: 'flex'}}>
                                 {completedEmploy.map((unit, index) => {
-                                    const isPending = unit.status === 'pending';
-                                    const statusBgColor = isPending ? '#FFF0E4' : '#E0F5EB';
-                                    const statusTextColor = isPending ? '#EE6300' : '#00882D';
+                                    const statusInfo = showPlanStatus(unit.status);
+                                    const statusBgColor = statusInfo?.bgr || '#E0F5EB';
+                                    const statusTextColor = statusInfo?.color || '#00882D';
+                                    const statusLabel = statusInfo?.label || unit.statusLabel;
 
                                     return (
                                         <div key={index} style={{width: '100%', height: 56, paddingLeft: 16, paddingRight: 16, paddingTop: 12, paddingBottom: 12, background: '#F2F6FA', borderRadius: 12, justifyContent: 'space-between', alignItems: 'center', display: 'flex'}}>
                                             <div style={{color: 'black', fontSize: 16, fontFamily: 'Inter', fontWeight: '600', lineHeight: '24px', wordWrap: 'break-word'}}>{unit.name}</div>
                                             <div style={{paddingLeft: 12, paddingRight: 12, paddingTop: 6, paddingBottom: 6, background: statusBgColor, borderRadius: 8, justifyContent: 'center', alignItems: 'center', gap: 10, display: 'flex'}}>
-                                                <div style={{color: statusTextColor, fontSize: 14, fontFamily: 'Inter', fontWeight: '400', lineHeight: '21px', wordWrap: 'break-word'}}>{unit.statusLabel}</div>
+                                                <div style={{color: statusTextColor, fontSize: 14, fontFamily: 'Inter', fontWeight: '400', lineHeight: '21px', wordWrap: 'break-word'}}>{statusLabel}</div>
                                             </div>
                                         </div>
                                     );

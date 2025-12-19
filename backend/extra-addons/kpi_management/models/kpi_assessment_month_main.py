@@ -81,8 +81,7 @@ class KPIAssessmentMonthMain(models.Model):
     def get_child_department(self, filter_conditions, sort="name ASC"):
         department_id = filter_conditions.get('department_id', False)
         keyword = filter_conditions.get('keyword', False)
-        domain = [('id', 'child_of', department_id),
-                  ('id', '!=', department_id)]
+        domain = [('id', 'child_of', department_id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip())])
@@ -103,7 +102,7 @@ class KPIAssessmentMonthMain(models.Model):
             ('report_period_id', '=', report_period_id),
             ('report_type', '=', 'department'),
             ('department_id', 'in', child_department_ids),
-            ('state', '=', 'approve')]
+            ('state', 'in', ['approve', 'sent'])]
         child_departments_reports = self.env['kpi.report.month.main'].search(
             domain)
         return child_departments_reports
@@ -119,14 +118,22 @@ class KPIAssessmentMonthMain(models.Model):
         return employee_reports
 
     def check_create(self, department_id, report_period_id, name, code):
+        report_period = self.env['kpi.masterdata.report.period'].browse(
+            report_period_id)
+        if not report_period.exists():
+            raise ValidationError('Không tồn tại bản ghi Kỳ báo cáo!')
+        department = self.env['hr.department'].browse(department_id)
+        if not department.exists():
+            raise ValidationError('Không tồn tại bản ghi đơn vị!')
         exist_record = self.search([('department_id', '=', department_id),
                                     ('report_period_id', '=',
                                      report_period_id)], limit=1)
         if not exist_record:
-            child_departments = self.env['hr.department'].search(
-                [('id', 'child_of', department_id),
-                 ('id', '!=', department_id)])
-            approved_report_count = 0
+            child_department_domain = [('id', 'child_of', department_id)]
+            if department.org_level == 3:
+                child_department_domain.append(('id', '!=', department_id))
+            child_departments = self.env['hr.department'].search(child_department_domain)
+            valid_report_count = 0
             child_departments_reports_summary = []
             child_departments_reports = self.get_child_departments_report(
                 child_departments.ids, report_period_id)
@@ -138,16 +145,19 @@ class KPIAssessmentMonthMain(models.Model):
                     'report_id': 0,
                     'report_state': '',
                 }
+                # SUAP-2268
+                # ưu tiên lấy BC hiệu lực, nếu ko có thì lấy BC đang chờ duyệt
                 for department_report in child_departments_reports:
                     if child_department.id == department_report.department_id.id:
                         department_data['report_id'] = department_report.id
                         department_data[
                             'report_state'] = department_report.state
                         if department_report.state == 'approve':
-                            approved_report_count += 1
-                        break
+                            break
+                if department_data['report_state'] in ['approve', 'sent']:
+                    valid_report_count += 1
                 child_departments_reports_summary.append(department_data)
-            if approved_report_count < len(child_departments):
+            if valid_report_count < len(child_departments):
                 data = {
                     'case': 3,
                     'case_type': 'error',
@@ -162,8 +172,11 @@ class KPIAssessmentMonthMain(models.Model):
                 })
                 assessment_round_config = self.env[
                     'kpi.masterdata.assessment.round'].search(
-                    [('department_id', '=', department_id)],
+                    [('department_id', '=', department_id), ('monthly_period_id', '=', report_period.monthly_period_id.id)],
                     order='sequence ASC')
+                if not assessment_round_config:
+                    raise ValidationError(
+                        'Chưa cấu hình bước đánh giá cho đơn vị!')
                 assessment_round_vals = []
                 for round_config in assessment_round_config:
                     assessment_round_vals.append({
@@ -188,7 +201,6 @@ class KPIAssessmentMonthMain(models.Model):
                         item_round_val = {
                             'kpi_round_id': assessment_round.id,
                             'assessment_value': 0
-                            # todo default assessment_value
                         }
                         item_round_data.append((0, 0, item_round_val))
                     if len(item_round_data) > 0:
@@ -262,9 +274,11 @@ class KPIAssessmentMonthMain(models.Model):
             domain.extend([('state', 'in', state_list)])
         if yearly_period_id:
             domain.extend(
-                [('report_period_id.monthly_period_id.yearly_period_id', '=', yearly_period_id)])
+                [('report_period_id.monthly_period_id.yearly_period_id', '=',
+                  yearly_period_id)])
         if monthly_period_id:
-            domain.extend([('report_period_id.monthly_period_id', '=', monthly_period_id)])
+            domain.extend([('report_period_id.monthly_period_id', '=',
+                            monthly_period_id)])
         if create_uid:
             domain.extend([('create_uid', 'in', create_uid)])
         tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -351,6 +365,14 @@ class KPIAssessmentMonthMain(models.Model):
                     department_data[item.department_id.id]['kpi_data'][
                         'management'].append(
                         self._prepare_kpi_item_data(item))
+                kpi_management_percent = 0
+                if len(department_data[item.department_id.id]['kpi_data'][
+                           'management']) > 0:
+                    kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+                department_data[item.department_id.id][
+                    'kpi_management_percent'] = kpi_management_percent
+                department_data[item.department_id.id][
+                    'kpi_professional_percent'] = 100 - kpi_management_percent
             if item.employee_id:
                 item_data['employee_id'] = {
                     'id': item.employee_id.id,
@@ -362,6 +384,12 @@ class KPIAssessmentMonthMain(models.Model):
                         item.employee_id.department_id.id] = {
                         item.employee_id.id: item_data
                     }
+                else:
+                    if item.employee_id.id not in department_employee_data[
+                        item.employee_id.department_id.id]:
+                        department_employee_data[
+                            item.employee_id.department_id.id][
+                            item.employee_id.id] = item_data
                 if item.kpi_id.kpi_category_id.category_type == 'professional':
                     department_employee_data[item.employee_id.department_id.id][
                         item.employee_id.id]['kpi_data']['professional'].append(
@@ -374,6 +402,25 @@ class KPIAssessmentMonthMain(models.Model):
                     department_employee_data[item.employee_id.department_id.id][
                         item.employee_id.id]['kpi_data']['personal'].append(
                         self._prepare_kpi_item_data(item))
+                kpi_personal_percent = 0
+                kpi_management_percent = 0
+                if len(department_employee_data[
+                           item.employee_id.department_id.id][
+                           item.employee_id.id]['kpi_data']['personal']) > 0:
+                    kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
+                if len(department_employee_data[
+                           item.employee_id.department_id.id][
+                           item.employee_id.id]['kpi_data']['management']) > 0:
+                    kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+                department_employee_data[item.employee_id.department_id.id][
+                    item.employee_id.id][
+                    'kpi_personal_percent'] = kpi_personal_percent
+                department_employee_data[item.employee_id.department_id.id][
+                    item.employee_id.id][
+                    'kpi_management_percent'] = kpi_management_percent
+                department_employee_data[item.employee_id.department_id.id][
+                    item.employee_id.id][
+                    'kpi_professional_percent'] = 100 - kpi_management_percent - kpi_personal_percent
         for department_id in department_data:
             employee_data = []
             if department_id in department_employee_data:
@@ -404,13 +451,13 @@ class KPIAssessmentMonthMain(models.Model):
                     "name": item.kpi_id.kpi_unit_id.name or ''
                 }
             },
-            "assign_ratio": 100,  # todo
-            "target_amount": 100,  # todo
-            "assign_amount": 100,  # todo
-            "progress": 0,  # todo
-            "system_amount": 0,  # todo
-            "actual_amount": 0,  # todo
-            "completion_rate": 50,  # todo
+            "assign_ratio": item.assign_ratio,
+            "target_amount": item.target_amount,
+            "assign_amount": item.assign_amount,
+            "progress": item.request_progress,
+            "system_amount": item.system_amount,
+            "actual_amount": item.actual_amount,
+            "completion_rate": item.completion_rate,
             "assessment_ids": assessment_ids
         }
 
@@ -543,6 +590,12 @@ class KPIAssessmentMonthMain(models.Model):
                     elif item.kpi_id.kpi_category_id.category_type == 'employee':
                         employee_kpi_data['personal'].append(
                             self._prepare_kpi_item_data(item))
+            kpi_personal_percent = 0
+            kpi_management_percent = 0
+            if len(employee_kpi_data.get('personal', [])) > 0:
+                kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
+            if len(employee_kpi_data.get('management', [])) > 0:
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
             return {
                 "employee_id": {
                     "id": employee.id,
@@ -553,5 +606,8 @@ class KPIAssessmentMonthMain(models.Model):
                 "actual_standard": 100,  # todo
                 "approve_datetime": approve_datetime,
                 "assessment_rounds": assessment_rounds,
+                "kpi_personal_percent": kpi_personal_percent,
+                "kpi_management_percent": kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
                 "kpi_data": employee_kpi_data,
             }

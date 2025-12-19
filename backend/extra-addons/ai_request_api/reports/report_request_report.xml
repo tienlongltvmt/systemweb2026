@@ -205,6 +205,9 @@
                         padding-top: 10pt;
                         min-width: 130pt;
                     }
+                    .msgr-session.force-page-break {
+                        page-break-before: always;
+                    }
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
                 <div class="page systemz-request-report">
@@ -297,20 +300,20 @@
                                 <td style="vertical-align: top; width: 70%;">
                                     <table style="width: 100%;">
                                         <tr>
-                                            <td class="text-bold" width="40%">NỘI DUNG TRÌNH DUYỆT</td>
-                                            <td class="text-bold" width="60%">: <span t-field="o.name_request"/></td>
+                                            <td class="text-bold" width="45%">NỘI DUNG TRÌNH DUYỆT</td>
+                                            <td width="55%">: <span t-field="o.name_request"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-bold">NGÀY TRÌNH</td>
-                                            <td class="text-bold">: <span t-esc="o.format_datetime(o.create_date)"/></td>
+                                            <td>: <span t-esc="o.format_datetime(o.create_date)"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-bold">ĐƠN VỊ TRÌNH</td>
-                                            <td class="text-bold">: <span t-esc="o.author_department_id.name"/></td>
+                                            <td>: <span t-esc="o.author_department_id.name"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-bold">NHÓM CHỨC NĂNG</td>
-                                            <td class="text-bold">: <span t-esc="o.service_id.name"/></td>
+                                            <td>: <span t-esc="o.service_id.name"/></td>
                                         </tr>
                                         <tr>
                                             <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
@@ -328,7 +331,7 @@
                     </div>
 
                     <!-- Approval Content -->
-                    <div class="border-full msgr-session" style="height: 150pt;">
+                    <div class="border-full msgr-session" style="height: 550pt;">
 <!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
 <!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
@@ -353,7 +356,7 @@
 <!--                        </t>-->
                     </div>
 
-                    <div class="border-full msgr-session">
+                    <div class="border-full msgr-session force-page-break">
                         <div class="text-bold session-title-2">I. NỘI DUNG GỐC:</div>
                         <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>
                     </div>

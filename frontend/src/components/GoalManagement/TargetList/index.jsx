@@ -21,6 +21,7 @@ import {
     getTargetListAction,
     checkCreateObjective,
     createNewVersion,
+    getYearlyPeriodListTarget,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
@@ -33,6 +34,7 @@ import PopupSelectYear from './PopupSelectYear';
 import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
+import { toastFail } from '@commons/utils';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';
@@ -154,6 +156,8 @@ export default function TargetList() {
         // Callback sau khi call API thành công
         const callback = (responseData) => {
             let caseCheck = responseData.case;
+            const serviceIdStr = service_ids.join(',');
+            const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
 
             switch(caseCheck){
                 case 1:
@@ -177,8 +181,6 @@ export default function TargetList() {
                 case 3:
                     // Xóa draft cũ từ localStorage trước khi navigate đến màn create
                     // service_ids là mảng từ popup, join thành string cho URL
-                    const serviceIdStr = service_ids.join(',');
-                    const draftKey = `draft_objective_${serviceIdStr}_${yearly_period_id}_${department_id}`;
                     try {
                         localStorage.removeItem(draftKey);
                     } catch (error) {
@@ -234,6 +236,7 @@ export default function TargetList() {
             department_code: null,
             yearly_period_year: null,
         });
+        setOpenSelectYearModal(true);
     };
 
     const handleOpenConfirm1 = () => {
@@ -306,6 +309,7 @@ export default function TargetList() {
 
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
+        setOpenSelectYearModal(true);
         // Không clear data ở đây vì có thể user click "Nâng cấp" để sang popup tiếp theo
         // Data sẽ được clear ở PopupChooseEditType (popup cuối cùng)
     };
@@ -313,13 +317,23 @@ export default function TargetList() {
     const handleClosePopupChooseEditType = () => {
         setOpenPopupChooseEditType(false);
         setExistingObjectiveData(null);
+        setOpenSelectYearModal(true);
     };
 
     // Handler tạo version mới
     const handleCreateNewVersion = (upgradeData) => {
+        if (existingObjectiveData?.yearly_period_id?.modify_deadline && upgradeData?.params?.edit_type === 'year') {
+            const currentDate = new Date();
+            const endDate = new Date(existingObjectiveData?.yearly_period_id?.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn chỉnh sửa mục tiêu kỳ năm');
+                return;
+            }
+        }
         const callback = (responseData) => {
             const serviceIdStr = convertServiceIdsToString(responseData.record.service_ids);
-            
+
             history.push({
                 pathname: `${PATH_ROUTE.createTarget}/${responseData.record.id}`,
                 search: `?service_id=${serviceIdStr}&yearly_period_id=${responseData.record.yearly_period_id.id}&department_id=${responseData.record.department_id.id}`,
@@ -335,7 +349,7 @@ export default function TargetList() {
                 },
             });
         };
-        
+
         dispatch(createNewVersion({ params: upgradeData, callback }));
     };
 
@@ -414,7 +428,189 @@ export default function TargetList() {
         setOpenDeleteTargetModal();
     };
 
-    const cols = React.useMemo(() => columns(clickDeleteButton, targetList, handleEditTargets, handleClickVersion, submissionCode), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
+    const incrementVersion = (version) => {
+        if (!version) return '001';
+
+        // Tách version thành các phần (ví dụ: "MT.2025.001" -> ["MT", "2025", "001"])
+        const parts = version.split('.');
+
+        // Lấy phần số cuối cùng
+        const lastPart = parts[parts.length - 1];
+
+        // Tăng số lên 1
+        const incremented = String(Number(lastPart) + 1).padStart(lastPart.length, '0');
+
+        // Ghép lại
+        parts[parts.length - 1] = incremented;
+        return parts.join('.');
+    };
+
+    const handleClickUpgrade = (event) => {
+        const department_id = event.department_id?.id;
+        const yearly_period_id = event.yearly_period_id?.id;
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                yearly_period_id: yearly_period_id,
+            },
+        };
+
+        const callback = (responseData) => {
+            if (responseData.case === 2 && responseData.current_version_data) {
+                if (responseData?.current_version_data?.yearly_period_id?.modify_deadline &&
+                    responseData?.current_version_data?.edit_type === 'year') {
+                    const currentDate = new Date();
+                    const endDate = new Date(responseData?.current_version_data?.yearly_period_id?.modify_deadline);
+
+                    if (currentDate >= endDate) {
+                        toastFail('Đã quá hạn chỉnh sửa mục tiêu kỳ năm');
+                        return;
+                    }
+                }
+                const upgradeData = {
+                    login: userInfo.login,
+                    id: responseData?.current_version_data?.id,
+                    params: {
+                        code: responseData?.current_version_data?.code,
+                        name: responseData?.current_version_data?.name,
+                        version: incrementVersion(responseData?.current_version_data?.version),
+                        edit_type: responseData?.current_version_data?.edit_type,
+                    },
+                };
+                handleCreateNewVersion(upgradeData);
+            } else {
+                toastFail('Không đủ điều kiện nâng cấp');
+            }
+        };
+
+        dispatch(checkCreateObjective({ params, callback }));
+    };
+
+    const handleClickCreateNewPeriod = (event) => {
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const service_ids = event.service_ids || [];
+
+        // Gọi API lấy danh sách yearly period
+        dispatch(
+            getYearlyPeriodListTarget(
+                {
+                    login: userInfo.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                },
+                (yearlyPeriodList) => {
+                    if (!yearlyPeriodList?.records) {
+                        toastFail('Không lấy được danh sách kỳ năm');
+                        return;
+                    }
+
+                    // Tìm index của yearly_period_id hiện tại
+                    const yearlyIndex = yearlyPeriodList.records.findIndex(
+                        (item) => item.id === yearly_period_id
+                    );
+
+                    if (yearlyIndex === -1) {
+                        toastFail('Không tìm thấy kỳ năm hiện tại');
+                        return;
+                    }
+
+                    // Kiểm tra nếu là giá trị cuối
+                    if (yearlyIndex === yearlyPeriodList.records.length - 1) {
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        return;
+                    }
+
+                    // Lấy yearly_period_id tiếp theo
+                    const nextYearlyPeriod = yearlyPeriodList.records[yearlyIndex + 1];
+
+                    // Gọi API check create với yearly_period_id mới
+                    const params = {
+                        login: userInfo.login,
+                        params: {
+                            department_id: department_id,
+                            yearly_period_id: nextYearlyPeriod?.id,
+                        },
+                    };
+
+                    const callback = (responseData) => {
+                        let caseCheck = responseData.case;
+                        const serviceIdStr = service_ids.map(service => service.id).join(',');
+                        const draftKey = `draft_objective_${serviceIdStr}_${nextYearlyPeriod?.id}_${department_id}`;
+
+                        switch(caseCheck){
+                            case 1:
+                                setOpenConfirmModal1(true);
+                                setIdEdit(responseData.record_id.id);
+                                setParamUrlEdit({
+                                    service_ids: service_ids.map(service => service.id),
+                                    yearly_period_id: nextYearlyPeriod?.id,
+                                    department_id,
+                                    department_name,
+                                    department_code,
+                                    yearly_period_year: nextYearlyPeriod?.year,
+                                    yearly_period_description: nextYearlyPeriod?.description,
+                                })
+                                break;
+                            case 2:
+                                setExistingObjectiveData(responseData.current_version_data || null);
+                                setOpenConfirmModal2(true);
+                                break;
+                            case 3:
+                                try {
+                                    localStorage.removeItem(draftKey);
+                                } catch (error) {
+                                    console.error('Error clearing draft:', error);
+                                }
+                                
+                                history.push({
+                                    pathname: `${PATH_ROUTE.createTarget}/null`,
+                                    search: `?service_id=${serviceIdStr}&yearly_period_id=${nextYearlyPeriod?.id}&department_id=${department_id}`,
+                                    state: {
+                                        componentType: COMPONENT_TYPE.CREATE,
+                                        departmentInfo: {
+                                            department_id,
+                                            department_name,
+                                            department_code,
+                                            yearly_period_year: nextYearlyPeriod?.year,
+                                            yearly_period_description: nextYearlyPeriod?.description,
+                                        },
+                                    },
+                                });
+                                break;
+                            default:
+                                toastFail('Không đủ điều kiện tạo mới bản ghi kì sau');
+                                break;
+                        }
+                    };
+
+                    dispatch(checkCreateObjective({ params, callback }));
+                }
+            )
+        );
+    };
+
+    const cols = React.useMemo(() => columns(
+        clickDeleteButton,
+        targetList,
+        handleEditTargets,
+        handleClickVersion,
+        submissionCode,
+        handleClickUpgrade,
+        handleClickCreateNewPeriod
+    ), [targetList, handleEditTargets, handleClickVersion, submissionCode]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {

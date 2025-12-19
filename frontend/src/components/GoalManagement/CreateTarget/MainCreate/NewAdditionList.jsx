@@ -2,7 +2,6 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
-import ReactDOM from 'react-dom';
 import CommonDialog from '@newCommon/Dialog';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -63,7 +62,6 @@ export default function NewAdditionList(props) {
     const userInfo = getUserInfoAruze();
 
     const [openDropdown, setOpenDropdown] = useState(null);
-    const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
 
     const dropdownRef = useRef(null);
     const triggerRefs = useRef({});
@@ -235,33 +233,6 @@ export default function NewAdditionList(props) {
         if (openDropdown === itemId) {
             setOpenDropdown(null);
         } else {
-            const triggerElement = triggerRefs.current[itemId];
-            if (!triggerElement) return;
-            if (triggerElement) {
-                const rect = triggerElement.getBoundingClientRect();
-                
-                // Lấy zoom/scale factor từ body để compensate
-                const bodyZoom = parseFloat(document.body.style.zoom || '1');
-                const bodyTransform = document.body.style.transform;
-                let scaleFactor = 1;
-                
-                if (bodyZoom !== 1) {
-                    // Chrome: Dùng zoom
-                    scaleFactor = bodyZoom;
-                } else if (bodyTransform && bodyTransform.includes('scale')) {
-                    // Firefox: Dùng transform scale
-                    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
-                    if (match) {
-                        scaleFactor = parseFloat(match[1]);
-                    }
-                }
-                
-                // Compensate cho scale
-                setDropdownPosition({
-                    top: rect.bottom / scaleFactor,
-                    left: (rect.right - 160) / scaleFactor,
-                });
-            }
             setOpenDropdown(itemId);
         }
     };
@@ -331,12 +302,13 @@ export default function NewAdditionList(props) {
         }, 0);
 
         // Tạo mục tiêu tháng cho từng kỳ đã chọn
+        const baseTimestamp = Date.now();
         let currentSequence = existingMaxSequence;
-        periodIds.forEach(periodId => {
+        periodIds.forEach((periodId, index) => {
             currentSequence += 1;
             const monthObjectiveCode = generateMonthObjectiveCode(yearObjectiveCode, currentSequence);
 
-            // Thêm mục tiêu tháng
+            // Thêm mục tiêu tháng với temp_id duy nhất
             if (handleAddMonthObjectiveToState) {
                 handleAddMonthObjectiveToState(
                     yearObjectiveIdForApply,
@@ -344,6 +316,7 @@ export default function NewAdditionList(props) {
                     {
                         name: yearObjectiveName, // Tên = tên mục tiêu năm
                         code: monthObjectiveCode,
+                        temp_id: baseTimestamp + index, // Tạo temp_id duy nhất cho mỗi mục tiêu
                     }
                 );
             }
@@ -401,24 +374,22 @@ export default function NewAdditionList(props) {
         };
     }, [openDropdown]);
 
-    // Component DropdownPortal để render dropdown ra ngoài DOM tree
-    const DropdownPortal = ({ isOpen, position, children }) => {
+    // Component DropdownMenu để render dropdown trực tiếp trong target-item
+    const DropdownMenu = ({ isOpen, children }) => {
         if (!isOpen) return null;
-        if (typeof document === 'undefined' || !document.body) return null; //
-
-        return ReactDOM.createPortal(
+        return (
             <Box
                 ref={dropdownRef}
                 style={{
-                    position: 'fixed', // Dùng fixed thay vì absolute để tránh lỗi với zoom/scale
-                    top: `${position.top}px`,
-                    left: `${position.left}px`,
+                    position: 'absolute',
+                    top: '100%',
+                    right: 0,
+                    marginTop: '2px',
                     zIndex: 1000,
                 }}
             >
                 {children}
-            </Box>,
-            document.body
+            </Box>
         );
     };
 
@@ -512,17 +483,12 @@ export default function NewAdditionList(props) {
                                     fontWeight: 500,
                                 }}
                             >
-                                ℹ️ Chỉ được chỉnh sửa mục tiêu tháng trong chế độ này
+                                ℹ️ Chỉ được chỉnh sửa mục tiêu kỳ kế hoạch trong chế độ này
                             </Typography>
                         </Box>
                     )}
 
-                    <Box
-                        style={{
-                            maxHeight: '550px', // Giảm xuống: 550 × 0.71 = 390px ở màn 1366
-                            overflowY: 'auto',
-                        }}
-                    >
+                    <Box>
                         {displayData.map((item) => {
                             const displayName = item.year_objective_name || item.name;
                             const displayCode = item.year_objective_code || item.code;
@@ -535,6 +501,7 @@ export default function NewAdditionList(props) {
                                     onClick={() => handleTargetClick(item)}
                                     data-selected={selectedTargetYearId === item.id ? 'true' : 'false'}
                                     title={tooltipText}
+                                    style={{ position: 'relative' }}
                                 >
                                     {/* Wrapper cho text để handle flex */}
                                     <Box style={{ flex: 1, minWidth: 0 }}>
@@ -588,6 +555,58 @@ export default function NewAdditionList(props) {
                                             />
                                         }
                                     </Box>
+                                    <DropdownMenu isOpen={openDropdown === item.id}>
+                                        <Box
+                                            style={{
+                                                display: 'flex',
+                                                flexDirection: 'column',
+                                                gap: '16px',
+                                                backgroundColor: '#fff',
+                                                borderRadius: '8px',
+                                                boxShadow: '0px 12px 40px 0px #0000001A',
+                                                padding: '16px',
+                                                minWidth: '160px',
+                                            }}
+                                        >
+                                            <ButtonIconText
+                                                onClick={() => handleEditTarget(item.id)}
+                                                iconSvg={icons?.pen2}
+                                                disabled={isReadOnly}
+                                                style={{
+                                                    width: 'unset',
+                                                    height: 'unset',
+                                                    padding: '0',
+                                                    background: 'transparent',
+                                                }}
+                                                styleTitle={{
+                                                    color: '#151515',
+                                                    fontSize: '12px',
+                                                    fontWeight: '400',
+                                                }}
+                                                title='Sửa mục tiêu'
+                                                className='btn-in-dropdown'
+                                            />
+
+                                            <ButtonIconText
+                                                onClick={() => handleDeleteTarget(item.id)}
+                                                iconSvg={icons?.trashBinMini}
+                                                disabled={isReadOnly}
+                                                style={{
+                                                    width: 'unset',
+                                                    height: 'unset',
+                                                    padding: '0',
+                                                    background: 'transparent',
+                                                }}
+                                                styleTitle={{
+                                                    color: '#151515',
+                                                    fontSize: '12px',
+                                                    fontWeight: '400',
+                                                }}
+                                                title='Xoá'
+                                                className='btn-in-dropdown'
+                                            />
+                                        </Box>
+                                    </DropdownMenu>
                                 </Box>
                             );
                         })}
@@ -600,62 +619,6 @@ export default function NewAdditionList(props) {
                 />
                 <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới Mục tiêu để tiếp tục</Typography>
             </Box>}
-
-            {/* Dropdown Portal - render ra ngoài DOM tree */}
-            <DropdownPortal isOpen={!!openDropdown} position={dropdownPosition}>
-                {openDropdown && (
-                    <Box
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: '16px',
-                            backgroundColor: '#fff',
-                            borderRadius: '8px',
-                            boxShadow: '0px 12px 40px 0px #0000001A',
-                            padding: '16px',
-                            minWidth: '160px',
-                        }}
-                    >
-                        <ButtonIconText
-                            onClick={() => handleEditTarget(openDropdown)}
-                            iconSvg={icons?.pen2}
-                            disabled={isReadOnly}
-                            style={{
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '0',
-                                background: 'transparent',
-                            }}
-                            styleTitle={{
-                                color: '#151515',
-                                fontSize: '12px',
-                                fontWeight: '400',
-                            }}
-                            title='Sửa mục tiêu'
-                            className='btn-in-dropdown'
-                        />
-
-                        <ButtonIconText
-                            onClick={() => handleDeleteTarget(openDropdown)}
-                            iconSvg={icons?.trashBinMini}
-                            disabled={isReadOnly}
-                            style={{
-                                width: 'unset',
-                                height: 'unset',
-                                padding: '0',
-                                background: 'transparent',
-                            }}
-                            styleTitle={{
-                                color: '#151515',
-                                fontSize: '12px',
-                                fontWeight: '400',
-                            }}
-                            title='Xoá'
-                            className='btn-in-dropdown'
-                        />
-                    </Box>
-                )}
-            </DropdownPortal>
 
             {/* Popup sửa mục tiêu năm */}
             <CommonDialog

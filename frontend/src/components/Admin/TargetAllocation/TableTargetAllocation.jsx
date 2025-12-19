@@ -50,6 +50,9 @@ const TableTargetAllocation = forwardRef(
         return initialExpanded;
     });
 
+    // State để lưu giá trị job_norm của từng employee khi chuyển đổi role
+    const [savedJobNormValues, setSavedJobNormValues] = useState({});
+
     // Đồng bộ lại expandedGroups khi listKPI thay đổi
     useEffect(() => {
         if (!Array.isArray(listKPI)) return;
@@ -117,12 +120,11 @@ const TableTargetAllocation = forwardRef(
             const currentValues = getValues();
             employees.forEach((emp) => {
                 const empId = emp?.id ?? emp?.code;
-                const roleFieldName = `employee_role_${empId}`; // Tên field mới
+                const roleFieldName = `employee_role_${empId}`;
                 const isManager = Boolean(emp?.is_manager);
 
                 // Chỉ set default value nếu chưa có giá trị
                 if (currentValues[roleFieldName] === undefined) {
-                    // Set giá trị là string 'manager' hoặc 'employee'
                     setValue(roleFieldName, isManager ? 'manager' : 'employee');
                 }
             });
@@ -182,7 +184,7 @@ const TableTargetAllocation = forwardRef(
             employeeRoleMap.set(empId, {
                 job_standard: jobStandard != null && jobStandard !== '' 
                     ? Number(jobStandard) 
-                    : (isManager ? 0 : 100),
+                    : (isManager ? 0 : 80),
                 is_manager_kpi: isManager,
                 is_employee_kpi: isEmployee,
             });
@@ -203,6 +205,7 @@ const TableTargetAllocation = forwardRef(
                     const empId = emp?.id ?? emp?.code;
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                    const isManager = Boolean(emp?.is_manager_role);
 
                     const assignAmount = allFormValues[fieldName];
                     const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
@@ -221,11 +224,19 @@ const TableTargetAllocation = forwardRef(
                         itemData.item_id = existingItemId;
                     }
 
-                    // Set assign_amount: nếu có giá trị thì dùng giá trị đó, nếu không thì = 0
-                    if (assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))) {
-                        itemData.assign_amount = Number(assignAmount);
+                    // Set assign_amount - dùng logic giống như hiển thị
+                    if (isManager) {
+                        // Logic giống với hiển thị: hasValue ? currentValue : targetValue
+                        const hasValue = assignAmount != null && assignAmount !== '' && assignAmount !== undefined && Number(assignAmount) !== 0;
+                        const targetValue = item?.kpi_id?.amount ?? item?.amount;
+                        itemData.assign_amount = hasValue ? Number(assignAmount) : Number(targetValue || 0);
                     } else {
-                        itemData.assign_amount = 0;
+                        // Nhân viên thường: nếu có giá trị thì dùng, không thì = 0
+                        if (assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))) {
+                            itemData.assign_amount = Number(assignAmount);
+                        } else {
+                            itemData.assign_amount = 0;
+                        }
                     }
 
                     // Nếu is_kpi_assigned = true thì truyền lên
@@ -292,7 +303,8 @@ const TableTargetAllocation = forwardRef(
     // Function để validate giá trị vs tổng giá trị
     const validateFormData = () => {
         const allFormValues = getValues();
-        const errors = [];
+        const blockingErrors = []; // Lỗi chặn không cho lưu/xác nhận
+        const warningErrors = []; // Lỗi warning nhưng vẫn cho phép xác nhận
 
         listKPI?.forEach((group) => {
             const groupKey = group?.objective_month_item_id ?? `group-${group.index}`;
@@ -301,6 +313,7 @@ const TableTargetAllocation = forwardRef(
             kpiAssignData.forEach((item) => {
                 const itemKey = item?.kpi_id?.id ?? `item-${item.index}`;
                 const warningValue = item?.amount; // Giá trị từ API
+                const kpiType = item?.kpi_id?.kpi_type; // positive/negative
 
                 // Parse giá trị từ API
                 const parseValue = (val) => {
@@ -323,19 +336,53 @@ const TableTargetAllocation = forwardRef(
 
                     if (!hasKpiAssigned) {
                         const kpiName = item?.kpi_id?.kpi_name || 'KPI';
-                        errors.push({
+                        blockingErrors.push({
                             kpiName,
                             message: 'cần chọn giao chỉ tiêu cho ít nhất 1 nhân viên',
                         });
                     }
                 }
 
-                // Bỏ validate chặn lưu cho các trường hợp Tổng giá trị != Giá trị giao
-                // Chỉ hiển thị warning icon, không block lưu nháp/xác nhận
+                // Validate positive/negative: chưa giao đủ chỉ tiêu
+                // Tính tổng giá trị đã giao (không bao gồm những trường disabled)
+                let totalValue = 0;
+                employees?.forEach((emp) => {
+                    const empId = emp?.id ?? emp?.code;
+                    const isDisabledField = Boolean(emp?.is_manager_role);
+                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                    const value = allFormValues[fieldName];
+                    const parsedValue = parseValue(value);
+                    // Skip disabled fields in total calculation
+                    if (isDisabledField) return;
+                    totalValue += parsedValue;
+                });
+
+                if (targetValueNum > 0 && totalValue >= 0) {
+                    // KPI thuận (positive): giá trị càng cao càng tốt
+                    if (kpiType === 'positive') {
+                        if (totalValue < targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                    // KPI nghịch (negative): giá trị càng thấp càng tốt
+                    else if (kpiType === 'negative') {
+                        if (totalValue > targetValueNum) {
+                            const kpiName = item?.kpi_id?.kpi_name || 'KPI';
+                            warningErrors.push({
+                                kpiName,
+                                message: 'Chưa giao đủ chỉ tiêu',
+                            });
+                        }
+                    }
+                }
             });
         });
 
-        return errors;
+        return { blockingErrors, warningErrors };
     };
 
     // Function để populate data vào form từ API detail
@@ -343,58 +390,55 @@ const TableTargetAllocation = forwardRef(
         if (!Array.isArray(items)) return;
 
         // Tạo map để lưu job_standard và role info cho mỗi employee
-        // (vì có thể có nhiều items cho cùng một employee)
         const employeeRoleMap = new Map();
 
-        items.forEach((item) => {
+        items.forEach((item, index) => {
             const objectiveId = item.objective_month_item_id?.id;
             const kpiId = item.kpi_id?.id;
             const empId = item.employee_id?.id;
             
-            if (!objectiveId || !kpiId || !empId) return;
+            if (!empId) return;
 
-            const groupKey = objectiveId;
-            const itemKey = kpiId;
-            const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-            const roleFieldName = `employee_role_${empId}`;
-            const managerFieldName = `employee_type_manager_${empId}`;
-            const employeeFieldName = `employee_type_employee_${empId}`;
-            const jobNormFieldName = `job_norm_${empId}`;
-            const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+            // Set assign_amount cho KPI items (kpiId > 0)
+            if (objectiveId && kpiId && kpiId > 0) {
+                const groupKey = objectiveId;
+                const itemKey = kpiId;
+                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
 
-            // Set assign_amount
-            if (item.assign_amount != null) {
-                setValue(fieldName, item.assign_amount);
+                if (item.assign_amount != null) {
+                    setValue(fieldName, item.assign_amount);
+                }
+
+                if (item.is_kpi_assigned) {
+                    setValue(isKpiAssignedFieldName, true);
+                }
             }
 
-            // Set checkbox manager/employee
-            if (item.is_manager_kpi) {
-                setValue(managerFieldName, true);
-                setValue(employeeFieldName, false);
-            } else if (item.is_employee_kpi) {
-                setValue(managerFieldName, false);
-                setValue(employeeFieldName, true);
-            }
-
-            // Lưu job_standard và role info vào map (lấy từ bất kỳ item nào của employee)
-            if (!employeeRoleMap.has(empId)) {
-                employeeRoleMap.set(empId, {
+            if (kpiId === 0 && !employeeRoleMap.has(empId)) {
+                const roleInfo = {
                     job_standard: item.job_standard,
                     is_manager_kpi: item.is_manager_kpi || false,
                     is_employee_kpi: item.is_employee_kpi || false,
-                });
-            }
-
-            // Set is_kpi_assigned
-            if (item.is_kpi_assigned) {
-                setValue(isKpiAssignedFieldName, true);
+                };
+                employeeRoleMap.set(empId, roleInfo);
             }
         });
 
-        // Set job_standard cho mỗi employee từ map
+        // Set role và job_standard cho mỗi employee
         employeeRoleMap.forEach((roleInfo, empId) => {
+            const roleFieldName = `employee_role_${empId}`;
             const jobNormFieldName = `job_norm_${empId}`;
-            if (roleInfo.job_standard != null && roleInfo.job_standard !== undefined) {
+            
+            // Set role: 'manager' hoặc 'employee'
+            if (roleInfo.is_manager_kpi) {
+                setValue(roleFieldName, 'manager');
+            } else if (roleInfo.is_employee_kpi) {
+                setValue(roleFieldName, 'employee');
+            }
+            
+            // Set job_standard
+            if (roleInfo.job_standard != null) {
                 setValue(jobNormFieldName, roleInfo.job_standard);
             }
         });
@@ -445,6 +489,7 @@ const TableTargetAllocation = forwardRef(
 
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
+                    const isDisabledField = Boolean(emp?.is_manager_role);
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
 
@@ -454,8 +499,8 @@ const TableTargetAllocation = forwardRef(
                     if (targetValueNum === 0) {
                         // Nếu giá trị = 0, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
-                        // Tính tổng số checkbox được checked
-                        if (isKpiAssigned) {
+                        // Tính tổng số checkbox được checked (không bao gồm disabled fields)
+                        if (isKpiAssigned && !isDisabledField) {
                             totalAssigned += 1;
                         }
                     } else {
@@ -465,7 +510,10 @@ const TableTargetAllocation = forwardRef(
                             ? Number(assignAmount)
                             : 0;
                         rowData[`emp_${empId}`] = numericAmount;
-                        totalAssigned += numericAmount;
+                        // Chỉ cộng vào total nếu không phải disabled field
+                        if (!isDisabledField) {
+                            totalAssigned += numericAmount;
+                        }
                     }
                 });
 
@@ -546,10 +594,13 @@ const TableTargetAllocation = forwardRef(
                 const warningValue = item?.amount;
                 const kpiType = item?.kpi_id?.kpi_type;
 
-                // Tính tổng giá trị từ form
+                // Tính tổng giá trị từ form (không bao gồm những trường disabled)
                 const totalFromEmployees =
                     employees?.reduce((sum, emp, empIndex) => {
                         const empId = emp?.id ?? emp?.code ?? empIndex;
+                        const isDisabledField = Boolean(emp?.is_manager_role);
+                        // Skip disabled fields in total calculation
+                        if (isDisabledField) return sum;
                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                         const raw = formValues?.[fieldName] ?? 0;
                         const numeric =
@@ -965,16 +1016,18 @@ const TableTargetAllocation = forwardRef(
                                                 const totalFromEmployees =
                                                     employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                        const isDisabledField = Boolean(emp?.is_manager_role);
                                                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                                                         const raw = formValues?.[fieldName] ?? 0;
                                                         const numeric =
                                                             raw === '' || raw === null || raw === undefined
                                                                 ? 0
                                                                 : Number(raw);
+                                                        // Skip disabled fields in total calculation
+                                                        if (isDisabledField) return sum;
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
-                                                const warningValue = item?.amount;
-
+                                                const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey}>
                                                         {/* Tên KPI */}
@@ -1040,7 +1093,7 @@ const TableTargetAllocation = forwardRef(
                                                                 tag='p'
                                                                 style={{ textAlign: 'center' }}
                                                             >
-                                                                {item?.amount}
+                                                                {item?.kpi_id?.amount ?? item?.amount}
                                                             </TypographySystem>
                                                         </TableCell>
 
@@ -1219,8 +1272,22 @@ const TableTargetAllocation = forwardRef(
                         width: `${100 - leftWidth}%`,
                         flex: 1,
                         minWidth: 0,
+                        position: 'relative',
                     }}
                 >
+                    {filteredEmployees?.length === 0 && (
+                        <Box style={{ 
+                            position: 'absolute',
+                            top: '50%',
+                            left: '50%',
+                            transform: 'translate(-50%, -50%)',
+                            zIndex: 10,
+                        }}>
+                            <TypographySystem variant='contentMedium' tag='p' style={{ color: '#999', fontSize: 18, fontWeight: 500 }}>
+                                Không có dữ liệu
+                            </TypographySystem>
+                        </Box>
+                    )}
                     <Table className='ta-table'>
                         <TableHead>
                             <TableRow>
@@ -1272,121 +1339,186 @@ const TableTargetAllocation = forwardRef(
                         </TableHead>
 
                         <TableBody>
-                            {/* group headers + detail rows, khớp với bên trái */}
                             {filteredListKPI?.map((group, groupIndex) => {
-                                const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
-                                const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-                                const isExpanded = expandedGroups[groupKey] !== false;
+                                    const groupKey = group?.objective_month_item_id ?? `group-${groupIndex}`;
+                                    const items = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                                    const isExpanded = expandedGroups[groupKey] !== false;
 
-                                return (
-                                    <React.Fragment key={`g-right-${groupKey}`}>
-                                        {/* spacer/header row cho từng group */}
-                                        <TableRow>
-                                            {filteredEmployees?.map((emp, empIndex) => {
-                                                const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                return (
-                                                    <TableCell
-                                                        key={`${groupKey}-${empId}-header`}
-                                                        className='ta-section-header-row'
-                                                    />
-                                                );
-                                            })}
-                                        </TableRow>
+                                    return (
+                                        <React.Fragment key={`g-right-${groupKey}`}>
+                                            {/* spacer/header row cho từng group */}
+                                            <TableRow>
+                                                {filteredEmployees?.map((emp, empIndex) => {
+                                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                    return (
+                                                        <TableCell
+                                                            key={`${groupKey}-${empId}-header`}
+                                                            className='ta-section-header-row'
+                                                        />
+                                                    );
+                                                })}
+                                            </TableRow>
 
-                                        {/* các dòng chi tiết tương ứng với từng group */}
-                                        {isExpanded &&
-                                            items?.map((item, itemIndex) => {
-                                                const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                const rawValue = item?.amount ?? '';
-                                                const isZeroValue =
-                                                    rawValue !== null &&
-                                                    rawValue !== undefined &&
-                                                    rawValue !== '' &&
-                                                    Number(rawValue) === 0;
+                                            {/* các dòng chi tiết tương ứng với từng group */}
+                                            {isExpanded &&
+                                                items?.map((item, itemIndex) => {
+                                                    const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
+                                                    const rawValue = item?.kpi_id?.amount ?? '';
+                                                    const isZeroValue =
+                                                        rawValue !== null &&
+                                                        rawValue !== undefined &&
+                                                        rawValue !== '' &&
+                                                        Number(rawValue) === 0;
 
-                                                return (
-                                                    <TableRow key={`r-${groupKey}-${itemKey}`}>
-                                                        {filteredEmployees?.map((emp, empIndex) => {
-                                                            const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                            const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                            const isKpiAssignedFieldName = 
-                                                                `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
-                                                            const isKpiAssignedValue = 
-                                                                formValues[isKpiAssignedFieldName] || false;
-                                                            
-                                                            return (
-                                                                <TableCell
-                                                                    key={`${groupKey}-${itemKey}-${empId}`}
-                                                                    className='ta-td-cell'
-                                                                    style={{ textAlign: 'center' }}
-                                                                >
-                                                                    {isZeroValue ? (
-                                                                        // View mode: hiển thị icon nếu true
-                                                                        isViewMode ? (
-                                                                            isKpiAssignedValue ? (
-                                                                                <Box
-                                                                                    style={{
-                                                                                        display: 'flex',
-                                                                                        justifyContent: 'center',
-                                                                                        alignItems: 'center',
+                                                    return (
+                                                        <TableRow key={`r-${groupKey}-${itemKey}`}>
+                                                            {filteredEmployees?.map((emp, empIndex) => {
+                                                                const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                                const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                                const isKpiAssignedFieldName = 
+                                                                    `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
+                                                                const isKpiAssignedValue = 
+                                                                    formValues[isKpiAssignedFieldName] || false;
+                                                                const isManager = Boolean(emp?.is_manager_role);
+                                                                const isKpiInputDisabled = isDisabled || isManager;
+                                                                
+                                                                // Lấy giá trị đã nhập
+                                                                const currentValue = formValues[fieldName];
+                                                                const hasValue = currentValue != null && currentValue !== '' && currentValue !== undefined && Number(currentValue) !== 0;
+                                                                
+                                                                // Lấy giá trị mục tiêu từ cột "Giá trị"
+                                                                const targetValue = item?.kpi_id?.amount ?? item?.amount;
+                                                                
+                                                                return (
+                                                                    <TableCell
+                                                                        key={`${groupKey}-${itemKey}-${empId}`}
+                                                                        className='ta-td-cell'
+                                                                        style={{ textAlign: 'center' }}
+                                                                    >
+                                                                        {isZeroValue ? (
+                                                                            // View mode: hiển thị icon nếu true
+                                                                            isViewMode ? (
+                                                                                isKpiAssignedValue ? (
+                                                                                    <Box
+                                                                                        style={{
+                                                                                            display: 'flex',
+                                                                                            justifyContent: 'center',
+                                                                                            alignItems: 'center',
+                                                                                        }}
+                                                                                    >
+                                                                                        <img
+                                                                                            src={CheckedBangGiaoIcon}
+                                                                                            alt='Giao chỉ tiêu'
+                                                                                            style={{
+                                                                                                width: 30,
+                                                                                                height: 30,
+                                                                                            }}
+                                                                                        />
+                                                                                    </Box>
+                                                                                ) : null
+                                                                            ) : (
+                                                                                <Controller
+                                                                                    name={isKpiAssignedFieldName}
+                                                                                    control={control}
+                                                                                    defaultValue={false}
+                                                                                    render={({ field }) => (
+                                                                                        <Checkbox
+                                                                                            label='Giao chỉ tiêu'
+                                                                                            showLabel
+                                                                                            justifyContent='center'
+                                                                                            disabled={isKpiInputDisabled}
+                                                                                            restStyle={{padding: 0}}
+                                                                                            checked={field.value || false}
+                                                                                            onChange={(e) => {
+                                                                                                field.onChange(
+                                                                                                    e.target.checked
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            )
+                                                                        ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
+                                                                            // Qualitative: hiển thị checkbox giống như isZeroValue
+                                                                            isViewMode ? (
+                                                                                isKpiAssignedValue ? (
+                                                                                    <Box
+                                                                                        style={{
+                                                                                            display: 'flex',
+                                                                                            justifyContent: 'center',
+                                                                                            alignItems: 'center',
+                                                                                        }}
+                                                                                    >
+                                                                                        <img
+                                                                                            src={CheckedBangGiaoIcon}
+                                                                                            alt='Giao chỉ tiêu'
+                                                                                            style={{
+                                                                                                width: 30,
+                                                                                                height: 30,
+                                                                                            }}
+                                                                                        />
+                                                                                    </Box>
+                                                                                ) : null
+                                                                            ) : (
+                                                                                <Controller
+                                                                                    name={isKpiAssignedFieldName}
+                                                                                    control={control}
+                                                                                    defaultValue={false}
+                                                                                    render={({ field }) => (
+                                                                                        <Checkbox
+                                                                                            label='Giao chỉ tiêu'
+                                                                                            showLabel
+                                                                                            justifyContent='center'
+                                                                                            disabled={isKpiInputDisabled}
+                                                                                            restStyle={{padding: 0}}
+                                                                                            checked={field.value || false}
+                                                                                            onChange={(e) => {
+                                                                                                field.onChange(
+                                                                                                    e.target.checked
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            )
+                                                                        ) : (
+                                                                            // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
+                                                                            isManager ? (
+                                                                                <TypographySystem
+                                                                                    variant='label'
+                                                                                    tag='p'
+                                                                                    style={{ 
+                                                                                        textAlign: 'center',
+                                                                                        color: '#677383',
                                                                                     }}
                                                                                 >
-                                                                                    <img
-                                                                                        src={CheckedBangGiaoIcon}
-                                                                                        alt='Giao chỉ tiêu'
-                                                                                        style={{
-                                                                                            width: 30,
-                                                                                            height: 30,
-                                                                                        }}
-                                                                                    />
-                                                                                </Box>
-                                                                            ) : null
-                                                                        ) : (
-                                                                            <Controller
-                                                                                name={isKpiAssignedFieldName}
-                                                                                control={control}
-                                                                                defaultValue={false}
-                                                                                render={({ field }) => (
-                                                                                    <Checkbox
-                                                                                        label='Giao chỉ tiêu'
-                                                                                        showLabel
-                                                                                        justifyContent='center'
-                                                                                        disabled={isDisabled}
-                                                                                        restStyle={{padding: 0}}
-                                                                                        checked={field.value || false}
-                                                                                        onChange={(e) => {
-                                                                                            field.onChange(
-                                                                                                e.target.checked
-                                                                                            );
-                                                                                        }}
-                                                                                    />
-                                                                                )}
-                                                                            />
-                                                                        )
-                                                                    ) : (
-                                                                        <NumberField
-                                                                            control={control}
-                                                                            name={fieldName}
-                                                                            center
-                                                                            placeholder='Nhập giá trị giao'
-                                                                            disabled={isDisabled}
-                                                                        />
-                                                                    )}
-                                                                </TableCell>
-                                                            );
-                                                        })}
-                                                    </TableRow>
-                                                );
-                                            })}
-                                    </React.Fragment>
-                                );
-                            })}
+                                                                                    {hasValue ? currentValue : (targetValue || 0)}
+                                                                                </TypographySystem>
+                                                                            ) : (
+                                                                                <NumberField
+                                                                                    control={control}
+                                                                                    name={fieldName}
+                                                                                    center
+                                                                                    placeholder='Nhập giá trị giao'
+                                                                                    disabled={isKpiInputDisabled}
+                                                                                />
+                                                                            )
+                                                                        )}
+                                                                    </TableCell>
+                                                                );
+                                                            })}
+                                                        </TableRow>
+                                                    );
+                                                })}
+                                        </React.Fragment>
+                                    );
+                                })}
 
                             {/* footer row với checkbox groups cho từng nhân viên */}
                             <TableRow>
                                 {filteredEmployees?.map((emp, empIndex) => {
                                     const empId = emp?.id ?? emp?.code ?? empIndex;
-                                    const isManager = Boolean(emp?.is_manager);
+                                    const isManager = Boolean(emp?.is_manager_role);
                                     const roleFieldName = `employee_role_${empId}`;
                                     const jobNormFieldName = `job_norm_${empId}`;
                                     
@@ -1403,12 +1535,31 @@ const TableTargetAllocation = forwardRef(
                                                             style={{ flexDirection: 'column', alignItems: 'flex-start' }}
                                                             onChange={(e) => {
                                                                 const val = e.target.value;
+                                                                const prevVal = field.value;
                                                                 field.onChange(val);
                                                                 
-                                                                if (val === 'manager') {
-                                                                    setValue(jobNormFieldName, 0);
+                                                                // Lưu giá trị hiện tại trước khi thay đổi
+                                                                const currentValue = getValues(jobNormFieldName);
+                                                                
+                                                                // Lưu giá trị của role hiện tại vào savedJobNormValues
+                                                                setSavedJobNormValues(prev => ({
+                                                                    ...prev,
+                                                                    [`${empId}_${prevVal}`]: currentValue
+                                                                }));
+                                                                
+                                                                // Kiểm tra xem role mới đã có giá trị đã lưu chưa
+                                                                const savedValue = savedJobNormValues[`${empId}_${val}`];
+                                                                
+                                                                if (savedValue !== undefined && savedValue !== null && savedValue !== '') {
+                                                                    // Nếu đã có giá trị đã lưu, khôi phục lại
+                                                                    setValue(jobNormFieldName, savedValue);
                                                                 } else {
-                                                                    setValue(jobNormFieldName, 100);
+                                                                    // Nếu chưa có, set giá trị mặc định
+                                                                    if (val === 'manager') {
+                                                                        setValue(jobNormFieldName, 0);
+                                                                    } else {
+                                                                        setValue(jobNormFieldName, 100);
+                                                                    }
                                                                 }
                                                             }}
                                                         >

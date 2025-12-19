@@ -1,5 +1,6 @@
 import React, { useState, useImperativeHandle, forwardRef, useEffect, useMemo } from 'react';
 import { Box, Collapse, Grid } from '@material-ui/core';
+import { useWatch } from 'react-hook-form';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -112,8 +113,9 @@ const createValidationSchema = (objectivesData) => {
 const getCategoryId = (category) => category?.obj_year_item_id || category?.id;
 
 const ZoneLeft = forwardRef((props, ref) => {
-    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle } = props;
+    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign } = props;
     const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
+    const isDraftState = stateAssign === 'draft';
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
@@ -179,7 +181,10 @@ const ZoneLeft = forwardRef((props, ref) => {
         defaultValues: getDefaultValues(),
     });
 
-    const dynamicListHeight = useDynamicTaskListHeight({
+    // Theo dõi thay đổi của kpi_data
+    const kpiDataValues = useWatch({ control, name: 'kpi_data' });
+
+    const calculatedHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
         pageTitleHeight: 209, // phần Header page
         searchHeight: 60, // thanh search trong Mainleft
@@ -188,6 +193,25 @@ const ZoneLeft = forwardRef((props, ref) => {
         padding: 70, // tổng padding/margin dọc
         // minHeight: 200,
     });
+
+    // Trên laptop (< 1920px) thì set cố định 560px
+    const [dynamicListHeight, setDynamicListHeight] = useState(() => {
+        return window.innerWidth < 1920 ? 560 : calculatedHeight;
+    });
+
+    // Update khi resize hoặc calculatedHeight thay đổi
+    useEffect(() => {
+        const updateHeight = () => {
+            setDynamicListHeight(window.innerWidth < 1920 ? 560 : calculatedHeight);
+        };
+        
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => {
+            window.removeEventListener('resize', updateHeight);
+        };
+    }, [calculatedHeight]);
 
 
     // Cập nhật form values khi objectivesData thay đổi
@@ -471,230 +495,200 @@ const ZoneLeft = forwardRef((props, ref) => {
     );
 
 
-    return (
-        <Box className='zone-left rounded' style={containerStyle}>
-            <Box className='zone-left-head'>
-                <InputSearchOutline
-                    placeholder='Chi tiết bảng giao chỉ tiêu'
-                    value={searchKeyword}
-                    setValue={setSearchKeyword}
-                    handleSearch={() => {}}
-                    cursor='text'
-                    isShowSearchIcon={true}
-                />
-
-                <Box
-                    className={`collapse-list ${hasCollapsibleItems ? 'collapse-list--active' : 'collapse-list--disabled'}`}
-                    role='button'
-                    tabIndex={0}
-                    onClick={hasCollapsibleItems ? handleToggleAll : undefined}
-                    onKeyDown={
-                        hasCollapsibleItems
-                            ? (e) => {
-                                  if (e.key === 'Enter' || e.key === ' ') {
-                                      e.preventDefault();
-                                      handleToggleAll();
-                                  }
-                              }
-                            : undefined
-                    }
-                    title={
-                        hasCollapsibleItems
-                            ? areAllExpanded
-                                ? 'Thu gọn tất cả'
-                                : 'Mở tất cả'
-                            : ''
-                    }
-                >
-                    {areAllExpanded ? (
-                        <MdUnfoldLess size={24} color='#005FAF' />
-                    ) : (
-                        <MdUnfoldMore size={24} color='#005FAF' />
-                    )}
-                </Box>
-            </Box>
-
-            {shouldShowGridLabel && (
-                <Grid container className='grid-label' style={{ marginBottom: '5px' }} spacing={2}>
-                    <Grid item xs={6}>
-                        <TypographySystem variant='label' tag='p' align='left' style={{ fontSize: 12 }}>
-                            Mục tiêu
-                        </TypographySystem>
-                    </Grid>
-
-                    <Grid item container xs={6} spacing={2}>
-                        <Grid item xs={3}>
-                            <TypographySystem
-                                variant='label'
-                                tag='p'
-                                align='center'
-                                style={{ fontSize: 11 }}
-                            >
-                                Đơn vị tính
-                            </TypographySystem>
-                        </Grid>
-
-                        <Grid item xs={3}>
-                            <TypographySystem
-                                variant='label'
-                                tag='p'
-                                align='center'
-                                style={{ fontSize: 11 }}
-                            >
-                                Loại chỉ tiêu
-                            </TypographySystem>
-                        </Grid>
-
-                        <Grid item xs={3}>
-                            <TypographySystem
-                                variant='label'
-                                tag='p'
-                                align='center'
-                                required
-                                style={{ fontSize: 11 }}
-                            >
-                                Trọng số (%)
-                            </TypographySystem>
-                        </Grid>
-
-                        <Grid item xs={3}>
-                            <TypographySystem
-                                variant='label'
-                                tag='p'
-                                align='center'
-                                style={{ fontSize: 11 }}
-                            >
-                                Giá trị
-                            </TypographySystem>
-                        </Grid>
-                    </Grid>
-                </Grid>
-            )}
-
-            <Box 
-                className='list-item' 
+        return (
+            <Box
+                className='zone-left rounded'
                 style={{
-                        maxHeight: `${dynamicListHeight}px`,
-                }}>
-                {filterObjectivesData
-                    ?.filter(
-                        (item) => Array.isArray(item.obj_month_items) && item.obj_month_items.length > 0
-                    )
-                    .map((item, index) => {
-                        const categoryId = getCategoryId(item);
-                        const categoryKey = categoryId || `category-${index}`;
-                        const isCategoryExpanded = categoryId ? expandedCategories.includes(categoryId) : false;
-                        return (
-                            <Box className='parent-item' key={categoryKey}>
-                                <Box className='parent-styl'>
+                    display: 'flex',
+                    flexDirection: 'column',
+                    height: '100%',
+                    ...containerStyle,
+                }}
+            >
+                <Box style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                    <Box className='zone-left-head'>
+                    <InputSearchOutline
+                        placeholder='Chi tiết bảng giao chỉ tiêu'
+                        value={searchKeyword}
+                        setValue={setSearchKeyword}
+                        handleSearch={() => {}}
+                        cursor='text'
+                        isShowSearchIcon={true}
+                    />
+
+                    <Box
+                        className={`collapse-list ${hasCollapsibleItems ? 'collapse-list--active' : 'collapse-list--disabled'}`}
+                        role='button'
+                        tabIndex={0}
+                        onClick={hasCollapsibleItems ? handleToggleAll : undefined}
+                        onKeyDown={
+                            hasCollapsibleItems
+                                ? (e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                        e.preventDefault();
+                                        handleToggleAll();
+                                    }
+                                }
+                                : undefined
+                        }
+                        title={
+                            hasCollapsibleItems
+                                ? areAllExpanded
+                                    ? 'Thu gọn tất cả'
+                                    : 'Mở tất cả'
+                                : ''
+                        }
+                    >
+                        {areAllExpanded ? (
+                            <MdUnfoldLess size={24} color='#005FAF' />
+                        ) : (
+                            <MdUnfoldMore size={24} color='#005FAF' />
+                        )}
+                    </Box>
+                    </Box>
+
+                    {shouldShowGridLabel && (
+                        <Grid container className='grid-label' style={{ marginBottom: '5px' }} spacing={2}>
+                            <Grid item xs={6}>
+                                <TypographySystem variant='label' tag='p' align='left' style={{ fontSize: 12 }}>
+                                    Mục tiêu
+                                </TypographySystem>
+                            </Grid>
+
+                            <Grid item container xs={6} spacing={2}>
+                                <Grid item xs={3}>
                                     <TypographySystem
-                                        variant='contentMedium'
+                                        variant='label'
                                         tag='p'
-                                        style={{ fontWeight: 600, cursor: 'pointer' }}
-                                        className='flex-title'
-                                        onClick={() => toggleCategory(item)}
+                                        align='center'
+                                        style={{ fontSize: 11 }}
                                     >
-                                        {isCategoryExpanded ? (
-                                            <img
-                                                src={icons?.ArrowDownBlack}
-                                                className='arrow-icon'
-                                                alt='arrow down'
-                                            />
-                                        ) : (
-                                            <img
-                                                src={icons?.altArrowRight}
-                                                className='arrow-icon'
-                                                alt='arrow right'
-                                            />
-                                        )}
-                                        <span
-                                            style={{
-                                                display: '-webkit-box',
-                                                WebkitLineClamp: 1,
-                                                WebkitBoxOrient: 'vertical',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                wordBreak: 'break-word',
-                                                width: '100%',
-                                            }}
-                                            title={item.obj_year_item_name}
-                                        >
-                                            {item.obj_year_item_name}
-                                        </span>
+                                        Đơn vị tính
                                     </TypographySystem>
-                                </Box>
+                                </Grid>
 
-                                <Collapse
-                                    in={isCategoryExpanded}
-                                    className='child-list'
-                                >
-                                    {item?.obj_month_items?.map((child) => {
-                                        const kpis = Array.isArray(child?.kpi_data)
-                                            ? child.kpi_data
-                                            : [];
-                                        const isOpen = expandedMonthItems.includes(child.id);
-                                        return (
-                                            <Box key={child.id}>
-                                                <Box
-                                                    display={'flex'}
-                                                    alignItems={'center'}
-                                                    style={{
-                                                        gap: '8px',
-                                                        padding: '11px 0 11px 40px',
-                                                        cursor: 'pointer',
-                                                    }}
-                                                    onClick={() => toggleMonthItem(child)}
-                                                    onDragOver={!isViewDetail ? (e) => {
-                                                        e.preventDefault();
-                                                        e.stopPropagation();
-                                                        e.dataTransfer.dropEffect = 'move';
-                                                    } : undefined}
-                                                    onDrop={!isViewDetail ? (e) => {
-                                                        e.preventDefault();
-                                                        e.stopPropagation();
-                                                        onDropToMonthItem && onDropToMonthItem(e, child.id);
-                                                        // Tự động mở Collapse nếu chưa mở
-                                                        if (!isOpen) {
-                                                            toggleMonthItem(child);
-                                                        }
-                                                    } : undefined}
-                                                >
-                                                    {kpis.length > 0 &&
-                                                        (isOpen ? (
-                                                            <img
-                                                                src={icons?.ArrowDownBlack}
-                                                                className='arrow-icon'
-                                                                alt='arrow down'
-                                                            />
-                                                        ) : (
-                                                            <img
-                                                                src={icons?.altArrowRight}
-                                                                className='arrow-icon'
-                                                                alt='arrow right'
-                                                            />
-                                                        ))}
+                                <Grid item xs={3}>
+                                    <TypographySystem
+                                        variant='label'
+                                        tag='p'
+                                        align='center'
+                                        style={{ fontSize: 11 }}
+                                    >
+                                        Loại chỉ tiêu
+                                    </TypographySystem>
+                                </Grid>
 
-                                                    <TypographySystem
-                                                        variant='contentMedium'
-                                                        tag='p'
-                                                        className='child-item flex-title'
-                                                        style={{
-                                                            display: '-webkit-box',
-                                                            WebkitLineClamp: 1,
-                                                            WebkitBoxOrient: 'vertical',
-                                                            overflow: 'hidden',
-                                                            textOverflow: 'ellipsis',
-                                                            wordBreak: 'break-word',
-                                                            width: '100%',
-                                                        }}
-                                                        title={child.name}
-                                                    >
-                                                        {child.name}
-                                                    </TypographySystem>
-                                                </Box>
+                                <Grid item xs={3}>
+                                    <TypographySystem
+                                        variant='label'
+                                        tag='p'
+                                        align='center'
+                                        required
+                                        style={{ fontSize: 11 }}
+                                    >
+                                        Trọng số (%)
+                                    </TypographySystem>
+                                </Grid>
 
-                                                <Collapse in={isOpen} className='grand-child-list'>
+                                <Grid item xs={3}>
+                                    <TypographySystem
+                                        variant='label'
+                                        tag='p'
+                                        align='center'
+                                        required
+                                        style={{ fontSize: 11 }}
+                                    >
+                                        Giá trị
+                                    </TypographySystem>
+                                </Grid>
+                            </Grid>
+                        </Grid>
+                    )}
+
+                    <Box
+                    className='list-item'
+                    style={{
+                        flex: 1,
+                        overflow: 'auto',
+                        maxHeight: `${dynamicListHeight}px`,
+                        minHeight: 0,
+                    }}
+                >
+                    {filterObjectivesData
+                        ?.filter(
+                            (item) => Array.isArray(item.obj_month_items) && item.obj_month_items.length > 0
+                        )
+                        .map((item, index) => {
+                            const categoryId = getCategoryId(item);
+                            const categoryKey = categoryId || `category-${index}`;
+                            const isCategoryExpanded = categoryId ? expandedCategories.includes(categoryId) : false;
+                            return (
+                                <Box className='parent-item' key={categoryKey}>
+                                    <Box className='parent-styl' style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        {/* Icon đóng/mở cho mục tiêu năm */}
+                                        {Array.isArray(item?.obj_month_items) && item.obj_month_items.length > 0 && (
+                                            isCategoryExpanded ? (
+                                                <img
+                                                    src={icons?.ArrowDownBlack}
+                                                    className='arrow-icon'
+                                                    alt='arrow down'
+                                                    style={{ cursor: 'pointer' }}
+                                                    onClick={() => toggleCategory(item)}
+                                                />
+                                            ) : (
+                                                <img
+                                                    src={icons?.altArrowRight}
+                                                    className='arrow-icon'
+                                                    alt='arrow right'
+                                                    style={{ cursor: 'pointer' }}
+                                                    onClick={() => toggleCategory(item)}
+                                                />
+                                            )
+                                        )}
+                                        <TypographySystem
+                                            variant='contentMedium'
+                                            tag='p'
+                                            style={{ fontWeight: 600, cursor: 'pointer', flex: 1 }}
+                                            className='flex-title'
+                                            onClick={() => toggleCategory(item)}
+                                        >
+                                            <span
+                                                style={{
+                                                    display: '-webkit-box',
+                                                    WebkitLineClamp: 1,
+                                                    WebkitBoxOrient: 'vertical',
+                                                    overflow: 'hidden',
+                                                    textOverflow: 'ellipsis',
+                                                    wordBreak: 'break-word',
+                                                    width: '100%',
+                                                }}
+                                                title={item.obj_year_item_name}
+                                            >
+                                                {item.obj_year_item_name}
+                                            </span>
+                                        </TypographySystem>
+                                    </Box>
+
+                                    <Collapse
+                                        in={isCategoryExpanded}
+                                        className='child-list'
+                                    >
+                                        {item?.obj_month_items?.map((child) => {
+                                            const kpis = Array.isArray(child?.kpi_data)
+                                                ? child.kpi_data
+                                                : [];
+                                            const isOpen = expandedMonthItems.includes(child.id);
+                                            return (
+                                                <Box key={child.id}>
                                                     <Box
+                                                        display={'flex'}
+                                                        alignItems={'center'}
+                                                        style={{
+                                                            gap: '8px',
+                                                            padding: '8px 0 8px 40px',
+                                                            cursor: 'pointer',
+                                                        }}
+                                                        onClick={() => toggleMonthItem(child)}
                                                         onDragOver={!isViewDetail ? (e) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
@@ -704,187 +698,294 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                             e.preventDefault();
                                                             e.stopPropagation();
                                                             onDropToMonthItem && onDropToMonthItem(e, child.id);
+                                                            // Tự động mở Collapse nếu chưa mở
+                                                            if (!isOpen) {
+                                                                toggleMonthItem(child);
+                                                            }
                                                         } : undefined}
-                                                        style={{ minHeight: kpis.length === 0 ? '50px' : 'auto' }}
                                                     >
-                                                        {kpis.map((kpi) => {
-                                                            const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
-                                                            return (
-                                                            <Box
-                                                                className='grand-child-item flex-title'
-                                                                key={kpiId}
-                                                                draggable={!isViewDetail}
-                                                                onDragStart={!isViewDetail ? (e) => {
-                                                                    e.dataTransfer.effectAllowed = 'move';
-                                                                    e.dataTransfer.setData(
-                                                                        'application/json',
-                                                                        JSON.stringify({
+                                                        {kpis.length > 0 &&
+                                                            (isOpen ? (
+                                                                <img
+                                                                    src={icons?.ArrowDownBlack}
+                                                                    className='arrow-icon'
+                                                                    alt='arrow down'
+                                                                />
+                                                            ) : (
+                                                                <img
+                                                                    src={icons?.altArrowRight}
+                                                                    className='arrow-icon'
+                                                                    alt='arrow right'
+                                                                />
+                                                            ))}
+
+                                                        <TypographySystem
+                                                            variant='contentMedium'
+                                                            tag='p'
+                                                            className='child-item flex-title'
+                                                            style={{
+                                                                display: '-webkit-box',
+                                                                WebkitLineClamp: 1,
+                                                                WebkitBoxOrient: 'vertical',
+                                                                overflow: 'hidden',
+                                                                textOverflow: 'ellipsis',
+                                                                wordBreak: 'break-word',
+                                                                width: '100%',
+                                                            }}
+                                                            title={child.name}
+                                                        >
+                                                            {child.name}
+                                                        </TypographySystem>
+                                                    </Box>
+
+                                                    <Collapse in={isOpen} className='grand-child-list'>
+                                                        <Box
+                                                            onDragOver={!isViewDetail ? (e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                e.dataTransfer.dropEffect = 'move';
+                                                            } : undefined}
+                                                            onDrop={!isViewDetail ? (e) => {
+                                                                e.preventDefault();
+                                                                e.stopPropagation();
+                                                                onDropToMonthItem && onDropToMonthItem(e, child.id);
+                                                            } : undefined}
+                                                            style={{ minHeight: kpis.length === 0 ? '50px' : 'auto' }}
+                                                        >
+                                                            {kpis.map((kpi) => {
+                                                                const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                                                                // Check if this KPI was dragged from right (has originalGroupId)
+                                                                const isDraggableKpi = !!kpi.originalGroupId;
+                                                                const canDrag = !isViewDetail && isDraggableKpi;
+
+                                                                return (
+                                                                <Box
+                                                                    className='grand-child-item flex-title'
+                                                                    key={kpiId}
+                                                                    draggable={canDrag}
+                                                                    onDragStart={canDrag ? (e) => {
+                                                                        e.dataTransfer.effectAllowed = 'move';
+                                                                        e.dataTransfer.setData(
+                                                                            'application/json',
+                                                                            JSON.stringify({
+                                                                                source: 'month-item',
+                                                                                kpi: kpi,
+                                                                                monthItemId: child.id,
+                                                                            })
+                                                                        );
+                                                                        e.currentTarget.style.opacity = '0.5';
+                                                                    } : undefined}
+                                                                    onDragEnd={canDrag ? (e) => {
+                                                                        e.currentTarget.style.opacity = '1';
+                                                                    } : undefined}
+                                                                    onTouchStart={canDrag ? (e) => {
+                                                                        e.preventDefault();
+                                                                        const dragData = JSON.stringify({
                                                                             source: 'month-item',
                                                                             kpi: kpi,
                                                                             monthItemId: child.id,
-                                                                        })
-                                                                    );
-                                                                    e.currentTarget.style.opacity = '0.5';
-                                                                } : undefined}
-                                                                onDragEnd={!isViewDetail ? (e) => {
-                                                                    e.currentTarget.style.opacity = '1';
-                                                                } : undefined}
-                                                                onTouchStart={!isViewDetail ? (e) => {
-                                                                    e.preventDefault();
-                                                                    const dragData = JSON.stringify({
-                                                                        source: 'month-item',
-                                                                        kpi: kpi,
-                                                                        monthItemId: child.id,
-                                                                    });
-                                                                    e.target.setAttribute('data-drag', dragData);
-                                                                    e.target.style.opacity = '0.5';
-                                                                } : undefined}
-                                                                onTouchMove={!isViewDetail ? (e) => {
-                                                                    e.preventDefault();
-                                                                } : undefined}
-                                                                onTouchEnd={!isViewDetail ? (e) => {
-                                                                    e.preventDefault();
-                                                                    e.target.style.opacity = '1';
-                                                                } : undefined}
-                                                            >
-                                                                <Grid
-                                                                    container
-                                                                    alignItems='center'
-                                                                    className='grid-conent'
-                                                                    justifyContent='space-between'
-                                                                    spacing={2}
-                                                                    style={{ margin: 0 }}
+                                                                        });
+                                                                        e.target.setAttribute('data-drag', dragData);
+                                                                        e.target.style.opacity = '0.5';
+                                                                    } : undefined}
+                                                                    onTouchMove={canDrag ? (e) => {
+                                                                        e.preventDefault();
+                                                                    } : undefined}
+                                                                    onTouchEnd={canDrag ? (e) => {
+                                                                        e.preventDefault();
+                                                                        e.target.style.opacity = '1';
+                                                                    } : undefined}
                                                                 >
-                                                                    <Grid item xs={6}>
-                                                                        <TypographySystem
-                                                                            className='grand-child-title'
-                                                                            variant='label'
-                                                                            tag='div'
-                                                                            style={{
-                                                                                display: '-webkit-box',
-                                                                                WebkitLineClamp: 1,
-                                                                                WebkitBoxOrient:
-                                                                                    'vertical',
-                                                                                overflow: 'hidden',
-                                                                                textOverflow:
-                                                                                    'ellipsis',
-                                                                                wordBreak: 'break-word',
-                                                                                width: '100%',
-                                                                                color: '#005FAF',
-                                                                                paddingLeft: '40px',
-                                                                            }}
-                                                                            title={kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
-                                                                        >
-                                                                            <Box display={'flex'} alignItems={'center'} style={{ gap: '8px' }}>
-                                                                                <svg
-                                                                                    width='15'
-                                                                                    height='22'
-                                                                                    viewBox='0 0 15 22'
-                                                                                    fill='none'
-                                                                                    xmlns='http://www.w3.org/2000/svg'
-                                                                                    style={{ cursor: 'move', flexShrink: 0 }}
-                                                                                >
-                                                                                    <path
-                                                                                        d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M10.1777 0.521484H10.137C9.55839 0.521484 9.08936 0.990519 9.08936 1.5691C9.08936 2.14769 9.55839 2.61672 10.137 2.61672H10.1777C10.7562 2.61672 11.2253 2.14769 11.2253 1.5691C11.2253 0.990519 10.7562 0.521484 10.1777 0.521484Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M4.8383 6.80664H4.79762C4.21904 6.80664 3.75 7.27568 3.75 7.85426C3.75 8.43284 4.21904 8.90188 4.79762 8.90188H4.8383C5.41689 8.90188 5.88592 8.43284 5.88592 7.85426C5.88592 7.27568 5.41689 6.80664 4.8383 6.80664Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M10.1777 6.80664H10.137C9.55839 6.80664 9.08936 7.27568 9.08936 7.85426C9.08936 8.43284 9.55839 8.90188 10.137 8.90188H10.1777C10.7562 8.90188 11.2253 8.43284 11.2253 7.85426C11.2253 7.27568 10.7562 6.80664 10.1777 6.80664Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M4.8383 13.0908H4.79762C4.21904 13.0908 3.75 13.5599 3.75 14.1384C3.75 14.717 4.21904 15.1861 4.79762 15.1861H4.8383C5.41689 15.1861 5.88592 14.717 5.88592 14.1384C5.88592 13.5599 5.41689 13.0908 4.8383 13.0908Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M10.1777 13.0908H10.137C9.55839 13.0908 9.08936 13.5599 9.08936 14.1384C9.08936 14.717 9.55839 15.1861 10.137 15.1861H10.1777C10.7562 15.1861 11.2253 14.717 11.2253 14.1384C11.2253 13.5599 10.7562 13.0908 10.1777 13.0908Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                    <path
-                                                                                        d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
-                                                                                        fill='#87909C'
-                                                                                    />
-                                                                                </svg>
+                                                                    <Grid
+                                                                        container
+                                                                        alignItems='center'
+                                                                        className='grid-conent'
+                                                                        justifyContent='space-between'
+                                                                        spacing={2}
+                                                                        style={{ margin: 0 }}
+                                                                    >
+                                                                        <Grid item xs={6}>
+                                                                            <TypographySystem
+                                                                                className='grand-child-title'
+                                                                                variant='label'
+                                                                                tag='div'
+                                                                                style={{
+                                                                                    display: '-webkit-box',
+                                                                                    WebkitLineClamp: 1,
+                                                                                    WebkitBoxOrient:
+                                                                                        'vertical',
+                                                                                    overflow: 'hidden',
+                                                                                    textOverflow:
+                                                                                        'ellipsis',
+                                                                                    wordBreak: 'break-word',
+                                                                                    width: '100%',
+                                                                                    color: '#005FAF',
+                                                                                    paddingLeft: '40px',
+                                                                                }}
+                                                                                title={kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
+                                                                            >
+                                                                                <Box display={'flex'} alignItems={'center'} style={{ gap: '8px' }}>
+                                                                                    {isDraggableKpi && (
+                                                                                        <svg
+                                                                                            width='15'
+                                                                                            height='22'
+                                                                                            viewBox='0 0 15 22'
+                                                                                            fill='none'
+                                                                                            xmlns='http://www.w3.org/2000/svg'
+                                                                                            style={{ cursor: 'move', flexShrink: 0 }}
+                                                                                        >
+                                                                                            <path
+                                                                                                d='M4.8383 0.521484H4.79762C4.21904 0.521484 3.75 0.990519 3.75 1.5691C3.75 2.14769 4.21904 2.61672 4.79762 2.61672H4.8383C5.41689 2.61672 5.88592 2.14769 5.88592 1.5691C5.88592 0.990519 5.41689 0.521484 4.8383 0.521484Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M10.1777 0.521484H10.137C9.55839 0.521484 9.08936 0.990519 9.08936 1.5691C9.08936 2.14769 9.55839 2.61672 10.137 2.61672H10.1777C10.7562 2.61672 11.2253 2.14769 11.2253 1.5691C11.2253 0.990519 10.7562 0.521484 10.1777 0.521484Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M4.8383 6.80664H4.79762C4.21904 6.80664 3.75 7.27568 3.75 7.85426C3.75 8.43284 4.21904 8.90188 4.79762 8.90188H4.8383C5.41689 8.90188 5.88592 8.43284 5.88592 7.85426C5.88592 7.27568 5.41689 6.80664 4.8383 6.80664Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M10.1777 6.80664H10.137C9.55839 6.80664 9.08936 7.27568 9.08936 7.85426C9.08936 8.43284 9.55839 8.90188 10.137 8.90188H10.1777C10.7562 8.90188 11.2253 8.43284 11.2253 7.85426C11.2253 7.27568 10.7562 6.80664 10.1777 6.80664Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M4.8383 13.0908H4.79762C4.21904 13.0908 3.75 13.5599 3.75 14.1384C3.75 14.717 4.21904 15.1861 4.79762 15.1861H4.8383C5.41689 15.1861 5.88592 14.717 5.88592 14.1384C5.88592 13.5599 5.41689 13.0908 4.8383 13.0908Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M10.1777 13.0908H10.137C9.55839 13.0908 9.08936 13.5599 9.08936 14.1384C9.08936 14.717 9.55839 15.1861 10.137 15.1861H10.1777C10.7562 15.1861 11.2253 14.717 11.2253 14.1384C11.2253 13.5599 10.7562 13.0908 10.1777 13.0908Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M4.8383 19.376H4.79762C4.21904 19.376 3.75 19.845 3.75 20.4236C3.75 21.0022 4.21904 21.4712 4.79762 21.4712H4.8383C5.41689 21.4712 5.88592 21.0022 5.88592 20.4236C5.88592 19.845 5.41689 19.376 4.8383 19.376Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M10.1777 19.376H10.137C9.55839 19.376 9.08936 19.845 9.08936 20.4236C9.08936 21.0022 9.55839 21.4712 10.137 21.4712H10.1777C10.7562 21.4712 11.2253 21.0022 11.2253 20.4236C11.2253 19.845 10.7562 19.376 10.1777 19.376Z'
+                                                                                                fill='#87909C'
+                                                                                            />
+                                                                                        </svg>
+                                                                                    )}
 
-                                                                                {kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
-                                                                            </Box>
-                                                                        </TypographySystem>
-                                                                    </Grid>
-
-                                                                    <Grid item container xs={6} spacing={2}>
-                                                                        <Grid item xs={3}>
-                                                                            <NumberInputField
-                                                                                control={control}
-                                                                                name={`kpi_data.${kpiId}.unit_name`}
-                                                                                type='text'
-                                                                                center
-                                                                                disabled={true}
-                                                                                placeholder=''
-                                                                            />
+                                                                                    {kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
+                                                                                </Box>
+                                                                            </TypographySystem>
                                                                         </Grid>
 
-                                                                        <Grid item xs={3}>
-                                                                            <NumberInputField
-                                                                                control={control}
-                                                                                name={`kpi_data.${kpiId}.type`}
-                                                                                type='text'
-                                                                                center
-                                                                                disabled={true}
-                                                                                placeholder=''
-                                                                            />
-                                                                        </Grid>
+                                                                        <Grid item container xs={6} spacing={2}>
+                                                                            <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
+                                                                                <NumberInputField
+                                                                                    control={control}
+                                                                                    name={`kpi_data.${kpiId}.unit_name`}
+                                                                                    type='text'
+                                                                                    center
+                                                                                    disabled={true}
+                                                                                    placeholder=''
+                                                                                />
+                                                                            </Grid>
 
-                                                                        <Grid item xs={3}>
+                                                                            <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
+                                                                                <NumberInputField
+                                                                                    control={control}
+                                                                                    name={`kpi_data.${kpiId}.type`}
+                                                                                    type='text'
+                                                                                    center
+                                                                                    disabled={true}
+                                                                                    placeholder=''
+                                                                                />
+                                                                            </Grid>
+
+                                                                            <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.weight`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
-                                                                        </Grid>
+                                                                            </Grid>
 
-                                                                        <Grid item xs={3}>
+                                                                            <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.value`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={componentType === COMPONENT_TYPE.VIEW_DETAIL}
+                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
+                                                                            </Grid>
                                                                         </Grid>
                                                                     </Grid>
-                                                                </Grid>
-                                                            </Box>
-                                                        );
-                                                        })}
-                                                    </Box>
-                                                </Collapse>
-                                            </Box>
-                                        );
-                                    })}
-                                </Collapse>
-                            </Box>
-                        );
-                    })}
+                                                                </Box>
+                                                            );
+                                                            })}
+                                                        </Box>
+                                                    </Collapse>
+                                                </Box>
+                                            );
+                                        })}
+                                    </Collapse>
+                                </Box>
+                            );
+                        })}
+                </Box>
             </Box>
-        </Box>
+
+            <Box
+                className='zone-left-footer'
+            >
+                <Grid container alignItems='center' spacing={2}>
+                    <Grid item xs={6}>
+                        <span
+                            style={{
+                                fontSize: '14px',
+                                fontWeight: 600,
+                                color: '#000000',
+                                marginLeft: '64px',
+                            }}
+                        >
+                            Tổng
+                        </span>
+                    </Grid>
+                    <Grid item container xs={6} spacing={2} alignItems='center'>
+                        <Grid item xs={3}></Grid>
+                        <Grid item xs={3}></Grid>
+                        <Grid item xs={3} style={{ display: 'flex', justifyContent: 'center' }}>
+                            <span
+                                style={{
+                                    fontSize: '14px',
+                                    fontWeight: 600,
+                                    color: '#000000',
+                                    minWidth: 60,
+                                }}
+                            >
+                                {(() => {
+                                    let total = 0;
+                                    if (kpiDataValues && typeof kpiDataValues === 'object') {
+                                        Object.values(kpiDataValues).forEach(item => {
+                                            let w = Number(item?.weight);
+                                            if (!Number.isNaN(w)) {
+                                                if (w < 1 && w >= 0) w = w * 100;
+                                                total += w;
+                                            }
+                                        });
+                                    }
+                                    const displayValue = total % 1 === 0 ? total : total.toFixed(2);
+                                    return `${displayValue}%`;
+                                })()}
+                            </span>
+                        </Grid>
+                        <Grid item xs={3}></Grid>
+                    </Grid>
+                </Grid>
+            </Box>
+            </Box>
     );
 });
 

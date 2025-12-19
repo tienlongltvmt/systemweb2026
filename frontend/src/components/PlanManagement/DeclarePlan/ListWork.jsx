@@ -45,7 +45,8 @@ export default function ListWork(props) {
         draftRequests = {},
         planTimeFromQuery, // Format: "MM/YYYY"
         returnedToPool = [], // Items được kéo từ Mainleft về
-        selectedMonthItemId // ID của mục tiêu cấp 2 đang được chọn
+        selectedMonthItemId, // ID của mục tiêu cấp 2 đang được chọn
+        hasManualDragAction = false // Flag để track xem có hành động kéo thả THỦ CÔNG chưa
     } = props;
     const history = useHistory();
 
@@ -351,37 +352,46 @@ export default function ListWork(props) {
 
 
     /**
-     * Kiểm tra xem có công việc đã kéo từ ListWork sang mục tiêu nhưng chưa lưu không
-     * Chỉ hiển thị dialog khi có công việc mới kéo thả (isNewJobDrag: true) chưa lưu
-     * @returns {boolean} true nếu có công việc đã kéo thả chưa lưu
+     * Kiểm tra xem có công việc đã kéo THỦ CÔNG từ ListWork sang mục tiêu nhưng chưa lưu không
+     * CHỈ hiển thị dialog khi có hành động kéo thả THỦ CÔNG chưa lưu
+     * 
+     * Logic:
+     * - CHỈ cảnh báo khi có flag hasManualDragAction = true (có hành động kéo thả thủ công)
+     * - Không cảnh báo nếu chỉ có auto-drag (tự động sau khi tạo công việc mới)
+     * - Khi tạo công việc mới từ "Thêm công việc" → auto-drag (không set hasManualDragAction)
+     *   → auto-save thành công → draftRequests được clear → không có thông báo
+     * 
+     * @returns {boolean} true nếu có công việc đã kéo thả THỦ CÔNG chưa lưu
      */
     const hasDraftRequests = () => {
+        // CHỈ cảnh báo khi có hành động kéo thả THỦ CÔNG (hasManualDragAction = true)
+        // Và có draft requests chưa lưu
+        if (!hasManualDragAction) return false;
+        
         if (!draftRequests || typeof draftRequests !== 'object') return false;
         
-        // Helper: Kiểm tra đệ quy xem có request nào có isNewJobDrag: true không
-        const hasNewJobDrag = (requests) => {
-            if (!Array.isArray(requests)) return false;
+        // Helper: Đếm số lượng requests (bao gồm cả children đệ quy)
+        const countRequests = (requests) => {
+            if (!Array.isArray(requests) || requests.length === 0) return 0;
             
-            return requests.some(request => {
-                // Check chính request này
-                if (request.isNewJobDrag === true) return true;
-                
-                // Check children đệ quy
+            let count = 0;
+            requests.forEach(request => {
+                count++; // Đếm chính request này
+                // Đếm children đệ quy
                 if (request.children && Array.isArray(request.children) && request.children.length > 0) {
-                    return hasNewJobDrag(request.children);
+                    count += countRequests(request.children);
                 }
-                
-                return false;
             });
+            return count;
         };
         
-        // Kiểm tra xem có ít nhất 1 monthItemId có requests với isNewJobDrag: true không
+        // Kiểm tra xem có ít nhất 1 monthItemId có requests không
         return Object.keys(draftRequests).some(monthItemId => {
             const monthRequests = draftRequests[monthItemId];
             if (!Array.isArray(monthRequests) || monthRequests.length === 0) return false;
             
-            // Chỉ return true nếu có ít nhất 1 request có isNewJobDrag: true
-            return hasNewJobDrag(monthRequests);
+            // Return true nếu có ít nhất 1 request (bao gồm cả children)
+            return countRequests(monthRequests) > 0;
         });
     };
 
@@ -420,6 +430,15 @@ export default function ListWork(props) {
         currentSearchParams.forEach((value, key) => {
             originalQueryParams[key] = value;
         });
+        const backLocation = {
+            pathname: window.location.pathname,
+            search: window.location.search,
+            state: {
+                componentType,
+                pageRoot: PAGE_ROOT.PLAN,
+                planId: id,
+            },
+        };
 
         history.push({
             pathname: route,
@@ -428,6 +447,7 @@ export default function ListWork(props) {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
                 planId: id,
+                backLocation,
                 originalQueryParams: Object.keys(originalQueryParams).length > 0 ? originalQueryParams : null, // Lưu query params ban đầu
             },
         });
@@ -459,6 +479,27 @@ export default function ListWork(props) {
                 backUrl: window.location.pathname + window.location.search,
             },
         });
+    };
+
+    /**
+     * Mở màn hình detail công việc trong tab mới
+     * @param {number} requestId - ID của công việc cần xem detail
+     */
+    const handleNavigateToDetail = (requestId) => {
+        if (!requestId) return;
+        
+        // Chỉ kiểm tra ở CREATE và EDIT mode
+        const isCreateOrEditMode = [COMPONENT_TYPE.CREATE, COMPONENT_TYPE.EDIT].includes(componentType);
+        
+        // Kiểm tra nếu có draftRequests (có công việc đã kéo thả chưa lưu)
+        if (isCreateOrEditMode && hasDraftRequests()) {
+            // Chỉ hiển thị dialog cảnh báo, không mở tab mới
+            setOpenWarningDialog();
+            return;
+        }
+        
+        // Không có draftRequests hoặc không phải CREATE/EDIT mode → mở tab mới
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
     };
 
     /**
@@ -660,9 +701,15 @@ export default function ListWork(props) {
                                 padding: isHighlight ? '2px 4px' : '0',
                                 borderRadius: isHighlight ? '2px' : '0',
                                 flex: 1,
-                                minWidth: 0
+                                minWidth: 0,
+                                color: '#005FAF',
+                                textDecoration: 'underline'
                             }}
                             title={getWorkTooltip(item)}
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                handleNavigateToDetail(item.id);
+                            }}
                         >
                             {item.name_request}
                         </Typography>
@@ -797,7 +844,7 @@ export default function ListWork(props) {
                             }}
                             title='Thêm công việc'
                             className='btn-add-work'
-                            onClick={onAddWork}
+                            onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                             disabled={isReadOnly}
                         />
 
@@ -821,7 +868,7 @@ export default function ListWork(props) {
                                     minWidth: '160px',
                                 }}
                             >
-                                <ButtonIconText
+                                {/* <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.newCreateProfile)}
                                     iconSvg={icons?.folderWithFiles}
                                     style={{
@@ -837,7 +884,7 @@ export default function ListWork(props) {
                                     }}
                                     title='Tờ trình'
                                     className='btn-in-dropdown'
-                                />
+                                /> */}
                                 <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.createBusiness)}
                                     iconSvg={icons?.checklist}
@@ -856,7 +903,7 @@ export default function ListWork(props) {
                                     className='btn-in-dropdown'
                                 />
 
-                                <ButtonIconText
+                                {/* <ButtonIconText
                                     onClick={() => handleAddWork(PATH_ROUTE.createServices)}
                                     iconSvg={icons?.settings}
                                     style={{
@@ -872,7 +919,7 @@ export default function ListWork(props) {
                                     }}
                                     title='Dịch vụ nội bộ'
                                     className='btn-in-dropdown'
-                                />
+                                /> */}
                             </Box>
                         )}
                     </Box>

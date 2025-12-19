@@ -11,6 +11,7 @@
         'hr',
         'sz_user_roles',
         'ai_request_security',
+        'generic_request',
     ],
     'data': [
         'security/groups.xml',
@@ -32,6 +33,7 @@
         'views/kpi_assessment.xml',
         'views/kpi_masterdata_working_hours_standard.xml',
         'views/hr_employee.xml',
+        'views/request_views.xml',
     ],
     'installable': True,
     'auto_install': False,

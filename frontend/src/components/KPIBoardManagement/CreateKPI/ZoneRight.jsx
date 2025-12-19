@@ -28,7 +28,7 @@ export default function ZoneRight({
         }
     };
 
-    const dynamicListHeight = useDynamicTaskListHeight({
+    const calculatedHeight = useDynamicTaskListHeight({
         headerHeight: 100, // chiều cao header chung toàn website
         pageTitleHeight: 209, // phần Header page
         searchHeight: 120, // thanh search trong Mainleft
@@ -37,6 +37,25 @@ export default function ZoneRight({
         padding: 70, // tổng padding/margin dọc
         // minHeight: 200,
     });
+
+    // Trên laptop (< 1920px) thì set cố định 560px
+    const [dynamicListHeight, setDynamicListHeight] = useState(() => {
+        return window.innerWidth < 1920 ? 495 : calculatedHeight;
+    });
+
+    // Update khi resize hoặc calculatedHeight thay đổi
+    useEffect(() => {
+        const updateHeight = () => {
+            setDynamicListHeight(window.innerWidth < 1920 ? 495 : calculatedHeight);
+        };
+        
+        updateHeight();
+        window.addEventListener('resize', updateHeight);
+        
+        return () => {
+            window.removeEventListener('resize', updateHeight);
+        };
+    }, [calculatedHeight]);
 
     return (
         <Box className='zone-right rounded' style={containerStyle}>

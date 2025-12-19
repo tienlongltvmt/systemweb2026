@@ -22,6 +22,7 @@ class KPIReportMonthMain(models.Model):
                              string=_('Trạng thái'))
     name = fields.Char(string="Tên", required=True)
     code = fields.Char(string='Mã', required=True)
+    version = fields.Char(string='Version')
     old_version_id = fields.Many2one('kpi.report.month.main',
                                      'Phiên bản cũ',
                                      index=True)
@@ -70,6 +71,7 @@ class KPIReportMonthMain(models.Model):
             'action_update',
             'get_list',
             'action_cancel',
+            'update_lastest_kpi_assign_target',
         ])
         return published_model_action
 
@@ -98,6 +100,8 @@ class KPIReportMonthMain(models.Model):
             'get_list': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_cancel': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'update_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -131,29 +135,45 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence)],
+                [('sequence', '<', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence desc',
                 limit=1
             )
             next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence)],
+                [('sequence', '>', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence asc',
                 limit=1
             )
-            requests_data = self.get_employee_requests(assign_target.id,
+            requests_data = self.get_employee_requests(assign_target,
                                                        employee.user_id.id,
                                                        prev_period,
                                                        current_period,
                                                        next_period)
-            kpi_data = self.get_kpi_list(assign_employee.id,
-                                         employee.id)
+            kpi_data = self.get_kpi_list(assign_employee,
+                                         employee.id, employee.user_id.id,
+                                         employee.department_id.id,
+                                         requests_data.get('request_ids', []),
+                                         report_period_id)
+            kpi_personal_percent = 0
+            kpi_management_percent = 0
+            if len(kpi_data.get('personal', [])) > 0:
+                kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
+            if len(kpi_data.get('management', [])) > 0:
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
             data = {
                 'case': 3,
+                'approver_ids': employee.parent_id.user_id.ids,
                 'kpi_assign_target_id': assign_target.id,
+                'kpi_assign_target_data': {
+                    'name': assign_target.name or '',
+                    'code': assign_target.code or '',
+                    'version': assign_target.version or '',
+                    'state': assign_target.state or '',
+                },
                 'kpi_assign_employee_id': assign_employee.id,
-                'kpi_personal_percent': 10, #todo
-                'kpi_management_percent': 10, #todo
-                'kpi_professional_percent': 80, #todo
+                'kpi_personal_percent': kpi_personal_percent,
+                'kpi_management_percent': kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
             }
@@ -161,6 +181,13 @@ class KPIReportMonthMain(models.Model):
             if exist_record.state == 'draft':
                 data = {
                     'case': 1,
+                    'lastest_kpi_assign_target': {
+                        'id': assign_target.id,
+                        'name': assign_target.name or '',
+                        'code': assign_target.code or '',
+                        'version': assign_target.version or '',
+                        'state': assign_target.state or '',
+                    },
                     'record_id': exist_record.get_detail()
                 }
             else:
@@ -184,64 +211,45 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             case_type = 'create'
-            members = department.member_ids
-            employee_approve_report_count = 0
-            employee_reports_summary = []
-            employee_reports = self.search([('employee_id', 'in', members.ids),
-                                            ('report_type', '=', 'employee'),
-                                            ('state', '=', 'approve'),
-                                            ('report_period_id', '=',
-                                             report_period_id)], order='create_date DESC')
-            for member in members:
-                has_report = False
-                for report in employee_reports:
-                    if report.employee_id.id == member.id:
-                        employee_reports_summary.append({
-                            'report_id': report.id,
-                            'employee_id': report.employee_id.id,
-                            'employee_name': report.employee_id.name or '',
-                            'employee_code': report.employee_id.barcode or '',
-                            'report_state': report.state,
-                        })
-                        has_report = True
-                        if report.state == 'approve':
-                            employee_approve_report_count += 1
-                        break
-                if not has_report:
-                    employee_reports_summary.append({
-                        'report_id': 0,
-                        'employee_id': member.id,
-                        'employee_name': member.name or '',
-                        'employee_code': member.barcode or '',
-                        'report_state': '',
-                    })
-            if employee_approve_report_count != len(members):
-                case_type = 'error'
-            prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence)],
-                order='sequence desc',
-                limit=1
-            )
-            next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence)],
-                order='sequence asc',
-                limit=1
-            )
-            employee_report_request_items = employee_reports.request_item_ids
-            employee_report_kpi_items = employee_reports.kpi_item_ids
+            employee_reports_summary = {}
+            child_department_report_summary = {}
+            # Nếu đơn vị có con thì load từ báo cáo đơn vị con, nếu ko có con thì load từ báo cáo nhân viên
+            if not department.child_ids:
+                members = department.member_ids
+                employee_need_report_count = 0
+                for member in members:
+                    if member.id == department.manager_id.id:
+                        continue
+                    employee_need_report_count += 1
+                employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
+                    report_period_id, members, False)
+                if employee_approve_report_count != employee_need_report_count:
+                    case_type = 'error'
+                report_request_items = employee_reports.request_item_ids
+                report_kpi_items = employee_reports.kpi_item_ids
+            else:
+                child_department_report_summary, child_department_approve_report_count, child_department_reports = self.get_child_department_reports(
+                    report_period_id, department.child_ids, False)
+                if child_department_approve_report_count != len(
+                        department.child_ids):
+                    case_type = 'error'
+                report_request_items = child_department_reports.request_item_ids
+                report_kpi_items = child_department_reports.kpi_item_ids
 
             objective_month_item_data = {}  # cache objective item data
             prev_period_requests = []
             current_period_requests = []
             next_period_requests = []
+            request_ids = []
 
             # prefetch
-            employee_report_request_items.mapped('objective_month_item_id')
-            employee_report_request_items.mapped('request_id')
-            employee_report_request_items.mapped('report_period_id')
-            employee_report_kpi_items.mapped('kpi_id')
+            report_request_items.mapped('objective_month_item_id')
+            report_request_items.mapped('request_id')
+            report_request_items.mapped('report_period_id')
+            report_kpi_items.mapped('kpi_id')
 
-            for request_item in employee_report_request_items:
+            for request_item in report_request_items:
+                request_ids.append(request_item.request_id.id)
                 if request_item.objective_month_item_id.id not in objective_month_item_data:
                     objective_month_item_data[
                         request_item.objective_month_item_id.id] = {
@@ -249,57 +257,120 @@ class KPIReportMonthMain(models.Model):
                         'name': request_item.objective_month_item_id.month_objective_name or '',
                         'code': request_item.objective_month_item_id.month_objective_code or '',
                     }
+                request_general_data = self._get_request_general_data(
+                    request_item.request_id)
+                request_general_data['unplanned'] = request_item.unplanned
                 item_data = {
-                    'request_id': self._get_request_general_data(
-                        request_item.request_id),
+                    'request_id': request_general_data,
                     'objective_month_item_id': objective_month_item_data[
                         request_item.objective_month_item_id.id],
                 }
-                if request_item.report_period_id.id == current_period.id:
+                if request_item.report_period_type == 'current':
                     current_period_requests.append(item_data)
-                elif request_item.report_period_id.id == prev_period.id:
+                elif request_item.report_period_type == 'pre':
                     prev_period_requests.append(item_data)
-                elif request_item.report_period_id.id == next_period.id:
+                elif request_item.report_period_type == 'next':
                     next_period_requests.append(item_data)
 
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
             kpi_ids = []
-            for kpi_item in employee_report_kpi_items:
-                if kpi_item.kpi_id.id in kpi_ids:
+            kpi_assign_total_data = {}
+            # tìm danh sách KPI, tổng trọng số, chỉ tiêu, giá trị theo từng KPI
+            for kpi_item in report_kpi_items:
+                if kpi_item.kpi_id.id not in kpi_ids:
+                    kpi_ids.append(kpi_item.kpi_id.id)
+                if kpi_item.kpi_id.id not in kpi_assign_total_data:
+                    kpi_assign_total_data[kpi_item.kpi_id.id] = {
+                        'total_assign_ratio': kpi_item.assign_ratio,
+                        'total_target_amount': kpi_item.target_amount,
+                        'total_assign_amount': kpi_item.assign_amount,
+                        'total_system_amount': kpi_item.system_amount,
+                        'count': 1,
+                    }
+                else:
+                    kpi_assign_total_data[kpi_item.kpi_id.id]['count'] += 1
+                    kpi_assign_total_data[kpi_item.kpi_id.id][
+                        'total_target_amount'] += kpi_item.target_amount
+                    kpi_assign_total_data[kpi_item.kpi_id.id][
+                        'total_assign_amount'] += kpi_item.assign_amount
+                    kpi_assign_total_data[kpi_item.kpi_id.id][
+                        'total_system_amount'] += kpi_item.system_amount
+                    kpi_assign_total_data[kpi_item.kpi_id.id][
+                        'total_assign_ratio'] += kpi_item.assign_ratio
+            kpi_progress_detail = self.get_kpi_request_progress(
+                kpi_ids, False, department_id, request_ids,
+                report_period_id)
+            inserted_kpi_ids = []
+            for kpi_item in report_kpi_items:
+                if kpi_item.kpi_id.id in inserted_kpi_ids:
                     continue
-                kpi_ids.append(kpi_item.kpi_id.id)
+                inserted_kpi_ids.append(kpi_item.kpi_id.id)
                 if kpi_item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
                     kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id] = {
                         'id': kpi_item.kpi_id.kpi_unit_id.id,
                         'name': kpi_item.kpi_id.kpi_unit_id.name,
                     }
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'professional':
+                    kpi_target_amount = 0
+                    kpi_assign_amount = 0
+                    kpi_system_amount = 0
+                    kpi_assign_ratio = 0
+                    if kpi_item.kpi_id.id in kpi_assign_total_data:
+                        kpi_target_amount = round(
+                            kpi_assign_total_data[kpi_item.kpi_id.id][
+                                'total_target_amount'] /
+                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
+                        kpi_assign_amount = round(
+                            kpi_assign_total_data[kpi_item.kpi_id.id][
+                                'total_assign_amount'] /
+                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
+                        kpi_system_amount = round(
+                            kpi_assign_total_data[kpi_item.kpi_id.id][
+                                'total_system_amount'] /
+                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
+                        kpi_assign_ratio = round(
+                            kpi_assign_total_data[kpi_item.kpi_id.id][
+                                'total_assign_ratio'] /
+                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
                     professional_kpi_data.append({
                         'id': kpi_item.kpi_id.id,
                         'name': kpi_item.kpi_id.kpi_name or '',
                         'code': kpi_item.kpi_id.kpi_code or '',
                         'formula': kpi_item.kpi_id.formula or '',
-                        'assign_ratio': 0,  # todo compute Trọng số
-                        'target_amount': 0,  # todo compute Chỉ tiêu giao
-                        'assign_amount': 0,  # todo compute giá trị giao
-                        'system_amount': 0,  # todo compute giá trị hệ thống
-                        'progress': 0,  # todo compute tiến độ CV
-                        'completion_rate': 0,  # todo compute % hoàn thành
+                        'kpi_type': kpi_item.kpi_id.kpi_type or '',
+                        'assign_ratio': kpi_assign_ratio,
+                        'target_amount': kpi_target_amount,
+                        'assign_amount': kpi_assign_amount,
+                        'system_amount': kpi_system_amount,
+                        'progress': kpi_progress_detail.get(kpi_item.kpi_id.id,
+                                                            0),
+                        'completion_rate': 0,
                         'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id]
                     })
             management_kpi_records = self.env['kpi.masterdata.kpi'].search(
                 [('kpi_category_id.category_type', '=', 'management')])
             for kpi in management_kpi_records:
                 management_kpi_data.append(self.prepare_kpi_data(kpi))
+            kpi_management_percent = 0
+            if len(management_kpi_data) > 0:
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+            manager_requests = self.get_manager_requests(department,
+                                                         current_period)
+            prev_period_requests += manager_requests.get('prev_period', [])
+            current_period_requests += manager_requests.get('current_period',
+                                                            [])
+            next_period_requests += manager_requests.get('next_period', [])
             data = {
                 'case': 3,
                 'case_type': case_type,
+                'approver_ids': department.manager_id.parent_id.user_id.ids,
                 'employee_reports_summary': employee_reports_summary,
-                'kpi_personal_percent': 10,  # todo
-                'kpi_management_percent': 10,  # todo
-                'kpi_professional_percent': 80,  # todo
+                'child_department_report_summary': child_department_report_summary,
+                'kpi_personal_percent': 0,
+                'kpi_management_percent': kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent,
                 'requests_data': {
                     'prev_period': prev_period_requests,
                     'current_period': current_period_requests,
@@ -324,12 +395,14 @@ class KPIReportMonthMain(models.Model):
         return data
 
     def _get_request_general_data(self, request):
+        job_standard, actual_standard = request.get_job_standard_data()
         return {
             'id': request.id,
             'name': request.name or '',
             'name_request': request.name_request or '',
             'date_assigned': request.date_assigned or request.create_date,
             'deadline_date': request.deadline_date or '',
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'type': request.type or '',
             "user_id": {
                 "id": request.user_id.id or 0,
@@ -340,68 +413,194 @@ class KPIReportMonthMain(models.Model):
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
-            'job_standard': 10,  # todo compute job_standard
-            'actual_standard': 10,  # todo compute actual_standard
-            'display_type': request.display_type or '',
-            'unplanned': False, #todo compute unplanned
+            'job_standard': job_standard,
+            'actual_standard': actual_standard,
+            'display_type': request.display_type or ''
         }
 
-    def get_employee_requests(self, kpi_assign_target_id, user_id, prev_period,
+    def get_employee_requests(self, kpi_assign_target, user_id, prev_period,
                               current_period, next_period):
+        # danh sách công việc phân công cho nhân sự, nhóm theo loại kỳ báo cáo
+        if not kpi_assign_target.kpi_plan_id:
+            raise ValidationError('Không có dữ liệu Kế hoạch công việc!')
+        plan_request_obj_month_item_rel = {}
+        plan_request_ids = []
+        for item in kpi_assign_target.kpi_plan_id.item_ids:
+            plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
+            plan_request_obj_month_item_rel[
+                item.request_id.id] = {
+                'id': item.objective_month_item_id.id,
+                'name': item.objective_month_item_id.month_objective_name,
+                'code': item.objective_month_item_id.month_objective_code,
+            }
+        domain = [('user_id', '=', user_id), '|',
+                  ('id', 'in', plan_request_ids),
+                  ('parent_id', 'in', plan_request_ids)]
+        employee_requests = self.env['request.request'].search(domain)
+
         report_period_ids = [current_period.id]
         if next_period:
             report_period_ids.append(next_period.id)
         if prev_period:
             report_period_ids.append(prev_period.id)
         assign_target_items = self.env['kpi.assign.target.month.item'].search(
-            [('kpi_assign_target_id', '=', kpi_assign_target_id),
-             ('request_id.user_id', '=', user_id),
-             ('report_period_id', 'in', report_period_ids),
-             ('request_id.request_progress', '<', 100)])
+            [('kpi_assign_target_id', '=', kpi_assign_target.id),
+             ('request_id.user_id', '=', user_id)])
 
-        objective_month_item_data = {}  # cache objective item data
+        request_report_period_rel = {}
+        for target_item in assign_target_items:
+            if target_item.report_period_id:
+                request_report_period_rel[
+                    target_item.request_id.id] = target_item.report_period_id.id
         prev_period_requests = []
         current_period_requests = []
         next_period_requests = []
-
-        # prefetch
-        assign_target_items.mapped('objective_month_item_id')
-        assign_target_items.mapped('request_id')
-        assign_target_items.mapped('report_period_id')
-
-        for item in assign_target_items:
-            if item.objective_month_item_id.id not in objective_month_item_data:
-                objective_month_item_data[item.objective_month_item_id.id] = {
-                    'id': item.objective_month_item_id.id,
-                    'name': item.objective_month_item_id.month_objective_name or '',
-                    'code': item.objective_month_item_id.month_objective_code or '',
-                }
+        for request in employee_requests:
+            request_obj_month_item = {}
+            if request.id in plan_request_obj_month_item_rel:
+                request_obj_month_item = plan_request_obj_month_item_rel.get(
+                    request.id, {})
+            elif request.parent_id.id in plan_request_obj_month_item_rel:
+                request_obj_month_item = plan_request_obj_month_item_rel.get(
+                    request.parent_id.id, {})
+            request_general_data = self._get_request_general_data(request)
+            unplanned = False
+            if request.id not in kpi_assign_target.kpi_plan_id.item_ids.request_id.ids:
+                unplanned = True
+            request_general_data['unplanned'] = unplanned
             item_data = {
-                'request_id': self._get_request_general_data(item.request_id),
-                'objective_month_item_id': objective_month_item_data[
-                    item.objective_month_item_id.id],
+                'request_id': request_general_data,
+                'objective_month_item_id': request_obj_month_item,
             }
-            if item.report_period_id.id == current_period.id:
-                current_period_requests.append(item_data)
-            elif item.report_period_id.id == prev_period.id:
-                prev_period_requests.append(item_data)
-            elif item.report_period_id.id == next_period.id:
-                next_period_requests.append(item_data)
+            request_report_period = request_report_period_rel.get(request.id,
+                                                                  False)
+            if request_report_period:
+                if request_report_period == current_period.id:
+                    current_period_requests.append(item_data)
+                elif request_report_period == prev_period.id:
+                    prev_period_requests.append(item_data)
+                elif request_report_period == next_period.id:
+                    next_period_requests.append(item_data)
+            else:
+                if request.deadline_date.date() > current_period.to_date:
+                    next_period_requests.append(item_data)
+                elif current_period.start_date <= request.deadline_date.date() <= current_period.to_date:
+                    current_period_requests.append(item_data)
+                elif request.deadline_date.date() < current_period.start_date or (
+                        request.request_progress == 100 and request.employee_actual_complete_date and current_period.start_date <= request.employee_actual_complete_date.date() <= current_period.to_date):
+                    prev_period_requests.append(item_data)
         return {
             'prev_period': prev_period_requests,
             'current_period': current_period_requests,
             'next_period': next_period_requests,
+            'request_ids': employee_requests.ids,
         }
 
-    def get_kpi_list(self, kpi_assign_employee_id, employee_id):
+    def get_manager_requests(self, department, current_period):
+        # lấy danh sách công việc nằm trong kế hoạch hiệu lực mới nhất của đơn vị
+        # công việc được gán với kỳ báo cáo
+        prev_period_requests = []
+        current_period_requests = []
+        next_period_requests = []
+        request_ids = []
+        if department.manager_id.user_id and current_period:
+            plan = self.env['kpi.plan.month.main'].search(
+                [('state', '=', 'active'), ('monthly_period_id', '=',
+                                            current_period.monthly_period_id.id),
+                 ('department_id', '=', department.id)],
+                order='create_date DESC', limit=1)
+            if plan:
+                objective_month_item_data = {}
+                plan_request_obj_month_item_rel = {}
+                plan_request_ids = []
+                plan.item_ids.mapped('objective_month_item_id')
+                for item in plan.item_ids:
+                    if item.objective_month_item_id.id not in objective_month_item_data:
+                        objective_month_item_data[
+                            item.objective_month_item_id.id] = {
+                            'id': item.objective_month_item_id.id,
+                            'name': item.objective_month_item_id.month_objective_name,
+                            'code': item.objective_month_item_id.month_objective_code,
+                        }
+                    plan_request_ids.append(item.request_id.id)
+                    if item.request_id.parent_id:
+                        plan_request_ids.append(item.request_id.parent_id.id)
+                        plan_request_obj_month_item_rel[
+                            item.request_id.parent_id.id] = \
+                            objective_month_item_data[
+                                item.objective_month_item_id.id]
+                    plan_request_obj_month_item_rel[
+                        item.request_id.id] = objective_month_item_data[
+                        item.objective_month_item_id.id]
+                # danh sách công việc của đơn vị và nằm trong kế hoạch công việc của đơn vị
+                domain = [('user_id', '=', department.manager_id.user_id.id),
+                          '|', '|', ('id', 'in', plan_request_ids),
+                          ('parent_id', 'in', plan_request_ids),
+                          ('report_period_id', '=', current_period.id)]
+                request_records = self.env['request.request'].search(domain)
+                request_records.mapped('user_id')
+                for request in request_records:
+                    request_data = self._get_request_general_data(request)
+                    unplanned = False
+                    if request.id not in plan_request_ids:
+                        unplanned = True
+                    request_data['unplanned'] = unplanned
+                    request_obj_month_item_data = {
+                        'id': 0,
+                        'name': '',
+                        'code': '',
+                    }
+                    if request.id in plan_request_obj_month_item_rel:
+                        request_obj_month_item_data = \
+                        plan_request_obj_month_item_rel[request.id]
+                    elif request.parent_id.id in plan_request_obj_month_item_rel:
+                        request_obj_month_item_data = \
+                        plan_request_obj_month_item_rel[request.parent_id.id]
+                    report_item = {
+                        'request_id': request_data,
+                        'objective_month_item_id': objective_month_item_data.get(
+                            request.id, request_obj_month_item_data),
+                    }
+                    if request.deadline_date.date() > current_period.to_date:
+                        next_period_requests.append(report_item)
+                    elif current_period.start_date <= request.deadline_date.date() <= current_period.to_date:
+                        current_period_requests.append(report_item)
+                    elif request.deadline_date.date() < current_period.start_date or (
+                            request.request_progress == 100 and request.employee_actual_complete_date and current_period.start_date <= request.employee_actual_complete_date.date() <= current_period.to_date):
+                        prev_period_requests.append(report_item)
+        return {
+            'prev_period': prev_period_requests,
+            'current_period': current_period_requests,
+            'next_period': next_period_requests,
+            'request_ids': request_ids,
+        }
+
+    def get_kpi_list(self, kpi_assign_employee_id, employee_id, user_id,
+                     department_id, request_ids, report_period_id):
         kpi_data = {'professional': []}
         assign_employee_items = self.env[
             'kpi.assign.employee.month.item'].search(
-            [('kpi_employee_id', '=', kpi_assign_employee_id),
+            [('kpi_employee_id', '=', kpi_assign_employee_id.id),
              ('employee_id', '=', employee_id)])
+        # Trọng số và Chỉ tiêu giao lấy từ Bảng giao KPI đơn vị
+        kpi_assign_ratio_data = {}
+        kpi_target_amount_data = {}
+        for assign_item in kpi_assign_employee_id.kpi_assign_id.item_ids:
+            if assign_item.kpi_id.id not in kpi_assign_ratio_data:
+                kpi_assign_ratio_data[
+                    assign_item.kpi_id.id] = assign_item.assign_ratio
+            if assign_item.kpi_id.id not in kpi_target_amount_data:
+                kpi_target_amount_data[
+                    assign_item.kpi_id.id] = assign_item.amount
         kpi_unit_data = {}  # cache kpi unit
         has_employee_kpi = False
         has_manager_kpi = False
+        kpi_progress_detail = self.get_kpi_request_progress(
+            assign_employee_items.kpi_id.ids, user_id, department_id,
+            request_ids,
+            report_period_id)
         for item in assign_employee_items:
             if item.kpi_id:
                 if item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
@@ -413,12 +612,15 @@ class KPIReportMonthMain(models.Model):
                     'id': item.kpi_id.id,
                     'name': item.kpi_id.kpi_name or '',
                     'code': item.kpi_id.kpi_code or '',
-                    'assign_ratio': 0,  # todo compute Trọng số
-                    'target_amount': 0,  # todo compute Chỉ tiêu giao
+                    'kpi_type': item.kpi_id.kpi_type or '',
+                    'assign_ratio': kpi_assign_ratio_data.get(item.kpi_id.id,
+                                                              0),
+                    'target_amount': kpi_target_amount_data.get(item.kpi_id.id,
+                                                                0),
                     'assign_amount': item.assign_amount,
-                    'system_amount': 0,  # todo compute giá trị hệ thống
-                    'progress': 0,  # todo compute tiến độ CV
-                    'completion_rate': 0,  # todo compute % hoàn thành
+                    'system_amount': 0,
+                    'progress': kpi_progress_detail.get(item.kpi_id.id, 0),
+                    'completion_rate': 0,
                     'uom': kpi_unit_data[item.kpi_id.kpi_unit_id.id]
                 })
             else:
@@ -445,8 +647,9 @@ class KPIReportMonthMain(models.Model):
             'name': kpi.kpi_name or '',
             'code': kpi.kpi_code or '',
             'formula': kpi.formula or '',
+            'kpi_type': kpi.kpi_type or '',
             'ratio': kpi.ratio,
-            'completion_rate': 0,  # todo compute % hoàn thành
+            'completion_rate': 0,
         }
 
     def create_report(self, data, submit=False, upgrade=False):
@@ -469,8 +672,10 @@ class KPIReportMonthMain(models.Model):
             employee_id = False
             action_case = self.check_create_department_report(department_id,
                                                               report_period_id)
-            if not upgrade and (action_case.get('case', 0) != 3 or action_case.get('case_type',
-                                                                  '') != 'create'):
+            if not upgrade and (
+                    action_case.get('case', 0) != 3 or action_case.get(
+                'case_type',
+                '') != 'create'):
                 raise ValidationError(
                     'Không thể tạo mới Báo cáo công việc đơn vị!')
             if upgrade and action_case.get('case', 0) != 2:
@@ -478,6 +683,7 @@ class KPIReportMonthMain(models.Model):
         create_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
+            'version': data.get('version', False),
             'old_version_id': data.get('old_version_id', False),
             'report_type': report_type,
             'report_period_id': report_period_id,
@@ -497,6 +703,9 @@ class KPIReportMonthMain(models.Model):
                     'objective_month_item_id', False),
                 'report_period_id': request_item.get('report_period_id', False),
                 'note': request_item.get('note', False),
+                'unplanned': request_item.get('unplanned', False),
+                'report_period_type': request_item.get('report_period_type',
+                                                       'current'),
             }
             request_vals.append((0, 0, item_val))
         for kpi_item in kpi_data:
@@ -504,6 +713,10 @@ class KPIReportMonthMain(models.Model):
                 'kpi_id': kpi_item.get('kpi_id', False),
                 'actual_amount': kpi_item.get('actual_amount', 0),
                 'completion_rate': kpi_item.get('completion_rate', 0),
+                'assign_ratio': kpi_item.get('assign_ratio', 0),
+                'target_amount': kpi_item.get('target_amount', 0),
+                'assign_amount': kpi_item.get('assign_amount', 0),
+                'system_amount': kpi_item.get('system_amount', 0),
                 'note': kpi_item.get('note', False),
             }
             kpi_vals.append((0, 0, item_val))
@@ -522,6 +735,7 @@ class KPIReportMonthMain(models.Model):
             'state': self.state or '',
             'name': self.name or '',
             'code': self.code or '',
+            'version': self.version or '',
             'report_type': self.report_type,
             'report_period_id': self.report_period_id.get_detail(),
             'monthly_period_id': self.monthly_period_id.get_detail(),
@@ -542,8 +756,15 @@ class KPIReportMonthMain(models.Model):
                 'id': self.employee_id.id if self.employee_id else 0,
                 'name': self.employee_id.name if self.employee_id else '',
                 'code': self.employee_id.barcode if self.employee_id else '',
+                'work_email': self.employee_id.work_email if self.employee_id and self.employee_id.work_email else '',
             },
             'kpi_assign_target_id': self.kpi_assign_target_id.id if self.kpi_assign_target_id else 0,
+            'kpi_assign_target_data': {
+                'name': self.kpi_assign_target_id.name or '',
+                'code': self.kpi_assign_target_id.code or '',
+                'version': self.kpi_assign_target_id.version or '',
+                'state': self.kpi_assign_target_id.state or '',
+            },
             'kpi_assign_employee_id': self.kpi_assign_employee_id.id if self.kpi_assign_employee_id else 0,
         }
         if self.old_version_id:
@@ -554,7 +775,15 @@ class KPIReportMonthMain(models.Model):
                 'code': self.old_version_id.code or '',
             }
         else:
-            result['old_version_id'] = {'id': 0, 'version': '', 'name': '', 'code': ''}
+            result['old_version_id'] = {'id': 0, 'version': '', 'name': '',
+                                        'code': ''}
+
+        if not self.department_id and self.employee_id and self.employee_id.department_id:
+            result['department_id'] = {
+                'id': self.employee_id.department_id.id,
+                'name': self.employee_id.department_id.name or '',
+                'code': self.employee_id.department_id.code or '',
+            }
         return result
 
     def get_detail(self):
@@ -565,19 +794,14 @@ class KPIReportMonthMain(models.Model):
         self.request_item_ids.mapped('report_period_id')
         self.kpi_item_ids.mapped('kpi_id')
 
-        current_period = self.report_period_id
-        prev_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '<', current_period.sequence)],
-            order='sequence desc',
-            limit=1
-        )
-        next_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '>', current_period.sequence)],
-            order='sequence asc',
-            limit=1
-        )
         objective_month_item_data = {}  # cache objective item data
         prev_period_requests = []
+        approver_ids = []
+        if self.employee_id and self.employee_id.parent_id and self.employee_id.parent_id.user_id:
+            approver_ids.append(self.employee_id.parent_id.user_id.id)
+        if self.department_id and self.department_id.manager_id and self.department_id.manager_id.user_id:
+            approver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+        data['approver_ids'] = approver_ids
         current_period_requests = []
         next_period_requests = []
         for request_item in self.request_item_ids:
@@ -588,19 +812,21 @@ class KPIReportMonthMain(models.Model):
                     'name': request_item.objective_month_item_id.month_objective_name or '',
                     'code': request_item.objective_month_item_id.month_objective_code or '',
                 }
+            request_general_data = self._get_request_general_data(
+                request_item.request_id)
+            request_general_data['unplanned'] = request_item.unplanned
             item_data = {
-                'request_id': self._get_request_general_data(
-                    request_item.request_id),
+                'request_id': request_general_data,
                 'objective_month_item_id': objective_month_item_data[
                     request_item.objective_month_item_id.id],
                 'note': request_item.note or '',
                 'item_id': request_item.id,
             }
-            if request_item.report_period_id.id == current_period.id:
+            if request_item.report_period_type == 'current':
                 current_period_requests.append(item_data)
-            elif request_item.report_period_id.id == prev_period.id:
+            elif request_item.report_period_type == 'pre':
                 prev_period_requests.append(item_data)
-            elif request_item.report_period_id.id == next_period.id:
+            elif request_item.report_period_type == 'next':
                 next_period_requests.append(item_data)
         data['requests_data'] = {
             "prev_period": prev_period_requests,
@@ -611,6 +837,10 @@ class KPIReportMonthMain(models.Model):
         personal_kpi_data = []
         management_kpi_data = []
         kpi_unit_data = {}  # cache kpi unit
+        kpi_progress_detail = self.get_kpi_request_progress(
+            self.kpi_item_ids.kpi_id.ids, self.employee_id.user_id.id,
+            self.department_id.id, self.request_item_ids.request_id.ids,
+            self.report_period_id.id)
         for kpi_item in self.kpi_item_ids:
             if kpi_item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
                 kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id] = {
@@ -624,11 +854,12 @@ class KPIReportMonthMain(models.Model):
                     'name': kpi_item.kpi_id.kpi_name or '',
                     'code': kpi_item.kpi_id.kpi_code or '',
                     'formula': kpi_item.kpi_id.formula or '',
-                    'assign_ratio': 0,  # todo compute Trọng số
-                    'target_amount': 0,  # todo compute Chỉ tiêu giao
-                    'assign_amount': 0,  # todo compute giá trị giao
-                    'system_amount': 0,  # todo compute giá trị hệ thống
-                    'progress': 0,  # todo compute tiến độ CV
+                    'kpi_type': kpi_item.kpi_id.kpi_type or '',
+                    'assign_ratio': kpi_item.assign_ratio,
+                    'target_amount': kpi_item.target_amount,
+                    'assign_amount': kpi_item.assign_amount,
+                    'system_amount': kpi_item.system_amount,
+                    'progress': kpi_progress_detail.get(kpi_item.kpi_id.id, 0),
                     'completion_rate': kpi_item.completion_rate,
                     'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
                     'actual_amount': kpi_item.actual_amount,
@@ -638,6 +869,7 @@ class KPIReportMonthMain(models.Model):
                                                                    'management']:
                 kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)
                 kpi_data['actual_amount'] = kpi_item.actual_amount
+                kpi_data['completion_rate'] = kpi_item.completion_rate
                 kpi_data['note'] = kpi_item.note or ''
                 kpi_data['item_id'] = kpi_item.id
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
@@ -650,13 +882,21 @@ class KPIReportMonthMain(models.Model):
             "personal": personal_kpi_data,
             "management": management_kpi_data,
         }
-        data['kpi_personal_percent'] = 10 #todo
-        data['kpi_management_percent'] = 10 #todo
-        data['kpi_professional_percent'] = 80 #todo
+        kpi_personal_percent = 0
+        kpi_management_percent = 0
+        if len(personal_kpi_data) > 0:
+            kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
+        if len(management_kpi_data) > 0:
+            kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+        data['kpi_personal_percent'] = kpi_personal_percent
+        data['kpi_management_percent'] = kpi_management_percent
+        data[
+            'kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
-            employee_reports_summary = self.get_employee_reports(self.report_period_id.id, members)
+            employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
+                self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
         return data
 
@@ -691,7 +931,7 @@ class KPIReportMonthMain(models.Model):
         })
         return self.id
 
-    def action_approve(self):
+    def action_approve(self, progress_data={}):
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
 
@@ -702,6 +942,24 @@ class KPIReportMonthMain(models.Model):
         self.write({
             'state': 'approve',
         })
+        existing_request_items = {item.request_id.id: item for item in
+                                  self.request_item_ids}
+        existing_kpi_items = {item.kpi_id.id: item for item in
+                              self.kpi_item_ids}
+        # lưu lại tiến độ công việc tại thời điểm xác nhận
+        requests_progress = progress_data.get('requests_progress', [])
+        kpi_requests_progress = progress_data.get('kpi_requests_progress', [])
+        for request_progress in requests_progress:
+            request_id = request_progress.get('request_id', False)
+            progress = request_progress.get('progress', 0)
+            if request_id in existing_request_items:
+                existing_request_items[request_id].write(
+                    {'request_progress': progress})
+        for kpi_request_progress in kpi_requests_progress:
+            kpi_id = kpi_request_progress.get('kpi_id', False)
+            progress = kpi_request_progress.get('progress', 0)
+            if kpi_id in existing_kpi_items:
+                existing_kpi_items[kpi_id].write({'request_progress': progress})
         return self.id
 
     def action_cancel(self):
@@ -730,14 +988,21 @@ class KPIReportMonthMain(models.Model):
         })
         return self.id
 
-    def get_employee_reports(self, report_period_id, members):
+    def get_employee_reports(self, report_period_id, members,
+                             get_approved=True):
         employee_reports_summary = []
-        employee_reports = self.search([('employee_id', 'in', members.ids),
-                                        ('report_type', '=', 'employee'),
-                                        ('state', '=', 'approve'),
-                                        ('report_period_id', '=',
-                                         report_period_id)], order='create_date DESC')
+        report_records = self
+        employee_approve_report_count = 0
+        domain = [('employee_id', 'in', members.ids),
+                  ('report_type', '=', 'employee'),
+                  ('report_period_id', '=',
+                   report_period_id)]
+        if get_approved:
+            domain.append(('state', '=', 'approve'))
+        employee_reports = self.search(domain, order='create_date DESC')
         for member in members:
+            if member.id == member.department_id.manager_id.id:
+                continue
             has_report = False
             for report in employee_reports:
                 if report.employee_id.id == member.id:
@@ -749,6 +1014,9 @@ class KPIReportMonthMain(models.Model):
                         'report_state': report.state,
                     })
                     has_report = True
+                    report_records = report_records | report
+                    if report.state == 'approve':
+                        employee_approve_report_count += 1
                     break
             if not has_report:
                 employee_reports_summary.append({
@@ -758,7 +1026,43 @@ class KPIReportMonthMain(models.Model):
                     'employee_code': member.barcode or '',
                     'report_state': '',
                 })
-        return employee_reports_summary
+        return employee_reports_summary, employee_approve_report_count, report_records
+
+    def get_child_department_reports(self, report_period_id, child_departments,
+                                     get_approved=True):
+        child_department_report_summary = []
+        child_department_approve_report_count = 0
+        domain = [('department_id', 'in', child_departments.ids),
+                  ('report_type', '=', 'department'),
+                  ('report_period_id', '=',
+                   report_period_id)]
+        if get_approved:
+            domain.append(('state', '=', 'approve'))
+        child_department_reports = self.search(domain, order='create_date DESC')
+        for department in child_departments:
+            has_report = False
+            for report in child_department_reports:
+                if report.department_id.id == department.id:
+                    child_department_report_summary.append({
+                        'report_id': report.id,
+                        'department_id': report.department_id.id,
+                        'department_name': report.department_id.name or '',
+                        'department_code': report.department_id.code or '',
+                        'report_state': report.state,
+                    })
+                    has_report = True
+                    if report.state == 'approve':
+                        child_department_approve_report_count += 1
+                    break
+            if not has_report:
+                child_department_report_summary.append({
+                    'report_id': 0,
+                    'department_id': department.id,
+                    'department_name': department.name or '',
+                    'department_code': department.code or '',
+                    'report_state': '',
+                })
+        return child_department_report_summary, child_department_approve_report_count, child_department_reports
 
     def action_update(self, data, submit=False):
         if self.state != 'draft':
@@ -824,9 +1128,11 @@ class KPIReportMonthMain(models.Model):
             domain.extend([('report_type', '=', report_type)])
         if yearly_period_id:
             domain.extend(
-                [('report_period_id.monthly_period_id.yearly_period_id', '=', yearly_period_id)])
+                [('report_period_id.monthly_period_id.yearly_period_id', '=',
+                  yearly_period_id)])
         if monthly_period_id:
-            domain.extend([('report_period_id.monthly_period_id', '=', monthly_period_id)])
+            domain.extend([('report_period_id.monthly_period_id', '=',
+                            monthly_period_id)])
         if report_period_ids:
             domain.extend([('report_period_id', 'in', report_period_ids)])
         if state_list:
@@ -860,3 +1166,93 @@ class KPIReportMonthMain(models.Model):
             'records': data,
             'total_record': total_record,
         }
+
+    def get_kpi_request_progress(self, kpi_ids, user_id, department_id,
+                                 request_ids, report_period_id):
+        if not kpi_ids or (
+                not user_id and not department_id) or not request_ids or not report_period_id:
+            return {}
+        assign_target_item_domain = [('request_id', 'in', request_ids),
+                                     ('kpi_assign_target_id.state', '=',
+                                      'active'),
+                                     ('kpi_id', 'in', kpi_ids),
+                                     ('report_period_id', '=',
+                                      report_period_id), ]
+        if user_id:
+            assign_target_item_domain.append(
+                ('request_id.user_id', '=', user_id))
+        if department_id:
+            assign_target_item_domain.append(
+                ('request_id.assign_department', 'child_of', department_id))
+        assign_target_items = self.env['kpi.assign.target.month.item'].search(
+            assign_target_item_domain)
+        kpi_total_progress = {}
+        kpi_progress_detail = {}
+        for assign_target_item in assign_target_items:
+            request_progress = assign_target_item.request_id.get_display_request_progress()
+            if assign_target_item.kpi_id.id not in kpi_total_progress:
+                kpi_total_progress[assign_target_item.kpi_id.id] = {
+                    'total_progress': request_progress,
+                    'count': 1
+                }
+            else:
+                kpi_total_progress[assign_target_item.kpi_id.id]['count'] += 1
+                kpi_total_progress[assign_target_item.kpi_id.id][
+                    'total_progress'] += request_progress
+        for kpi in kpi_ids:
+            kpi_progress = 0
+            if kpi in kpi_total_progress:
+                total_progress = kpi_total_progress[kpi].get(
+                    'total_progress', 0)
+                kpi_request_count = kpi_total_progress[kpi].get('count', 1)
+                if kpi_request_count != 0:
+                    kpi_progress = round(total_progress / kpi_request_count,
+                                         2)
+            kpi_progress_detail[kpi] = kpi_progress
+        return kpi_progress_detail
+
+    def update_lastest_kpi_assign_target(self, lastest_kpi_assign_target_id):
+        # update kpi_assign_target_id và tab danh sách công việc
+        if self.report_type != 'employee':
+            return False
+        self.kpi_assign_target_id = lastest_kpi_assign_target_id
+        prev_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
+            order='sequence desc',
+            limit=1
+        )
+        next_period = self.env['kpi.masterdata.report.period'].search(
+            [('sequence', '>', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
+            order='sequence asc',
+            limit=1
+        )
+        employee_requests = self.get_employee_requests(
+            self.kpi_assign_target_id, self.employee_id.user_id.id, prev_period,
+            self.report_period_id, next_period)
+        prev_period_requests = employee_requests.get('prev_period', [])
+        current_period_requests = employee_requests.get('current_period', [])
+        next_period_requests = employee_requests.get('next_period', [])
+        request_vals = self._prepare_request_item_val(prev_period_requests,
+                                                      'pre')
+        request_vals += self._prepare_request_item_val(current_period_requests,
+                                                       'current')
+        request_vals += self._prepare_request_item_val(next_period_requests,
+                                                       'next')
+        self.request_item_ids.unlink()
+        self.request_item_ids = request_vals
+        return self.get_detail()
+
+    def _prepare_request_item_val(self, request_item_data, period_type):
+        request_item_vals = []
+        for item in request_item_data:
+            request_data = item.get('request_id', {})
+            objective_month_item_data = item.get('objective_month_item_id', {})
+            item_val = {
+                'request_id': request_data.get('id', False),
+                'objective_month_item_id': objective_month_item_data.get('id',
+                                                                         False),
+                'unplanned': request_data.get('unplanned', False),
+                'report_period_type': period_type,
+            }
+            request_item_vals.append((0, 0, item_val))
+        return request_item_vals

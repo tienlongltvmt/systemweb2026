@@ -13,7 +13,13 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
-export const columns = (clickDeleteButton, handleClickEdit, planList) => [
+export const columns = (
+    clickDeleteButton,
+    handleClickEdit,
+    planList,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod,
+) => [
     {
         id: 1,
         title: '',
@@ -71,6 +77,14 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
             const handleExportExcel = (event) => {
                 exportExcelPlan(event.id);
             };
+            
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
+            };
 
             const isDisabled = row.state === 'draft' ? false : true;
             return (
@@ -87,6 +101,18 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDeletePlan(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
                 </Box>
             );
@@ -158,7 +184,7 @@ export const columns = (clickDeleteButton, handleClickEdit, planList) => [
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}}/>;
         },
     },
 

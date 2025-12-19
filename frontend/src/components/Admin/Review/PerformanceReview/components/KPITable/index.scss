@@ -2,6 +2,7 @@
   flex: 1;
   overflow-y: auto;
   overflow-x: auto;
+  max-height: 67vh;
   border-top: 1px solid rgba(0, 0, 0, 0.1);
   border-left: none;
   border-right: none;
@@ -13,12 +14,26 @@
     background: #fff;
     z-index: 999;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
-    width: fit-content;
+
+    &.table-header--flex-width {
+      width: 100%;
+
+      .header-row-1 {
+        width: 100%;
+      }
+    }
+
+    &.table-header--fixed-width {
+      width: fit-content;
+
+      .header-row-1 {
+        width: max-content;
+      }
+    }
 
     .header-row-1 {
       display: flex;
       min-width: 0;
-      width: max-content;
 
       .header-cell {
         padding: 8px;
@@ -112,7 +127,7 @@
 
       button {
         padding: 4px;
-        margin-left: 12px;
+        margin-left: 0px;
         margin-right: 0;
         position: sticky;
         left: 0;
@@ -125,13 +140,16 @@
       .member-title,
       .group-title {
         position: sticky;
-        left: 20px;
+        left: 0px;
         z-index: 15;
         background: inherit;
-        padding-right: 12px;
+        padding-right: 0px;
+        padding-left: 10px;
+        // padding-right: 12px;
         flex-shrink: 0;
-        min-width: 300px;
-        max-width: 340px;
+        // min-width: 300px;
+        width: 340px;
+        // max-width: 340px;
 
         p, span, div {
           white-space: nowrap;
@@ -170,6 +188,7 @@
         align-items: center;
         gap: 9px;
         left: 0;
+        padding-left: 0;
       }
 
       button {
@@ -214,12 +233,13 @@
       // border-bottom: 1px solid rgba(0, 0, 0, 0.1);
       border-radius: 8px;
       margin-bottom: 8px;
+      padding-right: 25px;
 
       .member-title {
         display: flex;
         align-items: center;
         gap: 9px;
-        background: transparent;
+        background: #f2f2f2;
       }
 
       button {
@@ -231,7 +251,6 @@
         display: flex;
         align-items: center;
         gap: 30px;
-        padding-right: 25px;
 
         p {
           font-size: 14px;
@@ -284,10 +303,10 @@
       display: flex;
       border-bottom: 1px dashed #E3E3E3;
       align-items: stretch;
-      min-height: 66px;
+      // min-height: 66px;
       min-width: 0;
       > div {
-        padding: 12px 8px;
+        padding: 8px 8px;
         font-size: 14px;
         text-align: center;
         border-right: 1px solid rgba(0, 0, 0, 0.1);
@@ -323,10 +342,6 @@
           > span {
             text-align: left;
           }
-        }
-
-        &:last-child {
-          border-right: none;
         }
       }
 

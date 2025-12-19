@@ -24,7 +24,8 @@ const HeaderDetail = (props) => {
     loading,
     listActions,
     setTypeDialog,
-    setVisibleDialog
+    setVisibleDialog,
+    handleUpdateProgress
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -62,7 +63,7 @@ const HeaderDetail = (props) => {
   const typeWork =
     dataSource && dataSource?.display_type ? typeWorkEnum[dataSource?.display_type] : '';
   const typeWorkParent =
-    dataSource && dataSource?.parent_id?.id ? typeWorkEnum[dataSource?.type?.code] : '';
+    dataSource && dataSource?.parent_id?.id ? typeWorkEnum[dataSource?.parent_id?.type?.code] : '';
   const classes = useStyles();
   const history = useHistory();
   const changePage = (value) => {
@@ -127,7 +128,7 @@ const HeaderDetail = (props) => {
                     <Box className={classes.headingCreateUser}>
                     {dataSource?.parent_id?.id && (
                         <Box style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className={classes.typeOfWork}>
+                        <Typography className={`type-of-work ${classes.typeOfWork}`}>
                             {`${typeWorkParent}:`}&nbsp;
                         </Typography>
                         <Typography className={classes.codeOfWork}
@@ -140,7 +141,7 @@ const HeaderDetail = (props) => {
                     )}
                     {dataSource && dataSource?.name && (
                         <Box style={{ display: 'flex', alignItems: 'center' }}>
-                        <Typography className={classes.typeOfWork}>
+                        <Typography className={classes.typeOfWork} style={{marginLeft: 0}}>
                             &nbsp;{`${typeWork}: `}
                         </Typography>
                         <span className={classes.codeOfWork}>
@@ -165,7 +166,12 @@ const HeaderDetail = (props) => {
         </Grid>
 
         <Grid item xs={4}>
-            <Box style={{textAlign: 'right'}}>
+            <Box style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-end',
+                gap: '16px',
+            }}>
                 {isEdit && dataSource?.is_private ? (
                 <CustomizedCheckedLabel label='Private' readOnly checked={true} />
                 ) : null}
@@ -191,6 +197,14 @@ const HeaderDetail = (props) => {
                     {'Luồng xử lý'}
                 </Button>
                 )}
+
+                {/*  */}
+                <Button
+                    variant='outline'
+                    onClick={handleUpdateProgress}
+                >
+                    Cập nhật tiến độ
+                </Button>
             </Box>
         </Grid>
     </Grid>

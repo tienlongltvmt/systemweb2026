@@ -410,6 +410,7 @@ import likeHeart from '@assets/icon/likeHeart.svg';
 import whiteTrash from '@assets/icon/white-trash.svg';
 import permisionLogin from '@assets/icon/permision-login.svg';
 import clockCircle from '@assets/icon/clockCircle.svg';
+import iconDuplicateDisabled from '@assets/icon/iconDuplicateDisabled.svg';
 
 const icons = {
     permisionLogin,
@@ -812,7 +813,8 @@ const icons = {
   smileCircle,
   errorImport,
   likeHeart,
-  clockCircle
+  clockCircle,
+  iconDuplicateDisabled
 };
 
 export default icons;

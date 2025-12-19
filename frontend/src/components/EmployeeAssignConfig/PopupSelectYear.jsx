@@ -83,6 +83,22 @@ export default function PopupSelectYear(props) {
     const handleCreate = async (formData) => {
         const { term, unit, plan } = formData;
 
+        // Check modify_deadline trước khi tạo
+        const modifyDeadline = plan?.data?.modify_deadline;
+        if (modifyDeadline) {
+            const deadlineDate = new Date(modifyDeadline);
+            const currentDate = new Date();
+            
+            // So sánh chỉ ngày (bỏ qua giờ)
+            deadlineDate.setHours(0, 0, 0, 0);
+            currentDate.setHours(0, 0, 0, 0);
+            
+            if (deadlineDate < currentDate) {
+                toastFail('Đã quá hạn phân bổ chỉ tiêu cá nhân');
+                return;
+            }
+        }
+
         setIsLoading(true);
         
         try {
@@ -173,7 +189,7 @@ export default function PopupSelectYear(props) {
             // Xử lý case: 3 - Redirect đến màn tạo mới với kpi_assign_id và các thông tin khác
             if (apiData?.case === 3 && apiData?.kpi_assign_id) {
                 // Kiểm tra nếu có inprogress_assign_record thì hiển thị popup confirm
-                if (apiData?.inprogress_assign_record) {
+                if (apiData?.inprogress_assign_record && apiData?.inprogress_assign_record?.id !== 0) {
                     setIsLoading(false);
                     // Lấy tên kỳ kế hoạch từ inprogress_assign_record
                     const inProgressPeriodName = 
@@ -221,6 +237,15 @@ export default function PopupSelectYear(props) {
                 }
                 if (yearlyPeriodId) {
                     queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                }
+
+                const planCode = plan?.data?.code || '';
+                const termCode = term?.data?.code || '';
+                if (planCode) {
+                    queryParams.append('plan_code', planCode);
+                }
+                if (termCode) {
+                    queryParams.append('term_code', termCode);
                 }
                 
                 // Đóng popup
@@ -277,6 +302,36 @@ export default function PopupSelectYear(props) {
             >
                 <Box display={'flex'} flexDirection={'column'} style={{ gap: 16 }}>
                     <SelectWithPagination
+                        name='unit'
+                        error={errors?.unit}
+                        control={control}
+                        label='Đơn vị'
+                        placeholder='Chọn đơn vị'
+                        require
+                        labelMarginBottom={12}
+                        filter_conditions={{
+                            hierarchy: true,
+                        }}
+                        apiConfig={{
+                            key: 'hr.department',
+                            method: 'get_contact_department_list',
+                            transformData: (response) => {
+                                const { data = {} } = response;
+                                const dataDepartment = data?.result?.DATA?.records || [];
+                                return convertDataListDescription(dataDepartment);
+                            },
+                            buildParams: (page, limit, search) => ({
+                                limit,
+                                page,
+                                filter_conditions: {
+                                    keyword: search ? search : '',
+                                    has_child: false
+                                }
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                        }}
+                    />
+                    <SelectWithPagination
                         name='term'
                         error={errors?.term}
                         control={control}
@@ -329,35 +384,6 @@ export default function PopupSelectYear(props) {
                             errorMessage: 'Đã có lỗi khi lấy kỳ kế hoạch'
                         }}
                     />
-                    <SelectWithPagination
-                        name='unit'
-                        error={errors?.unit}
-                        control={control}
-                        label='Đơn vị'
-                        placeholder='Chọn đơn vị'
-                        require
-                        labelMarginBottom={12}
-                        filter_conditions={{
-                            hierarchy: true,
-                        }}
-                        apiConfig={{
-                            key: 'hr.department',
-                            method: 'get_contact_department_list',
-                            transformData: (response) => {
-                                const { data = {} } = response;
-                                const dataDepartment = data?.result?.DATA?.records || [];
-                                return convertDataListDescription(dataDepartment);
-                            },
-                            buildParams: (page, limit, search) => ({
-                                limit,
-                                page,
-                                filter_conditions: {
-                                    keyword: search ? search : '',
-                                }
-                            }),
-                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
-                        }}
-                    />
                 </Box>
             </CommonDialog>
 
@@ -377,8 +403,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmEditDraft();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmEditDraft();
@@ -417,8 +441,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmNewVersion();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmNewVersion();
@@ -465,6 +487,16 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
                         
+                        // Thêm plan_code và term_code để generate version code
+                        const planCode = savedFormData.plan?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
+                        }
+                        
                         // Đóng popup chính
                         handleCloseDialog();
                         // Redirect đến màn tạo mới với các query params
@@ -487,8 +519,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmInProgressAssign();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={() => {
                     setOpenConfirmInProgressAssign();
@@ -523,6 +553,15 @@ export default function PopupSelectYear(props) {
                         }
                         if (yearlyPeriodId) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                        }
+
+                        const planCode = savedFormData.term?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
                         }
                         
                         // Đóng popup chính

@@ -518,9 +518,8 @@ export default function Mainleft(props) {
         // 2. Nó nằng trong draftRequests của month này HOẶC
         // 3. Parent của nó là draft HOẶC
         // 4. Parent trực tiếp có trong draftRequestIds HOẶC
-        // 5. CREATE mode (tất cả items đều xem như draft)
-        const isDraft = isCreateMode ||
-                        draftRequestIds.has(job.id) || 
+        // 5. CREATE mode (tất cả items đều xem như draft) (bỏ logic ngày 9/12 2h20)
+        const isDraft = draftRequestIds.has(job.id) || 
                         isInDraftRequests || 
                         isParentDraft ||
                         (parentRequestInMonth && draftRequestIds.has(parentRequestInMonth.id));
@@ -546,10 +545,10 @@ export default function Mainleft(props) {
         // 2. (KHÔNG phải isNewJobDrag) VÀ (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
-        const isDisabled = isParentDisabled || 
+        const isDisabled = isParentDisabled ||
                           (!isNewJobDrag && (
-                              hasSourceItemId || 
-                              (sourceItemIdIsFalse && !isCreateMode && !isCreatedByCurrentUser)
+                              hasSourceItemId ||
+                              (sourceItemIdIsFalse && !isCreatedByCurrentUser)
                           ));
 
         const tooltipText = formatTaskTooltip(job);

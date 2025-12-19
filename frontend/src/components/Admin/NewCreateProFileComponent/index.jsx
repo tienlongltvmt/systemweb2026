@@ -191,6 +191,7 @@ function NewCreateProFile(props) {
     const [categoryId, setCategoryId] = useState(null);
     const [checkTypeNotWF, setCheckTypeNotWF] = useState(false);
     const idPlanConfig = new URLSearchParams(location?.search || '').get('idPlanConfig');
+    const taskId = new URLSearchParams(location?.search || '').get('taskId');
 
     const [paramsSearchListFundCode, setParamsSearchListFundCode] = React.useState({
         login: userInfoAruze?.login,
@@ -884,7 +885,7 @@ function NewCreateProFile(props) {
                 // dispatch(uploadFileAction.upLoadFile(formDataUploadFile));
                 handleUploadFile(formDataUploadFile, dataCreateWork.request_id);
             } else {
-                if (getValues().start === 'start' && !idPlanConfig) {
+                if (getValues().start === 'start' && !idPlanConfig && !taskId) {
                     handleStart(dataCreateWork.request_id);
                 } else {
                     setIsLoading(false);
@@ -912,7 +913,7 @@ function NewCreateProFile(props) {
                 const { result = {} } = data;
                 const { RESULT, MESSAGE } = result;
                 if (RESULT === 'SUCCESS') {
-                    if (getValues().start === 'start' && !idPlanConfig) {
+                    if (getValues().start === 'start' && !idPlanConfig && !taskId) {
                         handleStart(id);
                     } else {
                         handleChangeRouter(id);
@@ -932,7 +933,7 @@ function NewCreateProFile(props) {
     };
     const handleChangeRouter = (request_id) => {
         if (typePage !== 'schedule') {
-            if (!idPlanConfig) {
+            if (!idPlanConfig && !taskId) {
                 history.push(`${PATH_ROUTE.detailRequestNew}/${request_id}`);
             }
         }
@@ -954,7 +955,7 @@ function NewCreateProFile(props) {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'EWG', path: PATH_ROUTE.homePage },
                 { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
                 { label: 'Tạo mới tờ trình', path: PATH_ROUTE.newCreateProfile },
             ])
@@ -1196,8 +1197,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}
-                                style={{flexDirection: 'row', alignItems: 'center', gap: 40}}>
+                                <Box className={`root-title ${classes.rootTitle}`}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1370,7 +1370,6 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
-                                    style={{ marginTop: '10px' }}
                                 // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
@@ -1610,7 +1609,7 @@ function NewCreateProFile(props) {
                             className='zone-sidebar'
                             flex={{ xs: '1 1 100%', md: '0 0 32%' }}
                             style={{
-                                marginTop: '20px',
+                                marginTop: '30px',
                                 marginLeft: '20px',
                             }}
                         >

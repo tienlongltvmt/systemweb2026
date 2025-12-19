@@ -38,7 +38,7 @@ export const ItemNormalNew = (props) => {
 
     const isAlbum = false;
     return (
-        <div>
+        <div className='item-normal-menu'>
             {external ? (
                 // use a tag for external links
                 <a
@@ -150,8 +150,12 @@ export const ItemTreeNew = (props) => {
             keyField={keyField}
             isOpen={openParentKey === keyField}
             onToggle={() => {
-                if (openParentKey === keyField) return;
-                setOpenParentKey(keyField);
+                // Toggle: nếu đang mở thì đóng, nếu đang đóng thì mở
+                if (openParentKey === keyField) {
+                    setOpenParentKey(null);
+                } else {
+                    setOpenParentKey(keyField);
+                }
             }}
         >
             {open &&

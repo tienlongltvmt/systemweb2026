@@ -28,6 +28,9 @@ const CustomTooltip = withStyles({
     },
 })(Tooltip);
 
+const DEPARTMENT = 'department';
+const EMPLOYEE = 'employee';
+
 const KPITable = ({
     data,
     columns,
@@ -51,7 +54,8 @@ const KPITable = ({
 }) => {
     const baseColumns = columns.slice(0, baseColumnsCount);
     const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
-    const inputColumns = canEditEvaluation ? columns.slice(baseColumnsCount + evaluationColumnsCount) : [];
+    // Luôn tạo inputColumns khi showEvaluationSection là true để có thể disable input
+    const inputColumns = showEvaluationSection ? columns.slice(baseColumnsCount + evaluationColumnsCount) : [];
 
     const renderEvaluationCells = (item) =>
         !showEvaluationSection
@@ -88,7 +92,7 @@ const KPITable = ({
                                   fontWeight: 600,
                               }}
                           >
-                              {evaluatedValue !== '' ? `${evaluatedValue}%` : ''}
+                              {evaluatedValue !== '' ? evaluatedValue : ''}
                           </span>
                           <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
                               <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
@@ -97,8 +101,21 @@ const KPITable = ({
                   );
               });
 
-    const renderInputCells = (contextPath, item) =>
-        showEvaluationSection && canEditEvaluation && inputColumns.length === 2 ? (
+    const renderInputCells = (contextPath, item) => {
+        if (!showEvaluationSection || inputColumns.length !== 2) return null;
+        
+        // Xác định giá trị mặc định dựa trên round hiện tại
+        // Lần 1: lấy từ actualValue
+        // Lần 2+: lấy từ đánh giá lần trước (phase[currentRound-1]Score)
+        const getDefaultValue = () => {
+            if (currentRound === 1) {
+                return item.actualValue || '';
+            }
+            const previousPhaseScore = item[`phase${currentRound - 1}Score`];
+            return previousPhaseScore || '';
+        };
+        
+        return (
             <>
                 <Box style={{ width: inputColumns[0].width, display: 'flex', flexDirection: 'column' }}>
                     <NumberTextField
@@ -108,9 +125,10 @@ const KPITable = ({
                         type='number'
                         center
                         placeholder='0'
-                        disabled={false}
+                        disabled={!canEditEvaluation}
                         clearErrors={clearErrors}
                         watch={watch}
+                        defaultValue={getDefaultValue()}
                     />
                 </Box>
                 <Box style={{ width: inputColumns[1].width, display: 'flex', flexDirection: 'column' }}>
@@ -120,12 +138,13 @@ const KPITable = ({
                         error={errors[`${contextPath}${item.id}.evaluatedNote`]}
                         type='text'
                         placeholder='Ghi chú'
-                        disabled={false}
+                        disabled={!canEditEvaluation}
                         clearErrors={clearErrors}
                     />
                 </Box>
             </>
-        ) : null;
+        );
+    };
 
     const renderKPIRow = (item, isLastRow = false, contextPath = '') => {
         const cells = [
@@ -247,7 +266,7 @@ const KPITable = ({
                     <Typography>Định mức giao: <strong>{member.totalAssignedQuota} giờ</strong></Typography>
                     <Typography>Định mức thực tế: <strong>{member.totalActualQuota} giờ</strong></Typography>
                     {member.hasReportLink && (
-                        <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.id); }}>
+                        <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(member.reportId, EMPLOYEE); }}>
                             <Visibility />
                             <span>Xem báo cáo</span>
                         </Box>
@@ -287,7 +306,7 @@ const KPITable = ({
                         <Typography>Định mức giao: <strong>{dept.assignStandard} giờ</strong></Typography>
                         <Typography>Định mức thực tế: <strong>{dept.actualStandard} giờ</strong></Typography>
                         {dept.hasReportLink && (
-                            <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(dept.reportId); }}>
+                            <Box className='report-link' onClick={(e) => { e.stopPropagation(); handleViewReport(dept.reportId, DEPARTMENT);}}>
                                 <Visibility />
                                 <span>Xem báo cáo</span>
                             </Box>
@@ -315,17 +334,17 @@ const KPITable = ({
         const colWidth = typeof col.width === 'number' ? col.width : 0;
         return sum + colWidth;
     }, 0);
-    const inputWidth = canEditEvaluation ? inputColumns.reduce((sum, col) => sum + (col.width || 0), 0) : 0;
+    const inputWidth = showEvaluationSection ? inputColumns.reduce((sum, col) => sum + (col.width || 0), 0) : 0;
     const minWidth = showEvaluationSection ? `${headerWidth + inputWidth}px` : undefined;
 
     const groupTitle =
-        canEditEvaluation && showEvaluationSection
+        showEvaluationSection
             ? `Đánh giá lần ${currentRound}`
             : '';
 
     return (
         <Box className='kpi-table-container'>
-            <Box className='table-header'>
+            <Box className={`table-header ${showEvaluationSection ? 'table-header--fixed-width' : 'table-header--flex-width'}`}>
                 <Box className='header-row-1' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     {headerColumns.map((col) => (
                         <Box
@@ -342,7 +361,7 @@ const KPITable = ({
                             {col.label}
                         </Box>
                     ))}
-                    {showEvaluationSection && canEditEvaluation && inputColumns.length >= 2 && (
+                    {showEvaluationSection && inputColumns.length >= 2 && (
                         <Box className='header-group' style={{ width: inputWidth }}>
                             <Box className='group-title'>{groupTitle}</Box>
                             <Box className='group-children'>

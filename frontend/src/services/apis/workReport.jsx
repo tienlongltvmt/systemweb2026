@@ -9,7 +9,8 @@ import {
     API_CREATE_REPORT,
     API_UPDATE_REPORT,
     API_APPROVE_REPORT,
-    API_DENY_REPORT
+    API_DENY_REPORT,
+    API_CANCEL_REPORT, API_UPDATE_LATEST_EMPLOYEE_REPORT, API_SUBMIT_REPORT,
 } from '@services/types/apiEndPoint';
 
 const getReportPeriodListApi = (params) => {
@@ -36,6 +37,10 @@ const checkCreateEmployeeReportApi = (params) => {
     return axiosBodyToAPI('POST', API_CHECK_CREATE_EMPLOYEE_REPORT, params);
 };
 
+const updateLatestEmployeeReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_UPDATE_LATEST_EMPLOYEE_REPORT, params);
+};
+
 const createReportApi = (params) => {
     return axiosBodyToAPI('POST', API_CREATE_REPORT, params);
 };
@@ -48,8 +53,16 @@ const approveReportApi = (params) => {
     return axiosBodyToAPI('POST', API_APPROVE_REPORT, params);
 };
 
+const submitReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_SUBMIT_REPORT, params);
+};
+
 const denyReportApi = (params) => {
     return axiosBodyToAPI('POST', API_DENY_REPORT, params);
+};
+
+const cancelReportApi = (params) => {
+    return axiosBodyToAPI('POST', API_CANCEL_REPORT, params);
 };
 
 export {
@@ -62,5 +75,8 @@ export {
     createReportApi,
     updateReportApi,
     approveReportApi,
-    denyReportApi
+    denyReportApi,
+    cancelReportApi,
+    submitReportApi,
+    updateLatestEmployeeReportApi
 };

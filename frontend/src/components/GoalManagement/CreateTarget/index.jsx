@@ -71,6 +71,7 @@ export default function CreateTarget() {
     const [isInitialLoading, setIsInitialLoading] = useState(true);
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
+    const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
@@ -435,22 +436,25 @@ export default function CreateTarget() {
                 return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
             };
 
-            setObjectiveData(prev => ({
-                ...prev,
-                code: detailData.code || prev.code,
-                name: detailData.name || prev.name,
-                version: detailData.version || prev.version,
+            const mappedData = {
+                code: detailData.code || '',
+                name: detailData.name || '',
+                version: detailData.version || '',
                 service_ids: extractServiceIds(detailData.service_ids) || 
                     extractServiceIds(detailData.service_id) || 
-                    prev.service_ids,
-                yearly_period_id: detailData.yearly_period_id?.id || prev.yearly_period_id,
-                yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || prev.yearly_period_name,
-                department_id: detailData.department_id?.id || prev.department_id,
-                department_name: detailData.department_id?.name || prev.department_name,
-                department_code: detailData.department_id?.code || prev.department_code,
-                edit_type: detailData.edit_type || prev.edit_type,
+                    [],
+                yearly_period_id: detailData.yearly_period_id?.id || null,
+                yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || '',
+                department_id: detailData.department_id?.id || null,
+                department_name: detailData.department_id?.name || '',
+                department_code: detailData.department_id?.code || '',
+                edit_type: detailData.edit_type || 'year',
                 objective_years: mappedObjectiveYears
-            }));
+            };
+
+            setObjectiveData(mappedData);
+            // Lưu dữ liệu ban đầu để so sánh sau này
+            initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
         }
     }, [detailData, id, location?.state?.fromView, location?.state?.preserveData]);
 
@@ -770,24 +774,24 @@ export default function CreateTarget() {
                         item => item.monthly_period_id === monthlyPeriodId
                     );
                     
+                    // Tạo object mục tiêu mới với temp_id (sử dụng temp_id từ monthObjectiveData nếu có)
+                    const newMonthObjective = {
+                        ...monthObjectiveData,
+                        temp_id: monthObjectiveData.temp_id || Date.now() + Math.random() // Sử dụng temp_id đã có hoặc tạo mới với random
+                    };
+                    
                     if (monthlyPeriodIndex === -1) {
                         // Tạo mới monthly_period
                         updatedYear.detail_data.push({
                             monthly_period_id: monthlyPeriodId,
-                            detail_data: [{
-                                ...monthObjectiveData,
-                                temp_id: Date.now()
-                            }]
+                            detail_data: [newMonthObjective]
                         });
                     } else {
                         // Thêm vào monthly_period đã có
                         const existingGoals = updatedYear.detail_data[monthlyPeriodIndex].detail_data || [];
                         updatedYear.detail_data[monthlyPeriodIndex].detail_data = [
                             ...existingGoals,
-                            {
-                                ...monthObjectiveData,
-                                temp_id: Date.now() + existingGoals.length
-                            }
+                            newMonthObjective
                         ];
                     }
                     
@@ -908,6 +912,14 @@ export default function CreateTarget() {
             
             const callback = (responseData) => {
                 toastSuccess('Cập nhật mục tiêu thành công');
+                // Navigate đến màn preview sau khi lưu thành công
+                history.push({
+                    pathname: `${PATH_ROUTE.previewTarget}/${id}`,
+                    search: `?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                    state: {
+                        backUrl: PATH_ROUTE.targetList,
+                    }
+                });
             };
             dispatch(updateObjective({ params, callback }));
             
@@ -944,8 +956,14 @@ export default function CreateTarget() {
                 } catch (error) {
                     console.error('Error clearing draft from localStorage:', error);
                 }
-                // Mode CREATE: Navigate về màn list
-                history.push(PATH_ROUTE.targetList);
+                // Navigate đến màn preview sau khi tạo thành công
+                history.push({
+                    pathname: `${PATH_ROUTE.previewTarget}/${newTargetId}`,
+                    search: `?service_id=${serviceIdParam}&yearly_period_id=${yearlyPeriodId}&department_id=${departmentIdFromUrl}`,
+                    state: {
+                        backUrl: PATH_ROUTE.targetList,
+                    }
+                });
             };
             dispatch(createObjective({ params, callback }));
         }
@@ -957,8 +975,14 @@ export default function CreateTarget() {
         const isEditMode = id && id !== 'null';
         
         if (isEditMode) {
-            // MODE EDIT - Call API update_objective trước
-            const objective_year_item = objectiveData.objective_years.map(year => {
+            // MODE EDIT - Kiểm tra có thay đổi không
+            const hasChanges = initialObjectiveDataRef.current 
+                ? JSON.stringify(objectiveData) !== JSON.stringify(initialObjectiveDataRef.current)
+                : true;
+            
+            // Nếu có thay đổi thì call API update_objective trước
+            if (hasChanges) {
+                const objective_year_item = objectiveData.objective_years.map(year => {
                 const month_items = [];
                 (year.detail_data || []).forEach(period => {
                     (period.detail_data || []).forEach(monthItem => {
@@ -997,8 +1021,30 @@ export default function CreateTarget() {
                 }
             };
             
-            const updateCallback = (responseData) => {
-                // Sau khi update thành công, call API trình hồ sơ
+                const updateCallback = (responseData) => {
+                    // Sau khi update thành công, call API trình hồ sơ
+                    const submitCallback = (submitResponse) => {
+                        console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
+                        console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
+                        history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
+                    };
+                    
+                    const submitErrorCallback = () => {
+                        console.log('[CreateTarget] Submit error, navigating to list');
+                        history.push(PATH_ROUTE.targetList);
+                    };
+                    
+                    console.log('[CreateTarget] Dispatching submitObjectiveRequest with errorCallback');
+                    dispatch(submitObjectiveRequest({ 
+                        id: Number(id), 
+                        callback: submitCallback,
+                        errorCallback: submitErrorCallback
+                    }));
+                };
+                
+                dispatch(updateObjective({ params: updateParams, callback: updateCallback }));
+            } else {
+                // Không có thay đổi, chỉ call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
                     console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
                     console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
@@ -1006,20 +1052,16 @@ export default function CreateTarget() {
                 };
                 
                 const submitErrorCallback = () => {
-                    // Nếu submit bị lỗi → Push về màn list
                     console.log('[CreateTarget] Submit error, navigating to list');
-                    history.push(PATH_ROUTE.targetList);
                 };
                 
-                console.log('[CreateTarget] Dispatching submitObjectiveRequest with errorCallback');
+                console.log('[CreateTarget] No changes, directly dispatching submitObjectiveRequest');
                 dispatch(submitObjectiveRequest({ 
                     id: Number(id), 
                     callback: submitCallback,
                     errorCallback: submitErrorCallback
                 }));
-            };
-            
-            dispatch(updateObjective({ params: updateParams, callback: updateCallback }));
+            }
             
         } else {
             // MODE CREATE - Call API create_objective trước
@@ -1063,7 +1105,6 @@ export default function CreateTarget() {
                 const submitErrorCallback = () => {
                     // Nếu submit bị lỗi → Push về màn list
                     console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
-                    history.push(PATH_ROUTE.targetList);
                 };
                 
                 console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');

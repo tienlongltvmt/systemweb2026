@@ -31,18 +31,18 @@ class KpiPlanMonthMain(models.Model):
                                         ('cancel', _('Hủy'))],
                              default='draft',
                              compute='_compute_state',
-                             store=True,
+                             store=True, index=True,
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
     name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch', required=True)
+                                        string='Kỳ kế hoạch', index=True, required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
-    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
+    department_id = fields.Many2one('hr.department', 'Đơn vị', index=True, required=True)
     code = fields.Char(string='Mã', required=True)
     related_plan_ids = fields.Many2many('kpi.plan.month.main', 'child_plan_month_main_rel', 'parent_plan_id', 'child_plan_id', string='Kế hoạch đơn vị con')
 
@@ -213,10 +213,18 @@ class KpiPlanMonthMain(models.Model):
                 'plan_state': '',
                 'plan_id': 0,
             }
+            # check xem có bản ghi hiệu lực chưa, nếu chưa thì lấy bản mới nhất
             child_department_plan = self.search(
                 [('department_id', '=', department.id),
+                 ('state', '=', 'active'),
                  ('monthly_period_id', '=', monthly_period_id)], limit=1,
                 order='create_date DESC')
+            if not child_department_plan:
+                child_department_plan = self.search(
+                    [('department_id', '=', department.id),
+                     ('monthly_period_id', '=', monthly_period_id)], limit=1,
+                    order='create_date DESC')
+
             if not child_department_plan:
                 child_department_plans_summary['no_plan'].append(department_val)
             else:
@@ -337,8 +345,7 @@ class KpiPlanMonthMain(models.Model):
         monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
         if not monthly_period.exists():
             raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
@@ -458,37 +465,12 @@ class KpiPlanMonthMain(models.Model):
                             if plan_item.request_id.id in obj_request_ids:
                                 continue
                             obj_request_ids.append(plan_item.request_id.id)
-                            request_val = {
-                                'id': plan_item.request_id.id,
-                                'item_id': plan_item.id,
-                                'source_item_id': plan_item.source_item_id.id,
-                                'item_create_uid': {
-                                    'id': plan_item.create_uid.id,
-                                    'name': plan_item.create_uid.name,
-                                },
-                                'name': plan_item.request_id.name or '',
-                                'state': plan_item.request_id.get_style_by_status(),
-                                'date_assigned': plan_item.request_id.date_assigned or plan_item.request_id.create_date,
-                                'type': plan_item.request_id.type or '',
-                                'expect_work_result': plan_item.request_id.expect_work_result or '',
-                                "assign_department": {
-                                    "id": plan_item.request_id.assign_department.id or 0,
-                                    "name": plan_item.request_id.assign_department.name or '',
-                                    "code": plan_item.request_id.assign_department.code or ''
-                                },
-                                'user_id': {
-                                    'id': plan_item.request_id.user_id.id or 0,
-                                    'name': plan_item.request_id.user_id.name or '',
-                                    'email': plan_item.request_id.user_id.email or '',
-                                },
-                                'display_type': plan_item.request_id.display_type or '',
-                                'deadline_date': plan_item.request_id.deadline_date or '',
-                                'name_request': plan_item.request_id.name_request or '',
-                                'parent': {
-                                    'id': plan_item.request_id.parent_id.id or 0,
-                                    'name': plan_item.request_id.parent_id.name or '',
-                                    'name_request': plan_item.request_id.parent_id.name_request or '',
-                                }
+                            request_val = self._get_request_summary_data(plan_item.request_id)
+                            request_val['item_id'] = plan_item.id
+                            request_val['source_item_id'] = plan_item.source_item_id.id
+                            request_val['item_create_uid'] = {
+                                'id': plan_item.create_uid.id,
+                                'name': plan_item.create_uid.name,
                             }
                             objective_month_item_val['requests'].append(request_val)
                     objective_year_item_val['obj_month_items'].append(objective_month_item_val)
@@ -1066,13 +1048,13 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data = self._get_request_summary_data(parent)
                     parent_request_data['children'] = []
                     data_group[parent.id] = parent_request_data
-                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
+                data_group[parent.id]['children'].append(self._get_request_summary_data(rec))
             else:
                 if rec.id not in data_group:
-                    request_data = self._get_request_general_data(rec)
+                    request_data = self._get_request_summary_data(rec)
                     request_data['children'] = []
                     data_group[rec.id] = request_data
         results = list(data_group.values())
@@ -1095,4 +1077,89 @@ class KpiPlanMonthMain(models.Model):
                 'email': request.user_id.email or '',
             },
             'display_type': request.display_type or '',
+        }
+
+    def _get_request_summary_data(self, request):
+        create_uid = request.s_user_id if request.s_user_id else request.create_uid
+        if request.partner_department_id:
+            author_department_id = {
+                "id": request.partner_department_id.id or 0,
+                "name": request.partner_department_id.name or '',
+                "code": request.partner_department_id.code or '',
+            }
+        else:
+            author_department_id = {
+                "id": request.author_department_id.id or 0,
+                "name": request.author_department_id.name or '',
+                "code": request.author_department_id.code or '',
+            }
+        return {
+            'id': request.id,
+            'name': request.name or '',
+            'state': request.get_style_by_status(),
+            'date_assigned': request.date_assigned or request.create_date,
+            'type': request.type or '',
+            'expect_work_result': request.expect_work_result or '',
+            "assign_department": {
+                "id": request.assign_department.id or 0,
+                "name": request.assign_department.name or '',
+                "code": request.assign_department.code or ''
+            },
+            'user_id': {
+                'id': request.user_id.id or 0,
+                'name': request.user_id.name or '',
+                'email': request.user_id.email or '',
+                'avatar': request.user_id.get_avatar_url(),
+            },
+            'service_id': {
+                'id': request.service_id.id or 0,
+                'name': request.service_id.name or '',
+                'code': request.service_id.code or '',
+            },
+            'type_id': {
+                'id': request.type_id.id or 0,
+                'name': request.type_id.name or '',
+                'code': request.type_id.code or '',
+            },
+            'category_id': {
+                'id': request.category_id.id or 0,
+                'name': request.category_id.name or '',
+                'code': request.category_id.code or '',
+            },
+            'display_type': request.display_type or '',
+            'deadline_date': request.deadline_date or '',
+            'name_request': request.name_request or '',
+            'default_impact': request.default_impact,
+            'actual_performance': request.actual_performance,
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
+            'bas_limit_time': request.get_bas_limit_time_format(),
+            'project_id': {
+                'id': request.project_id.id or 0,
+                'name': request.project_id.name or '',
+                'code': request.project_id.code or '',
+                'name_sap': request.project_id.name_sap or '',
+            },
+            'number_of_artifacts': request.number_of_artifacts,
+            'document_type_id': {
+                'id': request.document_type_id.id or 0,
+                'name': request.document_type_id.name or '',
+            },
+            'counter_unit': {
+                'id': request.counter_unit_id.id or 0,
+                'name': request.counter_unit_id.name or '',
+                'code': request.counter_unit_id.code or ''
+            },
+            "author_department_id": author_department_id,
+            "request_create_uid": {
+                "id": create_uid.id,
+                "name": create_uid.name or '',
+                "avatar": create_uid.get_avatar_url(),
+                "login": create_uid.login,
+                "email": create_uid.email or '',
+                'user_department_id': {
+                    'id': create_uid.current_department_id.id,
+                    'name': create_uid.current_department_id.name,
+                    'code': create_uid.current_department_id.code or '',
+                }
+            },
         }

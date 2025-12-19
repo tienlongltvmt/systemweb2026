@@ -186,7 +186,6 @@ useEffect(() => {
         mergeKey: 'value',
         immediate, // Có thể tắt auto fetch khi mount
     });
-
     // Auto reload khi params hoặc filter_conditions thay đổi
     // Chỉ reload khi params hoặc filter_conditions thực sự thay đổi (không phải undefined)
     const paramsKey = useMemo(() => {
@@ -264,6 +263,35 @@ useEffect(() => {
         reset();
     }
 
+    const customFilterOption = useCallback((option, rawInput) => {
+        const input = rawInput.toLowerCase().trim();
+        if (!input) return true;
+        
+        // Kiểm tra xem buildParams có sử dụng search param không
+        // Nếu có → search theo BE → không filter FE (return true để hiển thị tất cả kết quả từ API)
+        const currentBuildParams = buildParamsRef.current;
+        if (currentBuildParams) {
+            // Test xem buildParams có sử dụng search param không
+            const testParams = currentBuildParams(1, 20, 'test_search_keyword');
+            if (testParams && (
+                testParams.filter_conditions?.keyword !== undefined ||
+                testParams.keyword !== undefined ||
+                testParams.name !== undefined ||
+                testParams.search !== undefined
+            )) {
+                // Search theo BE → không filter FE
+                return true;
+            }
+        }
+        
+        // Search theo FE → filter local với logic: match substring trong label
+        const label = option.label?.toLowerCase() || '';
+        const description = option.data?.description?.toLowerCase() || '';
+        
+        // Match nếu input xuất hiện trong label hoặc description
+        return label.includes(input) || description.includes(input);
+    }, []);
+
     return (
         <SelectFieldSearch
             {...other}
@@ -277,6 +305,7 @@ useEffect(() => {
             showEndMessage
             onBlur={handleOnBlur}
             handleFocus={handleFocus}
+            filterOption={customFilterOption}
         />
     );
 };

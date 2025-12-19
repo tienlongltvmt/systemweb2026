@@ -100,6 +100,7 @@ function SelectFieldSearch(props) {
         loadMoreThreshold = LOAD_MORE_THRESHOLD,
         showEndMessage = false,
         endOfListLabel = 'Đã tải hết dữ liệu',
+        filterOption,
     } = props;
     const {
         field: { ref, value: controllerValue, ...inputProps }, // SUAP-1568
@@ -128,6 +129,20 @@ function SelectFieldSearch(props) {
             setIsLocalSearching(false);
         }
     }, [isSearching, dataOption]);
+
+    const defaultFilterOption = React.useCallback((option, rawInput) => {
+        const input = rawInput.toLowerCase().trim();
+        if (!input) return true;
+        
+        const label = option.label?.toLowerCase() || '';
+        const description = option.data?.description?.toLowerCase() || '';
+        
+        // Match nếu input xuất hiện trong label hoặc description
+        return label.includes(input) || description.includes(input);
+    }, []);
+
+    // Sử dụng filterOption từ props hoặc defaultFilterOption
+    const effectiveFilterOption = filterOption || defaultFilterOption;
 
     // Get or create scroll state cho select này
     if (!globalScrollStates.has(name)) {
@@ -300,7 +315,7 @@ function SelectFieldSearch(props) {
         control: (provided, state) => ({
             ...provided,
             cursor: 'pointer',
-            minHeight: 40,
+            minHeight: 'auto',
             borderRadius: 8,
             border: `1px solid ${isError ? colors.redC1 : state.isFocused ? '#B3CFE7' : '#E3E3E3'}`,
             boxShadow: 'none',
@@ -338,6 +353,9 @@ function SelectFieldSearch(props) {
             ...provided,
             // padding: '6px 8px',
             paddingLeft: 16,
+            paddingTop: 8,
+            paddingBottom: 8,
+            minHeight: 40,
         }),
         input: () => ({
             display: 'inline',
@@ -438,6 +456,7 @@ function SelectFieldSearch(props) {
                         setIsLocalSearching(false);
                     }}
                     options={isLocalSearching ? [] : dataOption}
+                    filterOption={effectiveFilterOption}
                     inputValue={searchInput}
                     onInputChange={(inputValue, { action }) => {
                         if (action === 'input-change') {

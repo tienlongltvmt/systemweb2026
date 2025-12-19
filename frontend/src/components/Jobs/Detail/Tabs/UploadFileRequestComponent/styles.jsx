@@ -223,7 +223,7 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         lineHeight:'20px',
         color:'#343434',
-        textTransform:'uppercase'
+        // textTransform:'uppercase'
     },
     requestType:{
         ...text,
@@ -239,7 +239,7 @@ export default makeStyles((theme) => ({
         fontSize: 14,
         lineHeight:'20px',
         color:'#343434',
-        textTransform:'uppercase'
+        // textTransform:'uppercase'
     },
     notFoundFileContainer: {
       borderRadius: 12,
@@ -253,7 +253,7 @@ export default makeStyles((theme) => ({
       padding: '24px 0'
     },
     notFoundFileText: {
-      fontSize: 18,
+      fontSize: 14,
       lineHeight: '150%',
       color: colors.systemBlack,
       fontWeight: 400,

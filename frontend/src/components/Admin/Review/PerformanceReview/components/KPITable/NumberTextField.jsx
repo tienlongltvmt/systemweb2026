@@ -3,14 +3,14 @@ import { Box, TextField, Typography } from '@material-ui/core';
 import { useController } from 'react-hook-form';
 
 // Component wrapper đơn giản chỉ dùng cho ZoneLeft
-const NumberTextField = ({ name, control, error, type = 'number', center, placeholder = '', disabled = false, clearErrors, watch }) => {
+const NumberTextField = ({ name, control, error, type = 'number', center, placeholder = '', disabled = false, clearErrors, watch, defaultValue = '' }) => {
     const {
         field: { ref, onChange, value, ...inputProps },
         fieldState,
     } = useController({
         name,
         control,
-        defaultValue: '',
+        defaultValue,
     });
 
     // Ưu tiên dùng error từ props, nếu không có thì dùng fieldState.error
@@ -31,8 +31,8 @@ const NumberTextField = ({ name, control, error, type = 'number', center, placeh
                     border: isError ? '1px solid #f44336' : '1px solid #e3e3e3',
                     borderRadius: 8,
                     backgroundColor: disabled ? '#F5F6F8' : '#FFFFFF',
-                    minHeight: 40,
-                    height: 40,
+                    minHeight: 32,
+                    height: 32,
                     padding: '0px 8px',
                     display: 'flex',
                     alignItems: 'center',
@@ -56,6 +56,7 @@ const NumberTextField = ({ name, control, error, type = 'number', center, placeh
                     error={isError}
                     disabled={disabled}
                     fullWidth
+                    value={value}
                     onChange={(e) => {
                         let inputValue = e.target.value;
                         

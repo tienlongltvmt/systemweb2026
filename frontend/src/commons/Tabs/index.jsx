@@ -31,17 +31,19 @@ export default function CustomizedTabs(props) {
                 '& .MuiTab-root': {
                     position: 'relative',
                     minWidth: 'unset',
-                    fontSize: '14px',
+                    fontSize: '20px',
                     height: '39px',
-                    padding: '0 16px',
+                    padding: '0',
+                    margin: '0 16px',
                     zIndex: 1,
                     fontWeight: 600,
                     lineHeight: '140%',
                     letterSpacing: '0px',
                     color: '#677383 !important',
+                    textTransform: 'initial',
                     '&.Mui-selected': {
                         color: '#151515 !important',
-                        backgroundColor: '#F8F8F8',
+                        backgroundColor: 'transparent',
                         '&::after': {
                             content: '""',
                             position: 'absolute',
@@ -52,15 +54,22 @@ export default function CustomizedTabs(props) {
                         },
                     },
                     '&:first-of-type': {
-                        marginLeft: 0
+                        marginLeft: 0,
                     },
                     '&:last-of-type': {
                         marginRight: 0
                     }
                 },
-                '& .MuiTabScrollButton-root': {
-                    width: 20
-                }
+                // Ẩn nút scroll bên trái khi nó đang disabled (đang ở đầu danh sách tab)
+                '& .MuiTabScrollButton-root.Mui-disabled:first-of-type': {
+                    width: 0,
+                    opacity: 0,
+                    padding: 0,
+                    margin: 0,
+                },
+                '& .MuiTabScrollButton-root:last-of-type': {
+                    width: 20,
+                },
             }}
         >
             {labels.map((label) => {

@@ -7,6 +7,7 @@ import * as yup from 'yup';
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { getUserInfoAruze } from '@commons/storage';
+import { toastFail } from '@commons/utils';
 import { commonApi } from '@services/apis/common';
 import { checkCreatePerformanceApi } from '@services/apis/performanceReview';
 import {
@@ -159,18 +160,23 @@ export default function PopupCreatePerformance(props) {
         onClose && onClose();
     };
 
+    const formatDate = (date) => date?.replace(/-/g, "/");
+
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
+        
         const { yearPeriod, planPeriod, reportPeriod, block } = data;
-
+        const nameEvaluation = `Đánh giá chỉ tiêu ${block?.data?.name}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
+        const abbreviatedName = block?.data?.name_short || block?.data?.name;
+        const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearPeriod?.data?.year}.${planPeriod?.data?.description}.${reportPeriod?.data?.sequence}`;
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
                 params: {
                     department_id: Number(block.id),
                     // department_id: 666,
-                    name: `Đánh giá ${block.data?.name || ''}`,
-                    code: block.data?.code || '',
+                    name: nameEvaluation,
+                    code: codeEvaluation,
                     // code: 'DG001',
                     report_period_id: Number(reportPeriod.id)
                 }
@@ -185,6 +191,13 @@ export default function PopupCreatePerformance(props) {
 
             const response = await checkCreatePerformanceApi(payload);
             const result = response?.data?.result;
+            
+            // Kiểm tra lỗi từ API
+            if (result?.RESULT === 'ERROR' && result?.MESSAGE) {
+                toastFail(result.MESSAGE);
+                return;
+            }
+            
             // Kiểm tra case 1 - Điều hướng sang màn KPI Review
             if (result?.DATA?.case === 1) {
                 const recordData = result?.DATA?.record_data;

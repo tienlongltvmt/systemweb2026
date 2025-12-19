@@ -18,9 +18,15 @@ export const STATE = {
     PENDING: 'wait',
     EXPIRED: 'inactive',
 };
-export const statusTarget = [
+export const statusRequestAssign = [
     { id: 1, value: 0, label: 'Đang soạn thảo', key: 'draft', code: 'draft' },
     { id: 2, value: 1, label: 'Chờ phê duyệt', key: 'pending', code: 'wait' },
     { id: 3, value: 2, label: 'Hiệu lực', key: 'active', code: 'active' },
     { id: 4, value: 3, label: 'Hết hiệu lực', key: 'expire', code: 'inactive' },
+    { id: 5, value: 4, label: 'Từ chối', key: 'refuse', code: 'refuse' },
+    { id: 6, value: 5, label: 'Hủy', key: 'cancel', code: 'cancel' },
 ];
+
+export const PAGE_ROOT = {
+    REQUEST_ASSIGN: 'create-request-assign',
+};

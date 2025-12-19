@@ -28,18 +28,10 @@ function TableCellIcon(props) {
             {
                 isTypeWorkCell ? 
                     <Box
-                        className={classes.titleDetailStatus}>
-                        <Tooltip
-                            title={contentCell || ''}
-                            arrow
-                            placement='top'
-                            TransitionComponent={Zoom}
-                            classes={{ popper: classes.customTooltip }}
-                        >
+                        className={classes.titleDetailStatus} title={contentCell || ''}>
                             <img className={classes?.iconTypeCell} 
                                 style={iconStyles}
                                 src={icons[iconCell]}/>
-                        </Tooltip>
                     </Box>
                     : ''    
             }

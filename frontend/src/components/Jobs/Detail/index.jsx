@@ -23,6 +23,7 @@ import {
     apiGetRequestSubTask,
     apiGetViewDetail,
     downloadFileRequest,
+    apiUpdateKpiInfo
     // updateProfileApi, // Đã thay bằng commonApi với endpoint mới
 } from '@services/apis/work';
 import moment from 'moment';
@@ -54,6 +55,7 @@ import CommonDialog from '@newCommon/Dialog';
 import icons from '@assets/icon';
 import { INPUT_TYPE } from '@newCommon/TextField/constants';
 import TextField from '@newCommon/TextField';
+import { TextFieldDefault } from '@helpers/index';
 
 export const tabKeys = {
     cms_content_tab: 'cms_content_tab', //Nội dung hồ sơ
@@ -77,6 +79,9 @@ function Detail(props) {
         reset,
         setValue,
         getValues,
+        trigger,
+        setError,
+        clearErrors,
     } = useForm({
         resolver: yupResolver(validate),
     });
@@ -108,6 +113,7 @@ function Detail(props) {
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
     const [returnRequestIds, setReturnRequestIds] = useState([]);
+    const [openUpdateProgressModal, setOpenUpdateProgressModal] = useState(false);
     const [isShowReasonUrgency, setIsShowReasonUrgency] = useState(false);
     const [checkProcessWorkFlow, setCheckProcessWorkFlow] = useState(false);
     const [dataPayload, setDataPayload] = useState(null);
@@ -136,7 +142,7 @@ function Detail(props) {
     const [initialDataLoaded, setInitialDataLoaded] = useState(false);
 
     dispatch(settingCommonAction.setBreadcrumb([
-        { label: 'EWH', path: PATH_ROUTE.homePage },
+        { label: 'EWG', path: PATH_ROUTE.homePage },
         { label: 'Công việc', path: PATH_ROUTE.businessCompleted },
         { label: 'Tra cứu công việc', path: '#' }
     ]));
@@ -198,13 +204,13 @@ function Detail(props) {
             org_level: 4,
             type: state?.path_name === PATH_ROUTE.businessAwaitReview ? 'rating' : '',
         };
-            payload.params = {
-                request_password: enterPassword?.value
-            };
+        payload.params = {
+            request_password: enterPassword?.value
+        };
         const res = await apiGetDetailRequestV2(payload);
         if (res?.data?.result?.RESULT === 'SUCCESS') {
             setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA?.DATA }));
-            
+
             // Lưu objective_data nếu có
             const objectiveDataFromAPI = res?.data?.result?.DATA?.DATA?.objective_data;
             if (objectiveDataFromAPI && objectiveDataFromAPI.id !== 0) {
@@ -212,22 +218,22 @@ function Detail(props) {
             } else {
                 setObjectiveData(null);
             }
-            
+
             setLoadingGetDetail(false);
             setOpenDialogPassword(false);
         } else {
-          if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
-            toastFail('Thông tin mật khẩu không đúng');
-            setOpenDialogPassword(true);
-            setLoadingGetDetail(false);
+            if(res?.data?.result?.MESSAGE == 'Mật khẩu không hợp lệ. Vui lòng kiểm tra lại mật khẩu!') {
+                toastFail('Thông tin mật khẩu không đúng');
+                setOpenDialogPassword(true);
+                setLoadingGetDetail(false);
             } else {
-            toastFail(
-                res?.data?.result?.MESSAGE?.[0] ||
-                t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
-            );
-            setLoadingGetDetail(false);
-            checkPermissions(res);
-          }
+                toastFail(
+                    res?.data?.result?.MESSAGE?.[0] ||
+                    t('da_co_loi_xay_ra_khi_lay_thong_tin_chi_tiet_cong_viec')
+                );
+                setLoadingGetDetail(false);
+                checkPermissions(res);
+            }
         }
     };
 
@@ -451,6 +457,76 @@ function Detail(props) {
         }
     };
 
+    const handleUpdateProgress = () => {
+        setOpenUpdateProgressModal(true);
+    };
+
+    const onUpdateProgress = async () => {
+        // Kiểm tra rỗng trước
+        const progressRaw = getValues('request_progress');
+        const descRaw = getValues('request_desciption');
+
+        let hasError = false;
+        if (progressRaw === undefined || progressRaw === null || progressRaw === '') {
+            setError('request_progress', {
+                type: 'manual',
+                message: 'Vui lòng nhập tiến độ',
+            });
+            hasError = true;
+        }
+        if (!descRaw) {
+            setError('request_desciption', {
+                type: 'manual',
+                message: 'Vui lòng nhập ghi chú',
+            });
+            hasError = true;
+        }
+        if (hasError) return;
+
+        // Validate các field trong modal (nếu có rule từ resolver)
+        const isValid = await trigger(['request_progress', 'request_desciption'], {
+            shouldFocus: true,
+        });
+        if (!isValid) return;
+
+        // Validate thêm cho tiến độ 0-99 (có thể nhập thập phân)
+        const progressNum = Number(progressRaw);
+        if (Number.isNaN(progressNum) || progressNum < 0 || progressNum > 99) {
+            setError('request_progress', {
+                type: 'manual',
+                message: 'Tiến độ phải trong khoảng 0 - 99',
+            });
+            return;
+        }
+        clearErrors('request_progress');
+        clearErrors('request_desciption');
+
+        const payload = {
+            params: {
+                data: {
+                    request_progress: progressNum,
+                    request_desciption: descRaw,
+                }
+            },
+            id: +id,
+            login: userInfo.login,
+        };
+
+        try {
+            const response = await apiUpdateKpiInfo(payload);
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật tiến độ thành công');
+            } else {
+                toastFail(response?.data?.result?.MESSAGE || 'Cập nhật tiến độ thất bại');
+            }
+        } catch (error) {
+            console.error('[UpdateProgress] error', error);
+            toastFail('Cập nhật tiến độ thất bại');
+        } finally {
+            setOpenUpdateProgressModal(false)
+        }
+    };
+
     async function handleDownloadFile(attachmentID) {
         const data = await downloadFileRequest({
             request_id: +id,
@@ -474,14 +550,14 @@ function Detail(props) {
         const requestTextFromForm = getValues('request_text');
         const requestTextFromChangeData = changeData?.request_text;
         const requestTextFromDataSource = dataSource?.request_text;
-        
+
         // Ưu tiên: form values > changeData > dataSource
         const requestTextValue = requestTextFromForm !== undefined && requestTextFromForm !== null
-            ? requestTextFromForm 
+            ? requestTextFromForm
             : (requestTextFromChangeData !== undefined && requestTextFromChangeData !== null
-                ? requestTextFromChangeData 
+                ? requestTextFromChangeData
                 : requestTextFromDataSource || '');
-        
+
         // Tạo payload cho API /api/v2/common/request.request/action_update
         const payloadWork = {
             data: {
@@ -496,7 +572,7 @@ function Detail(props) {
             key: 'request.request',
             method: 'action_update',
         };
-        
+
         setIsLoadingGetData(true);
         try {
             const response = await commonApi(payloadWork);
@@ -619,7 +695,7 @@ function Detail(props) {
                     date_assigned:
                         (dataForEdit?.deadline_date !== 'Invalid date' &&
                             dataForEdit?.deadline_date) ||
-                            dataSource?.deadline_date
+                        dataSource?.deadline_date
                             ? convertDateStringToLocal(dataSource?.deadline_date)
                             : null,
                     user_id: dataForEdit?.user_id || null,
@@ -873,11 +949,11 @@ function Detail(props) {
 
     return (
         <PageComponent
-        showAll
-        onClickSave={onClickSave}
-        handleSubmit={handleSubmit}
-        showFotter={false}
-        paddingX={'0 60px 100px 60px'}
+            showAll
+            onClickSave={onClickSave}
+            handleSubmit={handleSubmit}
+            showFotter={false}
+            paddingX={'0 60px 100px 60px'}
         >
             <LoadingHelper
                 openDialog={isLoadingGetData || workStatus?.isLoading || loadingGetDetail}
@@ -909,6 +985,7 @@ function Detail(props) {
                                     listActions={buttons}
                                     setTypeDialog={setTypeDialog}
                                     setVisibleDialog={setVisibleDialog}
+                                    handleUpdateProgress={handleUpdateProgress}
                                 />
                             </Box>
                             <Grid container spacing={6} style={{ marginTop: 24 }}>
@@ -955,13 +1032,13 @@ function Detail(props) {
                                             )}
                                         </CollapseTaskComponent>
                                         {
-                                          dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
-                                            <div className={classes.otherInfoContainer}>
-                                                <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
-                                                    <OtherInfo dataSource={dataSource} />
-                                                </CollapseTaskComponent>
-                                            </div>
-                                          : null
+                                            dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
+                                                <div className={classes.otherInfoContainer}>
+                                                    <CollapseTaskComponent title='Thông tin khác' defaultShow={true}>
+                                                        <OtherInfo dataSource={dataSource} />
+                                                    </CollapseTaskComponent>
+                                                </div>
+                                                : null
                                         }
                                     </Box>
                                     <Box bgcolor='#FFFFFF' borderRadius='10px' pb={3} pt={3}>
@@ -1025,9 +1102,9 @@ function Detail(props) {
                                             defaultShow={true}
                                             actionsRight
                                         > */}
-                                            <AdditionalInfo
-                                                dataSource={dataSource}
-                                                setDataSource={setDataSource} />
+                                        <AdditionalInfo
+                                            dataSource={dataSource}
+                                            setDataSource={setDataSource} />
                                         {/* </CollapseTaskComponent> */}
                                     </Box>
                                 </Grid>
@@ -1119,6 +1196,85 @@ function Detail(props) {
                     />
                 </div>
 
+            </CommonDialog>
+
+            {/* Dialog cập nhật tiến độ */}
+            <CommonDialog
+                open={openUpdateProgressModal}
+                onClose={() => setOpenUpdateProgressModal(false)}
+                nameDialog="Cập nhật tiến độ"
+                title=""
+                maxWidth="sm"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="20px"
+                actionsPadding="0 20px 20px 20px"
+                titleStyle={{ margin: "20px 0 10px 0" }}
+                primaryButton={{
+                    text: "Cập nhật",
+                    variant: 'contained',
+                    disabled: false,
+                    onClick: onUpdateProgress,
+                    width: 180
+                }}
+                secondaryButton={{
+                    text: "Huỷ",
+                    variant: "outline",
+                    onClick: () => setOpenUpdateProgressModal(false),
+                    width: "180px",
+                }}
+            >
+                <Box
+                    style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '16px',
+                    }}
+                >
+                    <TextFieldDefault
+                        title='Tiến độ công việc (%)'
+                        control={control}
+                        name='request_progress'
+                        type='number'
+                        labelMarginBottom={12}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={errors?.request_progress || null}
+                        placeholder='Nhập tiến độ công việc'
+                        require
+                    />
+
+                    <TextFieldDefault
+                        title='Ghi chú'
+                        control={control}
+                        name='request_desciption'
+                        labelMarginBottom={12}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        error={errors?.request_desciption || null}
+                        placeholder='Nội dung'
+                        require
+                        multiline
+                        rows={4}
+                    />
+                </Box>
             </CommonDialog>
         </PageComponent>
     );

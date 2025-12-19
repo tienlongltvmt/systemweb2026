@@ -868,6 +868,37 @@ export const showPlanStatus = (key) => {
     }
 };
 
+export const showKpiAsssessmentStatus = (key) => {
+    switch (key) {
+        case 'draft':
+            return {
+                label: 'Đang soạn thảo',
+                bgr: '#F6F6F6',
+                color: '#758598',
+                value: 'draft'
+            };
+
+        case 'sent':
+            return {
+                label: 'Chờ đánh giá',
+                bgr: '#FFF0E4',
+                color: '#EE6300',
+                value: 'sent'
+            };
+
+        case 'approve':
+            return {
+                label: 'Hiệu lực',
+                bgr: '#C5FFE2',
+                color: '#00882D',
+                value: 'approve'
+            };
+
+        default:
+            break;
+    }
+};
+
 export const showIconUrgency = (key) => { //showIconUrgency chuyển sang dùng UrgencyBadge()
     switch (key) {
         case '1':
@@ -994,7 +1025,7 @@ export const showTypeWork = (key) => {
     switch (key) {
         case 'task':
             return result = {
-                label: 'Giao việc',
+                label: 'Công việc',
                 value: 'task',
                 icon: 'iconCV'
             };
@@ -1008,7 +1039,7 @@ export const showTypeWork = (key) => {
 
         case 'cms':
             return result = {
-                label: 'Hồ sơ',
+                label: 'Tờ trình',
                 value: 'cms',
                 icon: 'iconHS'
             };
@@ -1647,7 +1678,10 @@ const SPECIAL_MENU_MAP = {
     '/request/assign-config': ['/request/create-personal-kpi-evaluation'],
     '/request/assign-department-head-config': ['/request/create-department-head-kpi-evaluation'],
     '/request/objective-config': ['/request/objective-view-detail', '/request/create-objective-config'],
-    '/request/work-report-list': ['/request/department-report', '/request/personal-report']
+    '/request/work-report-list': ['/request/department-report', '/request/personal-report', '/request/department-performance-report', '/request/personal-performance-report'],
+    '/request/request-assign-config': ['/request/create-request-assign'],
+    '/request/request-kpi-assessment': ['/request/kpi-review'],
+    
 };
 
 // Active menu

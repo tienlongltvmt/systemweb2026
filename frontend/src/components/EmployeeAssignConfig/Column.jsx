@@ -7,12 +7,18 @@ import BoxStatus from '@helpers/BoxStatus';
 import { Box } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 
-export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) => [
+export const columns = (
+    clickDeleteButton,
+    handleClickEdit,
+    handleClickUpgrade,
+    handleClickCreateNewPeriod,
+    employeeAssignList
+) => [
     {
         id: 1,
         title: '',
         key: 'action',
-        minWidth: 120,
+        minWidth: 150,
         isClickRow: false,
         render: (row) => {
             const handleEdit = (event) => {
@@ -21,6 +27,14 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
 
             const handleDelete = (event) => {
                 clickDeleteButton(event.id);
+            };
+
+            const handleUpgrade = (event) => {
+                handleClickUpgrade(event);
+            };
+
+            const handleCreateNewPeriod = (event) => {
+                handleClickCreateNewPeriod(event);
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
@@ -38,6 +52,18 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
                         titleTooltip='Xóa bản ghi'
                         onClick={() => handleDelete(row)}
                         isDisabled={isDisabled}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconDuplicate}
+                        titleTooltip='Nâng cấp bản ghi'
+                        onClick={() => handleUpgrade(row)}
+                    />
+
+                    <ButtonIcon
+                        iconSvg={icons?.iconCircleCreate}
+                        titleTooltip='Tạo mới kỳ sau'
+                        onClick={() => handleCreateNewPeriod(row)}
                     />
                 </Box>
             );
@@ -66,7 +92,11 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.code}</Box>;
+            const yearlyCode = row?.yearly_period_id?.code || '';
+            const monthlyCode = row?.monthly_period_id?.code || '';
+            const lastTwoDigits = monthlyCode.slice(-2);
+            const displayCode = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : row?.code;
+            return <Box>{displayCode}</Box>;
         },
     },
 
@@ -77,7 +107,14 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
+            const yearlyCode = row?.yearly_period_id?.code || '';
+            const monthlyCode = row?.monthly_period_id?.code || '';
+            const lastTwoDigits = monthlyCode.slice(-2);
+            const versionPrefix = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : '';
+            const versionParts = row?.version?.split('.') || [];
+            const versionNumber = versionParts[versionParts.length - 1] || '01';
+            const displayVersion = versionPrefix ? `${versionPrefix}.${versionNumber}` : row?.version;
+            return <Box style={{ color: '#005FAF' }}>{displayVersion}</Box>;
         },
     },
 
@@ -118,11 +155,11 @@ export const columns = (clickDeleteButton, handleClickEdit, employeeAssignList) 
         id: 8,
         title: 'Trạng thái',
         key: 'state',
-        minWidth: 180,
+        minWidth: 160,
         align: 'center',
         isSortable: false,
         render: (row) => {
-            return <BoxStatus status={row?.state} />;
+            return <BoxStatus status={row?.state} style={{width: '100%'}} />;
         },
     },
 

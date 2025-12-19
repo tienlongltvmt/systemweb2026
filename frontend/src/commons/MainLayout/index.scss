@@ -3,11 +3,12 @@
     flex-direction: column;
     justify-content: space-between;
     width: 100%;
-    min-height: calc(100% - 100px);
-    height: calc(100vh - 100px); // Add explicit height for proper calculation with auto scale
+    min-height: calc(100% - 80px);
+    height: calc(100vh - 80px); // Add explicit height for proper calculation with auto scale
     // background: #25364D;
-    margin-top: 100px;
+    margin-top: 80px;
     overflow-y: auto;
+    padding-top: 20px;
     
     .wrap-content {
         padding: 0 60px;

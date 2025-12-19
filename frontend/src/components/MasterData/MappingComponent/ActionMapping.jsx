@@ -180,8 +180,17 @@ const ActionMapping = (props) => {
                     <p className={classes.textSearchButton}>Xuất tệp</p>
                 </Button>
 
-                {/*<Button*/}
-                {/*    size='small'*/}
+                <Button
+                    size='small'
+                    variant='outline'
+                    textColor={'#005FAF'}
+                    onClick={handleClickImport}
+                    width={124}
+                    height={44}
+                    icon={icons.iconUploadMinimalistic}
+                >
+                    <p className={classes.textSearchButton}>Import</p>
+                </Button>
                 {/*    variant='outline'*/}
                 {/*    textColor={'#005FAF'}*/}
                 {/*    onClick={handleClickImport}*/}

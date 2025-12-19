@@ -245,7 +245,7 @@ function CreateBusiness(props) {
             // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
-            if(idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN) {
+            if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
               paramcreate.callback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
@@ -269,6 +269,22 @@ function CreateBusiness(props) {
                           monthItemId: targetIdToPass || state.monthItemId,
                           typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                       },
+                    });
+                } else if (taskId) {
+                    history.push({
+                        pathname: requestAssignState.mode === 'create'
+                            ? `${PATH_ROUTE.createRequestAssign}`
+                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                        state: requestAssignState,
+                    });
+                } else if (state?.pageRoot === 'create-request-assign') {
+                    history.push({
+                        pathname: requestAssignState.mode === 'create'
+                            ? `${PATH_ROUTE.createRequestAssign}`
+                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                        state: requestAssignState,
                     });
                 } else if (state?.pageRoot === PAGE_ROOT.PLAN) {
                     // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
@@ -305,16 +321,6 @@ function CreateBusiness(props) {
                 list_attribute_id: arrAttr,
                 list_attribute_value_id: arrAttrValue,
             });
-
-            if (taskId) {
-                history.push({
-                    pathname: requestAssignState.mode === 'create'
-                        ? `${PATH_ROUTE.createRequestAssign}`
-                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
-                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
-                    state: requestAssignState,
-                });
-            }
         } else {
             const paramCreate = {
                 ...dataItem,
@@ -378,7 +384,7 @@ function CreateBusiness(props) {
             // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
-            if(idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN) {
+            if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
               callback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
@@ -402,6 +408,22 @@ function CreateBusiness(props) {
                           monthItemId: targetIdToPass || state.monthItemId,
                           typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                       },
+                    });
+                } else if (taskId) {
+                    history.push({
+                        pathname: requestAssignState.mode === 'create'
+                            ? `${PATH_ROUTE.createRequestAssign}`
+                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                        state: requestAssignState,
+                    });
+                } else if (state?.pageRoot === 'create-request-assign') {
+                    history.push({
+                        pathname: requestAssignState.mode === 'create'
+                            ? `${PATH_ROUTE.createRequestAssign}`
+                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                        state: requestAssignState,
                     });
                 } else if (state?.pageRoot === PAGE_ROOT.PLAN) {
                     // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
@@ -442,22 +464,20 @@ function CreateBusiness(props) {
                 },
                 callback: callback,
             });
-
-            if (taskId) {
-                history.push({
-                    pathname: requestAssignState.mode === 'create'
-                        ? `${PATH_ROUTE.createRequestAssign}`
-                        : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
-                    search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
-                    state: requestAssignState,
-                });
-            }
         }
 
     };
     useEffect(() => {
+        categoryActionCreators.resetCategory();
         handleRefreshData();
     }, []);
+
+    useEffect(() => {
+        if (taskId) {
+            setDataClone(null);
+            handleCloneWork({ id: taskId });
+        }
+    }, [taskId]);
 
     // const closeDialog = () => {
     //     setVisibleDialog(false);
@@ -480,6 +500,11 @@ function CreateBusiness(props) {
         resetWork();
         categoryActionCreators.resetCategory();
         dispatch(themeAction.resetThemeGroupBy());
+        // Reset local states để tránh hiển thị data từ lần trước
+        setListAttribute([]);
+        setCategoryId(null);
+        setTypeIdId(null);
+        setServiceId(null);
     };
     useEffect(() => {
         getConfigInfoActionCreators.resetConfig();
@@ -527,7 +552,6 @@ function CreateBusiness(props) {
     const statusConfig = useSelector((state) => state.config.status);
     // const listService = listConfig?.list_service || [];
     const listTheme = useSelector((state) => state.theme.dataListTheme);
-    const listCategory = useSelector((state) => state.category.dataListCategory);
     const listAssignDepartment = useSelector((state) => state.department.dataAssignDepartmentInfo);
     const assignRuleDepartment = useSelector((state) => state.department.dataAssignRuleDepartment);
     const dataUserAssign = useSelector((state) => state.department.dataUserAssign);
@@ -595,19 +619,30 @@ function CreateBusiness(props) {
     const handleChangeTheme = (event) => {
         setListAttribute([]);
         setDataSubTask([]);
+        setCategoryId(null);
         departmentActionCreators.resetAssignDepartment();
         departmentActionCreators.resetUserDepartment();
         userActionCreators.resetAssignUser();
         const typeId = event?.value;
         setTypeIdId(typeId);
-        categoryActionCreators.getListCategory({
-            login: userInfoAruze?.login,
-            type_id: Number(typeId),
-            type_menu: 'task',
-            limit: 100,
-            page: 1,
-        });
     };
+
+    useEffect(() => {
+        if (typeId) {
+            categoryActionCreators.getListCategory(
+                {
+                    login: userInfoAruze?.login,
+                    type_id: Number(typeId),
+                    type_menu: 'task',
+                    limit: 100,
+                    page: 1,
+                });
+        }
+    }, [typeId]);
+
+    const listCategoryFromStore = useSelector((state) => state.category.dataListCategory);
+    const listCategory = typeId ? listCategoryFromStore : [];
+
     const handleChangeAssignDepartment = (event, userValue) => {
         const assignDepartmentValue = event?.value;
         setAssignDepartment(assignDepartmentValue);
@@ -1090,7 +1125,7 @@ function CreateBusiness(props) {
             } else {
                 // Chỉ redirect đến detail screen nếu KHÔNG có callback (tức là không phải từ DeclarePlan)
                 // Callback sẽ được gọi từ saga và tự redirect về DeclarePlan
-                const hasCallback = idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN;
+                const hasCallback = idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN;
                 if (!hasCallback) {
                     setIsLoading(false);
                     if (isCreateFrequence) {
@@ -1193,7 +1228,7 @@ function CreateBusiness(props) {
     };
     return (
         <>
-            <LoadingHelper openDialog={statusWork.isLoadingClone} />
+            <LoadingHelper openDialog={statusWork.isLoadingClone || (taskId && !dataClone)} />
             <NewWorkComponent
                 onClickSave={onClickSave}
                 // data

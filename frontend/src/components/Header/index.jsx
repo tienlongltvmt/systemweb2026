@@ -418,10 +418,10 @@ function Header(props) {
     React.useEffect(() => {
         switch (location.pathname) {
             case '/home-page':
-                setPadding({ padding: isIpad ? '0px 24px' : '0px 159px' });
+                setPadding({ padding: isIpad ? '0px 24px' : '0px 80px' });
                 break;
             case '/news':
-                setPadding({ padding: isIpad ? '0px 24px' : '0px 180px 0 150px' });
+                setPadding({ padding: isIpad ? '0px 24px' : '0px 80px 0 80px' });
                 break;
             case '/request/new-cms':
                 setPadding({ padding: isIpad ? '0px 24px' : '0px 55px' });
@@ -452,7 +452,7 @@ function Header(props) {
                         )}
                         {!isHelpOnline && (
                             <>
-                                <div className={classes.headingSearch}>
+                                <div className={`${classes.headingSearch} aaaaaa`}>
                                     <div className={classes.boxHeader}>
                                         {isShowIconBack ? (
                                             <IconButton
@@ -486,7 +486,7 @@ function Header(props) {
                                     </div>
                                 </div>
                                 <>
-                                    <div className={classes.iconHeader}>
+                                    <div className={`${classes.iconHeader} noti-and-acc`}>
                                         <>
                                             {' '}
                                             {isRouteNews && (
@@ -519,7 +519,7 @@ function Header(props) {
                                                 dataListNoti={dataListNoti}
                                                 isListNotificaltion={isListNotificaltion}
                                             />
-                                            <div className={classes.boxProfile}>
+                                            <div className={`box-profile ${classes.boxProfile}`}>
                                                 <img
                                                     src={
                                                         dataUserInfo?.avatar_url
@@ -539,6 +539,7 @@ function Header(props) {
                                                         </Typography>
                                                         <Typography
                                                             className={classes.textAccountIcon}
+                                                            title={userInfoAzure?.department_name || ''}
                                                         >
                                                             {userInfoAzure?.department_name || ''}
                                                         </Typography>
@@ -628,7 +629,7 @@ const ListMenuIconHeader = (props) => {
 const SupportHotLine = () => {
     const classes = useStyles();
     return (
-        <div className={classes.infoDrawer}>
+        <div className={`info-drawer ${classes.infoDrawer}`}>
             <div
                 className={classes.mail}
                 onClick={() => window.open('mailto:gopy@systemzlabs.tech')}

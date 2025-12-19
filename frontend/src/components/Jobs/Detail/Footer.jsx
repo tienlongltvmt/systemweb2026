@@ -729,7 +729,7 @@ const Footer = (props) => {
                         style={{
                             display: listActions?.length > 0 ? 'flex' : 'none',
                             flexWrap: 'nowrap',
-                            gap: '10px',
+                            gap: '16px',
                             justifyContent: 'flex-end',
                             alignItems: 'center',
                             minWidth: 0,

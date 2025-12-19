@@ -24,13 +24,18 @@ import {
     checkCreateRequestAssign,
     deleteRequestAssign,
     getRequestAssignListAction,
+    getYearlyPeriodList,
+    getMonthlyPeriodList,
     resetRequestAssignDetail,
+    updateLatestKpiEmployee, getRequestAssignDetail,
 } from '@services/actions/requestAssign';
 import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
 import { Box, Typography } from '@material-ui/core';
 import CommonDialog from '@newCommon/Dialog';
 import { toastFail } from '@commons/utils';
+import * as requestAssignAction from '@actions/requestAssign';
+import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
 
 export default function RequestAssignList() {
     const history = useHistory();
@@ -79,6 +84,7 @@ export default function RequestAssignList() {
 
     const [openSelectYearModal, setOpenSelectYearModal] = useToggle(false);
     const [openConfirmModal1, setOpenConfirmModal1] = useToggle(false);
+    const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
     const [openConfirmModal2, setOpenConfirmModal2] = useToggle(false);
     const [idEdit, setIdEdit] = useState(null);
     const [paramUrlEdit, setParamUrlEdit] = useState({
@@ -103,6 +109,68 @@ export default function RequestAssignList() {
         setOpenSelectYearModal(false);
     };
 
+    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = []) => {
+        const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
+        const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
+        const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
+            ? paramData.monthly_period_description : `Kỳ ${paramData.monthly_period_description}`;
+        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, 
+            ${paramData.yearly_period_year}`;
+        let version = code;
+        if (isUpgrade && versionData) {
+            const currentVersion = versionData;
+            const versionParts = currentVersion.split('.');
+            const lastPart = versionParts[3];
+            const lastPartNum = parseInt(lastPart, 10) || 0;
+            const newLastPart = String(lastPartNum + 1).padStart(2, '0');
+            versionParts[3] = newLastPart;
+            version = versionParts.join('.');
+        } else {
+            version = `${code}.01`;
+        }
+
+        dispatch(
+            requestAssignAction.createRequestAssign(
+                {
+                    login: userInfo?.login,
+                    params: {
+                        ...(isUpgrade ? { upgrade: true } : {}),
+                        data: {
+                            code,
+                            name: name,
+                            version: version,
+                            monthly_period_id: paramData.monthly_period_id,
+                            kpi_employee_id: paramData.kpi_employee_id,
+                            kpi_plan_id: paramData.kpi_plan_id,
+                            department_id: paramData.department_id,
+                            items: itemList,
+                            reassign_data: userList,
+                        },
+                    },
+                },
+                (result) => {
+                    if (result?.RESULT === 'SUCCESS') {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
+                            search: '?mode=edit',
+                            state: {
+                                componentType: COMPONENT_TYPE.EDIT,
+                                departmentInfo: {
+                                    department_id: result?.DATA?.record.department_id.id,
+                                    department_name: result?.DATA?.record.department_id.name,
+                                    department_code: result?.DATA?.record.department_id.code,
+                                    yearly_period_year: result?.DATA?.record.yearly_period_id.year,
+                                },
+                                kpi_plan_id: result?.DATA?.record.kpi_plan_id,
+                                kpi_employee_id: result?.DATA?.record.kpi_employee_id,
+                            },
+                        });
+                    }
+                },
+            ),
+        );
+    };
+
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
         const {
@@ -117,9 +185,9 @@ export default function RequestAssignList() {
             monthly_period_data,
         } = data;
 
-        if (monthly_period_data?.to_date) {
+        if (monthly_period_data?.modify_deadline) {
             const currentDate = new Date();
-            const endDate = new Date(monthly_period_data.to_date);
+            const endDate = new Date(monthly_period_data.modify_deadline);
 
             if (currentDate >= endDate) {
                 toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
@@ -144,19 +212,27 @@ export default function RequestAssignList() {
 
             switch (caseCheck) {
                 case 1:
-                    setOpenConfirmModal1(true);
-                    setIdEdit(responseData.record_id.id);
-                    setParamUrlEdit({
-                        monthly_period_id,
-                        yearly_period_id,
-                        department_id,
-                        department_name,
-                        department_code,
-                        yearly_period_year,
-                        yearly_period_description,
-                        kpi_plan_id: responseData.kpi_plan_id,
-                        kpi_employee_id: responseData.kpi_employee_id,
-                    });
+                    if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                        setOpenConfirmModalInactive(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                        });
+                    } else {
+                        setOpenConfirmModal1(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                    }
                     break;
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
@@ -169,37 +245,44 @@ export default function RequestAssignList() {
                         department_code,
                         yearly_period_year,
                         yearly_period_description,
+                        monthly_period_description,
                         kpi_plan_id: responseData.kpi_plan_id,
                         kpi_employee_id: responseData.kpi_employee_id,
                     });
                     break;
                 case 3: {
-                    const draftKey = `draft_assign_${monthly_period_id}_${yearly_period_id}_${department_id}`;
-                    try {
-                        localStorage.removeItem(draftKey);
-                    } catch (error) {
-                        console.error('Error clearing draft:', error);
-                    }
+                    const paramData = {
+                        monthly_period_id,
+                        yearly_period_id,
+                        department_id,
+                        department_name,
+                        department_code,
+                        yearly_period_year,
+                        yearly_period_description,
+                        monthly_period_description,
+                        kpi_plan_id: responseData.kpi_plan_id,
+                        kpi_employee_id: responseData.kpi_employee_id,
+                    };
 
-                    history.push({
-                        pathname: `${PATH_ROUTE.createRequestAssign}`,
-                        search: '?mode=create',
-                        state: {
-                            componentType: COMPONENT_TYPE.CREATE,
-                            departmentInfo: {
-                                yearly_period_id,
-                                department_id,
-                                department_name,
-                                department_code,
-                                yearly_period_year,
-                                yearly_period_description,
-                                monthly_period_id,
-                                monthly_period_description,
+                    dispatch(
+                        requestAssignAction.getRequestList(
+                            {
+                                login: userInfo?.login,
+                                params: {
+                                    filter_conditions: {
+                                        keyword: '',
+                                        kpi_plan_id: responseData.kpi_plan_id,
+                                        assign_department_id: department_id,
+                                    },
+                                },
                             },
-                            kpi_plan_id: responseData.kpi_plan_id,
-                            kpi_employee_id: responseData.kpi_employee_id,
-                        },
-                    });
+                            (data) => {
+                                if (data) {
+                                    handleCreate(paramData);
+                                }
+                            },
+                        ),
+                    );
                     break;
                 }
                 default:
@@ -248,17 +331,19 @@ export default function RequestAssignList() {
     };
 
     const handleOpenConfirm2 = () => {
-        history.push({
-            pathname: `${PATH_ROUTE.createRequestAssign}`,
-            search: '?mode=create&isUpgrade=1',
-            state: {
-                componentType: COMPONENT_TYPE.CREATE,
-                departmentInfo: {
-                    department_id: paramUrlEdit.department_id,
-                    monthly_period_id: paramUrlEdit.monthly_period_id
-                }
-            },
-        });
+        const paramData = {
+            monthly_period_id: paramUrlEdit.monthly_period_id,
+            yearly_period_id: paramUrlEdit.yearly_period_id,
+            department_id: paramUrlEdit.department_id,
+            department_name: paramUrlEdit.department_name,
+            department_code: paramUrlEdit.department_code,
+            yearly_period_year: paramUrlEdit.yearly_period_year,
+            yearly_period_description: paramUrlEdit.yearly_period_description,
+            monthly_period_description: paramUrlEdit.monthly_period_description,
+            kpi_plan_id: paramUrlEdit.kpi_plan_id,
+            kpi_employee_id: paramUrlEdit.kpi_employee_id,
+        };
+        handleCreate(paramData, true, existingObjectiveData?.version);
     };
 
     const handleClickEdit = (event) => {
@@ -303,6 +388,36 @@ export default function RequestAssignList() {
             yearly_period_year: null,
         });
         setOpenSelectYearModal(true);
+    };
+
+    const handleCloseModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+        setParamUrlEdit({
+            service_id: null,
+            yearly_period_id: null,
+            department_id: null,
+            department_name: null,
+            department_code: null,
+            yearly_period_year: null,
+            kpi_plan_id: null,
+            kpi_employee_id: null,
+        });
+        setOpenSelectYearModal(true);
+    };
+
+    const handleConfirmModalInactive = () => {
+        const params = {
+            login: userInfo.login,
+            id: idEdit,
+            params: {
+                kpi_employee_id: paramUrlEdit.kpi_employee_id,
+            },
+        };
+        const callback = () => {
+            handleSearch();
+            setOpenConfirmModalInactive(false);
+        };
+        dispatch(updateLatestKpiEmployee(params, callback));
     };
 
     const [searchParams, setSearchParams] = useState({
@@ -426,12 +541,281 @@ export default function RequestAssignList() {
         dispatch(deleteRequestAssign(params, callback));
     };
 
+    const handleClickUpgrade = (event) => {
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const monthly_period_id = event.monthly_period_id?.id;
+        const monthly_period_description = event.monthly_period_id?.description;
+        const monthly_period_data = event.monthly_period_id;
+
+        if (monthly_period_data?.modify_deadline) {
+            const currentDate = new Date();
+            const endDate = new Date(monthly_period_data.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+                return;
+            }
+        }
+
+        const params = {
+            login: userInfo.login,
+            params: {
+                department_id: department_id,
+                monthly_period_id: monthly_period_id,
+            },
+        };
+
+        const callback = (responseData) => {
+            let caseCheck = responseData.case;
+
+            switch (caseCheck) {
+                case 2: {
+                    const getDetailCallback = (response) => {
+                        const itemList = response?.items.map((item) => {
+                            return {
+                                item_id: item?.id,
+                                kpi_id: item?.kpi_id?.id,
+                                report_period_id: item?.report_period_id?.id,
+                                objective_month_item_id: item?.objective_month_item_id?.id,
+                                request_id: item?.request_id?.id
+                            };
+                        });
+
+                        const userList = response?.items.map((item) => {
+                            return {
+                                request_id: item?.request_id?.id,
+                                user_id: item?.request_id?.user_id?.id
+                            };
+                        });
+
+                        const paramData = {
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        };
+                        handleCreate(paramData, true, responseData.current_version_data?.version, itemList, userList);
+                    };
+
+                    dispatch(getRequestAssignDetail({
+                        login: userInfo?.login,
+                        id: event?.id,
+                    }, getDetailCallback));
+                    break;
+                }
+                default:
+                    toastFail('Không đủ điều kiện nâng cấp');
+                    break;
+            }
+        };
+
+        dispatch(checkCreateRequestAssign({ params, callback }));
+    };
+
+    const handleClickCreateNewPeriod = (event) => {
+        const department_id = event.department_id?.id;
+        const department_name = event.department_id?.name;
+        const department_code = event.department_id?.code;
+        const yearly_period_id = event.yearly_period_id?.id;
+        const yearly_period_year = event.yearly_period_id?.year;
+        const yearly_period_description = event.yearly_period_id?.description;
+        const monthly_period_id = event.monthly_period_id?.id;
+        const monthly_period_description = event.monthly_period_id?.description;
+        const monthly_period_data = event.monthly_period_id;
+
+        if (monthly_period_data?.modify_deadline) {
+            const currentDate = new Date();
+            const endDate = new Date(monthly_period_data.modify_deadline);
+
+            if (currentDate >= endDate) {
+                toastFail('Đã quá hạn giao chỉ tiêu cá nhân');
+                return;
+            }
+        }
+
+        // Bước 1: Gọi API lấy danh sách yearly period
+        dispatch(
+            getYearlyPeriodList(
+                {
+                    login: userInfo.login,
+                    params: {
+                        limit: limit,
+                        page: page,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                },
+                (yearlyPeriodList) => {
+                    if (!yearlyPeriodList?.records) {
+                        toastFail('Không lấy được danh sách kỳ năm');
+                        return;
+                    }
+
+                    // Tìm index của yearly_period_id hiện tại
+                    const yearlyIndex = yearlyPeriodList.records.findIndex(
+                        (item) => item.id === yearly_period_id
+                    );
+
+                    if (yearlyIndex === -1) {
+                        toastFail('Không tìm thấy kỳ năm hiện tại');
+                        return;
+                    }
+
+                    // Bước 2: Gọi API lấy danh sách monthly period của yearly_period_id hiện tại
+                    dispatch(
+                        getMonthlyPeriodList(
+                            {
+                                login: userInfo.login,
+                                params: {
+                                    yearly_period_id: yearly_period_id,
+                                },
+                            },
+                            (monthlyPeriodList) => {
+                                if (!monthlyPeriodList?.records) {
+                                    toastFail('Không lấy được danh sách kỳ tháng');
+                                    return;
+                                }
+
+                                // Tìm index của monthly_period_id hiện tại
+                                const monthlyIndex = monthlyPeriodList.records.findIndex(
+                                    (item) => item.id === monthly_period_id
+                                );
+
+                                if (monthlyIndex === -1) {
+                                    toastFail('Không tìm thấy kỳ tháng hiện tại');
+                                    return;
+                                }
+
+                                let nextMonthlyPeriodId = null;
+                                let nextYearlyPeriodId = yearly_period_id;
+
+                                // Kiểm tra nếu không phải giá trị cuối trong monthly period
+                                if (monthlyIndex < monthlyPeriodList.records.length - 1) {
+                                    // Lấy monthly period tiếp theo
+                                    nextMonthlyPeriodId = monthlyPeriodList.records[monthlyIndex + 1].id;
+                                } else {
+                                    // Nếu là giá trị cuối, kiểm tra yearly period tiếp theo
+                                    if (yearlyIndex === yearlyPeriodList.records.length - 1) {
+                                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                                        return;
+                                    }
+
+                                    // Lấy yearly period tiếp theo
+                                    nextYearlyPeriodId = yearlyPeriodList.records[yearlyIndex + 1].id;
+
+                                    // Gọi API lấy monthly period của yearly period tiếp theo
+                                    dispatch(
+                                        getMonthlyPeriodList(
+                                            {
+                                                login: userInfo.login,
+                                                params: {
+                                                    yearly_period_id: nextYearlyPeriodId,
+                                                },
+                                            },
+                                            (nextMonthlyPeriodList, error) => {
+                                                if (error || !nextMonthlyPeriodList?.records || nextMonthlyPeriodList.records.length === 0) {
+                                                    toastFail('Không có kỳ tháng trong kỳ năm tiếp theo');
+                                                    return;
+                                                }
+
+                                                // Lấy monthly period đầu tiên của yearly period tiếp theo
+                                                const firstMonthlyPeriod = nextMonthlyPeriodList.records[0];
+                                                processCreateNewPeriod(firstMonthlyPeriod.id);
+                                            }
+                                        )
+                                    );
+                                    return;
+                                }
+
+                                // Xử lý tạo bảng giao việc với monthly period tiếp theo
+                                processCreateNewPeriod(nextMonthlyPeriodId);
+                            }
+                        )
+                    );
+                }
+            )
+        );
+
+        // Hàm xử lý tạo bảng giao việc
+        const processCreateNewPeriod = (targetMonthlyPeriodId) => {
+            const params = {
+                login: userInfo.login,
+                params: {
+                    department_id: department_id,
+                    monthly_period_id: targetMonthlyPeriodId,
+                },
+            };
+
+            const callback = (responseData) => {
+                let caseCheck = responseData.case;
+
+                switch (caseCheck) {
+                    case 3: {
+                        const paramData = {
+                            monthly_period_id: targetMonthlyPeriodId,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        };
+
+                        dispatch(
+                            requestAssignAction.getRequestList(
+                                {
+                                    login: userInfo?.login,
+                                    params: {
+                                        filter_conditions: {
+                                            keyword: '',
+                                            kpi_plan_id: responseData.kpi_plan_id,
+                                            assign_department_id: department_id,
+                                        },
+                                    },
+                                },
+                                (data) => {
+                                    if (data) {
+                                        handleCreate(paramData);
+                                    }
+                                }
+                            )
+                        );
+                        break;
+                    }
+                    default:
+                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        break;
+                }
+            };
+
+            dispatch(checkCreateRequestAssign({ params, callback }));
+        };
+    };
+
     const cols = React.useMemo(
         () =>
             columns(
                 requestAssignList,
                 handleClickEdit,
                 handleClickDelete,
+                handleClickUpgrade,
+                handleClickCreateNewPeriod
             ),
         [requestAssignList],
     );
@@ -480,7 +864,7 @@ export default function RequestAssignList() {
         if (canSearchWhenSelectOption) {
             handleSearch();
         }
-    }, [searchParams.status, searchParams.term, searchParams.plan]);
+    }, [searchParams.status, searchParams.term, searchParams.plan, searchParams.unit]);
     useEffect(() => {
         fetchDataList();
     }, [page, limit]);
@@ -554,6 +938,11 @@ export default function RequestAssignList() {
                 onClose={handleCloseConfirm2}
                 onOpenConfirm={handleOpenConfirm2}
                 existingData={existingObjectiveData}
+            />
+            <PopupConfirmInactive
+                open={openConfirmModalInactive}
+                onClose={handleCloseModalInactive}
+                onOpenConfirm={handleConfirmModalInactive}
             />
 
             <CommonDialog

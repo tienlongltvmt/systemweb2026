@@ -16,4 +16,10 @@ class KPIReportRequestMonthItem(models.Model):
     report_period_id = fields.Many2one('kpi.masterdata.report.period',
                                        string='Kỳ báo cáo',
                                        index=True)
+    report_period_type = fields.Selection(
+        [('pre', 'Kỳ trước'), ('current', 'Kỳ hiện tại'), ('next', 'Kỳ sau')],
+        string='Loại kỳ báo cáo', deafult='current')
     note = fields.Char('Note')
+    request_progress = fields.Float(
+        string="Tiến độ công việc (tại thời điểm xác nhận báo cáo)", default=0)
+    unplanned = fields.Boolean('Công việc ngoài kế hoạch', default=False)

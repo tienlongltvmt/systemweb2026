@@ -39,10 +39,11 @@ export const checkCreateRequestAssignFailed = (error) => ({
     },
 });
 
-export const getRequestList = (params) => ({
+export const getRequestList = (params, callback) => ({
     type: requestAssignTypes.GET_REQUEST_LIST,
     payload: {
         params,
+        callback,
     },
 });
 export const getRequestListSuccess = (data) => ({
@@ -98,10 +99,11 @@ export const updateRequestAssignFailed = (error) => ({
     },
 });
 
-export const getRequestAssignDetail = (params) => ({
+export const getRequestAssignDetail = (params, callback) => ({
     type: requestAssignTypes.GET_REQUEST_ASSIGN_DETAIL,
     payload: {
         params,
+        callback
     },
 });
 export const getRequestAssignDetailSuccess = (data) => ({
@@ -222,6 +224,130 @@ export const setRequestAssignStateSuccess = (params) => ({
 
 export const setRequestAssignStateFailed = (error) => ({
     type: requestAssignTypes.SET_REQUEST_ASSIGN_STATE_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const updateTaskDialog = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const updateTaskDialogSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_SUCCESS,
+    payload: {
+        params,
+    },
+});
+
+export const updateTaskDialogFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_TASK_DIALOG_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getYearlyPeriodList = (params, callback) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const updateLatestKpiEmployee = (params, callback) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getYearlyPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getYearlyPeriodListFailed = (error) => ({
+    type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getMonthlyPeriodList = (params, callback) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getMonthlyPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getMonthlyPeriodListFailed = (error) => ({
+    type: requestAssignTypes.GET_MONTHLY_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getReportPeriodList = (params, callback) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST,
+    payload: {
+        params,
+        callback,
+    },
+});
+export const getReportPeriodListSuccess = (data) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST_SUCCESS,
+    payload: {
+        data,
+    },
+});
+export const getReportPeriodListFailed = (error) => ({
+    type: requestAssignTypes.REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST_FAILED,
+    payload: {
+        error,
+    },
+});
+export const updateLatestKpiEmployeeSuccess = (params) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const updateLatestKpiEmployeeFailed = (error) => ({
+    type: requestAssignTypes.UPDATE_LATEST_KPI_EMPLOYEE_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getEmployeeWorkDetail = (params, callback) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getEmployeeWorkDetailSuccess = (data) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL_SUCCESS,
+    payload: {
+        data,
+    },
+});
+
+export const getEmployeeWorkDetailFailed = (error) => ({
+    type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL_FAILED,
     payload: {
         error,
     },

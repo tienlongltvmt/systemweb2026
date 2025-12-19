@@ -344,3 +344,23 @@ export const createRequestActionFailed = (error) => ({
         error,
     },
 });
+
+//GET_NEXT_PERIOD
+export const getNextPeriodAction = (params) => ({
+    type: planListTypes.GET_NEXT_PERIOD,
+    payload: {
+        params,
+    },
+});
+export const getNextPeriodActionSuccess = (params) => ({
+    type: planListTypes.GET_NEXT_PERIOD_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const getNextPeriodActionFailed = (error) => ({
+    type: planListTypes.GET_NEXT_PERIOD_FAILED,
+    payload: {
+        error,
+    },
+});

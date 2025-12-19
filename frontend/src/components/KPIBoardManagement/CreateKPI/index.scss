@@ -55,7 +55,7 @@
             .list-item {
                 display: flex;
                 flex-direction: column;
-                gap: 16px;
+                gap: 8px;
                 // max-height: 439px;
                 overflow-y: auto;
                 overflow-x: hidden;
@@ -76,7 +76,7 @@
 
                     .parent-styl {
                         background: #F2F6FA;
-                        padding: 10.5px;
+                        padding: 8px 10.5px;
                         border-radius: 12px;
                     }
 
@@ -91,7 +91,8 @@
 
                     .grand-child-item {
                         justify-content: space-between;
-                        padding: 11px 0;
+                        padding: 0 11px;
+                        // padding: 11px 0;
 
                         .grand-child-title {
                             display: flex;
@@ -107,6 +108,18 @@
                         }
                     }
                 }
+            }
+
+            .zone-left-footer {
+                box-sizing: border-box;
+                height: 40px;
+                background: #DBEDFF;
+                border-top: 1px solid #ABD5FE;
+                margin-left: -12px;
+                margin-right: -12px;
+                margin-bottom: -12px;
+                display: flex;
+                align-items: center;
             }
         }
 
@@ -156,7 +169,7 @@
                 overflow-y: auto;
 
                 .kpi-item {
-                    padding: 10px 0;
+                    padding: 8px 0;
                 }
             }
         }

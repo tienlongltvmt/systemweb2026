@@ -158,8 +158,8 @@ const NewCreateProFileContainer = (props) => {
           // Set breadcrumb for news list page
           dispatch(
               settingCommonAction.setBreadcrumb([
-                  { label: 'EWH', path: '/home-page' },
-                  { label: 'Công việc', path: PATH_ROUTE.listScheduleRequest },
+                  { label: 'EWG', path: '/home-page' },
+                  { label: 'Công việc', path: PATH_ROUTE.dashboard },
                   { label: isEditPage ? 'Chỉnh sửa công việc định kỳ' : typePage === 'schedule' ? 'Chi tiết công việc định kỳ' : 'Tạo mới tờ trình' },
               ])
           );
@@ -199,6 +199,8 @@ const NewCreateProFileContainer = (props) => {
     const { state } = location;
     const idPlanConfig = new URLSearchParams(location.search).get('idPlanConfig') || state?.planId;
     const targetId = new URLSearchParams(location.search).get('targetId'); // Lấy targetId từ URL query params
+    const taskId = new URLSearchParams(location.search).get('taskId') || state?.taskId;
+    const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     useEffect(() => {
         if (id) {
@@ -986,7 +988,6 @@ const NewCreateProFileContainer = (props) => {
                                 if (targetIdToPass) {
                                     searchParams.set('targetId', targetIdToPass);
                                 }
-                                
                                 // Xử lý cả trường hợp có idPlanConfig và không có idPlanConfig (CREATE mode)
                                 if (idPlanConfig) {
                                     // Case: Có idPlanConfig → redirect đến URL có id
@@ -1000,6 +1001,22 @@ const NewCreateProFileContainer = (props) => {
                                           monthItemId: targetIdToPass || state.monthItemId,
                                           typeOfSideBar: SIDEBAR_TYPE.SECOND_FLOOR,
                                       },
+                                    });
+                                } else if (taskId) {
+                                    history.push({
+                                        pathname: requestAssignState.mode === 'create'
+                                            ? `${PATH_ROUTE.createRequestAssign}`
+                                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                                        state: requestAssignState,
+                                    });
+                                } else if (state?.pageRoot === 'create-request-assign') {
+                                    history.push({
+                                        pathname: requestAssignState.mode === 'create'
+                                            ? `${PATH_ROUTE.createRequestAssign}`
+                                            : `${PATH_ROUTE.createRequestAssign}/${requestAssignState.id}`,
+                                        search: requestAssignState.mode === 'create' ? '?mode=create' : '?mode=edit',
+                                        state: requestAssignState,
                                     });
                                 } else if (state?.pageRoot === PAGE_ROOT.PLAN) {
                                     // Case: CREATE mode (không có idPlanConfig) → redirect về URL ban đầu với query params
@@ -1042,7 +1059,7 @@ const NewCreateProFileContainer = (props) => {
                 // Xử lý callback cho cả EDIT mode (có idPlanConfig) và CREATE mode (không có idPlanConfig)
                 // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
                 // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
-                if(idPlanConfig || state?.pageRoot === PAGE_ROOT.PLAN) {
+                if(idPlanConfig || taskId || state?.pageRoot === 'create-request-assign' || state?.pageRoot === PAGE_ROOT.PLAN) {
                     payload.callback = callback;
                 }
                 workActionCreators.creatWork(payload);
@@ -1093,6 +1110,12 @@ const NewCreateProFileContainer = (props) => {
     useEffect(() => {
         handleRefreshData();
     }, []);
+
+    useEffect(() => {
+        if (taskId) {
+            handleCloneWorkWithTaskId({ id: taskId });
+        }
+    }, [taskId]);
     const handleRefreshData = () => {
         // data trong contant dang thay doi theo connect --> can tu set lai data default cho page
         const dataReset = {
@@ -1807,6 +1830,19 @@ const NewCreateProFileContainer = (props) => {
         const request_id = +event?.id;
         const { cloneWork } = workActionCreators;
         history.push({ pathname: PATH_ROUTE.newCreateProfile, state: { id } });
+        setIdClone(request_id);
+        cloneWork({ request_id });
+        setIsLoadingBindingClone(true);
+        return true;
+    };
+
+    const handleCloneWorkWithTaskId = async (event) => {
+        const request_id = +event?.id;
+        const { cloneWork } = workActionCreators;
+        history.push({
+            pathname: PATH_ROUTE.newCreateProfile,
+            search: `?taskId=${request_id}`,
+            state: { id } });
         setIdClone(request_id);
         cloneWork({ request_id });
         setIsLoadingBindingClone(true);

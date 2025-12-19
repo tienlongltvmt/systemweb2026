@@ -5,6 +5,7 @@ import './TreeTable.scss';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 import { styled } from '@mui/material/styles';
 import { formatTimeDisplay } from '../utils/timeUtils';
+import { PATH_ROUTE } from '@constants/pathRoute';
 
 const CustomTooltip = styled(({ className, ...props }) => (
     <Tooltip 
@@ -33,17 +34,24 @@ const CustomTooltip = styled(({ className, ...props }) => (
         position: 'absolute',
         bottom: '100%',
         left: 0,
-        width: '18px', 
-        height: '14px', 
+        width: '18px',
+        height: '14px',
         backgroundColor: '#96BCE1',
         clipPath: 'path("M 0 0 Q 2 14 18 14 L 0 14 Z")',
     },
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
+    const generateClamp = (widthStr) => {
+        const value = parseFloat(widthStr);
+        const min = value * 0.5;
+        const mid = `calc(100vw * ${value} / 1920)`;
+        const max = value;
+        return `clamp(${min}px, ${mid}, ${max}px)`;
+    };
 
-    const getColStyle = (width) => ({
-        width: width,
+    const getColStyle = (width, useClamp = true) => ({
+        width: useClamp ? generateClamp(width) : width,
         flexShrink: 0,
         flexGrow: 0,
         boxSizing: 'border-box',
@@ -69,7 +77,10 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                     <Box
                         key={idx}
                         className={`header-col ${getAlignClass(header.align)}`}
-                        style={getColStyle(header.width)}
+                        style={{
+                            ...getColStyle(header.width, header.useClamp !== false),
+                            ...(header.marginLeft ? { marginLeft: header.marginLeft } : {})
+                        }}
                     >
                         {header.label}
                     </Box>
@@ -86,6 +97,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                             <Box
                                 className='milestone-header'
                                 onClick={() => onToggleMilestone(section.id, milestone.id)}
+                                title={hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
                             >
                                 <svg
                                     width='20'
@@ -108,7 +120,8 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                     />
                                 </svg>
                                 <span>
-                                    {hideCode ? milestone.name : `${milestone.code} - ${milestone.name}`}
+                                    {/* SUAP-2112 */}
+                                    {milestone.name}
                                 </span>
                             </Box>
 
@@ -129,13 +142,13 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                     key={idx}
                                                     className={getAlignClass(header.align)}
                                                     style={{
-                                                        ...getColStyle(header.width),
+                                                        ...getColStyle(header.width, header.useClamp !== false),
                                                     }}
                                                 >
                                                     {header.hasInput ? (
                                                         <input
                                                             type='text'
-                                                            placeholder={header.inputPlaceholder || ''}
+                                                            placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
                                                             value={task[header.dataKey] || ''}
                                                             onChange={(e) => {
                                                                 if (!isFromDetail && onInputChange) {
@@ -164,23 +177,18 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                             {header.key === 'work' ? (
                                                                 <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
                                                                     <div style={{
-                                                                        overflow: 'hidden',
-                                                                        textOverflow: 'ellipsis',
-                                                                        whiteSpace: 'nowrap',
-                                                                        flex: 1,
-                                                                        minWidth: 0
-                                                                    }}>
-                                                                        {hideCode ? (
-                                                                            task.name
-                                                                        ) : (
-                                                                            <>
-                                                                                <span className='task-code'>
-                                                                                    {task.code}
-                                                                                </span>
-                                                                                {' - '}
-                                                                                {task.name}
-                                                                            </>
-                                                                        )}
+                                                                            overflow: 'hidden',
+                                                                            textOverflow: 'ellipsis',
+                                                                            whiteSpace: 'nowrap',
+                                                                            flex: 1,
+                                                                            minWidth: 0,
+                                                                            color: '#005FAF',
+                                                                            cursor: 'pointer',
+                                                                        }}
+                                                                        onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
+                                                                    >
+                                                                        {/* SUAP-2112 */}
+                                                                        {task.name}
                                                                     </div>
                                                                     {task.unplanned && (
                                                                         <CustomTooltip
@@ -216,7 +224,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                                                 <circle
                                                                                     cx='9'
                                                                                     cy='6'
-                                                                                    r='0.6'
+                                                                                    r='0,6'
                                                                                     fill='#005FAF'
                                                                                 />
                                                                             </svg>
