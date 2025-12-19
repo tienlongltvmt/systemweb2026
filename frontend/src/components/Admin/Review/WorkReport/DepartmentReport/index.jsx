@@ -43,10 +43,11 @@ const TABLE_HEADERS = [
     {
         key: 'deadline',
         label: 'Deadline',
-        width: '183x',
+        width: '170px',
         align: 'left',
         dataKey: 'deadline',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'complete_date',
@@ -54,7 +55,8 @@ const TABLE_HEADERS = [
         width: '183px',
         align: 'left',
         dataKey: 'complete_date',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     {
         key: 'result',
@@ -63,6 +65,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'result',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'progress',
@@ -79,7 +82,8 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'estimatedTime',
         hasInput: false,
-        marginLeft: '-15px'
+        marginLeft: '-15px',
+        useClamp: false
     },
     {
         key: 'actual',
@@ -88,6 +92,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'actualTime',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'note',
