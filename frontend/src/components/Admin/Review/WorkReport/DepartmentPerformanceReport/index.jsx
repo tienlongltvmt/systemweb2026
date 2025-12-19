@@ -93,7 +93,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item.assign_ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -123,7 +123,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -153,7 +153,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -211,7 +211,7 @@ const DepartmentPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -293,7 +293,7 @@ const DepartmentPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -347,17 +347,17 @@ const DepartmentPerformanceReport = ({
                 return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
             }
         },
-        {
-            key: 'targetValue',
-            title: 'Chỉ tiêu',
-            minWidth: 100,
-            width: generateClamp(100),
-            align: 'center',
-            render: (row) => {
-                const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
-            }
-        },
+        // {
+        //     key: 'targetValue',
+        //     title: 'Chỉ tiêu',
+        //     minWidth: 100,
+        //     width: generateClamp(100),
+        //     align: 'center',
+        //     render: (row) => {
+        //         const isParent = data.groups.some(g => g.id === row.id);
+        //         return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
+        //     }
+        // },
         {
             key: 'value',
             title: 'Giá trị',
