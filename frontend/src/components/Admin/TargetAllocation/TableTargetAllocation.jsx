@@ -1438,7 +1438,50 @@ const TableTargetAllocation = forwardRef(
                                                                                     )}
                                                                                 />
                                                                             )
-                                                                        ) : item?.kpi_id?.kpi_type === 'qualitative' ? '' : (
+                                                                        ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
+                                                                            // Qualitative: hiển thị checkbox giống như isZeroValue
+                                                                            isViewMode ? (
+                                                                                isKpiAssignedValue ? (
+                                                                                    <Box
+                                                                                        style={{
+                                                                                            display: 'flex',
+                                                                                            justifyContent: 'center',
+                                                                                            alignItems: 'center',
+                                                                                        }}
+                                                                                    >
+                                                                                        <img
+                                                                                            src={CheckedBangGiaoIcon}
+                                                                                            alt='Giao chỉ tiêu'
+                                                                                            style={{
+                                                                                                width: 30,
+                                                                                                height: 30,
+                                                                                            }}
+                                                                                        />
+                                                                                    </Box>
+                                                                                ) : null
+                                                                            ) : (
+                                                                                <Controller
+                                                                                    name={isKpiAssignedFieldName}
+                                                                                    control={control}
+                                                                                    defaultValue={false}
+                                                                                    render={({ field }) => (
+                                                                                        <Checkbox
+                                                                                            label='Giao chỉ tiêu'
+                                                                                            showLabel
+                                                                                            justifyContent='center'
+                                                                                            disabled={isKpiInputDisabled}
+                                                                                            restStyle={{padding: 0}}
+                                                                                            checked={field.value || false}
+                                                                                            onChange={(e) => {
+                                                                                                field.onChange(
+                                                                                                    e.target.checked
+                                                                                                );
+                                                                                            }}
+                                                                                        />
+                                                                                    )}
+                                                                                />
+                                                                            )
+                                                                        ) : (
                                                                             // Nếu là manager, hiển thị giá trị hoặc giá trị mục tiêu
                                                                             isManager ? (
                                                                                 <TypographySystem
