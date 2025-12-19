@@ -76,6 +76,7 @@ const TABLE_HEADERS = [
         align: 'center',
         dataKey: 'estimatedTime',
         hasInput: false,
+        marginLeft: '-15px'
     },
     { 
         key: 'actual',
