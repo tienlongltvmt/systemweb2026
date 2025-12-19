@@ -77,7 +77,10 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                     <Box
                         key={idx}
                         className={`header-col ${getAlignClass(header.align)}`}
-                        style={getColStyle(header.width, header.useClamp !== false)}
+                        style={{
+                            ...getColStyle(header.width, header.useClamp !== false),
+                            ...(header.marginLeft ? { marginLeft: header.marginLeft } : {})
+                        }}
                     >
                         {header.label}
                     </Box>

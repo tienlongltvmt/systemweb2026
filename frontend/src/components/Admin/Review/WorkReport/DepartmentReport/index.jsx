@@ -29,7 +29,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'name',
         hasInput: false,
-        marginLeft: '36px'
+        // marginLeft: '36px'
     },
     {
         key: 'assignee',
