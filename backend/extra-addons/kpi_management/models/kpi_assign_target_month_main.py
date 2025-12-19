@@ -197,14 +197,17 @@ class KPIAssignTargetMonthMain(models.Model):
                             employee_assign_data[
                                 employee_assign_item.objective_month_item_id.id].append(
                                 employee_assign_item.employee_id.user_id.id)
+            items_to_delete = []
             for item in self.item_ids:
                 if item.objective_month_item_id.id not in employee_assign_data:
-                    item.unlink()
+                    items_to_delete.append(item.id)
                 else:
                     if item.request_id and item.request_id.user_id and item.request_id.user_id.id not in \
                             employee_assign_data[
                                 item.objective_month_item_id.id]:
-                        item.unlink()
+                        items_to_delete.append(item.id)
+            if len(items_to_delete) > 0:
+                self.env['kpi.assign.target.month.item'].search([('id', 'in', items_to_delete)]).unlink()
         return self.get_detail()
 
     def prepare_record_general_data(self, record):

@@ -15,7 +15,7 @@ class KpiObjectiveYearMain(models.Model):
     _description = 'Mục tiêu'
     _inherit = ['mail.thread']
 
-    department_id = fields.Many2one('hr.department', 'Đơn vị', tracking=True,
+    department_id = fields.Many2one('hr.department', 'Đơn vị', tracking=True, index=True,
                                     required=True)
     old_version_id = fields.Many2one('kpi.objective.year.main', 'Phiên bản cũ')
     version = fields.Char(string='Version', required=True)
@@ -27,7 +27,7 @@ class KpiObjectiveYearMain(models.Model):
                                         ('inactive', _('Hết hiệu lực')),
                                         ('refuse', _('Từ chối')),
                                         ('cancel', _('Hủy'))],
-                             default='draft',
+                             default='draft', index=True,
                              compute='_compute_state',
                              store=True,
                              string=_('Trạng thái'))
@@ -43,7 +43,7 @@ class KpiObjectiveYearMain(models.Model):
     name = fields.Char(string="Tên", required=True)
     service_ids = fields.Many2many('generic.service', string='Nhóm chức năng')
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
-                                       string='Kỳ năm', required=True)
+                                       string='Kỳ năm', required=True, index=True)
     edit_type = fields.Selection(selection=[('year', _('Kỳ năm')),
                                             ('month', _('Kỳ kế hoạch'))],
                                  default='year',
