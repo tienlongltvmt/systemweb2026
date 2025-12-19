@@ -190,7 +190,11 @@ export default function CreateConfigAssignmentRule() {
                   toastSuccess(id ? "Cập nhật thành công!" : "Tạo mới thành công!")
                   !id && history.push(PATH_ROUTE.mapping)
                 },
-                () => {},
+                (error) => {
+                    // Hiển thị lỗi từ API
+                    const errorMessage = error?.data?.result?.MESSAGE || "Đã có lỗi xảy ra khi lưu quy tắc giao việc";
+                    toastFail(errorMessage);
+                },
                 id
             );
         } catch (e) {

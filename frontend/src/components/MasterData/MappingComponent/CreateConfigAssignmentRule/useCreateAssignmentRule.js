@@ -286,10 +286,9 @@ export default function useCreateAssignmentRule(validate) {
             : axiosBodyToAPI("POST", `${API_END_POINT}/v2/common/generic.assign.policy.rule/create_assignment_rule`, paramObj))
                   .then((res) => {
                       if (res?.data?.result?.RESULT === "SUCCESS") {
-                          // toastSuccess('Tạo mới quy tắc giao việc thành công');
                           onSuccess?.(res);
                       } else {
-                          // toastFail('Tạo mới quy tắc giao việc thất bại');
+                          // Truyền cả response để lấy MESSAGE
                           onError?.(res);
                       }
                   })
