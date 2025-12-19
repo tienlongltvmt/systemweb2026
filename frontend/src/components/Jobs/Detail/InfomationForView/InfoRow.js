@@ -13,7 +13,15 @@ export const InfoRow = ({ items = [], classes, style = {}, borderBottom = true }
             }}
         >
             {items.map((item, i) => (
-                <Grid item md={4} xs={12} key={i}>
+                <Grid
+                    item
+                    md={4}
+                    xs={12}
+                    key={i}
+                    style={{
+                        padding: '0 6px',
+                    }}
+                >
                     <InfoItem {...item} classes={classes} />
                 </Grid>
             ))}

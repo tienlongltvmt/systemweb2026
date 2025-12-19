@@ -233,12 +233,6 @@ const Item = (props) => {
                                     {name ? `${typeWork} ` : ''}
                                     <span className={classes?.nameOfTask}>${name ? name : ''}</span>
                                 </Typography>
-                                <Typography className={classes?.txtClock}>
-                                    {t('deadline')}{' '}
-                                    {item?.deadline_date
-                                        ? convertDateStringToLocal(item?.deadline_date)
-                                        : ''}
-                                </Typography>
                                 {/* <Box className={classes.roundch}></Box>
                                 <Typography className={classes.categoryName}>
                                     {item.category_id?.name || ''}
@@ -291,20 +285,7 @@ const Item = (props) => {
                             </Box> */}
                         </div>
                     </Box>
-                    <Box display={'flex'} flexDirection='column' alignItems={'flex-end'}>
-                        <Box>
-                            {/* {isCurrentRequest && (
-                                <img
-                                    src={icons.MarkStar}
-                                    style={{
-                                        marginRight: '8px',
-                                        cursor: 'pointer',
-                                        width: '25px',
-                                        height: '25px',
-                                    }}
-                                />
-                            )} */}
-                        </Box>
+                    <Box display={'flex'} flexDirection='column' alignItems={'flex-end'} style={{gap: '5px'}}>
                         <Box
                             style={{
                                 display: 'flex',
@@ -355,11 +336,18 @@ const Item = (props) => {
                                 </Tooltip>
                             }
                         </Box>
+
+                        <Typography className={classes?.txtClock}>
+                            {t('deadline')}{' '}
+                            {item?.deadline_date
+                                ? convertDateStringToLocal(item?.deadline_date)
+                                : ''}
+                        </Typography>
                     </Box>
                 </Grid>
             </Grid>
-            <hr className={classes?.dividerTask} />
-            <Box className={classes.content}>
+            {/* <hr className={classes?.dividerTask} /> */}
+            <Box className={`content-tree ${classes.content}`}>
                 <Box className={classes.contentTree}>
                     <Box
                         className={classes.groupItem}
