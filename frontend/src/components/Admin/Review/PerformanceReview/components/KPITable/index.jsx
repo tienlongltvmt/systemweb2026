@@ -101,8 +101,21 @@ const KPITable = ({
                   );
               });
 
-    const renderInputCells = (contextPath, item) =>
-        showEvaluationSection && inputColumns.length === 2 ? (
+    const renderInputCells = (contextPath, item) => {
+        if (!showEvaluationSection || inputColumns.length !== 2) return null;
+        
+        // Xác định giá trị mặc định dựa trên round hiện tại
+        // Lần 1: lấy từ actualValue
+        // Lần 2+: lấy từ đánh giá lần trước (phase[currentRound-1]Score)
+        const getDefaultValue = () => {
+            if (currentRound === 1) {
+                return item.actualValue || '';
+            }
+            const previousPhaseScore = item[`phase${currentRound - 1}Score`];
+            return previousPhaseScore || '';
+        };
+        
+        return (
             <>
                 <Box style={{ width: inputColumns[0].width, display: 'flex', flexDirection: 'column' }}>
                     <NumberTextField
@@ -115,6 +128,7 @@ const KPITable = ({
                         disabled={!canEditEvaluation}
                         clearErrors={clearErrors}
                         watch={watch}
+                        defaultValue={getDefaultValue()}
                     />
                 </Box>
                 <Box style={{ width: inputColumns[1].width, display: 'flex', flexDirection: 'column' }}>
@@ -129,7 +143,8 @@ const KPITable = ({
                     />
                 </Box>
             </>
-        ) : null;
+        );
+    };
 
     const renderKPIRow = (item, isLastRow = false, contextPath = '') => {
         const cells = [
