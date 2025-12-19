@@ -7,6 +7,13 @@ import { styled } from '@mui/material/styles';
 import { formatTimeDisplay } from '../utils/timeUtils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 const CustomTooltip = styled(({ className, ...props }) => (
     <Tooltip 
         {...props} 
@@ -18,7 +25,7 @@ const CustomTooltip = styled(({ className, ...props }) => (
         backgroundColor: '#96BCE1',
         color: '#ffffff',
         padding: '8px 16px',
-        fontSize: '13px',
+        fontSize: generateClamp(13),
         fontWeight: 400,
         borderRadius: '12px',
         borderTopLeftRadius: 0, 
@@ -34,17 +41,24 @@ const CustomTooltip = styled(({ className, ...props }) => (
         position: 'absolute',
         bottom: '100%',
         left: 0,
-        width: '18px', 
-        height: '14px', 
+        width: generateClamp(18), 
+        height: generateClamp(14), 
         backgroundColor: '#96BCE1',
         clipPath: 'path("M 0 0 Q 2 14 18 14 L 0 14 Z")',
     },
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
+    const generateClamp = (widthStr) => {
+        const value = parseFloat(widthStr);
+        const min = value * 0.5;
+        const mid = `calc(100vw * ${value} / 1920)`;
+        const max = value;
+        return `clamp(${min}px, ${mid}, ${max}px)`;
+    };
 
     const getColStyle = (width) => ({
-        width: width,
+        width: generateClamp(width),
         flexShrink: 0,
         flexGrow: 0,
         boxSizing: 'border-box',
@@ -186,22 +200,22 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                                             placement='bottom-start'
                                                                         >
                                                                             <svg
-                                                                                width='18'
-                                                                                height='18'
+                                                                                width={generateClamp(18)}
+                                                                                height={generateClamp(18)}
                                                                                 viewBox='0 0 18 18'
                                                                                 fill='none'
                                                                                 xmlns='http://www.w3.org/2000/svg'
                                                                                 style={{
-                                                                                    marginLeft: '4px',
+                                                                                    marginLeft: generateClamp(4),
                                                                                     flexShrink: 0,
                                                                                     cursor: 'pointer',
                                                                                     marginBottom: '-4px',
                                                                                 }}
                                                                             >
                                                                                 <circle
-                                                                                    cx='9'
-                                                                                    cy='9'
-                                                                                    r='6'
+                                                                                    cx={generateClamp(9)}
+                                                                                    cy={generateClamp(9)}
+                                                                                    r={generateClamp(6)}
                                                                                     stroke='#005FAF'
                                                                                     strokeWidth='1.5'
                                                                                 />
@@ -212,9 +226,9 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                                                     strokeLinecap='round'
                                                                                 />
                                                                                 <circle
-                                                                                    cx='9'
-                                                                                    cy='6'
-                                                                                    r='0.6'
+                                                                                    cx={generateClamp(9)}
+                                                                                    cy={generateClamp(6)}
+                                                                                    r={generateClamp(0.6)}
                                                                                     fill='#005FAF'
                                                                                 />
                                                                             </svg>
