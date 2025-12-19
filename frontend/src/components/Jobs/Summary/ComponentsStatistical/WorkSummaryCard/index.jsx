@@ -50,7 +50,7 @@ export default function WorkSummaryCard({ total, ids, statusList = [] }) {
                     backgroundColor={'#005FAF'}
                     textColor={'#fff'}
                     style={{ fontSize: 16, fontWeight: 500 }}
-                    onClick={() => history.push(PATH_ROUTE.newCreateProfile)}
+                    onClick={() => history.push(PATH_ROUTE.createBusiness)}
                 >
                     <p>{'Tạo công việc'}</p>
                 </Button>
