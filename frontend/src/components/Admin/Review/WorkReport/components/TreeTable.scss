@@ -68,11 +68,17 @@
             transition: background-color 0.2s ease;
             background: white;
             min-width: max-content;
-            min-width: max-content;
 
             svg {
                 flex-shrink: 0;
                 transition: transform 0.2s ease;
+            }
+
+            span {
+                max-width: 1400px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
 

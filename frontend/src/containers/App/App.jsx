@@ -34,9 +34,9 @@ function AppContent() {
 
     useEffect(() => {
         const skipPaths = [
-            '/request/personal-report',
+            // '/request/personal-report',
             '/request/detail-review',
-            '/request/department-report',
+            // '/request/department-report',
             '/request/personal-review',
             '/request/kpi-review',
             '/request/create-employee-assign-config'

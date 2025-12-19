@@ -199,7 +199,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                                                 fill='none'
                                                                                 xmlns='http://www.w3.org/2000/svg'
                                                                                 style={{
-                                                                                    marginLeft: generateClamp(4),
+                                                                                    marginLeft: '4px',
                                                                                     flexShrink: 0,
                                                                                     cursor: 'pointer',
                                                                                     marginBottom: '-4px',
