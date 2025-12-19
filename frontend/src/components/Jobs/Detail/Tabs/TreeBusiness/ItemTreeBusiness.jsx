@@ -202,10 +202,8 @@ const Item = (props) => {
                             <img className={classes?.avatarStyle} src={getAvatarUrl(user_id)} />
                         )}
                         <div className={classes.divUser}>
-                            <Box style={{ display: 'flex' }}>
-                                <div
-                                    title={item?.user_id?.email}
-                                >
+                            <Box style={{ display: 'flex' }} title={item?.user_id?.email}>
+                                <div>
                                     <Typography className={classes?.txtUsername}>
                                         {item?.user_id?.name || ''}
                                     </Typography>

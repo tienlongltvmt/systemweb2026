@@ -65,7 +65,7 @@ const transformKPIData = (apiData) => {
                 progress: kpi.progress,
                 systemValue: kpi.system_amount,
                 actualValue: kpi.actual_amount,
-                completionRate: kpi.completion_rate,
+                completionRate: kpi.completion_rate != null ? parseFloat(parseFloat(kpi.completion_rate).toFixed(2)) : null,
                 ...assessmentData,
                 evaluatedValue: currentAssessment?.assessment_value || 0,
                 evaluatedNote: currentAssessment?.note || '',
@@ -1208,7 +1208,7 @@ const KPIReview = () => {
                                 padding: '10px 46px',
                                 height: 'auto',
                             }}
-                            title='Xem tổng quát'
+                            title='Xem tổng quan'
                             onClick={handleViewOverview}
                         />
 

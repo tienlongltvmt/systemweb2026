@@ -8,7 +8,7 @@ import { useSelector } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 const FooterRequest = (props) => {
-  const { control, isSaveTemplate, handleSaveTemplate, handleCancelWork, groupButton } = props;
+  const { control, isSaveTemplate, handleSaveTemplate, handleCancelWork, groupButton, isCreateFrequence } = props;
   const classes = useStyles();
 
   const open = useSelector((state) => state.common.statusMenu);
@@ -25,8 +25,9 @@ const FooterRequest = (props) => {
           label={t('luu_lam_bieu_mau')}
           control={
             <Checkbox
-              checked={isSaveTemplate}
+              checked={isSaveTemplate && !isCreateFrequence}
               onChange={handleSaveTemplate}
+              disabled={isCreateFrequence}
             />
           }
           style={{
@@ -36,7 +37,8 @@ const FooterRequest = (props) => {
             color: '#151515',
             fontWeight: 600,
             fontSize: 16,
-            lineHeight:'24px'
+            lineHeight:'24px',
+            opacity: isCreateFrequence ? 0.5 : 1
           }}
         />
         

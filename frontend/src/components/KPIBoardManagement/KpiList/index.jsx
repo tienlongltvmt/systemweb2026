@@ -460,7 +460,7 @@ export default function KpiList() {
             : '';
 
         // Lấy tên đơn vị từ dialog
-        const departmentName = data?.unit?.label || data?.unit?.data?.name || '';
+        const departmentName = data?.unit?.data?.name || '';
         // Lấy mã đơn vị từ dialog
         const departmentCode = data?.unit?.data?.code || '';
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
@@ -788,38 +788,61 @@ export default function KpiList() {
             };
 
             const callback = (responseData) => {
-                let caseCheck = responseData.case;
-
-                switch (caseCheck) {
-                    case 3: {
-                        const data = {
-                            unit: {
-                                id: department_id,
-                                value: department_id,
-                                label: department_name,
-                                data: { id: department_id, name: department_name, code: department_code }
-                            },
-                            term: {
-                                id: targetYearlyPeriod?.id,
-                                value: targetYearlyPeriod?.id,
-                                label: targetYearlyPeriod?.description,
-                                data: targetYearlyPeriod
-                            },
-                            planning_period: {
-                                id: targetMonthlyPeriod?.id,
-                                value: targetMonthlyPeriod?.id,
-                                label: targetMonthlyPeriod?.description,
-                                data: targetMonthlyPeriod
-                            }
-                        };
-
-                        handleCase3Create(responseData, data);
-                        break;
-                    }
-                    default:
-                        toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
-                        break;
+                const apiData = responseData;
+                
+                // === CASE 1: Đã tồn tại bản nháp ===
+                if (apiData.case === 1) {
+                    handleCase1(apiData);
+                    return;
                 }
+
+                // === CASE 2: Có thể nâng cấp ===
+                if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
+                    handleCase2(apiData);
+                    return;
+                }
+
+                // === CASE 2: Lỗi (đơn vị cấp dưới chưa khai báo hoặc có lỗi) ===
+                if (apiData.case === 2 && apiData.case_type === 'error') {
+                    handleCase3Error(apiData);
+                    return;
+                }
+
+                // === CASE 3: Đơn vị cấp dưới chưa khai báo hoặc có lỗi ===
+                if (apiData.case === 3 && apiData.case_type === 'error') {
+                    handleCase3Error(apiData);
+                    return;
+                }
+
+                // === CASE 3: Tạo mới ===
+                if (apiData.case === 3 && apiData.case_type === 'create') {
+                    const data = {
+                        unit: {
+                            id: department_id,
+                            value: department_id,
+                            label: department_name,
+                            data: { id: department_id, name: department_name, code: department_code }
+                        },
+                        term: {
+                            id: targetYearlyPeriod?.id,
+                            value: targetYearlyPeriod?.id,
+                            label: targetYearlyPeriod?.description,
+                            data: targetYearlyPeriod
+                        },
+                        planning_period: {
+                            id: targetMonthlyPeriod?.id,
+                            value: targetMonthlyPeriod?.id,
+                            label: targetMonthlyPeriod?.description,
+                            data: targetMonthlyPeriod
+                        }
+                    };
+
+                    handleCase3Create(responseData, data);
+                    return;
+                }
+
+                // Default: Không đủ điều kiện
+                toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
             };
 
             dispatch(kpiListAction.checkCreateKpiAssign({ params, callback }));

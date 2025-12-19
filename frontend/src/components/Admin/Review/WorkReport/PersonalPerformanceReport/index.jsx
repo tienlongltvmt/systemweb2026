@@ -3,6 +3,7 @@ import { Box, Typography, TextField } from '@material-ui/core';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
 import './styles.scss';
+import Checkbox from '@newCommon/Checkbox';
 
 const generateClamp = (value) => {
   const min = value * 0.5;
@@ -39,23 +40,35 @@ const PersonalPerformanceReport = ({
 
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
+    const QUALITATIVE = 'qualitative';
+
+    const toNumber = (value) => {
+        const num = Number(value);
+        return Number.isFinite(num) ? num : 0;
+    };
 
     const displayCompletionRate = (data) => {
-        const actual = data?.actual_amount ?? 0;
-        const assign = data?.assign_amount ?? 0;
+        console.log('data', data)
+        const actual = toNumber(data?.actualValue ?? data?.actual_amount ?? 0);
+        const assign = toNumber(data?.assign_amount ?? data?.value ?? 0);
+        const kpiType = (data?.kpi_type || '').toLowerCase();
+
+        // Định tính: Đạt = 100%, Không đạt = 0% (không phụ thuộc chỉ tiêu giao)
+        if (kpiType === QUALITATIVE) {
+            return actual > 0 ? 100 : 0;
+        }
+
         // Không có giá trị giao => 0%
         if (assign === 0) return 0;
         // TH.2.1: Nếu Loại KPI = Thuận: thì % hoàn thành = (giá trị thực hiện/ giá trị giao) * 100% 
-        if (data?.kpi_type === POSITIVE) {
+        if (kpiType === POSITIVE) {
             return (actual / assign) * 100;
-        } else if (data?.kpi_type === NEGATIVE) {
+        } else if (kpiType === NEGATIVE) {
             // TH.2.2: Nếu Loại KPI = Nghịch: thì % hoàn thành = [(1 - giá trị thực tế / giá trị giao) + 1] *100%
            return ((1 - (actual / assign)) + 1) * 100;
-        } else {
-            // TODO TH1: Nếu loại KPI = KPI định tính (là loại Đạt/ không đạt): Nếu Đạt thì = 100%; nếu không Đạt thì = 0%
-            // Fake return 0
-            return 0
         }
+
+        return 0;
     }
 
     // Function để transform dữ liệu API thành format component
@@ -81,18 +94,22 @@ const PersonalPerformanceReport = ({
                 groupName: `Chỉ tiêu chuyên môn (${professionalPercent}%)`,
                 items: kpiData.professional.map(item => {
                     const existing = getExistingData(item.id);
+                    const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
+                    const assignAmount = item.assign_amount ?? 0;
+                    const kpiType = item.kpi_type || '';
                     return {
                         id: item.id,
                         kpiName: item.name,
                         weight: item.assign_ratio || 0,
-                        targetValue: item.target_amount || 0,
-                        value: item.assign_amount || 0,
+                        // targetValue: item.target_amount || 0,
+                        value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         // Reset actualValue nếu là new version
-                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: displayCompletionRate(item),
+                        actualValue,
+                        kpi_type: kpiType,
+                        completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
@@ -108,18 +125,22 @@ const PersonalPerformanceReport = ({
                 groupName: `Chỉ tiêu Cá nhân (${personalPercent}%)`,
                 items: kpiData.personal.map(item => {
                     const existing = getExistingData(item.id);
+                    const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
+                    const assignAmount = item.assign_amount ?? 0;
+                    const kpiType = item.kpi_type || '';
                     return {
                         id: item.id,
                         kpiName: item.name,
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || 0,
-                        value: item.assign_amount || 0,
+                        // targetValue: item.target_amount || 0,
+                        value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         // Reset actualValue nếu là new version
-                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: displayCompletionRate(item),
+                        actualValue,
+                        kpi_type: kpiType,
+                        completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
@@ -135,18 +156,22 @@ const PersonalPerformanceReport = ({
                 groupName: `Chỉ tiêu Quản lý (${managementPercent}%)`,
                 items: kpiData.management.map(item => {
                     const existing = getExistingData(item.id);
+                    const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
+                    const assignAmount = item.assign_amount ?? 0;
+                    const kpiType = item.kpi_type || '';
                     return {
                         id: item.id,
                         kpiName: item.name,
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || 0,
-                        value: item.assign_amount || 0,
+                        // targetValue: item.target_amount || 0,
+                        value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
                         systemValue: item.system_amount || 0,
                         // Reset actualValue nếu là new version
-                        actualValue: (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0)),
-                        completionRate: displayCompletionRate(item),
+                        actualValue,
+                        kpi_type: kpiType,
+                        completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null // Preserve item_id cho edit mode
@@ -198,7 +223,7 @@ const PersonalPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -232,18 +257,39 @@ const PersonalPerformanceReport = ({
         }
 
         setData(prev => {
+            const updatedGroups = prev.groups.map(group =>
+                group.id === groupId
+                    ? {
+                        ...group,
+                        items: group.items.map(item => {
+                            if (item.id !== itemId) return item;
+                            if (field === 'actualValue') {
+                                const completionRate = displayCompletionRate({
+                                    actualValue: value,
+                                    assign_amount: item.value ?? item.assign_amount ?? 0,
+                                    kpi_type: item.kpi_type || item.kpiType
+                                });
+                                return { ...item, actualValue: value, completionRate };
+                            }
+                            return { ...item, [field]: value };
+                        })
+                    }
+                    : group
+            );
+
+            const totalAssignedQuota = updatedGroups.reduce((groupAcc, group) => {
+                return groupAcc + group.items.reduce((itemAcc, item) => itemAcc + (Number(item.weight) || 0), 0);
+            }, 0);
+
+            const totalActualQuota = updatedGroups.reduce((groupAcc, group) => {
+                return groupAcc + group.items.reduce((itemAcc, item) => itemAcc + (Number(item.completionRate) || 0), 0);
+            }, 0);
+
             const newData = {
                 ...prev,
-                groups: prev.groups.map(group =>
-                    group.id === groupId
-                        ? {
-                            ...group,
-                            items: group.items.map(item =>
-                                item.id === itemId ? { ...item, [field]: value } : item
-                            )
-                        }
-                        : group
-                )
+                groups: updatedGroups,
+                totalAssignedQuota,
+                totalActualQuota
             };
 
             // Gọi callback để truyền dữ liệu về parent component
@@ -260,7 +306,7 @@ const PersonalPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -303,17 +349,17 @@ const PersonalPerformanceReport = ({
                 return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
             }
         },
-        {
-            key: 'targetValue',
-            title: 'Chỉ tiêu',
-            minWidth: 100,
-            width: generateClamp(100),
-            align: 'center',
-            render: (row) => {
-                const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
-            }
-        },
+        // {
+        //     key: 'targetValue',
+        //     title: 'Chỉ tiêu',
+        //     minWidth: 100,
+        //     width: generateClamp(100),
+        //     align: 'center',
+        //     render: (row) => {
+        //         const isParent = data.groups.some(g => g.id === row.id);
+        //         return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
+        //     }
+        // },
         {
             key: 'value',
             title: 'Giá trị giao',
@@ -369,6 +415,23 @@ const PersonalPerformanceReport = ({
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
                 const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+
+                if (kpiType === QUALITATIVE) {
+                    const isChecked = Number(row.actualValue ?? 0) > 0;
+                    return (
+                        <Checkbox
+                            checked={isChecked}
+                            disabled={isFromDetail}
+                            onChange={(e) => {
+                                if (isFromDetail) return;
+                                const newValue = e?.target?.checked ? 100 : 0;
+                                handleInputChange(groupId, row.id, 'actualValue', newValue);
+                            }}
+                        />
+                    );
+                }
+
                 return (
                     <TextField
                         value={row.actualValue}
@@ -451,7 +514,7 @@ const PersonalPerformanceReport = ({
         groupName: group.groupName,
         kpiName: group.groupName,
         weight: '',
-        targetValue: '',
+        // targetValue: '',
         value: '',
         unit: '',
         progress: '',

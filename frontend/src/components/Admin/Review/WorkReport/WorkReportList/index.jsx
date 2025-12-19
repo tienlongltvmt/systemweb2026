@@ -17,7 +17,7 @@ import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { LoadingHelper } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
-import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi } from '@services/apis/workReport';
+import { getReportListApi, deleteReportApi, checkCreateDepartmentReportApi, checkCreateEmployeeReportApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
 import PopupCreateWorkReport from './PopupCreateWorkReport';
 import PopupWarnWorkReportDepartment from './PopupWarnWorkReportDepartment';
 import { commonApi } from '@services/apis/common';
@@ -62,9 +62,11 @@ export default function WorkReportList() {
     const [openCreateModal, setOpenCreateModal] = useToggle(false);
     const [openConfirmEditModal, setOpenConfirmEditModal] = useToggle(false);
     const [openWarnDepartmentModal, setOpenWarnDepartmentModal] = useToggle(false);
+    const [openUpdateDataModal, setOpenUpdateDataModal] = useToggle(false);
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
+    const [updateDataInfo, setUpdateDataInfo] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -166,7 +168,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
@@ -198,7 +200,7 @@ export default function WorkReportList() {
         }
 
         // Chỉ truyền reportId và reportType, để màn hình chi tiết tự call API
-        if (reportType === 'employee') {
+        if (reportType === 'employee' || reportType === 'personal') {
             history.push({
                 pathname: '/request/personal-report',
                 state: {
@@ -397,7 +399,17 @@ export default function WorkReportList() {
                                                 const nextReport = reportPeriodList.records[reportIndex + 1];
                                                 const currentMonthly = monthlyPeriodList.records[monthlyIndex];
                                                 const currentYearly = yearlyPeriodList.records[yearlyIndex];
-                                                processCreateReport(nextReport.id, nextReport.description, currentMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                processCreateReport(
+                                                    nextReport.id, 
+                                                    nextReport.description, 
+                                                    currentMonthly.description, 
+                                                    currentYearly.description, 
+                                                    nextReport.start_date, 
+                                                    nextReport.to_date || nextReport.end_date,
+                                                    nextReport, // reportPeriod object
+                                                    currentMonthly, // monthlyPeriod object
+                                                    currentYearly // yearlyPeriod object
+                                                );
                                             } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
                                                 const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
                                                 const currentYearly = yearlyPeriodList.records[yearlyIndex];
@@ -410,7 +422,17 @@ export default function WorkReportList() {
                                                                 return;
                                                             }
                                                             const nextReport = nextReportList.records[0];
-                                                            processCreateReport(nextReport.id, nextReport.description, nextMonthly.description, currentYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                            processCreateReport(
+                                                                nextReport.id, 
+                                                                nextReport.description, 
+                                                                nextMonthly.description, 
+                                                                currentYearly.description, 
+                                                                nextReport.start_date, 
+                                                                nextReport.to_date || nextReport.end_date,
+                                                                nextReport, // reportPeriod object
+                                                                nextMonthly, // monthlyPeriod object
+                                                                currentYearly // yearlyPeriod object
+                                                            );
                                                         }
                                                     )
                                                 );
@@ -433,7 +455,17 @@ export default function WorkReportList() {
                                                                             return;
                                                                         }
                                                                         const nextReport = finalReportList.records[0];
-                                                                        processCreateReport(nextReport.id, nextReport.description, nextMonthlyList.records[0].description, nextYearly.description, nextReport.start_date, nextReport.to_date || nextReport.end_date);
+                                                                        processCreateReport(
+                                                                            nextReport.id, 
+                                                                            nextReport.description, 
+                                                                            nextMonthlyList.records[0].description, 
+                                                                            nextYearly.description, 
+                                                                            nextReport.start_date, 
+                                                                            nextReport.to_date || nextReport.end_date,
+                                                                            nextReport, // reportPeriod object
+                                                                            nextMonthlyList.records[0], // monthlyPeriod object
+                                                                            nextYearly // yearlyPeriod object
+                                                                        );
                                                                     }
                                                                 )
                                                             );
@@ -453,7 +485,7 @@ export default function WorkReportList() {
             )
         );
 
-        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate) => {
+        const processCreateReport = async (targetReportPeriodId, reportPeriodDesc, monthlyPeriodDesc, yearlyPeriodDesc, startDate, endDate, reportPeriodObj = null, monthlyPeriodObj = null, yearlyPeriodObj = null) => {
             try {
                 setLoading(true);
                 const apiParams = {
@@ -479,8 +511,23 @@ export default function WorkReportList() {
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
                     const responseData = res?.data?.result?.DATA;
                     const caseValue = responseData?.case;
+                    const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                     if (caseValue === 1) {
+                        // Kiểm tra state của lastest_kpi_assign_target
+                        if (lastestKpiState === 'inactive') {
+                            setUpdateDataInfo({
+                                targetReportPeriodId,
+                                reportPeriodDesc,
+                                monthlyPeriodDesc,
+                                yearlyPeriodDesc,
+                                startDate,
+                                endDate,
+                                responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
                         // Tồn tại báo cáo đang soạn thảo
                         const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
                         const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
@@ -592,9 +639,14 @@ export default function WorkReportList() {
                                 start_date: startDate,
                                 end_date: endDate,
                                 version_code: row?.old_version_id?.version,
+                                version: row?.version, // Thêm version hiện tại
                                 report_name: row?.name,
                                 report_code: row?.code,
                                 employee_name: row?.employee_id.name,
+                                // Thêm objects với code để tạo version đúng
+                                report_period_id: reportPeriodObj || { id: targetReportPeriodId, description: reportPeriodDesc },
+                                monthly_period_id: monthlyPeriodObj || { description: monthlyPeriodDesc },
+                                yearly_period_id: yearlyPeriodObj || { description: yearlyPeriodDesc },
                             }
                         };
 
@@ -602,6 +654,58 @@ export default function WorkReportList() {
                             pathname: reportType === 'personal' ? '/request/personal-report' : '/request/department-report',
                             state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true }
                         });
+                    } else if (caseValue === 2) {
+                        const currentVersionData = responseData?.current_version_data;
+                        const reportState = currentVersionData?.state;
+
+                        if (reportState === 'reject') {
+                            const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                            
+                            const reportData = {
+                                formData: { report_type: reportType, report_period_id: targetReportPeriodId, employee_id, department_id },
+                                checkResponseData: {
+                                    ...responseData,
+                                    kpi_data: responseData?.current_version_data?.kpi_data || {},
+                                    kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                                    kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                                    kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                                    kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                                },
+                                workData: {
+                                    prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                                    current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                                    next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                                },
+                                kpiData: responseData?.current_version_data?.kpi_data || {},
+                                kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                                kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                                sourceRowData: {
+                                    report_period: reportPeriodDesc,
+                                    monthly_period: monthlyPeriodDesc,
+                                    yearly_period: yearlyPeriodDesc,
+                                    start_date: startDate,
+                                    end_date: endDate,
+                                    version_code: row?.old_version_id?.version,
+                                    report_name: row?.name,
+                                    report_code: row?.code,
+                                    employee_name: row?.employee_id?.name,
+                                    department_name: row?.department_id?.name,
+                                }
+                            };
+
+                            // Hiển thị popup xác nhận tạo phiên bản mới
+                            setEditConfirmData({
+                                isNewVersion: true,
+                                isFromCreateNewPeriod: true,
+                                reportType: reportType,
+                                reportData: reportData,
+                                confirmMessage: `Đã tồn tại bản báo cáo ${reportTypeText} trước đó bị từ chối, bạn có muốn tạo phiên bản mới không?`
+                            });
+                            setOpenConfirmEditModal(true);
+                        } else {
+                            toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
+                        }
                     } else {
                         toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                     }
@@ -733,9 +837,19 @@ export default function WorkReportList() {
                 // Lấy data từ response
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
+                const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                 // Kiểm tra case và xử lý tương ứng
                 if (caseValue === 1) {
+                    // Kiểm tra state của lastest_kpi_assign_target
+                    if (lastestKpiState === 'inactive') {
+                        setUpdateDataInfo({
+                            formData: data,
+                            responseData: responseData
+                        });
+                        setOpenUpdateDataModal(true);
+                        return;
+                    }
                     // Tạo message dựa trên loại báo cáo
                     const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
                     const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
@@ -980,53 +1094,67 @@ export default function WorkReportList() {
     const handleConfirmEdit = async () => {
         setOpenConfirmEditModal(false);
 
-        const { formData, responseData, reportType } = editConfirmData;
+        const { formData, responseData, reportType, reportData } = editConfirmData;
         if (editConfirmData?.isNewVersion) {
             // Trường hợp tạo phiên bản mới (case 2)
             handleCloseCreateModal();
 
-
-            // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
-            const reportData = {
-                formData: formData,
-                checkResponseData: {
-                    ...responseData,
-                    kpi_data: responseData?.current_version_data?.kpi_data || {},
+            // Nếu là từ CreateNewPeriod, sử dụng reportData có sẵn
+            if (editConfirmData?.isFromCreateNewPeriod && reportData) {
+                if (reportType === 'personal') {
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true, isNewVersion: true }
+                    });
+                } else {
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: { reportData, isFromCreate: true, isFromCreateNewPeriod: true, isNewVersion: true }
+                    });
+                }
+            } else {
+                // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
+                const preparedReportData = {
+                    formData: formData,
+                    checkResponseData: {
+                        ...responseData,
+                        kpi_data: responseData?.current_version_data?.kpi_data || {},
+                        kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
+                        kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
+                        kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
+                        kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
+                        kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
+                    },
+                    workData: {
+                        prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
+                        current_period: responseData?.current_version_data?.requests_data?.current_period || [],
+                        next_period: responseData?.current_version_data?.requests_data?.next_period || []
+                    },
+                    kpiData: responseData?.current_version_data?.kpi_data || {},
                     kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
-                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id,
-                    kpi_professional_percent: responseData?.current_version_data?.kpi_professional_percent || 0,
-                    kpi_personal_percent: responseData?.current_version_data?.kpi_personal_percent || 0,
-                    kpi_management_percent: responseData?.current_version_data?.kpi_management_percent || 0
-                },
-                workData: {
-                    prev_period: responseData?.current_version_data?.requests_data?.prev_period || [],
-                    current_period: responseData?.current_version_data?.requests_data?.current_period || [],
-                    next_period: responseData?.current_version_data?.requests_data?.next_period || []
-                },
-                kpiData: responseData?.current_version_data?.kpi_data || {},
-                kpi_assign_target_id: responseData?.current_version_data?.kpi_assign_target_id,
-                kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
-            };
+                    kpi_assign_employee_id: responseData?.current_version_data?.kpi_assign_employee_id
+                };
 
-            // Redirect tới màn hình tương ứng
-            if (formData.report_type === 'personal') {
-                history.push({
-                    pathname: '/request/personal-report',
-                    state: {
-                        reportData: reportData,
-                        isFromCreate: true,
-                        isNewVersion: true
-                    }
-                });
-            } else if (formData.report_type === 'department') {
-                history.push({
-                    pathname: '/request/department-report',
-                    state: {
-                        reportData: reportData,
-                        isFromCreate: true,
-                        isNewVersion: true
-                    }
-                });
+                // Redirect tới màn hình tương ứng
+                if (formData.report_type === 'personal') {
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportData: preparedReportData,
+                            isFromCreate: true,
+                            isNewVersion: true
+                        }
+                    });
+                } else if (formData.report_type === 'department') {
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: {
+                            reportData: preparedReportData,
+                            isFromCreate: true,
+                            isNewVersion: true
+                        }
+                    });
+                }
             }
         } else if (editConfirmData?.recordId) {
             // Trường hợp edit báo cáo tồn tại (case 1)
@@ -1040,13 +1168,73 @@ export default function WorkReportList() {
     const handleCancelEdit = () => {
         setOpenConfirmEditModal(false);
         setEditConfirmData(null);
-        // Đóng popup create modal
-        handleCloseCreateModal();
     };
 
     const handleCloseWarnDepartment = () => {
         setOpenWarnDepartmentModal(false);
         setWarnDepartmentData(null);
+    };
+
+    const handleConfirmUpdateData = async () => {
+        setOpenUpdateDataModal(false);
+        if (!updateDataInfo) return;
+
+        const { formData, responseData } = updateDataInfo;
+        setUpdateDataInfo(null);
+
+        try {
+            setLoading(true);
+
+            // Gọi API update latest employee report
+            const updateParams = {
+                login: userInfo.login,
+                id: responseData?.record_id?.id,
+                params: {
+                    lastest_kpi_assign_target_id: responseData?.lastest_kpi_assign_target?.id
+                }
+            };
+
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                return;
+            }
+
+            // Chuyển đến màn detail của report
+            handleCloseCreateModal();
+            const reportId = responseData?.record_id?.id;
+            const reportType = formData?.report_type || responseData?.record_id?.report_type;
+
+            if (reportType === 'personal' || reportType === 'employee') {
+                history.push({
+                    pathname: '/request/personal-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'employee',
+                        isFromEdit: true
+                    }
+                });
+            } else if (reportType === 'department') {
+                history.push({
+                    pathname: '/request/department-report',
+                    state: {
+                        reportId: reportId,
+                        reportType: 'department',
+                        isFromEdit: true
+                    }
+                });
+            }
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const handleCancelUpdateData = () => {
+        setOpenUpdateDataModal(false);
+        setUpdateDataInfo(null);
     };
 
     return (
@@ -1190,6 +1378,47 @@ export default function WorkReportList() {
                 onClose={handleCloseWarnDepartment}
                 data={warnDepartmentData}
             />
+
+            {/* Modal xác nhận cập nhật dữ liệu mới */}
+            <CommonDialog
+                open={openUpdateDataModal}
+                onClose={setOpenUpdateDataModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmUpdateData,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelUpdateData,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bảng giao việc chi tiết tương ứng đã được cập nhật, bạn có muốn cập nhật dữ liệu mới nhất không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

@@ -32,6 +32,7 @@ function PageComponent(props) {
         classContent,
         showFooterSystem = true,
         tabsHeight = 0,
+        useFullHeight = false,
     } = props;
     const heightPageDefault = 'calc(100vh - 100px)';
     const mt = defaultMarginTop ? '100px' : '0px';
@@ -52,7 +53,7 @@ function PageComponent(props) {
     const heightPageContentCal = 'calc(100vh - 155px ' + `- ${totalComponentHeight}px) `;
 
     return (
-        <Paper elevation={0} className={clsx(classes.root, 'root-page-custom')}>
+        <Paper elevation={0} className={clsx(classes.root, 'root-page-custom')} sx={{ overflow: useFullHeight ? 'visible' : 'auto', height: '100%' }}>
             <form
                 autoComplete="off"
                 role="presentation"
@@ -60,7 +61,7 @@ function PageComponent(props) {
                 onKeyPress={(e) => {
                     if (e.key === 'Enter') e.preventDefault();
                 }}
-                style={{height: '100%'}}
+                style={{height: useFullHeight ? 'auto' : '100%'}}
             >
                 {isLoading ? (
                     <div
@@ -77,13 +78,13 @@ function PageComponent(props) {
                 ) : (
                     <>
                         <Box
-                            height={heightPage || heightPageDefault}
+                            height={useFullHeight ? 'auto !important' : (heightPage || heightPageDefault)}
                             className={clsx(classes.containerPage, 'container-page-custom')}
                             mt={mt}
                             sx={{
                                 marginTop: defaultMarginTop ? '100px' : 0,
                                 paddingBottom: { xs: 10, md: 3 },
-                                overflow: noScroll ? 'hidden' : 'auto',
+                                overflow: useFullHeight ? 'visible' : (noScroll ? 'hidden' : 'auto'),
                             }}
                         >
                             {showHeader && (
@@ -128,13 +129,13 @@ function PageComponent(props) {
                                 </Box>
                             )}
                             <Box
-                                // height={heightPageContent || heightPageContentCal}
+                                height={useFullHeight ? undefined : 'unset'}
                                 px={paddingLeftRight ? 0 : 3}
                                 className={clsx(classes.componentPage,{[classContent]:!!classContent})}
-                                sx={{ overflow: noScroll ? 'hidden' : 'auto' }}
+                                sx={{ overflow: useFullHeight ? 'visible' : (noScroll ? 'hidden' : 'auto') }}
                             >
                                 <PageContentContext.Provider
-                                    value={{ height: heightPageContent || heightPageContentCal }}
+                                    value={{ height: useFullHeight ? '100%' : (heightPageContent) }}
                                 >
                                     {children}
                                 </PageContentContext.Provider>
@@ -148,7 +149,6 @@ function PageComponent(props) {
                                     {footer}
                                 </Box>
                             )}
-                            
                         </Box>
 
                         {showFooterSystem && (

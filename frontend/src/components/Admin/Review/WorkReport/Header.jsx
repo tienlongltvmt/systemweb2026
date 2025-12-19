@@ -46,7 +46,11 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const sourceRowData = reportData?.sourceRowData;
             
             // Mã bảng - xử lý tăng số cuối cùng nếu là flow "Tạo mới kỳ sau"
-            let reportCode = detailData?.code || formData?.code || checkResponseData?.code || '';
+            let reportCode = detailData?.code 
+                || formData?.code 
+                || checkResponseData?.current_version_data?.code 
+                || checkResponseData?.code 
+                || '';
             
             if (isFromCreateNewPeriod && sourceRowData?.report_code) {
                 // Tách mã bảng theo dấu chấm: BCCN.2025.t1.43 -> ['BCCN', '2025', 't1', '43']
@@ -67,6 +71,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const reportPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.report_period)
                 || detailData?.report_period_id?.description 
                 || formData?.report_period_name 
+                || checkResponseData?.current_version_data?.report_period_id?.description
                 || checkResponseData?.report_period_name 
                 || '';
             setValue('reportPeriod', reportPeriodDesc, { shouldValidate: false });
@@ -74,6 +79,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const monthlyPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.monthly_period)
                 || detailData?.monthly_period_id?.description 
                 || formData?.monthly_period_name 
+                || checkResponseData?.current_version_data?.monthly_period_id?.description
                 || checkResponseData?.monthly_period_name 
                 || '';
             setValue('monthlyPeriod', monthlyPeriodDesc, { shouldValidate: false });
@@ -81,6 +87,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const yearlyPeriodDesc = (isFromCreateNewPeriod && sourceRowData?.yearly_period)
                 || detailData?.yearly_period_id?.description 
                 || (formData?.yearly_period_year ? `Năm ${formData.yearly_period_year}` : '')
+                || checkResponseData?.current_version_data?.yearly_period_id?.description
                 || (checkResponseData?.yearly_period_year ? `Năm ${checkResponseData.yearly_period_year}` : '')
                 || '';
             setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
@@ -88,7 +95,8 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             if (reportType === 'department') {
                 const departmentName = detailData?.department_id?.name 
                     || formData?.department_name 
-                    || checkResponseData?.department_name 
+                    || checkResponseData?.department_name
+                    || checkResponseData?.current_version_data?.department_id?.name
                     || '';
                 setValue('department', departmentName, { shouldValidate: false });
             }
@@ -103,7 +111,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             if (reportType === 'personal') {
                 const version = (isFromCreateNewPeriod && sourceRowData?.version_code)
                     || detailData?.kpi_assign_target_data?.version 
-                    || checkResponseData?.kpi_assign_target_data?.version 
+                    || checkResponseData?.current_version_data?.kpi_assign_target_data?.version
                     || '';
                 setValue('version', version, { shouldValidate: false });
             }

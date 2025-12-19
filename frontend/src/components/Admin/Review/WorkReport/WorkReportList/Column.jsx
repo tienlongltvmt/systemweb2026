@@ -38,6 +38,7 @@ export const columns = (
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+            const isUpgradeDisabled = row.state === 'reject' ? false : true;
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
@@ -56,10 +57,10 @@ export const columns = (
                     />
 
                     <ButtonIcon
-                        iconSvg={isDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
+                        iconSvg={isUpgradeDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
-                        isDisabled={isDisabled}
+                        isDisabled={isUpgradeDisabled}
                     />
 
                     <ButtonIcon
@@ -122,7 +123,12 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            return <Box>{row?.old_version_id?.version ?? ''}</Box>;
+            const oldVersion = row?.old_version_id?.version ?? '';
+            const currentVersion = row?.version ?? '';
+            const versionText = oldVersion && currentVersion 
+                ? `${oldVersion} - ${currentVersion}` 
+                : oldVersion || currentVersion || '';
+            return <Box>{versionText}</Box>;
         },
     },
 

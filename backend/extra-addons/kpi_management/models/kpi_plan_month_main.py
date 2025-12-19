@@ -31,18 +31,18 @@ class KpiPlanMonthMain(models.Model):
                                         ('cancel', _('Hủy'))],
                              default='draft',
                              compute='_compute_state',
-                             store=True,
+                             store=True, index=True,
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
     name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch', required=True)
+                                        string='Kỳ kế hoạch', index=True, required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
-    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
+    department_id = fields.Many2one('hr.department', 'Đơn vị', index=True, required=True)
     code = fields.Char(string='Mã', required=True)
     related_plan_ids = fields.Many2many('kpi.plan.month.main', 'child_plan_month_main_rel', 'parent_plan_id', 'child_plan_id', string='Kế hoạch đơn vị con')
 
@@ -345,8 +345,7 @@ class KpiPlanMonthMain(models.Model):
         monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
         if not monthly_period.exists():
             raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
@@ -1049,13 +1048,13 @@ class KpiPlanMonthMain(models.Model):
             if rec.parent_id:
                 parent = rec.parent_id
                 if parent.id not in data_group:
-                    parent_request_data = self._get_request_general_data(parent)
+                    parent_request_data = self._get_request_summary_data(parent)
                     parent_request_data['children'] = []
                     data_group[parent.id] = parent_request_data
-                data_group[parent.id]['children'].append(self._get_request_general_data(rec))
+                data_group[parent.id]['children'].append(self._get_request_summary_data(rec))
             else:
                 if rec.id not in data_group:
-                    request_data = self._get_request_general_data(rec)
+                    request_data = self._get_request_summary_data(rec)
                     request_data['children'] = []
                     data_group[rec.id] = request_data
         results = list(data_group.values())
@@ -1081,6 +1080,19 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def _get_request_summary_data(self, request):
+        create_uid = request.s_user_id if request.s_user_id else request.create_uid
+        if request.partner_department_id:
+            author_department_id = {
+                "id": request.partner_department_id.id or 0,
+                "name": request.partner_department_id.name or '',
+                "code": request.partner_department_id.code or '',
+            }
+        else:
+            author_department_id = {
+                "id": request.author_department_id.id or 0,
+                "name": request.author_department_id.name or '',
+                "code": request.author_department_id.code or '',
+            }
         return {
             'id': request.id,
             'name': request.name or '',
@@ -1097,6 +1109,7 @@ class KpiPlanMonthMain(models.Model):
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
                 'email': request.user_id.email or '',
+                'avatar': request.user_id.get_avatar_url(),
             },
             'service_id': {
                 'id': request.service_id.id or 0,
@@ -1117,11 +1130,36 @@ class KpiPlanMonthMain(models.Model):
             'deadline_date': request.deadline_date or '',
             'name_request': request.name_request or '',
             'default_impact': request.default_impact,
+            'actual_performance': request.actual_performance,
+            'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'bas_limit_time': request.get_bas_limit_time_format(),
             'project_id': {
                 'id': request.project_id.id or 0,
                 'name': request.project_id.name or '',
                 'code': request.project_id.code or '',
                 'name_sap': request.project_id.name_sap or '',
+            },
+            'number_of_artifacts': request.number_of_artifacts,
+            'document_type_id': {
+                'id': request.document_type_id.id or 0,
+                'name': request.document_type_id.name or '',
+            },
+            'counter_unit': {
+                'id': request.counter_unit_id.id or 0,
+                'name': request.counter_unit_id.name or '',
+                'code': request.counter_unit_id.code or ''
+            },
+            "author_department_id": author_department_id,
+            "request_create_uid": {
+                "id": create_uid.id,
+                "name": create_uid.name or '',
+                "avatar": create_uid.get_avatar_url(),
+                "login": create_uid.login,
+                "email": create_uid.email or '',
+                'user_department_id': {
+                    'id': create_uid.current_department_id.id,
+                    'name': create_uid.current_department_id.name,
+                    'code': create_uid.current_department_id.code or '',
+                }
             },
         }

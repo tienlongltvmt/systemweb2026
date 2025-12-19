@@ -963,6 +963,22 @@ const NewWorkComponent = (props) => {
         </div>
     );
 
+    const getType = (type) => {
+        switch (type) {
+            case PATH_ROUTE.newCreateProfile:
+                return 'cms';
+            case PATH_ROUTE.createBusiness:
+                return 'task';
+            case PATH_ROUTE.createServices:
+                return 'service_desk';
+            case PATH_ROUTE.createSubrequest:
+                return 'task';
+
+            default:
+                return '';
+        }
+    };
+
     const handleClickSave = async (params) => {
         // If user manually changed deadline, validate holiday before submit
         try {
@@ -998,6 +1014,33 @@ const NewWorkComponent = (props) => {
         if (params.isSaveTemplate) {
             if (!params.name_clone || params.name_clone.trim() === '') {
                 return toastFail('Chưa nhập tên biểu mẫu');
+            }
+            if (params.name_clone && params.name_clone.trim() !== '') {
+                try {
+                    const type = getType(
+                        location?.pathname.split('/')[2] === 'create-sub-request'
+                            ? PATH_ROUTE.createSubrequest
+                            : location?.pathname,
+                    );
+                    const payload = {
+                        data: {
+                            login: userInfo?.login || userInfoAruze?.login,
+                            params: { type },
+                        },
+                        key: 'request.template',
+                        method: 'get_list',
+                    };
+                    const response = await commonApi(payload);
+                    const templates = response?.data?.result?.DATA?.records || [];
+                    const isDuplicate = templates.some(temp => 
+                        temp.name === params.name_clone.trim()
+                    );
+                    if (isDuplicate) {
+                        return toastFail('Trùng tên biểu mẫu');
+                    }
+                } catch (error) {
+                    console.error('Error checking template name:', error);
+                }
             }
         }
         
@@ -1124,7 +1167,7 @@ const NewWorkComponent = (props) => {
         // Set breadcrumb for news list page
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
                 { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
             ])
@@ -1339,11 +1382,7 @@ const NewWorkComponent = (props) => {
                                                 label={t('don_vi_thuc_hien')}
                                                 placeholder={t('chon_don_vi_thuc_hien')}
                                                 name='assign_department_id'
-                                                error={_.get(
-                                                    errors,
-                                                    'assign_department_id',
-                                                    ''
-                                                )}
+                                                errors={errors}
                                                 filter_conditions={{
                                                     service_ids: watch('service_id')?.id,
                                                     user_id: watch().user_id?.id,
@@ -1369,7 +1408,7 @@ const NewWorkComponent = (props) => {
                                                 label={t('nguoi_thuc_hien')}
                                                 placeholder={t('chon_nguoi_thuc_hien')}
                                                 name='user_id'
-                                                error={_.get(errors, 'user_id', '')}
+                                                errors={errors}
                                                 value={userID ?? null}
                                                 filter_conditions={{
                                                     department_id: watch('assign_department_id')?.id
@@ -1610,6 +1649,7 @@ const NewWorkComponent = (props) => {
                                                     value={getValues('s_user_id')}
                                                     error={_.get(errors, 's_user_id', '')}
                                                     labelMarginBottom={12}
+                                                    disabled={!watch('partner_department_id')?.id}
                                                     params={{
                                                         partner_department_id: watch('partner_department_id'),
                                                     }}
@@ -1619,16 +1659,19 @@ const NewWorkComponent = (props) => {
                                                             const records = response?.data?.result?.DATA?.list_user || [];
                                                             return convertDataList(records);
                                                         },
-                                                        buildParams: (page, limit, search) => ({
-                                                            login: userInfoAruze.login,
-                                                            params:{
-                                                                limit,
-                                                                page,
-                                                                partner_department_id: getValues('partner_department_id')?.id,
-                                                                ...(search ? { keyword: search } : {}),
-                                                            }
-                                                            
-                                                        }),
+                                                        buildParams: (page, limit, search) => {
+                                                            const partnerDeptId = getValues('partner_department_id')?.id;
+                                                            if (!partnerDeptId) return null;
+                                                            return {
+                                                                login: userInfoAruze.login,
+                                                                params: {
+                                                                    limit,
+                                                                    page,
+                                                                    partner_department_id: partnerDeptId,
+                                                                    ...(search ? { keyword: search } : {}),
+                                                                }
+                                                            };
+                                                        },
                                                         errorMessage: 'Đã có lỗi khi lấy danh sách người chủ trì'
                                                     }}
                                                 />
@@ -1808,6 +1851,7 @@ const NewWorkComponent = (props) => {
                         isSaveTemplate={isSaveTemplate}
                         handleCancelWork={handleCancelWork}
                         handleSaveTemplate={handleSaveTemplate}
+                        isCreateFrequence={isCreateFrequence}
                     />
                 </Grid>
             </Box>

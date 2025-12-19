@@ -17,7 +17,7 @@ class KPIAssignMonthMain(models.Model):
     _description = 'Bảng giao KPI'
 
     kpi_plan_id = fields.Many2one(
-        'kpi.plan.month.main', 'Kế hoạch tháng')
+        'kpi.plan.month.main', 'Kế hoạch tháng', index=True)
     old_version_id = fields.Many2one('kpi.assign.month.main', 'Phiên bản cũ')
     version = fields.Char(string='Version', required=True)
     state = fields.Selection(selection=[('draft', _('Đang soạn thảo')),
@@ -42,14 +42,14 @@ class KPIAssignMonthMain(models.Model):
         string=_('Loại bảng giao'))
     name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch', required=True)
+                                        string='Kỳ kế hoạch', index=True, required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                        string='Kỳ năm',
                                        related='monthly_period_id.yearly_period_id',
                                        store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
-    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
+    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True, index=True)
     code = fields.Char(string='Mã', required=True)
     related_assign_ids = fields.Many2many('kpi.assign.month.main',
                                           'child_assign_month_main_rel',
@@ -100,8 +100,7 @@ class KPIAssignMonthMain(models.Model):
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel', 'refuse']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')

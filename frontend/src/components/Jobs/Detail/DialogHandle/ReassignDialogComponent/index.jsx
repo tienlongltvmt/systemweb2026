@@ -112,8 +112,6 @@ const ReassignDialogComponent = (props) => {
             setIsUserCleared(true);
             setValue('user_id', null);
             setUserId(null);
-            setValue('assign_department', null);
-            setDepartmentId(null);
             setSearchKey('');
         }
     };

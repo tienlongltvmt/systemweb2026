@@ -468,6 +468,7 @@ function CreateBusiness(props) {
 
     };
     useEffect(() => {
+        categoryActionCreators.resetCategory();
         handleRefreshData();
     }, []);
 
@@ -551,7 +552,6 @@ function CreateBusiness(props) {
     const statusConfig = useSelector((state) => state.config.status);
     // const listService = listConfig?.list_service || [];
     const listTheme = useSelector((state) => state.theme.dataListTheme);
-    const listCategory = useSelector((state) => state.category.dataListCategory);
     const listAssignDepartment = useSelector((state) => state.department.dataAssignDepartmentInfo);
     const assignRuleDepartment = useSelector((state) => state.department.dataAssignRuleDepartment);
     const dataUserAssign = useSelector((state) => state.department.dataUserAssign);
@@ -619,19 +619,30 @@ function CreateBusiness(props) {
     const handleChangeTheme = (event) => {
         setListAttribute([]);
         setDataSubTask([]);
+        setCategoryId(null);
         departmentActionCreators.resetAssignDepartment();
         departmentActionCreators.resetUserDepartment();
         userActionCreators.resetAssignUser();
         const typeId = event?.value;
         setTypeIdId(typeId);
-        categoryActionCreators.getListCategory({
-            login: userInfoAruze?.login,
-            type_id: Number(typeId),
-            type_menu: 'task',
-            limit: 100,
-            page: 1,
-        });
     };
+
+    useEffect(() => {
+        if (typeId) {
+            categoryActionCreators.getListCategory(
+                {
+                    login: userInfoAruze?.login,
+                    type_id: Number(typeId),
+                    type_menu: 'task',
+                    limit: 100,
+                    page: 1,
+                });
+        }
+    }, [typeId]);
+
+    const listCategoryFromStore = useSelector((state) => state.category.dataListCategory);
+    const listCategory = typeId ? listCategoryFromStore : [];
+
     const handleChangeAssignDepartment = (event, userValue) => {
         const assignDepartmentValue = event?.value;
         setAssignDepartment(assignDepartmentValue);

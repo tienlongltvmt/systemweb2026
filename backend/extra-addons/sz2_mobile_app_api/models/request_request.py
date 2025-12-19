@@ -319,11 +319,12 @@ class RequestRequest(models.Model):
                 if parent_request.parent_id.is_private_workflow:
                     vals.update(is_private=True)
 
-            if parent_request._is_single_request():
-                vals.update(
-                    parent_id=False,
-                    inverse_additional_request_id=parent_request.id
-                )
+            # comment de fix bug SUAP-2136
+            # if parent_request._is_single_request():
+            #     vals.update(
+            #         parent_id=False,
+            #         inverse_additional_request_id=parent_request.id
+            #     )
 
         return vals
 

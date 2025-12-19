@@ -31,6 +31,7 @@ export default function CreateKPI() {
     const zoneLeftRef = useRef(null);
     const dragContainerRef = useRef(null);
     const isResizingRef = useRef(false);
+    const openOverviewFromStateRef = useRef(false);
     const [objectivesData, setObjectivesData] = useState([]);
     const [kpiList, setKpiList] = useState([]);
     const [searchText, setSearchText] = useState('');
@@ -325,6 +326,7 @@ export default function CreateKPI() {
     useEffect(() => {
         if (location.state?.openOverview) {
             setIsOverview(true);
+            openOverviewFromStateRef.current = true;
             const { openOverview, ...restState } = location.state;
             history.replace({
                 pathname: location.pathname,
@@ -334,6 +336,14 @@ export default function CreateKPI() {
             });
         }
     }, [history, location]);
+
+    const handleCloseOverview = () => {
+        setIsOverview(false);
+        if (openOverviewFromStateRef.current) {
+            openOverviewFromStateRef.current = false;
+            history.goBack();
+        }
+    };
 
     // Đồng bộ dữ liệu nhập ở ZoneLeft vào objectivesData để Overview hiển thị
     const updateObjectivesDataWithFormValues = (formValues = []) => {
@@ -576,8 +586,18 @@ export default function CreateKPI() {
                 const result = res?.data?.result;
                 if (result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp bảng giao thành công');
+                    const savedId = assignId || result?.DATA?.record?.id;
                     if (!assignId && result?.DATA?.record?.id) {
                         setCreatedAssignId(result?.DATA?.record?.id);
+                    }
+                    // Redirect về màn xem chi tiết sau khi lưu thành công
+                    if (savedId) {
+                        history.push({
+                            pathname: `${PATH_ROUTE.createKPI}/${savedId}`,
+                            state: {
+                                componentType: COMPONENT_TYPE.VIEW_DETAIL,
+                            },
+                        });
                     }
                 } else {
                     toastFail(result?.MESSAGE || 'Đã có lỗi khi lưu nháp bảng giao');
@@ -1000,9 +1020,7 @@ export default function CreateKPI() {
             </Box>
             <OverviewAssign 
                 open={isOverview} 
-                onClose={() => 
-                    setIsOverview(false)
-                }
+                onClose={handleCloseOverview}
                 objectivesData={objectivesData}
             />
         </MainLayout>

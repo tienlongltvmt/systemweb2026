@@ -27,7 +27,7 @@ import {
     getYearlyPeriodList,
     getMonthlyPeriodList,
     resetRequestAssignDetail,
-    updateLatestKpiEmployee,
+    updateLatestKpiEmployee, getRequestAssignDetail,
 } from '@services/actions/requestAssign';
 import { getYearMonthFromPlanning } from '@components/Admin/Review/helper';
 import { icons } from '@assets/index';
@@ -109,7 +109,7 @@ export default function RequestAssignList() {
         setOpenSelectYearModal(false);
     };
 
-    const handleCreate = (paramData, isUpgrade = false, versionData = null) => {
+    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = []) => {
         const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
@@ -143,8 +143,8 @@ export default function RequestAssignList() {
                             kpi_employee_id: paramData.kpi_employee_id,
                             kpi_plan_id: paramData.kpi_plan_id,
                             department_id: paramData.department_id,
-                            items: [],
-                            reassign_data: [],
+                            items: itemList,
+                            reassign_data: userList,
                         },
                     },
                 },
@@ -575,19 +575,43 @@ export default function RequestAssignList() {
 
             switch (caseCheck) {
                 case 2: {
-                    const paramData = {
-                        monthly_period_id,
-                        yearly_period_id,
-                        department_id,
-                        department_name,
-                        department_code,
-                        yearly_period_year,
-                        yearly_period_description,
-                        monthly_period_description,
-                        kpi_plan_id: responseData.kpi_plan_id,
-                        kpi_employee_id: responseData.kpi_employee_id,
+                    const getDetailCallback = (response) => {
+                        const itemList = response?.items.map((item) => {
+                            return {
+                                item_id: item?.id,
+                                kpi_id: item?.kpi_id?.id,
+                                report_period_id: item?.report_period_id?.id,
+                                objective_month_item_id: item?.objective_month_item_id?.id,
+                                request_id: item?.request_id?.id
+                            };
+                        });
+
+                        const userList = response?.items.map((item) => {
+                            return {
+                                request_id: item?.request_id?.id,
+                                user_id: item?.request_id?.user_id?.id
+                            };
+                        });
+
+                        const paramData = {
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        };
+                        handleCreate(paramData, true, responseData.current_version_data?.version, itemList, userList);
                     };
-                    handleCreate(paramData, true, responseData.current_version_data?.version);
+
+                    dispatch(getRequestAssignDetail({
+                        login: userInfo?.login,
+                        id: event?.id,
+                    }, getDetailCallback));
                     break;
                 }
                 default:

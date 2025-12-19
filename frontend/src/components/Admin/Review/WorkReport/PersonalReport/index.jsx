@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -40,9 +40,17 @@ const TABLE_HEADERS = [
     { 
         key: 'deadline',
         label: 'Deadline', 
-        width: '170px',
+        width: '183px',
         align: 'left',
         dataKey: 'deadline',
+        hasInput: false
+    },
+    {
+        key: 'complete_date',
+        label: 'Ngày hoàn thành thực tế',
+        width: '183px',
+        align: 'left',
+        dataKey: 'complete_date',
         hasInput: false
     },
     { 
@@ -68,6 +76,7 @@ const TABLE_HEADERS = [
         align: 'center',
         dataKey: 'estimatedTime',
         hasInput: false,
+        marginLeft: '-15px'
     },
     { 
         key: 'actual',
@@ -187,6 +196,7 @@ export default function PersonalReport() {
                     name: request?.name_request,
                     code: request?.name,
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -256,6 +266,7 @@ export default function PersonalReport() {
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
                     deadline: formatDeadline(request?.deadline_date),
+                    complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
@@ -431,7 +442,7 @@ export default function PersonalReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.pathname, location.state, history]);
+    }, [dispatch, location.pathname, location.state, history])
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
         // Giữ lại sourceRowData nếu có từ location.state
@@ -776,6 +787,7 @@ export default function PersonalReport() {
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
+        console.log(type, 'log1');
         hideConfirmModal();
 
         try {
@@ -798,12 +810,13 @@ export default function PersonalReport() {
     const handleSubmit = async () => {
         try {
             setLoading(true);
-            const isFromEdit = location.state?.isFromEdit;
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
 
-            if (isFromEdit) {
-                // Edit mode - gọi API update với submit = true
-                const params = buildUpdateReportParams(true);
-                const response = await updateReportApi(params);
+            if (!reportId) {
+                // Chưa có reportId -> gọi createReportApi với submit = true
+                const params = buildCreateReportParams(true);
+                const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -813,9 +826,13 @@ export default function PersonalReport() {
                     toastFail(errorMessage);
                 }
             } else {
-                // Create mode - gọi API create với submit = true
-                const params = buildCreateReportParams(true);
-                const response = await createReportApi(params);
+                // Đã có reportId -> gọi submitReportApi
+                const params = {
+                    login: userInfo.login,
+                    id: Number(reportId)
+                };
+
+                const response = await submitReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Gửi duyệt thành công');
@@ -873,8 +890,14 @@ export default function PersonalReport() {
             || {};
 
         // Lấy thông tin nhân viên
-        const employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
-
+        let employeeName = '';
+        if (location.state?.isFromCreateNewPeriod) {
+            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            employeeName = sourceData?.employee_name || '';
+        } else {
+            employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
+        }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
 
@@ -903,8 +926,51 @@ export default function PersonalReport() {
         || new Date().getFullYear().toString();
 
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        const lastTwoDigitMonthlyCode = monthlyPeriod?.toString().slice(-2).padStart(2, '0');
-        const lastTwoDigitReportCode = reportPeriodInfo?.toString().slice(-2).padStart(2, '0');
+        // Lấy monthlyPeriod code: ưu tiên từ checkResponseData, sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
+        let monthlyPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.monthly_period_id?.code) {
+            monthlyPeriodCode = reportData.checkResponseData.monthly_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!monthlyPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.monthly_period_id?.code) {
+                monthlyPeriodCode = sourceData.monthly_period_id.code;
+            } else if (sourceData?.monthly_period) {
+                // Parse từ description: "[t1] - Tháng 1" -> "t1"
+                const match = sourceData.monthly_period.match(/\[([^\]]+)\]/);
+                monthlyPeriodCode = match ? match[1] : sourceData.monthly_period;
+            }
+        }
+        // Ưu tiên 3: Từ monthlyPeriod object
+        if (!monthlyPeriodCode && monthlyPeriod?.code) {
+            monthlyPeriodCode = monthlyPeriod.code;
+        }
+        const lastTwoDigitMonthlyCode = monthlyPeriodCode ? monthlyPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
+        // Lấy reportPeriod code tương tự
+        let reportPeriodCode = '';
+        // Ưu tiên 1: Từ checkResponseData (từ API response)
+        if (reportData?.checkResponseData?.report_period_id?.code) {
+            reportPeriodCode = reportData.checkResponseData.report_period_id.code;
+        }
+        // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
+        if (!reportPeriodCode && location.state?.isFromCreateNewPeriod) {
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            if (sourceData?.report_period_id?.code) {
+                reportPeriodCode = sourceData.report_period_id.code;
+            } else if (sourceData?.report_period) {
+                const match = sourceData.report_period.match(/\[([^\]]+)\]/);
+                reportPeriodCode = match ? match[1] : sourceData.report_period;
+            }
+        }
+        // Ưu tiên 3: Từ reportPeriodInfo object
+        if (!reportPeriodCode && reportPeriodInfo?.code) {
+            reportPeriodCode = reportPeriodInfo.code;
+        }
+        const lastTwoDigitReportCode = reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00';
+        
         const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
 
@@ -1104,6 +1170,7 @@ export default function PersonalReport() {
         { className: 'summary-label', content: 'Tổng định mức' },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
+        { className: 'summary-complete', content: null },
         { className: 'summary-progress', content: null },
         { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
         { className: 'summary-actual', content: calculateTotalTime('actualTime') },
@@ -1237,11 +1304,11 @@ export default function PersonalReport() {
                                         className={`btn-edit ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleEdit}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                            padding: '8px 28px',
                                             borderRadius: '50px',
                                             border: '1px solid #005FAF',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#005FAF',
                                         }}
@@ -1258,11 +1325,11 @@ export default function PersonalReport() {
                                         className={`btn-delete ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleDeleteWithConfirm}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            padding: '8px 16px',
                                             borderRadius: '50px',
                                             border: '1px solid #EE0000',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#EE0000',
                                         }}

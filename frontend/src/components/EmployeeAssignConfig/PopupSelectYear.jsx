@@ -238,6 +238,15 @@ export default function PopupSelectYear(props) {
                 if (yearlyPeriodId) {
                     queryParams.append('yearly_period_id', String(yearlyPeriodId));
                 }
+
+                const planCode = plan?.data?.code || '';
+                const termCode = term?.data?.code || '';
+                if (planCode) {
+                    queryParams.append('plan_code', planCode);
+                }
+                if (termCode) {
+                    queryParams.append('term_code', termCode);
+                }
                 
                 // Đóng popup
                 handleCloseDialog();
@@ -394,8 +403,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmEditDraft();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmEditDraft();
@@ -434,8 +441,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmNewVersion();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={async () => {
                     setOpenConfirmNewVersion();
@@ -482,6 +487,16 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
                         
+                        // Thêm plan_code và term_code để generate version code
+                        const planCode = savedFormData.plan?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
+                        }
+                        
                         // Đóng popup chính
                         handleCloseDialog();
                         // Redirect đến màn tạo mới với các query params
@@ -504,8 +519,6 @@ export default function PopupSelectYear(props) {
                     setOpenConfirmInProgressAssign();
                     setSavedApiData(null);
                     setSavedFormData(null);
-                    // Đóng popup chính và quay lại màn danh sách
-                    handleCloseDialog();
                 }}
                 onConfirm={() => {
                     setOpenConfirmInProgressAssign();
@@ -540,6 +553,15 @@ export default function PopupSelectYear(props) {
                         }
                         if (yearlyPeriodId) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                        }
+
+                        const planCode = savedFormData.term?.data?.code || '';
+                        const termCode = savedFormData.term?.data?.code || '';
+                        if (planCode) {
+                            queryParams.append('plan_code', planCode);
+                        }
+                        if (termCode) {
+                            queryParams.append('term_code', termCode);
                         }
                         
                         // Đóng popup chính

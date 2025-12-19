@@ -200,10 +200,10 @@ const HeaderDetail = (props) => {
 
                 {/*  */}
                 <Button
-                  variant='outline'
-                  onClick={handleUpdateProgress}
-                  >
-                  Cập nhật tiến độ
+                    variant='outline'
+                    onClick={handleUpdateProgress}
+                >
+                    Cập nhật tiến độ
                 </Button>
             </Box>
         </Grid>

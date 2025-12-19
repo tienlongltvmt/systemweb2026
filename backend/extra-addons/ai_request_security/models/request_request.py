@@ -61,6 +61,13 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
 
@@ -159,6 +166,13 @@ workflow_request = {
                 'required': [
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
                     'request._is_allow_adjust()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -574,6 +588,13 @@ non_workflow_request = {
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
         'doing': {
@@ -688,6 +709,13 @@ non_workflow_request = {
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
+            }
         },
         'waiting_done': {
             'confirm_done': {
@@ -859,8 +887,16 @@ non_workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
+
         'cancelled': {
         }
     },
@@ -872,9 +908,9 @@ task_or_service_desk_root_request = {
         'start': {
             'start_request_receipt': {
                 'key': 'start_request_receipt',
-                'label': 'Bat dau thuc hien',
+                'label': 'Tiếp nhận',
                 'required': [
-                    'request._is_create_uid()'
+                    'request._is_assign_user()'
                 ]
             },
             'adjust_sla': {
@@ -891,6 +927,32 @@ task_or_service_desk_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'action_refuse': {
+                'key': 'action_refuse',
+                'label': 'Tu choi',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': []
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
+                ]
             }
         },
         'doing': {
@@ -898,10 +960,32 @@ task_or_service_desk_root_request = {
                 'key': 'action_cancel',
                 'label': 'Huy',
                 'required': [
-                    'request._is_create_uid()',
+                    'request._is_assign_user()',
                     'request.check_cancellable()'
                 ]
 
+            },
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Thuc hien',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reject': {
+                'key': 'action_reject',
+                'label': 'Tra lai',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '((self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
             },
             'add_request': {
                 'key': 'add_request',
@@ -924,6 +1008,27 @@ task_or_service_desk_root_request = {
                 ]
             }
         },
+        'waiting_done': {
+            'confirm_done': {
+                'key': 'confirm_done',
+                'label': 'Xac nhan hoan thanh',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'reject_done': {
+                'key': 'reject_done',
+                'label': 'Tu choi xac nhan',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Them cong viec',
+                'required': []
+            }
+        },
         'closed': {
             'department_reviews': {
                 'key': 'department_reviews',
@@ -932,11 +1037,62 @@ task_or_service_desk_root_request = {
                     'request.is_rating_department()'
                 ]
             },
+            'personal_reviews': {
+                'key': 'personal_reviews',
+                'label': 'Danh gia',
+                'required': [
+                    'request.is_rating_personal()'
+                ]
+            },
             'invite_rating': {
                 'key': 'invite_rating',
                 'label': 'Moi danh gia',
                 'required': [
                     'request._is_create_uid()'
+                ]
+            }
+        },
+        'refuse_done': {
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Thuc hien',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reject': {
+                'key': 'action_reject',
+                'label': 'Tra lai',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Them cong viec',
+                'required': []
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phan cong lai',
+                'required': [
+                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
+            },
+            'adjust_sla': {
+                'key': 'adjust_sla',
+                'label': 'Điều chỉnh SLA',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
+                    'request._is_allow_adjust()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -1197,27 +1353,29 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            if button_key == 'update_progress' and self.status not in ('started', 'doing'):
-                continue
+                # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
 
-            only_doing = (
-                'action_refuse_request_request',  # Từ chối duyệt
-                'action_approved_request_request',  # Duyệt tờ trình
-                'approved_request_request',  # Đồng ý
-                'flag_reject',  # Từ chối
-            )
-
-            # Nhóm duyệt/từ chối: chỉ hiển thị ở trạng thái Đang thực hiện
-            if button_key in only_doing and self.status != 'doing':
-                continue
             button_config = request_type_config.get(button_key)
 
             if not button_config:
                 # filter_buttons.append(button)
                 continue
+
+            # only_doing = (
+            #     'action_refuse_request_request',  # Từ chối duyệt
+            #     'action_approved_request_request',  # Duyệt tờ trình
+            #     'approved_request_request',  # Đồng ý
+            #     'flag_reject',  # Từ chối
+            # )
+            #
+            # # CHỈ hiển thị ở trạng thái Đang thực hiện
+            # if button_key in only_doing and self.status != 'doing':
+            #     continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':

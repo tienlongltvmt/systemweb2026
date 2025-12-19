@@ -1,4 +1,4 @@
-import CustomizedTable from '@commons/CustomizedTable';
+import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import React, { useMemo } from 'react';
 import { convertDateStringToLocal } from '@constants/shared';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -251,7 +251,8 @@ const TableMapping = props => {
     }, [dataSource, filterWork]);
 
     return (
-            <CustomizedTable 
+            <CustomizedGroupTable 
+                defaultCollapse
                 columns={columns}
                 dataSource={dataSource}
                 isHasCheckbox={isHasCheckbox}
@@ -261,9 +262,20 @@ const TableMapping = props => {
                 order={order}
                 orderBy={orderBy} 
                 setOrderBy={setOrderBy}
-                isLoading={isLoading}
                 checkboxHeaderWidth="56px"
                 checkboxHeaderAlign="center"
+                checkboxCellWidth="56px"
+                checkboxCellAlign="center"
+                checkboxHeaderStyle={{ padding: '0' }}
+                checkboxCellStyle={{ padding: '0' }}
+                {...(Array.isArray(dataSource) &&
+                    dataSource.length > 0 && {
+                    styleScrollX: {
+                        overflowX: 'auto',
+                        overflowY: 'auto',
+                        xl: { overflowX: 'auto' },
+                    },
+                })}
             />
     );
 };

@@ -115,8 +115,7 @@ class KPIAssignTargetMonthMain(models.Model):
         """
         if not department_id or not monthly_period_id:
             raise ValidationError('Thiếu dữ liệu đơn vị hoặc Kỳ kế hoạch!')
-        exist_record = self.search([('state', 'not in', ['cancel']),
-                                    ('department_id', '=', department_id),
+        exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
@@ -198,14 +197,17 @@ class KPIAssignTargetMonthMain(models.Model):
                             employee_assign_data[
                                 employee_assign_item.objective_month_item_id.id].append(
                                 employee_assign_item.employee_id.user_id.id)
+            items_to_delete = []
             for item in self.item_ids:
                 if item.objective_month_item_id.id not in employee_assign_data:
-                    item.unlink()
+                    items_to_delete.append(item.id)
                 else:
                     if item.request_id and item.request_id.user_id and item.request_id.user_id.id not in \
                             employee_assign_data[
                                 item.objective_month_item_id.id]:
-                        item.unlink()
+                        items_to_delete.append(item.id)
+            if len(items_to_delete) > 0:
+                self.env['kpi.assign.target.month.item'].search([('id', 'in', items_to_delete)]).unlink()
         return self.get_detail()
 
     def prepare_record_general_data(self, record):
@@ -234,6 +236,8 @@ class KPIAssignTargetMonthMain(models.Model):
         plan.item_ids.mapped('objective_month_item_id')
         for item in plan.item_ids:
             plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
             plan_request_obj_month_item_rel[
                 item.request_id.id] = item.objective_month_item_id.id
             if item.objective_month_item_id.id not in plan_obj_month_item_data:
@@ -365,7 +369,11 @@ class KPIAssignTargetMonthMain(models.Model):
              ('working_hours_type', '=', employee.working_hours_type)], limit=1)
         if emp_workhours_standard_config:
             emp_workhours_standard = emp_workhours_standard_config.working_standard
-        plan_request_ids = self.kpi_plan_id.item_ids.request_id.ids
+        plan_request_ids = []
+        for plan_request in self.kpi_plan_id.item_ids.request_id:
+            plan_request_ids.append(plan_request.id)
+            if plan_request.parent_id:
+                plan_request_ids.append(plan_request.parent_id.id)
         domain = [('user_id', '=', employee.user_id.id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
@@ -383,6 +391,8 @@ class KPIAssignTargetMonthMain(models.Model):
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
         for request in employee_requests:
+            if request.child_ids: # không tính định mức công việc cha
+                continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
