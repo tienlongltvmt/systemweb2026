@@ -878,8 +878,18 @@ export default function DetailReview() {
     const handelConfirm = () => {
         if (id) {
             const confirmCallback = () => {
-                if (history) {
-                    history.push(PATH_ROUTE.requestAssignConfig);
+                if (history && id) {
+                    // Sau khi xác nhận thành công, redirect về màn xem chi tiết
+                    history.push({
+                        pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                        search: '?mode=detail',
+                        state: {
+                            componentType: COMPONENT_TYPE.DETAIL,
+                            departmentInfo: reqAssignData?.departmentInfo,
+                            kpi_plan_id: reqAssignData?.kpi_plan_id,
+                            kpi_employee_id: reqAssignData?.kpi_employee_id,
+                        }
+                    });
                 }
             };
 
@@ -1377,7 +1387,7 @@ export default function DetailReview() {
                                     }}
                                 >
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
-                                        Tỷ lệ % giao định mức
+                                        Tỷ lệ % giao định mức 111
                                     </Box>
                                     <Box
                                         style={{
@@ -1470,7 +1480,7 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức 111</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
                                 {totalSummaryData.totalPercentage.toFixed(2)}%
                             </Box>
