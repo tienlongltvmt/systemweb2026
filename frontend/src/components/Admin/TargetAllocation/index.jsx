@@ -279,17 +279,12 @@ export default function TargetAllocation() {
     }, [id, employeeAssignDetail, employeeListData, kpiListData]);
 
     const generateVersionCode = (planCode, termCode, existingVersion = '') => {
-        // Mã phiên bản: BG.[2 ký tự cuối ID Kỳ kế hoạch] [Kỳ năm].[YY]
-        // Ví dụ: BG.012025.01; BG.012025.02
         if (!planCode || !termCode) return '';
 
-        // Lấy 2 ký tự cuối của plan code (ví dụ: "2030.00.01" -> "01")
         const planLastTwo = planCode.slice(-2);
-        
-        // Tạo prefix: BG.[planLastTwo][termCode]
-        const prefix = `BG.${planLastTwo}${termCode}`;
-        
-        // Nếu có existingVersion và cùng prefix, tăng YY lên
+
+        const prefix = `CT.${termCode}.${planLastTwo}`;
+
         if (existingVersion && existingVersion.startsWith(prefix)) {
             const parts = existingVersion.split('.');
             const lastPart = parts[parts.length - 1];
@@ -400,7 +395,13 @@ export default function TargetAllocation() {
         }
 
         if (id) {
-            return employeeAssignDetail?.version || '';
+            const yearlyCode = employeeAssignDetail?.yearly_period_id?.code || '';
+            const monthlyCode = employeeAssignDetail?.monthly_period_id?.code || '';
+            const lastTwoDigits = monthlyCode.slice(-2);
+            const versionPrefix = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : '';
+            const versionParts = employeeAssignDetail?.version?.split('.') || [];
+            const versionNumber = versionParts[versionParts.length - 1] || '01';
+            return versionPrefix ? `${versionPrefix}.${versionNumber}` : (employeeAssignDetail?.version || '');
         }
 
         const planCode = searchParams.get('plan_code') || '';
