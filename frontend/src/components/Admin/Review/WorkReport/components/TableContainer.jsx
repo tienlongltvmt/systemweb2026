@@ -27,6 +27,7 @@ const TableContainer = ({
                     {summary.map((item, idx) => {
                         const width = headers[idx]?.width;
                         const header = headers[idx];
+                        const useClamp = header?.useClamp !== false;
                         
                         // Áp dụng format thời gian cho các cột thời gian trong summary
                         let displayContent = item.content;
@@ -39,7 +40,7 @@ const TableContainer = ({
                                 key={idx} 
                                 className={item.className}
                                 style={{
-                                    width: width ? generateClamp(parseInt(width)) : 'auto',
+                                    width: width ? (useClamp ? generateClamp(parseInt(width)) : width) : 'auto',
                                     flexShrink: 0,
                                     flexGrow: 0,
                                     boxSizing: 'border-box',
