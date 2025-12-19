@@ -62,13 +62,6 @@ cms_root_request = {
                     'request._is_create_uid()'
                 ]
             },
-            #     'update_progress': {
-            #         'key': 'update_progress',
-            #         'label': 'Cập nhật tiến độ',
-            #         'required': [
-            #             'request.status in ["started", "doing", "refuse_done"]',
-            #         ]
-            #     }
         },
 
         'closed': {
@@ -413,12 +406,6 @@ workflow_request = {
                     'request.parent_id.is_private_workflow'
                 ]
             },
-            # 'update_progress': {
-            #     'key': 'update_progress',
-            #     'label': 'Cập nhật tiến độ',
-            #     'required': [
-            #     ]
-            # },
             'action_make_private': {
                 'key': 'action_make_private',
                 'label': 'Riêng tư',
@@ -606,7 +593,7 @@ non_workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    # 'request.status in ["started", "doing", "refuse_done"]',
+                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -960,13 +947,6 @@ task_or_service_desk_root_request = {
                 'label': 'Thêm công việc',
                 'required': []
             },
-            # 'update_progress': {
-            #     'key': 'update_progress',
-            #     'label': 'Cập nhật tiến độ',
-            #     'required': [
-            #         # 'request.status in ["started", "doing", "refuse_done"]',
-            #     ]
-            # }
         },
         'doing': {
             'action_cancel': {
@@ -1101,12 +1081,6 @@ task_or_service_desk_root_request = {
                     'request._is_allow_adjust()'
                 ]
             },
-            # 'update_progress': {
-            #     'key': 'update_progress',
-            #     'label': 'Cập nhật tiến độ',
-            #     'required': [
-            #     ]
-            # }
         },
         'cancelled': {
         },
