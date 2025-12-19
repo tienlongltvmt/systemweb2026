@@ -9,7 +9,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -1048,6 +1048,8 @@ export default function DepartmentReport() {
         try {
             setLoading(true);
             const isFromEdit = location.state?.isFromEdit;
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+            const userInfo = getUserInfoAruze();
 
             if (isFromEdit) {
                 // Edit mode - gọi API update với submit = true
@@ -1062,16 +1064,34 @@ export default function DepartmentReport() {
                     toastFail(errorMessage);
                 }
             } else {
-                // Create mode - gọi API create với submit = true
-                const params = buildCreateReportParams(true);
-                const response = await createReportApi(params);
+                if (reportId) {
+                    // Đã có reportId -> gọi submitReportApi
+                    const params = {
+                        login: userInfo.login,
+                        id: Number(reportId)
+                    };
 
-                if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Gửi duyệt thành công');
-                    history.push('/request/work-report-list');
+                    const response = await submitReportApi(params);
+
+                    if (response?.data?.result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Gửi duyệt thành công');
+                        history.push('/request/work-report-list');
+                    } else {
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                        toastFail(errorMessage);
+                    }
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
-                    toastFail(errorMessage);
+                    // Create mode - gọi API create với submit = true
+                    const params = buildCreateReportParams(true);
+                    const response = await createReportApi(params);
+
+                    if (response?.data?.result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Gửi duyệt thành công');
+                        history.push('/request/work-report-list');
+                    } else {
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                        toastFail(errorMessage);
+                    }
                 }
             }
         } catch (error) {
