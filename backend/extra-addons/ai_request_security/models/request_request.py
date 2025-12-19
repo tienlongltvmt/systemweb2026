@@ -165,7 +165,7 @@ workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -304,7 +304,7 @@ workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -413,6 +413,13 @@ workflow_request = {
                     'not request.is_private',
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_approved_request_request': {
@@ -593,7 +600,7 @@ non_workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -713,7 +720,7 @@ non_workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -744,6 +751,13 @@ non_workflow_request = {
                     'request.is_private',
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_make_private': {
@@ -778,6 +792,13 @@ non_workflow_request = {
                     'request.is_private',
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+
                 ]
             },
             'action_make_private': {
@@ -892,7 +913,7 @@ non_workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
         },
