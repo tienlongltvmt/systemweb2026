@@ -465,7 +465,11 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.completionRate}</Typography>;
+                if (isParent) return null;
+                if (row.completionRate === null || row.completionRate === undefined) return <Typography style={{ fontSize: 14 }}></Typography>;
+                const num = Number(row.completionRate);
+                const truncated = Math.floor(num * 100) / 100;
+                return <Typography style={{ fontSize: 14 }}>{truncated % 1 === 0 ? truncated : truncated.toFixed(2)}</Typography>;
             }
         },
         {
