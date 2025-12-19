@@ -1,3 +1,10 @@
+@function generateClamp($value) {
+    $min: $value * 0.5;
+    $mid: calc(100vw * #{$value} / 1920);
+    $max: $value;
+    @return clamp(#{$min}px, #{$mid}, #{$max}px);
+}
+
 .tree-table-wrapper {
     width: 100%;
     min-width: max-content;
@@ -6,19 +13,20 @@
         display: flex;
         width: 100%;
         gap: 0;
-        padding:12px 20px;
+        padding: generateClamp(12) generateClamp(20);
         background: white;
-        font-size: 14px;
+        font-size: generateClamp(14);
+        //text-align: center;
         font-weight: 600;
         color: #151515;
-        position: sticky;
         top: 0;
+        z-index: 10;
         align-items: center;
         box-sizing: border-box;
         min-width: max-content;
 
         > div {
-            padding: 0 8px;
+            padding: 0 generateClamp(8);
             box-sizing: border-box;
 
             &:first-child {
@@ -32,12 +40,12 @@
     }
 
     .section-header {
-        padding:7px 20px;
+        padding: generateClamp(7) generateClamp(20);
         background: #F2F6FA;
         font-size: 16px;
         font-weight: 600;
         color: #151515;
-        margin-bottom: 8px;
+        margin-bottom: generateClamp(8);
         height: 36px;
         display: flex;
         align-items: center;
@@ -46,13 +54,13 @@
     }
 
     .milestone-group {
-        margin-bottom: 8px;
+        margin-bottom: generateClamp(8);
 
         .milestone-header {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 7.5px 20px;
+            gap: generateClamp(16);
+            padding: generateClamp(7.5) generateClamp(20);
             font-size: 14px;
             font-weight: 500;
             color: #151515;
@@ -72,7 +80,7 @@
             display: flex;
             width: 100%;
             gap: 0;
-            padding: 13px 20px;
+            padding: generateClamp(13) generateClamp(20);
             align-items: center;
             font-size: 14px;
             color: #151515;
@@ -87,7 +95,7 @@
             }
 
             > div {
-                padding: 0 8px;
+                padding: 0 generateClamp(8);
                 box-sizing: border-box;
 
                 &:first-child {
@@ -119,7 +127,7 @@
                 color: #005FAF;
                 font-weight: 500;
                 white-space: nowrap;
-                margin-right: 4px;
+                margin-right: generateClamp(4);
             }
         }
     }
@@ -144,7 +152,7 @@
 
     .task-input {
         width: 100%;
-        padding: 8px;
+        padding: generateClamp(8);
         border: 1px solid #E3E3E3;
         border-radius: 8px;
         font-size: 14px;

@@ -1034,6 +1034,7 @@ export const convertDirection = (value) => {
   const map = {
     negative: "Nghịch",
     positive: "Thuận",
+    qualitative: "Định tính",
   };
 
   return map[value] || "";

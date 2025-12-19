@@ -40,7 +40,7 @@ const TABLE_HEADERS = [
     { 
         key: 'deadline',
         label: 'Deadline', 
-        width: '170px',
+        width: '183px',
         align: 'left',
         dataKey: 'deadline',
         hasInput: false
@@ -1304,11 +1304,11 @@ export default function PersonalReport() {
                                         className={`btn-edit ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleEdit}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                            padding: '8px 28px',
                                             borderRadius: '50px',
                                             border: '1px solid #005FAF',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#005FAF',
                                         }}
@@ -1325,11 +1325,11 @@ export default function PersonalReport() {
                                         className={`btn-delete ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleDeleteWithConfirm}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            padding: '8px 16px',
                                             borderRadius: '50px',
                                             border: '1px solid #EE0000',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#EE0000',
                                         }}
