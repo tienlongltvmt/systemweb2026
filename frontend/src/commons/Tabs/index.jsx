@@ -31,7 +31,7 @@ export default function CustomizedTabs(props) {
                 '& .MuiTab-root': {
                     position: 'relative',
                     minWidth: 'unset',
-                    fontSize: '14px',
+                    fontSize: '20px',
                     height: '39px',
                     padding: '0',
                     margin: '0 16px',
@@ -60,9 +60,16 @@ export default function CustomizedTabs(props) {
                         marginRight: 0
                     }
                 },
-                '& .MuiTabScrollButton-root': {
-                    width: 20
-                }
+                // Ẩn nút scroll bên trái khi nó đang disabled (đang ở đầu danh sách tab)
+                '& .MuiTabScrollButton-root.Mui-disabled:first-of-type': {
+                    width: 0,
+                    opacity: 0,
+                    padding: 0,
+                    margin: 0,
+                },
+                '& .MuiTabScrollButton-root:last-of-type': {
+                    width: 20,
+                },
             }}
         >
             {labels.map((label) => {

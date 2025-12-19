@@ -14,7 +14,8 @@ const styleBoxStatus = {
 export default makeStyles((theme) => ({
     rootTitle: {
         display: 'flex',
-        flexDirection: 'column',
+        flexDirection: 'row',
+        alignItems: 'center',
         gap: '12px',
     },
     rootTitleEdit: {

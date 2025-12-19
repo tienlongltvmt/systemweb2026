@@ -281,7 +281,10 @@ export default function WorkReportList() {
                         report_type: reportType,
                         report_period_id: row.report_period_id?.id,
                         employee_id: row.employee_id?.id,
-                        department_id: row.department_id?.id
+                        department_id: row.department_id?.id,
+                        employee_name: row.employee_id?.name,
+                        report_period_start_date: row.report_period_id?.start_date,
+                        report_period_to_date: row.report_period_id?.to_date
                     };
 
                     const reportData = {

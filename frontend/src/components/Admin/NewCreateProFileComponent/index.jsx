@@ -1197,7 +1197,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}>
+                                <Box className={`root-title ${classes.rootTitle}`}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1370,7 +1370,6 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
-                                    style={{ marginTop: '10px' }}
                                 // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation
