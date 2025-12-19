@@ -31,18 +31,18 @@ class KpiPlanMonthMain(models.Model):
                                         ('cancel', _('Hủy'))],
                              default='draft',
                              compute='_compute_state',
-                             store=True,
+                             store=True, index=True,
                              string=_('Trạng thái'))
     request_ids = fields.One2many('request.request', 'kpi_plan_id',
                                   string="Tờ trình")
     name = fields.Char(string="Tên", required=True)
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
-                                        string='Kỳ kế hoạch', required=True)
+                                        string='Kỳ kế hoạch', index=True, required=True)
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                         string='Kỳ năm', related='monthly_period_id.yearly_period_id', store=True)
     inactive = fields.Boolean(string='Hết hiệu lực',
                               default=False)  # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
-    department_id = fields.Many2one('hr.department', 'Đơn vị', required=True)
+    department_id = fields.Many2one('hr.department', 'Đơn vị', index=True, required=True)
     code = fields.Char(string='Mã', required=True)
     related_plan_ids = fields.Many2many('kpi.plan.month.main', 'child_plan_month_main_rel', 'parent_plan_id', 'child_plan_id', string='Kế hoạch đơn vị con')
 
