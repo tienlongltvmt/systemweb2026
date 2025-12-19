@@ -311,7 +311,6 @@ function CreateService(props) {
     const statusConfig = useSelector((state) => state.config.status);
     const listService = listConfig?.list_service || [];
     const listTheme = useSelector((state) => state.theme.dataListTheme);
-    const listCategory = useSelector((state) => state.category.dataListCategory);
     const listAssignDepartment = useSelector((state) => state.department.dataAssignDepartmentInfo);
     const listDepartmentByServiceId =
         useSelector((state) => state.department.dataListDepartmentByServiceId) || [];
@@ -332,6 +331,7 @@ function CreateService(props) {
     const listNewAttribute = useSelector((state) => state.configTopic.listAttributes) || [];
     const statusConfigGruation = useSelector((state) => state.configTopic.status);
     useEffect(() => {
+        categoryActionCreators.resetCategory();
         handleRefreshData();
     }, []);
 
@@ -396,26 +396,28 @@ function CreateService(props) {
     const handleChangeTheme = (event) => {
         setDataSubTask([]);
         setListAttribute([]);
-        setTypeIdId(event?.value);
+        setCategoryId(null);
         departmentActionCreators.resetAssignDepartment();
         userActionCreators.resetAssignUser();
-        const typeId = event?.value;
-        categoryActionCreators.getListCategory({
-            login: userInfoAruze?.login,
-            type_id: Number(typeId),
-            type_menu: 'service_desk',
-            limit: 100,
-            page: 1,
-        });
-        // getConfigInfoActionCreators.getAttributeConfig(
-        //     {
-        //         login:userInfoAruze?.login,
-        //         request_type: 'service_desk',
-        //         config_type: 'attribute',
-        //         department_id: Number(userInfoAruze.department_id),
-        //         type_id: Number(typeId),
-        //     });
+        setTypeIdId(event?.value);
     };
+
+    useEffect(() => {
+        if (typeId) {
+            categoryActionCreators.getListCategory(
+                {
+                    login: userInfoAruze?.login,
+                    type_id: Number(typeId),
+                    type_menu: 'service_desk',
+                    limit: 100,
+                    page: 1,
+                });
+        }
+    }, [typeId]);
+
+    const listCategoryFromStore = useSelector((state) => state.category.dataListCategory);
+    const listCategory = typeId ? listCategoryFromStore : [];
+
     const handleChangeAssignDepartment = (event, userValue) => {
         const assignDepartmentValue = event?.value;
         setAssignDepartment(assignDepartmentValue);

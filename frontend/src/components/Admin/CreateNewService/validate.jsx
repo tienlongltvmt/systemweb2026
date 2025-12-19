@@ -1,3 +1,4 @@
+import moment from 'moment';
 import * as Yup from 'yup';
 const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_])[A-Za-z\d!"#$%&'()\-\^\\@\[;:\],./=~|`{\-*}<>?_]{8,24}$/;
 
@@ -26,7 +27,14 @@ const validate = Yup.object().shape({
     //             .required('Chọn người thực hiện'),
     //         otherwise:  Yup.object().nullable(true),
     // }),
-    date_assigned: Yup.string().nullable(),
+    date_assigned: Yup.string()
+        .typeError('chon_deadline_yeu_cau')
+        .required('chon_deadline_yeu_cau')
+        .test(
+            'is-valid-date',
+            'Sai định dạng deadline, định dạng đúng là DD/MM/YYYY HH:mm',
+            (value) => moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
+        ),
     name_request: Yup.string()
         .required('nhap_tieu_de')
         .typeError('nhap_tieu_de')
