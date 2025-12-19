@@ -88,7 +88,7 @@ const ResultDoneComponent = (props) => {
                        <div className={classes.divDepartmentTime}> 
                          <Typography className={classes.textTime}>{position && position?.name !== ' ' ? position?.name : ''}</Typography>
                          {position &&  actual_completion_date ? '-' : ''}
-                         <Typography className={classes.textTime}>{ actual_completion_date !== '' ?convertTimeStampUTCToLocal(actual_completion_date) : ''}</Typography>
+                         <Typography className={`text-time ${classes.textTime}`}>{ actual_completion_date !== '' ?convertTimeStampUTCToLocal(actual_completion_date) : ''}</Typography>
                        </div>
                    </div>
                 </Box>

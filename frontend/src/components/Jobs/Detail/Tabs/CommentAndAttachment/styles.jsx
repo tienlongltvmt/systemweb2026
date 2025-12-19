@@ -158,8 +158,11 @@ export default makeStyles((theme) => ({
         color:colors?.black
     },
     txtWriteDate:{
-        paddingLeft: 6 , fontWeight: 400, fontSize:12, 
-        color:colors?.black, opacity: 0.5
+        paddingLeft: 6 , 
+        fontWeight: 400, 
+        fontSize:14, 
+        color:colors?.black, 
+        opacity: 0.5
     },
     txtComment:{
         color:colors?.black,
@@ -318,7 +321,8 @@ export default makeStyles((theme) => ({
     },
     boxShowTag:{
         display:'flex',
-        justifyContent:'space-between'
+        justifyContent:'space-between',
+        marginBottom: 12
     },
     groupFlexTitle:{
         display:'flex',
