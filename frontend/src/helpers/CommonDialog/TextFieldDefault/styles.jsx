@@ -115,9 +115,9 @@ export default makeStyles((theme) => ({
         fontStyle: 'normal',
     },
     titleVertical: {
-        fontSize: 16,
-        color: '#343434',
-        fontWeight: 400,
+        fontSize: 14,
+        color: '#151515',
+        fontWeight: 500,
     },
     textErrorForm: {
         color: '#EE0000',

@@ -8,7 +8,6 @@ export default makeStyles((theme) => ({
         flexDirection: 'column',
         gap: '16px',
         borderRadius: '6px',
-        marginTop: 8,
     },
     checkedCustom: {
         marginTop: '10px',
@@ -34,8 +33,8 @@ export default makeStyles((theme) => ({
     },
     Button: {
         minWidth: 107,
-        height: 36,
-        borderRadius: '12px',
+        height: 40,
+        borderRadius: '8px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -45,15 +44,35 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
         letterSpacing: '0px',
         boxShadow: 'unset',
+        '&:hover': {
+            boxShadow: 'unset',
+        },
+    },
+    ButtonActive: {
+        background: '#ffffff',
+        color: '#005FAF',
+        border: '1px solid #005FAF',
+        '&:hover': {
+            border: '1px solid #005FAF',
+            background: '#ffffff',
+        },
+    },
+    ButtonInactive: {
+        background: '#ffffff',
+        border: '1px solid #E3E3E3',
+        '&:hover': {
+            border: '1px solid #005FAF',
+            background: '#ffffff',
+        },
     },
     gridGroup: {
         display: 'flex',
         flexDirection: 'column',
+        gap: 10
     },
     group: {
         gap: '12px',
         display: 'flex',
-        marginTop: '10px',
         flexWrap: 'wrap',
     },
     '@media (max-width:750px)': {
