@@ -174,7 +174,7 @@ function PopupImportFile({
     setIsLoading(false)
   }
     return (
-        <span>
+        <Box>
             <ImportExcel onClick={handleClick} />
             <DialogComponent
                 openDialog={open}
@@ -188,33 +188,36 @@ function PopupImportFile({
                     <Grid md={12} xs={12} item className={classes.fileSelect}>
                         <Grid item container>
                             <Grid item md={12} xs={12}>
-                                <input
-                                    type="file"
-                                    id="button-file"
-                                    hidden
-                                    {...getInputProps()}
-                                    accept={typeFileAccept ? typeFileAccept : '*'}
-                                    multiple={false}
-                                // ref={uploadFileRef}
-                                // fix hard code
-                                // style={styleInputUploadFile}
-                                />
-                                <label htmlFor="button-file">
-                                    {
+                                <div {...getRootProps()}>
+                                    <input
+                                        type="file"
+                                        id="button-file"
+                                        hidden
+                                        {...getInputProps()}
+                                        accept={typeFileAccept ? typeFileAccept : '*'}
+                                        multiple={false}
+                                    />
+                                    <Box className={`txt-label ${classes.txtLabel}`}>Tải lên file đã nhập theo mẫu.</Box>
+                                    <Box className={`uploadBox ${classes.uploadBox}`}>
+                                        <Box className={classes.uploadIcon}>
+                                          <svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                            <path d="M53.3334 32.0003C53.3334 42.057 53.3334 47.0853 50.2092 50.2095C47.085 53.3337 42.0567 53.3337 32.0001 53.3337C21.9435 53.3337 16.9151 53.3337 13.7909 50.2095C10.6667 47.0853 10.6667 42.057 10.6667 32.0003C10.6667 21.9437 10.6667 16.9154 13.7909 13.7912C16.9151 10.667 21.9435 10.667 32.0001 10.667" stroke="#BAC2CB" stroke-width="3" stroke-linecap="round"/>
+                                            <path d="M10.6667 33.0666L14.4035 29.797C16.3475 28.096 19.2775 28.1936 21.104 30.0202L30.2555 39.1716C31.7216 40.6377 34.0294 40.8376 35.7257 39.6454L36.3619 39.1983C38.8029 37.4828 42.1055 37.6815 44.3232 39.6774L51.2001 45.8666" stroke="#BAC2CB" stroke-width="3" stroke-linecap="round"/>
+                                            <path d="M42.6666 10.6662V29.8662M42.6666 10.6662L49.0666 17.0662M42.6666 10.6662L36.2666 17.0662" stroke="#BAC2CB" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                          </svg>
 
-                                        <Box className={classes.boxFile}>
-                                            <fieldset className={classes.fieldsetCustom}>
-                                                <Box className={classes.boxAttachment}>
-                                                    <Box className={classes.titleChooseFile}>Chọn file</Box>
-                                                </Box>
-                                            </fieldset>
                                         </Box>
-
-                                    }
-                                </label>
+                                        <Box className={classes.uploadMainText}>
+                                            <span className={classes.uploadLinkText}>Tải file lên</span>
+                                        </Box>
+                                        <Box className={classes.uploadSubText}>
+                                            Hỗ trợ: XLX, XLSX &nbsp;&nbsp; Dung lượng tối đa: 100MB
+                                        </Box>
+                                    </Box>
+                                </div>
                             </Grid>
                         </Grid>
-                        <Box style={{ marginTop: 22, marginLeft: 27 }}>
+                        <Box className='file-message' mt={2}>
                             {listErrorsFile && listErrorsFile.length > 0 && (
                                 <div style={{ marginBottom: 5 }}>
                                     {listErrorsFile.map((file, index) => (
@@ -284,7 +287,7 @@ function PopupImportFile({
                         alignItems: 'center',
                         marginTop: 32
                       }}>
-                        <Button className={classes.cancel} onClick={onCloseDialog}>
+                        <Button className={classes.cancel} onClick={onCloseDialog} variant="outline">
                             Hủy bỏ
                         </Button>
                         <Button
@@ -292,19 +295,20 @@ function PopupImportFile({
                             onClick={() => submitFile()}
                             disabled={listFile.length > 0 ? false : true | isLoading}
                         >
-                            Import
+                            Đồng ý
                         </Button>
                       </div>
                     </Grid>
                 </Grid>
             </DialogComponent>
+
             <DialogComponent
-              className={classes.Modal}
-              openDialog={openPopupResult}
-              // handleSubmit={handleSubmit}
-              dialogTitle="Nhập tệp"
-              onCloseDialog={onCloseDialog}
-              actionBottom={false}
+                className={classes.Modal}
+                openDialog={openPopupResult}
+                // handleSubmit={handleSubmit}
+                dialogTitle="Nhập tệp"
+                onCloseDialog={onCloseDialog}
+                actionBottom={false}
             >
               <Grid item container className={classes.formImport} spacing={1}>
                 <Grid md={12} xs={12} item className={classes.fileSelect}
@@ -390,7 +394,7 @@ function PopupImportFile({
                 </Grid>
               </Grid>
             </DialogComponent>
-        </span>
+        </Box>
     );
 }
 

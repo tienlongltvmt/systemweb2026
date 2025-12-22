@@ -629,6 +629,7 @@ const Submit = (props) => {
                                         require
                                         placeholder={t('chon_don_vi_phe_duyet')}
                                         label={t('don_vi_phe_duyet')}
+                                        labelMarginBottom={12}
                                         handleChange={handleChangeDepartment}
                                         control={control}
                                         name='department_id'

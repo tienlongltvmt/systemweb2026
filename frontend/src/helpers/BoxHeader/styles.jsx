@@ -72,6 +72,8 @@ export default makeStyles((theme) => ({
     listItem: {
         padding: '20px',
         borderRadius: 16,
+        maxHeight: '250px',
+        overflowY: 'auto'
     },
     item: {
         // height: 50,
@@ -104,6 +106,19 @@ export default makeStyles((theme) => ({
     },
     linkPopOver: {
         justifyContent: 'flex-end',
+        position: 'relative',
+    },
+    popoverContainer: {
+        position: 'absolute',
+        top: '100%',
+        right: 0,
+        marginTop: 8,
+        zIndex: 1000,
+        backgroundColor: '#fff',
+        borderRadius: 16,
+        boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+        minWidth: 300,
+        maxWidth: 400,
     },
     '@media(max-width:600px)': {
         boxLinkHelper: {
