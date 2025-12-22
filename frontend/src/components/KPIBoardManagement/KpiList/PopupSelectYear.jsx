@@ -13,6 +13,7 @@ import {
 
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getUserInfoAruze } from '@commons/storage';
 
 // Schema validation
 const validateSchema = Yup.object().shape({
@@ -29,7 +30,7 @@ const validateSchema = Yup.object().shape({
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onSubmit } = props;
-
+    const userInfo = getUserInfoAruze();
     const {
         formState: { errors },
         control,
@@ -43,7 +44,14 @@ export default function PopupSelectYear(props) {
         reValidateMode: 'onChange',
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             planning_period: null
         },
     });
@@ -60,7 +68,14 @@ export default function PopupSelectYear(props) {
     const handleCloseDialog = () => {
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             planning_period: null
         });
         onClose && onClose();
