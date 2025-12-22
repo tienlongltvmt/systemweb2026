@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
     Box,
     Button,
@@ -6,7 +6,6 @@ import {
     ListItem,
     ListItemText,
     FormControl,
-    Popover,
     List,
 } from '@material-ui/core';
 import useStyles from './styles';
@@ -57,15 +56,17 @@ function BoxHeader(props) {
     };
 
     // Popover
-    const [anchorEl, setAnchorEl] = React.useState(null);
+    const [isOpen, setIsOpen] = React.useState(false);
     const [dataTemplate, setDataTemplate] = React.useState([]);
     const userInfo = getUserInfoAruze();
+    const popoverRef = useRef(null);
 
     const handleClickPopover = (event) => {
-        setAnchorEl(event.currentTarget);
+        event.stopPropagation();
+        setIsOpen(!isOpen);
     };
     const handleClosePopover = () => {
-        setAnchorEl(null);
+        setIsOpen(false);
     };
 
     const handleClickClone = async (item) => {
@@ -142,8 +143,23 @@ function BoxHeader(props) {
         }
     }, []);
 
-    const open = Boolean(anchorEl);
-    const id = open ? 'simple-popover' : undefined;
+    // Đóng popover khi click bên ngoài
+    useEffect(() => {
+        const handleClickOutside = (event) => {
+            if (popoverRef.current && !popoverRef.current.contains(event.target)) {
+                handleClosePopover();
+            }
+        };
+
+        if (isOpen) {
+            document.addEventListener('mousedown', handleClickOutside);
+        }
+
+        return () => {
+            document.removeEventListener('mousedown', handleClickOutside);
+        };
+    }, [isOpen]);
+
     return (
         <Box className={classes.rootBox} style={styleBox} flex={1}>
             <Grid
@@ -241,87 +257,67 @@ function BoxHeader(props) {
                                 </Box>
                             )}
                             {eleType && eleType === 'linkPopOver' && (
-                                <Box className={classes.linkPopOver}>
+                                <Box className={classes.linkPopOver} ref={popoverRef}>
                                     <Box className={classes.boxLinkHelper}>
                                         <Box
                                             className={classes.linkHelper}
                                             onClick={handleClickPopover}
-                                            aria-describedby={id}
                                         >
                                             {eleLeft}
                                         </Box>
                                         {hasAction && <Box marginLeft={2}>{eleActionLeft}</Box>}
                                     </Box>
-                                    <Popover
-                                        id={id}
-                                        open={open}
-                                        anchorEl={anchorEl}
-                                        onClose={handleClosePopover}
-                                        anchorOrigin={{
-                                            vertical: 'bottom',
-                                            horizontal: 'right',
-                                        }}
-                                        transformOrigin={{
-                                            vertical: 'top',
-                                            horizontal: 'right',
-                                        }}
-                                        PaperProps={{
-                                            style: {
-                                                borderTopLeftRadius: 16,
-                                                borderTopRightRadius: 16,
-                                                borderBottomLeftRadius: 16,
-                                                borderBottomRightRadius: 16,
-                                            }
-                                        }}
-                                    >
-                                        <List className={classes.listItem} >
-                                             <Box style={{
-                                                fontSize:20,
+                                    {isOpen && (
+                                        <Box className={classes.popoverContainer}>
+                                            <Box style={{
+                                                fontSize: 20,
                                                 fontWeight: 600,
                                                 color: '#151515',
-                                                marginBottom: 12
-                                             }}>
+                                                padding: '20px 20px 0'
+                                            }}>
                                                 Danh sách biểu mẫu
                                             </Box>
 
-                                            {_.isEmpty(dataTemplate) ? (
-                                                <Box className={classes.iconPopover}>
-                                                    Không có dữ liệu
-                                                </Box>
-                                            ) : (
-                                                dataTemplate.map((item, index) => {
-                                                    const labelId = `checkbox-list-label-${item}`;
-                                                    return (
-                                                        <ListItem
-                                                            key={index}
-                                                            role={undefined}
-                                                            dense
-                                                            button
-                                                            onClick={() => handleClickClone(item)}
-                                                            className={classes.item}
-                                                            style={{
-                                                                padding: '12px 0',
-                                                                gap: '12px'
-                                                            }}
-                                                        >
-                                                            <Box className={classes.iconPopoverIcon}>
-                                                                <img
-                                                                    className={classes.iconFilter}
-                                                                    src={icons?.fileText}
+                                            <List className={classes.listItem}>
+                                                {_.isEmpty(dataTemplate) ? (
+                                                    <Box className={classes.iconPopover}>
+                                                        Không có dữ liệu
+                                                    </Box>
+                                                ) : (
+                                                    dataTemplate.map((item, index) => {
+                                                        const labelId = `checkbox-list-label-${item}`;
+                                                        return (
+                                                            <ListItem
+                                                                key={index}
+                                                                role={undefined}
+                                                                dense
+                                                                button
+                                                                onClick={() => handleClickClone(item)}
+                                                                className={classes.item}
+                                                                style={{
+                                                                    padding: '12px 0',
+                                                                    gap: '12px'
+                                                                }}
+                                                            >
+                                                                <Box className={classes.iconPopoverIcon}>
+                                                                    <img
+                                                                        className={classes.iconFilter}
+                                                                        src={icons?.fileText}
+                                                                    />
+                                                                </Box>
+                                                                <ListItemText
+                                                                    className={classes.listText}
+                                                                    id={labelId}
+                                                                    primary={`${item?.text}`}
+                                                                    style={{ margin: 0 }}
                                                                 />
-                                                            </Box>
-                                                            <ListItemText
-                                                                className={classes.listText }
-                                                                id={labelId}
-                                                                primary={`${item?.text}`}
-                                                                style={{margin: 0}}
-                                                            />
-                                                        </ListItem>
-                                                    );
-                                                })
-                                            )}
-                                        </List>
-                                    </Popover>
+                                                            </ListItem>
+                                                        );
+                                                    })
+                                                )}
+                                            </List>
+                                        </Box>
+                                    )}
                                 </Box>
                             )}
                         </Grid>
