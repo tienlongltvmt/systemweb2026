@@ -18,7 +18,7 @@ const PersonalReview = () => {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá', path: PATH_ROUTE.planConfig },
                 { label: 'Đánh giá chi tiết' },
             ])

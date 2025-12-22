@@ -68,7 +68,7 @@ export default function JobEvaluation() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá công việc', path: PATH_ROUTE.jobEvaluation },
             ])
         );
