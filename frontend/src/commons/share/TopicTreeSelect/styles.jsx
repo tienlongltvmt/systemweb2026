@@ -38,7 +38,7 @@ export default makeStyles((theme) => ({
         minHeight: 40,
         fontSize: 14,
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
         },
     },
@@ -113,7 +113,7 @@ export default makeStyles((theme) => ({
     textErrorForm: {
         color: colors.redC1,
         fontSize: 12,
-        marginTop: 0,
+        marginTop: 8,
     },
     menu: {
         height: 300,

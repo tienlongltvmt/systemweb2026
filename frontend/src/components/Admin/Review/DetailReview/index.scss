@@ -8,6 +8,71 @@
 .detail-review-wrapper {
     padding-left: generateClamp(5);
     
+    .header-area {
+        margin-bottom: 19px;
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #151515;
+        }
+
+        .flex-elm {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .flex-input {
+            display: flex;
+            align-items: start;
+            gap: 24px;
+            width: 100%;
+            flex-wrap: wrap;
+
+            >div {
+                min-width: 200px; // Đảm bảo mỗi trường có độ rộng tối thiểu
+                max-width: 100%; // Đảm bảo không vượt quá container
+            }
+            
+            // Các trường không có width cố định sẽ dùng flex: 1
+            >div:not([style*="width"]) {
+                flex: 1;
+            }
+        }
+
+        .flex-btn {
+            align-self: end;
+            display: flex;
+            align-items: center;
+            justify-content: end;
+            gap: 15px;
+            flex: 1;
+
+            .btn-elm {
+                color: #005FAF;
+                padding: 0;
+
+                &:first-child {
+                    min-width: unset;
+                    width: 40px;
+                    height: 40px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    background: #F2F6FA;
+                    border-radius: 50%;
+                }
+
+                &:last-child:hover {
+                    background: transparent;
+                }
+            }
+        }
+    }
+    
     .detail-review-container {
         position: relative;
         
