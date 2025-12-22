@@ -261,6 +261,10 @@ export default makeStyles((theme) => ({
         fontWeight: 400,
         letterSpacing: '0px',
         boxShadow: 'unset',
+        '&:hover': {
+            boxShadow: 'none',
+            border: '1px solid #005FAF !important',
+        },
     },
     gridGroup: {
         display: 'flex',
@@ -331,18 +335,18 @@ export default makeStyles((theme) => ({
         
     },
     title: {
-        lineHeight: '24px !important',
-        fontSize: '20px !important',
+        lineHeight: 1.5,
+        fontSize: '20px',
         fontWeight: 600,
         color: 'rgb(21, 21, 21)',
         cursor: 'pointer',
     },
     title_1: {
         lineHeight: '150%',
-        fontSize: '16px !important',
+        fontSize: '16px',
         fontWeight: 500,
         color: '#151515',
-        marginTop: 21
+        marginTop: 24
         // cursor: 'pointer',
     },
 }));

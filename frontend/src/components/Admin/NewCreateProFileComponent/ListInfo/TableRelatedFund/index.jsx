@@ -227,7 +227,7 @@ const TableRelatedFund = (props) => {
                                 onChangeSearch={_.debounce(onChangeSearch, 20)}
                                 value={value}
                                 isDisable={isDisabled || row?.isReadOnly}
-                                menuPosition='fixed'
+                                // menuPosition='fixed'
                                 styles={{
                                     indicatorsContainer: (styles, { data }) => ({
                                         ...styles,
@@ -375,6 +375,13 @@ const TableRelatedFund = (props) => {
                 columns={columns}
                 // isDivide={true}
                 hideExpandIcon={true}
+                {...(Array.isArray(dataTable) && dataTable.length > 0 && {
+                    styleScrollX: {
+                        overflowX: 'unset',
+                        overflowY: 'unset',
+                        xl: { overflowX: 'unset' },
+                    }
+                })}
             />
             <div
                 style={{
