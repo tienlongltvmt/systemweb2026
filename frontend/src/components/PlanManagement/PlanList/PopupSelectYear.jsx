@@ -233,6 +233,8 @@ export default function PopupSelectYear(props) {
                     
                     // Extract yearly_period_name từ term.label hoặc term.data
                     const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                    // Extract monthly_period_code từ plan.data.code
+                    const monthlyPeriodCode = plan?.data?.code || '';
                     
                     const queryString = new URLSearchParams({
                         department_id: unit?.id,
@@ -241,6 +243,7 @@ export default function PopupSelectYear(props) {
                         department_code: departmentCode,
                         plan_time: planTime,
                         monthly_period_name: monthlyPeriodName,
+                        monthly_period_code: monthlyPeriodCode,
                         yearly_period_name: yearlyPeriodName,
                     }).toString();
                     
@@ -321,6 +324,16 @@ export default function PopupSelectYear(props) {
             // Tính version mới: KH.202501.01 → KH.202501.02
             const oldVersion = currentVersionData.version || '';
             let newVersion = oldVersion;
+            const oldCode = currentVersionData.code || '';
+            const incrementTail = (value) => {
+                if (!value) return value;
+                const match = value.match(/^(.+\.)(\d+)$/);
+                if (!match) return value;
+                const prefix = match[1];
+                const num = match[2];
+                const next = String(Number(num) + 1).padStart(num.length, '0');
+                return `${prefix}${next}`;
+            };
             
             // Extract số cuối và increment
             const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
@@ -330,6 +343,9 @@ export default function PopupSelectYear(props) {
                 newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
             }
 
+            // Tăng mã bảng kế hoạch: KH.xxx.00 → KH.xxx.01
+            const newCode = incrementTail(oldCode) || oldCode;
+
             setIsLoading(true);
             
             try {
@@ -337,7 +353,7 @@ export default function PopupSelectYear(props) {
                     login: userInfo.login,
                     id: currentVersionData.id,
                     params: {
-                        code: currentVersionData.code,
+                        code: newCode,
                         name: currentVersionData.name,
                         version: newVersion
                     }
