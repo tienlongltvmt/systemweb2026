@@ -38,7 +38,7 @@ export default makeStyles((theme) => ({
         color: colors.colorText,
         outline: 'none',
         backgroundColor: 'white',
-        paddingLeft: 10,
+        paddingLeft: 16,
         paddingRight: 60,
         '&:focus-within': {
             border: `1px solid ${colors.otherBorderC2} !important`,
@@ -67,7 +67,7 @@ export default makeStyles((theme) => ({
         color: colors.colorText,
         outline: 'none',
         backgroundColor: 'white',
-        paddingLeft: 10,
+        paddingLeft: 16,
         '&:focus-within': {
             border: `1px solid ${colors.redC1} !important`,
         },
@@ -130,6 +130,6 @@ export default makeStyles((theme) => ({
     textErrorForm: {
         color: colors.redC1,
         fontSize: 12,
-        marginTop: 0,
+        marginTop: 8,
     },
 }));

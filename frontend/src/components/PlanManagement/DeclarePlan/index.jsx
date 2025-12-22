@@ -1367,16 +1367,52 @@ export default function DeclarePlan() {
                 const isCreateMode = !id;
                 const treatAsFromDraft = isFromDraft || isCreateMode;
                 
-                // Check trước xem parent có hết children không (để xóa cả parent ID)
-                let shouldDeleteParent = false;
-                if (parentRequestInMonth && treatAsFromDraft) {
-                    const parent = currentMonthRequests.find(r => r.id === parentRequestInMonth.id);
-                    if (parent && parent.children) {
-                        // Nếu sau khi xóa child này, parent không còn children → mark để xóa parent ID
-                        const remainingChildren = parent.children.filter(c => c.id !== request.id);
-                        shouldDeleteParent = remainingChildren.length === 0;
+                // Helper: Kiểm tra parent có hết children không (trong cả draftRequests và treeData)
+                const checkParentHasNoChildren = (parentId, monthId, excludeChildId) => {
+                    // Kiểm tra trong draftRequests
+                    const monthRequests = draftRequests[monthId] || [];
+                    const parentInDraft = monthRequests.find(r => r.id === parentId);
+                    if (parentInDraft && parentInDraft.children) {
+                        const remainingInDraft = parentInDraft.children.filter(
+                            c => c.id !== excludeChildId
+                        );
+                        if (remainingInDraft.length > 0) {
+                            return false; // Còn children trong draft
+                        }
                     }
-                }
+                    
+                    // Kiểm tra trong treeData (mappedTreeData)
+                    if (mappedTreeData && Array.isArray(mappedTreeData)) {
+                        for (const category of mappedTreeData) {
+                            const monthItem = category.month_items?.find(m => m.id === monthId);
+                            if (monthItem) {
+                                const findParent = (requests) => {
+                                    for (const req of requests) {
+                                        if (req.id === parentId) return req;
+                                        if (req.children) {
+                                            const found = findParent(req.children);
+                                            if (found) return found;
+                                        }
+                                    }
+                                    return null;
+                                };
+                                const parent = findParent(monthItem.requests || []);
+                                if (parent && parent.children) {
+                                    // Kiểm tra số children còn lại sau khi xóa child này
+                                    const remainingChildren = parent.children.filter(
+                                        c => c.id !== excludeChildId && !removedFromMainleft.has(`${monthId}:${c.id}`)
+                                    );
+                                    if (remainingChildren.length > 0) {
+                                        return false; // Còn children trong treeData
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    
+                    return true; // Không còn children
+                };
 
                 // Bước 1: Xử lý theo loại item
                 if (isFromDraft) {
@@ -1399,10 +1435,10 @@ export default function DeclarePlan() {
                             }
                             return r;
                         }).filter(r => {
-                            // Nếu parent không còn children → xóa parent khỏi Mainleft
-                            if (r.id === parentRequestInMonth.id &&
-                                (!r.children || r.children.length === 0)) {
-                                return false;
+                            // Chỉ xóa parent khỏi draftRequests nếu parent không còn children ở CẢ draftRequests VÀ treeData
+                            if (r.id === parentRequestInMonth.id) {
+                                const hasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
+                                return !hasNoChildren; // Giữ parent nếu còn children, xóa nếu hết children
                             }
                             return true;
                         });
@@ -1429,50 +1465,8 @@ export default function DeclarePlan() {
                             // Kéo child: chỉ thêm child ID với format "sourceMonthId:requestId"
                             newSet.add(`${sourceMonthId}:${request.id}`);
                             
-                            // Kiểm tra xem parent có hết children không (trong cả draftRequests và treeData)
-                            let parentHasNoChildren = true;
-                            
-                            // Kiểm tra trong draftRequests (sau khi đã xóa child)
-                            const monthRequests = draftRequests[sourceMonthId] || [];
-                            const parentInDraft = monthRequests.find(r => r.id === parentRequestInMonth.id);
-                            if (parentInDraft && parentInDraft.children) {
-                                const remainingInDraft = parentInDraft.children.filter(
-                                    c => c.id !== request.id
-                                );
-                                if (remainingInDraft.length > 0) {
-                                    parentHasNoChildren = false;
-                                }
-                            }
-                            
-                            // Kiểm tra trong treeData (chỉ khi chưa tìm thấy children trong draftRequests)
-                            if (parentHasNoChildren && treeData && Array.isArray(treeData)) {
-                                for (const category of treeData) {
-                                    const monthItem = category.month_items?.find(m => m.id === sourceMonthId);
-                                    if (monthItem) {
-                                        const findParent = (requests) => {
-                                            for (const req of requests) {
-                                                if (req.id === parentRequestInMonth.id) return req;
-                                                if (req.children) {
-                                                    const found = findParent(req.children);
-                                                    if (found) return found;
-                                                }
-                                            }
-                                            return null;
-                                        };
-                                        const parent = findParent(monthItem.requests || []);
-                                        if (parent && parent.children) {
-                                            // Kiểm tra số children còn lại sau khi xóa child này
-                                            const remainingChildren = parent.children.filter(
-                                                c => c.id !== request.id
-                                            );
-                                            if (remainingChildren.length > 0) {
-                                                parentHasNoChildren = false;
-                                            }
-                                        }
-                                        break;
-                                    }
-                                }
-                            }
+                            // Kiểm tra xem parent có hết children không
+                            const parentHasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                             
                             // Nếu parent hết children ở cả 2 nơi → thêm parent ID để ẩn parent
                             if (parentHasNoChildren) {
@@ -1503,50 +1497,8 @@ export default function DeclarePlan() {
                             // Kéo child từ API → chỉ thêm child ID
                             newSet.add(`${sourceMonthId}:${request.id}`);
                             
-                            // Kiểm tra xem parent có hết children không (trong cả draftRequests và treeData)
-                            let parentHasNoChildren = true;
-                            
-                            // Kiểm tra trong draftRequests
-                            const monthRequests = draftRequests[sourceMonthId] || [];
-                            const parentInDraft = monthRequests.find(r => r.id === parentRequestInMonth.id);
-                            if (parentInDraft && parentInDraft.children) {
-                                const remainingInDraft = parentInDraft.children.filter(
-                                    c => c.id !== request.id
-                                );
-                                if (remainingInDraft.length > 0) {
-                                    parentHasNoChildren = false;
-                                }
-                            }
-                            
-                            // Kiểm tra trong treeData (chỉ khi chưa tìm thấy children trong draftRequests)
-                            if (parentHasNoChildren && treeData && Array.isArray(treeData)) {
-                                for (const category of treeData) {
-                                    const monthItem = category.month_items?.find(m => m.id === sourceMonthId);
-                                    if (monthItem) {
-                                        const findParent = (requests) => {
-                                            for (const req of requests) {
-                                                if (req.id === parentRequestInMonth.id) return req;
-                                                if (req.children) {
-                                                    const found = findParent(req.children);
-                                                    if (found) return found;
-                                                }
-                                            }
-                                            return null;
-                                        };
-                                        const parent = findParent(monthItem.requests || []);
-                                        if (parent && parent.children) {
-                                            // Kiểm tra số children còn lại sau khi xóa child này
-                                            const remainingChildren = parent.children.filter(
-                                                c => c.id !== request.id
-                                            );
-                                            if (remainingChildren.length > 0) {
-                                                parentHasNoChildren = false;
-                                            }
-                                        }
-                                        break;
-                                    }
-                                }
-                            }
+                            // Kiểm tra xem parent có hết children không
+                            const parentHasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                             
                             // Nếu parent hết children ở cả 2 nơi → thêm parent ID để ẩn parent
                             if (parentHasNoChildren) {
@@ -1570,6 +1522,8 @@ export default function DeclarePlan() {
                 if (parentRequestInMonth) {
                     // Kéo child: chỉ xóa child ID
                     allIds = [request.id];
+                    // Kiểm tra xem parent có hết children không
+                    const shouldDeleteParent = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                     if (shouldDeleteParent) {
                         allIds.push(parentRequestInMonth.id);
                     }
