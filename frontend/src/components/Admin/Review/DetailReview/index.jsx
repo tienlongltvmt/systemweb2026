@@ -526,7 +526,7 @@ export default function DetailReview() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
                 { label: 'Giao việc chi tiết' },
             ]),
