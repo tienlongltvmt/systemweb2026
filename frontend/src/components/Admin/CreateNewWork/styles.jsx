@@ -30,7 +30,7 @@ export default makeStyles((theme) => ({
     },
     containerBox: {
         width: '100%',
-        // marginBottom: 64,
+        marginBottom: 104,
     },
     boxFirst: {
         // marginTop: '16px',
@@ -312,7 +312,7 @@ export default makeStyles((theme) => ({
     },
     columnItemChild: {
         background: '#FFFFFF',
-        padding: '12px',
+        padding: '16px',
         borderRadius: '16px',
     },
     '@media(max-width:600px)': {

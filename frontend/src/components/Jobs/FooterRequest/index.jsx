@@ -87,9 +87,9 @@ const FooterRequest = (props) => {
                   background: '#ffffff',
                   color: '#EB5757',
                   width: 'fit-content',
-                padding: '12px 0',
+                  padding: '12px 0',
                   justifyContent: 'center',
-                  minWidth: 87,
+                  minWidth: 'auto',
                 }}
                 onClick={handleCancelWork}
               />

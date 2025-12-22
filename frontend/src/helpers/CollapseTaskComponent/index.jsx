@@ -21,6 +21,7 @@ const CollapseTaskComponent = (props) => {
         actionButton,
         viewRight,
         style,
+        marginBottomTitle
     } = props;
     const [showDetail, setShowDetail] = React.useState(defaultShow);
 
@@ -61,6 +62,7 @@ const CollapseTaskComponent = (props) => {
                                 display: 'flex',
                                 justifyContent: 'start',
                                 alignItems: 'center',
+                                marginBottom: marginBottomTitle
                             }}
                             onClick={handleClickShow}
                         >
