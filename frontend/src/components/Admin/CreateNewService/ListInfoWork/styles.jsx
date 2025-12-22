@@ -5,7 +5,7 @@ export default makeStyles((theme) => ({
     root: {
         display: 'flex',
         flexDirection: 'column',
-        gap: '10px',
+        gap: '20px',
         // paddingBottom: 24,
         // paddingTop: 24,
     },
@@ -22,7 +22,7 @@ export default makeStyles((theme) => ({
         ...FONT_CONST,
     },
     listInfomation: {
-        gap: '8px',
+        gap: '24px',
     },
     listGroup: {
         display: 'flex',

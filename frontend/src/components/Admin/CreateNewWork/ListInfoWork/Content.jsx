@@ -66,11 +66,13 @@ const Content = (props) => {
             </Box>
           </Grid>
           <Grid md={12} xs={12} >
-            <Box className={classes.boxMargin}>
+            <Box className={`request_text_validate ${classes.boxMargin}`}>
               <TinyMCEFieldCustom
                 idError="request_text"
                 handleOnChange={handleOnChangeText}
                 // placeholder={t('them_mo_ta')}
+                title="Nội dung"
+                require
                 control={control}
                 multiline
                 rows={3}
