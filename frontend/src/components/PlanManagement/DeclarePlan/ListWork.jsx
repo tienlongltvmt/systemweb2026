@@ -219,16 +219,20 @@ export default function ListWork(props) {
 
                 return { ...clonedRequest, hadChildren };
             }).filter(request => {
-                // Ẩn item nếu:
-                // 1. Bản thân nó đã moved VÀ không có children còn lại
-                if (movedRequestIds.has(request.id)) {
-                    if (request.children && request.children.length > 0) {
-                        return true; // Giữ parent để hiển thị children
-                    }
-                    return false; // Ẩn nếu không có children
+                // Kiểm tra xem request có bị moved không
+                const isRequestMoved = movedRequestIds.has(request.id);
+                
+                // Nếu request bị moved nhưng vẫn còn children chưa moved → giữ lại để hiển thị children
+                if (isRequestMoved && request.children && request.children.length > 0) {
+                    return true; // Giữ parent để hiển thị children còn lại
                 }
-
-                // 2. HOẶC: Item có children ban đầu nhưng giờ tất cả children đã moved
+                
+                // Nếu request bị moved và không còn children → ẩn
+                if (isRequestMoved) {
+                    return false;
+                }
+                
+                // Nếu request không bị moved nhưng có children ban đầu và giờ hết children → ẩn
                 if (request.hadChildren && (!request.children || request.children.length === 0)) {
                     return false; // Ẩn parent khi hết children
                 }
