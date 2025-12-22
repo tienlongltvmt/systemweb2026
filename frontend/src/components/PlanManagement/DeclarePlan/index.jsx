@@ -69,6 +69,7 @@ export default function DeclarePlan() {
         departmentCode: queryParams.get('department_code') || '',
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
+        monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
     };
     
@@ -2694,21 +2695,33 @@ export default function DeclarePlan() {
                 }
             }
             
-            // Lấy 2 số cuối của monthly_period_id
-            const periodId = Number(queryParamsData.monthlyPeriodId);
-            const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+            // Lấy 2 số cuối của monthly_period_id.code (không phải id)
+            // Ưu tiên lấy từ detailData, fallback về queryParamsData, cuối cùng là monthlyPeriodDetail
+            let monthlyPeriodCode = '';
+            if (detailData?.monthly_period_id?.code) {
+                monthlyPeriodCode = detailData.monthly_period_id.code;
+            } else if (queryParamsData.monthlyPeriodCode) {
+                monthlyPeriodCode = queryParamsData.monthlyPeriodCode;
+            } else if (monthlyPeriodDetail?.code) {
+                monthlyPeriodCode = monthlyPeriodDetail.code;
+            }
             
-            // Format version: KH.[2_số_cuối_monthly_period_id][năm].01
-            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+            // Lấy 2 số cuối của code
+            const last2Digits = monthlyPeriodCode ? monthlyPeriodCode.slice(-2).padStart(2, '0') : '';
+            
+            // Format version: KH.[2_số_cuối_monthly_period_code][năm].01
+            // Ví dụ: monthly_period_code có 2 số cuối là "57", year=2027 → KH.572027.01
             if (year && last2Digits) {
                 autoVersion = `KH.${last2Digits}${year}.01`;
             }
             
-            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_id].01
-            // Ví dụ: department_code="CNTT", monthly_period_id=1, plan_time="01/Năm 2025" → KH.CNTT.202501.01
-            const departmentCode = queryParamsData.departmentCode || '';
+            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_code].00
+            // Ví dụ: department_code="CNTT", monthly_period_code có 2 số cuối là "01", year=2025 → KH.CNTT.202501.00
+            const departmentCode = detailData?.department_id?.code 
+                || queryParamsData.departmentCode 
+                || '';
             if (departmentCode && year && last2Digits) {
-                autoCode = `KH.${departmentCode}.${year}${last2Digits}.01`;
+                autoCode = `KH.${departmentCode}.${year}${last2Digits}.00`;
             }
             
             // Tạo name theo format: "Kế hoạch" + tên đơn vị + "kỳ kế hoạch/Kỳ năm"
@@ -2730,15 +2743,34 @@ export default function DeclarePlan() {
         /**
          * LOGIC TẠO CODE (theo thứ tự ưu tiên):
          * 1. detailData?.code - Nếu đang EDIT mode và có data từ API
-         * 2. autoCode - Tạo tự động nếu có đủ: planTime + monthlyPeriodId + departmentCode + year
-         *    Format: KH.{departmentCode}.{year}{last2Digits}.01
-         *    VD: KH.CNTT.202501.01
-         * 3. autoVersion - Tạo tự động nếu có: planTime + monthlyPeriodId + year
-         *    Format: KH.{last2Digits}{year}.01
-         *    VD: KH.572027.01
-         * 4. Fallback: null/undefined nếu không có gì (không tự gán giá trị mặc định)
+         * 2. Tăng code từ version cũ (nếu có) theo pattern: KH.xxx.00 -> KH.xxx.01 -> KH.xxx.02
+         *    - Lấy từ planDataFromQuery?.lastest_version_detail?.code
+         * 3. autoCode - Tạo tự động nếu có đủ: planTime + monthlyPeriodCode + departmentCode + year
+         * 4. autoVersion - Fallback cuối cùng
+         * 5. null/undefined nếu không có gì
          */
-        let finalCode = detailData?.code || autoCode || autoVersion || null;
+        const incrementCode = (code) => {
+            if (!code) return code;
+            const match = code.match(/^(.*\.)(\d+)$/);
+            if (!match) return code;
+            const prefix = match[1];
+            const num = match[2];
+            const next = String(Number(num) + 1).padStart(num.length, '0');
+            return `${prefix}${next}`;
+        };
+
+        let finalCode = detailData?.code || null;
+
+        if (!finalCode) {
+            const oldCode = planDataFromQuery?.lastest_version_detail?.code || '';
+            if (oldCode) {
+                finalCode = incrementCode(oldCode);
+            }
+        }
+
+        if (!finalCode) {
+            finalCode = autoCode || autoVersion || null;
+        }
         
         /**
          * LOGIC TẠO NAME (theo thứ tự ưu tiên):
