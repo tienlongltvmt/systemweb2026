@@ -44,7 +44,7 @@ export default function WorkReportList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc' },
             ])
         );
@@ -283,6 +283,7 @@ export default function WorkReportList() {
                         employee_id: row.employee_id?.id,
                         department_id: row.department_id?.id,
                         employee_name: row.employee_id?.name,
+                        department_name: row.department_id?.name,
                         report_period_start_date: row.report_period_id?.start_date,
                         report_period_to_date: row.report_period_id?.to_date
                     };

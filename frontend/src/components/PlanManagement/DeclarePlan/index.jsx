@@ -2197,6 +2197,8 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         }
         setComponentTypeNew(COMPONENT_TYPE.EDIT);
+        // Reset hasManualDragAction vì data đã được refresh từ API
+        setHasManualDragAction(false);
     };
 
     const handleAfterSave = () => {
