@@ -887,8 +887,9 @@ const NewServiceComponent = (props) => {
                                     defaultShow
                                     actionsRight
                                     newCmsFunc={true}
+                                    marginBottomTitle={20}
                                 >
-                                    <Box className={classes.boxFirst}>
+                                    <Box className={`box-first ${classes.boxFirst}`}>
                                         <Grid
                                             container
                                             spacing={2}
@@ -958,7 +959,6 @@ const NewServiceComponent = (props) => {
                                                             marginTop: 12,
                                                             minHeight: 40,
                                                             height: 40,
-                                                            padding: '4px 0px 7px 15px',
                                                         }}
                                                         styleLabel={{fontWeight: 500}}
                                                     />
