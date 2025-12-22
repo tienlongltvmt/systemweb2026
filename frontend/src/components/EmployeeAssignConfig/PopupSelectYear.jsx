@@ -117,11 +117,13 @@ export default function PopupSelectYear(props) {
         
         try {
             // Call API kiểm tra
+            const planCode = plan?.data?.code || '';
+            const monthlyPeriodIdValue = planCode ? String(planCode).slice(-2) : '';
             const response = await checkCreateEmployeeAssignApi({
                 login: userInfo?.login,
                 params: {
                     department_id: unit?.id,
-                    monthly_period_id: plan?.id,
+                    monthly_period_id: monthlyPeriodIdValue,
                 }
             });
 
@@ -220,7 +222,8 @@ export default function PopupSelectYear(props) {
                 setIsLoading(false);
                 // Lấy thông tin từ form
                 const departmentId = unit?.id || '';
-                const monthlyPeriodId = plan?.id || '';
+                const planCode = plan?.data?.code || '';
+                const monthlyPeriodId = planCode ? String(planCode).slice(-2) : '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.label || unit?.name || '';
                 
@@ -253,10 +256,10 @@ export default function PopupSelectYear(props) {
                     queryParams.append('yearly_period_id', String(yearlyPeriodId));
                 }
 
-                const planCode = plan?.data?.code || '';
+                const planCodeForQuery = plan?.data?.code || '';
                 const termCode = term?.data?.code || '';
-                if (planCode) {
-                    queryParams.append('plan_code', planCode);
+                if (planCodeForQuery) {
+                    queryParams.append('plan_code', planCodeForQuery);
                 }
                 if (termCode) {
                     queryParams.append('term_code', termCode);
@@ -274,9 +277,11 @@ export default function PopupSelectYear(props) {
 
             // Nếu thành công và không quá hạn, gọi onSubmit callback nếu có
             if (onSubmit) {
+                const planCodeForSubmit = plan?.data?.code || '';
+                const monthlyPeriodIdValue = planCodeForSubmit ? String(planCodeForSubmit).slice(-2) : '';
                 await onSubmit({
                     department_id: Number(unit?.id),
-                    monthly_period_id: Number(plan?.id),
+                    monthly_period_id: monthlyPeriodIdValue,
                     checkResult: apiData, // Truyền kết quả check nếu cần
                 });
             }
@@ -429,9 +434,11 @@ export default function PopupSelectYear(props) {
                     } else {
                         // Fallback: nếu không có id, tiếp tục xử lý tạo mới/chỉnh sửa
                         if (onSubmit && savedFormData) {
+                            const planCode = savedFormData.plan?.data?.code || savedFormData.plan?.id || '';
+                            const monthlyPeriodIdValue = planCode ? String(planCode).slice(-2) : '';
                             await onSubmit({
                                 department_id: Number(savedFormData.unit?.id),
-                                monthly_period_id: Number(savedFormData.plan?.id),
+                                monthly_period_id: monthlyPeriodIdValue,
                                 checkResult: savedApiData,
                             });
                         }
@@ -461,7 +468,8 @@ export default function PopupSelectYear(props) {
                     // Redirect đến màn tạo mới với isUpgrade=1
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
-                        const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const planCodeValue = savedFormData.plan?.data?.code || savedFormData.plan?.id || '';
+                        const monthlyPeriodId = planCodeValue ? String(planCodeValue).slice(-2) : '';
                         const periodName = savedFormData.periodName || '';
                         const departmentName = savedFormData.departmentName || '';
                         const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
@@ -502,10 +510,10 @@ export default function PopupSelectYear(props) {
                         }
                         
                         // Thêm plan_code và term_code để generate version code
-                        const planCode = savedFormData.plan?.data?.code || '';
+                        const planCodeFull = savedFormData.plan?.data?.code || '';
                         const termCode = savedFormData.term?.data?.code || '';
-                        if (planCode) {
-                            queryParams.append('plan_code', planCode);
+                        if (planCodeFull) {
+                            queryParams.append('plan_code', planCodeFull);
                         }
                         if (termCode) {
                             queryParams.append('term_code', termCode);
@@ -539,7 +547,8 @@ export default function PopupSelectYear(props) {
                     // Tiếp tục thực hiện logic case 3: redirect đến màn tạo mới
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
-                        const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const planCodeValue = savedFormData.plan?.data?.code || savedFormData.plan?.id || '';
+                        const monthlyPeriodId = planCodeValue ? String(planCodeValue).slice(-2) : '';
                         const periodName = savedFormData.plan?.label || savedFormData.plan?.name || savedFormData.plan?.description || '';
                         const departmentName = savedFormData.unit?.label || savedFormData.unit?.name || '';
                         const yearlyPeriodName = 
@@ -569,10 +578,10 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
 
-                        const planCode = savedFormData.term?.data?.code || '';
+                        const planCodeFull = savedFormData.term?.data?.code || '';
                         const termCode = savedFormData.term?.data?.code || '';
-                        if (planCode) {
-                            queryParams.append('plan_code', planCode);
+                        if (planCodeFull) {
+                            queryParams.append('plan_code', planCodeFull);
                         }
                         if (termCode) {
                             queryParams.append('term_code', termCode);
