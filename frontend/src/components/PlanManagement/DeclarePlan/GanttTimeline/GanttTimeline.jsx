@@ -267,20 +267,11 @@ const levelStyles = [
                   ? `${node.title} - [${startDateTooltip} - ${endDateTooltip}]`
                   : `${node.task.title || node.task.assignee} - [${startDateTooltip} - ${endDateTooltip}]`;
                 
-                // Level 0 và 1: Hiển thị "DD - DD | Tên"
-                // Level 2+: Hiển thị tên + ngày tháng
+                // Ẩn text trên mục tiêu (level 0,1), chỉ hiển thị text cho công việc (level >=2)
                 const showDates = node.level >= 3;
-                let displayText = '';
-                if (node.level === 0 || node.level === 1) {
-                  // Level 0 và 1: Format "DD - DD | Tên"
-                  const startDay = formatDayOnly(node.task.startDate);
-                  const endDay = formatDayOnly(node.task.endDate);
-                  const name = removeCodeFromName(node.task.assignee || '');
-                  displayText = `${startDay} - ${endDay} | ${name}`;
-                } else {
-                  // Level 2+: Giữ nguyên
-                  displayText = node.task.assignee || '';
-                }
+                const displayText = (node.level === 0 || node.level === 1)
+                  ? ''
+                  : (node.task.assignee || '');
                 
                 // Kiểm tra nếu startDate > deadlineDate thì hiển thị màu đỏ
                 const startDateObj = node.task.startDate ? new Date(node.task.startDate) : null;
