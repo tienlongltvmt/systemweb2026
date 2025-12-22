@@ -13,23 +13,23 @@ import * as _ from 'lodash';
 
 export const columns =
     [
-        // {
-        //     id: 1,
-        //     title: '',
-        //     key: 'rate',
-        //     minWidth: 56,
-        //     isClickRow:false,
-        //     render: (data, handleClickActionHover) => {
-        //         const { buttons } = data;
-        //         return (
-        //             < >
-        //                 {Array.isArray(buttons) && buttons?.length > 0 &&
-        //                     <ButtonIcon buttonStyles={{zIndex: 0}} iconSvg={icons?.smileCircle} titleTooltip={buttons[0]?.name} onClick={() => handleClickActionHover(data)} />
-        //                 }
-        //             </>
-        //         );
-        //     },
-        // },
+        {
+            id: 1,
+            title: '',
+            key: 'rate',
+            minWidth: 56,
+            isClickRow:false,
+            render: (data, handleClickActionHover) => {
+                const { buttons } = data;
+                return (
+                    < >
+                        {Array.isArray(buttons) && buttons?.length > 0 &&
+                            <ButtonIcon buttonStyles={{zIndex: 0}} iconSvg={icons?.smileCircle} titleTooltip={buttons[0]?.name} onClick={() => handleClickActionHover(data)} />
+                        }
+                    </>
+                );
+            },
+        },
         // {
         //     id: 2,
         //     title: 'uu_tien',

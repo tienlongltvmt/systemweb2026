@@ -261,31 +261,28 @@ const JobLookup = props => {
         fetData();
     }, [limit, page, orderBy, order]);
 
-    // Tự động gọi search khi Phân loại thông tin, Hình thức, hoặc Trạng thái thay đổi
+    // Tự động gọi search khi Phân loại thông tin hoặc Hình thức thay đổi
     useEffect(() => {
         // Bỏ qua lần render đầu tiên
         if (isFirstRender.current) {
             isFirstRender.current = false;
             prevCriticalLevel.current = filterCondition.default_impact;
             prevWorkType.current = filterCondition.type;
-            prevStatus.current = filterCondition.status;
             return;
         }
 
-        // Kiểm tra xem default_impact, type hoặc status có thay đổi không
+        // Kiểm tra xem default_impact hoặc type có thay đổi không
         const criticalLevelChanged = prevCriticalLevel.current !== filterCondition.default_impact;
         const workTypeChanged = prevWorkType.current !== filterCondition.type;
-        const statusChanged = JSON.stringify(prevStatus.current) !== JSON.stringify(filterCondition.status);
 
-        if (criticalLevelChanged || workTypeChanged || statusChanged) {
+        if (criticalLevelChanged || workTypeChanged) {
             handSearch();
         }
 
         // Cập nhật giá trị prev
         prevCriticalLevel.current = filterCondition.default_impact;
         prevWorkType.current = filterCondition.type;
-        prevStatus.current = filterCondition.status;
-    }, [filterCondition.default_impact, filterCondition.type, filterCondition.status]);
+    }, [filterCondition.default_impact, filterCondition.type]);
 
     // Tự động gọi search khi category_ids thay đổi (cho KPI requests)
     // Chỉ gọi khi category_ids thay đổi từ undefined/null sang có giá trị (lần đầu)

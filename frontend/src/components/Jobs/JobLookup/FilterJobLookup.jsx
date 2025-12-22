@@ -6,7 +6,7 @@ import React, { useRef, useEffect, useMemo, useState, useCallback  } from 'react
 import { useForm, Controller } from 'react-hook-form';
 import useStyles from './styles';
 import { commonApi } from '@services/apis/common';
-import { getUserInfoAruze } from '@commons/storage';
+import { getUserInfoAruze, getStatusListSummary } from '@commons/storage';
 import { RangeDateCustomize } from '@commons/RangeDateSelect';
 import { searchApi } from '@services/apis/search';
 import * as _ from 'lodash';
@@ -142,6 +142,39 @@ const FilterJobLookup = props => {
 
     const [filters, setFilters] = useState(initialFilters(isRedirectSummary, stateOptions, isKpiRequests));
     const [allCategoryIds, setAllCategoryIds] = useState([]); // Lưu tất cả category IDs mặc định
+
+    // Bind statusList từ Summary khi redirect
+    useEffect(() => {
+        if (isRedirectSummary) {
+            const statusList = getStatusListSummary();
+            if (statusList && Array.isArray(statusList) && statusList.length > 0) {
+                // Mapping label từ Summary sang key trong stateOptions
+                const labelToKeyMap = {
+                    'Chờ xác nhận': 'waiting_done',
+                    'Cần tiếp nhận': 'started',
+                    'Đang thực hiện': 'doing',
+                    'Thực hiện lại': 'refuse_done',
+                    'Hoàn thành': 'closed',
+                    'Huỷ': 'flag_cancel',
+                    'Từ chối': 'flag_reject'
+                };
+                
+                // Map statusList sang format của stateOptions
+                const mappedStates = statusList.map(item => {
+                    const key = labelToKeyMap[item.label];
+                    if (key) {
+                        // Tìm option tương ứng trong stateOptions dựa vào key
+                        return stateOptions.find(opt => opt.key === key);
+                    }
+                    return null;
+                }).filter(Boolean);
+                
+                if (mappedStates.length > 0) {
+                    updateFilter('state', mappedStates);
+                }
+            }
+        }
+    }, [isRedirectSummary]);
 
     const updateFilter = (key, value) => {
         setFilters(prev => ({ ...prev, [key]: value }));
