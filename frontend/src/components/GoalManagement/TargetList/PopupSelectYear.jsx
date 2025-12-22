@@ -67,7 +67,14 @@ export default function PopupSelectYear(props) {
         // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
-            unit: null,
+            unit: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
             service_id: null
         });
         onClose && onClose();
