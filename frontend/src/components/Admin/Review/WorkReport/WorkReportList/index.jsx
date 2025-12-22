@@ -44,7 +44,7 @@ export default function WorkReportList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc' },
             ])
         );
