@@ -412,14 +412,15 @@ const MyJob = (props) => {
     ) : (
         <Box style={{marginTop: 24}}>
             {/* Filter */}
-            <Grid container spacing={2}
-                  style={{
-                      marginBottom: 24,
-                      backgroundColor: '#fff',
-                      borderRadius: 20,
-                      padding: '12px 20px',
-                  }}
+            <Box
+                style={{
+                    marginBottom: 24,
+                    backgroundColor: '#fff',
+                    borderRadius: 20,
+                    padding: 20,
+                }}
             >
+                <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={6} lg={3}>
                     <Box>
                         <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
@@ -476,7 +477,8 @@ const MyJob = (props) => {
                         </Button>
                     </Box>
                 </Grid>
-            </Grid>
+                </Grid>
+            </Box>
 
             {/* Tổng công việc và trạng thái từng phần */}
             <WorkSummaryCard

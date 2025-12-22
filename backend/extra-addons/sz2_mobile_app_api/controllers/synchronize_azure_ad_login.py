@@ -179,6 +179,12 @@ class AzureADRestAPI(http.Controller):
                     res['email'] = email
                     res['current_language'] = user.current_language or None
                     res['department_id'] = user.current_department_id.id or ''
+                    res['department_org_level'] = user.current_department_id.org_level
+                    res['employee_id'] = {
+                        'id': user.employee_id.id or 0,
+                        'name': user.employee_id.name or '',
+                        'code': user.employee_id.barcode or '',
+                    }
                     res['department_name'] = user.current_department_id.name or ''
                     res['service_id'] = user.current_department_id.service_ids[
                         0].id if user.current_department_id.service_ids else ''
@@ -223,6 +229,13 @@ class AzureADRestAPI(http.Controller):
                     res['email'] = email
                     res['current_language'] = user.current_language or None
                     res['department_id'] = user.current_department_id.id or ''
+                    res['employee_id'] = {
+                        'id': user.employee_id.id or 0,
+                        'name': user.employee_id.name or '',
+                        'code': user.employee_id.barcode or '',
+                    }
+                    res[
+                        'department_org_level'] = user.current_department_id.org_level
                     res['department_name'] = user.current_department_id.name or ''
                     res['service_id'] = user.current_department_id.service_ids[
                         0].id if user.current_department_id.service_ids else ''

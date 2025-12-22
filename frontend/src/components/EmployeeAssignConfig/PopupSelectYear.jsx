@@ -55,7 +55,14 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             plan: null,
         },
     });
@@ -73,7 +80,14 @@ export default function PopupSelectYear(props) {
         // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             plan: null,
         });
         onClose && onClose();
