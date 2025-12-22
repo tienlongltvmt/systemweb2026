@@ -69,7 +69,15 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
         },
     });
 
@@ -155,7 +163,15 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
         });
         onClose && onClose();
     };
