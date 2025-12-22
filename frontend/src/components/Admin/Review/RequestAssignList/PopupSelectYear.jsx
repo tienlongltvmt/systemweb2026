@@ -55,7 +55,14 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             monthly_period_id: null,
         },
     });
@@ -69,7 +76,14 @@ export default function PopupSelectYear(props) {
     const handleCloseDialog = () => {
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             monthly_period_id: null,
         });
         onClose && onClose();

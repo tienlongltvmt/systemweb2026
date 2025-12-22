@@ -81,7 +81,14 @@ export default function PopupCreateWorkReport(props) {
             reportPeriod: null,
             yearPeriod: null,
             planPeriod: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             employee: null,
         },
     });
@@ -114,10 +121,33 @@ export default function PopupCreateWorkReport(props) {
 
     // useEffect để reset field đơn vị/cá nhân khi thay đổi loại báo cáo
     useEffect(() => {
-        // Reset cả hai field để đảm bảo không có conflict
-        setValue('unit', null);
-        setValue('employee', null);
-    }, [selectedReportType?.code, setValue]);
+        if (selectedReportType?.code === 'department') {
+            setValue('unit', {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            });
+            setValue('employee', null);
+        } else if (selectedReportType?.code === 'personal') {
+            setValue('unit', null);
+            setValue('employee', {
+                id: userInfo.employee_id?.id,
+                value: userInfo.employee_id?.id,
+                label: `[${userInfo.employee_id?.code}] - ${userInfo.employee_id?.name}`,
+                data: {
+                    name: userInfo.employee_id?.name,
+                    code: userInfo.employee_id?.code
+                }
+            });
+        } else {
+            setValue('unit', null);
+            setValue('employee', null);
+        }
+    }, [selectedReportType?.code, setValue, userInfo]);
 
     // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
     useEffect(() => {
@@ -159,7 +189,14 @@ export default function PopupCreateWorkReport(props) {
             reportPeriod: null,
             yearPeriod: null,
             planPeriod: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             employee: null,
         });
         onClose && onClose();

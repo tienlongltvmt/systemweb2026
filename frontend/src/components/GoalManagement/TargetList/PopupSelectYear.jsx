@@ -50,7 +50,14 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
             service_id: null
         },
     });
