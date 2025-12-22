@@ -1169,7 +1169,7 @@ const NewWorkComponent = (props) => {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
+                { label: 'Tạo mới công việc', path: PATH_ROUTE.createBusiness },
             ])
         );
         return () => {
