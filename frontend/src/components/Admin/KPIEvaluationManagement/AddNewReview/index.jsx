@@ -35,7 +35,7 @@ export default function CreateKPIEvaluation() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá KPI', path: PATH_ROUTE.kpiEvaluation },
                 { label: 'Tạo mới', path: PATH_ROUTE.createKpiEvaluation },
             ])

@@ -55,7 +55,7 @@ const ListNewsComponent = (props) => {
     setListSelect(columsProject);
     // Set breadcrumb for news list page
     dispatch(settingCommonAction.setBreadcrumb([
-      { label: 'EWH', path: PATH_ROUTE.homePage },
+      { label: 'EWG', path: PATH_ROUTE.homePage },
       { label: 'Danh sách tin tức', path: PATH_ROUTE.newsPost }
     ]));
     // Set show icon back for news list page

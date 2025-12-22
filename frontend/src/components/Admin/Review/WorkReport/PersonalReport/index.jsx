@@ -438,7 +438,7 @@ export default function PersonalReport() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc cá nhân' },
             ])
