@@ -131,7 +131,7 @@ class KPIAssignTargetMonthMain(models.Model):
             order='create_date DESC', limit=1)
         if not active_assign_employee_record:
             raise ValidationError(
-                'Chưa có Bảng giao chỉ tiêu cá nhân hiệu lực!')
+                'Đơn vị chưa có Bảng phân bổ chỉ tiêu Hiệu lực!')
         if not active_plan_record:
             raise ValidationError(
                 'Chưa có Bảng kế hoạch công việc của đơn vị hiệu lực!')
@@ -150,6 +150,11 @@ class KPIAssignTargetMonthMain(models.Model):
                 'case': 3,
                 'kpi_employee_id': active_assign_employee_record.id or 0,
                 'kpi_plan_id': active_plan_record.id or 0,
+                'kpi_plan_data': {
+                    'name': active_plan_record.name or '',
+                    'code': active_plan_record.code or '',
+                    'version': active_plan_record.version or '',
+                },
                 'inprogress_assign_record': self.prepare_record_general_data(
                     inprogress_assign_record),
                 'inprogress_plan_record': self.prepare_record_general_data(
@@ -595,6 +600,17 @@ class KPIAssignTargetMonthMain(models.Model):
             'kpi_employee_data': self.prepare_record_general_data(
                 self.kpi_employee_id),
             'kpi_plan_id': self.kpi_plan_id.id if self.kpi_plan_id else 0,
+            'kpi_plan_data': {
+                'name': self.kpi_plan_id.name or '',
+                'code': self.kpi_plan_id.code or '',
+                'version': self.kpi_plan_id.version or '',
+            },
+            'old_version_id': {
+                'id': self.old_version_id.id or 0,
+                'version': self.old_version_id.version or '',
+                'name': self.old_version_id.name or '',
+                'code': self.old_version_id.code or '',
+            },
         }
         return result
 
