@@ -123,6 +123,7 @@ export default makeStyles(() => ({
   textErrorForm: {
     color: colors.redC1,
     fontSize: 12,
+    marginTop: 8
   },
 
   titleField: {
