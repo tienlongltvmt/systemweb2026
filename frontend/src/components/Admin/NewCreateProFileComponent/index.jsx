@@ -1226,7 +1226,7 @@ function NewCreateProFile(props) {
                                             {!id && (
                                                 <BoxHeader
                                                     eleType='linkPopOver'
-                                                    eleLeft={t('su_dung_bieu_mau')}
+                                                    eleLeft='Sử dụng biểu mẫu'
                                                     noPaddingHorizontal
                                                     dataOptions={dataOptions}
                                                     onCLickLink={handleCloneWork} // todo clone

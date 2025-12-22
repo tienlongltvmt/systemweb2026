@@ -4,20 +4,20 @@ import { colors } from '@constants/colors';
 export default makeStyles((theme) => ({
     contentInput: {
         width: '100%',
-        padding: '0px 8px',
         paddingRight: 24,
+        paddingLeft: 16,
         border: '1px solid',
         borderColor: colors.otherBorderC1, // default #E3E3E3
         backgroundColor: colors.white,
         borderRadius: 8,
-        minHeight: 36,
+        minHeight: 40,
         color: 'inherit',
         fontSize: 14,
         '&:focus-within': {
             borderColor: colors.otherBorderC2, // #B3CFE7 when input inside is focused
         },
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
             '& input': {
                 '&::placeholder': {
@@ -35,7 +35,7 @@ export default makeStyles((theme) => ({
         border: '1px solid',
         borderRadius: 10,
         backgroundColor: colors.white,
-        minHeight: 36,
+        minHeight: 40,
         fontSize: 14,
         '& .MuiInputBase-root': {
             minHeight: 32,
@@ -49,11 +49,11 @@ export default makeStyles((theme) => ({
         borderColor: colors.otherBorderC1, // default #E3E3E3
         backgroundColor: colors.smokeWhite,
         borderRadius: 10,
-        minHeight: 36,
+        minHeight: 40,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
-            minHeight: 32,
+            minHeight: 40,
             color: 'inherit',
         },
     },
