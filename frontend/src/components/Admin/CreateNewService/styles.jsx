@@ -9,7 +9,7 @@ export default makeStyles((theme) => ({
 
   containerBox: {
     width: '100%',
-    // marginBottom: 64,
+    marginBottom: 104,
   },
 
   /* ------- Header ------- */
@@ -275,19 +275,19 @@ export default makeStyles((theme) => ({
 
   /* ------- Cột phải: Thông tin bổ sung (giống NewWork) ------- */
   listGroup: {
-    padding: '16px 0',
+    padding: '0 0 16px 0',
   },
 
   title: {
-    lineHeight: '24px !important',
-    fontSize: '20px !important',
+    lineHeight: 1.5,
+    fontSize: '20px',
     fontWeight: 600,
     color: 'rgb(21, 21, 21)',
     cursor: 'pointer',
   },
 
   title_1: {
-    marginTop: 15,
+    marginTop: 13,
     lineHeight: '150%',
     fontSize: '16px !important',
     fontWeight: 500,
@@ -325,6 +325,10 @@ export default makeStyles((theme) => ({
     background: '#fff',
     border: '1px solid #E3E3E3',
     textTransform: 'none',
+    '&:hover': {
+      boxShadow: 'none',
+      border: '1px solid #005FAF !important',
+    },
   },
 
   /* ------- Responsive header ------- */

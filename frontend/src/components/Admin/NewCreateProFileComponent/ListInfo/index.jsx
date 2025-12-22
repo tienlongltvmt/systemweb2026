@@ -599,7 +599,7 @@ const ListInfo = (props) => {
                         );
                     })}
             </nav>
-            <div style={{ display: isShowContent, marginBottom: '150px' }}>
+            <div style={{ display: isShowContent }}>
                 <Content
                     typePage={typePage}
                     control={control}
