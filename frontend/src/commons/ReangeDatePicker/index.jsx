@@ -111,9 +111,13 @@ const RangeDatePicker = ({ onChange, value, placeHolder, title, labelMarginBotto
                     />
                 </Box>
             </Box>
-            <FormHelperText className={classes?.textErrorForm}>
-                {isError && (error?.message || error)}
-            </FormHelperText>
+            {
+                isError && (
+                    <FormHelperText className={classes?.textErrorForm}>
+                        {isError && (error?.message || error)}
+                    </FormHelperText>
+                )
+            }
         </Box>
     );
 };
