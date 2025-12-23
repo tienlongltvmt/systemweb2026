@@ -577,7 +577,7 @@ export default function GoalTableView(props) {
                                                     lineHeight: '150%',
                                                 }}
                                             >
-                                                <Box display="flex" alignItems="center" gap="8px">
+                                                <Box display="flex" alignItems="start" justifyContent="space-between" style={{gap: '8px'}}>
                                                     <Typography 
                                                         variant="body2"
                                                         style={{
@@ -599,7 +599,7 @@ export default function GoalTableView(props) {
                                                             fontWeight: 500,
                                                             padding: '2px 10px',
                                                             borderRadius: '12px',
-                                                            minWidth: '24px',
+                                                            // minWidth: '24px',
                                                             textAlign: 'center',
                                                         }}
                                                     >
