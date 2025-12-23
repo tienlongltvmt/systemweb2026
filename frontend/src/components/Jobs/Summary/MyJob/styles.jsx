@@ -41,7 +41,7 @@ export default makeStyles((theme) => ({
     },
     textButton: {
         margin: 0,
-        fontSize: generateClamp(14),
+        fontSize: 14,
         fontWeight: 500,
     },
 }));
