@@ -133,14 +133,32 @@ export default function PopupCreateWorkReport(props) {
             });
             setValue('employee', null);
         } else if (selectedReportType?.code === 'personal') {
+            // Ưu tiên các trường email: work_email -> email trong employee -> email/work_email ở root userInfo
+            const personalEmail =
+                userInfo.employee_id?.work_email ||
+                userInfo.employee_id?.email ||
+                userInfo.employee_id?.workEmail ||
+                userInfo.employee_id?.mail ||
+                userInfo.work_email ||
+                userInfo.workEmail ||
+                userInfo.mail ||
+                userInfo.email ||
+                '';
+            const personalLabel =
+                userInfo.employee_id?.name && personalEmail
+                    ? `${userInfo.employee_id?.name} (${personalEmail})`
+                    : userInfo.employee_id?.name || '';
+
             setValue('unit', null);
             setValue('employee', {
                 id: userInfo.employee_id?.id,
                 value: userInfo.employee_id?.id,
-                label: `[${userInfo.employee_id?.code}] - ${userInfo.employee_id?.name}`,
+                label: personalLabel,
+                email: personalEmail,
                 data: {
                     name: userInfo.employee_id?.name,
-                    code: userInfo.employee_id?.code
+                    code: userInfo.employee_id?.code,
+                    work_email: personalEmail,
                 }
             });
         } else {
@@ -422,7 +440,18 @@ export default function PopupCreateWorkReport(props) {
                             method: 'get_list',
                             transformData: (response) => {
                                 const records = response?.data?.result?.DATA?.records || [];
-                                return convertEmployeeList(records);
+                                return records.map((item) => {
+                                    const email = item.work_email || item.email || '';
+                                    const label =
+                                        item.name && email ? `${item.name} (${email})` : item.name || '';
+                                    return {
+                                        id: item.id,
+                                        value: item.id,
+                                        label,
+                                        email,
+                                        data: item,
+                                    };
+                                });
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,
