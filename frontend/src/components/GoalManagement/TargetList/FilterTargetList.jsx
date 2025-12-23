@@ -290,7 +290,7 @@ export default function FilterTargetList(props) {
                                 id="service_id"
                                 error={errors?.group_cnnv?.message || ''}
                                 control={control}
-                                label='Nhóm CNNV'
+                                label='Nhóm chức năng'
                                 placeholder='Tất cả'
                                 value={searchParams.service}
                                 handleChange={onChangeService}
@@ -308,7 +308,7 @@ export default function FilterTargetList(props) {
                                         department_id: userInfo?.department_id,
                                         ...(search ? { key_word: search, keyword: search } : {}),
                                     }),
-                                    errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách Nhóm chức năng'
                                 }}
                             />
                         </Box>
