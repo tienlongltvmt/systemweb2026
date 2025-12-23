@@ -430,7 +430,7 @@ const MyJob = (props) => {
                 <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={6} lg={3}>
                     <Box>
-                        <Typography style={{ fontSize: generateClamp(14), color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                             {t('thoi_gian')}
                         </Typography>
                         <RangeDateCustomize
