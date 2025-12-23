@@ -105,12 +105,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
         active_assign_record = self.env['kpi.assign.month.main'].search(
-            [('state', '=', 'active'),
+            [('state', 'in', ['active', 'wait']),
              ('department_id', '=', department_id),
              ('monthly_period_id', '=', monthly_period_id)],
             order='create_date DESC', limit=1)
         if not active_assign_record:
-            raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị hiệu lực!')
+            raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị ở trạng thái Hiệu lực hoặc Chờ phê duyệt!')
         if not exist_record:
             inprogress_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', 'in', ['draft', 'wait']),

@@ -480,8 +480,8 @@ const KPIReview = () => {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
-                { label: 'Đánh giá', path: PATH_ROUTE.planConfig },
+                { label: 'EWG', path: '/home-page' },
+                { label: 'Đánh giá', path: PATH_ROUTE.performanceList },
                 { label: 'Đánh giá chỉ tiêu' },
             ])
         );

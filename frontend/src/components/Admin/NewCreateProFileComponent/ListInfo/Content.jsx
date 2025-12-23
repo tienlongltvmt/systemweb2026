@@ -90,11 +90,12 @@ const Content = React.memo((props) => {
                     )}
 
                     <Grid md={12} xs={12}>
-                        <Box className={classes.boxMargin}>
+                        <Box className={`boxMargin new-cms ${classes.boxMargin}`}>
                             <TinyMCEFieldCustom
                                 handleOnChange={handleOnChangeText}
                                 // require
-                                // title={t('mo_ta_cong_viec')}
+                                title='Nội dung'
+                                require
                                 isNoLabel={!!id}
                                 idError='request_text'
                                 placeholder={t('them_mo_ta')}

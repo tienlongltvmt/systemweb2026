@@ -54,6 +54,11 @@ const FooterCpn = ({
     // Sử dụng useRef để lưu throttled function, tránh tạo lại mỗi lần render
     const throttledCreateRequestRef = useRef(null);
     const throttledSaveDraftRef = useRef(null);
+    // Reset throttled handlers khi các điều kiện thay đổi để tránh giữ closure cũ (hasAnyWork cũ)
+    React.useEffect(() => {
+        throttledCreateRequestRef.current = null;
+        throttledSaveDraftRef.current = null;
+    }, [componentType, id, hasAnyWork]);
 
     // Button "Trình hiệu lực" - Call API create_request (hoặc create_plan + create_request nếu chưa có id)
     const onClickCreateRequest = useCallback(() => {

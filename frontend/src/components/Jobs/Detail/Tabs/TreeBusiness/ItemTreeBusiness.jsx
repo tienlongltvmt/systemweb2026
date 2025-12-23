@@ -233,12 +233,6 @@ const Item = (props) => {
                                     {name ? `${typeWork} ` : ''}
                                     <span className={classes?.nameOfTask}>${name ? name : ''}</span>
                                 </Typography>
-                                <Typography className={classes?.txtClock}>
-                                    {t('deadline')}{' '}
-                                    {item?.deadline_date
-                                        ? convertDateStringToLocal(item?.deadline_date)
-                                        : ''}
-                                </Typography>
                                 {/* <Box className={classes.roundch}></Box>
                                 <Typography className={classes.categoryName}>
                                     {item.category_id?.name || ''}
@@ -291,20 +285,7 @@ const Item = (props) => {
                             </Box> */}
                         </div>
                     </Box>
-                    <Box display={'flex'} flexDirection='column' alignItems={'flex-end'}>
-                        <Box>
-                            {/* {isCurrentRequest && (
-                                <img
-                                    src={icons.MarkStar}
-                                    style={{
-                                        marginRight: '8px',
-                                        cursor: 'pointer',
-                                        width: '25px',
-                                        height: '25px',
-                                    }}
-                                />
-                            )} */}
-                        </Box>
+                    <Box display={'flex'} flexDirection='column' alignItems={'flex-end'} style={{gap: '5px'}}>
                         <Box
                             style={{
                                 display: 'flex',
@@ -340,26 +321,30 @@ const Item = (props) => {
                             </Typography>
                             {/* SUAP-1069 Tại tab Quá trình xử lý, ẩn trường Định mức thời hạn với những công việc KHÔNG có quy tắc giao việc */}
                             {dataSource?.counter_unit?.id !== 0 && 
-                                <Tooltip
-                                    title={'Định mức thời hạn'}
-                                    arrow
-                                    placement='top-start'
-                                    TransitionComponent={Zoom}
+                                <Box 
+                                    className={classes?.styleSLA} 
+                                    style={{ width: 48 }}
+                                    title="Định mức thời hạn"
                                 >
-                                    <Box className={classes?.styleSLA} style={{ width: 48 }}>
-                                        <img className={classes?.iconClock} src={icons?.iconClock} />
-                                        <Typography className={classes?.txtClockSLA}>
-                                            {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}
-                                        </Typography>
-                                    </Box>
-                                </Tooltip>
+                                    <img className={classes?.iconClock} src={icons?.iconClock} />
+                                    <Typography className={classes?.txtClockSLA}>
+                                        {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}111
+                                    </Typography>
+                                </Box>
                             }
                         </Box>
+
+                        <Typography className={classes?.txtClock}>
+                            {t('deadline')}{' '}
+                            {item?.deadline_date
+                                ? convertDateStringToLocal(item?.deadline_date)
+                                : ''}
+                        </Typography>
                     </Box>
                 </Grid>
             </Grid>
-            <hr className={classes?.dividerTask} />
-            <Box className={classes.content}>
+            {/* <hr className={classes?.dividerTask} /> */}
+            <Box className={`content-tree ${classes.content}`}>
                 <Box className={classes.contentTree}>
                     <Box
                         className={classes.groupItem}

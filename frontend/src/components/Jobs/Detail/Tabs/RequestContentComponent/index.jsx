@@ -73,12 +73,12 @@ const RequestContentComponent = (props) => {
                         </Grid>
                     )}
                     <Grid md={12} xs={12}>
-                        <Box className={classes.boxMargin}>
+                        <Box className={`boxMargin ${classes.boxMargin}`}>
                             <TinyMCEFieldCustom
                                 handleOnChange={handleOnChangeText}
-                                require
-                                title="Mô tả công việc"
-                                isNoLabel={id ? true : false}
+                                // require
+                                title="Nội dung"
+                                // isNoLabel={id ? true : false}
                                 idError="request_text"
                                 placeholder="Mô tả công việc"
                                 control={control}

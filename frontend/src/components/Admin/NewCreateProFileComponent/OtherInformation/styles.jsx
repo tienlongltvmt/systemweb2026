@@ -11,7 +11,7 @@ export default makeStyles((theme) => ({
     },
     columnItemChild: {
         background: '#FFFFFF',
-        padding: '12px',
+        // padding: '12px',
         borderRadius: '16px',
     },
     checkedCustom: {

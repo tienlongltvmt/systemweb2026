@@ -133,12 +133,47 @@ export default makeStyles((theme) => ({
         flexDirection: 'column',
         justifyContent: 'center',
         alignItems: 'center',
-        width: 500,
+        width: 650,
         minHeight: 80,
     },
     fileSelect: {
-        marginTop: 20,
         textAlign: 'center',
+        width: '100%',
+    },
+    txtLabel: {
+        textAlign: 'left',
+        fontSize: 16,
+        fontWeight: 500,
+        color: '#151515',
+    },
+    uploadBox: {
+        marginTop: 8,
+        borderRadius: 12,
+        border: '1px dashed #D1D5DB',
+        backgroundColor: '#F9FAFB',
+        padding: '24px 20px',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        cursor: 'pointer',
+    },
+    uploadIcon: {
+    },
+    uploadMainText: {
+        fontSize: 16,
+        fontWeight: 500,
+        color: '#111827',
+        marginBottom: 4,
+    },
+    uploadLinkText: {
+        color: '#007FFF',
+        textDecoration: 'underline',
+        fontSize: 16
+    },
+    uploadSubText: {
+        fontSize: 14,
+        color: '#7C8694',
     },
     cancel: {
         marginTop: 30,
@@ -272,9 +307,9 @@ export default makeStyles((theme) => ({
         marginBottom: 10
     },
     nameFile: {
-        fontSize: 12,
+        fontSize: 14,
         fontWeight: 500,
-        color: '#75A7FB'
+        color: '#1C2D44'
     },
     nameFileError: {
         fontSize: 12,
@@ -282,7 +317,9 @@ export default makeStyles((theme) => ({
         color: '#ee0808'
     },
     iconClose: {
-        marginLeft: 20
+        marginLeft: 20,
+        cursor: 'pointer',
+        transform: 'translateY(2px)'
     },
     errorTitle: {
       fontSize: 18,

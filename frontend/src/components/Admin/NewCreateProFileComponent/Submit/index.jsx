@@ -29,6 +29,7 @@ import { TextFieldDefault } from '@helpers/';
 import moment from 'moment';
 import * as userAction from '@actions/user';
 import { actionResetAssignUser, getDefaultAssignUser } from '@services/actions/personnel';
+import clsx from 'clsx';
 
 const Submit = (props) => {
     const classes = useStyles();
@@ -487,26 +488,16 @@ const Submit = (props) => {
                             {listImpactCovert?.length > 0 &&
                                 listImpactCovert.map((item, index) => {
                                     const active = item?.value === activeImpact;
-                                    const styleActive = {
-                                        background: '#ffffff',
-                                        color: '#005FAF',
-                                        border: '1px solid #005FAF',
-                                    };
 
                                     return (
                                         <Button
                                             disabled={isNotReadyEdit}
                                             key={`impact-${index}`}
-                                            variant='contained'
-                                            className={classes.Button}
-                                            style={
-                                                active
-                                                    ? styleActive
-                                                    : {
-                                                        background: '#ffffff',
-                                                        border: '1px solid #E3E3E3',
-                                                    }
-                                            }
+                                        variant='contained'
+                                        className={clsx(
+                                            classes.Button,
+                                            active ? classes.ButtonActive : classes.ButtonInactive
+                                        )}
                                             onClick={() => handleImpact(index, item)}
                                         >
                                             {active && <img src={icons.iconAccept} alt='' />}
@@ -638,6 +629,7 @@ const Submit = (props) => {
                                         require
                                         placeholder={t('chon_don_vi_phe_duyet')}
                                         label={t('don_vi_phe_duyet')}
+                                        labelMarginBottom={12}
                                         handleChange={handleChangeDepartment}
                                         control={control}
                                         name='department_id'

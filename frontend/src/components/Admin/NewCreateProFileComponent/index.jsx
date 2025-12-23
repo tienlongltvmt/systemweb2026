@@ -479,7 +479,8 @@ function NewCreateProFile(props) {
         background: '#FFFFFF',
         border: '1px solid #4C8BFF',
         color: '#4C8BFF',
-        width: 120,
+        width: 'auto',
+        minWidth: 'auto',
         height: 36,
         borderRadius: 50,
         fontSize: 16
@@ -500,7 +501,8 @@ function NewCreateProFile(props) {
         button: {
             border: 'none',
             outline: 'none',
-            width: 120,
+            width: 'auto',
+            minWidth: 'auto',
             height: 36,
             marginLeft: 0,
         },
@@ -1197,7 +1199,7 @@ function NewCreateProFile(props) {
                     <Box className={`${classes.wrapElm} wrap-elm`}>
                         <Box className={`${classes.wLeft} w-left`}>
                             <Box className='r-header'>
-                                <Box className={classes.rootTitle}>
+                                <Box className={`root-title ${classes.rootTitle}`}>
                                     {typePage === 'schedule' ? (
                                         <Typography className={classes.heading}>
                                             {id
@@ -1226,7 +1228,7 @@ function NewCreateProFile(props) {
                                             {!id && (
                                                 <BoxHeader
                                                     eleType='linkPopOver'
-                                                    eleLeft={t('su_dung_bieu_mau')}
+                                                    eleLeft='Sử dụng biểu mẫu'
                                                     noPaddingHorizontal
                                                     dataOptions={dataOptions}
                                                     onCLickLink={handleCloneWork} // todo clone
@@ -1370,7 +1372,6 @@ function NewCreateProFile(props) {
                                     defaultShow={true}
                                     // actionsRight
                                     newCmsFunc={true}
-                                    style={{ marginTop: '10px' }}
                                 // titleActions='Tạo tác vụ'
                                 >
                                     <ProfileInfomation

@@ -31,7 +31,7 @@ export default function CreateConfigAssignmentRule() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: "Định mức - Quy tắc giao việc", path: PATH_ROUTE.mapping },
                 { label: id ? "Chỉnh sửa" : "Khai báo", path: PATH_ROUTE.createMapping },
             ]),
@@ -190,7 +190,11 @@ export default function CreateConfigAssignmentRule() {
                   toastSuccess(id ? "Cập nhật thành công!" : "Tạo mới thành công!")
                   !id && history.push(PATH_ROUTE.mapping)
                 },
-                () => {},
+                (error) => {
+                    // Hiển thị lỗi từ API
+                    const errorMessage = error?.data?.result?.MESSAGE || "Đã có lỗi xảy ra khi lưu quy tắc giao việc";
+                    toastFail(errorMessage);
+                },
                 id
             );
         } catch (e) {

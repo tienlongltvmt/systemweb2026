@@ -4,7 +4,7 @@ import Button from '@newCommon/Button';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { useHistory } from 'react-router';
 import { Link } from 'react-router-dom';
-import { setIdTasksSummary } from '@commons/storage';
+import { setIdTasksSummary, setStatusListSummary } from '@commons/storage';
 import queryString from 'query-string';
 
 export default function WorkSummaryCard({ total, ids, statusList = [] }) {
@@ -31,7 +31,10 @@ export default function WorkSummaryCard({ total, ids, statusList = [] }) {
                             search: queryString.stringify({ redirectSummary: true }),
                         }}
                         target="_blank"
-                        onClick={() => setIdTasksSummary(ids || [])}
+                        onClick={() => {
+                            setIdTasksSummary(ids || []);
+                            setStatusListSummary(null);
+                        }}
                     >
                         <Typography
                             component="span"
@@ -50,7 +53,7 @@ export default function WorkSummaryCard({ total, ids, statusList = [] }) {
                     backgroundColor={'#005FAF'}
                     textColor={'#fff'}
                     style={{ fontSize: 16, fontWeight: 500 }}
-                    onClick={() => history.push(PATH_ROUTE.newCreateProfile)}
+                    onClick={() => history.push(PATH_ROUTE.createBusiness)}
                 >
                     <p>{'Tạo công việc'}</p>
                 </Button>
@@ -84,7 +87,10 @@ export default function WorkSummaryCard({ total, ids, statusList = [] }) {
                                     search: queryString.stringify({ redirectSummary: true }),
                                 }}
                                 target="_blank"
-                                onClick={() => setIdTasksSummary(item.ids || [])}
+                                onClick={() => {
+                                    setIdTasksSummary(item.ids || []);
+                                    setStatusListSummary([item]);
+                                }}
                             >
                                 <Box display="flex" alignItems="center" mb={0.5}>
                                     <Box

@@ -1169,7 +1169,7 @@ const NewWorkComponent = (props) => {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Công việc', path: PATH_ROUTE.dashboard },
-                { label: 'Tạo mới giao việc', path: PATH_ROUTE.createBusiness },
+                { label: 'Tạo mới công việc', path: PATH_ROUTE.createBusiness },
             ])
         );
         return () => {
@@ -1248,7 +1248,7 @@ const NewWorkComponent = (props) => {
                                             marginTop: '0'
                                         }}
                                     >
-                                        <Grid item md={4} xs={12}>
+                                        <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
                                             <SelectWithPagination
                                                 id='service_id'
                                                 require
@@ -1293,7 +1293,7 @@ const NewWorkComponent = (props) => {
                                                 }}
                                             />
                                         </Grid>
-                                        <Grid item md={4} xs={12}>
+                                        <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
                                             <NewTopicTreeSelect
                                                 require
                                                 handleChange={onChangeTheme}
@@ -1315,7 +1315,7 @@ const NewWorkComponent = (props) => {
                                                 }}
                                             />
                                         </Grid>
-                                        <Grid item md={4} xs={12}>
+                                        <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
                                             <SelectFieldDefault
                                                 id='category_id'
                                                 require
@@ -1372,7 +1372,7 @@ const NewWorkComponent = (props) => {
                                 <Box>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
-                                        <Grid item xs={12} md={4}>
+                                        <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                             <SelectDepartmentAssignment
                                                 id='assign_department_id'
                                                 require
@@ -1398,7 +1398,7 @@ const NewWorkComponent = (props) => {
                                             /> 
                                             
                                         </Grid>
-                                        <Grid item xs={12} md={4}>
+                                        <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                             <SelectUserAssignment
                                                 id='user_id'
                                                 require
@@ -1417,7 +1417,7 @@ const NewWorkComponent = (props) => {
                                             />
                                         </Grid>
                                         {!watch('isFrequency') && 
-                                            <Grid item xs={12} md={4} className='wrap-deadline'>
+                                            <Grid item xs={12} md={4} className='wrap-deadline' style={{padding: '12px 8px'}}>
                                                 <DatePickerHelper
                                                     className={classes.serviceId}
                                                     id='date_assigned'
@@ -1455,7 +1455,7 @@ const NewWorkComponent = (props) => {
                                     <Grid container spacing={2}>
                                         {
                                             (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                                <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
                                                         control={control}
@@ -1470,7 +1470,7 @@ const NewWorkComponent = (props) => {
                                         }
                                         {
                                             (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                                <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
                                                         control={control}
@@ -1486,7 +1486,7 @@ const NewWorkComponent = (props) => {
                                         }
                                         {
                                             ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
-                                                <Grid item xs={12} md={4}>
+                                                <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <NumericInputField
                                                         title='Số lượng'
                                                         control={control}
@@ -1514,7 +1514,7 @@ const NewWorkComponent = (props) => {
                                         }
                                         {
                                             (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                                <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Định mức hiệu suất'}
                                                         control={control}
