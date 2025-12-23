@@ -168,7 +168,6 @@ export default makeStyles((theme) => ({
     },
     uploadLinkText: {
         color: '#007FFF',
-        textDecoration: 'underline',
         fontSize: 16
     },
     uploadSubText: {
