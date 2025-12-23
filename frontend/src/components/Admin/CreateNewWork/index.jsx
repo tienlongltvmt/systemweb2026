@@ -959,7 +959,7 @@ const NewWorkComponent = (props) => {
     const eleRight = (
         <div style={{ display: 'flex', gap: 12, paddingTop: 0, justifyContent: 'flex-end' }}>
             <DownloadButton onClick={handleClickDownLoad} iconStyle={{ marginRight: '4px' }} />
-            <PopupImportFile title='Import công việc' />
+            <PopupImportFile title='Tải lên file excel' />
         </div>
     );
 
