@@ -3,6 +3,13 @@ import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import { useTranslation } from 'react-i18next';
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 export default function CustomizedTabs(props) {
     const { valueTab = 0, setValueTab, labels = [] } = props;
     const { t } = useTranslation();
@@ -24,9 +31,9 @@ export default function CustomizedTabs(props) {
                 '& .MuiTab-root': {
                     minWidth: 'unset',
                     minHeight: 'unset',
-                    fontSize: '20px',
+                    fontSize: generateClamp(20),
                     padding: '13px 0 12px 0',
-                    marginRight: '32px',
+                    marginRight: generateClamp(32),
                     fontWeight: 600,
                     lineHeight: '140%',
                     color: '#677383',

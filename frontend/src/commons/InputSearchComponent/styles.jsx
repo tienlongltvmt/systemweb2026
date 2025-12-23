@@ -9,8 +9,8 @@ export default makeStyles((theme) => ({
         border: '1px solid #E3E3E3',
         backgroundColor: '#FFFFFF',
         borderRadius: 8,
-        minHeight: 40,
-        height: 40,
+        minHeight: 42,
+        height: 42,
         fontSize: 14,
         '& .MuiInputBase-root': {
             // minHeight: 32,
@@ -50,8 +50,8 @@ export default makeStyles((theme) => ({
         border: '1px solid #D8D8D8',
         borderRadius: 10,
         backgroundColor: '#FFFFFF',
-        height: 36,
-        minHeight: 36,
+        height: 42,
+        minHeight: 42,
         fontSize: 14,
         '& .MuiInputBase-root': {
             minHeight: 37,
@@ -64,8 +64,8 @@ export default makeStyles((theme) => ({
         border: '1px solid #D8D8D8',
         backgroundColor: colors.smokeWhite,
         borderRadius: 10,
-        height: 40,
-        minHeight: 40,
+        height: 42,
+        minHeight: 42,
         fontSize: 14,
         color: 'inherit',
         '& .MuiInputBase-root': {
