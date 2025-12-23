@@ -135,7 +135,7 @@ export default function Header(props) {
                 <TypographySystem
                     variant="h1" 
                     tag="h1"
-                    style={{marginBottom: '10px'}}
+                    style={{marginBottom: '12px'}}
                 >
                     {componentType === COMPONENT_TYPE.CREATE 
                         ? 'Khai báo bảng giao chỉ tiêu (KPI)' 

@@ -3,6 +3,13 @@ import ReactDOM from 'react-dom';
 import { Column, G2 } from '@ant-design/plots';
 import { Box, Typography } from '@material-ui/core';
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 const ColumnChart = props => {
     const { data = [] } = props;
 
@@ -47,7 +54,7 @@ const ColumnChart = props => {
             }
         },
         scrollbar: {
-            categorySize: 45
+            categorySize: generateClamp(45)
         },
     };
 
