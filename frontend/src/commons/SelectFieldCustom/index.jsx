@@ -72,9 +72,11 @@ const SelectFieldCustom = (props) => {
                         </MenuItem>
                     ))}
             </Select>
-            <FormHelperText className={classes.textErrorForm}>
-                {isError && t(error.message)}
-            </FormHelperText>
+            {isError && (
+                <FormHelperText className={classes.textErrorForm}>
+                    {t(error.message)}
+                </FormHelperText>
+            )}
         </FormControl>
     );
 };

@@ -55,7 +55,14 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             plan: null,
         },
     });
@@ -73,7 +80,14 @@ export default function PopupSelectYear(props) {
         // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             plan: null,
         });
         onClose && onClose();
@@ -207,6 +221,7 @@ export default function PopupSelectYear(props) {
                 // Lấy thông tin từ form
                 const departmentId = unit?.id || '';
                 const monthlyPeriodId = plan?.id || '';
+                const monthlyPeriodCode = plan?.data?.code || '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.label || unit?.name || '';
                 
@@ -246,6 +261,9 @@ export default function PopupSelectYear(props) {
                 }
                 if (termCode) {
                     queryParams.append('term_code', termCode);
+                }
+                if (monthlyPeriodCode) {
+                    queryParams.append('monthly_period_code', monthlyPeriodCode);
                 }
                 
                 // Đóng popup
@@ -448,6 +466,7 @@ export default function PopupSelectYear(props) {
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
                         const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const monthlyPeriodCode = savedFormData.plan?.data?.code || '';
                         const periodName = savedFormData.periodName || '';
                         const departmentName = savedFormData.departmentName || '';
                         const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
@@ -496,6 +515,9 @@ export default function PopupSelectYear(props) {
                         if (termCode) {
                             queryParams.append('term_code', termCode);
                         }
+                        if (monthlyPeriodCode) {
+                            queryParams.append('monthly_period_code', monthlyPeriodCode);
+                        }
                         
                         // Đóng popup chính
                         handleCloseDialog();
@@ -526,6 +548,7 @@ export default function PopupSelectYear(props) {
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
                         const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const monthlyPeriodCode = savedFormData.plan?.data?.code || '';
                         const periodName = savedFormData.plan?.label || savedFormData.plan?.name || savedFormData.plan?.description || '';
                         const departmentName = savedFormData.unit?.label || savedFormData.unit?.name || '';
                         const yearlyPeriodName = 
@@ -562,6 +585,9 @@ export default function PopupSelectYear(props) {
                         }
                         if (termCode) {
                             queryParams.append('term_code', termCode);
+                        }
+                        if (monthlyPeriodCode) {
+                            queryParams.append('monthly_period_code', monthlyPeriodCode);
                         }
                         
                         // Đóng popup chính

@@ -629,6 +629,7 @@ const Submit = (props) => {
                                         require
                                         placeholder={t('chon_don_vi_phe_duyet')}
                                         label={t('don_vi_phe_duyet')}
+                                        labelMarginBottom={12}
                                         handleChange={handleChangeDepartment}
                                         control={control}
                                         name='department_id'
@@ -675,32 +676,34 @@ const Submit = (props) => {
                                     />
                                 </Box>
                             </Grid>
-                            <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
-                                <Box className={classes.boxSelectDateLine}>
-                                    <DatePickerHelper
-                                        id='deadline_date'
-                                        require
-                                        requireSignal
-                                        isNoLabel={false}
-                                        placeholder={t('chon_dead_line_yeu_cau')}
-                                        isTitleNotMarginBot={true}
-                                        title={t('dead_line_yeu_cau')}
-                                        control={control}
-                                        // handleChangeDate={(e) =>handleChangeDeadline(e)}
-                                        name='deadline_date'
-                                        error={_.get(errors, 'deadline_date', '')}
-                                        selectTimeStamp={true}
-                                        defaultValue={getValues().deadline_date}
-                                        minDate={new Date()}
-                                        isShowIcon={true}
-                                        styleTitle={{ marginBottom: 12 }}
-                                        textFieldStyle={{
-                                            minHeight: 40,
-                                            padding: '7px 0 7px 15px',
-                                        }}
-                                    />
-                                </Box>
-                            </Grid>
+                            {!(checkTypeNotWF && !isTrueWL) && (
+                                <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
+                                    <Box className={classes.boxSelectDateLine}>
+                                        <DatePickerHelper
+                                            id='deadline_date'
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            placeholder={t('chon_dead_line_yeu_cau')}
+                                            isTitleNotMarginBot={true}
+                                            title={t('dead_line_yeu_cau')}
+                                            control={control}
+                                            // handleChangeDate={(e) =>handleChangeDeadline(e)}
+                                            name='deadline_date'
+                                            error={_.get(errors, 'deadline_date', '')}
+                                            selectTimeStamp={true}
+                                            defaultValue={getValues().deadline_date}
+                                            minDate={new Date()}
+                                            isShowIcon={true}
+                                            styleTitle={{ marginBottom: 12 }}
+                                            textFieldStyle={{
+                                                minHeight: 40,
+                                                padding: '7px 0 7px 15px',
+                                            }}
+                                        />
+                                    </Box>
+                                </Grid>
+                            )}
                         </>
                     )}
                     {isRequirePOCode && (

@@ -79,6 +79,13 @@ const optionsColums = [
     },
 ];
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 function renderStars(count, srcIcon) {
     return Array.from({ length: count }).map((_, idx) => (
         <img
@@ -410,16 +417,17 @@ const MyJob = (props) => {
             <CircularProgress />
         </div>
     ) : (
-        <Box style={{marginTop: 24}}>
+        <Box style={{marginTop: 24}} className='my-job'>
             {/* Filter */}
-            <Grid container spacing={2}
-                  style={{
-                      marginBottom: 24,
-                      backgroundColor: '#fff',
-                      borderRadius: 20,
-                      padding: '12px 20px',
-                  }}
+            <Box
+                style={{
+                    marginBottom: 24,
+                    backgroundColor: '#fff',
+                    borderRadius: generateClamp(20),
+                    padding: generateClamp(20),
+                }}
             >
+                <Grid container spacing={2}>
                 <Grid item xs={12} sm={6} md={6} lg={3}>
                     <Box>
                         <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
@@ -476,7 +484,8 @@ const MyJob = (props) => {
                         </Button>
                     </Box>
                 </Grid>
-            </Grid>
+                </Grid>
+            </Box>
 
             {/* Tổng công việc và trạng thái từng phần */}
             <WorkSummaryCard
@@ -490,7 +499,7 @@ const MyJob = (props) => {
                 <Grid item xs={12} sm={12} md={12} lg={9}>
                     <Box className={classes.gridItem}>
                         <Box display="flex" justifyContent="space-between">
-                            <Typography style={{ fontWeight: 600, fontSize: 18, color: '#000000' }}>
+                            <Typography style={{ fontWeight: 600, fontSize: generateClamp(18), color: '#000000' }}>
                                 {t('so_luong_cong_viec_theo_chu_ky')}
                             </Typography>
                             <Box width={150}>
@@ -515,7 +524,7 @@ const MyJob = (props) => {
                 <Grid item xs={12} sm={12} md={12} lg={3}>
                     <Box className={classes.gridItem}>
                         <Box display="flex" justifyContent="center" flexDirection='column'>
-                            <Typography style={{ fontWeight: 600, fontSize: 18, color: '#000000', textAlign: 'center' }}>
+                            <Typography style={{ fontWeight: 600, fontSize: generateClamp(18), color: '#000000', textAlign: 'center' }}>
                                 {'Công việc theo thời hạn'}
                             </Typography>
 

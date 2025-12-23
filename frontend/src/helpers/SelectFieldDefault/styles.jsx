@@ -18,7 +18,7 @@ export default makeStyles((theme) => ({
     textErrorForm: {
         color: '#EE0000',
         fontSize: 12,
-        marginTop: 0,
+        marginTop: 8,
         lineHeight: '150%',
         letterSpacing: 0,
     },

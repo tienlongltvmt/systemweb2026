@@ -390,16 +390,17 @@ const DepartmentJob = (props) => {
             <CircularProgress />
         </div>
     ) : (
-        <Box style={{marginTop: 24}}>
+        <Box style={{marginTop: 24}} className='department-job'>
             {/* Filter */}
-            <Grid container spacing={2}
-                  style={{
-                      marginBottom: 24,
-                      backgroundColor: '#fff',
-                      borderRadius: 20,
-                      padding: '12px 20px',
-                  }}
+            <Box
+                style={{
+                    marginBottom: 24,
+                    backgroundColor: '#fff',
+                    borderRadius: 20,
+                    padding: 20,
+                }}
             >
+                <Grid container spacing={2}>
                 <Grid item xs={12} sm={12} md={12} lg={10}>
                     <Grid container spacing={2}>
                         <Grid item xs={12} sm={6} md={6} lg={3}>
@@ -476,7 +477,8 @@ const DepartmentJob = (props) => {
                     </Box>
 
                 </Grid>
-            </Grid>
+                </Grid>
+            </Box>
 
             {/* Tổng công việc và trạng thái từng phần */}
             <WorkSummaryCard

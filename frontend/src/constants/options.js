@@ -20,7 +20,7 @@ export const stateOptions = [
     { id: 5, value: 5, label: 'thuc_hien_lai', key: 'refuse_done' },
     { id: 6, value: 6, label: 'hoan_thanh', key: 'closed' },
     // { id: 7, value: 7, label: 'Lưu hồ sơ', key: 'save_request_request' },
-    { id: 8, value: 8, label: 'huy', key: 'flag_cancel' },
+    // { id: 8, value: 8, label: 'huy', key: 'flag_cancel' },
     { id: 9, value: 9, label: 'tu_choi', key: 'flag_reject' },
     { id: 10, value: 10, label: 'ban_nhap', key: 'draft' },
     { id: 12, value: 12, label: 'duyet', key: 'approved_request_request' },

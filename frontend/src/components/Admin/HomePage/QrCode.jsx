@@ -259,7 +259,7 @@ const QrCode = ({ onClose = () => {} }) => {
                             </div>
                             <div style={{ textAlign: "center" }}>
                                 <div className={classes.p16Regular}>Quét mã QR để tải app và trải nghiệm</div>
-                                <div className={classes.p16Semibold}>Hệ sinh thái EWH hoàn toàn mới</div>
+                                <div className={classes.p16Semibold}>Hệ sinh thái EWG hoàn toàn mới</div>
                             </div>
                         </div>
 

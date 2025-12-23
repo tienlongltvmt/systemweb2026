@@ -398,10 +398,10 @@ export default function CreateKPI() {
     // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
         if (componentType === 'CREATE' && termData && planningPeriodData) {
-            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
-            const planningPeriodId = planningPeriodData?.id || '';
-            const planningSequenceFormatted = planningPeriodId 
-                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+            // Lấy kỳ kế hoạch từ code (2 ký tự cuối)
+            const planningPeriodCode = planningPeriodData?.code || '';
+            const planningSequenceFormatted = planningPeriodCode
+                ? String(planningPeriodCode).slice(-2).padStart(2, '0')
                 : '';
             // Lấy kỳ năm từ termData
             const termYear = termData?.year || termData?.code || '';

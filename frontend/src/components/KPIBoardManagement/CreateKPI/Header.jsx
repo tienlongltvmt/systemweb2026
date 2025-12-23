@@ -85,10 +85,10 @@ export default function Header(props) {
     // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
         if (componentType === COMPONENT_TYPE.CREATE && termData && planningPeriodData) {
-            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
-            const planningPeriodId = planningPeriodData?.id || '';
-            const planningSequenceFormatted = planningPeriodId 
-                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+            // Lấy kỳ kế hoạch từ code (cuối cùng 2 ký tự)
+            const planningPeriodCode = planningPeriodData?.code || '';
+            const planningSequenceFormatted = planningPeriodCode
+                ? String(planningPeriodCode).slice(-2).padStart(2, '0')
                 : '';
             // Lấy kỳ năm từ termData
             const termYear = termData?.year || termData?.code || '';
@@ -135,7 +135,7 @@ export default function Header(props) {
                 <TypographySystem
                     variant="h1" 
                     tag="h1"
-                    style={{marginBottom: '10px'}}
+                    style={{marginBottom: '12px'}}
                 >
                     {componentType === COMPONENT_TYPE.CREATE 
                         ? 'Khai báo bảng giao chỉ tiêu (KPI)' 

@@ -31,7 +31,7 @@ export default function CreateConfigAssignmentRule() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: "EWH", path: "/home-page" },
+                { label: "EWG", path: "/home-page" },
                 { label: "Định mức - Quy tắc giao việc", path: PATH_ROUTE.mapping },
                 { label: id ? "Chỉnh sửa" : "Khai báo", path: PATH_ROUTE.createMapping },
             ]),

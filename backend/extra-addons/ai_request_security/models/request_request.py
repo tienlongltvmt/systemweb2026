@@ -165,7 +165,7 @@ workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -304,7 +304,7 @@ workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -414,6 +414,11 @@ workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_approved_request_request': {
                 'key': 'action_approved_request_request',
@@ -588,13 +593,6 @@ non_workflow_request = {
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
             }
         },
         'doing': {
@@ -707,13 +705,6 @@ non_workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -887,14 +878,7 @@ non_workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
-            },
+            }
         },
 
         'cancelled': {
@@ -1339,9 +1323,9 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-                # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
-            # if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done', 'closed'):
-            #     continue
+            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
+                continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue

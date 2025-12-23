@@ -302,39 +302,11 @@ const TableCustomDynamic = (props) => {
                                                     >
                                                         {t(column.title)}
                                                     </Typography>
-                                                    <Tooltip
-                                                        arrow
-                                                        title={
-                                                            <Box p={1}>
-                                                                <Box display="flex" mb={1}>
-                                                                    <img src={icons.iconExculed} />
-                                                                    <Typography
-                                                                        style={{
-                                                                            fontSize: 14,
-                                                                            fontWeight: 400,
-                                                                            marginLeft: 8,
-                                                                        }}
-                                                                    >
-                                                                        {t('trong_ngan_sach')}
-                                                                    </Typography>
-                                                                </Box>
-                                                                <Box display="flex">
-                                                                    <img src={icons.iconUnCheck} />
-                                                                    <Typography
-                                                                        style={{
-                                                                            fontSize: 14,
-                                                                            fontWeight: 400,
-                                                                            marginLeft: 8,
-                                                                        }}
-                                                                    >
-                                                                        {t('ngoai_ngan_sach')}
-                                                                    </Typography>
-                                                                </Box>
-                                                            </Box>
-                                                        }
-                                                    >
-                                                        <img src={icons.buggetTooltip} alt="" />
-                                                    </Tooltip>
+                                                    <img 
+                                                        src={icons.buggetTooltip} 
+                                                        alt="" 
+                                                        title={`${t('trong_ngan_sach')}\n${t('ngoai_ngan_sach')}`}
+                                                    />
                                                 </Box>
                                             )}
                                         </TableCell>

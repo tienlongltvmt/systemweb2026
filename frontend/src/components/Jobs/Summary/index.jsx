@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import CustomizedTabs from '@commons/Tabs';
+import CustomizedTabs from './CustomizedTabs';
 import JobCommon from '../JobCommon';
 import JobWaitingForRate from '../JobWaitingForRate';
 import { Box } from '@material-ui/core';
@@ -58,7 +58,7 @@ const Summary = props => {
     },[]);
 
     return (
-        <Box style={{ width: '100%', marginTop: 100, overflow: 'auto', backgroundColor: '#25364D',}}>
+        <Box style={{ width: '100%', marginTop: 80, overflow: 'auto', backgroundColor: '#25364D',}}>
             <Box bgcolor='#F8F8F8' style={{padding: '0px 45px'}}>
                 <Box bgcolor='#F8F8F8' sx={{ borderBottom: { xs: 'none', md: '1px solid #E3E3E3' }}}>
                     <CustomizedTabs labels={labels} valueTab={valueTab} setValueTab={setValueTab} />
@@ -68,7 +68,7 @@ const Summary = props => {
                 }
                 {
                     keys.includes(TabValues.commonJob) && valueTab === keys.indexOf(TabValues.commonJob) &&
-                    <Box>
+                    <Box className='JobCommon'>
                         <JobCommon defaultMarginTop={false} />
                     </Box>
                 }
@@ -77,13 +77,13 @@ const Summary = props => {
                 }
                 {
                     keys.includes(TabValues.approveSLA) && valueTab === keys.indexOf(TabValues.approveSLA) &&
-                    <Box>
+                    <Box className='ApproveSLA'>
                         <ApproveSLA defaultMarginTop={false} />
                     </Box>
                 }
                 {
                     keys.includes(TabValues.waitingRate)  && valueTab === keys.indexOf(TabValues.waitingRate) &&
-                    <Box>
+                    <Box className='JobWaitingForRate'>
                         <JobWaitingForRate defaultMarginTop={false} />
                     </Box>
                 }
