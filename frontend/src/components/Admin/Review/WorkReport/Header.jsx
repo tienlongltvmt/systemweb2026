@@ -127,7 +127,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
                     color: '#151515',
                     fontSize: 24,
                     fontWeight: 600,
-                    marginBottom: 8
+                    marginBottom: 12
                 }}>
                     {title}
                 </Typography>

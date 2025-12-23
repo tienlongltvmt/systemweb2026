@@ -1,3 +1,9 @@
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
 import { makeStyles } from '@material-ui/styles';
 
 export default makeStyles((theme) => ({
@@ -8,7 +14,7 @@ export default makeStyles((theme) => ({
         gap: 12,
     },
     boxScore: {
-        paddingLeft: 24,
+        paddingLeft: generateClamp(24),
     },
     PieChart: {
 
@@ -29,8 +35,8 @@ export default makeStyles((theme) => ({
     },
     gridItem: {
         backgroundColor: '#FFFFFF',
-        borderRadius: 20,
-        padding: 20,
+        borderRadius: generateClamp(20),
+        padding: generateClamp(20),
         height: 476,
     },
     textButton: {

@@ -146,13 +146,13 @@ export default function CreateTarget() {
         return `MT.${departmentCode}.${year}.00`;
     };
 
-    // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Kỳ năm}
-    const generateObjectiveName = (departmentName, year) => {
+    // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Diễn giải Kỳ năm}
+    const generateObjectiveName = (departmentName, yearlyPeriodDescription) => {
         // Thêm "Ban" vào đầu nếu tên đơn vị chưa có
         const fullDepartmentName = departmentName.startsWith('Ban ') 
             ? departmentName 
             : `Ban ${departmentName}`;
-        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${year}`;
+        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${yearlyPeriodDescription || ''}`;
     };
 
     // Function sinh mã phiên bản: MT.{Kỳ năm}.001
@@ -162,7 +162,7 @@ export default function CreateTarget() {
     };
 
     // Handler để set department info và auto-generate code, name, version
-    const handleSetDepartment = (departmentId, departmentName, departmentCode) => {
+    const handleSetDepartment = (departmentId, departmentName, departmentCode, yearlyPeriodDescription) => {
         const year = new Date().getFullYear();
         
         setObjectiveData(prev => ({
@@ -171,7 +171,7 @@ export default function CreateTarget() {
             department_name: departmentName,
             department_code: departmentCode,
             code: generateObjectiveCode(departmentCode, year),
-            name: generateObjectiveName(departmentName, year),
+            name: generateObjectiveName(departmentName, yearlyPeriodDescription || ''),
             version: generateVersionCode(year, 1)
         }));
     };
@@ -513,6 +513,7 @@ export default function CreateTarget() {
             let departmentId = null;
             let departmentName = '';
             let departmentCode = '';
+            let yearlyPeriodDescription = '';
 
             // Ưu tiên 1: Lấy từ departmentInfo (từ popup chọn kỳ năm)
             if (departmentInfo) {
@@ -520,12 +521,14 @@ export default function CreateTarget() {
                 departmentName = departmentInfo.department_name || '';
                 departmentCode = departmentInfo.department_code || 'CNTT';
                 year = departmentInfo.yearly_period_year || year;
+                yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name || 'Ban Công nghệ thông tin';
                 departmentCode = 'CNTT';
+                yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
             // Generate code, name, version nếu có thông tin department
@@ -536,7 +539,7 @@ export default function CreateTarget() {
                     department_name: departmentName,
                     department_code: departmentCode,
                     code: generateObjectiveCode(departmentCode, year),
-                    name: generateObjectiveName(departmentName, year),
+                    name: generateObjectiveName(departmentName, yearlyPeriodDescription),
                     version: generateVersionCode(year, 1)
                 }));
                 
