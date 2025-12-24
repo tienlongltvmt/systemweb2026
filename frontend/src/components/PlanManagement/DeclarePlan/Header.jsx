@@ -72,12 +72,19 @@ export default function Header(props) {
             // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_id][năm].01
             // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
             let autoVersion = '';
+            
             if (planTimeFromQuery && monthlyPeriodIdFromQuery) {
                 // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
                 let year = '';
                 const yearMatch = planTimeFromQuery.match(/\d{4}/);
                 if (yearMatch) {
                     year = yearMatch[0];
+                } else if (yearlyPeriodNameFromQuery) {
+                    // Fallback: tìm năm trong yearlyPeriodNameFromQuery
+                    const yearMatchInYearly = yearlyPeriodNameFromQuery.match(/\d{4}/);
+                    if (yearMatchInYearly) {
+                        year = yearMatchInYearly[0];
+                    }
                 }
                 
                 // Lấy 2 số cuối của monthly_period_id
@@ -88,7 +95,16 @@ export default function Header(props) {
                     autoVersion = `KH.${last2Digits}${year}.01`;
                 }
             }
+            
             setValue('oldVersion', autoVersion);
+            
+            // Force trigger re-render để đảm bảo giá trị được hiển thị
+            if (autoVersion) {
+                // Sử dụng setTimeout để đảm bảo setValue được thực hiện sau khi component đã render
+                setTimeout(() => {
+                    setValue('oldVersion', autoVersion, { shouldValidate: true, shouldDirty: true });
+                }, 0);
+            }
             
             // Version đã sao chép: Trống
             setValue('cloneVersion', '');
@@ -219,7 +235,7 @@ export default function Header(props) {
                         title='Mã phiên bản'
                         control={control}
                         name='oldVersion'
-                        defaultValue={getValues('oldVersion')}
+                        value={getValues('oldVersion')} // Sử dụng value thay vì defaultValue
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
