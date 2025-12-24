@@ -975,24 +975,24 @@ export default function CreateTarget() {
     // Handler trình hồ sơ - Call create/update trước, sau đó call submit request
     const handleSubmitObjective = () => {
         // Validate: Kiểm tra có ít nhất 1 mục tiêu năm
-        if (!objectiveData.objective_years || objectiveData.objective_years.length === 0) {
-            toastFail('Vui lòng tạo ít nhất một mục tiêu năm trước khi trình hiệu lực');
-            return;
-        }
+        // if (!objectiveData.objective_years || objectiveData.objective_years.length === 0) {
+        //     toastFail('Vui lòng tạo ít nhất một mục tiêu năm trước khi trình hiệu lực');
+        //     return;
+        // }
 
-        // Validate: Kiểm tra mỗi mục tiêu năm phải có ít nhất 1 mục tiêu tháng
-        const yearWithoutMonthGoals = objectiveData.objective_years.find(year => {
-            if (!year.detail_data || year.detail_data.length === 0) return true;
-            const totalMonthItems = year.detail_data.reduce((sum, period) => {
-                return sum + (period.detail_data?.length || 0);
-            }, 0);
-            return totalMonthItems === 0;
-        });
+        // // Validate: Kiểm tra mỗi mục tiêu năm phải có ít nhất 1 mục tiêu tháng
+        // const yearWithoutMonthGoals = objectiveData.objective_years.find(year => {
+        //     if (!year.detail_data || year.detail_data.length === 0) return true;
+        //     const totalMonthItems = year.detail_data.reduce((sum, period) => {
+        //         return sum + (period.detail_data?.length || 0);
+        //     }, 0);
+        //     return totalMonthItems === 0;
+        // });
 
-        if (yearWithoutMonthGoals) {
-            toastFail('Vui lòng tạo mục tiêu cho từng tháng trước khi trình hiệu lực');
-            return;
-        }
+        // if (yearWithoutMonthGoals) {
+        //     toastFail('Vui lòng tạo mục tiêu cho từng tháng trước khi trình hiệu lực');
+        //     return;
+        // }
 
         const { department_name, department_code, ...dataToSend } = objectiveData;
         const isEditMode = id && id !== 'null';
