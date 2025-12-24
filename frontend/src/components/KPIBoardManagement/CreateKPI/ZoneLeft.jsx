@@ -81,8 +81,8 @@ const createValidationSchema = (objectivesData) => {
                     }
                 );
 
-                // Giá trị: không bắt buộc, nếu nhập phải >= 0
-                const valueField = optionalNumberField.test(
+                // Giá trị: bắt buộc, phải >= 0
+                const valueField = requiredNumberField.test(
                     'value-non-negative',
                     '',
                     function (value) {
@@ -915,7 +915,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 name={`kpi_data.${kpiId}.value`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                disabled={isViewDetail || !isDraftState || (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative')} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
