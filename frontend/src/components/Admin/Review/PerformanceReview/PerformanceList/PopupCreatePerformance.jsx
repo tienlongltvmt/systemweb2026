@@ -15,6 +15,7 @@ import {
     convertPlanningPeriod,
 } from '@constants/shared';
 import PopupWarningUnits from './PopupWarningUnits';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Convert riêng cho kỳ báo cáo - không hiển thị số thứ tự
 const convertReportPeriodWithoutNumber = (data) => {
@@ -302,7 +303,7 @@ export default function PopupCreatePerformance(props) {
     };
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Kỳ đánh giá'
@@ -443,6 +444,6 @@ export default function PopupCreatePerformance(props) {
                 onClose={() => setOpenWarningPopup(false)}
                 data={warningData}
             />
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

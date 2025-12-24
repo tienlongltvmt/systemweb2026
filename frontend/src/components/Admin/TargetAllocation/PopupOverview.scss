@@ -1,7 +1,7 @@
 .kpi-popup-detail {
   display: grid;
   width: 100%;
-  max-width: 1321px;
+  max-width: 1800px;
   background: white;
   border-radius: 20px;
   overflow: hidden;
@@ -14,7 +14,7 @@
     align-items: center;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
     word-wrap: break-word;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.5;
 
     &:last-child {
@@ -37,7 +37,7 @@
     background-color: #fff;
     color: black;
     font-weight: 600;
-    font-size: 14px;
+    font-size: 16px;
     min-height: 60px;
   }
 
@@ -50,12 +50,12 @@
     &.kpi-name {
       color: #005FAF;
       font-weight: 500;
-      font-size: 14px;
+      font-size: 16px;
     }
 
     &.total-value {
       font-weight: 600;
-      font-size: 16px;
+      font-size: 18px;
     }
   }
 }

@@ -980,18 +980,48 @@ export default function CreateTarget() {
             return;
         }
 
-        // Validate: Kiểm tra mỗi mục tiêu năm phải có ít nhất 1 mục tiêu tháng
-        const yearWithoutMonthGoals = objectiveData.objective_years.find(year => {
-            if (!year.detail_data || year.detail_data.length === 0) return true;
-            const totalMonthItems = year.detail_data.reduce((sum, period) => {
-                return sum + (period.detail_data?.length || 0);
-            }, 0);
-            return totalMonthItems === 0;
-        });
+        // Nhóm mục tiêu năm theo type_id (Chức năng - Nhiệm vụ)
+        const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
+            const typeId = year.type_id;
+            if (!acc[typeId]) acc[typeId] = [];
+            acc[typeId].push(year);
+            return acc;
+        }, {});
 
-        if (yearWithoutMonthGoals) {
-            toastFail('Vui lòng tạo mục tiêu cho từng tháng trước khi trình hiệu lực');
-            return;
+        // Validate từng nhóm Chức năng - Nhiệm vụ
+        for (const typeId in groupedByType) {
+            const yearsInGroup = groupedByType[typeId];
+            
+            // Kiểm tra các mục tiêu năm đã áp dụng kế hoạch phải có mục tiêu tháng
+            const yearWithAppliedButNoMonthGoals = yearsInGroup.find(year => {
+                if (year.applied_for_months) {
+                    if (!year.detail_data || year.detail_data.length === 0) return true;
+                    const totalMonthItems = year.detail_data.reduce((sum, period) => {
+                        return sum + (period.detail_data?.length || 0);
+                    }, 0);
+                    return totalMonthItems === 0;
+                }
+                return false;
+            });
+
+            if (yearWithAppliedButNoMonthGoals) {
+                toastFail('Vui lòng tạo ít nhất một mục tiêu tháng trước khi trình hiệu lực');
+                return;
+            }
+
+            // Kiểm tra nhóm này có ít nhất 1 mục tiêu tháng
+            const hasAtLeastOneMonthGoal = yearsInGroup.some(year => {
+                if (!year.detail_data || year.detail_data.length === 0) return false;
+                const totalMonthItems = year.detail_data.reduce((sum, period) => {
+                    return sum + (period.detail_data?.length || 0);
+                }, 0);
+                return totalMonthItems > 0;
+            });
+
+            if (!hasAtLeastOneMonthGoal) {
+                toastFail('Vui lòng tạo ít nhất một mục tiêu tháng trước khi trình hiệu lực');
+                return;
+            }
         }
 
         const { department_name, department_code, ...dataToSend } = objectiveData;

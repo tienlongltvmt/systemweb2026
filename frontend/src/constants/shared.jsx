@@ -1039,3 +1039,24 @@ export const convertDirection = (value) => {
 
   return map[value] || "";
 };
+
+export const addHoursToDateTime = (dateTimeStr, hours = 7) => {
+  if (!dateTimeStr) return '';
+  
+  const [datePart, timePart] = dateTimeStr.split(' ');
+  if (!datePart || !timePart) return dateTimeStr;
+  
+  const [day, month, year] = datePart.split('/');
+  const [hour, minute] = timePart.split(':');
+  
+  const date = new Date(year, month - 1, day, hour, minute);
+  date.setHours(date.getHours() + hours);
+  
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0');
+  const yyyy = date.getFullYear();
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mi = String(date.getMinutes()).padStart(2, '0');
+  
+  return `${dd}/${mm}/${yyyy} ${hh}:${mi}`;
+};

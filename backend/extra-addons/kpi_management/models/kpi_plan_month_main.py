@@ -1128,6 +1128,7 @@ class KpiPlanMonthMain(models.Model):
             },
             'display_type': request.display_type or '',
             'deadline_date': request.deadline_date or '',
+            'create_date': request.create_date or '',
             'name_request': request.name_request or '',
             'default_impact': request.default_impact,
             'actual_performance': request.actual_performance,

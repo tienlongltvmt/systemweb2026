@@ -3,6 +3,7 @@ import { Box, Typography, TextField } from '@material-ui/core';
 import Checkbox from '@newCommon/Checkbox';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
+import WorkListPopup from '../PopupWorkReportList/WorkListPopup';
 import './index.scss';
 
 const generateClamp = (value) => {
@@ -27,9 +28,12 @@ const DepartmentPerformanceReport = ({
     loading = false,
     isFromDetail = false,
     isNewVersion = false,
-    reportState = null
+    reportState = null,
+    reportWorkData = null
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
+    const [popupOpen, setPopupOpen] = useState(false);
+    const [popupWorkData, setPopupWorkData] = useState([]);
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
     const QUALITATIVE = 'qualitative';
@@ -344,7 +348,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
+                if (isParent) return null;
+                if (row.weight === null || row.weight === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.weight);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         // {
@@ -403,10 +417,10 @@ const DepartmentPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.progress);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(5)}%`}
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
                     </Typography>
                 );
             }
@@ -498,10 +512,10 @@ const DepartmentPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.completionRate);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
                     </Typography>
                 );
             }
@@ -562,6 +576,36 @@ const DepartmentPerformanceReport = ({
         children: group.items
     }));
 
+    const handleRowClick = (row) => {
+        console.log('Row data:', row);
+        
+        if (reportWorkData) {
+            const workData = [];
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                workData.push({
+                                    name: task.code,
+                                    assignee: task.assignee,
+                                    deadline: task.deadline,
+                                    progress: task.progress,
+                                    request_name: task.name,
+                                    requestId: task.requestId || task.id
+                                });
+                            });
+                        }
+                    });
+                }
+            });
+            
+            console.log('Work data:', workData);
+            setPopupWorkData(workData);
+            setPopupOpen(true);
+        }
+    };
+
     const content = (
         <Box className="department-performance-report">
             <CustomizedGroupTable
@@ -571,6 +615,7 @@ const DepartmentPerformanceReport = ({
                     hideExpandIcon={true}
                     childrenColumns={columns}
                     disableResize={true}
+                    handleClickRow={handleRowClick}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'
@@ -649,7 +694,16 @@ const DepartmentPerformanceReport = ({
         </Box>
     );
 
-    return isEmbedded ? content : (
+    return isEmbedded ? (
+        <>
+            {content}
+            <WorkListPopup 
+                open={popupOpen} 
+                onClose={() => setPopupOpen(false)} 
+                workData={popupWorkData} 
+            />
+        </>
+    ) : (
         <MainLayout showFooter={true}>
             <Box className="department-performance-report">
                 <Box className="report-header">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, TextField } from '@material-ui/core';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
+import WorkListPopup from '../PopupWorkReportList/WorkListPopup';
 import './styles.scss';
 import Checkbox from '@newCommon/Checkbox';
 
@@ -28,7 +29,8 @@ const PersonalPerformanceReport = ({
     loading = false,
     isFromDetail = false,
     isNewVersion = false,
-    reportState = null
+    reportState = null,
+    reportWorkData = null
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -37,6 +39,8 @@ const PersonalPerformanceReport = ({
         totalActualQuota: 0,
         groups: []
     });
+    const [popupOpen, setPopupOpen] = useState(false);
+    const [popupWorkData, setPopupWorkData] = useState([]);
 
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
@@ -563,6 +567,33 @@ const PersonalPerformanceReport = ({
         children: group.items
     }));
 
+    const handleRowClick = (row) => {
+        if (reportWorkData) {
+            const workData = [];
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                workData.push({
+                                    name: task.code,
+                                    assignee: task.assignee,
+                                    deadline: task.deadline,
+                                    progress: task.progress,
+                                    request_name: task.name,
+                                    requestId: task.requestId || task.id
+                                });
+                            });
+                        }
+                    });
+                }
+            });
+            
+            setPopupWorkData(workData);
+            setPopupOpen(true);
+        }
+    };
+
     const content = (
         <Box className="personal-performance-report">
             {!isEmbedded && (
@@ -587,6 +618,7 @@ const PersonalPerformanceReport = ({
                     hideExpandIcon={true}
                     childrenColumns={columns}
                     disableResize={true}
+                    handleClickRow={handleRowClick}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'
@@ -665,7 +697,16 @@ const PersonalPerformanceReport = ({
         </Box>
     );
 
-    return isEmbedded ? content : <MainLayout showFooter={true}>{content}</MainLayout>;
+    return isEmbedded ? (
+        <>
+            {content}
+            <WorkListPopup 
+                open={popupOpen} 
+                onClose={() => setPopupOpen(false)} 
+                workData={popupWorkData} 
+            />
+        </>
+    ) : <MainLayout showFooter={true}>{content}</MainLayout>;
 };
 
 export default PersonalPerformanceReport;
