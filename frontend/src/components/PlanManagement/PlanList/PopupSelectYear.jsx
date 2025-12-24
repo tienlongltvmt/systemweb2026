@@ -136,7 +136,8 @@ export default function PopupSelectYear(props) {
          * - case: 1 → DRAFT (có record_id.id để navigate đến trang edit)
          * - case: 2, case_type: 'success' → NO_UNIT_SUB hoặc ALL_APPROVE_UNIT
          * - case: 2, case_type: 'can_upgrade' → CAN_UPGRADE (mở PopupConfirm2)
-         * - case: 3, case_type: 'error' → HAVECHILD
+         * - case: 2, case_type: 'error' → HAVECHILD (mở PopupConfirm3)
+         * - case: 3, case_type: 'error' → HAVECHILD (mở PopupConfirm3)
          * - case: 3, case_type: 'create' → CREATE_NEW (navigate với query params)
          * - case: 4, case_type: 'error' → OVERTIME_EDIT
          */
@@ -154,6 +155,8 @@ export default function PopupSelectYear(props) {
                 return hasChildren ? 'ALL_APPROVE_UNIT' : 'NO_UNIT_SUB';
             } else if (caseNum === 2 && caseType === 'can_upgrade') {
                 return 'CAN_UPGRADE';
+            } else if (caseNum === 2 && caseType === 'error') {
+                return 'HAVECHILD';
             } else if (caseNum === 3 && caseType === 'error') {
                 return 'HAVECHILD';
             } else if (caseNum === 3 && caseType === 'create') {
