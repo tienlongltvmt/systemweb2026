@@ -227,7 +227,8 @@ export default function DepartmentReport() {
                     unplanned: request?.unplanned || false,
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
-                    objectiveName: objective?.name || ''
+                    objectiveName: objective?.name || '',
+                    requestId: request?.id
                 };
             });
         };
@@ -300,7 +301,8 @@ export default function DepartmentReport() {
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
-                    item_id: item.item_id || null
+                    item_id: item.item_id || null,
+                    requestId: request?.id || request
                 };
             });
         };
@@ -1497,6 +1499,7 @@ export default function DepartmentReport() {
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
+                                reportWorkData={reportWorkData}
                             />
                         ) : (
                             <Box className='no-kpi-data'>
