@@ -57,6 +57,7 @@ const CustomizedGroupTable = (props) => {
         showExpandCollapse = true,
         hideExpandIcon = false, // ẩn hoàn toàn icon expand/collapse
         childrenColumns = [],
+        showChildrenHeader = true, // hiển thị header cho bảng con
         // Callback
         handleClickActionHover, // Sử dụng trong màn danh sách công việc chờ đánh giá, chỗ khác không cần truyền
         handleClickRow, // call back khi click vào 1 row,
@@ -130,6 +131,27 @@ const CustomizedGroupTable = (props) => {
             (row) => Array.isArray(row.children) && row.children.length > 0 && listOpenDefault.includes(row.id)
         );
     }, [dataSource, listOpenDefault]);
+
+    // Danh sách id của các dòng cấp 1 có children
+    const parentIdsWithChildren = useMemo(() => {
+        if (!Array.isArray(dataSource)) return [];
+        return dataSource
+            .filter((row) => Array.isArray(row.children) && row.children.length > 0)
+            .map((row) => row.id);
+    }, [dataSource]);
+
+    const isAllExpanded = useMemo(() => {
+        if (parentIdsWithChildren.length === 0) return false;
+        return parentIdsWithChildren.every((id) => listOpenDefault.includes(id));
+    }, [parentIdsWithChildren, listOpenDefault]);
+
+    const handleToggleAll = () => {
+        if (isAllExpanded) {
+            setListOpenDefault([]);
+        } else {
+            setListOpenDefault(parentIdsWithChildren);
+        }
+    };
 
     //Resize table
     useEffect(() => {
@@ -261,6 +283,8 @@ const CustomizedGroupTable = (props) => {
                         onClickResizeColumn={onClickResizeColumn}
                         showExpandCollapse={showExpandCollapse}
                         hideExpandIcon={hideExpandIcon}
+                        onToggleAll={handleToggleAll}
+                        isAllExpanded={isAllExpanded}
                         disableResize={props.disableResize}
                     />
                     {!isLoading && Array.isArray(dataSource) && dataSource.length > 0 && (
@@ -421,44 +445,91 @@ const CustomizedGroupTable = (props) => {
                                                     <TableCell colSpan={fullColSpan} style={{ padding: 0 }}>
                                                         <div style={{ overflowX: 'auto', overflowY: 'auto' }}>
                                                             <Table size="small" sx={{ minWidth: Math.max(totalChildrenMinWidth, 750) }}>
-                                                                <TableHead>
-                                                                    <TableRow style={{ background: '#F2F6FA' }}>
-                                                                        {childrenColumns.map((col) => (
-                                                                            <TableCell
-                                                                                key={`child_header_${col.key}`}
-                                                                                style={{
-                                                                                    background: 'inherit',
-                                                                                    color: '#fff',
-                                                                                    ...(col.headerStyle || {}),
-                                                                                    minWidth: col.minWidth,
-                                                                                    maxWidth: col.maxWidth || col.minWidth,
-                                                                                    width: col.width || col.minWidth,
-                                                                                    whiteSpace: 'nowrap',
-                                                                                    overflow: 'hidden',
-                                                                                    textOverflow: 'ellipsis',
-                                                                                }}
-                                                                                className={col.headerClassName}
-                                                                            >
-                                                                                <Typography
+                                                                {showChildrenHeader && (
+                                                                    <TableHead>
+                                                                        <TableRow style={{ background: '#F2F6FA' }}>
+                                                                            {/* Thêm 2 cột trống đầu tiên để căn thẳng với header cha:
+                                                                                - Cột expand/collapse
+                                                                                - Cột checkbox (nếu có)
+                                                                            */}
+                                                                            {/* {showExpandCollapse && !hideExpandIcon && ( */}
+                                                                                <TableCell
                                                                                     style={{
-                                                                                        fontSize: 14,
-                                                                                        fontWeight: 600,
-                                                                                        color: '#151515',
-                                                                                        ...(col.headerTextStyle || {}),
+                                                                                        background: 'inherit',
+                                                                                        minWidth: 62,
+                                                                                        width: 62,
+                                                                                    }}
+                                                                                />
+                                                                            {/* )} */}
+                                                                            {/* {isHasCheckbox && ( */}
+                                                                                <TableCell
+                                                                                    style={{
+                                                                                        background: 'inherit',
+                                                                                        minWidth: typeof effectiveCheckboxWidth === 'string'
+                                                                                            ? parseInt(effectiveCheckboxWidth)
+                                                                                            : Number(effectiveCheckboxWidth || 80),
+                                                                                        width: effectiveCheckboxWidth,
+                                                                                    }}
+                                                                                />
+                                                                            {/* )} */}
+                                                                            {childrenColumns.map((col) => (
+                                                                                <TableCell
+                                                                                    key={`child_header_${col.key}`}
+                                                                                    style={{
+                                                                                        background: 'inherit',
+                                                                                        color: '#fff',
+                                                                                        ...(col.headerStyle || {}),
+                                                                                        minWidth: col.minWidth,
+                                                                                        maxWidth: col.maxWidth || col.minWidth,
+                                                                                        width: col.width || col.minWidth,
                                                                                         whiteSpace: 'nowrap',
                                                                                         overflow: 'hidden',
                                                                                         textOverflow: 'ellipsis',
                                                                                     }}
+                                                                                    className={col.headerClassName}
                                                                                 >
-                                                                                    {col.title}
-                                                                                </Typography>
-                                                                            </TableCell>
-                                                                        ))}
-                                                                    </TableRow>
-                                                                </TableHead>
+                                                                                    <Typography
+                                                                                        style={{
+                                                                                            fontSize: 14,
+                                                                                            fontWeight: 600,
+                                                                                            color: '#151515',
+                                                                                            ...(col.headerTextStyle || {}),
+                                                                                            whiteSpace: 'nowrap',
+                                                                                            overflow: 'hidden',
+                                                                                            textOverflow: 'ellipsis',
+                                                                                        }}
+                                                                                    >
+                                                                                        {col.title}
+                                                                                    </Typography>
+                                                                                </TableCell>
+                                                                            ))}
+                                                                        </TableRow>
+                                                                    </TableHead>
+                                                                )}
                                                                 <TableBody>
                                                                     {children.map((child, idxChild) => (
                                                                         <TableRow key={child.id || idxChild}>
+                                                                            {/* Thêm 2 cột trống để canh thẳng với cột expand và checkbox của bảng cha */}
+                                                                            {/* {showExpandCollapse && !hideExpandIcon && ( */}
+                                                                                <TableCell
+                                                                                    style={{
+                                                                                        background: 'inherit',
+                                                                                        minWidth: 62,
+                                                                                        width: 62,
+                                                                                    }}
+                                                                                />
+                                                                            {/* )} */}
+                                                                            {/* {isHasCheckbox && ( */}
+                                                                                <TableCell
+                                                                                    style={{
+                                                                                        background: 'inherit',
+                                                                                        minWidth: typeof effectiveCheckboxWidth === 'string'
+                                                                                            ? parseInt(effectiveCheckboxWidth)
+                                                                                            : Number(effectiveCheckboxWidth || 80),
+                                                                                        width: effectiveCheckboxWidth,
+                                                                                    }}
+                                                                                />
+                                                                            {/* )} */}
                                                                             {childrenColumns.map((i) => {
                                                                                 const { key, type, align, hasAction, isClickRow = true } = i;
                                                                                 return (
