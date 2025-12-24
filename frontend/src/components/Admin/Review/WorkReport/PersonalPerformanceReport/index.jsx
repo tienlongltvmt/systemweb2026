@@ -373,10 +373,10 @@ const PersonalPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.value);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
                     </Typography>
                 );
             }
@@ -405,10 +405,10 @@ const PersonalPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.progress);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(5)}%`}
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
                     </Typography>
                 );
             }
@@ -456,8 +456,8 @@ const PersonalPerformanceReport = ({
                     if (val === null || val === undefined || val === '') return '';
                     const num = Number(val);
                     if (isNaN(num)) return val;
-                    const rounded = Math.round(num * 100000) / 100000;
-                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(5);
+                    const rounded = Math.round(num * 100) / 100;
+                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2);
                 };
 
                 return (
@@ -500,10 +500,10 @@ const PersonalPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.completionRate);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
                     </Typography>
                 );
             }
