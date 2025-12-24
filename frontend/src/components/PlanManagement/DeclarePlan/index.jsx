@@ -2631,11 +2631,12 @@ export default function DeclarePlan() {
         let autoCode = '';
         let autoName = '';
         
-        if (!id && queryParamsData.planTime && queryParamsData.monthlyPeriodId) {
+        // Logic tạo code/version cho CREATE mode (không có id)
+        if (!id) {
             // Extract năm từ plan_time hoặc yearly_period_name
-            // plan_time có thể là: "Tháng 11" hoặc "11/Năm 2027" hoặc "11/2027"
-            // yearly_period_name có thể là: "Năm 2027" hoặc "2027"
-            const planTime = queryParamsData.planTime;
+            // plan_time có thể là: "Tháng 11" hoặc "11/Năm 2027" hoặc "11/2027" hoặc "Quý 1"
+            // yearly_period_name có thể là: "Năm 2027" hoặc "2027" hoặc "Kỳ năm 2030"
+            const planTime = queryParamsData.planTime || '';
             let year = '';
             
             // Tìm 4 số liên tiếp đại diện cho năm trong plan_time
@@ -2652,18 +2653,28 @@ export default function DeclarePlan() {
             }
             
             // Lấy 2 số cuối của monthly_period_id.code (không phải id)
-            // Ưu tiên lấy từ detailData, fallback về queryParamsData, cuối cùng là monthlyPeriodDetail
+            // Ưu tiên lấy từ detailData, fallback về queryParamsData, planDataFromQuery, cuối cùng là monthlyPeriodDetail
             let monthlyPeriodCode = '';
             if (detailData?.monthly_period_id?.code) {
                 monthlyPeriodCode = detailData.monthly_period_id.code;
             } else if (queryParamsData.monthlyPeriodCode) {
                 monthlyPeriodCode = queryParamsData.monthlyPeriodCode;
+            } else if (planDataFromQuery?.lastest_version_detail?.monthly_period_id?.code) {
+                monthlyPeriodCode = planDataFromQuery.lastest_version_detail.monthly_period_id.code;
             } else if (monthlyPeriodDetail?.code) {
                 monthlyPeriodCode = monthlyPeriodDetail.code;
             }
             
             // Lấy 2 số cuối của code
-            const last2Digits = monthlyPeriodCode ? monthlyPeriodCode.slice(-2).padStart(2, '0') : '';
+            // Nếu không có monthlyPeriodCode, thử dùng monthlyPeriodId làm fallback (format: pad 2 chữ số)
+            let last2Digits = '';
+            if (monthlyPeriodCode) {
+                last2Digits = monthlyPeriodCode.slice(-2).padStart(2, '0');
+            } else if (queryParamsData.monthlyPeriodId) {
+                // Fallback: dùng monthlyPeriodId nếu không có code
+                const periodIdStr = String(queryParamsData.monthlyPeriodId);
+                last2Digits = periodIdStr.slice(-2).padStart(2, '0');
+            }
             
             // Format version: KH.[2_số_cuối_monthly_period_code][năm].01
             // Ví dụ: monthly_period_code có 2 số cuối là "57", year=2027 → KH.572027.01
