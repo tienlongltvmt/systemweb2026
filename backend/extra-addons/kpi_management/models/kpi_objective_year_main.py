@@ -954,9 +954,10 @@ class KpiObjectiveYearMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
-            domain.extend(['|', '|', '|', ('version', 'ilike', keyword.strip()),
+            domain.extend(['|', '|', '|',  '|', ('version', 'ilike', keyword.strip()),
                            ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip()),
+                           ('request_ids.name', 'ilike', keyword.strip()),
                            ('create_uid.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
