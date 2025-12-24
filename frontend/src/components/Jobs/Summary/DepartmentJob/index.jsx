@@ -390,7 +390,7 @@ const DepartmentJob = (props) => {
             <CircularProgress />
         </div>
     ) : (
-        <Box style={{marginTop: 24}}>
+        <Box style={{marginTop: 24}} className='department-job'>
             {/* Filter */}
             <Box
                 style={{

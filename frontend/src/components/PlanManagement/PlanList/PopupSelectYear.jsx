@@ -24,6 +24,7 @@ import PopupConfirm2 from './PopupConfirm2';
 import PopupConfirm3 from './PopupConfirm3';
 import { LoadingHelper } from '@helpers/index';
 import { toastSuccess } from '@commons/utils';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
 const schema = yup.object().shape({
@@ -426,7 +427,7 @@ export default function PopupSelectYear(props) {
 
     return (
         <>
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -540,7 +541,7 @@ export default function PopupSelectYear(props) {
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
 
             {/* Popup confirm khi đã có kế hoạch đang soạn thảo (DRAFT) */}
             <PopupConfirm1

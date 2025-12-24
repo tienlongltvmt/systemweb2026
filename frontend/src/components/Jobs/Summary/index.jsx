@@ -68,7 +68,7 @@ const Summary = props => {
                 }
                 {
                     keys.includes(TabValues.commonJob) && valueTab === keys.indexOf(TabValues.commonJob) &&
-                    <Box>
+                    <Box className='JobCommon'>
                         <JobCommon defaultMarginTop={false} />
                     </Box>
                 }
@@ -77,13 +77,13 @@ const Summary = props => {
                 }
                 {
                     keys.includes(TabValues.approveSLA) && valueTab === keys.indexOf(TabValues.approveSLA) &&
-                    <Box>
+                    <Box className='ApproveSLA'>
                         <ApproveSLA defaultMarginTop={false} />
                     </Box>
                 }
                 {
                     keys.includes(TabValues.waitingRate)  && valueTab === keys.indexOf(TabValues.waitingRate) &&
-                    <Box>
+                    <Box className='JobWaitingForRate'>
                         <JobWaitingForRate defaultMarginTop={false} />
                     </Box>
                 }

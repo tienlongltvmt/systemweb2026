@@ -204,39 +204,40 @@ export default function ListWork(props) {
 
         if (!mergedWorkList || !Array.isArray(mergedWorkList)) return mergedWorkList;
 
-        const filterRequests = (requests, parentRequest = null) => {
+        /**
+         * Filter requests để ẩn các task đã kéo sang Mainleft
+         * Logic xử lý parent-child:
+         * 1. Task con bị moved → ẩn task con
+         * 2. Task cha bị moved nhưng còn con chưa moved → giữ cha để hiển thị con
+         * 3. Task cha bị moved và hết con → ẩn cha
+         * 4. Task cha không moved nhưng hết con (do con bị moved hết) → ẩn cha
+         */
+        const filterRequests = (requests) => {
             return requests.map(request => {
-                // Clone request để không mutate original
                 const clonedRequest = { ...request };
-                const hadChildren = clonedRequest.children && clonedRequest.children.length > 0;
+                const hadChildren = Boolean(clonedRequest.children?.length);
 
-                // Nếu có children, filter children
+                // Đệ quy filter children trước
                 if (hadChildren) {
-                    const filteredChildren = filterRequests(clonedRequest.children, clonedRequest)
+                    clonedRequest.children = filterRequests(clonedRequest.children)
                         .filter(child => !movedRequestIds.has(child.id));
-                    clonedRequest.children = filteredChildren;
                 }
 
                 return { ...clonedRequest, hadChildren };
             }).filter(request => {
-                // Kiểm tra xem request có bị moved không
                 const isRequestMoved = movedRequestIds.has(request.id);
+                const hasRemainingChildren = request.children?.length > 0;
                 
-                // Nếu request bị moved nhưng vẫn còn children chưa moved → giữ lại để hiển thị children
-                if (isRequestMoved && request.children && request.children.length > 0) {
-                    return true; // Giữ parent để hiển thị children còn lại
-                }
+                // Case 1: Task bị moved + còn children → giữ để hiển thị children
+                if (isRequestMoved && hasRemainingChildren) return true;
                 
-                // Nếu request bị moved và không còn children → ẩn
-                if (isRequestMoved) {
-                    return false;
-                }
+                // Case 2: Task bị moved + hết children → ẩn
+                if (isRequestMoved) return false;
                 
-                // Nếu request không bị moved nhưng có children ban đầu và giờ hết children → ẩn
-                if (request.hadChildren && (!request.children || request.children.length === 0)) {
-                    return false; // Ẩn parent khi hết children
-                }
+                // Case 3: Task không moved + có children ban đầu + giờ hết children → ẩn
+                if (request.hadChildren && !hasRemainingChildren) return false;
 
+                // Case 4: Các trường hợp khác → hiển thị
                 return true;
             });
         };

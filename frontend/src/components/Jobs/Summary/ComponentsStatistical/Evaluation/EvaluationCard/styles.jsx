@@ -1,5 +1,12 @@
 import { makeStyles } from '@material-ui/styles';
 
+const generateClamp = (value) => {
+    const min = value * 0.5;
+    const mid = `calc(100vw * ${value} / 1920)`;
+    const max = value;
+    return `clamp(${min}px, ${mid}, ${max}px)`;
+};
+
 export default makeStyles((theme) => ({
     card: {
         background: '#fff',
@@ -18,7 +25,7 @@ export default makeStyles((theme) => ({
         marginBottom: theme.spacing(2),
     },
     title: {
-        fontSize: 18,
+        fontSize: generateClamp(18),
         fontWeight: 600,
         color: '#000000',
     },
@@ -26,7 +33,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
         fontWeight: 600,
-        fontSize: 28,
+        fontSize: generateClamp(28),
         color: '#000000',
     },
     list: {
@@ -53,7 +60,7 @@ export default makeStyles((theme) => ({
     },
     valueItem:{
         color: '#000000',
-        fontSize: 16,
+        fontSize: generateClamp(16),
         fontWeight: 600,
     }
 }));

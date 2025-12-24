@@ -959,7 +959,7 @@ const NewWorkComponent = (props) => {
     const eleRight = (
         <div style={{ display: 'flex', gap: 12, paddingTop: 0, justifyContent: 'flex-end' }}>
             <DownloadButton onClick={handleClickDownLoad} iconStyle={{ marginRight: '4px' }} />
-            <PopupImportFile title='Import công việc' />
+            <PopupImportFile title='Tải lên file excel' />
         </div>
     );
 
@@ -1303,15 +1303,10 @@ const NewWorkComponent = (props) => {
                                                 id='type_id'
                                                 typeMenu='task'
                                                 error={_.get(errors, 'type_id', '')}
-                                                textFieldStyle={{
-                                                    marginTop: 12,
-                                                    minHeight: 40,
-                                                    height: 40,
-                                                    padding: '4px 26px 7px 15px',
-                                                }}
                                                 styleLabel={{
                                                     fontSize: 14,
                                                     fontWeight: 500,
+                                                    marginBottom: 12
                                                 }}
                                             />
                                         </Grid>

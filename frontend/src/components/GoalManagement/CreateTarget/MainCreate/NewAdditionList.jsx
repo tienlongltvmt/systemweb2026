@@ -488,7 +488,11 @@ export default function NewAdditionList(props) {
                         </Box>
                     )}
 
-                    <Box>
+                    <Box style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 8
+                    }}>
                         {displayData.map((item) => {
                             const displayName = item.year_objective_name || item.name;
                             const displayCode = item.year_objective_code || item.code;
