@@ -800,7 +800,8 @@ const Footer = (props) => {
                                 .map((item, index) => ({ ...item, __i: index }))
                                 // Sắp xếp: ưu tiên kiểu nút (fill/error) -> outline -> text, sau đó giữ ưu tiên business
                                 .sort((a, b) => {
-                                    const priorityMap = { fill: 0, error: 0, outline: 1, text: 2 };
+                                    // Sắp xếp để error ngoài cùng bên trái, tiếp theo text, rồi outline, cuối cùng fill
+                                    const priorityMap = { error: 0, text: 1, outline: 2, fill: 3 };
                                     const priorityActions = [
                                         'action_approved_request_request',
                                         'action_reject_approve',
