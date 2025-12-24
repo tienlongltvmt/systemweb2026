@@ -448,30 +448,19 @@ const CustomizedGroupTable = (props) => {
                                                                 {showChildrenHeader && (
                                                                     <TableHead>
                                                                         <TableRow style={{ background: '#F2F6FA' }}>
-                                                                            {/* Thêm 2 cột trống đầu tiên để căn thẳng với header cha:
+                                                                            {/* Thêm 1 cột trống đầu tiên để căn thẳng với header cha:
                                                                                 - Cột expand/collapse
-                                                                                - Cột checkbox (nếu có)
                                                                             */}
                                                                             {/* {showExpandCollapse && !hideExpandIcon && ( */}
                                                                                 <TableCell
                                                                                     style={{
                                                                                         background: 'inherit',
-                                                                                        minWidth: 62,
-                                                                                        width: 62,
+                                                                                        minWidth: 50,
+                                                                                        width: 50,
                                                                                     }}
                                                                                 />
                                                                             {/* )} */}
-                                                                            {/* {isHasCheckbox && ( */}
-                                                                                <TableCell
-                                                                                    style={{
-                                                                                        background: 'inherit',
-                                                                                        minWidth: typeof effectiveCheckboxWidth === 'string'
-                                                                                            ? parseInt(effectiveCheckboxWidth)
-                                                                                            : Number(effectiveCheckboxWidth || 80),
-                                                                                        width: effectiveCheckboxWidth,
-                                                                                    }}
-                                                                                />
-                                                                            {/* )} */}
+                                                                            
                                                                             {childrenColumns.map((col) => (
                                                                                 <TableCell
                                                                                     key={`child_header_${col.key}`}
@@ -509,24 +498,13 @@ const CustomizedGroupTable = (props) => {
                                                                 <TableBody>
                                                                     {children.map((child, idxChild) => (
                                                                         <TableRow key={child.id || idxChild}>
-                                                                            {/* Thêm 2 cột trống để canh thẳng với cột expand và checkbox của bảng cha */}
+                                                                            {/* Thêm 1 cột trống để canh thẳng với cột expand  */}
                                                                             {/* {showExpandCollapse && !hideExpandIcon && ( */}
                                                                                 <TableCell
                                                                                     style={{
                                                                                         background: 'inherit',
-                                                                                        minWidth: 62,
-                                                                                        width: 62,
-                                                                                    }}
-                                                                                />
-                                                                            {/* )} */}
-                                                                            {/* {isHasCheckbox && ( */}
-                                                                                <TableCell
-                                                                                    style={{
-                                                                                        background: 'inherit',
-                                                                                        minWidth: typeof effectiveCheckboxWidth === 'string'
-                                                                                            ? parseInt(effectiveCheckboxWidth)
-                                                                                            : Number(effectiveCheckboxWidth || 80),
-                                                                                        width: effectiveCheckboxWidth,
+                                                                                        minWidth: 50,
+                                                                                        width: 50,
                                                                                     }}
                                                                                 />
                                                                             {/* )} */}
