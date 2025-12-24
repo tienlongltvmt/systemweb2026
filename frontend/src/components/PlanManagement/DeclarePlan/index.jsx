@@ -3093,6 +3093,7 @@ export default function DeclarePlan() {
                         onTogglePreview={() => setIsPreviewMode(!isPreviewMode)}
                         handleSubmitForApproval={handleSubmitForApproval}
                         hasAnyWork={hasAnyWork}
+                        backUrl={location?.state?.backUrl}
                     />
                 </Box>
             </Box>
