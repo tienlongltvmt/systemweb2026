@@ -64,7 +64,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
             disableAutoFocus
             disableRestoreFocus
             keepMounted
-            PaperProps={{ style: { width: 1270, maxWidth: '100%' } }}
+            PaperProps={{ style: { width: 1800, maxWidth: '100%', height: 900 } }}
         >
             <Box className='overview-assign__header'>
                 <TypographySystem className='overview-assign__title' variant='h2' tag='h2'>
@@ -99,7 +99,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                 <Box className='overview-assign__kpi-header'>
                                     {/* Cột 1: Tên KPI (col6) */}
                                     <Box className='overview-assign__kpi-header-col overview-assign__kpi-header-col--col6'>
-                                        <TypographySystem variant='label' tag='p'>
+                                        <TypographySystem variant='label' tag='p' style={{ fontSize: '15px' }}>
                                             Mục tiêu/Chỉ tiêu (KPI)
                                         </TypographySystem>
                                     </Box>
@@ -109,7 +109,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             <TypographySystem
                                                 variant='label'
                                                 tag='p'
-                                                style={{ fontSize: '13px', textAlign: 'center' }}
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
                                                 Trọng số(%)
                                             </TypographySystem>
@@ -119,7 +119,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             <TypographySystem
                                                 variant='label'
                                                 tag='p'
-                                                style={{ fontSize: '13px', textAlign: 'center' }}
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
                                                 Giá trị
                                             </TypographySystem>
@@ -129,7 +129,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             <TypographySystem
                                                 variant='label'
                                                 tag='p'
-                                                style={{ fontSize: '13px', textAlign: 'center' }}
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
                                                 Đơn vị tính
                                             </TypographySystem>
@@ -139,7 +139,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             <TypographySystem
                                                 variant='label'
                                                 tag='p'
-                                                style={{ fontSize: '13px', textAlign: 'center' }}
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
                                                 Loại chỉ tiêu (KPI)
                                             </TypographySystem>
@@ -175,7 +175,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                             className='overview-assign__year-title'
                                             variant='content'
                                             tag='p'
-                                            style={{ fontWeight: 600 }}
+                                            style={{ fontWeight: 600, fontSize: 16 }}
                                             title={yearItem.obj_year_item_name}
                                         >
                                             {yearItem.obj_year_item_name}
@@ -221,7 +221,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                 className='overview-assign__month-title'
                                                                 variant='content'
                                                                 tag='p'
-                                                                style={{ fontWeight: 500 }}
+                                                                style={{ fontWeight: 500, fontSize: 16 }}
                                                                 title={monthItem.name}
                                                             >
                                                                 {monthItem.name}
