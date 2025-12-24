@@ -578,7 +578,7 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
 
-                        const planCode = savedFormData.term?.data?.code || '';
+                        const planCode = savedFormData.plan?.data?.code || '';
                         const termCode = savedFormData.term?.data?.code || '';
                         if (planCode) {
                             queryParams.append('plan_code', planCode);
