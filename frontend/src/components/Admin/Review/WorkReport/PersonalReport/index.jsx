@@ -212,7 +212,8 @@ export default function PersonalReport() {
                     unplanned: request?.unplanned || false,
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
-                    objectiveName: objective?.name || ''
+                    objectiveName: objective?.name || '',
+                    requestId: request?.id
                 };
             });
         };
@@ -283,7 +284,8 @@ export default function PersonalReport() {
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
-                    item_id: item.item_id || null
+                    item_id: item.item_id || null,
+                    requestId: request?.id || request
                 };
             });
         };
@@ -1386,7 +1388,7 @@ export default function PersonalReport() {
                 ) : (
                     <>
                         {(kpiData.professional.length > 0 || kpiData.personal.length > 0 || kpiData.management.length > 0) ? (
-                            <PersonalPerformanceReport
+                                <PersonalPerformanceReport
                                 isEmbedded={true}
                                 kpiData={kpiData}
                                 reportData={reportData}
@@ -1402,6 +1404,7 @@ export default function PersonalReport() {
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
+                                reportWorkData={reportWorkData}
                             />
                         ) : (
                             <Box className='no-kpi-data'>
