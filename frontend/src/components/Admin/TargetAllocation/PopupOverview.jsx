@@ -93,8 +93,9 @@ export default function PopupOverview({ isOpen, onClose, data }) {
             fullWidth
             PaperProps={{
                 style: {
-                    maxWidth: '90vw',
-                    width: 'auto',
+                    width: '1800px',
+                    height: '900px',
+                    maxWidth: '100%'
                 },
             }}
         >

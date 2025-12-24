@@ -421,9 +421,15 @@ const MyJob = (props) => {
                     padding: 20,
                 }}
             >
-                <Grid container spacing={2}>
-                <Grid item xs={12} sm={6} md={6} lg={3}>
-                    <Box>
+                <Box
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '16px',
+                        alignItems: 'flex-end',
+                    }}
+                >
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
                         <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
                             {t('thoi_gian')}
                         </Typography>
@@ -433,9 +439,7 @@ const MyJob = (props) => {
                             placeHolder={t('chon_deadline')}
                         />
                     </Box>
-                </Grid>
-                <Grid item xs={12} sm={6} md={6} lg={3}>
-                    <Box>
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
                         <SelectFieldSearch
                             label={t('nhom_cong_viec')}
                             placeholder={t('tat_ca')}
@@ -448,9 +452,7 @@ const MyJob = (props) => {
                             labelMarginBottom={12}
                         />
                     </Box>
-                </Grid>
-                <Grid item xs={12} sm={6} md={6} lg={3}>
-                    <Box>
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
                         <SelectFieldSearch
                             label={t('loai_cong_viec')}
                             placeholder={t('tat_ca')}
@@ -463,10 +465,7 @@ const MyJob = (props) => {
                             labelMarginBottom={12}
                         />
                     </Box>
-                </Grid>
-                <Grid item xs={12} sm={6} md={6} lg={3}>
-                    <Box>
-                        <Typography style={{ marginBottom: 12 }}>&nbsp;</Typography>
+                    <Box style={{ flex: '0 0 auto', marginLeft: 'auto' }}>
                         <Button
                             size='small'
                             width={150}
@@ -477,8 +476,7 @@ const MyJob = (props) => {
                             <p className={classes.textButton}>Xem báo cáo</p>
                         </Button>
                     </Box>
-                </Grid>
-                </Grid>
+                </Box>
             </Box>
 
             {/* Tổng công việc và trạng thái từng phần */}

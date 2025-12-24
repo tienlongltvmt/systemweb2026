@@ -344,7 +344,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
+                if (isParent) return null;
+                if (row.weight === null || row.weight === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.weight);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         // {
@@ -403,10 +413,10 @@ const DepartmentPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.progress);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(5)}%`}
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
                     </Typography>
                 );
             }
@@ -498,10 +508,10 @@ const DepartmentPerformanceReport = ({
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
                 const num = Number(row.completionRate);
-                const rounded = Math.round(num * 100000) / 100000;
+                const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
                     </Typography>
                 );
             }
