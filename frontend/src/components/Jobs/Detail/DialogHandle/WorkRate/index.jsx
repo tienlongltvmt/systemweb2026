@@ -6,11 +6,6 @@ import DialogComponent from '@helpers/DialogComponent';
 import { LoadingHelper, RatingStartHelper, TextFieldDefault } from '@helpers/index';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Divider, Grid, Typography } from '@material-ui/core';
-import FormHelperText from '@material-ui/core/FormHelperText';
-import FormControl from '@mui/material/FormControl';
-import ListItemText from '@mui/material/ListItemText';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
 import * as _ from 'lodash';
 import React, { memo, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -22,25 +17,13 @@ import useStyles from './styles';
 import validate from './validate';
 import CommonDialog from '@newCommon/Dialog';
 import { colors } from '@constants/colors';
-import ClearIcon from '@mui/icons-material/Clear';
-import { IconButton } from '@mui/material';
-
-const ITEM_HEIGHT = 48;
-const ITEM_PADDING_TOP = 8;
-const MenuProps = {
-  PaperProps: {
-    style: {
-      maxHeight: ITEM_HEIGHT * 4.5 + ITEM_PADDING_TOP,
-      width: 250,
-    },
-  },
-};
+import SelectFieldSearch from '@commons/SelectFieldSearch';
 
 function WorkRateHelper(props) {
   const classes = useStyles();
   const { onClickLeft, filterWork, onCloseDialog, openDialog, request_id, typeDialog, setReload, setTypeDialog } = props;
   // const dataDetailRate?.DATA = useSelector((state=>state.work.detailEvalution))
-  const [department, setDepartment] = React.useState([]);
+  const [department, setDepartment] = React.useState(null);
   const dataDetailRate = useSelector((state => state.common.dataDetail));
   const listDepartment = dataDetailRate?.DATA;
   const convertDepartmentList =
@@ -79,9 +62,9 @@ function WorkRateHelper(props) {
   const handleSetProgessRating = () => {
     // case 1 đánh giá pb
     if (typeDialog === 'department_reviews') {
-      if (Array.isArray(department) && department?.length > 0) {
-        const findDepartment = convertDepartmentList.find(i => i.label === department[0]);
-        const { data = {} } = findDepartment;
+      if (department) {
+        const findDepartment = convertDepartmentList.find(i => i.id === department.value);
+        const { data = {} } = findDepartment || {};
         const { rating_progress = {} } = data;
 
         setProgress(rating_progress?.id);
@@ -115,7 +98,7 @@ function WorkRateHelper(props) {
   useEffect(() => {
     handleSetProgessRating();
     // sync field into RHF for validation visibility
-    setValue('request_deparment', department || []);
+    setValue('request_deparment', department ? [department.label] : []);
     setValue('isDepartmentReview', typeDialog === 'department_reviews');
   }, [dataDetailRate, department, typeDialog]);
 
@@ -188,11 +171,12 @@ function WorkRateHelper(props) {
       progress_rate: 0
     });
     if (department) {
-      setDepartment([]);
+      setDepartment(null);
     }
+    setValue('request_deparment', []);
     setValue('comment', '');
     setValue('comment_attitude', '');
-    const arrayKey = ['quality_of_work', 'personal_attitude', 'progress_rate', 'comment', 'comment_attitude'];
+    const arrayKey = ['quality_of_work', 'personal_attitude', 'progress_rate', 'comment', 'comment_attitude', 'request_deparment'];
     arrayKey.map((key) => {
       resetField(key, { keepErrors: false });
       clearErrors(key);
@@ -267,8 +251,8 @@ function WorkRateHelper(props) {
       });
       return;
     }
-    if (request_id) {
-      const convertDepartment = convertDepartmentList.filter(item => department.indexOf(item.label) !== -1).map(item => item.id);
+      if (request_id) {
+      const convertDepartment = department ? [department.value] : [];
       const { actionCrudRequest } = commonActions;
       if (typeDialog == 'department_reviews') {
         dispatch(actionCrudRequest({
@@ -307,23 +291,19 @@ function WorkRateHelper(props) {
   };
   const { isLoading } = statusCommon;
 
-  const handleChange = (event) => {
-    const {
-      target: { value },
-    } = event;
-    if (value[0] === 'all') return null;
-
-    const nextValue = typeof value === 'string' ? value.split(',') : value;
-    setDepartment(nextValue);
-    setValue('request_deparment', nextValue);
-    if (Array.isArray(nextValue) && nextValue.length > 0) {
+  const handleChangeDepartment = (selectedValue, fieldName) => {
+    setDepartment(selectedValue);
+    // Format để phù hợp với validation schema (array of strings)
+    const formattedValue = selectedValue ? [selectedValue.label] : [];
+    setValue('request_deparment', formattedValue);
+    if (selectedValue) {
       clearErrors('request_deparment');
     }
   };
 
   const handleRating = () => {
     setType('');
-    const convertDepartment = convertDepartmentList.filter(item => department.indexOf(item.label) !== -1).map(item => item.id);
+    const convertDepartment = department ? [department.value] : [];
     if (_.isEmpty(getValues('quality_of_work')) && !isRatingWithQuality) {
       setError('quality_of_work', { type: 'manual', message: 'Đánh giá chất lượng công việc' });
     }
@@ -460,80 +440,22 @@ function WorkRateHelper(props) {
                     </Typography>)}
                   <div>
                     {typeDialog == 'department_reviews' ? (
-                      <Box style={{ position: 'relative', width: '100%' }}>
-                        <FormControl sx={{ width: '100%', height: 40 }} error={!!errors.request_deparment}>
-                          <Select
-                            // defaultValue={department?.length > 0 ? department[0] : []}
-                            style={{ height: 40 }}
-                            className={classes.selectMulti}
-                            value={department}
-                            name={'request_deparment'}
-                            control={control}
-                            MenuProps={MenuProps}
-                            onChange={(event) => handleChange(event)}
-                            sx={{
-                              '& .MuiOutlinedInput-notchedOutline': {
-                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
-                              },
-                              '&:hover .MuiOutlinedInput-notchedOutline': {
-                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
-                              },
-                              '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                                borderColor: errors?.request_deparment ? '#EE0000 !important' : undefined,
-                              },
-                            }}
-                            displayEmpty
-                            renderValue={(selected) => {
-                              if (!selected?.length > 0) {
-                                return <em style={{ color: '#7C8694', fontStyle: 'normal' }}>Chọn phòng ban</em>;
-                              }
-                              return selected;
-                            }}
-                          >
-
-                            {Array.isArray(convertDepartmentList) &&
-                              convertDepartmentList?.length > 0 &&
-                              convertDepartmentList.map((item) => {
-                                const { active } = item?.data;
-                                return (
-                                  <MenuItem
-                                    key={`${item?.label}-name`}
-                                    value={item.label}
-                                    disabled={!active}
-                                  >
-                                    <ListItemText primary={item?.label} disabled={!active} />
-                                  </MenuItem>
-                                );
-                              })}
-                          </Select>
-                          {!!errors.request_deparment && (
-                            <FormHelperText style={{ color: '#EE0000', fontSize: 12, marginTop: 0 }}>{errors.request_deparment?.message}</FormHelperText>
-                          )}
-                        </FormControl>
-
-                        {department?.length > 0 && (
-                          <IconButton
-                            size="small"
-                            onClick={() => {
-                              setDepartment([]);
-                              setValue('request_deparment', []);
-                            }}
-                            style={{
-                              position: 'absolute',
-                              right: 30,
-                              top: '50%',
-                              transform: 'translateY(-50%)',
-                              zIndex: 1,
-                              padding: 10,
-                              width: 12,
-                              height: 12,
-                              color: '#888',
-                            }}
-                          >
-                            <ClearIcon fontSize="small" />
-                          </IconButton>
-                        )}
-                      </Box>
+                      <SelectFieldSearch
+                        name="request_deparment"
+                        control={control}
+                        dataOption={convertDepartmentList.filter(item => item.data?.active !== false)}
+                        placeholder="Chọn phòng ban"
+                        isNoLabel={true}
+                        error={errors?.request_deparment?.message}
+                        value={department}
+                        setValue={(selectedValue) => {
+                          // Format để phù hợp với validation schema (array of strings)
+                          const formattedValue = selectedValue ? [selectedValue.label] : [];
+                          setValue('request_deparment', formattedValue);
+                        }}
+                        handleChange={(selectedValue) => handleChangeDepartment(selectedValue)}
+                        isClearable={true}
+                      />
                     ) :
                       <div className={classes.boxProfile}>
                         <img

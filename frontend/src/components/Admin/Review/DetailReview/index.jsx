@@ -14,6 +14,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
 import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
+import Header from './Header';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -525,7 +526,7 @@ export default function DetailReview() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
                 { label: 'Giao việc chi tiết' },
             ]),
@@ -878,8 +879,18 @@ export default function DetailReview() {
     const handelConfirm = () => {
         if (id) {
             const confirmCallback = () => {
-                if (history) {
-                    history.push(PATH_ROUTE.requestAssignConfig);
+                if (history && id) {
+                    // Sau khi xác nhận thành công, redirect về màn xem chi tiết
+                    history.push({
+                        pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                        search: '?mode=detail',
+                        state: {
+                            componentType: COMPONENT_TYPE.DETAIL,
+                            departmentInfo: reqAssignData?.departmentInfo,
+                            kpi_plan_id: reqAssignData?.kpi_plan_id,
+                            kpi_employee_id: reqAssignData?.kpi_employee_id,
+                        }
+                    });
                 }
             };
 
@@ -942,44 +953,7 @@ export default function DetailReview() {
             />
             <Box className="detail-review-wrapper">
                 {/* Header */}
-                <Box style={{ marginBottom: generateClamp(24) }}>
-                    <Box
-                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}
-                    >
-                        <Box
-                            style={{
-                                color: '#151515',
-                                fontSize: generateClamp(24),
-                                fontWeight: '600',
-                            }}
-                        >
-                            {requestAssignDetail?.name}
-                        </Box>
-                        {requestAssignDetail?.state && (() => {
-                            const stateConfig = {
-                                draft: { bg: '#F6F6F6', color: '#758598', label: 'Đang soạn thảo' },
-                                active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
-                                inactive: { bg: '#FFEDED', color: '#EE0000', label: 'Hết hiệu lực' },
-                            }[requestAssignDetail.state];
-
-                            return stateConfig && (
-                                <Box
-                                    style={{
-                                        padding: `${generateClamp(6)} ${generateClamp(12)}`,
-                                        background: stateConfig.bg,
-                                        borderRadius: '8px',
-                                        display: 'inline-flex',
-                                        alignSelf: 'flex-start',
-                                    }}
-                                >
-                                    <Box style={{ color: stateConfig.color, fontSize: generateClamp(14) }}>
-                                        {stateConfig.label}
-                                    </Box>
-                                </Box>
-                            );
-                        })()}
-                    </Box>
-                </Box>
+                <Header requestAssignDetail={requestAssignDetail} />
 
                 {/* Main Content */}
                 <Box
@@ -1377,7 +1351,7 @@ export default function DetailReview() {
                                     }}
                                 >
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
-                                        Tỷ lệ % giao định mức
+                                        Tỷ lệ % giao định mức 111
                                     </Box>
                                     <Box
                                         style={{
@@ -1470,7 +1444,7 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức 111</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
                                 {totalSummaryData.totalPercentage.toFixed(2)}%
                             </Box>

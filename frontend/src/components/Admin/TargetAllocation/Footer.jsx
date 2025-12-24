@@ -349,6 +349,7 @@ export default function Footer({
         const kpiAssignId = queryParams.kpi_assign_id;
         const departmentId = queryParams.department_id;
         const monthlyPeriodId = queryParams.monthly_period_id;
+        const monthlyPeriodCode = queryParams.monthly_period_code;
 
         if (!kpiAssignId || !departmentId || !monthlyPeriodId) {
             toastFail('Thiếu thông tin cần thiết để lưu dữ liệu');
@@ -356,10 +357,11 @@ export default function Footer({
         }
 
         // Generate code, name, version
-        // Code: [CT] + [Kỳ năm] + [2 ký tự cuối ID kỳ kế hoạch]
-        // Ví dụ: CT.2025.01
-        const monthlyPeriodIdStr = String(monthlyPeriodId);
-        const lastTwoDigits = monthlyPeriodIdStr.slice(-2).padStart(2, '0');
+        let lastTwoDigits = '01';
+        if (monthlyPeriodCode) {
+            const codeParts = monthlyPeriodCode.split('.');
+            lastTwoDigits = codeParts[codeParts.length - 1] || '01';
+        }
         
         // Lấy năm từ yearly_period_id nếu có, hoặc từ current year
         let year = new Date().getFullYear();
@@ -405,26 +407,18 @@ export default function Footer({
         
         const code = `CT.${year}.${lastTwoDigits}`;
         
-        // Name: Phân bổ chỉ tiêu cá nhân + [Tên đơn vị] + Kỳ + [Tên kỳ kế hoạch] + "," + [tên kỳ năm]
-        // Ví dụ: Phân bổ chỉ tiêu cá nhân phòng Công nghệ thông tin Kỳ tháng 9,2025
         const departmentName = queryParams.department_name || '';
         const periodName = queryParams.period_name || '';
         const yearName = String(year);
         const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName},${yearName}`;
         
-        // Version: 
-        // - Nếu là case nâng version (isUpgrade=1 và có upgradeData): 
-        //   lấy version từ current_version_data và tăng phần cuối lên 1
-        // - Nếu không: thêm .01 vào cuối code
         let version = code;
         const isUpgrade = queryParams.isUpgrade === '1';
         
         if (isUpgrade && upgradeData?.current_version_data?.version) {
-            // Lấy version từ current_version_data (ví dụ: "CT.2025.48" hoặc "CT.2025.48.01")
             const currentVersion = upgradeData.current_version_data.version;
             const versionParts = currentVersion.split('.');
             
-            // Nếu version có 4 phần (CT.2025.48.01), tăng phần cuối lên 1
             if (versionParts.length === 4) {
                 const lastPart = versionParts[3];
                 const lastPartNum = parseInt(lastPart, 10) || 0;
@@ -432,15 +426,18 @@ export default function Footer({
                 versionParts[3] = newLastPart;
                 version = versionParts.join('.');
             } else if (versionParts.length === 3) {
-                // Nếu version chỉ có 3 phần (CT.2025.48), thêm .01
                 version = `${currentVersion}.01`;
             } else {
-                // Fallback: thêm .01 vào cuối
                 version = `${code}.01`;
             }
         } else {
-            // Thêm .01 vào cuối code
-            version = `${code}.01`;
+            if (monthlyPeriodCode) {
+                const codeParts = monthlyPeriodCode.split('.');
+                const lastPart = codeParts[codeParts.length - 1] || '01';
+                version = `CT.${year}.${lastPart}`;
+            } else {
+                version = `${code}.01`;
+            }
         }
 
         // Call API để tạo mới
@@ -535,6 +532,7 @@ export default function Footer({
             const kpiAssignId = queryParams.kpi_assign_id;
             const departmentId = queryParams.department_id;
             const monthlyPeriodId = queryParams.monthly_period_id;
+            const monthlyPeriodCode = queryParams.monthly_period_code;
 
             if (!kpiAssignId || !departmentId || !monthlyPeriodId) {
                 toastFail('Thiếu thông tin cần thiết để lưu dữ liệu');
@@ -542,8 +540,11 @@ export default function Footer({
             }
 
             // Generate code, name, version (giống handleSubmit)
-            const monthlyPeriodIdStr = String(monthlyPeriodId);
-            const lastTwoDigits = monthlyPeriodIdStr.slice(-2).padStart(2, '0');
+            let lastTwoDigits = '01';
+            if (monthlyPeriodCode) {
+                const codeParts = monthlyPeriodCode.split('.');
+                lastTwoDigits = codeParts[codeParts.length - 1] || '01';
+            }
             
             let year = new Date().getFullYear();
             
@@ -592,7 +593,6 @@ export default function Footer({
             const yearName = String(year);
             const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName},${yearName}`;
             
-            // Version logic (giống handleSubmit)
             let version = code;
             const isUpgrade = queryParams.isUpgrade === '1';
             
@@ -612,7 +612,13 @@ export default function Footer({
                     version = `${code}.01`;
                 }
             } else {
-                version = `${code}.01`;
+                if (monthlyPeriodCode) {
+                    const codeParts = monthlyPeriodCode.split('.');
+                    const lastPart = codeParts[codeParts.length - 1] || '01';
+                    version = `CT.${year}.${lastPart}`;
+                } else {
+                    version = `${code}.01`;
+                }
             }
 
             // Call API create với callback để sau khi tạo thành công, gọi API confirm

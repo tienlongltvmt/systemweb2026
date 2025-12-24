@@ -28,7 +28,7 @@ export default function PopupSelectYear(props) {
         unit: yup.mixed().nullable().test('required', 'Vui lòng chọn đơn vị', (value) => {
             return value !== null && value !== undefined;
         }),
-        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm CNNV', (value) => {
+        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm chức năng', (value) => {
             // Hỗ trợ cả single và multi select
             if (Array.isArray(value)) {
                 return value.length > 0;
@@ -50,7 +50,14 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
             service_id: null
         },
     });
@@ -60,7 +67,14 @@ export default function PopupSelectYear(props) {
         // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
-            unit: null,
+            unit: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
             service_id: null
         });
         onClose && onClose();
@@ -199,8 +213,8 @@ export default function PopupSelectYear(props) {
                     id="service_id"
                     error={errors?.service_id || ''}
                     control={control}
-                    label='Nhóm CNNV'
-                    placeholder='Chọn nhóm CNNV'
+                    label='Nhóm chức năng'
+                    placeholder='Chọn nhóm chức năng'
                     labelMarginBottom={12}
                     isMulti={true}
                     // menuPortalTarget={document.body}
@@ -221,7 +235,7 @@ export default function PopupSelectYear(props) {
                             department_id: userInfo?.department_id,
                             ...(search ? { key_word: search, keyword: search } : {}),
                         }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
+                        errorMessage: 'Đã có lỗi khi lấy danh sách nhóm chức năng'
                     }}
                 />
             </Box>

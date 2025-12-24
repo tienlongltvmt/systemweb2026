@@ -93,7 +93,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item.assign_ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -123,7 +123,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -153,7 +153,7 @@ const DepartmentPerformanceReport = ({
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || item.assign_amount || 0,
+                        // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -211,7 +211,7 @@ const DepartmentPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -293,7 +293,7 @@ const DepartmentPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -347,17 +347,17 @@ const DepartmentPerformanceReport = ({
                 return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
             }
         },
-        {
-            key: 'targetValue',
-            title: 'Chỉ tiêu',
-            minWidth: 100,
-            width: generateClamp(100),
-            align: 'center',
-            render: (row) => {
-                const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
-            }
-        },
+        // {
+        //     key: 'targetValue',
+        //     title: 'Chỉ tiêu',
+        //     minWidth: 100,
+        //     width: generateClamp(100),
+        //     align: 'center',
+        //     render: (row) => {
+        //         const isParent = data.groups.some(g => g.id === row.id);
+        //         return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
+        //     }
+        // },
         {
             key: 'value',
             title: 'Giá trị',
@@ -366,7 +366,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.value !== null ? row.value : ''}</Typography>;
+                if (isParent) return null;
+                if (row.value === null || row.value === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.value);
+                const rounded = Math.round(num * 100000) / 100000;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                    </Typography>
+                );
             }
         },
         {
@@ -388,7 +398,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.progress !== null ? `${row.progress}%` : ''}</Typography>;
+                if (isParent) return null;
+                if (row.progress === null || row.progress === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.progress);
+                const rounded = Math.round(num * 100000) / 100000;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(5)}%`}
+                    </Typography>
+                );
             }
         },
         {
@@ -430,9 +450,17 @@ const DepartmentPerformanceReport = ({
                     );
                 }
 
+                const formatActualValue = (val) => {
+                    if (val === null || val === undefined || val === '') return '';
+                    const num = Number(val);
+                    if (isNaN(num)) return val;
+                    const rounded = Math.round(num * 100000) / 100000;
+                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(5);
+                };
+
                 return (
                     <TextField
-                        value={row.actualValue}
+                        value={formatActualValue(row.actualValue)}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
@@ -465,7 +493,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.completionRate}</Typography>;
+                if (isParent) return null;
+                if (row.completionRate === null || row.completionRate === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.completionRate);
+                const rounded = Math.round(num * 100000) / 100000;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                    </Typography>
+                );
             }
         },
         {

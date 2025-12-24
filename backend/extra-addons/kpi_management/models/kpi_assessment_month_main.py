@@ -368,7 +368,7 @@ class KPIAssessmentMonthMain(models.Model):
                 kpi_management_percent = 0
                 if len(department_data[item.department_id.id]['kpi_data'][
                            'management']) > 0:
-                    kpi_management_percent = 25
+                    kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
                 department_data[item.department_id.id][
                     'kpi_management_percent'] = kpi_management_percent
                 department_data[item.department_id.id][
@@ -407,11 +407,11 @@ class KPIAssessmentMonthMain(models.Model):
                 if len(department_employee_data[
                            item.employee_id.department_id.id][
                            item.employee_id.id]['kpi_data']['personal']) > 0:
-                    kpi_personal_percent = 20
+                    kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
                 if len(department_employee_data[
                            item.employee_id.department_id.id][
                            item.employee_id.id]['kpi_data']['management']) > 0:
-                    kpi_management_percent = 25
+                    kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
                 department_employee_data[item.employee_id.department_id.id][
                     item.employee_id.id][
                     'kpi_personal_percent'] = kpi_personal_percent
@@ -593,9 +593,9 @@ class KPIAssessmentMonthMain(models.Model):
             kpi_personal_percent = 0
             kpi_management_percent = 0
             if len(employee_kpi_data.get('personal', [])) > 0:
-                kpi_personal_percent = 20
+                kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
             if len(employee_kpi_data.get('management', [])) > 0:
-                kpi_management_percent = 25
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
             return {
                 "employee_id": {
                     "id": employee.id,

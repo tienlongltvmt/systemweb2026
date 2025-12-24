@@ -631,7 +631,7 @@ const CommentAndAttachComponent = (props) => {
                         {errorMessage ? errorMessage : ''}
                     </FormHelperText>
 
-                    <Box className={classes?.boxComment}>
+                    <Box className={`box-comment ${classes?.boxComment}`}>
                         <Box className={classes.tabStyles}>
                             <Tabs
                                 value={valueTab}
@@ -667,8 +667,8 @@ const CommentAndAttachComponent = (props) => {
                                                 />
                                             </div>
                                         </Box>
-                                        <Box className={classes.groupNameView}>
-                                            <div style={{ display: 'flex' }}>
+                                        <Box className={`group-name-view ${classes.groupNameView}`}>
+                                            <div style={{ display: 'flex' }} className='aaa'>
                                                 <Typography
                                                     className={classes.titleFileNameView}
                                                     style={{ paddingTop: '2px' }}
@@ -725,7 +725,7 @@ const CommentAndAttachComponent = (props) => {
                                                                 : images?.avatarDefault
                                                         }
                                                     />
-                                                    <Box className={classes.boxItemComment}>
+                                                    <Box className={`box-item-comment ${classes.boxItemComment}`}>
                                                         <Box className={classes.boxShowTag}>
                                                             <Box className={classes.groupFlexTitle}>
                                                                 <Typography
@@ -836,30 +836,21 @@ const ShowListTag = (props) => {
                 return (
                     <>
                         {index < 3 && (
-                            <Tooltip
+                            <div
+                                className={classes.userFollower}
+                                style={{ zIndex: 2 + index, right, cursor: 'pointer' }}
+                                onClick={handleShow}
                                 title={
-                                    <ShowToolTipInfo
-                                        name={i.name}
-                                        departmentName={i?.user_department_id?.name}
-                                    />
+                                    `${i.name}${i?.user_department_id?.name ? ` - ${i.user_department_id.name}` : ''}`
                                 }
-                                arrow
-                                placement='top-start'
-                                TransitionComponent={Zoom}
                             >
-                                <div
-                                    className={classes.userFollower}
-                                    style={{ zIndex: 2 + index, right, cursor: 'pointer' }}
-                                    onClick={handleShow}
-                                >
-                                    <img
-                                        src={i?.avatar ? i?.avatar : images?.avatarDefault}
-                                        width={36}
-                                        height={36}
-                                        className={classes.avatarFollower}
-                                    />
-                                </div>
-                            </Tooltip>
+                                <img
+                                    src={i?.avatar ? i?.avatar : images?.avatarDefault}
+                                    width={36}
+                                    height={36}
+                                    className={classes.avatarFollower}
+                                />
+                            </div>
                         )}
                     </>
                 );

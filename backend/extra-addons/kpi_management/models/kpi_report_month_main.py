@@ -135,12 +135,12 @@ class KPIReportMonthMain(models.Model):
                                    order='create_date DESC')
         if not exist_record:
             prev_period = report_period_env.search(
-                [('sequence', '<', current_period.sequence)],
+                [('sequence', '<', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence desc',
                 limit=1
             )
             next_period = report_period_env.search(
-                [('sequence', '>', current_period.sequence)],
+                [('sequence', '>', current_period.sequence), ('monthly_period_id', '=', current_period.monthly_period_id.id)],
                 order='sequence asc',
                 limit=1
             )
@@ -157,9 +157,9 @@ class KPIReportMonthMain(models.Model):
             kpi_personal_percent = 0
             kpi_management_percent = 0
             if len(kpi_data.get('personal', [])) > 0:
-                kpi_personal_percent = 20
+                kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
             if len(kpi_data.get('management', [])) > 0:
-                kpi_management_percent = 25
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
             data = {
                 'case': 3,
                 'approver_ids': employee.parent_id.user_id.ids,
@@ -355,7 +355,7 @@ class KPIReportMonthMain(models.Model):
                 management_kpi_data.append(self.prepare_kpi_data(kpi))
             kpi_management_percent = 0
             if len(management_kpi_data) > 0:
-                kpi_management_percent = 25
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
             manager_requests = self.get_manager_requests(department,
                                                          current_period)
             prev_period_requests += manager_requests.get('prev_period', [])
@@ -885,9 +885,9 @@ class KPIReportMonthMain(models.Model):
         kpi_personal_percent = 0
         kpi_management_percent = 0
         if len(personal_kpi_data) > 0:
-            kpi_personal_percent = 20
+            kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
         if len(management_kpi_data) > 0:
-            kpi_management_percent = 25
+            kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
         data['kpi_personal_percent'] = kpi_personal_percent
         data['kpi_management_percent'] = kpi_management_percent
         data[
@@ -1217,12 +1217,12 @@ class KPIReportMonthMain(models.Model):
             return False
         self.kpi_assign_target_id = lastest_kpi_assign_target_id
         prev_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '<', self.report_period_id.sequence)],
+            [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence desc',
             limit=1
         )
         next_period = self.env['kpi.masterdata.report.period'].search(
-            [('sequence', '>', self.report_period_id.sequence)],
+            [('sequence', '>', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
             order='sequence asc',
             limit=1
         )

@@ -146,13 +146,13 @@ export default function CreateTarget() {
         return `MT.${departmentCode}.${year}.00`;
     };
 
-    // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Kỳ năm}
-    const generateObjectiveName = (departmentName, year) => {
+    // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Diễn giải Kỳ năm}
+    const generateObjectiveName = (departmentName, yearlyPeriodDescription) => {
         // Thêm "Ban" vào đầu nếu tên đơn vị chưa có
         const fullDepartmentName = departmentName.startsWith('Ban ') 
             ? departmentName 
             : `Ban ${departmentName}`;
-        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${year}`;
+        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${yearlyPeriodDescription || ''}`;
     };
 
     // Function sinh mã phiên bản: MT.{Kỳ năm}.001
@@ -162,7 +162,7 @@ export default function CreateTarget() {
     };
 
     // Handler để set department info và auto-generate code, name, version
-    const handleSetDepartment = (departmentId, departmentName, departmentCode) => {
+    const handleSetDepartment = (departmentId, departmentName, departmentCode, yearlyPeriodDescription) => {
         const year = new Date().getFullYear();
         
         setObjectiveData(prev => ({
@@ -171,7 +171,7 @@ export default function CreateTarget() {
             department_name: departmentName,
             department_code: departmentCode,
             code: generateObjectiveCode(departmentCode, year),
-            name: generateObjectiveName(departmentName, year),
+            name: generateObjectiveName(departmentName, yearlyPeriodDescription || ''),
             version: generateVersionCode(year, 1)
         }));
     };
@@ -513,6 +513,7 @@ export default function CreateTarget() {
             let departmentId = null;
             let departmentName = '';
             let departmentCode = '';
+            let yearlyPeriodDescription = '';
 
             // Ưu tiên 1: Lấy từ departmentInfo (từ popup chọn kỳ năm)
             if (departmentInfo) {
@@ -520,12 +521,14 @@ export default function CreateTarget() {
                 departmentName = departmentInfo.department_name || '';
                 departmentCode = departmentInfo.department_code || 'CNTT';
                 year = departmentInfo.yearly_period_year || year;
+                yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name || 'Ban Công nghệ thông tin';
                 departmentCode = 'CNTT';
+                yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
             // Generate code, name, version nếu có thông tin department
@@ -536,7 +539,7 @@ export default function CreateTarget() {
                     department_name: departmentName,
                     department_code: departmentCode,
                     code: generateObjectiveCode(departmentCode, year),
-                    name: generateObjectiveName(departmentName, year),
+                    name: generateObjectiveName(departmentName, yearlyPeriodDescription),
                     version: generateVersionCode(year, 1)
                 }));
                 
@@ -971,6 +974,26 @@ export default function CreateTarget() {
 
     // Handler trình hồ sơ - Call create/update trước, sau đó call submit request
     const handleSubmitObjective = () => {
+        // Validate: Kiểm tra có ít nhất 1 mục tiêu năm
+        if (!objectiveData.objective_years || objectiveData.objective_years.length === 0) {
+            toastFail('Vui lòng tạo ít nhất một mục tiêu năm trước khi trình hiệu lực');
+            return;
+        }
+
+        // Validate: Kiểm tra mỗi mục tiêu năm phải có ít nhất 1 mục tiêu tháng
+        const yearWithoutMonthGoals = objectiveData.objective_years.find(year => {
+            if (!year.detail_data || year.detail_data.length === 0) return true;
+            const totalMonthItems = year.detail_data.reduce((sum, period) => {
+                return sum + (period.detail_data?.length || 0);
+            }, 0);
+            return totalMonthItems === 0;
+        });
+
+        if (yearWithoutMonthGoals) {
+            toastFail('Vui lòng tạo mục tiêu cho từng tháng trước khi trình hiệu lực');
+            return;
+        }
+
         const { department_name, department_code, ...dataToSend } = objectiveData;
         const isEditMode = id && id !== 'null';
         

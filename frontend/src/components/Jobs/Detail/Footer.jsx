@@ -729,7 +729,7 @@ const Footer = (props) => {
                         style={{
                             display: listActions?.length > 0 ? 'flex' : 'none',
                             flexWrap: 'nowrap',
-                            gap: '10px',
+                            gap: '16px',
                             justifyContent: 'flex-end',
                             alignItems: 'center',
                             minWidth: 0,
@@ -796,11 +796,11 @@ const Footer = (props) => {
                         
                         {listActions &&
                             !isCheckProfilePage &&
-                            // [...listActions]
                             [...listActions]
-                                // Sắp xếp - đưa các action phê duyệt lên đầu
+                                .map((item, index) => ({ ...item, __i: index }))
+                                // Sắp xếp: ưu tiên kiểu nút (fill/error) -> outline -> text, sau đó giữ ưu tiên business
                                 .sort((a, b) => {
-                                    // Các action ưu tiên hiển thị đầu tiên
+                                    const priorityMap = { fill: 0, error: 0, outline: 1, text: 2 };
                                     const priorityActions = [
                                         'action_approved_request_request',
                                         'action_reject_approve',
@@ -819,20 +819,24 @@ const Footer = (props) => {
                                         'department_reviews',
                                         'invite_rating'
                                     ];
-                                    const priorityA = priorityActions.indexOf(a.key);
-                                    const priorityB = priorityActions.indexOf(b.key);
 
-                                    // Nếu cả hai đều là action ưu tiên, xếp theo thứ tự ưu tiên
-                                    if (priorityA !== -1 && priorityB !== -1) {
-                                        return priorityA - priorityB;
+                                    const variantA = checkRenderStyle(a.key);
+                                    const variantB = checkRenderStyle(b.key);
+                                    const variantPriorityA = priorityMap[variantA] ?? 0;
+                                    const variantPriorityB = priorityMap[variantB] ?? 0;
+                                    if (variantPriorityA !== variantPriorityB) {
+                                        return variantPriorityA - variantPriorityB;
                                     }
 
-                                    // Nếu chỉ có một trong hai là action ưu tiên, action đó xếp trước
-                                    if (priorityA !== -1) return -1;
-                                    if (priorityB !== -1) return 1;
+                                    const pa = priorityActions.indexOf(a.key);
+                                    const pb = priorityActions.indexOf(b.key);
+                                    if (pa !== -1 || pb !== -1) {
+                                        if (pa === -1) return 1;
+                                        if (pb === -1) return -1;
+                                        if (pa !== pb) return pa - pb;
+                                    }
 
-                                    // Nếu không phải action ưu tiên, giữ nguyên thứ tự
-                                    return 0;
+                                    return a.__i - b.__i;
                                 })
                                 .map((item, index) => {
                                     const styleButtonApi = {
@@ -840,27 +844,22 @@ const Footer = (props) => {
                                         height: 48,
                                     };
 
-                                    // Thêm style đặc biệt cho các action phê duyệt trên mobile
-                                    const isHidden = [
-                                        'download_report',
-                                    ].includes(item.key);
-
-                                    // TODO: phát triển trong tương lai
+                                    const isHidden = ['download_report'].includes(item.key);
                                     if (item.key === 'edit') return null;
+
+                                    const variant = checkRenderStyle(item.key);
 
                                     return (
                                         <Button
                                             key={`btn-action-${index}`}
                                             size={'medium'}
-                                            variant={checkRenderStyle(item.key)}
-                                            onClick={() =>
-                                                handleActionNewButton(item.key, item.name)
-                                            }
+                                            variant={variant}
+                                            onClick={() => handleActionNewButton(item.key, item.name)}
                                             style={{
                                                 display: isHidden ? 'none' : '',
                                                 fontWeight: '600'
                                             }}
-                                            appendStyle={checkRenderStyle(item.key) == 'text' ? 'remove-hover' : ''}
+                                            appendStyle={variant === 'text' ? 'remove-hover' : ''}
                                         >
                                             {item?.name}
                                         </Button>

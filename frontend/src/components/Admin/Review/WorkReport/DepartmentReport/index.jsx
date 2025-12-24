@@ -9,7 +9,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -29,7 +29,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'name',
         hasInput: false,
-        marginLeft: '36px'
+        // marginLeft: '36px'
     },
     {
         key: 'assignee',
@@ -47,6 +47,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'deadline',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'complete_date',
@@ -54,7 +55,8 @@ const TABLE_HEADERS = [
         width: '183px',
         align: 'left',
         dataKey: 'complete_date',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     {
         key: 'result',
@@ -63,6 +65,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'result',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'progress',
@@ -79,6 +82,8 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'estimatedTime',
         hasInput: false,
+        marginLeft: '-15px',
+        useClamp: false
     },
     {
         key: 'actual',
@@ -87,6 +92,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'actualTime',
         hasInput: false,
+        useClamp: false
     },
     {
         key: 'note',
@@ -426,7 +432,7 @@ export default function DepartmentReport() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc đơn vị' },
             ])
@@ -1018,7 +1024,14 @@ export default function DepartmentReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+                    history.push({
+                        pathname: '/request/department-report',
+                        state: {
+                            reportId,
+                            isFromDetail: true
+                        }
+                    });
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1030,7 +1043,16 @@ export default function DepartmentReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = response?.data?.result?.DATA?.id;
+                    if (reportId) {
+                        history.push({
+                            pathname: '/request/department-report',
+                            state: {
+                                reportId,
+                                isFromDetail: true
+                            }
+                        });
+                    }
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1047,6 +1069,8 @@ export default function DepartmentReport() {
         try {
             setLoading(true);
             const isFromEdit = location.state?.isFromEdit;
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+            const userInfo = getUserInfoAruze();
 
             if (isFromEdit) {
                 // Edit mode - gọi API update với submit = true
@@ -1061,16 +1085,34 @@ export default function DepartmentReport() {
                     toastFail(errorMessage);
                 }
             } else {
-                // Create mode - gọi API create với submit = true
-                const params = buildCreateReportParams(true);
-                const response = await createReportApi(params);
+                if (reportId) {
+                    // Đã có reportId -> gọi submitReportApi
+                    const params = {
+                        login: userInfo.login,
+                        id: Number(reportId)
+                    };
 
-                if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Gửi duyệt thành công');
-                    history.push('/request/work-report-list');
+                    const response = await submitReportApi(params);
+
+                    if (response?.data?.result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Gửi duyệt thành công');
+                        history.push('/request/work-report-list');
+                    } else {
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                        toastFail(errorMessage);
+                    }
                 } else {
-                    const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
-                    toastFail(errorMessage);
+                    // Create mode - gọi API create với submit = true
+                    const params = buildCreateReportParams(true);
+                    const response = await createReportApi(params);
+
+                    if (response?.data?.result?.RESULT === 'SUCCESS') {
+                        toastSuccess('Gửi duyệt thành công');
+                        history.push('/request/work-report-list');
+                    } else {
+                        const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi gửi duyệt';
+                        toastFail(errorMessage);
+                    }
                 }
             }
         } catch (error) {
@@ -1131,6 +1173,7 @@ export default function DepartmentReport() {
         { className: 'summary-spacer', content: null },
         { className: 'summary-spacer', content: null },
         { className: 'summary-result', content: null },
+        { className: 'summary-complete', content: null },
         { className: 'summary-progress', content: null },
         { className: 'summary-value', content: calculateTotalTime('estimatedTime') },
         { className: 'summary-actual', content: calculateTotalTime('actualTime') },

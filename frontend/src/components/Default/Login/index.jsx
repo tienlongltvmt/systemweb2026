@@ -21,7 +21,7 @@ export default function FormLogin() {
                     <h1 className='title-login'>
                         Chào mừng bạn đến với
                         <br />
-                        hệ sinh thái EWH
+                        hệ sinh thái EWG
                     </h1>
                     <Button onClick={handleLoginAzure}>Đăng nhập với Azure</Button>
                 </div>

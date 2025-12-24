@@ -62,13 +62,6 @@ cms_root_request = {
                     'request._is_create_uid()'
                 ]
             },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
-            }
         },
 
         'closed': {
@@ -172,7 +165,7 @@ workflow_request = {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
                 'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
+                    # 'request.status in ["started", "doing", "refuse_done"]',
                 ]
             },
             'action_un_private': {
@@ -307,6 +300,13 @@ workflow_request = {
                     'request._is_allow_adjust()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': [
+                    # 'request.status in ["started", "doing", "refuse_done"]',
+                ]
+            },
             'action_un_private': {
                 'key': 'action_un_private',
                 'label': 'Công khai',
@@ -414,6 +414,11 @@ workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_approved_request_request': {
                 'key': 'action_approved_request_request',
@@ -588,13 +593,6 @@ non_workflow_request = {
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
             }
         },
         'doing': {
@@ -707,13 +705,6 @@ non_workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
                 ]
             }
         },
@@ -887,13 +878,6 @@ non_workflow_request = {
                     'request.user_id.id == self.env.user.id',
                     'request.parent_id.is_private_workflow'
                 ]
-            },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
             }
         },
 
@@ -947,13 +931,6 @@ task_or_service_desk_root_request = {
                 'label': 'Thêm công việc',
                 'required': []
             },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
-            }
         },
         'doing': {
             'action_cancel': {
@@ -1088,13 +1065,6 @@ task_or_service_desk_root_request = {
                     'request._is_allow_adjust()'
                 ]
             },
-            'update_progress': {
-                'key': 'update_progress',
-                'label': 'Cập nhật tiến độ',
-                'required': [
-                    'request.status in ["started", "doing", "refuse_done"]',
-                ]
-            }
         },
         'cancelled': {
         },
@@ -1176,7 +1146,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()
@@ -1353,9 +1323,9 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-                # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
+            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
             if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
-                    continue
+                continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
@@ -1453,7 +1423,8 @@ class RequestRequest(models.Model):
         if isinstance(actions, str):
             actions = [actions]
         allowed_actions = self._get_allowed_actions()
-        if (self.status in ['started', 'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
+        if (self.status in ['started',
+                            'doing'] and self.root_request_id.flag_closed_change_status == 'closed') or self.status == 'closed':
             allowed_actions.extend(['action_done', 'action_execute_done', 'start_request', 'start_request_receipt'])
         return any([action in allowed_actions for action in actions])
 

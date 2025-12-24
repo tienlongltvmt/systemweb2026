@@ -81,7 +81,14 @@ export default function PopupCreateWorkReport(props) {
             reportPeriod: null,
             yearPeriod: null,
             planPeriod: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             employee: null,
         },
     });
@@ -114,10 +121,51 @@ export default function PopupCreateWorkReport(props) {
 
     // useEffect để reset field đơn vị/cá nhân khi thay đổi loại báo cáo
     useEffect(() => {
-        // Reset cả hai field để đảm bảo không có conflict
-        setValue('unit', null);
-        setValue('employee', null);
-    }, [selectedReportType?.code, setValue]);
+        if (selectedReportType?.code === 'department') {
+            setValue('unit', {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            });
+            setValue('employee', null);
+        } else if (selectedReportType?.code === 'personal') {
+            // Ưu tiên các trường email: work_email -> email trong employee -> email/work_email ở root userInfo
+            const personalEmail =
+                userInfo.employee_id?.work_email ||
+                userInfo.employee_id?.email ||
+                userInfo.employee_id?.workEmail ||
+                userInfo.employee_id?.mail ||
+                userInfo.work_email ||
+                userInfo.workEmail ||
+                userInfo.mail ||
+                userInfo.email ||
+                '';
+            const personalLabel =
+                userInfo.employee_id?.name && personalEmail
+                    ? `${userInfo.employee_id?.name} (${personalEmail})`
+                    : userInfo.employee_id?.name || '';
+
+            setValue('unit', null);
+            setValue('employee', {
+                id: userInfo.employee_id?.id,
+                value: userInfo.employee_id?.id,
+                label: personalLabel,
+                email: personalEmail,
+                data: {
+                    name: userInfo.employee_id?.name,
+                    code: userInfo.employee_id?.code,
+                    work_email: personalEmail,
+                }
+            });
+        } else {
+            setValue('unit', null);
+            setValue('employee', null);
+        }
+    }, [selectedReportType?.code, setValue, userInfo]);
 
     // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
     useEffect(() => {
@@ -159,7 +207,14 @@ export default function PopupCreateWorkReport(props) {
             reportPeriod: null,
             yearPeriod: null,
             planPeriod: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                label: userInfo.department_name,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            },
             employee: null,
         });
         onClose && onClose();
@@ -385,7 +440,18 @@ export default function PopupCreateWorkReport(props) {
                             method: 'get_list',
                             transformData: (response) => {
                                 const records = response?.data?.result?.DATA?.records || [];
-                                return convertEmployeeList(records);
+                                return records.map((item) => {
+                                    const email = item.work_email || item.email || '';
+                                    const label =
+                                        item.name && email ? `${item.name} (${email})` : item.name || '';
+                                    return {
+                                        id: item.id,
+                                        value: item.id,
+                                        label,
+                                        email,
+                                        data: item,
+                                    };
+                                });
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,

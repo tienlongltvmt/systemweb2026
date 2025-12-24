@@ -101,7 +101,7 @@ const PersonalPerformanceReport = ({
                         id: item.id,
                         kpiName: item.name,
                         weight: item.assign_ratio || 0,
-                        targetValue: item.target_amount || 0,
+                        // targetValue: item.target_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -132,7 +132,7 @@ const PersonalPerformanceReport = ({
                         id: item.id,
                         kpiName: item.name,
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || 0,
+                        // targetValue: item.target_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -163,7 +163,7 @@ const PersonalPerformanceReport = ({
                         id: item.id,
                         kpiName: item.name,
                         weight: item?.ratio || 0,
-                        targetValue: item.target_amount || 0,
+                        // targetValue: item.target_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
                         progress: item.progress || 0,
@@ -223,7 +223,7 @@ const PersonalPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -306,7 +306,7 @@ const PersonalPerformanceReport = ({
                             item_id: item.item_id || null,
                             completion_rate: item.completionRate,
                             assign_ratio: item.weight,
-                            target_amount: item.targetValue,
+                            // target_amount: item.targetValue,
                             assign_amount: item.value,
                             system_amount: item.systemValue
                         });
@@ -349,17 +349,17 @@ const PersonalPerformanceReport = ({
                 return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
             }
         },
-        {
-            key: 'targetValue',
-            title: 'Chỉ tiêu',
-            minWidth: 100,
-            width: generateClamp(100),
-            align: 'center',
-            render: (row) => {
-                const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
-            }
-        },
+        // {
+        //     key: 'targetValue',
+        //     title: 'Chỉ tiêu',
+        //     minWidth: 100,
+        //     width: generateClamp(100),
+        //     align: 'center',
+        //     render: (row) => {
+        //         const isParent = data.groups.some(g => g.id === row.id);
+        //         return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.targetValue}%</Typography>;
+        //     }
+        // },
         {
             key: 'value',
             title: 'Giá trị giao',
@@ -368,7 +368,17 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.value !== null ? row.value : ''}</Typography>;
+                if (isParent) return null;
+                if (row.value === null || row.value === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.value);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                    </Typography>
+                );
             }
         },
         {
@@ -390,7 +400,17 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.progress !== null ? `${row.progress}%` : ''}</Typography>;
+                if (isParent) return null;
+                if (row.progress === null || row.progress === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.progress);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         {
@@ -432,9 +452,17 @@ const PersonalPerformanceReport = ({
                     );
                 }
 
+                const formatActualValue = (val) => {
+                    if (val === null || val === undefined || val === '') return '';
+                    const num = Number(val);
+                    if (isNaN(num)) return val;
+                    const rounded = Math.round(num * 100) / 100;
+                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2);
+                };
+
                 return (
                     <TextField
-                        value={row.actualValue}
+                        value={formatActualValue(row.actualValue)}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
@@ -467,7 +495,17 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.completionRate}</Typography>;
+                if (isParent) return null;
+                if (row.completionRate === null || row.completionRate === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.completionRate);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                    </Typography>
+                );
             }
         },
         {
@@ -514,7 +552,7 @@ const PersonalPerformanceReport = ({
         groupName: group.groupName,
         kpiName: group.groupName,
         weight: '',
-        targetValue: '',
+        // targetValue: '',
         value: '',
         unit: '',
         progress: '',

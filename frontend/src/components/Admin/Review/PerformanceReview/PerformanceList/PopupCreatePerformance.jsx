@@ -7,6 +7,7 @@ import * as yup from 'yup';
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { getUserInfoAruze } from '@commons/storage';
+import { toastFail } from '@commons/utils';
 import { commonApi } from '@services/apis/common';
 import { checkCreatePerformanceApi } from '@services/apis/performanceReview';
 import {
@@ -68,7 +69,15 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
         },
     });
 
@@ -154,7 +163,15 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
+                data: {
+                    name: userInfo.department_name,
+                    code: userInfo.department_id
+                }
+            } : null,
         });
         onClose && onClose();
     };
@@ -190,6 +207,13 @@ export default function PopupCreatePerformance(props) {
 
             const response = await checkCreatePerformanceApi(payload);
             const result = response?.data?.result;
+            
+            // Kiểm tra lỗi từ API
+            if (result?.RESULT === 'ERROR' && result?.MESSAGE) {
+                toastFail(result.MESSAGE);
+                return;
+            }
+            
             // Kiểm tra case 1 - Điều hướng sang màn KPI Review
             if (result?.DATA?.case === 1) {
                 const recordData = result?.DATA?.record_data;

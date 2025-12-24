@@ -35,7 +35,7 @@ const TABLE_HEADERS = [
         align: 'left',
         dataKey: 'name',
         hasInput: false,
-        marginLeft: '36px'
+        // marginLeft: '36px'
     },
     { 
         key: 'deadline',
@@ -43,7 +43,8 @@ const TABLE_HEADERS = [
         width: '170px',
         align: 'left',
         dataKey: 'deadline',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     {
         key: 'complete_date',
@@ -51,7 +52,8 @@ const TABLE_HEADERS = [
         width: '183px',
         align: 'left',
         dataKey: 'complete_date',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     { 
         key: 'result',
@@ -59,7 +61,8 @@ const TABLE_HEADERS = [
         width: '178px',
         align: 'left',
         dataKey: 'result',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     { 
         key: 'progress',
@@ -76,6 +79,8 @@ const TABLE_HEADERS = [
         align: 'center',
         dataKey: 'estimatedTime',
         hasInput: false,
+        marginLeft: '-15px',
+        useClamp: false
     },
     { 
         key: 'actual',
@@ -83,7 +88,8 @@ const TABLE_HEADERS = [
         width: '135px',
         align: 'center',
         dataKey: 'actualTime',
-        hasInput: false
+        hasInput: false,
+        useClamp: false
     },
     { 
         key: 'note',
@@ -432,7 +438,7 @@ export default function PersonalReport() {
 
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
                 { label: 'Báo cáo công việc cá nhân' },
             ])
@@ -1133,7 +1139,14 @@ export default function PersonalReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportId,
+                            isFromDetail: true
+                        }
+                    });
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1146,7 +1159,16 @@ export default function PersonalReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = response?.data?.result?.DATA?.id;
+                    if (reportId) {
+                        history.push({
+                            pathname: '/request/personal-report',
+                            state: {
+                                reportId,
+                                isFromDetail: true
+                            }
+                        });
+                    }
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1303,11 +1325,11 @@ export default function PersonalReport() {
                                         className={`btn-edit ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleEdit}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(28)}`,
+                                            padding: '8px 28px',
                                             borderRadius: '50px',
                                             border: '1px solid #005FAF',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#005FAF',
                                         }}
@@ -1324,11 +1346,11 @@ export default function PersonalReport() {
                                         className={`btn-delete ${loading ? 'disabled' : ''}`}
                                         onClick={loading ? null : handleDeleteWithConfirm}
                                         style={{
-                                            padding: `${generateClamp(8)} ${generateClamp(16)}`,
+                                            padding: '8px 16px',
                                             borderRadius: '50px',
                                             border: '1px solid #EE0000',
                                             cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: generateClamp(16),
+                                            fontSize: '16px',
                                             fontWeight: '600',
                                             color: '#EE0000',
                                         }}

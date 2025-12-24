@@ -34,17 +34,24 @@ const CustomTooltip = styled(({ className, ...props }) => (
         position: 'absolute',
         bottom: '100%',
         left: 0,
-        width: '18px', 
-        height: '14px', 
+        width: '18px',
+        height: '14px',
         backgroundColor: '#96BCE1',
         clipPath: 'path("M 0 0 Q 2 14 18 14 L 0 14 Z")',
     },
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
+    const generateClamp = (widthStr) => {
+        const value = parseFloat(widthStr);
+        const min = value * 0.5;
+        const mid = `calc(100vw * ${value} / 1920)`;
+        const max = value;
+        return `clamp(${min}px, ${mid}, ${max}px)`;
+    };
 
-    const getColStyle = (width) => ({
-        width: width,
+    const getColStyle = (width, useClamp = true) => ({
+        width: useClamp ? generateClamp(width) : width,
         flexShrink: 0,
         flexGrow: 0,
         boxSizing: 'border-box',
@@ -70,7 +77,10 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                     <Box
                         key={idx}
                         className={`header-col ${getAlignClass(header.align)}`}
-                        style={getColStyle(header.width)}
+                        style={{
+                            ...getColStyle(header.width, header.useClamp !== false),
+                            ...(header.marginLeft ? { marginLeft: header.marginLeft } : {})
+                        }}
                     >
                         {header.label}
                     </Box>
@@ -132,7 +142,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                     key={idx}
                                                     className={getAlignClass(header.align)}
                                                     style={{
-                                                        ...getColStyle(header.width),
+                                                        ...getColStyle(header.width, header.useClamp !== false),
                                                     }}
                                                 >
                                                     {header.hasInput ? (
@@ -214,7 +224,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                                                 <circle
                                                                                     cx='9'
                                                                                     cy='6'
-                                                                                    r='0.6'
+                                                                                    r='0,6'
                                                                                     fill='#005FAF'
                                                                                 />
                                                                             </svg>

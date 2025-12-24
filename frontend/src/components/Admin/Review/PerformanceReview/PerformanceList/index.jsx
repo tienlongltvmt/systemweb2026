@@ -47,7 +47,7 @@ export default function PerformanceList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
                 { label: 'Danh sách bảng đánh giá chỉ tiêu' },
             ])
