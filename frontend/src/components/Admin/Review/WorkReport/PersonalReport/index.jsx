@@ -18,6 +18,7 @@ import TreeTable from '../components/TreeTable';
 import PersonalPerformanceReport from '../PersonalPerformanceReport';
 import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
+import { addHoursToDateTime } from '@constants/shared';
 
 const generateClamp = (value) => {
     const min = value * 0.5;
@@ -175,7 +176,7 @@ export default function PersonalReport() {
         return initialData;
     };
 
-    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm và cộng 7 giờ
     const formatDeadline = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
@@ -184,7 +185,8 @@ export default function PersonalReport() {
         const year = date.getFullYear();
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
+        const formatted = `${day}/${month}/${year} ${hours}:${minutes}`;
+        return addHoursToDateTime(formatted, 7);
     };
 
     // Hàm chuyển đổi dữ liệu API thành format cho component
