@@ -37,7 +37,7 @@ export const columns = (
                 handleClickCreateNewPeriod(event);
             };
 
-            const isDisabled = row.state === 'draft' || row.state === 'wait';
+            const isDisabled = row.state === 'draft' ? false : true;
             const isUpgradeDisabled = row.state === 'draft' || row.state === 'wait';
 
             return (
