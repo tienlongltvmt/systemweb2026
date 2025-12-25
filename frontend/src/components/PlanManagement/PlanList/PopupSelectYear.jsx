@@ -339,30 +339,23 @@ export default function PopupSelectYear(props) {
                 return;
             }
 
-            // Tính version mới: KH.202501.01 → KH.202501.02
-            const oldVersion = currentVersionData.version || '';
-            let newVersion = oldVersion;
-            const oldCode = currentVersionData.code || '';
-            const incrementTail = (value) => {
-                if (!value) return value;
-                const match = value.match(/^(.+\.)(\d+)$/);
-                if (!match) return value;
-                const prefix = match[1];
-                const num = match[2];
-                const next = String(Number(num) + 1).padStart(num.length, '0');
-                return `${prefix}${next}`;
-            };
+            // Lấy thông tin từ plan đã chọn
+            const monthlyPeriodCode = plan?.data?.code || ''; // Ví dụ: "2027.00.01"
+            const lastTwoDigits = monthlyPeriodCode.slice(-2); // "01"
             
-            // Extract số cuối và increment
-            const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
-            if (versionMatch) {
-                const prefix = versionMatch[1]; // "KH.202501."
-                const number = parseInt(versionMatch[2]); // 1
-                newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
-            }
-
-            // Tăng mã bảng kế hoạch: KH.xxx.00 → KH.xxx.01
-            const newCode = incrementTail(oldCode) || oldCode;
+            // Lấy năm từ start_date hoặc code
+            const startDate = plan?.data?.start_date || ''; // "2027-01-01"
+            const year = startDate ? startDate.split('-')[0] : monthlyPeriodCode.split('.')[0]; // "2027"
+            
+            // Tạo code mới: KH.{department_code}.{2 ký tự cuối code kỳ kế hoạch}
+            const departmentCode = unit?.data?.code || unit?.id || '';
+            const newCode = `KH.${departmentCode}.${lastTwoDigits}`;
+            
+            // Tính version mới: KH.{2 ký tự cuối code kỳ kế hoạch}{năm}.{số phiên bản}
+            const oldVersion = currentVersionData.version || '';
+            const versionMatch = oldVersion.match(/^KH\.(\d+)\.(\d+)$/);
+            const versionNumber = versionMatch ? parseInt(versionMatch[2]) + 1 : 1;
+            const newVersion = `KH.${lastTwoDigits}${year}.${String(versionNumber).padStart(2, '0')}`;
 
             setIsLoading(true);
             
