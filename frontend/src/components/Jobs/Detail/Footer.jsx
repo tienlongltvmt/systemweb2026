@@ -845,7 +845,7 @@ const Footer = (props) => {
                                         height: 48,
                                     };
 
-                                    const isHidden = ['download_report'].includes(item.key);
+                                    const isHidden = ['download_report', 'update_progress'].includes(item.key);
                                     if (item.key === 'edit') return null;
 
                                     const variant = checkRenderStyle(item.key);
