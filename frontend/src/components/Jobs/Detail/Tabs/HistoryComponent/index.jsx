@@ -34,53 +34,25 @@ const HistoryComponent = (props) => {
     const { id } = useParams();
 
     // Fake data for testing progress history
-    const fakeProgressHistory = [
-        {
-            id: 1,
-            create_date: '2025-01-14 14:55:00',
-            user: {
-                name: 'Pham Nam',
-                avatar: 'https://i.pravatar.cc/150?img=12'
-            },
-            request_progress: 10,
-            old_request_progress: 0,
-            request_desciption: 'Đã hoàn thành phần thiết kế giao diện',
-            attachment_files: [
-                { name: 'Filethietkemau1.pdf' },
-                { name: 'Filethietkemau2.pdf' },
-                { name: 'Filethietkemau3.pdf' }
-            ],
-            is_progress: true
-        },
-        {
-            id: 2,
-            create_date: '2025-01-13 10:30:00',
-            user: {
-                name: 'Nguyen Van A',
-                avatar: 'https://i.pravatar.cc/150?img=8'
-            },
-            request_progress: 50,
-            old_request_progress: 10,
-            request_desciption: 'Hoàn thành coding backend API',
-            attachment_files: [
-                { name: 'Backend_API_Doc.pdf' }
-            ],
-            is_progress: true
-        }
-    ];
-
-    const getProgressColor = (progress) => {
-        if (progress <= 10) return '#EE0000';
-        if (progress <= 20) return '#F52901';
-        if (progress <= 30) return '#F04301';
-        if (progress <= 40) return '#EB5C00';
-        if (progress <= 50) return '#B75E26';
-        if (progress <= 60) return '#785E55';
-        if (progress <= 70) return '#425F7E';
-        if (progress <= 80) return '#065FAA';
-        if (progress <= 90) return '#007E95';
-        return '#00CD66';
-    };
+    // const fakeProgressHistory = [
+    //     {
+    //         id: 1,
+    //         create_date: '2025-01-14 14:55:00',
+    //         user: {
+    //             name: 'Pham Nam',
+    //             avatar: 'https://i.pravatar.cc/150?img=12'
+    //         },
+    //         request_progress: 10,
+    //         old_request_progress: 0,
+    //         request_desciption: 'Đã hoàn thành phần thiết kế giao diện',
+    //         attachment_files: [
+    //             { name: 'Filethietkemau1.pdf' },
+    //             { name: 'Filethietkemau2.pdf' },
+    //             { name: 'Filethietkemau3.pdf' }
+    //         ],
+    //         is_progress: true
+    //     },
+    // ];
 
     const columns = [
         {
@@ -194,7 +166,6 @@ const HistoryComponent = (props) => {
     const renderProgressHistory = (item) => {
         const progress = item?.request_progress || 0;
         const oldProgress = item?.old_request_progress || 0;
-        const progressColor = getProgressColor(progress);
         const circumference = 2 * Math.PI * 28;
         const strokeDashoffset = circumference - (circumference * progress) / 100;
         const files = item?.attachment_files || [];
@@ -239,7 +210,7 @@ const HistoryComponent = (props) => {
                     <div className={classes.progressCircleSmall}>
                         <svg width="60" height="60" style={{ position: 'absolute' }}>
                             <circle cx="30" cy="30" r="28" fill="none" stroke="#B3CFE7" strokeWidth="2.5" />
-                            <circle cx="30" cy="30" r="28" fill="none" stroke={progressColor} strokeWidth="3.75" 
+                            <circle cx="30" cy="30" r="28" fill="none" stroke="#00CD66" strokeWidth="3.75"
                                 strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} 
                                 transform="rotate(-90 30 30)" strokeLinecap="round" />
                         </svg>
@@ -271,7 +242,7 @@ const HistoryComponent = (props) => {
     return (
         <>
             {/* Hiển thị fake data progress history */}
-            {fakeProgressHistory.map(item => renderProgressHistory(item))}
+            {/* {fakeProgressHistory.map(item => renderProgressHistory(item))} */}
             
             {/* Hiển thị lịch sử thường */}
             {
