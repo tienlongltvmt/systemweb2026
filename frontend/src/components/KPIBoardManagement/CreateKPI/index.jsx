@@ -193,11 +193,7 @@ export default function CreateKPI() {
                     const data = result?.DATA || {};
                     const items = Array.isArray(data?.items) ? data.items : [];
                     setObjectivesData(items);
-                    const seq = data?.monthly_period_id?.sequence;
-                    const yearCode = data?.yearly_period_id?.code;
-                    if (seq && yearCode) {
-                        setPlanningPeriod(`${String(seq).padStart(2, '0')}/${yearCode}`);
-                    }
+                    setPlanningPeriod(data?.monthly_period_id?.description);
                     const ver = data?.version;
                     if (ver) setVersionCode(ver);
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
