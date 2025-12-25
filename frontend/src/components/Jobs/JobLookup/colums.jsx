@@ -72,7 +72,7 @@ export const getColumns = (t, natureOptions) =>
             id: 3,
             title: 'Mã cv/ tờ trình',
             key: 'name',
-            minWidth: 150,
+            minWidth: 160,
             isSortable: true,
             render: (row) => {
                 return <Box style={{ color: '#005FAF', fontSize: 14, fontWeight: 500 }}>
@@ -83,7 +83,7 @@ export const getColumns = (t, natureOptions) =>
        
         {
             id: 5,
-            title: 'tieu_de',
+            title: 'Tiêu đề',
             key: 'name_request',
             minWidth: 250,
             isSortable: true,
@@ -106,7 +106,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 11,
-            title: 'don_vi_yeu_cau',
+            title: 'Đơn vị yêu cầu',
             key: 'author_department',
             minWidth: 200,
             render: (row) => {
@@ -122,7 +122,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 20,
-            title: 'trang_thai',
+            title: 'Trạng thái',
             key: 'state',
             minWidth: 160,
             isSortable: true,
@@ -173,7 +173,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 6,
-            title: 'loai_cong_viec',
+            title: 'Loại công việc',
             key: 'category_id',
             minWidth: 200,
             type: 'object',
@@ -181,7 +181,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 15,
-            title: 'don_vi_thuc_hien',
+            title: 'Đơn vị thực hiện',
             key: 'assign_department',
             minWidth: 250,
             render: (row) => {
@@ -197,7 +197,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 21,
-            title: 'nguoi_thuc_hien',
+            title: 'Người thực hiện',
             key: 'user_id',
             minWidth: 250,
             isSortable: true,
@@ -237,7 +237,7 @@ export const getColumns = (t, natureOptions) =>
         // },
         {
             id: 8,
-            title: 'phan_loai_thong_tin',
+            title: 'Phân loại thông',
             key: 'default_impact',
             minWidth: 200,
             isSortable: true,
@@ -255,7 +255,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 9,
-            title: 'so_cong_viec_da_xu_ly',
+            title: 'CV đã xử lý',
             key: 'rate_done_request',
             minWidth: 120,
             render: (row) => {
@@ -268,7 +268,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 10,
-            title: 'tinh_chat',
+            title: 'Tính chất',
             key: 'current_task_type',
             minWidth: 100,
             styleHead: { textAlign: 'center' },
@@ -284,7 +284,7 @@ export const getColumns = (t, natureOptions) =>
        
         {
             id: 12,
-            title: 'deadline',
+            title: 'Deadline',
             key: 'deadline_date',
             minWidth: 150,
             isSortable: true,
@@ -312,15 +312,15 @@ export const getColumns = (t, natureOptions) =>
 
             },
         },
+
         {
             id: 14,
-            title: 'tien_do',
+            title: 'Tiến độ',
             key: 'progress',
-            styleHead: { textAlign:'center' },
-            minWidth: 150,
+            minWidth: 120,
             render: (row) => {
                 return (
-                    <Box style={{ fontSize: 14, fontWeight: 500, textAlign: 'center' }}>
+                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
                         {getDeadlineStatus(row?.deadline_date, true)}
                     </Box>
                 );
@@ -329,7 +329,7 @@ export const getColumns = (t, natureOptions) =>
         
         {
             id: 16,
-            title: 'du_an',
+            title: 'Dự án',
             key: 'project_id',
             minWidth: 150,
             render: (row) => {
@@ -342,7 +342,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 17,
-            title: 'ngay_xu_li',
+            title: 'Ngày xử lý',
             key: 'date_modified',
             minWidth: 150,
             render: (row) => {
@@ -356,7 +356,7 @@ export const getColumns = (t, natureOptions) =>
         
         {
             id: 19,
-            title: 'ngay_tao',
+            title: 'Ngày tạo',
             key: 'create_date',
             minWidth: 150,
             isSortable: true,

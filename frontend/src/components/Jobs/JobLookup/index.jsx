@@ -19,6 +19,7 @@ import * as settingCommonAction from '@actions/settingCommon';
 import { natureOptions } from '@constants/options';
 import MainLayout from '@commons/MainLayout';
 import ColumnSelectorDialog from './ColumnSelectorDialog';
+import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 
 
 const JobLookup = props => {
@@ -126,6 +127,11 @@ const JobLookup = props => {
         
         return result;
     }, [allColumns, selectedColumnIds, fixedColumnIds, isKpiRequests]);
+
+    // Columns cho bản ghi con: dùng lại cấu hình cột hiện tại nhưng bỏ cột action sao chép (id = 1)
+    const childrenColumns = React.useMemo(() => {
+        return cols.filter(col => col.id !== 1);
+    }, [cols]);
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -430,8 +436,11 @@ const JobLookup = props => {
                     selected={selected}
                     handleOpenColumnSelector={handleOpenColumnSelector}
                 />
-                <CustomizedTable columns={cols}
-                    defaultCollapse={!isKpiRequests}
+                <CustomizedGroupTable 
+                    columns={cols}
+                    childrenColumns={childrenColumns}
+                    // defaultCollapse
+                    // showChildrenHeader={false}
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
@@ -446,6 +455,13 @@ const JobLookup = props => {
                     defaultOrderBy={'create_date'}
                     checkboxHeaderWidth="56px"
                     checkboxHeaderAlign="center"
+                    {...(Array.isArray(dataSource) && dataSource.length > 0 && {
+                        styleScrollX: {
+                            overflowX: 'auto',
+                            overflowY: 'auto',
+                            xl: { overflowX: 'auto' },
+                        }
+                    })}
                 />
                 <CustomizePagination
                     limit={limit}
