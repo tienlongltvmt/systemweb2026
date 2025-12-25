@@ -150,6 +150,8 @@ export default function PersonalReport() {
             assign_amount: item.assign_amount,
             system_amount: item.system_amount,
             progress: item.progress,
+            actual_amount: item.actual_amount || 0,
+            note: item.note || ''
         });
 
         // Professional KPI
@@ -407,21 +409,14 @@ export default function PersonalReport() {
         let isNewVersion = location.state?.isNewVersion;
         let reportId = location.state?.reportId;
 
-        // Kiểm tra nếu có reportId trong URL query string (từ tab mới từ DepartmentReport)
+        // Kiểm tra nếu có reportId trong URL query string (từ tab mới từ DepartmentReport hoặc refresh)
         const urlParams = new URLSearchParams(window.location.search);
         const reportIdFromUrl = urlParams.get('reportId');
 
-        if (reportIdFromUrl) {
+        if (reportIdFromUrl && !reportId) {
             // Nếu có reportId từ URL, sử dụng nó và set isFromDetail = true
             reportId = reportIdFromUrl;
             isFromDetail = true;
-            
-            // Xóa reportId khỏi URL sau khi đọc
-            urlParams.delete('reportId');
-            const newUrl = urlParams.toString() 
-                ? `${window.location.pathname}?${urlParams.toString()}`
-                : window.location.pathname;
-            window.history.replaceState({}, '', newUrl);
         }
 
         // Nếu có reportId (từ edit, detail, URL hoặc từ màn hình khác), call API để lấy dữ liệu
@@ -1162,11 +1157,13 @@ export default function PersonalReport() {
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Lưu nháp thành công');
-                    const reportId = response?.data?.result?.DATA?.id;
+                    const reportId = response?.data?.result?.DATA?.record?.id;
                     if (reportId) {
-                        history.push({
+                        toastSuccess('Lưu nháp thành công');
+                        // Chuyển sang mode detail, useEffect sẽ tự động gọi getReportDetailApi
+                        history.replace({
                             pathname: '/request/personal-report',
+                            search: `?reportId=${reportId}`,
                             state: {
                                 reportId,
                                 isFromDetail: true
