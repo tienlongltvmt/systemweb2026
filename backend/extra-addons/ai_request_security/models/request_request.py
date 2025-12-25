@@ -303,9 +303,7 @@ workflow_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
-                'required': [
-                    # 'request.status in ["started", "doing", "refuse_done"]',
-                ]
+                'required': []
             },
             'action_un_private': {
                 'key': 'action_un_private',
@@ -480,6 +478,11 @@ non_workflow_request = {
                     'request.active_to_noti'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_wait_done': {
                 'key': 'action_wait_done',
                 'label': 'Phe duyet',
@@ -603,6 +606,11 @@ non_workflow_request = {
                     'self.env.user.id == request.user_id.id'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_reject': {
                 'key': 'action_reject',
                 'label': 'Tra lai',
@@ -762,6 +770,11 @@ non_workflow_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_un_private': {
                 'key': 'action_un_private',
                 'label': 'Công khai',
@@ -846,6 +859,11 @@ non_workflow_request = {
                 'label': 'Them cong viec',
                 'required': []
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_reassign': {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
@@ -905,6 +923,11 @@ task_or_service_desk_root_request = {
                     'request._is_allow_adjust()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
@@ -948,6 +971,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_reject': {
                 'key': 'action_reject',
@@ -1027,6 +1055,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             }
         },
         'refuse_done': {
@@ -1036,6 +1069,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_reject': {
                 'key': 'action_reject',

@@ -54,5 +54,69 @@ export default makeStyles((theme) => ({
     width: 16,
     borderRadius: '50%',
     border: `1px solid ${colors.brandMainC1000}`
-  }
+  },
+  progressHistoryContent: {
+    display: 'flex',
+    gap: 16,
+    flex: 1,
+  },
+  progressHistoryInfo: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 6,
+    flex: 1,
+  },
+  progressHistoryText: {
+    fontWeight: 400,
+    fontSize: 16,
+    lineHeight: '150%',
+    color: colors.systemBlack,
+  },
+  progressHistoryFiles: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: 4,
+  },
+  progressHistoryFileItem: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 8,
+    '& > div': {
+      width: 5,
+      height: 5,
+      background: '#005FAF',
+      borderRadius: '50%',
+    },
+    '& > p': {
+      fontWeight: 500,
+      fontSize: 16,
+      lineHeight: '180%',
+      color: '#005FAF',
+      cursor: 'pointer',
+      flex: 1,
+    }
+  },
+  progressHistoryViewMore: {
+    fontStyle: 'italic',
+    fontWeight: 400,
+    fontSize: 16,
+    lineHeight: '180%',
+    color: '#005FAF',
+    cursor: 'pointer',
+  },
+  progressCircleSmall: {
+    position: 'relative',
+    width: 60,
+    height: 60,
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  progressPercentageSmall: {
+    fontWeight: 500,
+    fontSize: 14.7,
+    lineHeight: '150%',
+    color: '#7C8694',
+    zIndex: 1,
+  },
 }));

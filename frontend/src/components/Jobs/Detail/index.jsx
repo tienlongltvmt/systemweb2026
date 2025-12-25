@@ -141,6 +141,8 @@ function Detail(props) {
         error: ''
     });
     const [initialDataLoaded, setInitialDataLoaded] = useState(false);
+    const [progressFiles, setProgressFiles] = useState([]);
+    const fileInputProgressRef = useRef(null);
 
     dispatch(settingCommonAction.setBreadcrumb([
         { label: 'EWG', path: PATH_ROUTE.homePage },
@@ -460,8 +462,31 @@ function Detail(props) {
     };
 
     const handleUpdateProgress = () => {
+        setValue('request_progress', dataSource?.request_progress || '');
         setOpenUpdateProgressModal(true);
     };
+
+    // const handleChangeProgressFile = (e) => {
+    //     const files = Array.from(e.target.files);
+    //     setProgressFiles([...progressFiles, ...files]);
+    //     e.target.value = null;
+    // };
+
+    // const handleRemoveProgressFile = (indexToRemove) => {
+    //     const newList = [...progressFiles];
+    //     newList.splice(indexToRemove, 1);
+    //     setProgressFiles(newList);
+    //     if (fileInputProgressRef.current) {
+    //         fileInputProgressRef.current.value = null;
+    //     }
+    // };
+
+    // const handleDropProgressFile = (e) => {
+    //     e.preventDefault();
+    //     const files = Array.from(e.dataTransfer.files);
+    //     if (files.length === 0) return;
+    //     setProgressFiles([...progressFiles, ...files]);
+    // };
 
     const onUpdateProgress = async () => {
         // Kiểm tra rỗng trước
@@ -476,13 +501,13 @@ function Detail(props) {
             });
             hasError = true;
         }
-        if (!descRaw) {
-            setError('request_desciption', {
-                type: 'manual',
-                message: 'Vui lòng nhập ghi chú',
-            });
-            hasError = true;
-        }
+        // if (!descRaw) {
+        //     setError('request_desciption', {
+        //         type: 'manual',
+        //         message: 'Vui lòng nhập ghi chú',
+        //     });
+        //     hasError = true;
+        // }
         if (hasError) return;
 
         // Validate các field trong modal (nếu có rule từ resolver)
@@ -503,6 +528,16 @@ function Detail(props) {
         clearErrors('request_progress');
         clearErrors('request_desciption');
 
+        // const formData = new FormData();
+        // formData.append('login', userInfo.login);
+        // formData.append('id', +id);
+        // formData.append('request_progress', progressNum);
+        // formData.append('request_desciption', descRaw);
+        
+        // for (let i = 0; i < progressFiles.length; i++) {
+        //     formData.append('attachment_files', progressFiles[i]);
+        // }
+
         const payload = {
             params: {
                 data: {
@@ -517,7 +552,12 @@ function Detail(props) {
         try {
             const response = await apiUpdateKpiInfo(payload);
             if (response?.data?.result?.RESULT === 'SUCCESS') {
-                toastSuccess('Cập nhật tiến độ thành công');
+                toastSuccess('Cập nhật tiến độ công việc thành công');
+                setDataSource((pre) => ({ ...pre, request_progress: progressNum }));
+                // setProgressFiles([]);
+                // if (fileInputProgressRef.current) {
+                //     fileInputProgressRef.current.value = null;
+                // }
             } else {
                 toastFail(response?.data?.result?.MESSAGE || 'Cập nhật tiến độ thất bại');
             }
@@ -703,7 +743,7 @@ function Detail(props) {
                     user_id: dataForEdit?.user_id || null,
                 });
             } else {
-                // Gọi function riêng để update request_text qua API mới
+                // G盻絞 function riﾃｪng ﾄ黛ｻ・update request_text qua API m盻嬖
                 handleUpdateRequestText();
             }
         }
@@ -1107,7 +1147,10 @@ function Detail(props) {
                                         > */}
                                         <AdditionalInfo
                                             dataSource={dataSource}
-                                            setDataSource={setDataSource} />
+                                            setDataSource={setDataSource}
+                                            handleUpdateProgress={handleUpdateProgress}
+                                            requestProgress={dataSource?.request_progress || 0}
+                                            viewData={viewData} />
                                         {/* </CollapseTaskComponent> */}
                                     </Box>
                                 </Grid>
@@ -1230,7 +1273,7 @@ function Detail(props) {
                     style={{
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '16px',
+                        gap: '8px',
                     }}
                 >
                     <TextFieldDefault
@@ -1253,6 +1296,10 @@ function Detail(props) {
                         error={errors?.request_progress || null}
                         placeholder='Nhập tiến độ công việc'
                         require
+                        rules={{
+                            min: { value: 0},
+                            max: { value: 100}
+                        }}
                     />
 
                     <TextFieldDefault
@@ -1273,10 +1320,61 @@ function Detail(props) {
                         titleWrapperStyle={{ marginBottom: 8 }}
                         error={errors?.request_desciption || null}
                         placeholder='Nội dung'
-                        require
                         multiline
                         rows={4}
                     />
+
+                    {/*<Box>*/}
+                    {/*    <Box style={{ fontWeight: 500, color: '#151515', fontSize: 14, marginBottom: 8 }}>File đính kèm</Box>*/}
+                    {/*    <input*/}
+                    {/*        style={{ display: 'none' }}*/}
+                    {/*        type='file'*/}
+                    {/*        multiple*/}
+                    {/*        onChange={handleChangeProgressFile}*/}
+                    {/*        id='progress-file-input'*/}
+                    {/*        ref={fileInputProgressRef}*/}
+                    {/*    />*/}
+                    {/*    <Box*/}
+                    {/*        onDrop={handleDropProgressFile}*/}
+                    {/*        onDragOver={(e) => e.preventDefault()}*/}
+                    {/*        style={{*/}
+                    {/*            display: 'flex',*/}
+                    {/*            flexDirection: 'column',*/}
+                    {/*            alignItems: 'center',*/}
+                    {/*            padding: '20px 16px',*/}
+                    {/*            gap: 8,*/}
+                    {/*            width: '100%',*/}
+                    {/*            height: 105,*/}
+                    {/*            background: '#F6F6F6',*/}
+                    {/*            borderRadius: 12,*/}
+                    {/*            cursor: 'pointer',*/}
+                    {/*        }}*/}
+                    {/*        onClick={() => document.getElementById('progress-file-input').click()}*/}
+                    {/*    >*/}
+                    {/*        <svg width="39" height="39" viewBox="0 0 39 39" fill="none" xmlns="http://www.w3.org/2000/svg">*/}
+                    {/*            <path d="M23.9108 9.16974L23.2419 9.91303L23.2419 9.91303L23.9108 9.16974ZM29.0572 13.8015L28.3883 14.5448L28.3883 14.5448L29.0572 13.8015ZM32.0502 17.1003L31.1367 17.5072L31.1367 17.5072L32.0502 17.1003ZM8.02304 30.977L8.73015 30.2698L8.73015 30.2698L8.02304 30.977ZM30.977 30.977L30.2698 30.2698L30.2698 30.2698L30.977 30.977ZM22.1 32.5V31.5H16.9V32.5V33.5H22.1V32.5ZM6.5 22.1H7.5V16.9H6.5H5.5V22.1H6.5ZM32.5 21.5318H31.5V22.1H32.5H33.5V21.5318H32.5ZM23.9108 9.16974L23.2419 9.91303L28.3883 14.5448L29.0572 13.8015L29.7262 13.0582L24.5798 8.42645L23.9108 9.16974ZM32.5 21.5318H33.5C33.5 19.3391 33.5202 17.943 32.9637 16.6935L32.0502 17.1003L31.1367 17.5072C31.4798 18.2776 31.5 19.1625 31.5 21.5318H32.5ZM29.0572 13.8015L28.3883 14.5448C30.1494 16.1298 30.7936 16.7367 31.1367 17.5072L32.0502 17.1003L32.9637 16.6935C32.4072 15.444 31.356 14.525 29.7262 13.0582L29.0572 13.8015ZM16.9387 6.5V7.5C18.997 7.5 19.7674 7.51544 20.4537 7.77879L20.812 6.84517L21.1703 5.91155C20.0575 5.48456 18.8455 5.5 16.9387 5.5V6.5ZM23.9108 9.16974L24.5798 8.42645C23.1694 7.15709 22.2828 6.33849 21.1703 5.91155L20.812 6.84517L20.4537 7.77879C21.1402 8.0422 21.7198 8.5432 23.2419 9.91303L23.9108 9.16974ZM16.9 32.5V31.5C14.4204 31.5 12.6613 31.4979 11.3274 31.3185C10.0223 31.1431 9.27491 30.8146 8.73015 30.2698L8.02304 30.977L7.31594 31.6841C8.29423 32.6624 9.53402 33.0954 11.0609 33.3007C12.5591 33.5021 14.477 33.5 16.9 33.5V32.5ZM6.5 22.1H5.5C5.5 24.523 5.49788 26.4409 5.6993 27.9391C5.90459 29.466 6.33765 30.7058 7.31594 31.6841L8.02304 30.977L8.73015 30.2698C8.1854 29.7251 7.85694 28.9777 7.68146 27.6726C7.50212 26.3387 7.5 24.5796 7.5 22.1H6.5ZM22.1 32.5V33.5C24.523 33.5 26.4409 33.5021 27.9391 33.3007C29.466 33.0954 30.7058 32.6624 31.6841 31.6841L30.977 30.977L30.2698 30.2698C29.7251 30.8146 28.9777 31.1431 27.6726 31.3185C26.3387 31.4979 24.5796 31.5 22.1 31.5V32.5ZM32.5 22.1H31.5C31.5 24.5796 31.4979 26.3387 31.3185 27.6726C31.1431 28.9777 30.8146 29.7251 30.2698 30.2698L30.977 30.977L31.6841 31.6841C32.6624 30.7058 33.0954 29.466 33.3007 27.9391C33.5021 26.4409 33.5 24.523 33.5 22.1H32.5ZM6.5 16.9H7.5C7.5 14.4204 7.50212 12.6613 7.68146 11.3274C7.85694 10.0223 8.1854 9.2749 8.73015 8.73015L8.02304 8.02304L7.31594 7.31594C6.33765 8.29423 5.90459 9.53402 5.6993 11.0609C5.49788 12.5591 5.5 14.477 5.5 16.9H6.5ZM16.9387 6.5V5.5C14.5027 5.5 12.5755 5.49789 11.0712 5.69922C9.53895 5.90429 8.29501 6.33687 7.31594 7.31594L8.02304 8.02304L8.73015 8.73015C9.27413 8.18618 10.0238 7.85723 11.3365 7.68154C12.6772 7.50211 14.4463 7.5 16.9387 7.5V6.5Z" fill="#7C8694"/>*/}
+                    {/*            <path d="M20.8008 7.15039V10.4004C20.8008 13.4645 20.8008 14.9966 21.7527 15.9485C22.7046 16.9004 24.2367 16.9004 27.3008 16.9004H32.5008" stroke="#7C8694" stroke-width="2"/>*/}
+                    {/*            <ellipse cx="25.9992" cy="22.7498" rx="1.3" ry="1.95" fill="#7C8694"/>*/}
+                    {/*            <path d="M15.5996 26.6504C17.9613 28.2248 21.038 28.2248 23.3996 26.6504" stroke="#7C8694" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>*/}
+                    {/*            <ellipse cx="12.9992" cy="22.7498" rx="1.3" ry="1.95" fill="#7C8694"/>*/}
+                    {/*        </svg>*/}
+
+                    {/*        <Box style={{ display: 'flex', gap: 4 }}>*/}
+                    {/*            <span style={{ fontSize: 12, fontWeight: 400, color: '#151515' }}>Kéo thả file đính kèm hoặc</span>*/}
+                    {/*            <span style={{ fontSize: 12, fontWeight: 400, color: '#005FAF' }}>Tải lên</span>*/}
+                    {/*        </Box>*/}
+                    {/*    </Box>*/}
+                    {/*    {progressFiles.length > 0 && (*/}
+                    {/*        <Box style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>*/}
+                    {/*            {progressFiles.map((file, index) => (*/}
+                    {/*                <Box key={index} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 12px', background: '#F6F6F6', borderRadius: 8 }}>*/}
+                    {/*                    <span style={{ flex: 1, fontSize: 14, color: '#151515', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{file.name}</span>*/}
+                    {/*                    <img src={icons.iconClose2} alt='remove' style={{ cursor: 'pointer', width: 16, height: 16 }} onClick={() => handleRemoveProgressFile(index)} />*/}
+                    {/*                </Box>*/}
+                    {/*            ))}*/}
+                    {/*        </Box>*/}
+                    {/*    )}*/}
+                    {/*</Box>*/}
                 </Box>
             </CommonDialog>
         </PageComponent>

@@ -400,71 +400,62 @@ const DepartmentJob = (props) => {
                     padding: 20,
                 }}
             >
-                <Grid container spacing={2}>
-                <Grid item xs={12} sm={12} md={12} lg={10}>
-                    <Grid container spacing={2}>
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Box>
-                                <SelectFieldSearch
-                                    label={t('loai_cong_viec')}
-                                    placeholder={t('tat_ca')}
-                                    control={control}
-                                    name="type_work"
-                                    error=""
-                                    value={typeWork}
-                                    setValue={setTypeWork}
-                                    dataOption={typeWorks}
-                                    labelMarginBottom={12}
-                                />
-                            </Box>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Box>
-                                <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
-                                    {t('thoi_gian')}
-                                </Typography>
-                                <RangeDateCustomize
-                                    value={deadline}
-                                    onChange={setDeadline}
-                                    placeHolder={t('chon_deadline')}
-                                />
-                            </Box>
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <CheckListField
-                                options={isSearching ? units : defaultUnits}
-                                value={unit}
-                                onApply={(value, item) => handleSetDepartment(value, item)}
-                                hasSelectAll={true}
-                                isLoading={false}
-                                label={t('don_vi_thuc_hien')}
-                                labelProps={{ marginBottom: 12 }}
-                            />
-                        </Grid>
-
-                        <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <Box >
-                                <SelectFieldSearch
-                                    label={t('nhom_cong_viec')}
-                                    placeholder={t('tat_ca')}
-                                    control={control}
-                                    name="group_work"
-                                    error=""
-                                    value={groupWork}
-                                    setValue={setGroupWork}
-                                    dataOption={jobOptions}
-                                    labelMarginBottom={12}
-                                />
-                            </Box>
-                        </Grid>
-                    </Grid>
-                </Grid>
-
-                <Grid item xs={12} sm={12} md={12} lg={2}>
-                    <Box>
-                        <Typography style={{ marginBottom: 12 }}>&nbsp;</Typography>
+                <Box
+                    style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        gap: '16px',
+                        alignItems: 'flex-end',
+                    }}
+                >
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
+                        <Typography style={{ fontSize: 14, color: '#151515', fontWeight: 500, marginBottom: 12 }}>
+                            {t('thoi_gian')}
+                        </Typography>
+                        <RangeDateCustomize
+                            value={deadline}
+                            onChange={setDeadline}
+                            placeHolder={t('chon_deadline')}
+                        />
+                    </Box>
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
+                        <CheckListField
+                            options={isSearching ? units : defaultUnits}
+                            value={unit}
+                            onApply={(value, item) => handleSetDepartment(value, item)}
+                            hasSelectAll={true}
+                            isLoading={false}
+                            label={t('don_vi_thuc_hien')}
+                            labelProps={{ marginBottom: 12 }}
+                        />
+                    </Box>
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
+                        <SelectFieldSearch
+                            label={t('nhom_cong_viec')}
+                            placeholder={t('tat_ca')}
+                            control={control}
+                            name="group_work"
+                            error=""
+                            value={groupWork}
+                            setValue={setGroupWork}
+                            dataOption={jobOptions}
+                            labelMarginBottom={12}
+                        />
+                    </Box>
+                    <Box style={{ flex: '1 1 250px', minWidth: '200px' }}>
+                        <SelectFieldSearch
+                            label={t('loai_cong_viec')}
+                            placeholder={t('tat_ca')}
+                            control={control}
+                            name="type_work"
+                            error=""
+                            value={typeWork}
+                            setValue={setTypeWork}
+                            dataOption={typeWorks}
+                            labelMarginBottom={12}
+                        />
+                    </Box>
+                    <Box style={{ flex: '0 0 auto', marginLeft: 'auto' }}>
                         <Button
                             size='small'
                             width={150}
@@ -475,9 +466,7 @@ const DepartmentJob = (props) => {
                             <p className={classes.textButton}>Xem báo cáo</p>
                         </Button>
                     </Box>
-
-                </Grid>
-                </Grid>
+                </Box>
             </Box>
 
             {/* Tổng công việc và trạng thái từng phần */}

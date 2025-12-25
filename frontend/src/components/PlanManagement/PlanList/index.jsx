@@ -588,8 +588,8 @@ export default function PlanList() {
             />
 
             <CustomizedGroupTable
-                defaultCollapse
                 hideExpandIcon={true}
+                defaultCollapse
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}

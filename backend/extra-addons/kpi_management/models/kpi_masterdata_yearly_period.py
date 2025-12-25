@@ -30,12 +30,15 @@ class KPIMasterDataYearlyPeriod(models.Model):
             'get_list': [
                 'kpi_management.res_permissions_kpi_masterdata_user',
                 'kpi_management.res_permissions_kpi_masterdata_setting'],
-
         })
         return published_action_permissions
 
     def get_list(self, filter_conditions, limit=20, page=1,
                  sort='year asc, sequence asc'):
+        """
+        API lấy danh sách Năm, đồng thời trả về thông tin mặc định (defaults)
+        để FE điền vào popup.
+        """
         keyword = filter_conditions.get('keyword', False)
         domain = []
         get_past = filter_conditions.get('get_past', True)
@@ -48,13 +51,86 @@ class KPIMasterDataYearlyPeriod(models.Model):
         offset = limit * (page - 1)
         periods = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
+
         data = []
         for period in periods:
             period_data = period.get_detail()
             data.append(period_data)
+
+        defaults = self._compute_default_context_data()
+
         return {
             'records': data,
             'total_record': total_record,
+            'defaults': defaults
+        }
+
+    def _compute_default_context_data(self):
+        """
+        Hàm nội bộ: Tính toán các giá trị mặc định cho popup.
+        Logic copy từ get_default_declaration_info cũ.
+        """
+        today = date.today()
+        current_user = self.env.user
+        employee = current_user.employee_id
+
+        # 1. Check Manager & Report Type
+        is_manager = False
+        if employee and employee.department_id and employee.department_id.manager_id:
+            if employee.department_id.manager_id.id == employee.id:
+                is_manager = True
+
+        default_report_type = 'unit' if is_manager else 'personal'
+
+        # 2. Year Default
+        year_model = self.env['kpi.masterdata.yearly.period']
+        year_domain = [('year', '=', today.year)]
+        year_rec = year_model.search(year_domain, limit=1)
+
+        # 3. Monthly Default
+        monthly_model = self.env['kpi.masterdata.monthly.period']
+        month_domain_strict = [('start_date', '<=', today), ('to_date', '>=', today)]
+        month_rec = monthly_model.search(month_domain_strict, limit=1)
+        if not month_rec and year_rec:
+            month_domain_fallback = [('yearly_period_id', '=', year_rec.id), ('sequence', '=', today.month)]
+            month_rec = monthly_model.search(month_domain_fallback, limit=1)
+
+        # 4. Report Period Default
+        report_model = self.env['kpi.masterdata.report.period']
+        report_domain_current = [('start_date', '<=', today), ('to_date', '>=', today)]
+        report_rec = report_model.search(report_domain_current, limit=1)
+        if not report_rec:
+            report_domain_past = [('to_date', '<', today)]
+            report_rec = report_model.search(report_domain_past, order='to_date desc', limit=1)
+
+        return {
+            "is_manager": is_manager,
+            "default_report_type": default_report_type,
+            "default_year": {
+                "id": year_rec.id,
+                "name": year_rec.year,
+                "description": year_rec.description or str(year_rec.year)
+            } if year_rec else None,
+            "default_monthly_period": {
+                "id": month_rec.id,
+                "name": month_rec.description,
+                "sequence": month_rec.sequence
+            } if month_rec else None,
+            "default_report_period": {
+                "id": report_rec.id,
+                "name": report_rec.description,
+            } if report_rec else None,
+            "default_unit": {
+                "id": employee.department_id.id or 0,
+                "name": employee.department_id.name or '',
+                "code": employee.department_id.code or ''
+            } if employee and employee.department_id else None,
+            "default_user": {
+                "id": employee.id or 0,
+                "name": employee.name or '',
+                "code": employee.barcode or '',
+                "avatar": employee.user_id.get_avatar_url() if employee.user_id else ''
+            } if employee else None
         }
 
     def get_detail(self):

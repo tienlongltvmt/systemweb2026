@@ -23,6 +23,7 @@ import OvertimeModify from './OvertimeModify';
 import ConfirmEditDraft from './ConfirmEditDraft';
 import ConfirmCreateNewVersion from './ConfirmCreateNewVersion';
 import ConfirmInProgressAssign from './ConfirmInProgressAssign';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
 const schema = yup.object().shape({
@@ -57,11 +58,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             plan: null,
         },
@@ -82,11 +82,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             plan: null,
         });
@@ -297,7 +296,7 @@ export default function PopupSelectYear(props) {
 
     return (
         <>
-            <CommonDialog
+            <DialogRequestAssign
                 open={open}
                 onClose={handleCloseDialog}
                 nameDialog='Thông tin khai báo'
@@ -403,7 +402,7 @@ export default function PopupSelectYear(props) {
                         }}
                     />
                 </Box>
-            </CommonDialog>
+            </DialogRequestAssign>
 
             {/* Loading khi call API */}
             <LoadingHelper openDialog={isLoading} />
@@ -578,7 +577,7 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
 
-                        const planCode = savedFormData.term?.data?.code || '';
+                        const planCode = savedFormData.plan?.data?.code || '';
                         const termCode = savedFormData.term?.data?.code || '';
                         if (planCode) {
                             queryParams.append('plan_code', planCode);

@@ -43,6 +43,7 @@ const TextFieldCustom = (props) => {
     textFieldStyle,
     customTitleStyle,
     titleWrapperStyle,
+    rules,
   } = props;
 
   const classes = useStyles();
@@ -55,7 +56,7 @@ const TextFieldCustom = (props) => {
     control,
     value,
     defaultValue: defaultValue || '',
-    rules: { required: require || requireSignal },
+    rules: rules || { required: require || requireSignal },
   });
 
   const isError = Boolean(error);
@@ -73,11 +74,25 @@ const TextFieldCustom = (props) => {
 
   // KHÔNG trim khi gõ — giữ nguyên người dùng nhập
   const onChangeInput = (event) => {
-    const raw = event?.target?.value ?? '';
+    let raw = event?.target?.value ?? '';
+    
+    // Nếu là type number và có rules min/max, chặn giá trị vượt quá
+    if (type === 'number' && rules) {
+      const numValue = Number(raw);
+      if (raw !== '' && !isNaN(numValue)) {
+        if (rules.min !== undefined && numValue < rules.min.value) {
+          raw = text; // giữ nguyên giá trị cũ
+        }
+        if (rules.max !== undefined && numValue > rules.max.value) {
+          raw = text; // giữ nguyên giá trị cũ
+        }
+      }
+    }
+    
     setText(raw);
     if (handleOnChange) handleOnChange(name, raw);
     // đẩy nguyên văn vào RHF
-    return event;
+    return { ...event, target: { ...event.target, value: raw } };
   };
 
   // CHỈ trim khi blur — áp dụng cho toàn bộ chuỗi

@@ -15,6 +15,7 @@ import {
     convertDataListDescriptionYear
 } from '@constants/shared';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onOpenConfirm, onSubmit } = props;
@@ -52,11 +53,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             } : null,
             service_id: null
         },
@@ -69,11 +69,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             } : null,
             service_id: null
         });
@@ -117,7 +116,7 @@ export default function PopupSelectYear(props) {
 
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -239,6 +238,6 @@ export default function PopupSelectYear(props) {
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

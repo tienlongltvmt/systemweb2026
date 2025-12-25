@@ -57,11 +57,7 @@ export default function Footer({
     const isReadOnlyState = recordState === 'active' || recordState === 'cancel' || recordState === 'inactive';
 
     const handleCancel = () => {
-        if (isEditMode && setIsEditMode) {
-            // Nếu đang ở mode edit, reset về mode view
-            setIsEditMode(false);
-        } else if (history) {
-            // Nếu ở mode view hoặc create, quay lại danh sách
+        if (history) {
             history.push(PATH_ROUTE.employeeAssignConfig);
         }
     };

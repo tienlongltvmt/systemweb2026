@@ -56,7 +56,7 @@ export default function DetailReview() {
     const mode = searchParams.get('mode');
     const isUpgrade = searchParams.get('isUpgrade');
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
-    const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
+    const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id, upgradeItemsData } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
@@ -327,8 +327,10 @@ export default function DetailReview() {
         setRequestList(filtered);
     }, [selectedStaff, fullRequestList]);
 
-    const mergeData = (reqAssignList, reqAssignDetail) => {
-        const itemsToMerge = reqAssignDetail.items || [];
+    const mergeData = (reqAssignList, reqAssignDetail, upgradeItems = null) => {
+        // Chỉ dùng upgradeItems khi có isUpgrade=true trong URL và upgradeItems không null
+        const shouldUseUpgradeItems = isUpgrade === 'true' && upgradeItems;
+        const itemsToMerge = shouldUseUpgradeItems ? upgradeItems : (reqAssignDetail.items || []);
         itemsToMerge.forEach(item => {
             const objMonthItemIdToMatch = item.objective_month_item_id.id;
             const requestIdToMatch = item.request_id.id;
@@ -422,7 +424,7 @@ export default function DetailReview() {
                                     : fallbackEndDate,
                         };
                     });
-                    const mergedData = mergeData(mapData, requestAssignDetail);
+                    const mergedData = mergeData(mapData, requestAssignDetail, (isUpgrade === 'true' ? upgradeItemsData : null));
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
                         newExpandedState[category.obj_month_item_id] = true;
@@ -562,14 +564,17 @@ export default function DetailReview() {
 
     const handleAddTask = (e, request) => {
         e.stopPropagation();
-        const requestAssignState =
-            {
-                ...state, mode, id,
-                pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
-                taskId: id,
-                backUrl: window.location.pathname + window.location.search,
-                fromDetailReview: true,
-            };
+        
+        const requestAssignState = {
+            ...state, 
+            mode, 
+            id,
+            pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
+            taskId: id,
+            backUrl: window.location.pathname + window.location.search,
+            fromDetailReview: true,
+        };
+        
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
