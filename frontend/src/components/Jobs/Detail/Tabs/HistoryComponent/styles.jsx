@@ -17,7 +17,7 @@ export default makeStyles((theme) => ({
     color: colors.systemBlack,
     minWidth: 160,
     display: 'flex',
-    // alignItems: 'center',
+    alignItems: 'center',
     gap: 12
   },
   historyContainerInfo: {
