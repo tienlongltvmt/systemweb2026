@@ -13,7 +13,7 @@ import { showIconImpact, toastFail, toastSuccess } from '@commons/utils';
 import { convertDateStringToLocal } from '@constants/shared';
 
 const AdditionalInfo = (props) => {
-    const { dataSource, setDataSource } = props;
+    const { dataSource, setDataSource, handleUpdateProgress, requestProgress, viewData } = props;
     const classes = useStyles();
     const { id } = useParams();
     const { t } = useTranslation();
@@ -28,6 +28,8 @@ const AdditionalInfo = (props) => {
         error: ''
     });
     const objImpact = showIconImpact(dataSource?.default_impact?.find((item) => item?.active)?.code);
+    const circumference = 2 * Math.PI * 28;
+    const strokeDashoffset = circumference - (circumference * (requestProgress || 0)) / 100;
 
     useEffect(() => {
         const payload = {
@@ -102,20 +104,31 @@ const AdditionalInfo = (props) => {
     return (
         <>
             <Box className={classes.root}>
-                {/* <Box className={classes.boxContainer}>
-                <Typography className={classes.titleItem}>{t('muc_do_uu_tien')}:</Typography>
-                <Typography classNames={classes.valueItem}>
-                    {dataSource?.default_urgency?.find((item) => item?.active)?.name}
-                </Typography>
-            </Box> */}
-                {/* <Box className={classes.boxContainer}>
-                <Typography className={classes.titleItem}>
-                    {t('ly_do_khan_cap')}:
-                </Typography>
-                <Typography classNames={classes.valueItem}>
-                    {dataSource?.urgency_reason}
-                </Typography>
-            </Box> */}
+                {/* Tiến độ công việc */}
+                {viewData?.buttons?.find(btn => btn.key === 'update_progress') && (
+                    <Box className={classes.progressContainer}>
+                        <Box className={classes.progressContent}>
+                            <Box className={classes.progressInfo}>
+                                <Typography className={classes.progressTitle}>Tiến độ công việc</Typography>
+                                {/* TODO: BE sẽ xử lý data phần này sau */}
+                                {/*<Typography className={classes.progressLastUpdate}>Lần cập nhật cuối: 20:30 - 21/12/2025</Typography>*/}
+                            </Box>
+                            <Box onClick={handleUpdateProgress} className={classes.progressButton}>
+                                <Typography className={classes.progressButtonText}>Cập nhật tiến độ</Typography>
+                            </Box>
+                        </Box>
+                        <Box className={classes.progressCircle}>
+                            <svg width="60" height="60" style={{ position: 'absolute' }}>
+                                <circle cx="30" cy="30" r="28" fill="none" stroke="#B3CFE7" strokeWidth="2.5" />
+                                <circle cx="30" cy="30" r="28" fill="none" stroke="#00CD66" strokeWidth="3.75"
+                                    strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} 
+                                    transform="rotate(-90 30 30)" strokeLinecap="round" />
+                            </svg>
+                            <Typography className={classes.progressPercentage}>{requestProgress || 0}%</Typography>
+                        </Box>
+                    </Box>
+                )}
+
                 <p className={classes.titleContainer}>Thông tin bổ sung</p>
                 <Box className={classes.boxContainer} style={{
                   gap: 0
