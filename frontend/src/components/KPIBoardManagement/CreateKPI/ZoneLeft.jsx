@@ -910,23 +910,25 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 name={`kpi_data.${kpiId}.weight`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                disabled={isViewDetail || !isDraftState}
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
                                                                             </Grid>
 
+                                                                            {!(kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative') && (
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
                                                                                 name={`kpi_data.${kpiId}.value`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={isViewDetail || !isDraftState || (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative')} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                disabled={isViewDetail || !isDraftState}
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
                                                                             </Grid>
+                                                                            )}
                                                                         </Grid>
                                                                     </Grid>
                                                                 </Box>
