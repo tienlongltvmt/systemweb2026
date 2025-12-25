@@ -67,6 +67,7 @@ export default function WorkReportList() {
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
     const [updateDataInfo, setUpdateDataInfo] = useState(null);
+    const [defaultValues, setDefaultValues] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -358,6 +359,11 @@ export default function WorkReportList() {
                     },
                 },
                 (yearlyPeriodList) => {
+                    // Lưu defaults vào state
+                    if (yearlyPeriodList?.defaults && !defaultValues) {
+                        setDefaultValues(yearlyPeriodList.defaults);
+                    }
+                    
                     if (!yearlyPeriodList?.records) {
                         toastFail('Không lấy được danh sách kỳ năm');
                         return;
@@ -794,7 +800,30 @@ export default function WorkReportList() {
     };
 
     const handleAddNew = () => {
-        setOpenCreateModal(true);
+        if (defaultValues) {
+            setOpenCreateModal(true);
+        } else {
+            dispatch(
+                getYearlyPeriodList(
+                    {
+                        login: userInfo.login,
+                        params: {
+                            limit: 20,
+                            page: 1,
+                            filter_conditions: {
+                                keyword: '',
+                                get_past: false,
+                            },
+                        },
+                    },
+                    (yearlyPeriodList) => {
+                        const defaults = yearlyPeriodList?.defaults;
+                        setDefaultValues(defaults);
+                        setOpenCreateModal(true);
+                    }
+                )
+            );
+        }
     };
 
     const handleCloseCreateModal = () => {
@@ -1289,6 +1318,7 @@ export default function WorkReportList() {
                 open={openCreateModal}
                 onClose={handleCloseCreateModal}
                 onSubmit={handleSubmitCreate}
+                defaultValues={defaultValues}
             />
 
             {/* Modal xác nhận xóa */}
