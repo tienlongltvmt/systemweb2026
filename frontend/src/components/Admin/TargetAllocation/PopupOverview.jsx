@@ -1,6 +1,7 @@
 import React from 'react';
 import { Dialog, DialogContent, IconButton, Box } from '@material-ui/core';
 import { Close } from '@material-ui/icons';
+import CheckedBangGiaoIcon from '@assets/icon/checked_bang_giao.svg';
 import './PopupOverview.scss';
 
 export default function PopupOverview({ isOpen, onClose, data }) {
@@ -225,6 +226,24 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                         />
                                                     </svg>
                                                 </Box>
+                                            </Box>
+                                        ) : col.key !== 'kpiName' && col.key !== 'total' && cellValue === true ? (
+                                            // Hiển thị icon tích cho checkbox được tích
+                                            <Box
+                                                style={{
+                                                    display: 'flex',
+                                                    justifyContent: 'center',
+                                                    alignItems: 'center',
+                                                }}
+                                            >
+                                                <img
+                                                    src={CheckedBangGiaoIcon}
+                                                    alt='Giao chỉ tiêu'
+                                                    style={{
+                                                        width: 30,
+                                                        height: 30,
+                                                    }}
+                                                />
                                             </Box>
                                         ) : (
                                             displayValue

@@ -479,6 +479,9 @@ const TableTargetAllocation = forwardRef(
                 };
 
                 const targetValueNum = parseValue(targetValue);
+                const kpiType = item?.kpi_id?.kpi_type;
+                const isQualitative = kpiType === 'qualitative';
+                const isZeroValue = targetValueNum === 0;
 
                 // Tính tổng giá trị giao từ các input
                 let totalAssigned = 0;
@@ -496,15 +499,16 @@ const TableTargetAllocation = forwardRef(
                     const assignAmount = allFormValues[fieldName];
                     const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
 
-                    if (targetValueNum === 0) {
-                        // Nếu giá trị = 0, hiển thị checkbox (true/false)
+                    // Nếu giá trị = 0 hoặc là qualitative KPI, hiển thị checkbox (true/false)
+                    if (isZeroValue || isQualitative) {
+                        // Nếu giá trị = 0 hoặc qualitative, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
                         // Tính tổng số checkbox được checked (không bao gồm disabled fields)
                         if (isKpiAssigned && !isDisabledField) {
                             totalAssigned += 1;
                         }
                     } else {
-                        // Nếu giá trị > 0, hiển thị số lượng giao
+                        // Nếu giá trị > 0 và không phải qualitative, hiển thị số lượng giao
                         const numericAmount = 
                         assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))
                             ? Number(assignAmount)
@@ -518,7 +522,12 @@ const TableTargetAllocation = forwardRef(
                 });
 
                 // Lấy tổng giá trị đã giao (totalAssigned) để hiển thị trong cột "Tổng giá trị"
-                rowData.total = totalAssigned;
+                // Nếu là qualitative hoặc zero value và không có checkbox nào được tích, để trống
+                if ((isZeroValue || isQualitative) && totalAssigned === 0) {
+                    rowData.total = '';
+                } else {
+                    rowData.total = totalAssigned;
+                }
                 // Lưu targetValue để tính warning trong PopupOverview
                 rowData.targetValue = targetValue;
                 // Lưu kpi_type để xác định logic warning
@@ -566,11 +575,11 @@ const TableTargetAllocation = forwardRef(
             const jobNormFieldName = `job_norm_${empId}`;
             const jobNormValue = allFormValues[jobNormFieldName];
             
-            // Hiển thị giá trị định mức, nếu không có thì để trống
+            // Hiển thị giá trị định mức, nếu không có thì hiển thị 0
             jobNormRowData[`emp_${empId}`] = 
                 jobNormValue != null && jobNormValue !== '' && jobNormValue !== undefined
                     ? Number(jobNormValue)
-                    : '';
+                    : 0;
         });
 
         rows.push(jobNormRowData);
