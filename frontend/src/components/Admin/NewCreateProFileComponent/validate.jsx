@@ -87,6 +87,8 @@ const validate = Yup.object().shape({
         otherwise: Yup.string().nullable(),
     }),
     isNotWorkflow: Yup.boolean(),
+    // Field để track điều kiện ẩn deadline: checkTypeNotWF && !isTrueWL
+    shouldHideDeadline: Yup.boolean(),
     department_id: Yup.mixed().when('isNotWorkflow', {
         is: true,
         then: Yup.object().typeError('chon_don_vi_tiep_nhan').required('chon_don_vi_tiep_nhan'),
@@ -97,8 +99,8 @@ const validate = Yup.object().shape({
         then: Yup.object().typeError('nguoi_tiep_nhan_chua_co').required('nguoi_tiep_nhan_chua_co'),
         otherwise: Yup.object().nullable(true),
     }),
-    deadline_date: Yup.mixed().when('isNotWorkflow', {
-        is: true,
+    deadline_date: Yup.mixed().when(['isNotWorkflow', 'shouldHideDeadline'], {
+        is: (isNotWorkflow, shouldHideDeadline) => isNotWorkflow === true && shouldHideDeadline !== true,
         then: Yup.string()
             .typeError('Trường Deadline không được để trống')
             .required('Trường Deadline không được để trống')
@@ -117,6 +119,7 @@ const validate = Yup.object().shape({
                 // So sánh với thời gian hiện tại (tính cả phút)
                 return deadlineDate > now;
             }),
+        otherwise: Yup.string().nullable(),
     }),
     isAttribute: Yup.boolean(),
     attributes: Yup.mixed().when('isAttribute', {

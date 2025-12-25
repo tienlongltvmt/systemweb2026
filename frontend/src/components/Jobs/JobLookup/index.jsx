@@ -128,9 +128,9 @@ const JobLookup = props => {
         return result;
     }, [allColumns, selectedColumnIds, fixedColumnIds, isKpiRequests]);
 
-    // Columns cho bản ghi con: dùng lại cấu hình cột hiện tại nhưng bỏ cột action sao chép (id = 1)
+    // Columns cho bản ghi con: dùng lại cấu hình cột hiện tại
     const childrenColumns = React.useMemo(() => {
-        return cols.filter(col => col.id !== 1);
+        return cols;
     }, [cols]);
     //Paging
     const [limit, setLimit] = React.useState(20);
@@ -440,7 +440,7 @@ const JobLookup = props => {
                     columns={cols}
                     childrenColumns={childrenColumns}
                     // defaultCollapse
-                    // showChildrenHeader={false}
+                    showChildrenHeader={false}
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}

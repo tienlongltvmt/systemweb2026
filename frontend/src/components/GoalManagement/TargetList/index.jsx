@@ -755,6 +755,7 @@ export default function TargetList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
