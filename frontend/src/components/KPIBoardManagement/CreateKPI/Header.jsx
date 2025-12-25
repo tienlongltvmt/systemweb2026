@@ -94,17 +94,15 @@ export default function Header(props) {
 
     // Update form value khi planningPeriod, versionCodeProp hoặc departmentName thay đổi
     useEffect(() => {
-        if (planningPeriod) {
-            const versionCode = versionCodeProp || generateVersionCode();
-            reset({
-                planning: planningPeriod || '',
-                versionCode: versionCode,
-                copyVersion: oldVersionCode || '',
-                request: request || '',
-                department: getDepartmentDisplayValue(),
-                yearly: yearly || '',
-            });
-        }
+        const versionCode = versionCodeProp || generateVersionCode();
+        reset({
+            planning: planningPeriod || '',
+            versionCode: versionCode,
+            copyVersion: oldVersionCode || '',
+            request: request || '',
+            department: getDepartmentDisplayValue(),
+            yearly: yearly || '',
+        });
     }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
