@@ -25,7 +25,8 @@ const HeaderDetail = (props) => {
     listActions,
     setTypeDialog,
     setVisibleDialog,
-    handleUpdateProgress
+    handleUpdateProgress,
+    viewData
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -198,13 +199,14 @@ const HeaderDetail = (props) => {
                 </Button>
                 )}
 
-                {/*  */}
-                {/*<Button*/}
-                {/*    variant='outline'*/}
-                {/*    onClick={handleUpdateProgress}*/}
-                {/*>*/}
-                {/*    Cập nhật tiến độ*/}
-                {/*</Button>*/}
+                {viewData?.buttons?.find(btn => btn.key === 'update_progress') && (
+                    <Button
+                        variant='outline'
+                        onClick={handleUpdateProgress}
+                    >
+                        Cập nhật tiến độ
+                    </Button>
+                )}
             </Box>
         </Grid>
     </Grid>

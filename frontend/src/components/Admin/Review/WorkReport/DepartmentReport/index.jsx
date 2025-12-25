@@ -20,6 +20,7 @@ import SelectWithPagination from '@commons/Pagination/components/SelectWithPagin
 import DepartmentPerformanceReport from '../DepartmentPerformanceReport';
 import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
+import { addHoursToDateTime } from '@constants/shared';
 
 const TABLE_HEADERS = [
     {
@@ -120,6 +121,11 @@ export default function DepartmentReport() {
         currentTasks: [],
         futureTasks: []
     });
+    const [originalReportWorkData, setOriginalReportWorkData] = useState({
+        backlogTasks: [],
+        currentTasks: [],
+        futureTasks: []
+    });
     const [kpiData, setKpiData] = useState({
         professional: [],
         personal: [],
@@ -183,7 +189,7 @@ export default function DepartmentReport() {
         return initialData;
     };
 
-    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm và cộng 7 giờ
     const formatDeadline = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
@@ -192,7 +198,8 @@ export default function DepartmentReport() {
         const year = date.getFullYear();
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
+        const formatted = `${day}/${month}/${year} ${hours}:${minutes}`;
+        return addHoursToDateTime(formatted, 7);
     };
 
     // Hàm chuyển đổi dữ liệu API thành format cho component
@@ -209,19 +216,21 @@ export default function DepartmentReport() {
                     name: request?.name_request,
                     code: request?.name,
                     assignee: request?.user_id?.name || '',
+                    assigneeId: request?.user_id?.id,
                     deadline: formatDeadline(request?.deadline_date),
                     complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
                     actualTime: request?.actual_standard || '0',
-                    note: isNewVersion ? '' : (item.note || ''), // Reset note nếu là new version
+                    note: isNewVersion ? '' : (item.note || ''),
                     type: request?.type || 'task',
                     state: request?.state || {},
                     unplanned: request?.unplanned || false,
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
-                    objectiveName: objective?.name || ''
+                    objectiveName: objective?.name || '',
+                    requestId: request?.id
                 };
             });
         };
@@ -280,20 +289,22 @@ export default function DepartmentReport() {
                     name: request?.name_request || request?.name || 'N/A',
                     code: request?.name || request?.name_request || '',
                     assignee: request?.user_id?.name || '',
+                    assigneeId: request?.user_id?.id,
                     deadline: formatDeadline(request?.deadline_date),
                     complete_date: formatDeadline(request?.employee_actual_complete_date),
                     result: request?.expect_work_result || '',
                     progress: `${request?.request_progress || 0}%`,
                     estimatedTime: request?.job_standard || '0',
                     actualTime: request?.actual_standard || '0',
-                    note: isNewVersion ? '' : (item.note || ''), // Reset note nếu là new version
+                    note: isNewVersion ? '' : (item.note || ''),
                     type: request?.type || 'task',
                     state: request?.state || {},
                     unplanned: request?.unplanned || false,
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
-                    item_id: item.item_id || null
+                    item_id: item.item_id || null,
+                    requestId: request?.id || request
                 };
             });
         };
@@ -478,22 +489,38 @@ export default function DepartmentReport() {
         }
 
         setReportWorkData(transformedData);
+        setOriginalReportWorkData(transformedData);
         setKpiData(processedKpiData);
 
         // Khởi tạo kpiFormData với flag để biết là edit hay create
         const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
         setKpiFormData(initialFormData);
 
-        // Xử lý dropdown personal options từ employee_reports_summary
-        const employeeReportsSummary = stateData?.checkResponseData?.employee_reports_summary;
-        if (Array.isArray(employeeReportsSummary) && employeeReportsSummary.length > 0) {
-            const options = employeeReportsSummary.map(emp => ({
-                value: emp.employee_id,
-                label: `${emp.employee_name} ${emp.employee_code || ''}`.trim(),
-                data: emp
-            }));
-            setPersonalOptions(options);
-        }
+        // Lấy danh sách người nhận việc từ requests_data
+        const employeeMap = new Map();
+        const workData = stateData?.workData || {};
+        
+        ['prev_period', 'current_period', 'next_period'].forEach(period => {
+            const requests = workData[period] || [];
+            requests.forEach(item => {
+                const userId = item.request_id?.user_id?.id;
+                const userName = item.request_id?.user_id?.name;
+                if (userId && userName && !employeeMap.has(userId)) {
+                    employeeMap.set(userId, {
+                        employee_id: userId,
+                        employee_name: userName,
+                        employee_code: String(userId)
+                    });
+                }
+            });
+        });
+
+        const options = Array.from(employeeMap.values()).map(emp => ({
+            value: emp.employee_id,
+            label: `${emp.employee_name} ${emp.employee_code}`.trim(),
+            data: emp
+        }));
+        setPersonalOptions(options);
 
         // Lưu reportState để sử dụng cho logic hiển thị button
         const currentReportState = stateData?.detailData?.state || stateData?.formData?.state;
@@ -514,23 +541,29 @@ export default function DepartmentReport() {
         }
     };
 
-    // useEffect để xử lý redirect khi chọn cá nhân
+    // useEffect để xử lý lọc công việc khi chọn cá nhân
     useEffect(() => {
-        if (selectedPerson && selectedPerson.data && selectedPerson.data.report_id > 0) {
-            // Mở tab mới với reportId trong URL, PersonalReport sẽ tự gọi API
-            const reportId = selectedPerson.data.report_id;
-            const personalReportUrl = `/request/personal-report?reportId=${reportId}`;
+        if (selectedPerson && selectedPerson.value) {
+            const selectedEmployeeId = selectedPerson.value;
             
-            const newWindow = window.open(personalReportUrl, '_blank');
-            if (!newWindow) {
-                // Fallback nếu popup bị block
-                toastFail('Vui lòng cho phép popup để mở báo cáo cá nhân');
-            }
+            const filterTasksByEmployee = (tasks) => {
+                if (!tasks || tasks.length === 0) return [];
+                
+                return tasks.map(milestone => ({
+                    ...milestone,
+                    tasks: milestone.tasks.filter(task => task.assigneeId === selectedEmployeeId)
+                })).filter(milestone => milestone.tasks.length > 0);
+            };
 
-            // Reset selectedPerson sau khi mở tab
-            setSelectedPerson(null);
+            setReportWorkData({
+                backlogTasks: filterTasksByEmployee(originalReportWorkData.backlogTasks),
+                currentTasks: filterTasksByEmployee(originalReportWorkData.currentTasks),
+                futureTasks: filterTasksByEmployee(originalReportWorkData.futureTasks)
+            });
+        } else {
+            setReportWorkData(originalReportWorkData);
         }
-    }, [selectedPerson]);
+    }, [selectedPerson, originalReportWorkData]);
 
     const toggleMilestone = (section, milestoneId) => {
         setReportWorkData(prev => ({
@@ -1318,7 +1351,7 @@ export default function DepartmentReport() {
                                 setValue={setSelectedPerson}
                                 placeholder='Chọn cá nhân'
                                 isNoLabel={true}
-                                isClearable={false}
+                                isClearable={true}
                                 isDisable={personalOptions.length === 0}
                                 isMulti={false}
                                 menuPosition='absolute'
@@ -1468,6 +1501,7 @@ export default function DepartmentReport() {
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
+                                reportWorkData={reportWorkData}
                             />
                         ) : (
                             <Box className='no-kpi-data'>

@@ -548,7 +548,25 @@ const CreateSubRequestComponent = (props) => {
 
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
-            reset(dataClone);
+            // Transform dataClone để convert sang đúng format
+            const transformedData = {
+                ...dataClone,
+                // Transform assign_department từ flat values sang object format
+                assign_department_id: (dataClone?.assign_department_id && dataClone?.assign_department_name) ? {
+                    id: dataClone.assign_department_id,
+                    value: dataClone.assign_department_id,
+                    label: `[${dataClone.assign_department_code || ''}] - ${dataClone.assign_department_name}`
+                } : false,
+                // Transform user_id từ flat values sang object format
+                user_id: (dataClone?.user_id && dataClone?.user_name) ? {
+                    id: dataClone.user_id,
+                    value: dataClone.user_id,
+                    label: dataClone.user_name
+                } : false
+            };
+            
+            reset(transformedData);
+            
             setIsProject(checkedAssignWork);
             setValue('isProject', checkedAssignWork);
             setIsAssigned(!_.isEmpty(dataClone?.s_user_id?.label));
@@ -609,7 +627,11 @@ const CreateSubRequestComponent = (props) => {
     }, [listAttribute]);
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
-            // nguoi thuc hien
+            // Nếu đã có giá trị từ dataClone/state, không ghi đè
+            if (getValues('assign_department_id')?.id) {
+                return;
+            }
+            // Set default từ listAssignDepartment
             setValue('assign_department_id', listConvertAssignDepartment[0]);
             setValue('user_id', {
                 id: dataUserAssign?.id,
@@ -620,6 +642,10 @@ const CreateSubRequestComponent = (props) => {
             clearErrors('assign_department_id');
             clearErrors('user_id');
         } else {
+            // Nếu đã có giá trị từ dataClone/state, không reset
+            if (getValues('assign_department_id')?.id) {
+                return;
+            }
             setValue('assign_department_id', '');
             setValue('user_id', '');
             handleChangeAssignDepartment('');

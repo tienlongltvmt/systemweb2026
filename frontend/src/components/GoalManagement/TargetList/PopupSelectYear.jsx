@@ -15,6 +15,7 @@ import {
     convertDataListDescriptionYear
 } from '@constants/shared';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onOpenConfirm, onSubmit } = props;
@@ -117,7 +118,7 @@ export default function PopupSelectYear(props) {
 
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -239,6 +240,6 @@ export default function PopupSelectYear(props) {
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

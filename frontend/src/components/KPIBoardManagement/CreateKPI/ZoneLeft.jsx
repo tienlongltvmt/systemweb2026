@@ -81,18 +81,25 @@ const createValidationSchema = (objectivesData) => {
                     }
                 );
 
-                // Giá trị: không bắt buộc, nếu nhập phải >= 0
-                const valueField = optionalNumberField.test(
-                    'value-non-negative',
-                    '',
-                    function (value) {
+                // Giá trị: chỉ bắt buộc nếu KPI là định lượng (qualitative), phải >= 0
+                const typeKpi = kpi?.type ?? kpi?.kpi_id?.type ?? '';
+                const isQualitative = typeKpi === 'qualitative';
+
+                const valueField = isQualitative
+                    ? optionalNumberField.test('value-non-negative', '', function (value) {
                         if (value === null || value === undefined) return true;
                         if (value < 0) {
                             return this.createError({ message: '', type: 'min' });
                         }
                         return true;
-                    }
-                );
+                    })
+                    : requiredNumberField.test('value-non-negative', '', function (value) {
+                        if (value === null || value === undefined) return true;
+                        if (value < 0) {
+                            return this.createError({ message: '', type: 'min' });
+                        }
+                        return true;
+                    });
 
                 // Tạo schema cho kpi_data[kpiId] object
                 if (!requestsSchemaFields[kpiId]) {
@@ -915,7 +922,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 name={`kpi_data.${kpiId}.value`}
                                                                                 type='number'
                                                                                 center
-                                                                                disabled={isViewDetail || !isDraftState} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
+                                                                                disabled={isViewDetail || !isDraftState || (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative')} // disabled ở mode chi tiết hoặc không phải trạng thái nháp
                                                                                 error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />

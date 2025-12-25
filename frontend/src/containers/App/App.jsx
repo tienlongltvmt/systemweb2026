@@ -39,8 +39,7 @@ function AppContent() {
             '/request/department-report',
             '/request/personal-review',
             '/request/kpi-review',
-            '/request/create-employee-assign-config',
-            '/request/dashboard'
+            // '/request/create-employee-assign-config',
         ];
 
         const shouldSkip = skipPaths.some(path => {
