@@ -30,17 +30,6 @@ export default function Header(props) {
         termData = null, // Thông tin kỳ năm
         planningPeriodData = null, // Thông tin kỳ kế hoạch
     } = props;
-    
-    // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
-    const getDefaultDate = () => {
-        if (planningPeriod) {
-            const [month, year] = planningPeriod.split('/');
-            if (month && year) {
-                return new Date(parseInt(year), parseInt(month) - 1, 1);
-            }
-        }
-        return '';
-    };
 
     // Format hiển thị đơn vị: [departmentCode] - departmentName
     const getDepartmentDisplayValue = () => {
@@ -71,7 +60,7 @@ export default function Header(props) {
     } = useForm({
         resolver: yupResolver(),
         defaultValues: {
-            planning: getDefaultDate(),
+            planning: planningPeriod || '',
             versionCode: versionCodeProp || '',
             copyVersion: oldVersionCode || '',
             request: request || '',
@@ -106,19 +95,15 @@ export default function Header(props) {
     // Update form value khi planningPeriod, versionCodeProp hoặc departmentName thay đổi
     useEffect(() => {
         if (planningPeriod) {
-            const [month, year] = planningPeriod.split('/');
-            if (month && year) {
-                const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-                const versionCode = versionCodeProp || generateVersionCode();
-                reset({
-                    planning: date,
-                    versionCode: versionCode,
-                    copyVersion: oldVersionCode || '',
-                    request: request || '',
-                    department: getDepartmentDisplayValue(),
-                    yearly: yearly || ''
-                });
-            }
+            const versionCode = versionCodeProp || generateVersionCode();
+            reset({
+                planning: planningPeriod || '',
+                versionCode: versionCode,
+                copyVersion: oldVersionCode || '',
+                request: request || '',
+                department: getDepartmentDisplayValue(),
+                yearly: yearly || '',
+            });
         }
     }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
 
@@ -196,29 +181,25 @@ export default function Header(props) {
                 </Box>
 
                 <Box flex={1}>
-                    <DatePickerHelper
+                    <TextFieldDefault
                         title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
-                        error=''
-                        placeholder='MM/YYYY'
-                        FormatDateConfig='MM/YYYY'
+                        defaultValue={planningPeriod}
                         labelMarginBottom={8}
-                        defaultValue={getDefaultDate()}
-                        onlyMonthPicker
-                        isShowIcon={true}
-                        key={planningPeriod || 'empty'}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
-                        }}
-                        styleTitle={{
+                        customTitleStyle={{
                             fontWeight: 500,
                             color: '#151515',
-                            lineHeight: 1.5,
+                            fontSize: 14,
                         }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
                         disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
                     />
                 </Box>
 
