@@ -451,7 +451,7 @@ const CustomizedGroupTable = (props) => {
                                                                             {/* Thêm 1 cột trống đầu tiên để căn thẳng với header cha:
                                                                                 - Cột expand/collapse
                                                                             */}
-                                                                            {/* {showExpandCollapse && !hideExpandIcon && ( */}
+                                                                            {showExpandCollapse && !hideExpandIcon && (
                                                                                 <TableCell
                                                                                     style={{
                                                                                         background: 'inherit',
@@ -459,7 +459,7 @@ const CustomizedGroupTable = (props) => {
                                                                                         width: 50,
                                                                                     }}
                                                                                 />
-                                                                            {/* )} */}
+                                                                            )}
                                                                             
                                                                             {childrenColumns.map((col) => (
                                                                                 <TableCell
@@ -499,7 +499,7 @@ const CustomizedGroupTable = (props) => {
                                                                     {children.map((child, idxChild) => (
                                                                         <TableRow key={child.id || idxChild}>
                                                                             {/* Thêm 1 cột trống để canh thẳng với cột expand  */}
-                                                                            {/* {showExpandCollapse && !hideExpandIcon && ( */}
+                                                                            {showExpandCollapse && !hideExpandIcon && (
                                                                                 <TableCell
                                                                                     style={{
                                                                                         background: 'inherit',
@@ -507,7 +507,7 @@ const CustomizedGroupTable = (props) => {
                                                                                         width: 50,
                                                                                     }}
                                                                                 />
-                                                                            {/* )} */}
+                                                                            )}
                                                                             {childrenColumns.map((i) => {
                                                                                 const { key, type, align, hasAction, isClickRow = true } = i;
                                                                                 return (
