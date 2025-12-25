@@ -452,12 +452,7 @@ export default function KpiList() {
         } = apiData;
 
         // Format: mm/yyyy
-        const planningPeriodSequence = data?.planning_period?.data?.sequence;
-        const termYear = data?.term?.data?.year;
-        const planningPeriodFormatted =
-            planningPeriodSequence && termYear
-            ? `${String(planningPeriodSequence).padStart(2, '0')}/${termYear}`
-            : '';
+        const planningPeriodFormatted = data?.planning_period?.data?.description;
 
         // Lấy tên đơn vị từ dialog
         const departmentName = data?.unit?.data?.name || '';
@@ -494,7 +489,7 @@ export default function KpiList() {
     const handleSubmitSelectYear = useCallback(async (data) => {
         setIsLoading(true);
         try {
-            const { id: departmentId } = data.unit.data;
+            const departmentId = data.unit?.data?.id || data.unit?.id || data.unit?.value || userInfo.department_id;
             const { id: monthlyPeriodId } = data.planning_period.data;
 
             const response = await checkCreateKpiAssignApi({
