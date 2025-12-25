@@ -18,6 +18,7 @@ import { commonApi } from '@services/apis/common';
 import icons from '@assets/icon';
 import Button from '@newCommon/Button';
 import { getServiceInfoApi } from '@services/apis/config';
+import { getListUnitApi } from '@services/apis/targetListApi';
 import {
     convertDataList,
     convertDataListDescription,
@@ -393,30 +394,31 @@ export default function FilterTargetList(props) {
 
                             <SelectWithPagination
                                 name='unit'
-                                error={errors?.unit?.message || ''}
+                                error=''
                                 control={control}
                                 label='Đơn vị'
                                 placeholder='Tất cả'
                                 value={searchParams.unit}
-                                handleChange={onChangeUnit}
                                 labelMarginBottom={12}
-                                filter_conditions={{
-                                    hierarchy: true,
-                                }}
+                                handleChange={onChangeUnit}
                                 apiConfig={{
-                                    key: 'hr.department',
-                                    method: 'get_contact_department_list',
+                                    customApi: getListUnitApi,
                                     transformData: (response) => {
-                                        const { data = {} } = response;
-                                        const dataDepartment = data?.result?.DATA?.records || [];
-                                        return convertDataListDescription(dataDepartment);
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map((val) => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: `[${val.code}] - ${val.name}`,
+                                        }));
                                     },
                                     buildParams: (page, limit, search) => ({
-                                        limit,
-                                        page,
-                                        filter_conditions : {
-                                            keyword: search ? search : '',
-                                            org_level: 3
+                                        login: userInfo.login,
+                                        params: {
+                                            filter_conditions: {
+                                                keyword: search || '',
+                                            },
+                                            page,
+                                            limit,
                                         }
                                     }),
                                     errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'

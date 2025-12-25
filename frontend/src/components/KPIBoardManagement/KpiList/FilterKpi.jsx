@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Typography } from '@material-ui/core';
 import { getUserInfoAruze } from '@commons/storage';
 import { statusTarget, statusTargetKPI } from '@constants/options';
-import { getUnitListAction } from '@services/actions/kpiList';
+import { getListUnitApi } from '@services/apis/kpiListApi';
 import { useDispatch, useSelector } from 'react-redux';
 import _ from 'lodash';
 import InputSearchComponent from '@commons/InputSearchComponent';
@@ -63,9 +63,6 @@ export default function FilterKpi(props) {
     const { t } = useTranslation();
     const classes = useStyles();
     const userInfo = getUserInfoAruze();
-    const dispatch = useDispatch();
-    const unitData = useSelector((state) => state?.kpiList?.unitData);
-    const [listDataUnit, setListDataUnit] = useState([]);
     
     // Popover states
     const filterButtonRef = useRef(null);
@@ -78,10 +75,6 @@ export default function FilterKpi(props) {
     const handleGroupWidthChange = (width) => {
         setGroupWidth(width);
     };
-
-    useEffect(() => {
-        getDepartments();
-    }, []);
 
     // Đồng bộ searchParams.createUser với form value khi component mount hoặc khi searchParams thay đổi từ bên ngoài
     useEffect(() => {
@@ -114,31 +107,6 @@ export default function FilterKpi(props) {
         };
     }, [searchParams]);
 
-    useEffect(() => {
-        if (Array.isArray(unitData)) {
-            let finalList = [];
-
-            // Nếu unitData < 20 → Lấy thêm từ listDataUnit để đủ tối đa 20 record
-            if (unitData.length < 20) {
-                const merged = [...unitData, ...listDataUnit];
-
-                // Loại trùng theo id
-                const unique = merged.filter(
-                    (item, index, self) =>
-                        index === self.findIndex((t) => t.id === item.id)
-                );
-
-                // Giới hạn tối đa 20 record
-                finalList = unique.slice(0, 20);
-            } else {
-                // Nếu unitData >= 20 → chỉ lấy unitData
-                finalList = [...unitData];
-            }
-
-            setListDataUnit(finalList);
-        }
-    }, [unitData]);
-
     // Build params cho createUser API - luôn load 20 records mỗi lần
     const buildCreateUserParams = useMemo(() => {
         return (page, limit, search) => {
@@ -162,19 +130,6 @@ export default function FilterKpi(props) {
         };
     }, []);
 
-    const getDepartments = (textSearch) => {
-        const params = {
-            login: userInfo.login,
-            params: {
-                filter_conditions: {
-                    keyword: textSearch || '',
-                },
-                page: 1,
-                limit: 20,
-            },
-        };
-        dispatch(getUnitListAction(params));
-    };
     // Handler search kế hoạch
     const onChangeTextSearch = (val) => {
         setSearchParams(prev => ({
@@ -223,10 +178,6 @@ export default function FilterKpi(props) {
     const handleSearchClick = () => {
         // Gọi hàm handleSearch từ parent component
         handleSearch(searchParams);
-    };
-
-    const onChangeSearchUnit = ({inputValue})=>{
-        getDepartments(inputValue);
     };
 
     // Handler cho người tạo - SelectWithPagination sẽ tự quản lý search và pagination
@@ -369,17 +320,37 @@ export default function FilterKpi(props) {
                         }}
                     />
 
-                    <SelectFieldSearch
+                    <SelectWithPagination
                         name='unit'
                         error=''
                         control={control}
                         label='Đơn vị'
                         placeholder='Tất cả'
                         value={searchParams.unit}
-                        dataOption={listDataUnit}
                         labelMarginBottom={12}
                         handleChange={onChangeUnit}
-                        onChangeSearch={_.debounce(onChangeSearchUnit, 500)}
+                        apiConfig={{
+                            customApi: getListUnitApi,
+                            transformData: (response) => {
+                                const records = response?.data?.result?.DATA?.records || [];
+                                return records.map((val) => ({
+                                    id: val.id,
+                                    value: val.id,
+                                    label: `[${val.code}] - ${val.name}`,
+                                }));
+                            },
+                            buildParams: (page, limit, search) => ({
+                                login: userInfo.login,
+                                params: {
+                                    filter_conditions: {
+                                        keyword: search || '',
+                                    },
+                                    page,
+                                    limit,
+                                }
+                            }),
+                            errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
+                        }}
                     />
                     
 
