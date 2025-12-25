@@ -31,6 +31,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
     const convertKpiType = (type) => {
         if (type === 'positive') return 'Thuận';
         if (type === 'negative') return 'Nghịch';
+        if (type === 'qualitative') return 'Định tính';
         return '';
     };
 
@@ -68,7 +69,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
         >
             <Box className='overview-assign__header'>
                 <TypographySystem className='overview-assign__title' variant='h2' tag='h2'>
-                    Tổng quan bảng giao chỉ tiêu (KPI)
+                    Tổng quan bảng giao chỉ tiêu (KPI)
                 </TypographySystem>
 
                 <IconButton
@@ -100,7 +101,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                     {/* Cột 1: Tên KPI (col6) */}
                                     <Box className='overview-assign__kpi-header-col overview-assign__kpi-header-col--col6'>
                                         <TypographySystem variant='label' tag='p' style={{ fontSize: '15px' }}>
-                                            Mục tiêu/Chỉ tiêu (KPI)
+                                            Mục tiêu/Chỉ tiêu (KPI)
                                         </TypographySystem>
                                     </Box>
                                     {/* Cột 2: Các thông tin còn lại (col6) */}
@@ -111,27 +112,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                 tag='p'
                                                 style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
-                                                Trọng số(%)
-                                            </TypographySystem>
-                                        </Box>
-
-                                        <Box className='overview-assign__kpi-header-cell'>
-                                            <TypographySystem
-                                                variant='label'
-                                                tag='p'
-                                                style={{ fontSize: '15px', textAlign: 'center' }}
-                                            >
-                                                Giá trị
-                                            </TypographySystem>
-                                        </Box>
-
-                                        <Box className='overview-assign__kpi-header-cell'>
-                                            <TypographySystem
-                                                variant='label'
-                                                tag='p'
-                                                style={{ fontSize: '15px', textAlign: 'center' }}
-                                            >
-                                                Đơn vị tính
+                                                Đơn vị tính
                                             </TypographySystem>
                                         </Box>
 
@@ -142,6 +123,26 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                 style={{ fontSize: '15px', textAlign: 'center' }}
                                             >
                                                 Loại chỉ tiêu (KPI)
+                                            </TypographySystem>
+                                        </Box>
+
+                                        <Box className='overview-assign__kpi-header-cell'>
+                                            <TypographySystem
+                                                variant='label'
+                                                tag='p'
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
+                                            >
+                                                Trọng số(%)
+                                            </TypographySystem>
+                                        </Box>
+
+                                        <Box className='overview-assign__kpi-header-cell'>
+                                            <TypographySystem
+                                                variant='label'
+                                                tag='p'
+                                                style={{ fontSize: '15px', textAlign: 'center' }}
+                                            >
+                                                Giá trị
                                             </TypographySystem>
                                         </Box>
                                     </Box>
@@ -316,18 +317,25 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                             'center'
                                                                                         }
                                                                                     >
-                                                                                        {kpi?.assign_ratio ??
-                                                                                            ''}
+                                                                                        {kpi?.unit_id?.name ?? kpi?.kpi_id?.unit_id?.name ?? ''}
                                                                                     </Box>
-                                                                                    {/* <Box
+                                                                                    <Box
                                                                                         className='overview-assign__kpi-cell'
                                                                                         textAlign={
                                                                                             'center'
                                                                                         }
                                                                                     >
-                                                                                        {kpi?.assign_amount ??
+                                                                                        {convertKpiType(kpi?.type ?? kpi?.kpi_id?.type ?? '')}
+                                                                                    </Box>
+                                                                                    <Box
+                                                                                        className='overview-assign__kpi-cell'
+                                                                                        textAlign={
+                                                                                            'center'
+                                                                                        }
+                                                                                    >
+                                                                                        {kpi?.assign_ratio ??
                                                                                             ''}
-                                                                                    </Box> */}
+                                                                                    </Box>
                                                                                     <Box
                                                                                         className='overview-assign__kpi-cell'
                                                                                         textAlign={
@@ -336,25 +344,6 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                     >
                                                                                         {kpi?.amount ??
                                                                                             ''}
-                                                                                    </Box>
-                                                                                    <Box
-                                                                                        className='overview-assign__kpi-cell'
-                                                                                        textAlign={
-                                                                                            'center'
-                                                                                        }
-                                                                                    >
-                                                                                        {kpi
-                                                                                            ?.kpi_id?.unit_id
-                                                                                            ?.name ??
-                                                                                            ''}
-                                                                                    </Box>
-                                                                                    <Box
-                                                                                        className='overview-assign__kpi-cell'
-                                                                                        textAlign={
-                                                                                            'center'
-                                                                                        }
-                                                                                    >
-                                                                                        {convertKpiType(kpi?.kpi_id?.type)}
                                                                                     </Box>
                                                                                 </Box>
                                                                             </Box>
