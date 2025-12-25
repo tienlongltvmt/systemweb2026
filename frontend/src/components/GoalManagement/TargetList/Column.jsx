@@ -83,6 +83,7 @@ export const columns = (
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+            const isUpgradeDisabled = row.state === 'wait' || row.state === 'draft' ? true : false;
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
@@ -107,9 +108,10 @@ export const columns = (
                     /> */}
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isUpgradeDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isUpgradeDisabled}
                     />
 
                     <ButtonIcon
