@@ -577,8 +577,6 @@ const DepartmentPerformanceReport = ({
     }));
 
     const handleRowClick = (row) => {
-        console.log('Row data:', row);
-        
         if (reportWorkData) {
             const workData = [];
             Object.values(reportWorkData).forEach(section => {
