@@ -907,7 +907,7 @@ const FilterJobLookup = props => {
 
                      {isFilterVisible('departmentApprove') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 isMulti
                                 name='departmentApprove'
                                 error=''
@@ -915,19 +915,33 @@ const FilterJobLookup = props => {
                                 label={t('don_vi_yeu_cau')}
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentApprove}
-                                setValue={(val) => updateFilter('departmentApprove', val)}
-                                dataOption={departments}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearch, 200)}
-                                onBlur={() => setDepartments(departmentsAll)}
+                                handleChange={(val) => updateFilter('departmentApprove', val)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return records.map((val) => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: `[${val.code}] - ${val.name}`,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Grid>
                     )}
 
                     {isFilterVisible('departmentImplement') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 isMulti
                                 name='departmentImplement'
                                 error=''
@@ -935,12 +949,26 @@ const FilterJobLookup = props => {
                                 label={t('don_vi_thuc_hien')}
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentImplement}
-                                setValue={(val) => updateFilter('departmentImplement', val)}
-                                dataOption={departments}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearch, 200)}
-                                onBlur={() => setDepartments(departmentsAll)}
+                                handleChange={(val) => updateFilter('departmentImplement', val)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return records.map((val) => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: `[${val.code}] - ${val.name}`,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Grid>
                     )}
