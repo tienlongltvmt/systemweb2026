@@ -912,6 +912,7 @@ export default function RequestAssignList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}
