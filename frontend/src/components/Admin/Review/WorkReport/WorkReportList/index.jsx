@@ -1255,6 +1255,7 @@ export default function WorkReportList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 selected={selected}
                 setSelected={setSelected}
