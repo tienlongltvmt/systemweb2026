@@ -66,6 +66,7 @@ class RequestRequest(models.Model):
         data.update(report_period_id=self.report_period_id.get_detail())
         data.update(monthly_period_id=self.monthly_period_id.get_detail())
         data.update(yearly_period_id=self.yearly_period_id.get_detail())
+        data.update(request_progress=self.get_display_request_progress())
         kpi_id = {
             'id': self.kpi_id.id or 0,
             'name': self.kpi_id.kpi_name or '',
@@ -126,6 +127,7 @@ class RequestRequest(models.Model):
         res["report_period_id"] = self.report_period_id.get_detail()
         res["monthly_period_id"] = self.monthly_period_id.get_detail()
         res["yearly_period_id"] = self.yearly_period_id.get_detail()
+        res["request_progress"] = self.get_display_request_progress()
         res["kpi_id"] = {
             'id': self.kpi_id.id or 0,
             'name': self.kpi_id.kpi_name or '',

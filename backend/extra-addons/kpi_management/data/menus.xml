@@ -23,7 +23,7 @@
         <field name="application_id"
                ref="ai_request_security.systemz_application_request"/>
         <field name="sequence" eval="40"/>
-        <field name="is_active" eval="True"/>
+        <field name="is_active" eval="False"/>
         <field name="path">criteria-kpi</field>
         <field name="permission_ids"
                eval="[(4, ref('kpi_management.res_permissions_kpi_masterdata_user')),
