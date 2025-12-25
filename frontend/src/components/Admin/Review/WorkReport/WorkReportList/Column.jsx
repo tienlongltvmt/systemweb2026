@@ -38,7 +38,7 @@ export const columns = (
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
-            const isUpgradeDisabled = row.state === 'reject' ? false : true;
+            const isUpgradeDisabled = row.state === 'reject' || row.state === 'cancel' ? false : true;
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
