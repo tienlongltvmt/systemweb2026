@@ -703,7 +703,8 @@ const PersonalPerformanceReport = ({
             <WorkListPopup 
                 open={popupOpen} 
                 onClose={() => setPopupOpen(false)} 
-                workData={popupWorkData} 
+                workData={popupWorkData}
+                hideAssigneeColumn={true}
             />
         </>
     ) : <MainLayout showFooter={true}>{content}</MainLayout>;
