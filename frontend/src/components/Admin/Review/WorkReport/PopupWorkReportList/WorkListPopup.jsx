@@ -4,7 +4,7 @@ import CloseIcon from '@material-ui/icons/Close';
 import { useHistory } from 'react-router-dom';
 import './WorkListPopup.scss';
 
-const WorkListPopup = ({ open, onClose, workData = [] }) => {
+const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = false }) => {
     const history = useHistory();
 
     const handleRowClick = (requestId) => {
@@ -41,7 +41,7 @@ const WorkListPopup = ({ open, onClose, workData = [] }) => {
                         <Box className="table-header">
                             <Box className="header-cell name-cell">Tên công việc</Box>
                             <Box className="header-cell code-cell">Mã</Box>
-                            <Box className="header-cell assignee-cell">Người thực hiện</Box>
+                            {!hideAssigneeColumn && <Box className="header-cell assignee-cell">Người thực hiện</Box>}
                             <Box className="header-cell progress-cell">Tiến độ</Box>
                             <Box className="header-cell deadline-cell">Deadline</Box>
                         </Box>
@@ -55,7 +55,7 @@ const WorkListPopup = ({ open, onClose, workData = [] }) => {
                             >
                                 <Box className="table-cell name-cell" title={item.request_name}>{item.request_name}</Box>
                                 <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
-                                <Box className="table-cell assignee-cell" title={item.assignee}>{item.assignee}</Box>
+                                {!hideAssigneeColumn && <Box className="table-cell assignee-cell" title={item.assignee}>{item.assignee}</Box>}
                                 <Box className="table-cell progress-cell progress-text" title={item.progress}>{item.progress}</Box>
                                 <Box className="table-cell deadline-cell" title={item.deadline}>{item.deadline}</Box>
                             </Box>
