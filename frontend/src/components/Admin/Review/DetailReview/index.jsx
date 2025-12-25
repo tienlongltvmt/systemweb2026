@@ -564,14 +564,17 @@ export default function DetailReview() {
 
     const handleAddTask = (e, request) => {
         e.stopPropagation();
-        const requestAssignState =
-            {
-                ...state, mode, id,
-                pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
-                taskId: id,
-                backUrl: window.location.pathname + window.location.search,
-                fromDetailReview: true,
-            };
+        
+        const requestAssignState = {
+            ...state, 
+            mode, 
+            id,
+            pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
+            taskId: id,
+            backUrl: window.location.pathname + window.location.search,
+            fromDetailReview: true,
+        };
+        
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
