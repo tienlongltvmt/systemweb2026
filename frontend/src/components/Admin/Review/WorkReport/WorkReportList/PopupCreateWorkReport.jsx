@@ -108,9 +108,6 @@ export default function PopupCreateWorkReport(props) {
     // Lọc reportTypes dựa vào is_manager
     const filteredReportTypes = useMemo(() => {
         if (!defaultValues) return reportTypes;
-        if (defaultValues.is_manager === true) {
-            return reportTypes.filter(r => r.code === 'department');
-        }
         if (defaultValues.is_manager === false) {
             return reportTypes.filter(r => r.code === 'personal');
         }
@@ -126,7 +123,12 @@ export default function PopupCreateWorkReport(props) {
         }
         
         // Set default report type từ defaultValues
-        if (defaultValues?.default_report_type) {
+        if (defaultValues?.is_manager === true) {
+            const departmentType = filteredReportTypes.find(r => r.code === 'department');
+            if (departmentType) {
+                setValue('reportType', departmentType);
+            }
+        } else if (defaultValues?.default_report_type) {
             const reportType = filteredReportTypes.find(r => r.code === defaultValues.default_report_type);
             if (reportType) {
                 setValue('reportType', reportType);
