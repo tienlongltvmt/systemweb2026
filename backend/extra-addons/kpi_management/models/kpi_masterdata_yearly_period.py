@@ -82,20 +82,21 @@ class KPIMasterDataYearlyPeriod(models.Model):
 
         default_report_type = 'unit' if is_manager else 'personal'
 
-        # 2. Year Default
+        # 2. Year Default (Năm hiện tại)
         year_model = self.env['kpi.masterdata.yearly.period']
         year_domain = [('year', '=', today.year)]
         year_rec = year_model.search(year_domain, limit=1)
 
-        # 3. Monthly Default
+        # 3. Monthly Default (Tháng hiện tại)
         monthly_model = self.env['kpi.masterdata.monthly.period']
         month_domain_strict = [('start_date', '<=', today), ('to_date', '>=', today)]
         month_rec = monthly_model.search(month_domain_strict, limit=1)
         if not month_rec and year_rec:
+            # Fallback nếu cấu hình ngày bị lệch
             month_domain_fallback = [('yearly_period_id', '=', year_rec.id), ('sequence', '=', today.month)]
             month_rec = monthly_model.search(month_domain_fallback, limit=1)
 
-        # 4. Report Period Default
+        # 4. Report Period Default (Kỳ báo cáo hiện tại/gần nhất)
         report_model = self.env['kpi.masterdata.report.period']
         report_domain_current = [('start_date', '<=', today), ('to_date', '>=', today)]
         report_rec = report_model.search(report_domain_current, limit=1)
@@ -103,28 +104,35 @@ class KPIMasterDataYearlyPeriod(models.Model):
             report_domain_past = [('to_date', '<', today)]
             report_rec = report_model.search(report_domain_past, order='to_date desc', limit=1)
 
+        # 5. Return Data
         return {
             "is_manager": is_manager,
+
             "default_report_type": default_report_type,
+
             "default_year": {
                 "id": year_rec.id,
                 "name": year_rec.year,
                 "description": year_rec.description or str(year_rec.year)
             } if year_rec else None,
+
             "default_monthly_period": {
                 "id": month_rec.id,
                 "name": month_rec.description,
                 "sequence": month_rec.sequence
             } if month_rec else None,
+
             "default_report_period": {
                 "id": report_rec.id,
                 "name": report_rec.description,
             } if report_rec else None,
+
             "default_unit": {
                 "id": employee.department_id.id or 0,
                 "name": employee.department_id.name or '',
                 "code": employee.department_id.code or ''
             } if employee and employee.department_id else None,
+
             "default_user": {
                 "id": employee.id or 0,
                 "name": employee.name or '',
