@@ -494,7 +494,7 @@ export default function KpiList() {
     const handleSubmitSelectYear = useCallback(async (data) => {
         setIsLoading(true);
         try {
-            const { id: departmentId } = data.unit.data;
+            const departmentId = data.unit?.data?.id || data.unit?.id || data.unit?.value || userInfo.department_id;
             const { id: monthlyPeriodId } = data.planning_period.data;
 
             const response = await checkCreateKpiAssignApi({
