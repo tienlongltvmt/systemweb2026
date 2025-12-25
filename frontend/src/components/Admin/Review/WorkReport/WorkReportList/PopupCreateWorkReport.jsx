@@ -85,11 +85,10 @@ export default function PopupCreateWorkReport(props) {
             planPeriod: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             employee: null,
         },
@@ -148,15 +147,12 @@ export default function PopupCreateWorkReport(props) {
             setValue('unit', {
                 id: userInfo.department_id,
                 value: userInfo.department_id,
-                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             });
             setValue('employee', null);
         } else if (selectedReportType?.code === 'personal') {
-            // Ưu tiên các trường email: work_email -> email trong employee -> email/work_email ở root userInfo
             const personalEmail =
                 userInfo.employee_id?.work_email ||
                 userInfo.employee_id?.email ||
@@ -232,11 +228,10 @@ export default function PopupCreateWorkReport(props) {
             planPeriod: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             employee: null,
         });
