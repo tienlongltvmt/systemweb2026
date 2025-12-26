@@ -1113,20 +1113,20 @@ function NewCreateProFile(props) {
                     value: dataCreateProfile?.default_impact || '1',
                 },
                 date_assigned: values?.deadline_date,
-                report_period_id: values.reportPeriod?.id || values.reportPeriod?.value,
-                monthly_period_id: values.planPeriod?.id || values.planPeriod?.value,
-                yearly_period_id: values.yearPeriod?.id || values.yearPeriod?.value,
-                kpi_id: values.kpi_id?.id || values.kpi_id?.value,
+                report_period_id: values.reportPeriod?.id || '',
+                monthly_period_id: values.planPeriod?.id || '',
+                yearly_period_id: values.yearPeriod?.id || '',
+                kpi_id: values.kpi_id?.id || '',
             };
             setDataPayload(payload);
             return;
         }
         onClickSave({
             ...values,
-            report_period_id: values.reportPeriod?.id || values.reportPeriod?.value,
-            monthly_period_id: values.planPeriod?.id || values.planPeriod?.value,
-            yearly_period_id: values.yearPeriod?.id || values.yearPeriod?.value,
-            kpi_id: values.kpi_id?.id || values.kpi_id?.value,
+            report_period_id: values.reportPeriod?.id || '',
+            monthly_period_id: values.planPeriod?.id || '',
+            yearly_period_id: values.yearPeriod?.id || '',
+            kpi_id: values.kpi_id?.id || '',
         });
     };
     const attributesList = useSelector((state) => state.configTopic.listAttributes);

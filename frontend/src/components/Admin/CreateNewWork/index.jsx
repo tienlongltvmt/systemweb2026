@@ -1102,10 +1102,10 @@ const NewWorkComponent = (props) => {
                 }
                 onClickSave({
                     ...params,
-                    report_period_id: params.reportPeriod?.id || params.reportPeriod?.value,
-                    monthly_period_id: params.planPeriod?.id || params.planPeriod?.value,
-                    yearly_period_id: params.yearPeriod?.id || params.yearPeriod?.value,
-                    kpi_id: params.kpi_id?.id || params.kpi_id?.value,
+                    report_period_id: params.reportPeriod?.id || '',
+                    monthly_period_id: params.planPeriod?.id || '',
+                    yearly_period_id: params.yearPeriod?.id || '',
+                    kpi_id: params.kpi_id?.id || '',
                 });
             }
         } else {
@@ -1118,10 +1118,10 @@ const NewWorkComponent = (props) => {
             }
             onClickSave({
                 ...params,
-                report_period_id: params.reportPeriod?.id || params.reportPeriod?.value,
-                monthly_period_id: params.planPeriod?.id || params.planPeriod?.value,
-                yearly_period_id: params.yearPeriod?.id || params.yearPeriod?.value,
-                kpi_id: params.kpi_id?.id || params.kpi_id?.value,
+                report_period_id: params.reportPeriod?.id || '',
+                monthly_period_id: params.planPeriod?.id || '',
+                yearly_period_id: params.yearPeriod?.id || '',
+                kpi_id: params.kpi_id?.id || '',
             });
         }
     };
