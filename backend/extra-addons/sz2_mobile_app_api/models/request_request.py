@@ -3455,15 +3455,15 @@ class RequestRequest(models.Model):
     # for start
     def get_receipt_for_noti_start(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
     def get_receipt_for_noti_wait_done(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3474,8 +3474,8 @@ class RequestRequest(models.Model):
         :return:
         """
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id | self.user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
