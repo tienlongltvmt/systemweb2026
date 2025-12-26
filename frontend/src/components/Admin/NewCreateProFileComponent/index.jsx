@@ -63,6 +63,7 @@ import Divider from '@newCommon/Divider';
 import icons from '@assets/icon';
 import SideBarSchedule from './SideBarSchedule';
 import { getDocumentTypeListAction } from '@services/actions/department';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 function NewCreateProFile(props) {
     const {
@@ -1116,7 +1117,9 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
-        onClickSave(values);
+        onClickSave({
+            ...values,
+        });
     };
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
     const listNewAttribute =

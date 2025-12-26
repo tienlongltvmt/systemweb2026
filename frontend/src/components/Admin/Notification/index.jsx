@@ -51,7 +51,7 @@ const NotificationComponent = (props) => {
     const [listNotification, setListNotification] = useState([]);
     const [totalRecorddataListNoti, setTotalRecorddataListNoti] = useState(0);
     const [isLoadingListNotification, setIsLoadingListNotification] = useState(false);
-    const [limit, setLimit] = React.useState(10);
+    const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
 
     const params = {
