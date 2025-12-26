@@ -1086,7 +1086,8 @@ class RequestRequest(models.Model):
         Check logic to notify when request need to start
         @return:
         """
-        return not (not self.parent_id and self.type == 'cms')
+        # return not (not self.parent_id and self.type == 'cms')
+        return True
 
     def _action_start(self):
         """
