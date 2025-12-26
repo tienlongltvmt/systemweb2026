@@ -48,6 +48,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_update',
             'action_delete',
             'action_confirm',
+            'check_before_confirm',
+            'action_force_delete',
             'get_kpi_list',
             'get_detail',
             'get_list',
@@ -68,6 +70,10 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_delete': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'action_confirm': [
+                'kpi_management.res_permissions_kpi_employee_setting'],
+            'check_before_confirm': [
+                'kpi_management.res_permissions_kpi_employee_setting'],
+            'action_force_delete': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'get_kpi_list': [
                 'kpi_management.res_permissions_kpi_employee_user',
@@ -248,50 +254,40 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'record': self.get_detail()
         }
 
-    def action_confirm(self, force_delete=False, force_update=False):
+    def check_before_confirm(self):
         """
-        Confirm the record and make it active.
-        Automatically deactivates other active records for same period and department.
+        Check validations before confirming.
+        Returns validation result and required actions.
         """
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
-        
+
         if self.state != 'draft':
-            raise ValidationError(
-                'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
-        
-        # Validation 1: Kiểm tra nếu bảng giao đơn vị đang ở trạng thái 'Chờ phê duyệt'
-        # Trường hợp này KHÔNG cho phép confirm, raise error ngay
+            raise ValidationError('Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
+
+        # Validation 1: Bảng giao đơn vị đang chờ phê duyệt
         if self.kpi_assign_id and self.kpi_assign_id.state == 'wait':
             raise ValidationError(
                 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, '
                 'không thể xác nhận phân bổ chỉ tiêu cá nhân')
-        
-        # Validation 2: Kiểm tra nếu bảng giao đơn vị bị 'Huỷ' hoặc 'Từ chối'
-        # Trường hợp này cần hỏi user có muốn XOÁ bảng phân bổ không
+
+        # Validation 2: Bảng giao đơn vị bị Huỷ/Từ chối
         if self.kpi_assign_id and self.kpi_assign_id.state in ['cancel', 'refuse']:
-            if not force_delete:
-                # Trả về warning để Frontend hiển thị popup Yes/No
-                return {
-                    'success': False,
-                    'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                    'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?',
-                    'action_required': 'force_delete'
+            return {
+                'success': False,
+                'warning_code': 'CONFIRM_CANCELLED_DELETE',
+                'action_required': 'force_delete',
+                'record_info': {
+                    'monthly_period': self.monthly_period_id.code or '',
+                    'yearly_period': self.yearly_period_id.code or '',
+                    'department_code': self.department_id.code or '',
+                    'department_name': self.department_id.name or '',
+                    'version': self.version or '',
                 }
-            else:
-                # User đã chọn "Đồng ý" xoá
-                delete_message = self._get_delete_success_message()
-                self.unlink()
-                return {
-                    'success': True,
-                    'deleted': True,
-                    'message': delete_message
-                }
-        
-        # Validation 3: Kiểm tra nếu bảng giao đơn vị đã được nâng cấp phiên bản
-        # Trường hợp này cần hỏi user có muốn CẬP NHẬT sang phiên bản mới không
-        if self.kpi_assign_id:
-            # Tìm xem có version mới hơn đang hiệu lực không
+            }
+
+        # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản
+        if self.kpi_assign_id and self.kpi_assign_id.state == 'inactive':
             newer_dept_kpi = self.env['kpi.assign.month.main'].search([
                 ('department_id', '=', self.department_id.id),
                 ('monthly_period_id', '=', self.monthly_period_id.id),
@@ -299,24 +295,61 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 ('id', '!=', self.kpi_assign_id.id),
                 ('create_date', '>', self.kpi_assign_id.create_date)
             ], limit=1)
-            
-            if newer_dept_kpi and self.kpi_assign_id.state == 'inactive':
-                # Có version mới đang hiệu lực trong khi version hiện tại đã hết hiệu lực
-                if not force_update:
-                    # Trả về warning để Frontend hiển thị popup Yes/No
-                    return {
-                        'success': False,
-                        'warning_code': 'CONFIRM_VERSION_UPGRADED',
-                        'message': 'Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới không?',
-                        'action_required': 'force_update',
-                        'newer_version_id': newer_dept_kpi.id
-                    }
-                else:
-                    # User đã chọn "Đồng ý" cập nhật
-                    self._upgrade_to_new_version(newer_dept_kpi)
+
+            if newer_dept_kpi:
+                return {
+                    'success': False,
+                    'warning_code': 'CONFIRM_VERSION_UPGRADED',
+                    'action_required': 'upgrade_version',
+                    'newer_kpi_assign_id': newer_dept_kpi.id,
+                    'current_kpi_assign_id': self.kpi_assign_id.id,
+                }
+
+        # Pass tất cả validation
+        return {'success': True, 'can_confirm': True}
+
+    def action_force_delete(self):
+        """
+        Force delete record when dept KPI is cancelled/refused.
+        Only callable after check_before_confirm returns force_delete warning.
+        """
+        if not self.kpi_assign_id or self.kpi_assign_id.state not in ['cancel', 'refuse']:
+            raise ValidationError('Không thể xoá bản ghi này!')
+
+        monthly_period = self.monthly_period_id.code or ''
+        yearly_period = self.yearly_period_id.code or ''
+        dept_code = self.department_id.code or ''
+        dept_name = self.department_id.name or ''
+        version = self.version or ''
+
+        self.unlink()
+
+        return {
+            'success': True,
+            'deleted': True,
+            'record_info': {
+                'monthly_period': monthly_period,
+                'yearly_period': yearly_period,
+                'department_code': dept_code,
+                'department_name': dept_name,
+                'version': version,
+            }
+        }
+
+    def action_confirm(self):
+        """
+        Confirm the record and make it active.
+        Automatically deactivates other active records for same period and department.
+        """
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
 
         now = datetime.now()
-        
+
         self.write({
             'state': 'active',
             'active_date': now,
@@ -328,74 +361,14 @@ class KPIAssignEmployeeMonthMain(models.Model):
             ('department_id', '=', self.department_id.id),
             ('id', '!=', self.id)
         ])
-        
+
         if to_update_records:
             to_update_records.write({
                 'state': 'inactive',
                 'inactive_date': now - timedelta(minutes=1),
             })
-        
-        return {
-            'success': True,
-            'record': self.get_detail(),
-            'message': 'Xác nhận thành công'
-        }
 
-    def _get_delete_success_message(self):
-        """
-        Format deletion success message.
-        
-        Returns:
-            str: Formatted message with allocation details
-        """
-        monthly_period = self.monthly_period_id.name or ''
-        yearly_period = self.yearly_period_id.name or ''
-        dept_code = self.department_id.code or ''
-        dept_name = self.department_id.name or ''
-        version = self.version or ''
-        
-        return (
-            f'Xoá bảng phân bổ chỉ tiêu {monthly_period}/{yearly_period} '
-            f'của đơn vị {dept_code} – {dept_name}, phiên bản {version} thành công.'
-        )
-
-    def _upgrade_to_new_version(self, newer_dept_kpi):
-        """
-        Upgrade allocation to new department KPI version.
-        
-        Args:
-            newer_dept_kpi: The newer active department KPI record
-            
-        Updates the current allocation with data from the new department KPI version.
-        """
-        if not newer_dept_kpi:
-            return
-        
-        # Cập nhật kpi_assign_id sang phiên bản mới
-        self.write({
-            'kpi_assign_id': newer_dept_kpi.id
-        })
-        
-        # Lấy danh sách KPI từ bảng giao đơn vị mới
-        new_kpi_items = {}
-        for item in newer_dept_kpi.item_ids:
-            key = (item.kpi_id.id, item.objective_month_item_id.id)
-            new_kpi_items[key] = {
-                'kpi_id': item.kpi_id.id,
-                'objective_month_item_id': item.objective_month_item_id.id,
-                'amount': item.amount,
-                'assign_ratio': item.assign_ratio,
-            }
-        
-        # Cập nhật hoặc xoá các item cũ không còn tồn tại trong phiên bản mới
-        items_to_delete = []
-        for item in self.item_ids:
-            key = (item.kpi_id.id, item.objective_month_item_id.id)
-            if key not in new_kpi_items:
-                items_to_delete.append(item.id)
-        
-        if items_to_delete:
-            self.env['kpi.assign.employee.month.item'].browse(items_to_delete).unlink()
+        return self.get_detail()
 
 
     def get_general_data(self):
