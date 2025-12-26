@@ -470,7 +470,7 @@ export default function KpiList() {
                 related_assign_ids,
                 objective_month_main_id,
                 planning_period: planningPeriodFormatted,
-                departmentId: data.unit.data.id,
+                departmentId: data.unit.data.department_id || data.unit.data.id,
                 departmentName,
                 departmentCode,
                 monthlyPeriodId: data.planning_period.data.id,

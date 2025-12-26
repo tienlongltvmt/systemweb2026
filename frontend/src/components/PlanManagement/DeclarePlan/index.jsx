@@ -71,6 +71,8 @@ export default function DeclarePlan() {
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
         monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        upgrade: queryParams.get('upgrade') === 'true',
+        objectiveMonthMainId: queryParams.get('objective_month_main_id') || '',
     };
     
     // Lấy jobId và targetId từ URL query params (để tự động kéo job sang Mainleft)
@@ -648,43 +650,81 @@ export default function DeclarePlan() {
             // Case: Không có id nhưng có query params → Call API check_create
             getWorkList('');
             
-            (async () => {
-                try {
-                    // Call API check_create
-                    const response = await checkCreatePlanApi({
-                        login: userInfo?.login,
-                        params: {
-                            department_id: Number(queryParamsData.departmentId),
-                            monthly_period_id: Number(queryParamsData.monthlyPeriodId),
+            // Kiểm tra xem có objectives_data từ location.state (trường hợp upgrade)
+            const objectivesDataFromState = location?.state?.objectives_data;
+            const isUpgrade = queryParamsData.upgrade || location?.state?.upgrade;
+            
+            if (isUpgrade && objectivesDataFromState && Array.isArray(objectivesDataFromState)) {
+                // Case: Upgrade với objectives_data từ state → Set trực tiếp không cần call API
+                setPlanDataFromQuery({
+                    objectives_data: objectivesDataFromState,
+                    objective_month_main_id: queryParamsData.objectiveMonthMainId 
+                        ? { id: Number(queryParamsData.objectiveMonthMainId) }
+                        : null,
+                });
+                setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+            } else {
+                // Case: Tạo mới bình thường hoặc upgrade nhưng chưa có objectives_data → Call API check_create
+                (async () => {
+                    try {
+                        // Call API check_create
+                        const response = await checkCreatePlanApi({
+                            login: userInfo?.login,
+                            params: {
+                                department_id: Number(queryParamsData.departmentId),
+                                monthly_period_id: Number(queryParamsData.monthlyPeriodId),
+                            }
+                        });
+            
+                        const result = response?.data?.result;
+                        if (result?.RESULT === 'SUCCESS' && result?.DATA) {
+                            const apiData = result.DATA;
+                            
+                            // Nếu có upgrade=true và có lastest_division_objective_data → Lấy objectives_data từ đó
+                            if (isUpgrade && apiData?.lastest_division_objective_data) {
+                                const lastestData = apiData.lastest_division_objective_data;
+                                if (lastestData.objectives_data && Array.isArray(lastestData.objectives_data)) {
+                                    // Set planDataFromQuery với objectives_data từ lastest_division_objective_data
+                                    setPlanDataFromQuery({
+                                        ...apiData,
+                                        objectives_data: lastestData.objectives_data,
+                                        objective_month_main_id: lastestData.objective_month_main_id 
+                                            ? { id: lastestData.objective_month_main_id }
+                                            : null,
+                                    });
+                                } else {
+                                    // Không có objectives_data trong lastest_division_objective_data → dùng data mặc định
+                                    setPlanDataFromQuery(apiData);
+                                }
+                            } else {
+                                // Không phải upgrade hoặc không có lastest_division_objective_data → dùng data mặc định
+                                setPlanDataFromQuery(apiData);
+                            }
+                            
+                            // Trong CREATE mode, luôn hiển thị ListWork (bên phải)
+                            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
                         }
-                    });
-        
-                    const result = response?.data?.result;
-                    if (result?.RESULT === 'SUCCESS' && result?.DATA) {
-                        setPlanDataFromQuery(result.DATA);
-                        // Trong CREATE mode, luôn hiển thị ListWork (bên phải)
-                        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
-                    }
 
-                    // Call API để lấy monthly_period detail
-                    const periodResponse = await getMonthlyPeriodListApi({
-                        login: userInfo?.login,
-                    });
+                        // Call API để lấy monthly_period detail
+                        const periodResponse = await getMonthlyPeriodListApi({
+                            login: userInfo?.login,
+                        });
 
-                    const periodResult = periodResponse?.data?.result;
-                    if (periodResult?.RESULT === 'SUCCESS' && periodResult?.DATA?.data) {
-                        // Tìm period theo ID từ query params
-                        const period = periodResult.DATA.data.find(
-                            p => p.id === Number(queryParamsData.monthlyPeriodId)
-                        );
-                        if (period) {
-                            setMonthlyPeriodDetail(period);
+                        const periodResult = periodResponse?.data?.result;
+                        if (periodResult?.RESULT === 'SUCCESS' && periodResult?.DATA?.data) {
+                            // Tìm period theo ID từ query params
+                            const period = periodResult.DATA.data.find(
+                                p => p.id === Number(queryParamsData.monthlyPeriodId)
+                            );
+                            if (period) {
+                                setMonthlyPeriodDetail(period);
+                            }
                         }
+                    } catch (error) {
+                        console.error('Error checking existing plan:', error);
                     }
-                } catch (error) {
-                    console.error('Error checking existing plan:', error);
-                }
-            })();
+                })();
+            }
         }
 
     }, [id]);

@@ -1163,6 +1163,8 @@ class RequestRequest(models.Model):
             #         wizard_id.with_context(chec   k_deadline=True).action_api_start_request()
             #     else:
             #         wizard_id.action_api_start_request()
+            # for req in requests:
+            #     self.env['bas.push.noti'].action_push_noti('start', req.id)
 
         return_data = {
             'RESULT': _('SUCCESS'),
@@ -1288,6 +1290,7 @@ class RequestRequest(models.Model):
             )
             #   Action dong y xac nhan hoan thanh cong viec
             request.with_context(confirm_done=True).action_close(done_reason)
+            self.env['bas.push.noti'].action_push_noti('confirm_done', request.id)
         else:
             #   Action hoan thanh cong viec
             request.action_close(done_reason)
@@ -1295,6 +1298,7 @@ class RequestRequest(models.Model):
                 'actual_performance': actual_performance,
                 'employee_actual_complete_date': employee_actual_complete_date,
             })
+            self.env['bas.push.noti'].action_push_noti('done', request.id)
         if action_type == 'confirmApproved':
             return _('Phê duyệt công việc thành công.')
         else:
@@ -3246,6 +3250,14 @@ class RequestRequest(models.Model):
 
         return False
 
+    def get_receipt_for_noti_cancel(self):
+        """
+        Get receiver for cancel notification
+        @return:
+        """
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        return ','.join([str(uid) for uid in users.ids])
+
     def get_receiver_for_notify_cancel(self):
         """
 
@@ -3463,7 +3475,7 @@ class RequestRequest(models.Model):
         """
         users = self.env['res.users']
         current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        users |= (self.created_by_id | self.s_user_id | self.user_id) - current_user
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3549,7 +3561,7 @@ class RequestRequest(models.Model):
             if self.type == 'cms':
                 return 'Hồ sơ'
             elif self.type == 'task':
-                return 'Giao việc'
+                return 'Công việc'
             elif self.type == 'service_desk':
                 return 'Dịch vụ hỗ trợ'
             else:

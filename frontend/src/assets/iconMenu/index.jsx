@@ -28,6 +28,8 @@ import ICON_CATEGORY_ASSESSMENT from './ICON_CATEGORY_ASSESSMENT.svg'
 import ICON_HOME_PAGE from './ICON_HOME_PAGE.svg'
 import ICON_PLAYLIST_MINI_DF from './ICON_PLAYLIST_MINI_DF.svg'
 
+import ICON_TRA_CUU_CV from './ICON_TRA_CUU_CV.svg'
+
 import ICON_DARK_DB from './ICON_DARK_DB.svg'
 import ICON_DARK_DATABASE from './ICON_DARK_DATABASE.svg'
 import ICON_DARK_CORKS from './ICON_DARK_CORKS.svg'
@@ -41,6 +43,7 @@ import ICON_DARK_DANHBA from './ICON_DARK_DANHBA.svg'
 
 
 const iconMenu = {
+    ICON_TRA_CUU_CV,
     ICON_DARK_DANHBA,
     ICON_DARK_QLCVHS,
     ICON_DARK_NEW,

@@ -3950,17 +3950,32 @@ class RequestRequest(models.Model):
             text_return = "Hủy sau duyệt hồ sơ thành công"
             bas_type = "refuse_after_approved_request_request"
 
-        self.env['request.request'].add_action_reason(request_id=search_request.id, reason=reason, files=files)
+        # self.env['request.request'].add_action_reason(request_id=search_request.id, reason=reason, files=files)
 
         # get all personal responsible id of tasks which is not done yet
         receiver_ids = search_request.root_request_id.child_ids.filtered(lambda task: task.status == "doing" 
                 or task.status == "save_request_request" or task.status == "started"
                 or task.status == "waiting_done"  or task.status == "flag_active").mapped('personal_responsible_id').ids
         receiver_ids.append(search_request.root_request_id.mapped('personal_responsible_id').id)
+        if search_request.user_id:
+            receiver_ids.append(search_request.user_id.id)
+
+        if hasattr(search_request, 's_user_id') and search_request.s_user_id:
+            receiver_ids.append(search_request.s_user_id.id)
+        if hasattr(search_request, 'created_by_id') and search_request.created_by_id:
+            receiver_ids.append(search_request.created_by_id.id)
+        if search_request.create_uid:
+            receiver_ids.append(search_request.create_uid.id)
+            # [THÊM MỚI] Thêm Followers (Người theo dõi) - Để đảm bảo họ cũng nhận được noti đúng
+        if search_request.message_partner_ids:
+            follower_users = self.env['res.users'].search(
+                [('partner_id', 'in', search_request.message_partner_ids.ids)])
+            receiver_ids.extend(follower_users.ids)
+
         # Remove duplicates
         receiver_ids = list(set(receiver_ids))
-        if self.env.user.id in receiver_ids:
-            receiver_ids.remove(self.env.user.id)
+        # if self.env.user.id in receiver_ids:
+        #     receiver_ids.remove(self.env.user.id)
         self.env['bas.push.noti'].action_push_noti(action_type=bas_type,
                                                    res_id=search_request.root_request_id.id,
                                                    user_ids=receiver_ids)

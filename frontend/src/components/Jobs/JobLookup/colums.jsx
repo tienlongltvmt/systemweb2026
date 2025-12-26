@@ -154,7 +154,7 @@ export const getColumns = (t, natureOptions) =>
         },
         {
             id: 18,
-            title: 'Người yêu cầu',
+            title: 'Người thực hiện',
             key: 'create_uid',
             minWidth: 250,
             isSortable: true,
