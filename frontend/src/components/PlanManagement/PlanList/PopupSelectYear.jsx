@@ -217,7 +217,6 @@ export default function PopupSelectYear(props) {
             if (checkResult.exists) {
                 setExistingPlanData(checkResult);
                 setIsLoading(false);
-
                 if (checkResult.status === 'DRAFT') {
                     // Case 1: Đã có kế hoạch đang soạn thảo → Mở PopupConfirm1
                     setOpenConfirm1();
@@ -228,8 +227,90 @@ export default function PopupSelectYear(props) {
                     // Case 3: Tất cả kế hoạch cấp dưới đã được duyệt → Mở PopupConfirm2
                     setOpenConfirm2();
                 } else if (checkResult.status === 'CAN_UPGRADE') {
-                    // Case 4: Kế hoạch có thể nâng cấp phiên bản → Mở PopupConfirm2
-                    setOpenConfirm2();
+                    // Case 4: Kế hoạch có thể nâng cấp phiên bản
+                    const hasChildDepartment = apiData?.has_child_department || false;
+                    const lastestDivisionObjectiveData = apiData?.lastest_division_objective_data || {};
+                    const hasLastestData = lastestDivisionObjectiveData && 
+                        Object.keys(lastestDivisionObjectiveData).length > 0 &&
+                        lastestDivisionObjectiveData.objectives_data &&
+                        Array.isArray(lastestDivisionObjectiveData.objectives_data) &&
+                        lastestDivisionObjectiveData.objectives_data.length > 0;
+                    if (!hasChildDepartment) {
+                        // Case 4.1: Không có đơn vị con
+                        if (hasLastestData) {
+                            // Case 4.1.1: Có lastest_division_objective_data → Navigate đến trang create với objectives_data và upgrade=true
+                            const planTime = plan?.label || plan?.data?.description || '';
+                            
+                            // Extract department name
+                            const rawDeptName = unit?.label || unit?.name || '';
+                            const departmentName = rawDeptName.includes(' - ') 
+                                ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
+                                : rawDeptName;
+                            
+                            // Extract department code
+                            const departmentCode = unit?.data?.code || '';
+                            
+                            // Extract monthly_period_name
+                            const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
+                            
+                            // Extract yearly_period_name
+                            const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                            
+                            // Extract monthly_period_code
+                            const monthlyPeriodCode = plan?.data?.code || '';
+                            
+                            // Extract objective_month_main_id
+                            const objectiveMonthMainId = lastestDivisionObjectiveData?.objective_month_main_id || '';
+
+                            const queryString = new URLSearchParams({
+                                department_id: unit?.id,
+                                monthly_period_id: plan?.id,
+                                department_name: departmentName,
+                                department_code: departmentCode,
+                                plan_time: planTime,
+                                monthly_period_name: monthlyPeriodName,
+                                monthly_period_code: monthlyPeriodCode,
+                                yearly_period_name: yearlyPeriodName,
+                                upgrade: 'true',
+                                objective_month_main_id: objectiveMonthMainId,
+                            }).toString();
+                            
+                            // Lưu objectives_data vào state để truyền sang trang create
+                            history.push({
+                                pathname: PATH_ROUTE.createPlanConfig,
+                                search: `?${queryString}`,
+                                state: { 
+                                    componentType: COMPONENT_TYPE.CREATE,
+                                    objectives_data: lastestDivisionObjectiveData.objectives_data,
+                                    upgrade: true
+                                }
+                            });
+                            handleCloseDialog();
+                        } else {
+                            // Case 4.1.2: Không có lastest_division_objective_data → Mở PopupConfirm2 (logic hiện tại)
+                            setOpenConfirm2();
+                        }
+                    } else {
+                        // Case 4.2: Có đơn vị con → Kiểm tra objective_month_main_state
+                        const childSummary = apiData?.child_department_plans_summary || {};
+                        const hasPlan = childSummary.has_plan || [];
+                        
+                        // Kiểm tra xem có bất kỳ objective_month_main_state nào là "inactive" không
+                        const hasInactiveState = hasPlan.some(item => 
+                          item?.objective_month_main_state === 'inactive'
+                        );
+                        if (hasInactiveState) {
+                            // Hiển thị lỗi
+                            toastFail(
+                                'Không thể nâng cấp kế hoạch do có đơn vị cấp dưới có mục tiêu chưa hiệu lực'
+                            );
+                            setIsLoading(false);
+                            return;
+                        } else {
+                            // Không có inactive state → Mở PopupConfirm2
+                            setOpenConfirm2();
+                        }
+                    }
                 } else if (checkResult.status === 'CREATE_NEW') {
                     // Case 5: Tạo mới với query params → Navigate trực tiếp
                     // Giữ nguyên plan_time từ API, không format lại
