@@ -49,12 +49,12 @@
         <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
     </record>
 
-    <record id="mobile_field_chat_group_tab" model="access.info.screen.field.mobile">
-        <field name="name">Nhóm trao đổi</field>
-        <field name="key">mobile_chat_group_tab</field>
-        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
-        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
-    </record>
+<!--    <record id="mobile_field_chat_group_tab" model="access.info.screen.field.mobile">-->
+<!--        <field name="name">Nhóm trao đổi</field>-->
+<!--        <field name="key">mobile_chat_group_tab</field>-->
+<!--        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>-->
+<!--        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>-->
+<!--    </record>-->
 
     <record id="mobile_field_fund_info_tab" model="access.info.screen.field.mobile">
         <field name="name">Thông tin Ngân Sách</field>
