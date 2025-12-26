@@ -150,8 +150,8 @@ export const MAP_MENU_OBJECT = {
     [MAP_MENU_KEY.REQUEST_LOOKUP]: {
         pathRoute: PATH_ROUTE.businessCompleted,
         label: 'Tra cứu công việc',
-        iconLight: iconMenuChecked.ICON_JOB_LOOKUP,
-        iconDark: iconMenu.ICON_JOB_LOOKUP,
+        iconLight: iconMenuChecked.ICON_TRA_CUU_CV_ACTIVE,
+        iconDark: iconMenu.ICON_TRA_CUU_CV,
         key: MAP_MENU_KEY.REQUEST_LOOKUP,
     },
     [MAP_MENU_KEY.REQUEST]: {
