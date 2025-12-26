@@ -185,6 +185,10 @@ function CreateService(props) {
             bas_from_date: event?.bas_from_date
                 ? formatDateTimeToUTC(event?.bas_from_date)
                 : undefined,
+            report_period_id: event.reportPeriod?.id || '',
+            monthly_period_id: event.planPeriod?.id || '',
+            yearly_period_id: event.yearPeriod?.id || '',
+            kpi_id: event.kpi_id?.id || '',
         };
 
         if(event.number_of_artifacts) {
