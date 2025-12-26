@@ -152,25 +152,46 @@ export const getColumns = (t, natureOptions) =>
                 );
             },
         },
+
         {
-            id: 18,
-            title: 'Người thực hiện',
-            key: 'create_uid',
+            id: 16,
+            title: 'Tiến độ công việc (%)',
+            key: 'request_progress',
+            minWidth: 200,
+            render: (row) => {
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 500 }}>
+                        {row?.request_progress || 0}
+                    </Box>
+                );
+            },
+        },
+
+        {
+            id: 21,
+            title: 'Người thực hiện',
+            key: 'user_id',
             minWidth: 250,
             isSortable: true,
             render: (row) => {
                 return (
                     <>
+                    {
+                      row?.children?.length > 0 ?
+                        ''
+                      :
                         <TableCellIcon
                             hiddenTooltip={true}
                             isAvatarCell
-                            contentCell={row.create_uid.name}
-                            iconCell={row.create_uid.avatar ? getAvatarUrl(row.create_uid) : null}
+                            contentCell={row.user_id.name}
+                            iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
                         />
+                    }
                     </>
                 );
             },
         },
+
         {
             id: 6,
             title: 'Loại công việc',
@@ -196,25 +217,20 @@ export const getColumns = (t, natureOptions) =>
             },
         },
         {
-            id: 21,
-            title: 'Người thực hiện',
-            key: 'user_id',
+            id: 18,
+            title: 'Người yêu cầu',
+            key: 'create_uid',
             minWidth: 250,
             isSortable: true,
             render: (row) => {
                 return (
                     <>
-                    {
-                      row?.children?.length > 0 ?
-                        ''
-                      :
                         <TableCellIcon
                             hiddenTooltip={true}
                             isAvatarCell
-                            contentCell={row.user_id.name}
-                            iconCell={row.user_id.avatar ? getAvatarUrl(row.user_id) : null}
+                            contentCell={row.create_uid.name}
+                            iconCell={row.create_uid.avatar ? getAvatarUrl(row.create_uid) : null}
                         />
-                    }
                     </>
                 );
             },
