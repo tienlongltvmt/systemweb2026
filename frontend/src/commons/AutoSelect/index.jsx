@@ -48,6 +48,8 @@ const AutoSelect = ({
     idError,
     isLoading,
     allData = [],
+    // Ẩn option "Tất cả" nếu không muốn hiển thị
+    hideSelectAll = false,
 }) => {
     const classes = useStyles();
     const { t } = useTranslation();
@@ -65,6 +67,9 @@ const AutoSelect = ({
     }, [allOptions, dataSelected]);
 
     const allDataOptions = useMemo(() => {
+        if (hideSelectAll) {
+            return dataOption || [];
+        }
         const allValue = [
             {
                 id: 0,
@@ -73,7 +78,7 @@ const AutoSelect = ({
             },
         ];
         return _.uniqBy([...allValue, ...dataOption], 'id');
-    }, [dataOption]);
+    }, [dataOption, hideSelectAll]);
 
     const handleChangeCustom = (e, items, item) => {
         if (dataOption.length <= 0) return;
