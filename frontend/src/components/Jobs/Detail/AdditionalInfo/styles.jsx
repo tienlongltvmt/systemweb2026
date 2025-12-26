@@ -66,7 +66,7 @@ export default makeStyles((theme) => ({
   },
   progressPercentage: {
     fontWeight: 500,
-    fontSize: 16,
+    fontSize: 14,
     lineHeight: '150%',
     color: '#7C8694',
     zIndex: 1
