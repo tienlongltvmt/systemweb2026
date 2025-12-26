@@ -72,6 +72,7 @@ class KPIReportMonthMain(models.Model):
             'get_list',
             'action_cancel',
             'update_lastest_kpi_assign_target',
+            'get_lastest_kpi_assign_target',
         ])
         return published_model_action
 
@@ -102,6 +103,8 @@ class KPIReportMonthMain(models.Model):
             'action_cancel': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'update_lastest_kpi_assign_target': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'get_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -1214,7 +1217,7 @@ class KPIReportMonthMain(models.Model):
     def update_lastest_kpi_assign_target(self, lastest_kpi_assign_target_id):
         # update kpi_assign_target_id và tab danh sách công việc
         if self.report_type != 'employee':
-            return False
+            return self.get_detail()
         self.kpi_assign_target_id = lastest_kpi_assign_target_id
         prev_period = self.env['kpi.masterdata.report.period'].search(
             [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
@@ -1256,3 +1259,19 @@ class KPIReportMonthMain(models.Model):
             }
             request_item_vals.append((0, 0, item_val))
         return request_item_vals
+
+    def get_lastest_kpi_assign_target(self):
+        kpi_assign_domain = [('state', '=', 'active'),
+                             ('department_id', '=', self.employee_id.department_id.id),
+                             ('monthly_period_id', '=',
+                              self.monthly_period_id.id)]
+        assign_target = self.env['kpi.assign.target.month.main'].search(
+            kpi_assign_domain, limit=1,
+            order='create_date DESC')
+        return {
+            'id': assign_target.id or 0,
+            'name': assign_target.name or '',
+            'code': assign_target.code or '',
+            'version': assign_target.version or '',
+            'state': assign_target.state or '',
+        }
