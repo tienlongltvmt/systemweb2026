@@ -507,30 +507,13 @@ export default function DepartmentReport() {
         const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
         setKpiFormData(initialFormData);
 
-        // Lấy danh sách người nhận việc từ requests_data
-        const employeeMap = new Map();
-        const workData = stateData?.workData || {};
-        
-        ['prev_period', 'current_period', 'next_period'].forEach(period => {
-            const requests = workData[period] || [];
-            requests.forEach(item => {
-                const userId = item.request_id?.user_id?.id;
-                const userName = item.request_id?.user_id?.name;
-                if (userId && userName && !employeeMap.has(userId)) {
-                    employeeMap.set(userId, {
-                        employee_id: userId,
-                        employee_name: userName,
-                        employee_code: String(userId)
-                    });
-                }
-            });
+        const options = stateData?.detailData?.employee_reports_summary.map((ers) => {
+            return {
+                value: ers.report_id,
+                label: ers.employee_name,
+                data: ers,
+            };
         });
-
-        const options = Array.from(employeeMap.values()).map(emp => ({
-            value: emp.employee_id,
-            label: `${emp.employee_name} ${emp.employee_code}`.trim(),
-            data: emp
-        }));
         setPersonalOptions(options);
 
         // Lưu reportState để sử dụng cho logic hiển thị button
@@ -551,30 +534,6 @@ export default function DepartmentReport() {
             setCanApprove(false);
         }
     };
-
-    // useEffect để xử lý lọc công việc khi chọn cá nhân
-    useEffect(() => {
-        if (selectedPerson && selectedPerson.value) {
-            const selectedEmployeeId = selectedPerson.value;
-            
-            const filterTasksByEmployee = (tasks) => {
-                if (!tasks || tasks.length === 0) return [];
-                
-                return tasks.map(milestone => ({
-                    ...milestone,
-                    tasks: milestone.tasks.filter(task => task.assigneeId === selectedEmployeeId)
-                })).filter(milestone => milestone.tasks.length > 0);
-            };
-
-            setReportWorkData({
-                backlogTasks: filterTasksByEmployee(originalReportWorkData.backlogTasks),
-                currentTasks: filterTasksByEmployee(originalReportWorkData.currentTasks),
-                futureTasks: filterTasksByEmployee(originalReportWorkData.futureTasks)
-            });
-        } else {
-            setReportWorkData(originalReportWorkData);
-        }
-    }, [selectedPerson, originalReportWorkData]);
 
     const toggleMilestone = (section, milestoneId) => {
         setReportWorkData(prev => ({
@@ -1327,6 +1286,16 @@ export default function DepartmentReport() {
         }
     };
 
+    const handleSelectEmployee = (data) => {
+        history.push({
+            pathname: `${PATH_ROUTE.personalReport}`,
+            state: {
+                reportId: data.value,
+                isFromDetail: true,
+            },
+        });
+    };
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper openDialog={loading} />
@@ -1368,6 +1337,7 @@ export default function DepartmentReport() {
                                 isDisable={personalOptions.length === 0}
                                 isMulti={false}
                                 menuPosition='absolute'
+                                handleChange={handleSelectEmployee}
                                 apiConfig={{
                                     transformData: () => personalOptions,
                                     buildParams: () => ({}),
