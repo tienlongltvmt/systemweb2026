@@ -528,7 +528,17 @@ function Detail(props) {
         if (progressNum >= 100) {
             setError('request_progress', {
                 type: 'manual',
-                message: 'Tiến độ nhỏ hơn 100',
+                message: 'Tiến độ phải nhỏ hơn 100',
+            });
+            return;
+        }
+        
+        // Kiểm tra số chữ số thập phân
+        const decimalPart = String(progressRaw).split('.')[1];
+        if (decimalPart && decimalPart.length > 2) {
+            setError('request_progress', {
+                type: 'manual',
+                message: 'Tiến độ chỉ được nhập tối đa 2 chữ số thập phân',
             });
             return;
         }
