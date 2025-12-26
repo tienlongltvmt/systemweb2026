@@ -503,4 +503,19 @@ export default makeStyles((theme) => ({
         letterSpacing: '0px',
       }
     },
+    titleItem: {
+        color: '#333333e3',
+        fontSize: '14px',
+        fontWeight: '400',
+        lineHeight: '150%',
+        letterSpacing: '0px',
+    },
+    valueItem: {
+        color: '#151515 !important',
+        fontSize: '16px',
+        flexBasis: '55%',
+        fontWeight: '400',
+        lineHeight: '150%',
+        letterSpacing: '0px',
+    }
 }));
