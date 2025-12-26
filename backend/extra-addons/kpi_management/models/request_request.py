@@ -66,6 +66,7 @@ class RequestRequest(models.Model):
         data.update(report_period_id=self.report_period_id.get_detail())
         data.update(monthly_period_id=self.monthly_period_id.get_detail())
         data.update(yearly_period_id=self.yearly_period_id.get_detail())
+        data.update(request_progress=self.get_display_request_progress())
         kpi_id = {
             'id': self.kpi_id.id or 0,
             'name': self.kpi_id.kpi_name or '',
@@ -126,6 +127,7 @@ class RequestRequest(models.Model):
         res["report_period_id"] = self.report_period_id.get_detail()
         res["monthly_period_id"] = self.monthly_period_id.get_detail()
         res["yearly_period_id"] = self.yearly_period_id.get_detail()
+        res["request_progress"] = self.get_display_request_progress()
         res["kpi_id"] = {
             'id': self.kpi_id.id or 0,
             'name': self.kpi_id.kpi_name or '',
@@ -210,6 +212,7 @@ class RequestRequest(models.Model):
                                        self)._get_published_model_action()
         published_model_action.extend([
             'update_kpi_info',
+            'get_request_kpi_list',
         ])
         return published_model_action
 
@@ -218,6 +221,8 @@ class RequestRequest(models.Model):
                                              self)._get_model_action_permissions()
         published_action_permissions.update({
             'update_kpi_info': [
+                'sz2_servicedesk_customize.res_permissions_request_general'],
+            'get_request_kpi_list': [
                 'sz2_servicedesk_customize.res_permissions_request_general'],
         })
         return published_action_permissions
@@ -253,3 +258,26 @@ class RequestRequest(models.Model):
         job_standard = round((request_performance_standard * self.number_of_artifacts) / employee_factor, 2)
         actual_standard = (job_standard * self.get_display_request_progress() / 100)
         return job_standard, actual_standard
+
+    def get_request_kpi_list(self, filter_conditions):
+        #Danh sách chỉ tiêu/KPI được phân bổ theo kỳ
+        domain = [('kpi_employee_id.state', '=', 'active'), ('kpi_id', '!=', False)]
+        department_id = filter_conditions.get('department_id', False)
+        monthly_period_id = filter_conditions.get('monthly_period_id', False)
+        user_id = filter_conditions.get('user_id', False)
+        if department_id:
+            domain.append(('kpi_employee_id.department_id', '=', department_id))
+        if monthly_period_id:
+            domain.append(('kpi_employee_id.monthly_period_id', '=', monthly_period_id))
+        if user_id:
+            domain.append(('employee_id.user_id', '=', user_id))
+        kpi_employee_items = self.env['kpi.assign.employee.month.item'].search(domain)
+        data = []
+        kpi_ids = []
+        for item in kpi_employee_items:
+            if item.kpi_id.id not in kpi_ids:
+                kpi_ids.append(item.kpi_id.id)
+                data.append(item.kpi_id.get_detail())
+            else:
+                continue
+        return data

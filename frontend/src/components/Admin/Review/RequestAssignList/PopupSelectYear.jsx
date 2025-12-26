@@ -152,7 +152,8 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                has_child: false
+                                // has_child: false
+                                from_kpi_assign: true
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
