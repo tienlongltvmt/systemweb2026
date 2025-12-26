@@ -9,7 +9,7 @@ import {
 import { LoadingHelper } from '@helpers/';
 import CollapseTaskComponent from '@helpers/CollapseTaskComponent';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { Box, CircularProgress, Grid } from '@material-ui/core';
+import { Box, CircularProgress, Grid, Typography } from '@material-ui/core';
 import { getDeadline } from '@services/actions/config';
 import { actionResetWorkStart } from '@services/actions/work';
 import { uploadFileApi } from '@services/apis/uploadFile';
@@ -525,10 +525,10 @@ function Detail(props) {
             });
             return;
         }
-        if (progressNum < 0 || progressNum > 100) {
+        if (progressNum >= 100) {
             setError('request_progress', {
                 type: 'manual',
-                message: 'Tiến độ phải từ 0.1 đến 100',
+                message: 'Tiến độ nhỏ hơn 100',
             });
             return;
         }
@@ -1085,6 +1085,49 @@ function Detail(props) {
                                                 />
                                             )}
                                         </CollapseTaskComponent>
+                                        {/* Kế hoạch */}
+                                        {(dataSource?.yearly_period_id?.id || dataSource?.monthly_period_id?.id || dataSource?.report_period_id?.id || dataSource?.kpi_id?.id) && (
+                                            <div className={classes.otherInfoContainer} style={{ marginTop: 16 }}>
+                                                <CollapseTaskComponent title='Kế hoạch' defaultShow={true}>
+                                                    <Box>
+                                                        <Grid container spacing={2}>
+                                                            {dataSource?.yearly_period_id?.description && (
+                                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                                    <Box className={classes.containerItem}>
+                                                                        <Typography className={classes.titleItem}>Kỳ năm</Typography>
+                                                                        <p className={classes.valueItem}>{dataSource.yearly_period_id.description}</p>
+                                                                    </Box>
+                                                                </Grid>
+                                                            )}
+                                                            {dataSource?.monthly_period_id?.description && (
+                                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                                    <Box className={classes.containerItem}>
+                                                                        <Typography className={classes.titleItem}>Kỳ kế hoạch</Typography>
+                                                                        <p className={classes.valueItem}>{dataSource.monthly_period_id.description}</p>
+                                                                    </Box>
+                                                                </Grid>
+                                                            )}
+                                                            {dataSource?.report_period_id?.description && (
+                                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                                    <Box className={classes.containerItem}>
+                                                                        <Typography className={classes.titleItem}>Kỳ báo cáo</Typography>
+                                                                        <p className={classes.valueItem}>{dataSource.report_period_id.description}</p>
+                                                                    </Box>
+                                                                </Grid>
+                                                            )}
+                                                            {dataSource?.kpi_id?.name && (
+                                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                                    <Box className={classes.containerItem}>
+                                                                        <Typography className={classes.titleItem}>Chỉ tiêu (KPI)</Typography>
+                                                                        <p className={classes.valueItem}>{dataSource.kpi_id.name}</p>
+                                                                    </Box>
+                                                                </Grid>
+                                                            )}
+                                                        </Grid>
+                                                    </Box>
+                                                </CollapseTaskComponent>
+                                            </div>
+                                        )}
                                         {
                                             dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
                                                 <div className={classes.otherInfoContainer}>

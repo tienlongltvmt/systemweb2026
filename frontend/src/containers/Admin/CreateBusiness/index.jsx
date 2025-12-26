@@ -365,6 +365,10 @@ function CreateBusiness(props) {
                 project_id: +params.project_id?.id ?? undefined,
                 milestone_id: params.milestone_id?.id,
                 urgency_reason: params?.urgency_reason || '',
+                report_period_id: params.report_period_id,
+                monthly_period_id: params.monthly_period_id,
+                yearly_period_id: params.yearly_period_id,
+                kpi_id: params.kpi_id,
             };
 
             if(params?.isPlanned) {
