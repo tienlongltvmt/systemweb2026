@@ -516,15 +516,26 @@ function Detail(props) {
         });
         if (!isValid) return;
 
-        // Validate thêm cho tiến độ 0-99 (có thể nhập thập phân)
-        const progressNum = Number(progressRaw);
-        if (Number.isNaN(progressNum) || progressNum < 0 || progressNum > 99) {
+        // Validate thêm cho tiến độ
+        let progressNum = Number(progressRaw);
+        if (Number.isNaN(progressNum) || progressNum === 0) {
             setError('request_progress', {
                 type: 'manual',
-                message: 'Tiến độ phải trong khoảng 0 - 99',
+                message: 'Tiến độ phải lớn hơn 0',
             });
             return;
         }
+        if (progressNum < 0 || progressNum > 100) {
+            setError('request_progress', {
+                type: 'manual',
+                message: 'Tiến độ phải từ 0.1 đến 100',
+            });
+            return;
+        }
+        
+        // Làm tròn đến 2 chữ số thập phân
+        progressNum = Math.round(progressNum * 100) / 100;
+        
         clearErrors('request_progress');
         clearErrors('request_desciption');
 
