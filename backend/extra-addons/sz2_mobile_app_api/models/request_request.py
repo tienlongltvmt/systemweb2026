@@ -1086,7 +1086,8 @@ class RequestRequest(models.Model):
         Check logic to notify when request need to start
         @return:
         """
-        return not (not self.parent_id and self.type == 'cms')
+        # return not (not self.parent_id and self.type == 'cms')
+        return True
 
     def _action_start(self):
         """
@@ -1165,6 +1166,9 @@ class RequestRequest(models.Model):
             #         wizard_id.action_api_start_request()
             # for req in requests:
             #     self.env['bas.push.noti'].action_push_noti('start', req.id)
+            for req in requests:
+                if req._check_notify_start():
+                    req.action_push_notify('start')
 
         return_data = {
             'RESULT': _('SUCCESS'),
@@ -1290,7 +1294,7 @@ class RequestRequest(models.Model):
             )
             #   Action dong y xac nhan hoan thanh cong viec
             request.with_context(confirm_done=True).action_close(done_reason)
-            self.env['bas.push.noti'].action_push_noti('confirm_done', request.id)
+            # self.env['bas.push.noti'].action_push_noti('confirm_done', request.id)
         else:
             #   Action hoan thanh cong viec
             request.action_close(done_reason)
@@ -1298,7 +1302,7 @@ class RequestRequest(models.Model):
                 'actual_performance': actual_performance,
                 'employee_actual_complete_date': employee_actual_complete_date,
             })
-            self.env['bas.push.noti'].action_push_noti('done', request.id)
+            # self.env['bas.push.noti'].action_push_noti('done', request.id)
         if action_type == 'confirmApproved':
             return _('Phê duyệt công việc thành công.')
         else:
@@ -3455,15 +3459,15 @@ class RequestRequest(models.Model):
     # for start
     def get_receipt_for_noti_start(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
     def get_receipt_for_noti_wait_done(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3474,8 +3478,8 @@ class RequestRequest(models.Model):
         :return:
         """
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id | self.user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3520,7 +3524,8 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_closed_request_notify(self):
@@ -3528,7 +3533,8 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_confirmed_request_notify(self):

@@ -768,6 +768,13 @@ class KPIAssignMonthMain(models.Model):
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
+            'kpi_plan_id': {
+                'id': self.kpi_plan_id.id or 0,
+                'name': self.kpi_plan_id.name or '',
+                'code': self.kpi_plan_id.code or '',
+                'version': self.kpi_plan_id.version or '',
+                'state': self.kpi_plan_id.state,
+            },
         }
 
     # Tạo tờ trình
@@ -783,7 +790,7 @@ class KPIAssignMonthMain(models.Model):
              ('department_id', '=', self.department_id.id)])
         if to_do_assigns > 0:
             raise ValidationError(
-                'Bạn đang có bảng giao chưa được duyệt, vui lòng kiểm tra lại!')
+                'Vẫn còn tờ trình phiên bản bảng giao trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
         if self.kpi_plan_id and self.kpi_plan_id.state not in ['active', 'inactive']:
             raise ValidationError('Phiên bản kế hoạch tương ứng chưa có hiệu lực, không thể trình hiệu lực bảng giao!')
         if self.state != 'draft':
