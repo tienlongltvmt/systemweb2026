@@ -76,15 +76,25 @@ const TextFieldCustom = (props) => {
   const onChangeInput = (event) => {
     let raw = event?.target?.value ?? '';
     
-    // Nếu là type number và có rules min/max, chặn giá trị vượt quá
-    if (type === 'number' && rules) {
+    // Nếu là type number và có rules validate, kiểm tra real-time
+    if (type === 'number' && rules?.validate && raw !== '') {
       const numValue = Number(raw);
-      if (raw !== '' && !isNaN(numValue)) {
+      if (!isNaN(numValue)) {
+        // Kiểm tra validate function
+        const validateResult = rules.validate(raw);
+        if (validateResult !== true) {
+          raw = text; // giữ nguyên giá trị cũ nếu không hợp lệ
+        }
+      }
+    } else if (type === 'number' && rules && raw !== '') {
+      // Fallback cho min/max cũ
+      const numValue = Number(raw);
+      if (!isNaN(numValue)) {
         if (rules.min !== undefined && numValue < rules.min.value) {
-          raw = text; // giữ nguyên giá trị cũ
+          raw = text;
         }
         if (rules.max !== undefined && numValue > rules.max.value) {
-          raw = text; // giữ nguyên giá trị cũ
+          raw = text;
         }
       }
     }
