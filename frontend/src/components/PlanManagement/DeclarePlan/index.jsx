@@ -71,6 +71,7 @@ export default function DeclarePlan() {
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
         monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        yearlyPeriodCode: decodeURIComponent(queryParams.get('yearly_period_code') || ''),
         upgrade: queryParams.get('upgrade') === 'true',
         objectiveMonthMainId: queryParams.get('objective_month_main_id') || '',
     };
@@ -2878,6 +2879,7 @@ export default function DeclarePlan() {
                     monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
                     monthlyPeriodNameFromQuery={queryParamsData.monthlyPeriodName}
                     yearlyPeriodNameFromQuery={queryParamsData.yearlyPeriodName}
+                    yearlyPeriodCodeFromQuery={queryParamsData.yearlyPeriodCode}
                     id={id}
                     isCollapsed={isHeaderCollapsed}
                 />

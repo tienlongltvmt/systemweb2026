@@ -54,6 +54,7 @@ export default function CreateKPI() {
     const [versionCode, setVersionCode] = useState('');
     const [orgName, setOrgName] = useState('');
     const [yearly, setYearly] = useState('');
+    const [yearlyCode, setYearlyCode] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
     const [requestName, setRequestName] = useState('');
     const [requestId, setRequestId] = useState(null);
@@ -203,6 +204,7 @@ export default function CreateKPI() {
                     // Chỉ set yearly từ API khi có assignId (không phải case CREATE)
                     // Vì ở case CREATE, yearly đã được set từ termData.description ở useEffect location.state
                     setYearly(data?.yearly_period_id?.description);
+                    setYearlyCode(data?.yearly_period_id?.code);
                     setRequestName(data?.request_id?.name)
                     setRequestId(data?.request_id?.id)
                     const state = data?.state;
@@ -308,6 +310,7 @@ export default function CreateKPI() {
             // Nếu là case CREATE, lấy yearly từ termData.description
             if (stateComponentType === COMPONENT_TYPE.CREATE && stateTermData?.description) {
                 setYearly(stateTermData.description);
+                setYearlyCode(stateTermData?.code);
             }
         }
         if (statePlanningPeriodData) {
@@ -954,6 +957,7 @@ export default function CreateKPI() {
                     orgName={orgName}
                     termData={termData}
                     yearly={yearly}
+                    yearlyCode={yearlyCode}
                     planningPeriodData={planningPeriodData}
                 />
                 <Box className='wrap-rounded rounded'>

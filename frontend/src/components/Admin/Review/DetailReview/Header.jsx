@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
-import { TextFieldDefault } from '@helpers/index';
+import { TextFieldDefault, TextFieldWithIcon } from '@helpers/index';
 import BoxStatus from '@helpers/BoxStatus';
 import { useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -29,9 +29,13 @@ export default function Header(props) {
             const yearlyPeriod = requestAssignDetail?.yearly_period_id?.description || '';
             setValue('yearlyPeriod', yearlyPeriod);
             
-            // Kỳ kế hoạch: Lấy từ monthly_period_id.description
+            // Kỳ kế hoạch: Kết hợp monthly_period_id.description và yearly_period_id.code
             const monthlyPeriodDescription = requestAssignDetail?.monthly_period_id?.description || '';
-            setValue('planning', monthlyPeriodDescription);
+            const yearlyPeriodCode = requestAssignDetail?.yearly_period_id?.code || '';
+            const planningValue = [monthlyPeriodDescription, yearlyPeriodCode]
+                .filter(v => v !== null && v !== undefined && v !== '')
+                .join(', ');
+            setValue('planning', planningValue);
             
             // Mã version: Lấy từ version
             setValue('oldVersion', requestAssignDetail?.version || '');
@@ -88,27 +92,7 @@ export default function Header(props) {
                 display: 'flex'
             }}>
                 <Box className='flex-input'>
-                    <TextFieldDefault
-                        title='Kỳ năm'
-                        control={control}
-                        name='yearlyPeriod'
-                        defaultValue={getValues('yearlyPeriod')}
-                        labelMarginBottom={8}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                        disabled
-                    />
-
-                    <TextFieldDefault
+                    <TextFieldWithIcon
                         title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
@@ -126,6 +110,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
+                        isShowIcon={true}
                     />
 
                     <Box>
@@ -193,33 +178,9 @@ export default function Header(props) {
                         />
                     </Box>
 
-                    <Box style={{ width: '320px' }}>
-                        <TextFieldDefault
-                            title='Mã phiên bản bảng phân bổ chỉ tiêu cá nhân'
-                            control={control}
-                            name='employeeAssignVersion'
-                            defaultValue={getValues('employeeAssignVersion')}
-                            labelMarginBottom={8}
-                            customTitleStyle={{
-                                fontWeight: 500,
-                                color: '#151515',
-                                fontSize: 14,
-                                whiteSpace: 'nowrap',
-                                paddingRight: '8px',
-                            }}
-                            textFieldStyle={{
-                                border: '1px solid #E3E3E3',
-                                borderRadius: 8,
-                                padding: '1px 12px',
-                            }}
-                            titleWrapperStyle={{ marginBottom: 8 }}
-                            disabled
-                        />
-                    </Box>
-
                     <Box style={{ width: '280px' }}>
                         <TextFieldDefault
-                            title='Mã phiên bản kế hoạch đơn vị'
+                            title='Mã phiên bản kế hoạch'
                             control={control}
                             name='planConfigVersion'
                             defaultValue={getValues('planConfigVersion')}

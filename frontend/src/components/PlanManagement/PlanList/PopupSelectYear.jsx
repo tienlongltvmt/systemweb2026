@@ -330,6 +330,7 @@ export default function PopupSelectYear(props) {
                     
                     // Extract yearly_period_name từ term.label hoặc term.data
                     const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                    const yearlyPeriodCode = term?.data?.code || '';
                     // Extract monthly_period_code từ plan.data.code
                     const monthlyPeriodCode = plan?.data?.code || '';
                     
@@ -342,6 +343,7 @@ export default function PopupSelectYear(props) {
                         monthly_period_name: monthlyPeriodName,
                         monthly_period_code: monthlyPeriodCode,
                         yearly_period_name: yearlyPeriodName,
+                        yearly_period_code: yearlyPeriodCode,
                     }).toString();
                     
                     history.push({
