@@ -163,6 +163,8 @@ export default function DepartmentReport() {
             assign_amount: item.assign_amount,
             system_amount: item.system_amount,
             progress: item.progress,
+            actual_amount: item.actual_amount || 0,
+            note: item.note || ''
         });
 
         // Professional KPI
@@ -424,6 +426,15 @@ export default function DepartmentReport() {
         let isFromDetail = location.state?.isFromDetail;
         let isNewVersion = location.state?.isNewVersion;
         let reportId = location.state?.reportId;
+
+        // Kiểm tra URL query params để lấy reportId khi refresh (F5)
+        const urlParams = new URLSearchParams(window.location.search);
+        const reportIdFromUrl = urlParams.get('reportId');
+        
+        if (reportIdFromUrl && !reportId) {
+            reportId = reportIdFromUrl;
+            isFromDetail = true;
+        }
 
         // Nếu có reportId (từ edit, detail hoặc từ màn hình khác), call API để lấy dữ liệu
         if (reportId && (isFromEdit || isFromDetail)) {
@@ -1075,11 +1086,13 @@ export default function DepartmentReport() {
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Lưu nháp thành công');
-                    const reportId = response?.data?.result?.DATA?.id;
+                    const reportId = response?.data?.result?.DATA?.record?.id;
                     if (reportId) {
-                        history.push({
+                        toastSuccess('Lưu nháp thành công');
+                        // Chuyển sang mode detail, useEffect sẽ tự động gọi getReportDetailApi
+                        history.replace({
                             pathname: '/request/department-report',
+                            search: `?reportId=${reportId}`,
                             state: {
                                 reportId,
                                 isFromDetail: true
