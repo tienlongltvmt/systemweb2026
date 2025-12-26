@@ -302,7 +302,7 @@ export default function PopupSelectYear(props) {
                         if (hasInactiveState) {
                             // Hiển thị lỗi
                             toastFail(
-                                'Không thể nâng cấp kế hoạch do có đơn vị cấp dưới có mục tiêu chưa hiệu lực'
+                                'Bảng mục tiêu/kế hoạch năm đã nâng cấp phiên bản, bạn cần nâng cấp phiên bản kế hoạch và trình duyệt lại'
                             );
                             setIsLoading(false);
                             return;

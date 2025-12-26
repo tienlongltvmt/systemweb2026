@@ -2,6 +2,14 @@ import { makeStyles } from '@material-ui/core/styles';
 import { colors } from '@constants/colors';
 
 export default makeStyles((theme) => ({
+    listNotification: {
+        display: 'grid',
+        gridTemplateColumns: 'repeat(2, 1fr)',
+        gap: 16,
+        background: '#f6f6f6',
+        padding: 16,
+        borderRadius: 16,
+    },
     root: {
         padding: '0px 20px'
     },
@@ -22,11 +30,11 @@ export default makeStyles((theme) => ({
     },
     itemNotification:{
         width: '100%',
-        height: 96,
-        borderRadius: 5,
+        borderRadius: 8,
         boxShadow: '0px 0px 10px rgba(0, 0, 0, 0.15)',
-        padding:'8px 4px',
-        cursor: 'pointer'
+        padding:'16px',
+        cursor: 'pointer',
+        height: '100%'
     },
     titleNotification:{
         fontSize: 14,
@@ -59,8 +67,6 @@ export default makeStyles((theme) => ({
     notyBody: {
         fontWeight: 400,
         fontSize: 14,
-        padding: "0 20px",
-        marginTop: 8,
         color:'#999999',
         display: "-webkit-box",
         boxOrient: "vertical",
@@ -81,8 +87,6 @@ export default makeStyles((theme) => ({
     notyBodyUnread: {
         fontWeight: 400,
         fontSize: 14,
-        padding: "0 20px",
-        marginTop: 8,
         color: '#000000',
         display: "-webkit-box",
         boxOrient: "vertical",
