@@ -63,6 +63,7 @@ function CreateSubRequest(props) {
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
     const [dataViewProcessFlow, setDataViewProcessFlow] = useState('');
+    const [shouldUpdateDepartment, setShouldUpdateDepartment] = useState(false);
     const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     const userInfoAruze =getUserInfoAruze();
@@ -535,15 +536,16 @@ function CreateSubRequest(props) {
             });
             setAttrId(arrAttr);
             setAttrValueId(arrAttrValue);
-        if (assignDepartmentId && urgency) {
+        if (assignDepartmentId) {
             getDeadLine(
                 {
-                    urgency: urgency,
+                    urgency: '1',
                     assignDepartmentId: assignDepartmentId,
                     attribute_ids: arrAttr,
-                    attribute_value_ids: arrAttrValue
+                    attribute_value_ids: arrAttrValue,
                 });
         }
+        setShouldUpdateDepartment(true);
         departmentActionCreators.getAssignDepartmentInfo({
             login:  userInfoAruze?.login,
             request_type: 'task',
@@ -817,6 +819,8 @@ function CreateSubRequest(props) {
             typeDialog={typeDialog}
             closeDialog={closeDialog}
             dataViewProcessFlow={dataViewProcessFlow}
+            shouldUpdateDepartment={shouldUpdateDepartment}
+            setShouldUpdateDepartment={setShouldUpdateDepartment}
         />        
     );
 }
