@@ -112,6 +112,8 @@ const CreateSubRequestComponent = (props) => {
         handleFindUnitCode,
         handleDateCreate,
         fileUpload,
+        shouldUpdateDepartment,
+        setShouldUpdateDepartment,
     } = props;
     const { t } = useTranslation();
     const classes = useStyles();
@@ -627,32 +629,34 @@ const CreateSubRequestComponent = (props) => {
     }, [listAttribute]);
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
-            // Nếu đã có giá trị từ dataClone/state, không ghi đè
-            if (getValues('assign_department_id')?.id) {
-                return;
+            const currentDeptId = getValues('assign_department_id')?.id;
+            const existsInNewList = currentDeptId && listConvertAssignDepartment.some(dept => dept.id === currentDeptId);
+            
+            // Cập nhật nếu được gọi từ handleChangeAttribute HOẶC giá trị hiện tại không có trong list mới
+            if (shouldUpdateDepartment || !existsInNewList) {
+                setValue('assign_department_id', listConvertAssignDepartment[0]);
+                setValue('user_id', {
+                    id: dataUserAssign?.id,
+                    value: dataUserAssign?.id,
+                    label: dataUserAssign?.name,
+                });
+                handleChangeAssignDepartment(listConvertAssignDepartment[0]);
+                clearErrors('assign_department_id');
+                clearErrors('user_id');
+                
+                // Reset flag sau khi cập nhật
+                if (shouldUpdateDepartment && setShouldUpdateDepartment) {
+                    setShouldUpdateDepartment(false);
+                }
             }
-            // Set default từ listAssignDepartment
-            setValue('assign_department_id', listConvertAssignDepartment[0]);
-            setValue('user_id', {
-                id: dataUserAssign?.id,
-                value: dataUserAssign?.id,
-                label: dataUserAssign?.name,
-            });
-            handleChangeAssignDepartment(listConvertAssignDepartment[0]);
-            clearErrors('assign_department_id');
-            clearErrors('user_id');
         } else {
-            // Nếu đã có giá trị từ dataClone/state, không reset
-            if (getValues('assign_department_id')?.id) {
-                return;
-            }
             setValue('assign_department_id', '');
             setValue('user_id', '');
             handleChangeAssignDepartment('');
             clearErrors('assign_department_id');
             clearErrors('user_id');
         }
-    }, [listAssignDepartment]);
+    }, [listAssignDepartment, shouldUpdateDepartment]);
 
     useEffect(() => {
         if (!loadingTask && createSuccess) {
