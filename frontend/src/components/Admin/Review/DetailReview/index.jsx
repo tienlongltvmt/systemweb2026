@@ -1356,7 +1356,7 @@ export default function DetailReview() {
                                     }}
                                 >
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
-                                        Tỷ lệ % giao định mức 111
+                                        Tỷ lệ % giao định mức
                                     </Box>
                                     <Box
                                         style={{
@@ -1449,7 +1449,7 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức 111</Box>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
                                 {totalSummaryData.totalPercentage.toFixed(2)}%
                             </Box>
