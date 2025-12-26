@@ -86,6 +86,10 @@ const InfomationForView = (props) => {
                     ),
                 },
                 {
+                    label: 'Số lượng',
+                    value: dataSource?.number_of_artifacts
+                },
+                {
                     label: t('thoi_gian_bat_dau'),
                     value: getDate(dataSource?.bas_from_date),
                     visible: !!dataSource?.bas_from_date,
