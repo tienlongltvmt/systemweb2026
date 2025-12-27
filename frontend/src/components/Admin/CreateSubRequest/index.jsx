@@ -1056,18 +1056,57 @@ const CreateSubRequestComponent = (props) => {
     const assignDepartmentId = watch('assign_department_id');
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
+    const [isInitialLoad, setIsInitialLoad] = useState(true);
+    const [urlParams, setUrlParams] = useState(null);
+
+    // Lưu URL params khi component mount
+    useEffect(() => {
+        const searchParams = new URLSearchParams(location.search);
+        const yearlyPeriodId = searchParams.get('yearlyPeriodId');
+        const yearlyPeriodName = searchParams.get('yearlyPeriodName');
+        const monthlyPeriodId = searchParams.get('monthlyPeriodId');
+        const monthlyPeriodName = searchParams.get('monthlyPeriodName');
+
+        if (yearlyPeriodId && yearlyPeriodName && monthlyPeriodId && monthlyPeriodName) {
+            setUrlParams({
+                yearPeriod: {
+                    id: parseInt(yearlyPeriodId),
+                    value: parseInt(yearlyPeriodId),
+                    label: decodeURIComponent(yearlyPeriodName),
+                },
+                planPeriod: {
+                    id: parseInt(monthlyPeriodId),
+                    value: parseInt(monthlyPeriodId),
+                    label: decodeURIComponent(monthlyPeriodName),
+                }
+            });
+        }
+    }, []);
+
+    // Set giá trị sau khi component đã render
+    useEffect(() => {
+        if (urlParams && !selectedYearPeriod && !selectedPlanPeriod) {
+            setTimeout(() => {
+                setValue('yearPeriod', urlParams.yearPeriod);
+                setValue('planPeriod', urlParams.planPeriod);
+                setIsInitialLoad(false);
+            }, 500);
+        }
+    }, [urlParams, selectedYearPeriod, selectedPlanPeriod]);
 
     // useEffect để reset các field khi kỳ năm thay đổi
     useEffect(() => {
+        if (isInitialLoad) return;
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
-    }, [selectedYearPeriod?.id, setValue]);
+    }, [selectedYearPeriod?.id]);
 
     // useEffect để reset kỳ báo cáo và KPI khi thay đổi kỳ kế hoạch
     useEffect(() => {
+        if (isInitialLoad) return;
         setValue('reportPeriod', null);
         setValue('kpi_id', null);
-    }, [selectedPlanPeriod?.id, setValue]);
+    }, [selectedPlanPeriod?.id]);
 
     // useEffect để reset KPI khi thay đổi phòng ban hoặc người thực hiện
     useEffect(() => {
@@ -1417,6 +1456,7 @@ const CreateSubRequestComponent = (props) => {
                                                 }}
                                                 name='yearPeriod'
                                                 value={watch('yearPeriod')}
+                                                defaultValue={watch('yearPeriod')}
                                                 styles={{
                                                     control: (base, state) => ({
                                                         ...base,
@@ -1462,8 +1502,9 @@ const CreateSubRequestComponent = (props) => {
                                                 }}
                                                 name='planPeriod'
                                                 value={watch('planPeriod')}
+                                                defaultValue={watch('planPeriod')}
                                                 disabled={!selectedYearPeriod}
-                                                immediate={false}
+                                                immediate={!!urlParams?.planPeriod}
                                                 styles={{
                                                     control: (base, state) => ({
                                                         ...base,
