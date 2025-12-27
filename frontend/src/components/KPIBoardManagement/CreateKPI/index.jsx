@@ -13,6 +13,7 @@ import './index.scss';
 
 // api
 import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
+import PopupPlanUpgrade from './PopupPlanUpgrade';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -62,6 +63,7 @@ export default function CreateKPI() {
     const [createdAssignId, setCreatedAssignId] = useState(null);
 
     const [isOverview, setIsOverview] = useState(false);
+    const [showPlanUpgradeDialog, setShowPlanUpgradeDialog] = useState(false);
 
     // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
     const getUsedKpiIds = () => {
@@ -622,6 +624,23 @@ export default function CreateKPI() {
             }
             
             try {
+                // Kiểm tra trạng thái kế hoạch trước khi trình hiệu lực
+                const detailRes = await getDetailAssignApi({
+                    login: userInfo?.login,
+                    id: Number(assignId),
+                });
+                const detailResult = detailRes?.data?.result;
+                
+                if (detailResult?.RESULT === 'SUCCESS') {
+                    const planState = detailResult?.DATA?.kpi_plan_id?.state;
+                    if (planState === 'inactive') {
+                        setShowPlanUpgradeDialog(true);
+                        setIsLoading(false);
+                        return;
+                    }
+                }
+                
+                // Tiếp tục trình hiệu lực nếu kế hoạch còn hiệu lực
                 const requestRes = await createRequestApi({
                     login: userInfo?.login,
                     id: Number(assignId)
@@ -735,7 +754,7 @@ export default function CreateKPI() {
                 if (createdAssignId) {
                     assignIdForRequest = Number(createdAssignId);
                 } else {
-                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
+                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3),
                     // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
                     const payload = {
                         code: code,
@@ -768,7 +787,7 @@ export default function CreateKPI() {
                     }
                 }
             } else if (isEdit) {
-                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước 
+                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước
                 // để lưu các thay đổi (weight, target, value) trước khi trình hiệu lực
                 const payload = { items };
 
@@ -792,7 +811,7 @@ export default function CreateKPI() {
                     return;
                 }
             }
-            
+
             // Bước 2: Gọi API trình hiệu lực với assign_id
             if (assignIdForRequest) {
                 const requestRes = await createRequestApi({
@@ -831,6 +850,39 @@ export default function CreateKPI() {
             }
         }
         setIsOverview(true);
+    }
+
+    /* Xử lý xác nhận trình hiệu lực khi kế hoạch đã nâng cấp */
+    const handleConfirmPlanUpgrade = async () => {
+        setShowPlanUpgradeDialog(false);
+        setIsLoading(true);
+        
+        try {
+            const idToSubmit = assignId || createdAssignId;
+            if (!idToSubmit) {
+                toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
+                return;
+            }
+            
+            const requestRes = await createRequestApi({
+                login: userInfo?.login,
+                id: Number(idToSubmit)
+            });
+            
+            const requestResult = requestRes?.data?.result;
+            
+            if (requestResult?.RESULT === 'SUCCESS') {
+                history.push(`${PATH_ROUTE.detailRequestNew}/${requestResult?.DATA}`);
+            } else {
+                const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            console.error('[CreateKPI] handleConfirmPlanUpgrade error:', error);
+            toastFail('Đã có lỗi khi trình hiệu lực!');
+        } finally {
+            setIsLoading(false);
+        }
     }
 
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
@@ -1018,6 +1070,12 @@ export default function CreateKPI() {
                 open={isOverview} 
                 onClose={handleCloseOverview}
                 objectivesData={objectivesData}
+            />
+            
+            <PopupPlanUpgrade
+                open={showPlanUpgradeDialog}
+                onClose={() => setShowPlanUpgradeDialog(false)}
+                onConfirm={handleConfirmPlanUpgrade}
             />
         </MainLayout>
     );
