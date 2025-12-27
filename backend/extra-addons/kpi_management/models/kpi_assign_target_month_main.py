@@ -393,10 +393,14 @@ class KPIAssignTargetMonthMain(models.Model):
         if assign_employee_item:
             professional_work_standard = assign_employee_item.job_standard
 
+        # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
+        current_period_requests = self.get_current_period_requests()
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
         for request in employee_requests:
             if request.child_ids: # không tính định mức công việc cha
+                continue
+            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
                 continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
@@ -406,8 +410,8 @@ class KPIAssignTargetMonthMain(models.Model):
             total_request += 1
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
-        if total_job_standard != 0:
-            standard_percent = round(total_actual_standard / total_job_standard * 100, 2)  # Tỷ lệ % định mức
+        if required_standard != 0:
+            standard_percent = round(total_job_standard / required_standard * 100, 2)  # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
         return {
@@ -429,6 +433,13 @@ class KPIAssignTargetMonthMain(models.Model):
                 'standard_percent': standard_percent,
             }
         }
+
+    def get_current_period_requests(self):
+        request_ids = []
+        for item in self.item_ids:
+            if item.report_period_id.monthly_period_id == self.monthly_period_id:
+                request_ids.append(item.request_id.id)
+        return request_ids
 
     def get_kpi_employee_list(self, kpi_employee_id, user_id,
                               obj_month_item_id):
