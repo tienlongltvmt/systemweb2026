@@ -583,21 +583,28 @@ export default function ListWork(props) {
                 <Box
                     className='t-row'
                     style={{
-                        paddingLeft: level > 0 ? `${level * 12}px` : '0'
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
+                        cursor: isReadOnly ? 'not-allowed' : 'default'
                     }}
-                    draggable
+                    draggable={!isReadOnly}
                     onDragStart={(e) => {
-                        e.dataTransfer.setData(
-                            'application/json',
-                            JSON.stringify({
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
+                        const dragData = {
                                 source: 'pool',
                                 request: item,
                                 parentRequest: parentItem, // Pass parent info
                                 isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
-                            })
-                        );
+                        };
+                        e.dataTransfer.setData('application/json', JSON.stringify(dragData));
                     }}
                     onTouchStart={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         const dragData = JSON.stringify({
                             source: 'pool',
@@ -609,9 +616,17 @@ export default function ListWork(props) {
                         e.target.style.opacity = '0.5';
                     }}
                     onTouchMove={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                     }}
                     onTouchEnd={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         e.target.style.opacity = '1';
                     }}
