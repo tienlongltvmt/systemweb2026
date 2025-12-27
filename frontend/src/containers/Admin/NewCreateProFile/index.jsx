@@ -925,10 +925,6 @@ const NewCreateProFileContainer = (props) => {
                     number_of_artifacts: params?.number_of_artifacts 
                         ? Number(params.number_of_artifacts.toString().replace(/,/g, ''))
                         : undefined,
-                    report_period_id: params?.report_period_id,
-                    monthly_period_id: params?.monthly_period_id,
-                    yearly_period_id: params?.yearly_period_id,
-                    kpi_id: params?.kpi_id,
                 },
                 request_id: id ? id : null,
                 login: currentUser,
