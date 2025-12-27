@@ -46,7 +46,7 @@ export default function CategoryComponent(props) {
             },
             {
                 id: 3,
-                title: 'Hồ sơ',
+                title: 'Tờ trình',
                 key: 'cms',
                 minWidth: 100,
                 render: (row) => {
@@ -62,7 +62,7 @@ export default function CategoryComponent(props) {
             },
             {
                 id: 4,
-                title: 'Giao việc',
+                title: 'Công việc',
                 key: 'task',
                 minWidth: 100,
                 render: (row) => {
