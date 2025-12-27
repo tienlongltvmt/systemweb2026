@@ -259,6 +259,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
+        
+        if self.kpi_assign_id.state == 'wait':
+            raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
+        
+        if self.kpi_assign_id.state != 'active':
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
 
         now = datetime.now()
         
