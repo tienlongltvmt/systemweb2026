@@ -112,6 +112,8 @@ const CreateSubRequestComponent = (props) => {
         handleFindUnitCode,
         handleDateCreate,
         fileUpload,
+        shouldUpdateDepartment,
+        setShouldUpdateDepartment,
     } = props;
     const { t } = useTranslation();
     const classes = useStyles();
@@ -548,7 +550,25 @@ const CreateSubRequestComponent = (props) => {
 
     useEffect(() => {
         if (!_.isEmpty(dataClone?.name_request)) {
-            reset(dataClone);
+            // Transform dataClone để convert sang đúng format
+            const transformedData = {
+                ...dataClone,
+                // Transform assign_department từ flat values sang object format
+                assign_department_id: (dataClone?.assign_department_id && dataClone?.assign_department_name) ? {
+                    id: dataClone.assign_department_id,
+                    value: dataClone.assign_department_id,
+                    label: `[${dataClone.assign_department_code || ''}] - ${dataClone.assign_department_name}`
+                } : false,
+                // Transform user_id từ flat values sang object format
+                user_id: (dataClone?.user_id && dataClone?.user_name) ? {
+                    id: dataClone.user_id,
+                    value: dataClone.user_id,
+                    label: dataClone.user_name
+                } : false
+            };
+            
+            reset(transformedData);
+            
             setIsProject(checkedAssignWork);
             setValue('isProject', checkedAssignWork);
             setIsAssigned(!_.isEmpty(dataClone?.s_user_id?.label));
@@ -609,16 +629,26 @@ const CreateSubRequestComponent = (props) => {
     }, [listAttribute]);
     useEffect(() => {
         if (!_.isEmpty(listAssignDepartment)) {
-            // nguoi thuc hien
-            setValue('assign_department_id', listConvertAssignDepartment[0]);
-            setValue('user_id', {
-                id: dataUserAssign?.id,
-                value: dataUserAssign?.id,
-                label: dataUserAssign?.name,
-            });
-            handleChangeAssignDepartment(listConvertAssignDepartment[0]);
-            clearErrors('assign_department_id');
-            clearErrors('user_id');
+            const currentDeptId = getValues('assign_department_id')?.id;
+            const existsInNewList = currentDeptId && listConvertAssignDepartment.some(dept => dept.id === currentDeptId);
+            
+            // Cập nhật nếu được gọi từ handleChangeAttribute HOẶC giá trị hiện tại không có trong list mới
+            if (shouldUpdateDepartment || !existsInNewList) {
+                setValue('assign_department_id', listConvertAssignDepartment[0]);
+                setValue('user_id', {
+                    id: dataUserAssign?.id,
+                    value: dataUserAssign?.id,
+                    label: dataUserAssign?.name,
+                });
+                handleChangeAssignDepartment(listConvertAssignDepartment[0]);
+                clearErrors('assign_department_id');
+                clearErrors('user_id');
+                
+                // Reset flag sau khi cập nhật
+                if (shouldUpdateDepartment && setShouldUpdateDepartment) {
+                    setShouldUpdateDepartment(false);
+                }
+            }
         } else {
             setValue('assign_department_id', '');
             setValue('user_id', '');
@@ -626,7 +656,7 @@ const CreateSubRequestComponent = (props) => {
             clearErrors('assign_department_id');
             clearErrors('user_id');
         }
-    }, [listAssignDepartment]);
+    }, [listAssignDepartment, shouldUpdateDepartment]);
 
     useEffect(() => {
         if (!loadingTask && createSuccess) {

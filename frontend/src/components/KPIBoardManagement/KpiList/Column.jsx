@@ -3,7 +3,7 @@ import { icons } from '@assets/index';
 import { convertDateStringToLocal, convertDateStringToLocal24h } from '@constants/shared';
 import BoxStatus from './BoxStatus';
 
-import { Box } from '@material-ui/core';
+import { Box, Tooltip } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -77,6 +77,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+            const isUpgradeDisabled = row.state === 'draft' || row.state === 'wait';
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
@@ -95,9 +96,10 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
                     />
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isUpgradeDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isUpgradeDisabled}
                     />
 
                     <ButtonIcon
@@ -195,10 +197,16 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
         align: 'center',
         isSortable: false,
         render: (row) => {
+            const tooltipTitle = row?.create_uid?.id 
+                ? `${row.create_uid.id} - ${row.create_uid.email || ''} - ${row.create_uid.department || ''}` 
+                : '';
+            
             return (
-                <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{ gap: '12px' }}>
-                    <span>{row?.create_uid?.email ?? ''}</span>
-                </Box>
+                <Tooltip title={tooltipTitle} arrow placement="top">
+                    <Box display={'flex'} alignItems={'center'} justifyContent={'center'} style={{ gap: '12px' }}>
+                        <span>{row?.create_uid?.name ?? ''}</span>
+                    </Box>
+                </Tooltip>
             );
         },
     },

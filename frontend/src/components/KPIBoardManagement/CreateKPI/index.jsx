@@ -193,11 +193,7 @@ export default function CreateKPI() {
                     const data = result?.DATA || {};
                     const items = Array.isArray(data?.items) ? data.items : [];
                     setObjectivesData(items);
-                    const seq = data?.monthly_period_id?.sequence;
-                    const yearCode = data?.yearly_period_id?.code;
-                    if (seq && yearCode) {
-                        setPlanningPeriod(`${String(seq).padStart(2, '0')}/${yearCode}`);
-                    }
+                    setPlanningPeriod(data?.monthly_period_id?.description);
                     const ver = data?.version;
                     if (ver) setVersionCode(ver);
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
@@ -453,10 +449,10 @@ export default function CreateKPI() {
         if (componentType === 'CREATE' && departmentCode && termData && planningPeriodData) {
             // Lấy kỳ năm từ termData
             const termYear = termData?.year || termData?.code || '';
-            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
-            const planningPeriodId = planningPeriodData?.id || '';
-            const planningSequenceFormatted = planningPeriodId 
-                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+            // Lấy kỳ kế hoạch từ code (2 ký tự cuối)
+            const planningPeriodCode = planningPeriodData?.code || '';
+            const planningSequenceFormatted = planningPeriodCode
+                ? String(planningPeriodCode).slice(-2).padStart(2, '0')
                 : '';
             
             if (termYear && planningSequenceFormatted) {

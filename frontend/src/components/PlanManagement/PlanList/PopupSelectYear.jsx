@@ -58,11 +58,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             plan: null,
             service_id: []
@@ -84,11 +83,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             plan: null,
             service_id: []
@@ -136,7 +134,8 @@ export default function PopupSelectYear(props) {
          * - case: 1 → DRAFT (có record_id.id để navigate đến trang edit)
          * - case: 2, case_type: 'success' → NO_UNIT_SUB hoặc ALL_APPROVE_UNIT
          * - case: 2, case_type: 'can_upgrade' → CAN_UPGRADE (mở PopupConfirm2)
-         * - case: 3, case_type: 'error' → HAVECHILD
+         * - case: 2, case_type: 'error' → HAVECHILD (mở PopupConfirm3)
+         * - case: 3, case_type: 'error' → HAVECHILD (mở PopupConfirm3)
          * - case: 3, case_type: 'create' → CREATE_NEW (navigate với query params)
          * - case: 4, case_type: 'error' → OVERTIME_EDIT
          */
@@ -154,6 +153,8 @@ export default function PopupSelectYear(props) {
                 return hasChildren ? 'ALL_APPROVE_UNIT' : 'NO_UNIT_SUB';
             } else if (caseNum === 2 && caseType === 'can_upgrade') {
                 return 'CAN_UPGRADE';
+            } else if (caseNum === 2 && caseType === 'error') {
+                return 'HAVECHILD';
             } else if (caseNum === 3 && caseType === 'error') {
                 return 'HAVECHILD';
             } else if (caseNum === 3 && caseType === 'create') {
@@ -216,7 +217,6 @@ export default function PopupSelectYear(props) {
             if (checkResult.exists) {
                 setExistingPlanData(checkResult);
                 setIsLoading(false);
-
                 if (checkResult.status === 'DRAFT') {
                     // Case 1: Đã có kế hoạch đang soạn thảo → Mở PopupConfirm1
                     setOpenConfirm1();
@@ -227,8 +227,90 @@ export default function PopupSelectYear(props) {
                     // Case 3: Tất cả kế hoạch cấp dưới đã được duyệt → Mở PopupConfirm2
                     setOpenConfirm2();
                 } else if (checkResult.status === 'CAN_UPGRADE') {
-                    // Case 4: Kế hoạch có thể nâng cấp phiên bản → Mở PopupConfirm2
-                    setOpenConfirm2();
+                    // Case 4: Kế hoạch có thể nâng cấp phiên bản
+                    const hasChildDepartment = apiData?.has_child_department || false;
+                    const lastestDivisionObjectiveData = apiData?.lastest_division_objective_data || {};
+                    const hasLastestData = lastestDivisionObjectiveData && 
+                        Object.keys(lastestDivisionObjectiveData).length > 0 &&
+                        lastestDivisionObjectiveData.objectives_data &&
+                        Array.isArray(lastestDivisionObjectiveData.objectives_data) &&
+                        lastestDivisionObjectiveData.objectives_data.length > 0;
+                    if (!hasChildDepartment) {
+                        // Case 4.1: Không có đơn vị con
+                        if (hasLastestData) {
+                            // Case 4.1.1: Có lastest_division_objective_data → Navigate đến trang create với objectives_data và upgrade=true
+                            const planTime = plan?.label || plan?.data?.description || '';
+                            
+                            // Extract department name
+                            const rawDeptName = unit?.label || unit?.name || '';
+                            const departmentName = rawDeptName.includes(' - ') 
+                                ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
+                                : rawDeptName;
+                            
+                            // Extract department code
+                            const departmentCode = unit?.data?.code || '';
+                            
+                            // Extract monthly_period_name
+                            const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
+                            
+                            // Extract yearly_period_name
+                            const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                            
+                            // Extract monthly_period_code
+                            const monthlyPeriodCode = plan?.data?.code || '';
+                            
+                            // Extract objective_month_main_id
+                            const objectiveMonthMainId = lastestDivisionObjectiveData?.objective_month_main_id || '';
+
+                            const queryString = new URLSearchParams({
+                                department_id: unit?.id,
+                                monthly_period_id: plan?.id,
+                                department_name: departmentName,
+                                department_code: departmentCode,
+                                plan_time: planTime,
+                                monthly_period_name: monthlyPeriodName,
+                                monthly_period_code: monthlyPeriodCode,
+                                yearly_period_name: yearlyPeriodName,
+                                upgrade: 'true',
+                                objective_month_main_id: objectiveMonthMainId,
+                            }).toString();
+                            
+                            // Lưu objectives_data vào state để truyền sang trang create
+                            history.push({
+                                pathname: PATH_ROUTE.createPlanConfig,
+                                search: `?${queryString}`,
+                                state: { 
+                                    componentType: COMPONENT_TYPE.CREATE,
+                                    objectives_data: lastestDivisionObjectiveData.objectives_data,
+                                    upgrade: true
+                                }
+                            });
+                            handleCloseDialog();
+                        } else {
+                            // Case 4.1.2: Không có lastest_division_objective_data → Mở PopupConfirm2 (logic hiện tại)
+                            setOpenConfirm2();
+                        }
+                    } else {
+                        // Case 4.2: Có đơn vị con → Kiểm tra objective_month_main_state
+                        const childSummary = apiData?.child_department_plans_summary || {};
+                        const hasPlan = childSummary.has_plan || [];
+                        
+                        // Kiểm tra xem có bất kỳ objective_month_main_state nào là "inactive" không
+                        const hasInactiveState = hasPlan.some(item => 
+                          item?.objective_month_main_state === 'inactive'
+                        );
+                        if (hasInactiveState) {
+                            // Hiển thị lỗi
+                            toastFail(
+                                'Bảng mục tiêu/kế hoạch năm đã nâng cấp phiên bản, bạn cần nâng cấp phiên bản kế hoạch và trình duyệt lại'
+                            );
+                            setIsLoading(false);
+                            return;
+                        } else {
+                            // Không có inactive state → Mở PopupConfirm2
+                            setOpenConfirm2();
+                        }
+                    }
                 } else if (checkResult.status === 'CREATE_NEW') {
                     // Case 5: Tạo mới với query params → Navigate trực tiếp
                     // Giữ nguyên plan_time từ API, không format lại
@@ -336,30 +418,23 @@ export default function PopupSelectYear(props) {
                 return;
             }
 
-            // Tính version mới: KH.202501.01 → KH.202501.02
-            const oldVersion = currentVersionData.version || '';
-            let newVersion = oldVersion;
-            const oldCode = currentVersionData.code || '';
-            const incrementTail = (value) => {
-                if (!value) return value;
-                const match = value.match(/^(.+\.)(\d+)$/);
-                if (!match) return value;
-                const prefix = match[1];
-                const num = match[2];
-                const next = String(Number(num) + 1).padStart(num.length, '0');
-                return `${prefix}${next}`;
-            };
+            // Lấy thông tin từ plan đã chọn
+            const monthlyPeriodCode = plan?.data?.code || ''; // Ví dụ: "2027.00.01"
+            const lastTwoDigits = monthlyPeriodCode.slice(-2); // "01"
             
-            // Extract số cuối và increment
-            const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
-            if (versionMatch) {
-                const prefix = versionMatch[1]; // "KH.202501."
-                const number = parseInt(versionMatch[2]); // 1
-                newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`; // "KH.202501.02"
-            }
-
-            // Tăng mã bảng kế hoạch: KH.xxx.00 → KH.xxx.01
-            const newCode = incrementTail(oldCode) || oldCode;
+            // Lấy năm từ start_date hoặc code
+            const startDate = plan?.data?.start_date || ''; // "2027-01-01"
+            const year = startDate ? startDate.split('-')[0] : monthlyPeriodCode.split('.')[0]; // "2027"
+            
+            // Tạo code mới: KH.{department_code}.{2 ký tự cuối code kỳ kế hoạch}
+            const departmentCode = unit?.data?.code || unit?.id || '';
+            const newCode = `KH.${departmentCode}.${lastTwoDigits}`;
+            
+            // Tính version mới: KH.{2 ký tự cuối code kỳ kế hoạch}{năm}.{số phiên bản}
+            const oldVersion = currentVersionData.version || '';
+            const versionMatch = oldVersion.match(/^KH\.(\d+)\.(\d+)$/);
+            const versionNumber = versionMatch ? parseInt(versionMatch[2]) + 1 : 1;
+            const newVersion = `KH.${lastTwoDigits}${year}.${String(versionNumber).padStart(2, '0')}`;
 
             setIsLoading(true);
             

@@ -57,11 +57,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             monthly_period_id: null,
         },
@@ -78,11 +77,10 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             monthly_period_id: null,
         });
@@ -154,7 +152,8 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                has_child: false
+                                // has_child: false
+                                from_kpi_assign: true
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',

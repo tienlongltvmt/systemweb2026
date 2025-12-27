@@ -309,47 +309,169 @@ export default function PlanList() {
             const caseType = apiData?.case_type;
 
             if (caseNum === 2 && caseType === 'can_upgrade') {
-                const currentVersionData = apiData?.current_version_data;
-                
-                if (!currentVersionData) {
-                    toastFail('Không tìm thấy thông tin phiên bản hiện tại');
-                    return;
-                }
+                const hasChildDepartment = apiData?.has_child_department || false;
+                const lastestDivisionObjectiveData = apiData?.lastest_division_objective_data || {};
+                const hasLastestData = lastestDivisionObjectiveData && 
+                    Object.keys(lastestDivisionObjectiveData).length > 0 &&
+                    lastestDivisionObjectiveData.objectives_data &&
+                    Array.isArray(lastestDivisionObjectiveData.objectives_data) &&
+                    lastestDivisionObjectiveData.objectives_data.length > 0;
 
-                const oldVersion = currentVersionData.version || '';
-                let newVersion = oldVersion;
-                
-                const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
-                if (versionMatch) {
-                    const prefix = versionMatch[1];
-                    const number = parseInt(versionMatch[2]);
-                    newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`;
-                }
+                if (!hasChildDepartment) {
+                    // Case: Không có đơn vị con
+                    if (hasLastestData) {
+                        // Case: Có lastest_division_objective_data → Navigate đến trang create
+                        // với objectives_data và upgrade=true
+                        const planTime = row?.monthly_period_id?.description || '';
+                        
+                        // Extract department name
+                        const departmentName = row?.department_id?.name || '';
+                        
+                        // Extract department code
+                        const departmentCode = row?.department_id?.code || '';
+                        
+                        // Extract monthly_period_name
+                        const monthlyPeriodName = row?.monthly_period_id?.description || '';
+                        
+                        // Extract yearly_period_name
+                        const yearlyPeriodName = row?.yearly_period_id?.description || '';
+                        
+                        // Extract monthly_period_code
+                        const monthlyPeriodCode = row?.monthly_period_id?.code || '';
+                        
+                        // Extract objective_month_main_id
+                        const objectiveMonthMainId = lastestDivisionObjectiveData?.objective_month_main_id || '';
 
-                const upgradeParams = {
-                    login: userInfo.login,
-                    id: currentVersionData.id,
-                    params: {
-                        code: currentVersionData.code,
-                        name: currentVersionData.name,
-                        version: newVersion
-                    }
-                };
-
-                const upgradeResponse = await createNewVersionPlanApi(upgradeParams);
-                
-                if (upgradeResponse?.data?.result?.RESULT === 'SUCCESS') {
-                    const newPlanId = upgradeResponse?.data?.result?.DATA?.record?.id;
-                    toastSuccess('Tạo phiên bản mới thành công!');
-                    
-                    if (newPlanId) {
+                        const queryString = new URLSearchParams({
+                            department_id: row?.department_id?.id,
+                            monthly_period_id: row?.monthly_period_id?.id,
+                            department_name: departmentName,
+                            department_code: departmentCode,
+                            plan_time: planTime,
+                            monthly_period_name: monthlyPeriodName,
+                            monthly_period_code: monthlyPeriodCode,
+                            yearly_period_name: yearlyPeriodName,
+                            upgrade: 'true',
+                            objective_month_main_id: objectiveMonthMainId,
+                        }).toString();
+                        
+                        // Navigate đến trang create với objectives_data và upgrade=true
                         history.push({
-                            pathname: `${PATH_ROUTE.createPlanConfig}/${newPlanId}`,
-                            state: { componentType: COMPONENT_TYPE.EDIT }
+                            pathname: PATH_ROUTE.createPlanConfig,
+                            search: `?${queryString}`,
+                            state: { 
+                                componentType: COMPONENT_TYPE.CREATE,
+                                objectives_data: lastestDivisionObjectiveData.objectives_data,
+                                upgrade: true
+                            }
                         });
+                    } else {
+                        // Case: Không có lastest_division_objective_data → Gọi API create_new_version (logic hiện tại)
+                        const currentVersionData = apiData?.current_version_data;
+                        
+                        if (!currentVersionData) {
+                            toastFail('Không tìm thấy thông tin phiên bản hiện tại');
+                            return;
+                        }
+
+                        const oldVersion = currentVersionData.version || '';
+                        let newVersion = oldVersion;
+                        
+                        const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
+                        if (versionMatch) {
+                            const prefix = versionMatch[1];
+                            const number = parseInt(versionMatch[2]);
+                            newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`;
+                        }
+
+                        const upgradeParams = {
+                            login: userInfo.login,
+                            id: currentVersionData.id,
+                            params: {
+                                code: currentVersionData.code,
+                                name: currentVersionData.name,
+                                version: newVersion
+                            }
+                        };
+
+                        const upgradeResponse = await createNewVersionPlanApi(upgradeParams);
+                        
+                        if (upgradeResponse?.data?.result?.RESULT === 'SUCCESS') {
+                            const newPlanId = upgradeResponse?.data?.result?.DATA?.record?.id;
+                            toastSuccess('Tạo phiên bản mới thành công!');
+                            
+                            if (newPlanId) {
+                                history.push({
+                                    pathname: `${PATH_ROUTE.createPlanConfig}/${newPlanId}`,
+                                    state: { componentType: COMPONENT_TYPE.EDIT }
+                                });
+                            }
+                        } else {
+                            toastFail('Tạo phiên bản mới thất bại!');
+                        }
                     }
                 } else {
-                    toastFail('Tạo phiên bản mới thất bại!');
+                    // Case: Có đơn vị con → Kiểm tra objective_month_main_state
+                    const childSummary = apiData?.child_department_plans_summary || {};
+                    const hasPlan = childSummary.has_plan || [];
+                    
+                    // Kiểm tra xem có bất kỳ objective_month_main_state nào là "inactive" không
+                    const hasInactiveState = hasPlan.some(item => 
+                        item?.objective_month_main_state === 'inactive'
+                    );
+                    
+                    if (hasInactiveState) {
+                        // Hiển thị lỗi
+                        toastFail(
+                            'Bảng mục tiêu/kế hoạch năm đã nâng cấp phiên bản, ' +
+                            'bạn cần nâng cấp phiên bản kế hoạch và trình duyệt lại'
+                        );
+                        return;
+                    } else {
+                        // Không có inactive state → Gọi API create_new_version (logic hiện tại)
+                        const currentVersionData = apiData?.current_version_data;
+                        
+                        if (!currentVersionData) {
+                            toastFail('Không tìm thấy thông tin phiên bản hiện tại');
+                            return;
+                        }
+
+                        const oldVersion = currentVersionData.version || '';
+                        let newVersion = oldVersion;
+                        
+                        const versionMatch = oldVersion.match(/^(.+\.)(\d+)$/);
+                        if (versionMatch) {
+                            const prefix = versionMatch[1];
+                            const number = parseInt(versionMatch[2]);
+                            newVersion = `${prefix}${String(number + 1).padStart(2, '0')}`;
+                        }
+
+                        const upgradeParams = {
+                            login: userInfo.login,
+                            id: currentVersionData.id,
+                            params: {
+                                code: currentVersionData.code,
+                                name: currentVersionData.name,
+                                version: newVersion
+                            }
+                        };
+
+                        const upgradeResponse = await createNewVersionPlanApi(upgradeParams);
+                        
+                        if (upgradeResponse?.data?.result?.RESULT === 'SUCCESS') {
+                            const newPlanId = upgradeResponse?.data?.result?.DATA?.record?.id;
+                            toastSuccess('Tạo phiên bản mới thành công!');
+                            
+                            if (newPlanId) {
+                                history.push({
+                                    pathname: `${PATH_ROUTE.createPlanConfig}/${newPlanId}`,
+                                    state: { componentType: COMPONENT_TYPE.EDIT }
+                                });
+                            }
+                        } else {
+                            toastFail('Tạo phiên bản mới thất bại!');
+                        }
+                    }
                 }
             } else {
                 toastFail('Không thể nâng cấp kế hoạch này');
@@ -588,8 +710,8 @@ export default function PlanList() {
             />
 
             <CustomizedGroupTable
-                defaultCollapse
                 hideExpandIcon={true}
+                defaultCollapse
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}

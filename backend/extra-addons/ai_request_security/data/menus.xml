@@ -222,11 +222,11 @@
     <record id="systemz_menu_request_requests" model="access.menu">
         <field name="name">Tra cứu công việc</field>
         <field name="url">REQUEST_LOOKUP</field>
-        <field name="parent_id" ref="systemz_menu_request_new"/>
+        <field name="parent_id" eval="False"/>
         <field name="application_id" ref="systemz_application_request"/>
         <field name="group_ids"
                eval="[(4, ref('sz2_servicedesk_customize.bas_group_expert'))]"/>
-        <field name="sequence" eval="10"/>
+        <field name="sequence" eval="31"/>
         <field name="is_active" eval="True"/>
         <field name="path">lookup</field>
         <field name="permission_ids"
@@ -259,7 +259,7 @@
                eval="[(4, ref('sz2_servicedesk_customize.res_permissions_request_general'))]"/>
     </record>
     <record id="systemz_menu_request_new_task" model="access.menu">
-        <field name="name">Tạo giao việc</field>
+        <field name="name">Tạo công việc</field>
         <field name="url">REQUEST_NEW_TASK</field>
         <field name="parent_id" ref="systemz_menu_request_new"/>
         <field name="application_id" ref="systemz_application_request"/>
