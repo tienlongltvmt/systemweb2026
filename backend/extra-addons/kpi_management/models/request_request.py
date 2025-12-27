@@ -232,6 +232,9 @@ class RequestRequest(models.Model):
             raise ValidationError('Không tồn tại bản ghi!')
         update_val = {}
         if 'request_progress' in data:
+            # chỉ người thực hiện hoặc quản lý của đơn vị thực hiện mới được update
+            if self.env.user != self.user_id and self.assign_department.manager_id.user_id != self.env.user:
+                raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
             update_val['request_progress'] = data['request_progress']
         if 'performance_standard' in data:
             update_val['performance_standard'] = data['performance_standard']
@@ -260,18 +263,21 @@ class RequestRequest(models.Model):
         return job_standard, actual_standard
 
     def get_request_kpi_list(self, filter_conditions):
-        #Danh sách chỉ tiêu/KPI được phân bổ theo kỳ
-        domain = [('kpi_employee_id.state', '=', 'active'), ('kpi_id', '!=', False)]
+        # Danh sách chỉ tiêu/KPI được phân bổ theo kỳ
+        domain = [('kpi_employee_id.state', '=', 'active'),
+                  ('kpi_id', '!=', False)]
         department_id = filter_conditions.get('department_id', False)
         monthly_period_id = filter_conditions.get('monthly_period_id', False)
         user_id = filter_conditions.get('user_id', False)
         if department_id:
             domain.append(('kpi_employee_id.department_id', '=', department_id))
         if monthly_period_id:
-            domain.append(('kpi_employee_id.monthly_period_id', '=', monthly_period_id))
+            domain.append(
+                ('kpi_employee_id.monthly_period_id', '=', monthly_period_id))
         if user_id:
             domain.append(('employee_id.user_id', '=', user_id))
-        kpi_employee_items = self.env['kpi.assign.employee.month.item'].search(domain)
+        kpi_employee_items = self.env['kpi.assign.employee.month.item'].search(
+            domain)
         data = []
         kpi_ids = []
         for item in kpi_employee_items:

@@ -83,15 +83,27 @@ export default function Mainleft(props) {
     const mergedTreeData = React.useMemo(() => {
         if (!treeData || !Array.isArray(treeData)) return treeData;
 
-        // Helper: Filter removedFromMainleft đệ quy
-        const filterRemovedRequests = (requests) => {
-            return requests.filter(req => {
-                if (removedFromMainleft.has(req.id)) return false;
-                if (req.children && req.children.length > 0) {
-                    req.children = filterRemovedRequests(req.children);
-                }
-                return true;
-            });
+        // Helper: Filter removedFromMainleft đệ quy với format "monthItemId:requestId"
+        // QUAN TRỌNG: không được mutate `req.children` vì `treeDataProp` có thể bị dùng lại ở nơi khác.
+        // Nếu mutate, khi kéo qua lại (trái -> phải -> trái) children có thể bị mất vĩnh viễn trong session.
+        const filterRemovedRequests = (requests, monthItemId) => {
+            if (!Array.isArray(requests)) return [];
+            return requests.reduce((acc, req) => {
+                if (!req || !req.id) return acc;
+                const key = `${monthItemId}:${req.id}`;
+                if (removedFromMainleft.has(key)) return acc;
+
+                const nextChildren =
+                    req.children && Array.isArray(req.children)
+                        ? filterRemovedRequests(req.children, monthItemId)
+                        : req.children;
+
+                acc.push({
+                    ...req,
+                    ...(req.children ? { children: nextChildren } : {}),
+                });
+                return acc;
+            }, []);
         };
 
         const merged = treeData.map((category) => ({
@@ -100,21 +112,54 @@ export default function Mainleft(props) {
                 const draftRequestsForMonth = draftRequests[monthItem.id] || [];
                 const existingRequests = monthItem.requests || [];
                 
-                // Filter removedFromMainleft cho draftRequests
-                const filteredDraftRequests = filterRemovedRequests(draftRequestsForMonth);
+                // Filter removedFromMainleft cho draftRequests với format "monthItemId:requestId"
+                const filteredDraftRequests = filterRemovedRequests(draftRequestsForMonth, monthItem.id);
+                
+                // Filter removedFromMainleft cho existingRequests với format "monthItemId:requestId"
+                const filteredExistingRequests = filterRemovedRequests(existingRequests, monthItem.id);
                 
                 // Merge draft requests với existing requests, tránh duplicate
-                const existingIds = new Set(existingRequests.map((r) => r.id));
-                const newDraftRequests = filteredDraftRequests.filter(
-                    (dr) => !existingIds.has(dr.id)
-                );
+                // Nếu parent đã tồn tại trong existingRequests, merge children từ draftRequests
+                const existingIds = new Set(filteredExistingRequests.map((r) => r.id));
+                const mergedRequests = [...filteredExistingRequests];
                 
-                // Filter removedFromMainleft cho existingRequests (đã được filter trong mappedTreeData, nhưng filter lại để chắc chắn)
-                const filteredExistingRequests = filterRemovedRequests(existingRequests);
+                filteredDraftRequests.forEach((dr) => {
+                    if (existingIds.has(dr.id)) {
+                        // Parent đã tồn tại → merge children
+                        const existingIndex = mergedRequests.findIndex(r => r.id === dr.id);
+                        if (existingIndex >= 0) {
+                            const existingRequest = mergedRequests[existingIndex];
+                            const existingChildIds = new Set(
+                                (existingRequest.children || []).map(c => c.id)
+                            );
+                            
+                            // Merge children từ draft request
+                            const mergedChildren = [...(existingRequest.children || [])];
+                            if (dr.children && Array.isArray(dr.children)) {
+                                dr.children.forEach(child => {
+                                    if (!existingChildIds.has(child.id)) {
+                                        mergedChildren.push(child);
+                                        existingChildIds.add(child.id);
+                                    }
+                                });
+                            }
+                            
+                            mergedRequests[existingIndex] = {
+                                ...existingRequest,
+                                ...dr, // Preserve các thuộc tính từ draft (như isNewJobDrag)
+                                children: mergedChildren
+                            };
+                        }
+                    } else {
+                        // Parent chưa tồn tại → thêm mới
+                        mergedRequests.push(dr);
+                        existingIds.add(dr.id);
+                    }
+                });
                 
                 return {
                     ...monthItem,
-                    requests: [...filteredExistingRequests, ...newDraftRequests],
+                    requests: mergedRequests,
                 };
             }),
         }));
@@ -541,12 +586,15 @@ export default function Mainleft(props) {
         const hasSourceItemId = !sourceItemIdIsFalse;
         
         // Disable kéo thả nếu:
-        // 1. Parent bị disabled HOẶC
-        // 2. (KHÔNG phải isNewJobDrag) VÀ (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
+        // 1. isReadOnly = true (chế độ chỉ đọc) HOẶC
+        // 2. Parent bị disabled HOẶC
+        // 3. (KHÔNG phải CREATE mode) VÀ (KHÔNG phải isNewJobDrag) VÀ 
+        //    (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
-        const isDisabled = isParentDisabled ||
-                          (!isNewJobDrag && (
+        const isDisabled = isReadOnly ||
+                          isParentDisabled ||
+                          (!isCreateMode && !isNewJobDrag && (
                               hasSourceItemId ||
                               (sourceItemIdIsFalse && !isCreatedByCurrentUser)
                           ));
@@ -568,16 +616,14 @@ export default function Mainleft(props) {
                             e.preventDefault();
                             return;
                         }
-                        e.dataTransfer.setData(
-                            'application/json',
-                            JSON.stringify({
+                        const dragData = {
                                 source: 'month',
                                 request: job,
                                 monthId: childId,
                                 isDraft: isDraft,
                                 parentRequestInMonth: parentRequestInMonth,
-                            })
-                        );
+                        };
+                        e.dataTransfer.setData('application/json', JSON.stringify(dragData));
                     }}
                     onTouchStart={(e) => {
                         if (isDisabled) {
