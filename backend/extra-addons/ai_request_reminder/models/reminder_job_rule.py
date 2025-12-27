@@ -215,16 +215,20 @@ class ReminderJobRule(models.Model):
         if not deadline_task:
             return False
 
-        diff_seconds = abs((deadline_task - today).total_seconds())
+        rdelta = relativedelta(today, deadline_task)
+        no_of_hours = rdelta.hours if rdelta.hours else 0
+        no_of_days = rdelta.days if rdelta.days else 0
+        no_of_weeks = no_of_days // 7
+        no_of_months = rdelta.months if rdelta.months else 0
 
         if rule.unit == 'hours':
-            time = diff_seconds / 3600
+            time = no_of_hours
         elif rule.unit == 'days':
-            time = diff_seconds / 86400
+            time = no_of_days
         elif rule.unit == 'weeks':
-            time = diff_seconds / (86400 * 7)
+            time = no_of_weeks
         else:
-            time = diff_seconds / (86400 * 30)
+            time = no_of_months
 
         if int(rule.from_date) < abs(time) < int(rule.to_date):
             if rule.work_type:
