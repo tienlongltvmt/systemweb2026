@@ -1117,9 +1117,7 @@ function NewCreateProFile(props) {
             setDataPayload(payload);
             return;
         }
-        onClickSave({
-            ...values,
-        });
+        onClickSave(values);
     };
     const attributesList = useSelector((state) => state.configTopic.listAttributes);
     const listNewAttribute =
