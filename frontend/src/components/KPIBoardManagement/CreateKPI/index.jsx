@@ -740,22 +740,16 @@ export default function CreateKPI() {
         const versionCode = generateVersionCode();
         const code = generateCode();
         const name = generateName();
-        // Mode CREATE: khi navigate từ handleSubmitSelectYear với case === 3 && case_type === 'create'
-        // (componentType === 'CREATE' và không có assignId)
         const isCreate = componentType === 'CREATE' && !assignId;
-        // Mode EDIT: khi có assignId từ URL hoặc componentType === 'EDIT'
         const isEdit = componentType === 'EDIT' || assignId;
         
         try {
             let assignIdForRequest;
             
             if (isCreate) {
-                // Nếu đã có id sau khi lưu nháp trước đó thì dùng luôn
                 if (createdAssignId) {
                     assignIdForRequest = Number(createdAssignId);
                 } else {
-                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
-                    // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
                     const payload = {
                         code: code,
                         name: name,
@@ -776,19 +770,15 @@ export default function CreateKPI() {
                     const result = res?.data?.result;
                     
                     if (result?.RESULT === 'SUCCESS') {
-                        // Lấy ID từ response sau khi tạo mới
                         assignIdForRequest = result?.DATA?.record_id?.id || result?.DATA?.record?.id || result?.DATA?.id;
                         if (assignIdForRequest) setCreatedAssignId(assignIdForRequest);
                     } else {
-                        // Hiển thị message lỗi từ API lưu nháp nếu có
                         const errorMessage = result?.MESSAGE || 'Đã có lỗi khi lưu bảng giao';
                         toastFail(errorMessage);
                         return;
                     }
                 }
             } else if (isEdit) {
-                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước 
-                // để lưu các thay đổi (weight, target, value) trước khi trình hiệu lực
                 const payload = { items };
 
                 const res = await updateAssignApi({
@@ -800,36 +790,17 @@ export default function CreateKPI() {
                 const result = res?.data?.result;
                 
                 if (result?.RESULT === 'SUCCESS') {
-                    // Sử dụng assignId hiện có
                     assignIdForRequest = Number(assignId);
                     const state = result?.DATA?.record?.state;
                     setStateAssign(state);
                 } else {
-                    // Hiển thị message lỗi từ API lưu nháp nếu có
                     const errorMessage = result?.MESSAGE || 'Đã có lỗi khi lưu bảng giao';
                     toastFail(errorMessage);
                     return;
                 }
             }
             
-            // Bước 2: Kiểm tra trạng thái kế hoạch trước khi trình hiệu lực
             if (assignIdForRequest) {
-                const detailRes = await getDetailAssignApi({
-                    login: userInfo?.login,
-                    id: Number(assignIdForRequest),
-                });
-                const detailResult = detailRes?.data?.result;
-                
-                if (detailResult?.RESULT === 'SUCCESS') {
-                    const planState = detailResult?.DATA?.kpi_plan_id?.state;
-
-                    if (planState === 'inactive') {
-                        setShowPlanUpgradeDialog(true);
-                        return;
-                    }
-                }
-                
-                // Bước 3: Gọi API trình hiệu lực với assign_id
                 const requestRes = await createRequestApi({
                     login: userInfo?.login,
                     id: assignIdForRequest
@@ -839,8 +810,6 @@ export default function CreateKPI() {
                 if (requestResult?.RESULT === 'SUCCESS') {
                     history.push(`${PATH_ROUTE.detailRequestNew}/${requestResult?.DATA}`);
                 } else {
-                    // Hiển thị message lỗi từ API nếu có
-                    // Lưu ý: Dữ liệu đã được lưu nháp ở bước trước, người dùng có thể thử lại trình hiệu lực
                     const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
                     toastFail(`${errorMessage}. Dữ liệu đã được lưu nháp, bạn có thể thử lại.`);
                 }
