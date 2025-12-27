@@ -633,7 +633,7 @@ export default function CreateKPI() {
                 
                 if (detailResult?.RESULT === 'SUCCESS') {
                     const planState = detailResult?.DATA?.kpi_plan_id?.state;
-                    if (planState === 'active') {
+                    if (planState === 'inactive') {
                         setShowPlanUpgradeDialog(true);
                         setIsLoading(false);
                         return;
