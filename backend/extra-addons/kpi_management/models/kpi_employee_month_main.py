@@ -115,9 +115,9 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if not active_assign_record:
             active_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', '=', 'wait'),
-                 ('department_id', '=', department_id),
-                 ('monthly_period_id', '=', monthly_period_id)],
-                order='create_date DESC', limit=1)
+             ('department_id', '=', department_id),
+             ('monthly_period_id', '=', monthly_period_id)],
+            order='create_date DESC', limit=1)
         if not active_assign_record:
             raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị ở trạng thái Hiệu lực hoặc Chờ phê duyệt!')
         if not exist_record:
@@ -148,23 +148,10 @@ class KPIAssignEmployeeMonthMain(models.Model):
             if exist_record.state == 'draft':
                 data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
-                inprogress_assign_record = self.env['kpi.assign.month.main'].search(
-                    [('state', 'in', ['draft', 'wait']),
-                     ('department_id', '=', department_id),
-                     ('monthly_period_id', '=', monthly_period_id)],
-                    order='create_date DESC', limit=1)
                 data = {
                     'case': 2,
                     'kpi_assign_id': active_assign_record.id or 0,
-                    'current_version_data': exist_record.get_detail(),
-                    'inprogress_assign_record': {
-                        'id': inprogress_assign_record.id or 0,
-                        'name': inprogress_assign_record.name or '',
-                        'code': inprogress_assign_record.code or '',
-                        'version': inprogress_assign_record.version or '',
-                        'monthly_period_id': inprogress_assign_record.monthly_period_id.get_detail(),
-                        'yearly_period_id': inprogress_assign_record.yearly_period_id.get_detail(),
-                    },
+                    'current_version_data': exist_record.get_detail()
                 }
         return data
 
