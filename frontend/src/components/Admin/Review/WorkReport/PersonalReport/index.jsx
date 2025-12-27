@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi, getLastestKpiAssignTargetApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -131,6 +131,10 @@ export default function PersonalReport() {
         type: '', // 'submit', 'deny', 'approve'
         message: ''
     });
+
+    // State cho popup cập nhật dữ liệu
+    const [openUpdateDataModal, setOpenUpdateDataModal] = useState(false);
+    const [updateDataInfo, setUpdateDataInfo] = useState(null);
 
     // Hàm khởi tạo kpiFormData từ kpiData
     const initializeKpiFormData = (kpiData, isFromEdit = false, isNewVersion = false) => {
@@ -727,8 +731,51 @@ export default function PersonalReport() {
     };
 
     // Wrapper functions cho các actions với confirmation
-    const handleSubmitWithConfirm = () => {
-        showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+    const handleSubmitWithConfirm = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            if (!reportId) {
+                // Nếu chưa có reportId, giữ nguyên logic ban đầu
+                setLoading(false);
+                showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+                return;
+            }
+
+            // Gọi API kiểm tra trạng thái kpi_assign_target_data
+            const checkParams = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const checkResponse = await getLastestKpiAssignTargetApi(checkParams);
+            
+            if (checkResponse?.data?.result?.RESULT === 'SUCCESS') {
+                const kpiAssignTargetData = checkResponse?.data?.result?.DATA;
+                const state = kpiAssignTargetData?.state;
+
+                if (state === 'inactive') {
+                    // Hiển thị popup cập nhật dữ liệu
+                    setUpdateDataInfo({
+                        reportId: Number(reportId),
+                        kpiAssignTargetData: kpiAssignTargetData
+                    });
+                    setOpenUpdateDataModal(true);
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            // Nếu không phải inactive hoặc có lỗi, giữ nguyên logic ban đầu
+            setLoading(false);
+            showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+        } catch (error) {
+            // Nếu có lỗi khi gọi API kiểm tra, giữ nguyên logic ban đầu
+            setLoading(false);
+            showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+        }
     };
 
     const handleDenyWithConfirm = () => {
@@ -851,6 +898,49 @@ export default function PersonalReport() {
         } finally {
             setLoading(false);
         }
+    };
+
+    const handleConfirmUpdateData = async () => {
+        setOpenUpdateDataModal(false);
+        if (!updateDataInfo) return;
+
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const { reportId, kpiAssignTargetData } = updateDataInfo;
+
+            // Gọi API cập nhật dữ liệu mới nhất
+            const updateParams = {
+                login: userInfo.login,
+                id: reportId,
+                params: {
+                    lastest_kpi_assign_target_id: kpiAssignTargetData?.id
+                }
+            };
+
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            // Sau khi cập nhật thành công, tiếp tục submit
+            setUpdateDataInfo(null);
+            await handleSubmit();
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra');
+            setUpdateDataInfo(null);
+            setLoading(false);
+        }
+    };
+
+    const handleCancelUpdateData = () => {
+        setOpenUpdateDataModal(false);
+        setUpdateDataInfo(null);
+        // Chỉ đóng popup, không submit
     };
 
     const handleKpiDataChange = (newKpiFormData) => {
@@ -1451,6 +1541,47 @@ export default function PersonalReport() {
                         }}
                     >
                         {confirmModal.message}
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận cập nhật dữ liệu mới */}
+            <CommonDialog
+                open={openUpdateDataModal}
+                onClose={setOpenUpdateDataModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmUpdateData,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelUpdateData,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bảng giao việc chi tiết tương ứng đã được cập nhật, bạn có muốn cập nhật dữ liệu mới nhất không?
                     </Typography>
                 </Box>
             </CommonDialog>
