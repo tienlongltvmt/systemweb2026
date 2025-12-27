@@ -1142,14 +1142,38 @@ export default function DepartmentReport() {
         try {
             setLoading(true);
             const userInfo = getUserInfoAruze();
-            const { reportId, kpiAssignTargetData } = updateDataInfo;
+            const { reportId } = updateDataInfo;
 
-            // Gọi API cập nhật dữ liệu mới nhất
+            // Bước 1: Gọi API get_lastest_kpi_assign_target để lấy id mới nhất
+            const getLatestParams = {
+                login: userInfo.login,
+                id: reportId
+            };
+
+            const getLatestResponse = await getLastestKpiAssignTargetApi(getLatestParams);
+
+            if (getLatestResponse?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(getLatestResponse?.data?.result?.MESSAGE || 'Lấy thông tin bảng giao việc mới nhất thất bại');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            const latestKpiAssignTargetId = getLatestResponse?.data?.result?.DATA?.id;
+
+            if (!latestKpiAssignTargetId) {
+                toastFail('Không tìm thấy bảng giao việc mới nhất');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            // Bước 2: Gọi API update_lastest_kpi_assign_target để cập nhật
             const updateParams = {
                 login: userInfo.login,
                 id: reportId,
                 params: {
-                    lastest_kpi_assign_target_id: kpiAssignTargetData?.id
+                    lastest_kpi_assign_target_id: latestKpiAssignTargetId
                 }
             };
 
@@ -1162,9 +1186,12 @@ export default function DepartmentReport() {
                 return;
             }
 
-            // Sau khi cập nhật thành công, tiếp tục submit
+            // Hiển thị toast thành công
+            toastSuccess('Cập nhập dữ liệu thành công');
+
+            // Reset state và tắt loading
             setUpdateDataInfo(null);
-            await handleSubmit();
+            setLoading(false);
         } catch (error) {
             toastFail('Đã có lỗi xảy ra');
             setUpdateDataInfo(null);
@@ -1267,23 +1294,23 @@ export default function DepartmentReport() {
                 return;
             }
 
-            // Gọi API kiểm tra trạng thái kpi_assign_target_data
+            // Gọi API getDetail để kiểm tra trạng thái kpi_assign_target_data
             const checkParams = {
                 login: userInfo.login,
                 id: Number(reportId)
             };
 
-            const checkResponse = await getLastestKpiAssignTargetApi(checkParams);
+            const checkResponse = await getReportDetailApi(checkParams);
             
             if (checkResponse?.data?.result?.RESULT === 'SUCCESS') {
-                const kpiAssignTargetData = checkResponse?.data?.result?.DATA;
+                const detailData = checkResponse?.data?.result?.DATA;
+                const kpiAssignTargetData = detailData?.kpi_assign_target_data;
                 const state = kpiAssignTargetData?.state;
 
                 if (state === 'inactive') {
                     // Hiển thị popup cập nhật dữ liệu
                     setUpdateDataInfo({
-                        reportId: Number(reportId),
-                        kpiAssignTargetData: kpiAssignTargetData
+                        reportId: Number(reportId)
                     });
                     setOpenUpdateDataModal(true);
                     setLoading(false);
