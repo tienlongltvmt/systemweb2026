@@ -30,17 +30,6 @@ export default function Header(props) {
         termData = null, // Thông tin kỳ năm
         planningPeriodData = null, // Thông tin kỳ kế hoạch
     } = props;
-    
-    // Convert planningPeriod string "mm/yyyy" thành Date object cho defaultValues
-    const getDefaultDate = () => {
-        if (planningPeriod) {
-            const [month, year] = planningPeriod.split('/');
-            if (month && year) {
-                return new Date(parseInt(year), parseInt(month) - 1, 1);
-            }
-        }
-        return '';
-    };
 
     // Format hiển thị đơn vị: [departmentCode] - departmentName
     const getDepartmentDisplayValue = () => {
@@ -71,7 +60,7 @@ export default function Header(props) {
     } = useForm({
         resolver: yupResolver(),
         defaultValues: {
-            planning: getDefaultDate(),
+            planning: planningPeriod || '',
             versionCode: versionCodeProp || '',
             copyVersion: oldVersionCode || '',
             request: request || '',
@@ -85,10 +74,10 @@ export default function Header(props) {
     // Ví dụ: BG.012025.01, BG.012025.02
     const generateVersionCode = () => {
         if (componentType === COMPONENT_TYPE.CREATE && termData && planningPeriodData) {
-            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
-            const planningPeriodId = planningPeriodData?.id || '';
-            const planningSequenceFormatted = planningPeriodId 
-                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+            // Lấy kỳ kế hoạch từ code (cuối cùng 2 ký tự)
+            const planningPeriodCode = planningPeriodData?.code || '';
+            const planningSequenceFormatted = planningPeriodCode
+                ? String(planningPeriodCode).slice(-2).padStart(2, '0')
                 : '';
             // Lấy kỳ năm từ termData
             const termYear = termData?.year || termData?.code || '';
@@ -105,21 +94,15 @@ export default function Header(props) {
 
     // Update form value khi planningPeriod, versionCodeProp hoặc departmentName thay đổi
     useEffect(() => {
-        if (planningPeriod) {
-            const [month, year] = planningPeriod.split('/');
-            if (month && year) {
-                const date = new Date(parseInt(year), parseInt(month) - 1, 1);
-                const versionCode = versionCodeProp || generateVersionCode();
-                reset({
-                    planning: date,
-                    versionCode: versionCode,
-                    copyVersion: oldVersionCode || '',
-                    request: request || '',
-                    department: getDepartmentDisplayValue(),
-                    yearly: yearly || ''
-                });
-            }
-        }
+        const versionCode = versionCodeProp || generateVersionCode();
+        reset({
+            planning: planningPeriod || '',
+            versionCode: versionCode,
+            copyVersion: oldVersionCode || '',
+            request: request || '',
+            department: getDepartmentDisplayValue(),
+            yearly: yearly || '',
+        });
     }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
@@ -135,7 +118,7 @@ export default function Header(props) {
                 <TypographySystem
                     variant="h1" 
                     tag="h1"
-                    style={{marginBottom: '10px'}}
+                    style={{marginBottom: '12px'}}
                 >
                     {componentType === COMPONENT_TYPE.CREATE 
                         ? 'Khai báo bảng giao chỉ tiêu (KPI)' 
@@ -196,29 +179,25 @@ export default function Header(props) {
                 </Box>
 
                 <Box flex={1}>
-                    <DatePickerHelper
+                    <TextFieldDefault
                         title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
-                        error=''
-                        placeholder='MM/YYYY'
-                        FormatDateConfig='MM/YYYY'
+                        defaultValue={planningPeriod}
                         labelMarginBottom={8}
-                        defaultValue={getDefaultDate()}
-                        onlyMonthPicker
-                        isShowIcon={true}
-                        key={planningPeriod || 'empty'}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: '8px',
-                            paddingLeft: '12px',
-                        }}
-                        styleTitle={{
+                        customTitleStyle={{
                             fontWeight: 500,
                             color: '#151515',
-                            lineHeight: 1.5,
+                            fontSize: 14,
                         }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
                         disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
                     />
                 </Box>
 

@@ -15,6 +15,7 @@ import {
     convertPlanningPeriod,
 } from '@constants/shared';
 import PopupWarningUnits from './PopupWarningUnits';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Convert riêng cho kỳ báo cáo - không hiển thị số thứ tự
 const convertReportPeriodWithoutNumber = (data) => {
@@ -69,7 +70,13 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            } : null,
         },
     });
 
@@ -77,50 +84,26 @@ export default function PopupCreatePerformance(props) {
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
 
-    // Load default năm hiện tại khi mở popup
+    // Ref và state cho việc set default năm hiện tại
+    const hasSetDefaultYear = React.useRef(false);
+
+    // useEffect để reset hasSetDefaultYear khi đóng popup
     useEffect(() => {
-        if (open) {
-            loadDefaultYearPeriod();
+        if (!open) {
+            hasSetDefaultYear.current = false;
         }
     }, [open]);
 
-    const loadDefaultYearPeriod = async () => {
-        try {
-            const payload = {
-                data: {
-                    login: userInfo.login,
-                    params: {
-                        limit: 10,
-                        page: 1,
-                        filter_conditions: {
-                            keyword: '',
-                            get_past: false,
-                        },
-                    },
-                },
-                key: 'kpi.masterdata.yearly.period',
-                method: 'get_list',
-            };
-            const response = await commonApi(payload);
-            const records = response?.data?.result?.DATA?.records || [];
-            
-            // Lấy năm hiện tại
-            const currentYear = new Date().getFullYear();
-            const currentYearRecord = records.find(record => record.year === currentYear);
-            
-            if (currentYearRecord) {
-                const defaultYearPeriod = {
-                    id: currentYearRecord.id,
-                    value: currentYearRecord.id,
-                    label: `Năm ${currentYearRecord.year}`,
-                    data: currentYearRecord,
-                };
-                setValue('yearPeriod', defaultYearPeriod);
-            }
-        } catch (error) {
-            console.error('Error loading default year period:', error);
-        }
-    };
+    // useEffect để reset các field khi kỳ năm thay đổi
+    useEffect(() => {
+        setValue('planPeriod', null);
+        setValue('reportPeriod', null);
+    }, [selectedYearPeriod?.id, setValue]);
+
+    // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
+    useEffect(() => {
+        setValue('reportPeriod', null);
+    }, [selectedPlanPeriod?.id, setValue]);
 
     // Build params cho Kỳ kế hoạch (monthly period)
     const buildPlanParams = useMemo(() => {
@@ -155,7 +138,13 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: null,
+            block: userInfo?.department_org_level === 3 ? {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            } : null,
         });
         onClose && onClose();
     };
@@ -286,7 +275,7 @@ export default function PopupCreatePerformance(props) {
     };
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Kỳ đánh giá'
@@ -322,7 +311,23 @@ export default function PopupCreatePerformance(props) {
                         method: 'get_list',
                         transformData: (response) => {
                             const records = response?.data?.result?.DATA.records || [];
-                            return convertDataListDescriptionYear(records);
+                            const convertedData = convertDataListDescriptionYear(records);
+                            
+                            if (!hasSetDefaultYear.current && convertedData.length > 0) {
+                                const currentYear = new Date().getFullYear();
+                                const currentYearOption = convertedData.find(
+                                    (item) => item.data?.year === currentYear && item.data?.code === String(currentYear)
+                                );
+                                
+                                if (currentYearOption) {
+                                    setTimeout(() => {
+                                        setValue('yearPeriod', currentYearOption);
+                                        hasSetDefaultYear.current = true;
+                                    }, 0);
+                                }
+                            }
+                            
+                            return convertedData;
                         },
                         buildParams: (page, limit, search) => ({
                             limit: limit,
@@ -427,6 +432,6 @@ export default function PopupCreatePerformance(props) {
                 onClose={() => setOpenWarningPopup(false)}
                 data={warningData}
             />
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

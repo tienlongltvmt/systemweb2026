@@ -1384,6 +1384,13 @@
         <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
     </record>
 
+    <!-- 4. Gắn vào trạng thái Thực hiện lại (refuse_done) -->
+    <record id="state_button_update_progress_refuse_done" model="access.info.screen.state.button">
+        <field name="sequence">285</field>
+        <field name="button_id" search="[('key', '=', 'update_progress')]"/>
+        <field name="parent_id" ref="ai_request_security.button_refuse_done"/>
+    </record>
+
     <record id="state_button_refuse_done_private_6_7" model="access.info.screen.state.button">
         <field name="sequence">6</field>
         <field name="button_id" search="[('key', '=', 'action_make_private')]"/>

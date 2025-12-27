@@ -46,7 +46,7 @@ const PieChart = props => {
             title: false,
             content: {
                 style: {
-                    fontSize: '32px',
+                    fontSize: 32,
                     fontWeight: 600,
                     fill: '#000000',
                 },

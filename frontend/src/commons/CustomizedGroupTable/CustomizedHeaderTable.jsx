@@ -4,6 +4,8 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TableSortLabel from '@mui/material/TableSortLabel';
 import Checkbox from '@mui/material/Checkbox';
+import ExpandMoreIcon from '@material-ui/icons/ExpandMore';
+import ExpandLessIcon from '@material-ui/icons/ExpandLess';
 import useStyles from './styles';
 import { Typography } from '@material-ui/core';
 import clsx from 'clsx';
@@ -31,6 +33,8 @@ const CustomizedHeaderTable = (props) => {
         checkboxHeaderWidth = '80px',
         checkboxHeaderAlign = '',
         checkboxHeaderStyle = {},
+        onToggleAll,
+        isAllExpanded = false,
     } = props;
     const classes = useStyles();
     const { t } = useTranslation();
@@ -87,7 +91,15 @@ const CustomizedHeaderTable = (props) => {
         <TableHead className={clsx(classes.TableHead, 'tableHead')}>
             {customToolBar && customToolBar}
             <TableRow>
-                {props.showExpandCollapse && !hideExpandIcon && <TableCell width="50px">{/* collapse to do */}</TableCell>}
+                {props.showExpandCollapse && !hideExpandIcon && (
+                    <TableCell
+                        width="50px"
+                        onClick={onToggleAll}
+                        style={{ cursor: onToggleAll ? 'pointer' : 'default' }}
+                    >
+                        {isAllExpanded ? <ExpandLessIcon fontSize="24" /> : <ExpandMoreIcon fontSize="24" />}
+                    </TableCell>
+                )}
                 {isHasCheckbox ? (
                     <TableCell width={checkboxHeaderWidth}
                         align={checkboxHeaderAlign}

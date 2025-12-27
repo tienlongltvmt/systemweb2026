@@ -575,6 +575,26 @@ export const getIdTasksSummary = () => {
         return false;
     }
 };
+
+export const setStatusListSummary = (value) => {
+    try {
+        return localStorage.setItem('STATUS_LIST_SUMMARY', JSON.stringify(value));
+    } catch (error) {
+        return false;
+    }
+};
+
+export const getStatusListSummary = () => {
+    try {
+        const value = localStorage.getItem('STATUS_LIST_SUMMARY');
+        if (typeof value === 'string') {
+            return JSON.parse(value);
+        }
+        return null;
+    } catch (error) {
+        return false;
+    }
+};
 export const getUserProfileLogin = () => {
     try {
         const value = localStorage.getItem('USER_PROFILE_LOGIN');

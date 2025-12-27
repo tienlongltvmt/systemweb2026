@@ -19,6 +19,7 @@ import * as settingCommonAction from '@actions/settingCommon';
 import { natureOptions } from '@constants/options';
 import MainLayout from '@commons/MainLayout';
 import ColumnSelectorDialog from './ColumnSelectorDialog';
+import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 
 
 const JobLookup = props => {
@@ -126,6 +127,11 @@ const JobLookup = props => {
         
         return result;
     }, [allColumns, selectedColumnIds, fixedColumnIds, isKpiRequests]);
+
+    // Columns cho bản ghi con: dùng lại cấu hình cột hiện tại
+    const childrenColumns = React.useMemo(() => {
+        return cols;
+    }, [cols]);
     //Paging
     const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
@@ -261,31 +267,28 @@ const JobLookup = props => {
         fetData();
     }, [limit, page, orderBy, order]);
 
-    // Tự động gọi search khi Phân loại thông tin, Hình thức, hoặc Trạng thái thay đổi
+    // Tự động gọi search khi Phân loại thông tin hoặc Hình thức thay đổi
     useEffect(() => {
         // Bỏ qua lần render đầu tiên
         if (isFirstRender.current) {
             isFirstRender.current = false;
             prevCriticalLevel.current = filterCondition.default_impact;
             prevWorkType.current = filterCondition.type;
-            prevStatus.current = filterCondition.status;
             return;
         }
 
-        // Kiểm tra xem default_impact, type hoặc status có thay đổi không
+        // Kiểm tra xem default_impact hoặc type có thay đổi không
         const criticalLevelChanged = prevCriticalLevel.current !== filterCondition.default_impact;
         const workTypeChanged = prevWorkType.current !== filterCondition.type;
-        const statusChanged = JSON.stringify(prevStatus.current) !== JSON.stringify(filterCondition.status);
 
-        if (criticalLevelChanged || workTypeChanged || statusChanged) {
+        if (criticalLevelChanged || workTypeChanged) {
             handSearch();
         }
 
         // Cập nhật giá trị prev
         prevCriticalLevel.current = filterCondition.default_impact;
         prevWorkType.current = filterCondition.type;
-        prevStatus.current = filterCondition.status;
-    }, [filterCondition.default_impact, filterCondition.type, filterCondition.status]);
+    }, [filterCondition.default_impact, filterCondition.type]);
 
     // Tự động gọi search khi category_ids thay đổi (cho KPI requests)
     // Chỉ gọi khi category_ids thay đổi từ undefined/null sang có giá trị (lần đầu)
@@ -433,8 +436,11 @@ const JobLookup = props => {
                     selected={selected}
                     handleOpenColumnSelector={handleOpenColumnSelector}
                 />
-                <CustomizedTable columns={cols}
-                    defaultCollapse={!isKpiRequests}
+                <CustomizedGroupTable 
+                    columns={cols}
+                    childrenColumns={childrenColumns}
+                    // defaultCollapse
+                    showChildrenHeader={false}
                     handleClickRow={handleClickRow}
                     isLoading={loading}
                     dataSource={dataSource}
@@ -449,6 +455,13 @@ const JobLookup = props => {
                     defaultOrderBy={'create_date'}
                     checkboxHeaderWidth="56px"
                     checkboxHeaderAlign="center"
+                    {...(Array.isArray(dataSource) && dataSource.length > 0 && {
+                        styleScrollX: {
+                            overflowX: 'auto',
+                            overflowY: 'auto',
+                            xl: { overflowX: 'auto' },
+                        }
+                    })}
                 />
                 <CustomizePagination
                     limit={limit}

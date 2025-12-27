@@ -436,7 +436,7 @@ const OtherInformation = ({
                     label={t('trinh_ho')}
                 />
                 <Collapse in={collapseTrinhHo} timeout={200} className={classes.columnItemChild}>
-                    <Box style={{padding: 20}}>
+                    <Box style={{padding: 16}}>
                         <Grid container spacing={2}>
                             <Grid md={6} item xs={12}>
                                 <SelectWithPagination

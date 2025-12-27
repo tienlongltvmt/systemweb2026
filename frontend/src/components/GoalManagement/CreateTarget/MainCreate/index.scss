@@ -11,10 +11,12 @@
 
 .category-item {
     display: flex;
-    align-items: start;
+    align-items: center;
     justify-content: space-between;
     border-radius: 8px;
     cursor: pointer;
+    padding: 8px 12px;
+    gap: 5px;
 
     .category-title {
         font-weight: 600;
@@ -48,17 +50,15 @@
 }
 
 .sub-item {
-    padding: 8px 12px;
-    cursor: pointer;
+    padding: 5px 0px;
     position: relative;
-    border-radius: 8px;
     &::before {
         content: '';
         width: 15px;
         height: 26px;
         background-image: url('../../../../assets/icon/sub-icon.svg');
         position: absolute;
-        left: -22px;
+        left: -21.5px;
         top: 0;
         z-index: 1;
     }
@@ -74,20 +74,31 @@
         z-index: 2;
     }
 
+    &:first-child {
+        padding-top: 10px;
+    }
+
     &:last-child::after {
         display: none;
     }
 
-    &:hover {
-        background-color: #f2f6fa;
+    .wrap-sub-item {
+        padding: 8px 12px;
+        cursor: pointer;
+        position: relative;
+        border-radius: 8px;
+        &:hover {
+            background-color: #f2f6fa;
+        }
     }
 
     &.active {
-        background-color: #f2f6fa;
-        color: #005faf;
-
-        .sub-item-title {
-            color: #1976d2;
+        .wrap-sub-item {
+            background-color: #f2f6fa;
+            color: #005faf;
+            .sub-item-title {
+                color: #1976d2;
+            }
         }
     }
 }
@@ -152,12 +163,11 @@
         align-items: center;
         gap: 20px;
         justify-content: space-between;
-        padding: 11px 8px 11px 0;
+        padding: 11px 8px 11px 8px;
         border-radius: 12px;
         transition: ease-in-out 0.2s;
         &:hover {
             background: #f2f6fa;
-            padding-left: 11px;
             .g-action .btn-applicable-month {
                 opacity: 1;
                 user-select: auto;

@@ -1,7 +1,7 @@
 import { showTypeWork } from '@commons/utils';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
-import { Box } from '@material-ui/core';
+import { Box, Tooltip } from '@material-ui/core';
 import React from 'react';
 import { icons } from '@assets/index';
 import PrioritizedComponent from '@commons/PrioritzedComponent';
@@ -97,19 +97,37 @@ export const columns =
         },
         {
             id: 7,
-            title: 'Lí do',
-            key: 'reason',
-            minWidth: 250,
+            title: 'trang_thai',
+            key: 'state',
+            minWidth: 160,
             render: (row) => {
                 return (
                     <>
-                        {row?.reason || ''}
+                        {row?.state?.code === 'app' && <img src={icons.approved_sla}></img>}
+                        {row?.state?.code === 'refuse' && <img src={icons.refuse_sla}></img>}
+                        {row?.state?.code === 'offer' && <img src={icons.wait_approve_sla}></img>}
                     </>
                 );
             },
         },
         {
             id: 8,
+            title: 'Lí do',
+            key: 'reason',
+            minWidth: 250,
+            render: (row) => {
+                const reason = row?.reason || '';
+                return (
+                    <Tooltip title={reason} placement="top">
+                        <Box style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                            {reason}
+                        </Box>
+                    </Tooltip>
+                );
+            },
+        },
+        {
+            id: 9,
             title: 'deadline_cu',
             key: 'deadline_old',
             minWidth: 178,
@@ -118,7 +136,7 @@ export const columns =
             },
         },
         {
-            id: 9,
+            id: 10,
             title: 'deadline_moi',
             key: 'deadline_new',
             minWidth: 178,
@@ -127,7 +145,7 @@ export const columns =
             },
         },
         {
-            id: 10,
+            id: 11,
             title: 'Định mức thời hạn cũ',
             key: 'sla_old',
             minWidth: 150,
@@ -140,7 +158,7 @@ export const columns =
             },
         },
         {
-            id: 11,
+            id: 12,
             title: 'Định mức thời hạn mới',
             key: 'sla_new',
             minWidth: 150,
@@ -148,21 +166,6 @@ export const columns =
                 return (
                     <>
                         {row?.sla_new || ''}
-                    </>
-                );
-            },
-        },
-        {
-            id: 12,
-            title: 'trang_thai',
-            key: 'state',
-            minWidth: 160,
-            render: (row) => {
-                return (
-                    <>
-                        {row?.state?.code === 'app' && <img src={icons.approved_sla}></img>}
-                        {row?.state?.code === 'refuse' && <img src={icons.refuse_sla}></img>}
-                        {row?.state?.code === 'offer' && <img src={icons.wait_approve_sla}></img>}
                     </>
                 );
             },

@@ -13,6 +13,9 @@ import {
 
 import CommonDialog from '@newCommon/Dialog';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import { getUserInfoAruze } from '@commons/storage';
+import { toastSuccess } from '@commons/utils';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
 const validateSchema = Yup.object().shape({
@@ -29,7 +32,7 @@ const validateSchema = Yup.object().shape({
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onSubmit } = props;
-
+    const userInfo = getUserInfoAruze();
     const {
         formState: { errors },
         control,
@@ -43,7 +46,13 @@ export default function PopupSelectYear(props) {
         reValidateMode: 'onChange',
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             planning_period: null
         },
     });
@@ -60,7 +69,13 @@ export default function PopupSelectYear(props) {
     const handleCloseDialog = () => {
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             planning_period: null
         });
         onClose && onClose();
@@ -79,7 +94,7 @@ export default function PopupSelectYear(props) {
 
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -187,6 +202,6 @@ export default function PopupSelectYear(props) {
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

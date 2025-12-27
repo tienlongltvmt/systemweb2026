@@ -80,7 +80,7 @@ const ConfigurationKPI = props => {
     useEffect(() => {
         // Set breadcrumb
         dispatch(settingCommonAction.setBreadcrumb([
-            { label: 'EWH', path: PATH_ROUTE.homePage },
+            { label: 'EWG', path: PATH_ROUTE.homePage },
             { label: 'Công việc', path: PATH_ROUTE.dashboard },
             { label: 'Danh mục KPI', path: PATH_ROUTE.configurationKPI }
         ]));

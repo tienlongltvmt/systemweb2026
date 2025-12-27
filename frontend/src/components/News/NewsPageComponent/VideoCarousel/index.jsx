@@ -22,7 +22,7 @@ const VideoCarousel = ({ data }) => {
     return (
         <div className='video-carousel-wrapper'>
             <div className='video-carousel-header'>
-                <h2 className='video-carousel-title'>Video EWH</h2>
+                <h2 className='video-carousel-title'>Video EWG</h2>
                 {data?.length > 2 && (
                     <a href='/news/videos' className='view-all'>
                         Xem tất cả

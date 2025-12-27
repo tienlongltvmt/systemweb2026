@@ -55,7 +55,13 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             monthly_period_id: null,
         },
     });
@@ -69,7 +75,13 @@ export default function PopupSelectYear(props) {
     const handleCloseDialog = () => {
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             monthly_period_id: null,
         });
         onClose && onClose();
@@ -140,7 +152,8 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                has_child: false
+                                // has_child: false
+                                from_kpi_assign: true
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',

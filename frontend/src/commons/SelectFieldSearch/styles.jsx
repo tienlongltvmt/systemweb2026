@@ -5,7 +5,7 @@ export default makeStyles((theme) => ({
     textErrorForm: {
         color: colors.redC1,
         fontSize: 12,
-        marginTop: 0,
+        marginTop: 8,
     },
     menu: {
         height: 300,

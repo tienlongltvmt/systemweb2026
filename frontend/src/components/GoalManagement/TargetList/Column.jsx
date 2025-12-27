@@ -2,7 +2,7 @@ import React from 'react';
 import { icons } from '@assets/index';
 import { convertDateStringToLocal } from '@constants/shared';
 import BoxStatus from '@helpers/BoxStatus';
-import { Box } from '@material-ui/core';
+import { Box, Tooltip } from '@material-ui/core';
 import ButtonIcon from '@commons/Button/ButtonIcon';
 import { exportExcelTarget, getCloneTarget, getDetailTargetAction } from '@services/actions/targetList';
 import { useDispatch } from 'react-redux';
@@ -83,6 +83,7 @@ export const columns = (
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
+            const isUpgradeDisabled = row.state === 'wait' || row.state === 'draft' ? true : false;
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
@@ -107,9 +108,10 @@ export const columns = (
                     /> */}
 
                     <ButtonIcon
-                        iconSvg={icons?.iconDuplicate}
+                        iconSvg={isUpgradeDisabled ? icons?.iconDuplicateDisabled : icons?.iconDuplicate}
                         titleTooltip='Nâng cấp bản ghi'
                         onClick={() => handleUpgrade(row)}
+                        isDisabled={isUpgradeDisabled}
                     />
 
                     <ButtonIcon
@@ -203,22 +205,28 @@ export const columns = (
         align: 'left',
         isSortable: false,
         render: (row) => {
+            const tooltipTitle = row?.create_uid?.id 
+                ? `${row.create_uid.id} - ${row.create_uid.email || ''} - ${row.create_uid.department || ''}` 
+                : '';
+            
             return (
-                <Box
-                    display={'flex'}
-                    alignItems={'center'}
-                    justifyContent={'left'}
-                    style={{ gap: '12px' }}
-                >
-                    <img
-                        src={row?.create_uid?.avatar}
-                        width={30}
-                        height={30}
-                        style={{ borderRadius: '50%' }}
-                        alt='#'
-                    />
-                    <span>{row?.create_uid?.name}</span>
-                </Box>
+                <Tooltip title={tooltipTitle} arrow placement="top">
+                    <Box
+                        display={'flex'}
+                        alignItems={'center'}
+                        justifyContent={'left'}
+                        style={{ gap: '12px' }}
+                    >
+                        <img
+                            src={row?.create_uid?.avatar}
+                            width={30}
+                            height={30}
+                            style={{ borderRadius: '50%' }}
+                            alt='#'
+                        />
+                        <span>{row?.create_uid?.name}</span>
+                    </Box>
+                </Tooltip>
             );
         },
     },

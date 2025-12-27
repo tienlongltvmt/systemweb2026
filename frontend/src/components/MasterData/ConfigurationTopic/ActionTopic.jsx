@@ -175,7 +175,7 @@ const ActionTopic = (props) => {
             },
             {
                 id: 4,
-                title: 'Hồ sơ',
+                title: 'Tờ trình',
                 key: 'cms',
                 minWidth: 70,
                 render: (row, handCheck) => {
@@ -186,7 +186,7 @@ const ActionTopic = (props) => {
             },
             {
                 id: 5,
-                title: 'Giao việc',
+                title: 'Công việc',
                 key: 'task',
                 minWidth: 70,
                 render: (row, handCheck) => {
@@ -463,16 +463,24 @@ const ActionTopic = (props) => {
                }
             }
             axiosBodyToAPI('POST', `${API_END_POINT}/v2/common/request.type/create_request_type`, param).then(res => {
-                if(res?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Tạo mới chức năng nhiệm vụ thành công')
+                const result = res?.data?.result;
+                if(result?.RESULT === 'SUCCESS') {
+                    const message = Array.isArray(result?.MESSAGE) && result?.MESSAGE?.length > 0 
+                        ? result?.MESSAGE[0] 
+                        : (typeof result?.MESSAGE === 'string' ? result?.MESSAGE : 'Tạo mới chức năng nhiệm vụ thành công');
+                    toastSuccess(message);
                     setOpenCreate(false);
                     setReloadCreate(true);
                 }
                 else {
-                    toastFail(res?.data?.result?.MESSAGE?.length > 0 ? res?.data?.result?.MESSAGE[0] : 'Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ')
+                    const errorMessage = Array.isArray(result?.MESSAGE) && result?.MESSAGE?.length > 0 
+                        ? result?.MESSAGE[0] 
+                        : (typeof result?.MESSAGE === 'string' ? result?.MESSAGE : 'Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ');
+                    toastFail(errorMessage);
                 }
             }).catch(err => {
-                toastFail('Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ')
+                const errorMessage = err?.response?.data?.result?.MESSAGE || err?.message || 'Đã có lỗi xảy ra khi tạo mới chức năng nhiệm vụ';
+                toastFail(errorMessage);
             })
             .finally(() => {
             })

@@ -36,6 +36,7 @@ class HrDepartment(models.Model):
         keyword = filter_conditions.get('keyword', False)
         org_level = filter_conditions.get('org_level', False)
         has_child = filter_conditions.get('has_child', None)
+        from_kpi_assign = filter_conditions.get('from_kpi_assign', False)
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
         if org_level:
@@ -45,6 +46,9 @@ class HrDepartment(models.Model):
                 domain.extend([('child_ids', '=', False)])
             else:
                 domain.extend([('child_ids', '!=', False)])
+        if from_kpi_assign:
+            # lọc data cho màn Phân bổ chỉ tiêu cá nhân và giao việc chi tiết
+            domain.extend([('org_level', '>=', 3)])
         offset = limit * (page - 1)
 
         data = []

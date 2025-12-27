@@ -69,7 +69,7 @@ export default function KPIEvaluation() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá KPI CBNV', path: PATH_ROUTE.kpiEvaluation },
             ])
         );

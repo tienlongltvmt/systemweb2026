@@ -96,6 +96,7 @@ export default function RequestAssignList() {
         yearly_period_year: null,
     });
     const [existingObjectiveData, setExistingObjectiveData] = useState(null);
+    const [upgradeItemsData, setUpgradeItemsData] = useState(null);
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
 
@@ -109,7 +110,7 @@ export default function RequestAssignList() {
         setOpenSelectYearModal(false);
     };
 
-    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = []) => {
+    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
         const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
@@ -152,7 +153,7 @@ export default function RequestAssignList() {
                     if (result?.RESULT === 'SUCCESS') {
                         history.push({
                             pathname: `${PATH_ROUTE.createRequestAssign}/${result?.DATA?.record.id}`,
-                            search: '?mode=edit',
+                            search: `?mode=edit${isUpgrade && upgradeItems ? '&isUpgrade=true' : ''}`,
                             state: {
                                 componentType: COMPONENT_TYPE.EDIT,
                                 departmentInfo: {
@@ -163,6 +164,7 @@ export default function RequestAssignList() {
                                 },
                                 kpi_plan_id: result?.DATA?.record.kpi_plan_id,
                                 kpi_employee_id: result?.DATA?.record.kpi_employee_id,
+                                upgradeItemsData: (isUpgrade && upgradeItems) ? upgradeItems : null,
                             },
                         });
                     }
@@ -236,6 +238,7 @@ export default function RequestAssignList() {
                     break;
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
+                    setUpgradeItemsData(responseData.current_version_data?.items || null);
                     setOpenConfirmModal2(true);
                     setParamUrlEdit({
                         monthly_period_id,
@@ -331,6 +334,23 @@ export default function RequestAssignList() {
     };
 
     const handleOpenConfirm2 = () => {
+        const itemList = upgradeItemsData?.map((item) => {
+            return {
+                item_id: item?.id,
+                kpi_id: item?.kpi_id?.id,
+                report_period_id: item?.report_period_id?.id,
+                objective_month_item_id: item?.objective_month_item_id?.id,
+                request_id: item?.request_id?.id
+            };
+        }) || [];
+
+        const userList = upgradeItemsData?.map((item) => {
+            return {
+                request_id: item?.request_id?.id,
+                user_id: item?.request_id?.user_id?.id
+            };
+        }) || [];
+
         const paramData = {
             monthly_period_id: paramUrlEdit.monthly_period_id,
             yearly_period_id: paramUrlEdit.yearly_period_id,
@@ -343,7 +363,7 @@ export default function RequestAssignList() {
             kpi_plan_id: paramUrlEdit.kpi_plan_id,
             kpi_employee_id: paramUrlEdit.kpi_employee_id,
         };
-        handleCreate(paramData, true, existingObjectiveData?.version);
+        handleCreate(paramData, true, existingObjectiveData?.version, itemList, userList, upgradeItemsData);
     };
 
     const handleClickEdit = (event) => {
@@ -892,6 +912,7 @@ export default function RequestAssignList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 isHasCheckbox={false}
                 selected={selected}

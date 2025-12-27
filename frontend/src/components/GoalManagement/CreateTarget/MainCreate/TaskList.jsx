@@ -61,34 +61,79 @@ const TaskList = ({
         previousRecordIdRef.current = parentRecordId;
     }, [parentRecordId]);
 
+    // Filter categories: chỉ hiển thị category có type_data (có con) hoặc category không có con
+    // Nếu search không có kết quả, filteredCategories sẽ rỗng
+    const filteredCategories = React.useMemo(() => {
+        if (!dataSrc || !Array.isArray(dataSrc) || dataSrc.length === 0) {
+            return [];
+        }
+        
+        return dataSrc.filter(category => {
+            // Hiển thị nếu có type_data và có ít nhất 1 item
+            if (category.type_data && Array.isArray(category.type_data) && category.type_data.length > 0) {
+                return true;
+            }
+            // Hoặc category không có con (category chính nó là item) - chỉ khi có id và name
+            if ((!category.type_data || category.type_data.length === 0) && category.id && category.name) {
+                return true;
+            }
+            return false;
+        });
+    }, [dataSrc]);
+
+    // Clear selection khi không có kết quả search
+    useEffect(() => {
+        // Nếu không có category nào hợp lệ, clear selection
+        if (filteredCategories.length === 0) {
+            if (activeSubItem || activeParentItem) {
+                console.log('[TaskList] No search results, clearing selection');
+                setActiveSubItem(null);
+                setActiveParentItem(null);
+            }
+            // Reset flag để cho phép auto-select lại khi có kết quả mới
+            if (hasAutoSelectedRef.current[parentRecordId]) {
+                delete hasAutoSelectedRef.current[parentRecordId];
+            }
+        }
+    }, [filteredCategories, activeSubItem, activeParentItem, parentRecordId]);
+
     // Auto-select CHA đầu tiên + CON đầu tiên CHỈ 1 LẦN cho mỗi parentRecordId
     useEffect(() => {
         // CHỈ auto-select khi:
-        // 1. Có dataSrc
+        // 1. Có filtered categories và có ít nhất 1 category có type_data
         // 2. KHÔNG có selectedSubItemId (không phải restore)
         // 3. Chưa auto-select cho parentRecordId này
         // 4. activeSubItem chưa được set
-        if (dataSrc?.length > 0 && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeSubItem) {
-            const firstCategory = dataSrc[0];
-            
-            // Mở rộng category đầu tiên (ADD vào mảng, không replace)
-            setExpandedCategories(prev => 
-                prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
+        const hasValidData = filteredCategories.length > 0 && filteredCategories.some(category => 
+            category.type_data && category.type_data.length > 0
+        );
+        
+        if (hasValidData && !selectedSubItemId && !hasAutoSelectedRef.current[parentRecordId] && !activeSubItem) {
+            // Tìm category đầu tiên có type_data
+            const firstCategory = filteredCategories.find(category => 
+                category.type_data && category.type_data.length > 0
             );
             
-            // Lấy subItem đầu tiên từ type_data
-            const firstSubItem = firstCategory.type_data?.[0];
-            if (firstSubItem) {
-                console.log('[TaskList] Auto-selecting first parent + child:', firstCategory.id, firstSubItem.id);
-                setActiveParentItem(firstCategory.id);
-                setActiveSubItem(firstSubItem.id);
-                onSubItemClick?.(firstSubItem.id, firstSubItem);
+            if (firstCategory) {
+                // Mở rộng category đầu tiên (ADD vào mảng, không replace)
+                setExpandedCategories(prev => 
+                    prev.includes(firstCategory.id) ? prev : [...prev, firstCategory.id]
+                );
                 
-                // Đánh dấu đã auto-select
-                hasAutoSelectedRef.current[parentRecordId] = true;
+                // Lấy subItem đầu tiên từ type_data
+                const firstSubItem = firstCategory.type_data?.[0];
+                if (firstSubItem) {
+                    console.log('[TaskList] Auto-selecting first parent + child:', firstCategory.id, firstSubItem.id);
+                    setActiveParentItem(firstCategory.id);
+                    setActiveSubItem(firstSubItem.id);
+                    onSubItemClick?.(firstSubItem.id, firstSubItem);
+                    
+                    // Đánh dấu đã auto-select
+                    hasAutoSelectedRef.current[parentRecordId] = true;
+                }
             }
         }
-    }, [dataSrc, parentRecordId, selectedSubItemId, activeSubItem]);
+    }, [filteredCategories, parentRecordId, selectedSubItemId, activeSubItem]);
 
     // Restore selection khi có selectedSubItemId (back từ màn view)
     useEffect(() => {
@@ -167,8 +212,8 @@ const TaskList = ({
                 overflowY: 'auto',
             }}
         >
-            {dataSrc?.length > 0 &&
-                dataSrc.map((category) => (
+            {filteredCategories.length > 0 ? (
+                filteredCategories.map((category) => (
                     <Box key={category.id}>
                         {/* Category Header - Chức năng nhiệm vụ CHA */}
                         <Box 
@@ -188,9 +233,9 @@ const TaskList = ({
                                 className={`expand-icon ${expandedCategories.includes(category.id) ? 'expanded' : ''}`}
                             >
                                 {expandedCategories.includes(category.id) ? (
-                                    <img src={icons?.ArrowDownBlack} alt='arrow down' />
+                                    <img src={icons?.ArrowDownBlack} alt='arrow down' style={{width: 24, height: 24, transform: 'translateY(3px)'}}/>
                                 ) : (
-                                    <img src={icons?.altArrowRight} alt='arrow right' />
+                                    <img src={icons?.altArrowRight} alt='arrow right' style={{width: 24, height: 24, transform: 'translateY(3px)'}}/>
                                 )}
                             </Typography>
                         </Box>
@@ -211,7 +256,7 @@ const TaskList = ({
                                             className={`sub-item ${isActive ? 'active' : ''}`}
                                             onClick={() => handleSubItemClick(subItem.id, subItem)}
                                         >
-                                            <Box display='flex' alignItems='center' justifyContent='space-between' flex={1}>
+                                            <Box display='flex' alignItems='center' justifyContent='space-between' style={{gap: '5px'}} className='wrap-sub-item'>
                                                 <Typography className='sub-item-title'>
                                                     {subItem.code ? `[${subItem.code}] ${subItem.name}` : subItem.name}
                                                 </Typography>
@@ -226,7 +271,23 @@ const TaskList = ({
                             </Collapse>
                         )}
                     </Box>
-                ))}
+                ))
+            ) : (
+                <Box
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        padding: '40px 20px',
+                        color: '#677383',
+                        fontSize: '14px',
+                    }}
+                >
+                    <Typography style={{ color: '#677383', fontSize: '14px' }}>
+                        Không có kết quả phù hợp
+                    </Typography>
+                </Box>
+            )}
         </Box>
     );
 };

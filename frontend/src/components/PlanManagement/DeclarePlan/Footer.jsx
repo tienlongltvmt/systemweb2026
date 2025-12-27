@@ -24,7 +24,8 @@ const FooterCpn = ({
     isPreviewMode,
     onTogglePreview,
     handleSubmitForApproval,
-    hasAnyWork
+    hasAnyWork,
+    backUrl
 }) => {
     const {
         formState: { errors },
@@ -42,9 +43,15 @@ const FooterCpn = ({
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const handleClose = () => {
-        history.push({
-            pathname: `${PATH_ROUTE.planConfig}`,
-        });
+        // Nếu có backUrl từ màn chi tiết công việc thì quay lại đó
+        if (backUrl) {
+            history.push(backUrl);
+        } else {
+            // Giữ nguyên logic cũ
+            history.push({
+                pathname: `${PATH_ROUTE.planConfig}`,
+            });
+        }
     };
     
     const onChangeCheckbox = () => {
@@ -266,7 +273,14 @@ const FooterCpn = ({
                             height: 'auto',
                         }}
                         onClick={() => {
-                            onTogglePreview && onTogglePreview();
+                            // Nếu đang ở preview mode và click "Đóng xem tổng quan", check backUrl
+                            if (isPreviewMode && backUrl) {
+                                // Quay lại màn chi tiết công việc
+                                history.push(backUrl);
+                            } else {
+                                // Toggle preview mode bình thường
+                                onTogglePreview && onTogglePreview();
+                            }
                         }}
                         title={isPreviewMode ? 'Đóng xem tổng quan' : 'Xem tổng quan'}
                     />

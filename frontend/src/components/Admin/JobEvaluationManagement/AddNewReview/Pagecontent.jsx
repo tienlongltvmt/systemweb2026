@@ -61,7 +61,7 @@ export default function Pagecontent(props) {
     const treeData = [
         {
             id: 1,
-            name: 'Golive hệ sinh thái SUPPER APP EWH',
+            name: 'Golive hệ sinh thái SUPPER APP EWG',
             children: [
                 {
                     id: 1,

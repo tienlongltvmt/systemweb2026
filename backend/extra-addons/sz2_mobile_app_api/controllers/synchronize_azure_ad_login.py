@@ -176,9 +176,21 @@ class AzureADRestAPI(http.Controller):
                     res['name'] = user.name
                     res['login'] = user.login
                     res['uid'] = user_id
-                    res['email'] = email
+                    res['email'] = user.email
                     res['current_language'] = user.current_language or None
                     res['department_id'] = user.current_department_id.id or ''
+                    res['department_org_level'] = user.current_department_id.org_level
+                    res['department_code'] = user.current_department_id.code
+                    res['parent_department'] = {
+                        "id": user.current_department_id.parent_id.id or 0,
+                        "name": user.current_department_id.parent_id.name or '',
+                        "code": user.current_department_id.parent_id.code or ''
+                    }
+                    res['employee_id'] = {
+                        'id': user.employee_id.id or 0,
+                        'name': user.employee_id.name or '',
+                        'code': user.employee_id.barcode or '',
+                    }
                     res['department_name'] = user.current_department_id.name or ''
                     res['service_id'] = user.current_department_id.service_ids[
                         0].id if user.current_department_id.service_ids else ''
@@ -220,9 +232,22 @@ class AzureADRestAPI(http.Controller):
                     res['name'] = user.name
                     res['login'] = user.login
                     res['uid'] = user.id
-                    res['email'] = email
+                    res['email'] = user.email
                     res['current_language'] = user.current_language or None
                     res['department_id'] = user.current_department_id.id or ''
+                    res['employee_id'] = {
+                        'id': user.employee_id.id or 0,
+                        'name': user.employee_id.name or '',
+                        'code': user.employee_id.barcode or '',
+                    }
+                    res[
+                        'department_org_level'] = user.current_department_id.org_level
+                    res['department_code'] = user.current_department_id.code
+                    res['parent_department'] = {
+                        "id": user.current_department_id.parent_id.id or 0,
+                        "name": user.current_department_id.parent_id.name or '',
+                        "code": user.current_department_id.parent_id.code or ''
+                    }
                     res['department_name'] = user.current_department_id.name or ''
                     res['service_id'] = user.current_department_id.service_ids[
                         0].id if user.current_department_id.service_ids else ''

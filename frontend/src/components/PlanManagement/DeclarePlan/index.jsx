@@ -69,7 +69,10 @@ export default function DeclarePlan() {
         departmentCode: queryParams.get('department_code') || '',
         planTime: decodeURIComponent(queryParams.get('plan_time') || ''),
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
+        monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        upgrade: queryParams.get('upgrade') === 'true',
+        objectiveMonthMainId: queryParams.get('objective_month_main_id') || '',
     };
     
     // Lấy jobId và targetId từ URL query params (để tự động kéo job sang Mainleft)
@@ -647,43 +650,81 @@ export default function DeclarePlan() {
             // Case: Không có id nhưng có query params → Call API check_create
             getWorkList('');
             
-            (async () => {
-                try {
-                    // Call API check_create
-                    const response = await checkCreatePlanApi({
-                        login: userInfo?.login,
-                        params: {
-                            department_id: Number(queryParamsData.departmentId),
-                            monthly_period_id: Number(queryParamsData.monthlyPeriodId),
+            // Kiểm tra xem có objectives_data từ location.state (trường hợp upgrade)
+            const objectivesDataFromState = location?.state?.objectives_data;
+            const isUpgrade = queryParamsData.upgrade || location?.state?.upgrade;
+            
+            if (isUpgrade && objectivesDataFromState && Array.isArray(objectivesDataFromState)) {
+                // Case: Upgrade với objectives_data từ state → Set trực tiếp không cần call API
+                setPlanDataFromQuery({
+                    objectives_data: objectivesDataFromState,
+                    objective_month_main_id: queryParamsData.objectiveMonthMainId 
+                        ? { id: Number(queryParamsData.objectiveMonthMainId) }
+                        : null,
+                });
+                setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
+            } else {
+                // Case: Tạo mới bình thường hoặc upgrade nhưng chưa có objectives_data → Call API check_create
+                (async () => {
+                    try {
+                        // Call API check_create
+                        const response = await checkCreatePlanApi({
+                            login: userInfo?.login,
+                            params: {
+                                department_id: Number(queryParamsData.departmentId),
+                                monthly_period_id: Number(queryParamsData.monthlyPeriodId),
+                            }
+                        });
+            
+                        const result = response?.data?.result;
+                        if (result?.RESULT === 'SUCCESS' && result?.DATA) {
+                            const apiData = result.DATA;
+                            
+                            // Nếu có upgrade=true và có lastest_division_objective_data → Lấy objectives_data từ đó
+                            if (isUpgrade && apiData?.lastest_division_objective_data) {
+                                const lastestData = apiData.lastest_division_objective_data;
+                                if (lastestData.objectives_data && Array.isArray(lastestData.objectives_data)) {
+                                    // Set planDataFromQuery với objectives_data từ lastest_division_objective_data
+                                    setPlanDataFromQuery({
+                                        ...apiData,
+                                        objectives_data: lastestData.objectives_data,
+                                        objective_month_main_id: lastestData.objective_month_main_id 
+                                            ? { id: lastestData.objective_month_main_id }
+                                            : null,
+                                    });
+                                } else {
+                                    // Không có objectives_data trong lastest_division_objective_data → dùng data mặc định
+                                    setPlanDataFromQuery(apiData);
+                                }
+                            } else {
+                                // Không phải upgrade hoặc không có lastest_division_objective_data → dùng data mặc định
+                                setPlanDataFromQuery(apiData);
+                            }
+                            
+                            // Trong CREATE mode, luôn hiển thị ListWork (bên phải)
+                            setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
                         }
-                    });
-        
-                    const result = response?.data?.result;
-                    if (result?.RESULT === 'SUCCESS' && result?.DATA) {
-                        setPlanDataFromQuery(result.DATA);
-                        // Trong CREATE mode, luôn hiển thị ListWork (bên phải)
-                        setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
-                    }
 
-                    // Call API để lấy monthly_period detail
-                    const periodResponse = await getMonthlyPeriodListApi({
-                        login: userInfo?.login,
-                    });
+                        // Call API để lấy monthly_period detail
+                        const periodResponse = await getMonthlyPeriodListApi({
+                            login: userInfo?.login,
+                        });
 
-                    const periodResult = periodResponse?.data?.result;
-                    if (periodResult?.RESULT === 'SUCCESS' && periodResult?.DATA?.data) {
-                        // Tìm period theo ID từ query params
-                        const period = periodResult.DATA.data.find(
-                            p => p.id === Number(queryParamsData.monthlyPeriodId)
-                        );
-                        if (period) {
-                            setMonthlyPeriodDetail(period);
+                        const periodResult = periodResponse?.data?.result;
+                        if (periodResult?.RESULT === 'SUCCESS' && periodResult?.DATA?.data) {
+                            // Tìm period theo ID từ query params
+                            const period = periodResult.DATA.data.find(
+                                p => p.id === Number(queryParamsData.monthlyPeriodId)
+                            );
+                            if (period) {
+                                setMonthlyPeriodDetail(period);
+                            }
                         }
+                    } catch (error) {
+                        console.error('Error checking existing plan:', error);
                     }
-                } catch (error) {
-                    console.error('Error checking existing plan:', error);
-                }
-            })();
+                })();
+            }
         }
 
     }, [id]);
@@ -1367,16 +1408,52 @@ export default function DeclarePlan() {
                 const isCreateMode = !id;
                 const treatAsFromDraft = isFromDraft || isCreateMode;
                 
-                // Check trước xem parent có hết children không (để xóa cả parent ID)
-                let shouldDeleteParent = false;
-                if (parentRequestInMonth && treatAsFromDraft) {
-                    const parent = currentMonthRequests.find(r => r.id === parentRequestInMonth.id);
-                    if (parent && parent.children) {
-                        // Nếu sau khi xóa child này, parent không còn children → mark để xóa parent ID
-                        const remainingChildren = parent.children.filter(c => c.id !== request.id);
-                        shouldDeleteParent = remainingChildren.length === 0;
+                // Helper: Kiểm tra parent có hết children không (trong cả draftRequests và treeData)
+                const checkParentHasNoChildren = (parentId, monthId, excludeChildId) => {
+                    // Kiểm tra trong draftRequests
+                    const monthRequests = draftRequests[monthId] || [];
+                    const parentInDraft = monthRequests.find(r => r.id === parentId);
+                    if (parentInDraft && parentInDraft.children) {
+                        const remainingInDraft = parentInDraft.children.filter(
+                            c => c.id !== excludeChildId
+                        );
+                        if (remainingInDraft.length > 0) {
+                            return false; // Còn children trong draft
+                        }
                     }
-                }
+                    
+                    // Kiểm tra trong treeData (mappedTreeData)
+                    if (mappedTreeData && Array.isArray(mappedTreeData)) {
+                        for (const category of mappedTreeData) {
+                            const monthItem = category.month_items?.find(m => m.id === monthId);
+                            if (monthItem) {
+                                const findParent = (requests) => {
+                                    for (const req of requests) {
+                                        if (req.id === parentId) return req;
+                                        if (req.children) {
+                                            const found = findParent(req.children);
+                                            if (found) return found;
+                                        }
+                                    }
+                                    return null;
+                                };
+                                const parent = findParent(monthItem.requests || []);
+                                if (parent && parent.children) {
+                                    // Kiểm tra số children còn lại sau khi xóa child này
+                                    const remainingChildren = parent.children.filter(
+                                        c => c.id !== excludeChildId && !removedFromMainleft.has(`${monthId}:${c.id}`)
+                                    );
+                                    if (remainingChildren.length > 0) {
+                                        return false; // Còn children trong treeData
+                                    }
+                                }
+                                break;
+                            }
+                        }
+                    }
+                    
+                    return true; // Không còn children
+                };
 
                 // Bước 1: Xử lý theo loại item
                 if (isFromDraft) {
@@ -1399,10 +1476,10 @@ export default function DeclarePlan() {
                             }
                             return r;
                         }).filter(r => {
-                            // Nếu parent không còn children → xóa parent khỏi Mainleft
-                            if (r.id === parentRequestInMonth.id &&
-                                (!r.children || r.children.length === 0)) {
-                                return false;
+                            // Chỉ xóa parent khỏi draftRequests nếu parent không còn children ở CẢ draftRequests VÀ treeData
+                            if (r.id === parentRequestInMonth.id) {
+                                const hasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
+                                return !hasNoChildren; // Giữ parent nếu còn children, xóa nếu hết children
                             }
                             return true;
                         });
@@ -1429,50 +1506,8 @@ export default function DeclarePlan() {
                             // Kéo child: chỉ thêm child ID với format "sourceMonthId:requestId"
                             newSet.add(`${sourceMonthId}:${request.id}`);
                             
-                            // Kiểm tra xem parent có hết children không (trong cả draftRequests và treeData)
-                            let parentHasNoChildren = true;
-                            
-                            // Kiểm tra trong draftRequests (sau khi đã xóa child)
-                            const monthRequests = draftRequests[sourceMonthId] || [];
-                            const parentInDraft = monthRequests.find(r => r.id === parentRequestInMonth.id);
-                            if (parentInDraft && parentInDraft.children) {
-                                const remainingInDraft = parentInDraft.children.filter(
-                                    c => c.id !== request.id
-                                );
-                                if (remainingInDraft.length > 0) {
-                                    parentHasNoChildren = false;
-                                }
-                            }
-                            
-                            // Kiểm tra trong treeData (chỉ khi chưa tìm thấy children trong draftRequests)
-                            if (parentHasNoChildren && treeData && Array.isArray(treeData)) {
-                                for (const category of treeData) {
-                                    const monthItem = category.month_items?.find(m => m.id === sourceMonthId);
-                                    if (monthItem) {
-                                        const findParent = (requests) => {
-                                            for (const req of requests) {
-                                                if (req.id === parentRequestInMonth.id) return req;
-                                                if (req.children) {
-                                                    const found = findParent(req.children);
-                                                    if (found) return found;
-                                                }
-                                            }
-                                            return null;
-                                        };
-                                        const parent = findParent(monthItem.requests || []);
-                                        if (parent && parent.children) {
-                                            // Kiểm tra số children còn lại sau khi xóa child này
-                                            const remainingChildren = parent.children.filter(
-                                                c => c.id !== request.id
-                                            );
-                                            if (remainingChildren.length > 0) {
-                                                parentHasNoChildren = false;
-                                            }
-                                        }
-                                        break;
-                                    }
-                                }
-                            }
+                            // Kiểm tra xem parent có hết children không
+                            const parentHasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                             
                             // Nếu parent hết children ở cả 2 nơi → thêm parent ID để ẩn parent
                             if (parentHasNoChildren) {
@@ -1503,50 +1538,8 @@ export default function DeclarePlan() {
                             // Kéo child từ API → chỉ thêm child ID
                             newSet.add(`${sourceMonthId}:${request.id}`);
                             
-                            // Kiểm tra xem parent có hết children không (trong cả draftRequests và treeData)
-                            let parentHasNoChildren = true;
-                            
-                            // Kiểm tra trong draftRequests
-                            const monthRequests = draftRequests[sourceMonthId] || [];
-                            const parentInDraft = monthRequests.find(r => r.id === parentRequestInMonth.id);
-                            if (parentInDraft && parentInDraft.children) {
-                                const remainingInDraft = parentInDraft.children.filter(
-                                    c => c.id !== request.id
-                                );
-                                if (remainingInDraft.length > 0) {
-                                    parentHasNoChildren = false;
-                                }
-                            }
-                            
-                            // Kiểm tra trong treeData (chỉ khi chưa tìm thấy children trong draftRequests)
-                            if (parentHasNoChildren && treeData && Array.isArray(treeData)) {
-                                for (const category of treeData) {
-                                    const monthItem = category.month_items?.find(m => m.id === sourceMonthId);
-                                    if (monthItem) {
-                                        const findParent = (requests) => {
-                                            for (const req of requests) {
-                                                if (req.id === parentRequestInMonth.id) return req;
-                                                if (req.children) {
-                                                    const found = findParent(req.children);
-                                                    if (found) return found;
-                                                }
-                                            }
-                                            return null;
-                                        };
-                                        const parent = findParent(monthItem.requests || []);
-                                        if (parent && parent.children) {
-                                            // Kiểm tra số children còn lại sau khi xóa child này
-                                            const remainingChildren = parent.children.filter(
-                                                c => c.id !== request.id
-                                            );
-                                            if (remainingChildren.length > 0) {
-                                                parentHasNoChildren = false;
-                                            }
-                                        }
-                                        break;
-                                    }
-                                }
-                            }
+                            // Kiểm tra xem parent có hết children không
+                            const parentHasNoChildren = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                             
                             // Nếu parent hết children ở cả 2 nơi → thêm parent ID để ẩn parent
                             if (parentHasNoChildren) {
@@ -1570,6 +1563,8 @@ export default function DeclarePlan() {
                 if (parentRequestInMonth) {
                     // Kéo child: chỉ xóa child ID
                     allIds = [request.id];
+                    // Kiểm tra xem parent có hết children không
+                    const shouldDeleteParent = checkParentHasNoChildren(parentRequestInMonth.id, sourceMonthId, request.id);
                     if (shouldDeleteParent) {
                         allIds.push(parentRequestInMonth.id);
                     }
@@ -2243,6 +2238,8 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         }
         setComponentTypeNew(COMPONENT_TYPE.EDIT);
+        // Reset hasManualDragAction vì data đã được refresh từ API
+        setHasManualDragAction(false);
     };
 
     const handleAfterSave = () => {
@@ -2674,11 +2671,12 @@ export default function DeclarePlan() {
         let autoCode = '';
         let autoName = '';
         
-        if (!id && queryParamsData.planTime && queryParamsData.monthlyPeriodId) {
+        // Logic tạo code/version cho CREATE mode (không có id)
+        if (!id) {
             // Extract năm từ plan_time hoặc yearly_period_name
-            // plan_time có thể là: "Tháng 11" hoặc "11/Năm 2027" hoặc "11/2027"
-            // yearly_period_name có thể là: "Năm 2027" hoặc "2027"
-            const planTime = queryParamsData.planTime;
+            // plan_time có thể là: "Tháng 11" hoặc "11/Năm 2027" hoặc "11/2027" hoặc "Quý 1"
+            // yearly_period_name có thể là: "Năm 2027" hoặc "2027" hoặc "Kỳ năm 2030"
+            const planTime = queryParamsData.planTime || '';
             let year = '';
             
             // Tìm 4 số liên tiếp đại diện cho năm trong plan_time
@@ -2694,21 +2692,43 @@ export default function DeclarePlan() {
                 }
             }
             
-            // Lấy 2 số cuối của monthly_period_id
-            const periodId = Number(queryParamsData.monthlyPeriodId);
-            const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+            // Lấy 2 số cuối của monthly_period_id.code (không phải id)
+            // Ưu tiên lấy từ detailData, fallback về queryParamsData, planDataFromQuery, cuối cùng là monthlyPeriodDetail
+            let monthlyPeriodCode = '';
+            if (detailData?.monthly_period_id?.code) {
+                monthlyPeriodCode = detailData.monthly_period_id.code;
+            } else if (queryParamsData.monthlyPeriodCode) {
+                monthlyPeriodCode = queryParamsData.monthlyPeriodCode;
+            } else if (planDataFromQuery?.lastest_version_detail?.monthly_period_id?.code) {
+                monthlyPeriodCode = planDataFromQuery.lastest_version_detail.monthly_period_id.code;
+            } else if (monthlyPeriodDetail?.code) {
+                monthlyPeriodCode = monthlyPeriodDetail.code;
+            }
             
-            // Format version: KH.[2_số_cuối_monthly_period_id][năm].01
-            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+            // Lấy 2 số cuối của code
+            // Nếu không có monthlyPeriodCode, thử dùng monthlyPeriodId làm fallback (format: pad 2 chữ số)
+            let last2Digits = '';
+            if (monthlyPeriodCode) {
+                last2Digits = monthlyPeriodCode.slice(-2).padStart(2, '0');
+            } else if (queryParamsData.monthlyPeriodId) {
+                // Fallback: dùng monthlyPeriodId nếu không có code
+                const periodIdStr = String(queryParamsData.monthlyPeriodId);
+                last2Digits = periodIdStr.slice(-2).padStart(2, '0');
+            }
+            
+            // Format version: KH.[2_số_cuối_monthly_period_code][năm].01
+            // Ví dụ: monthly_period_code có 2 số cuối là "57", year=2027 → KH.572027.01
             if (year && last2Digits) {
                 autoVersion = `KH.${last2Digits}${year}.01`;
             }
             
-            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_id].01
-            // Ví dụ: department_code="CNTT", monthly_period_id=1, plan_time="01/Năm 2025" → KH.CNTT.202501.01
-            const departmentCode = queryParamsData.departmentCode || '';
+            // Format code: KH.[department_code].[năm][2_số_cuối_monthly_period_code].00
+            // Ví dụ: department_code="CNTT", monthly_period_code có 2 số cuối là "01", year=2025 → KH.CNTT.202501.00
+            const departmentCode = detailData?.department_id?.code 
+                || queryParamsData.departmentCode 
+                || '';
             if (departmentCode && year && last2Digits) {
-                autoCode = `KH.${departmentCode}.${year}${last2Digits}.01`;
+                autoCode = `KH.${departmentCode}.${year}${last2Digits}.00`;
             }
             
             // Tạo name theo format: "Kế hoạch" + tên đơn vị + "kỳ kế hoạch/Kỳ năm"
@@ -2730,15 +2750,34 @@ export default function DeclarePlan() {
         /**
          * LOGIC TẠO CODE (theo thứ tự ưu tiên):
          * 1. detailData?.code - Nếu đang EDIT mode và có data từ API
-         * 2. autoCode - Tạo tự động nếu có đủ: planTime + monthlyPeriodId + departmentCode + year
-         *    Format: KH.{departmentCode}.{year}{last2Digits}.01
-         *    VD: KH.CNTT.202501.01
-         * 3. autoVersion - Tạo tự động nếu có: planTime + monthlyPeriodId + year
-         *    Format: KH.{last2Digits}{year}.01
-         *    VD: KH.572027.01
-         * 4. Fallback: null/undefined nếu không có gì (không tự gán giá trị mặc định)
+         * 2. Tăng code từ version cũ (nếu có) theo pattern: KH.xxx.00 -> KH.xxx.01 -> KH.xxx.02
+         *    - Lấy từ planDataFromQuery?.lastest_version_detail?.code
+         * 3. autoCode - Tạo tự động nếu có đủ: planTime + monthlyPeriodCode + departmentCode + year
+         * 4. autoVersion - Fallback cuối cùng
+         * 5. null/undefined nếu không có gì
          */
-        let finalCode = detailData?.code || autoCode || autoVersion || null;
+        const incrementCode = (code) => {
+            if (!code) return code;
+            const match = code.match(/^(.*\.)(\d+)$/);
+            if (!match) return code;
+            const prefix = match[1];
+            const num = match[2];
+            const next = String(Number(num) + 1).padStart(num.length, '0');
+            return `${prefix}${next}`;
+        };
+
+        let finalCode = detailData?.code || null;
+
+        if (!finalCode) {
+            const oldCode = planDataFromQuery?.lastest_version_detail?.code || '';
+            if (oldCode) {
+                finalCode = incrementCode(oldCode);
+            }
+        }
+
+        if (!finalCode) {
+            finalCode = autoCode || autoVersion || null;
+        }
         
         /**
          * LOGIC TẠO NAME (theo thứ tự ưu tiên):
@@ -3105,6 +3144,7 @@ export default function DeclarePlan() {
                         onTogglePreview={() => setIsPreviewMode(!isPreviewMode)}
                         handleSubmitForApproval={handleSubmitForApproval}
                         hasAnyWork={hasAnyWork}
+                        backUrl={location?.state?.backUrl}
                     />
                 </Box>
             </Box>

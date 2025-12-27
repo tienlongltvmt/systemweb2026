@@ -137,8 +137,11 @@
             grid-template-columns: repeat(12, 178px);
             height: 100%;
             .month-item {
-                padding: 0 12px;
+                padding: 12px;
                 border-radius: 8px;
+                &.past-month {
+                    background: #F6F6F6;
+                }
                 &:not(:last-child) {
                     border-right: 1px solid #ddd;
                 }

@@ -14,8 +14,10 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { useForm } from 'react-hook-form';
 import CustomizedTabs from '@commons/Tabs';
-import AutoSelect from '@commons/AutoSelect';
+import CheckListField from '@newCommon/CheckListField';
 import { commonApi } from '@services/apis/common';
+import MainLayout from '@commons/MainLayout';
+import * as settingCommonAction from "@services/actions/settingCommon";
 
 const NotificationComponent = (props) => {
     const {
@@ -49,7 +51,7 @@ const NotificationComponent = (props) => {
     const [listNotification, setListNotification] = useState([]);
     const [totalRecorddataListNoti, setTotalRecorddataListNoti] = useState(0);
     const [isLoadingListNotification, setIsLoadingListNotification] = useState(false);
-    const [limit, setLimit] = React.useState(10);
+    const [limit, setLimit] = React.useState(20);
     const [page, setPage] = React.useState(1);
 
     const params = {
@@ -64,6 +66,21 @@ const NotificationComponent = (props) => {
             },
         },
     };
+
+    // Breadcrumb
+    useEffect(() => {
+        let label = "Thông báo";
+
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: "EWG", path: "/home-page" },
+                { label: label, path: '' },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
 
     const getData = () => {
         setIsLoadingListNotification(true);
@@ -152,66 +169,41 @@ const NotificationComponent = (props) => {
     };
 
     return (
-        <Box bgcolor='#FFFFFF' style={{ width: '100%', marginTop: 65 }}>
-            <Box className={classes.titlePage} ml={1}>
-                Thông báo
-            </Box>
-            <Grid container className={classes.container}>
-                <Box width={220}>
-                    <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-                        <Typography style={{ fontSize: 14, color: '#343434', fontWeight: 400 }}>
-                            Ứng dụng
-                        </Typography>
-                        <AutoSelect
-                            dataOption={listApplication}
-                            listSelected={selectedApp}
-                            setListSelected={setSelectedApp}
-                            placeholder='Chọn ứng dụng'
-                            handleChangeSearch={(content) => {}}
-                        />
-                    </div>
-                    {/* <SelectFieldSearch
-                            name='app'
-                            error=''
-                            control={control}
-                            label='Ứng dụng'
-                            placeholder='Chọn ứng dụng'
-                            value={setSelectedApp}
-                            setValue={selectedApp}
-                            dataOption={[]}
-                        /> */}
+        <MainLayout showFooter>
+            <Box style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 16,
+                marginBottom: 24
+            }}>
+                <Box width={250}>
+                    <CheckListField
+                        options={listApplication}
+                        value={selectedApp}
+                        onApply={(vals) => setSelectedApp(vals)}
+                        placeholder={'Chọn ứng dụng'}
+                        hasSelectAll={false}
+                        isLoading={false}
+                        label='Ứng dụng'
+                        labelProps={{ marginBottom: 12 }}
+                    />
                 </Box>
-                <Box style={{ paddingTop: '20px' }}>
-                    <ButtonContainer
-                        onClick={handSearch}
-                        style={{
-                            backgroundColor: 'rgb(247, 194, 69)',
-                            width: 150,
-                            color: 'rgb(255, 255, 255)',
-                            fontWeight: 500,
-                            fontSize: '14px',
-                        }}
-                        title='Tìm kiếm'
-                    ></ButtonContainer>
-                </Box>
-            </Grid>
-            <Box bgcolor='#FFFFFF' mb={1} ml={1}>
-                <CustomizedTabs
-                    labels={labels}
-                    valueTab={valueTab ?? 0}
-                    setValueTab={setValueTab}
+
+                <ButtonContainer
+                    onClick={handSearch}
+                    styleTitle={{fontWeight: 500, fontSize: '16px', color: '#fff'}}
+                    style={{ backgroundColor: '#005FAF',  borderRadius: '50px', padding: '10px 24px', height: 'auto', alignSelf: 'end'}}
+                    title='Tìm kiếm'
                 />
             </Box>
-            <Box
-                overflow='auto'
-                height={
-                    listNotification &&
-                    Array.isArray(listNotification) &&
-                    listNotification.length > 0
-                        ? 'calc(100vh - 166px - 130px)'
-                        : 'calc(100vh - 166px - 65px)'
-                }
-            >
+
+            <CustomizedTabs
+                labels={labels}
+                valueTab={valueTab ?? 0}
+                setValueTab={setValueTab}
+            />
+
+            <Box>
                 {isLoadingListNotification ? (
                     <div
                         style={{
@@ -226,12 +218,7 @@ const NotificationComponent = (props) => {
                     </div>
                 ) : (
                     <Box
-                        style={{
-                            overflow: 'auto',
-                            display: 'flex',
-                            flexWrap: 'wrap',
-                            width: '100%',
-                        }}
+                        className={`list-noti ${classes.listNotification}`}
                     >
                         {listNotification &&
                             Array.isArray(listNotification) &&
@@ -239,7 +226,7 @@ const NotificationComponent = (props) => {
                             listNotification.map((item, index) => {
                                 const dateLocal = convertDateStringToLocal(item?.date);
                                 return (
-                                    <Box p={1} width='50%'>
+                                    <Box className='noti-elm'>
                                         <Box
                                             className={classes.itemNotification}
                                             onClick={() => ChangePage(item)}
@@ -248,8 +235,7 @@ const NotificationComponent = (props) => {
                                                 style={{
                                                     display: 'flex',
                                                     justifyContent: 'space-between',
-                                                    paddingLeft: 20,
-                                                    paddingRight: 20,
+                                                    marginBottom: 8,
                                                 }}
                                             >
                                                 <Box
@@ -294,6 +280,7 @@ const NotificationComponent = (props) => {
                     </Box>
                 )}
             </Box>
+
             {listNotification && Array.isArray(listNotification) && listNotification.length > 0 && (
                 <Box height='65px' py={1}>
                     <CustomizePagination
@@ -305,7 +292,7 @@ const NotificationComponent = (props) => {
                     />
                 </Box>
             )}
-        </Box>
+        </MainLayout>
     );
 };
 

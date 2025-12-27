@@ -69,7 +69,7 @@ const DetailUserContact = () => {
         if(dataDetail) {
             // Set breadcrumb for news list page
             dispatch(settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: PATH_ROUTE.homePage },
+                { label: 'EWG', path: PATH_ROUTE.homePage },
                 { label: 'Danh bạ', path: PATH_ROUTE.userContacts },
                 { label: 'Thông tin nhân sự', path: `${PATH_ROUTE.userContacts}/${id}` }
             ]));

@@ -25,7 +25,6 @@ const HeaderDetail = (props) => {
     listActions,
     setTypeDialog,
     setVisibleDialog,
-    handleUpdateProgress
   } = props;
   const typeWorkEnum = {
     task: 'Mã công việc',
@@ -197,14 +196,6 @@ const HeaderDetail = (props) => {
                     {'Luồng xử lý'}
                 </Button>
                 )}
-
-                {/*  */}
-                <Button
-                    variant='outline'
-                    onClick={handleUpdateProgress}
-                >
-                    Cập nhật tiến độ
-                </Button>
             </Box>
         </Grid>
     </Grid>

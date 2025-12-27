@@ -14,6 +14,7 @@ import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
 import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
+import Header from './Header';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -55,7 +56,7 @@ export default function DetailReview() {
     const mode = searchParams.get('mode');
     const isUpgrade = searchParams.get('isUpgrade');
     const requestAssignDetail = useSelector((state) => state.requestAssign?.requestAssignDetail);
-    const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id } = location.state || {};
+    const { componentType, departmentInfo, kpi_plan_id, kpi_employee_id, upgradeItemsData } = location.state || {};
     const [reqAssignData, setReqAssignData] = useState(null);
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
@@ -326,8 +327,10 @@ export default function DetailReview() {
         setRequestList(filtered);
     }, [selectedStaff, fullRequestList]);
 
-    const mergeData = (reqAssignList, reqAssignDetail) => {
-        const itemsToMerge = reqAssignDetail.items || [];
+    const mergeData = (reqAssignList, reqAssignDetail, upgradeItems = null) => {
+        // Chỉ dùng upgradeItems khi có isUpgrade=true trong URL và upgradeItems không null
+        const shouldUseUpgradeItems = isUpgrade === 'true' && upgradeItems;
+        const itemsToMerge = shouldUseUpgradeItems ? upgradeItems : (reqAssignDetail.items || []);
         itemsToMerge.forEach(item => {
             const objMonthItemIdToMatch = item.objective_month_item_id.id;
             const requestIdToMatch = item.request_id.id;
@@ -421,7 +424,7 @@ export default function DetailReview() {
                                     : fallbackEndDate,
                         };
                     });
-                    const mergedData = mergeData(mapData, requestAssignDetail);
+                    const mergedData = mergeData(mapData, requestAssignDetail, (isUpgrade === 'true' ? upgradeItemsData : null));
                     const newExpandedState = {};
                     mergedData.forEach((category) => {
                         newExpandedState[category.obj_month_item_id] = true;
@@ -525,7 +528,7 @@ export default function DetailReview() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'EWH', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
                 { label: 'Giao việc chi tiết' },
             ]),
@@ -561,14 +564,17 @@ export default function DetailReview() {
 
     const handleAddTask = (e, request) => {
         e.stopPropagation();
-        const requestAssignState =
-            {
-                ...state, mode, id,
-                pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
-                taskId: id,
-                backUrl: window.location.pathname + window.location.search,
-                fromDetailReview: true,
-            };
+        
+        const requestAssignState = {
+            ...state, 
+            mode, 
+            id,
+            pageRoot: PAGE_ROOT.REQUEST_ASSIGN,
+            taskId: id,
+            backUrl: window.location.pathname + window.location.search,
+            fromDetailReview: true,
+        };
+        
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
@@ -952,44 +958,7 @@ export default function DetailReview() {
             />
             <Box className="detail-review-wrapper">
                 {/* Header */}
-                <Box style={{ marginBottom: generateClamp(24) }}>
-                    <Box
-                        style={{ display: 'flex', flexDirection: 'column', gap: generateClamp(8) }}
-                    >
-                        <Box
-                            style={{
-                                color: '#151515',
-                                fontSize: generateClamp(24),
-                                fontWeight: '600',
-                            }}
-                        >
-                            {requestAssignDetail?.name}
-                        </Box>
-                        {requestAssignDetail?.state && (() => {
-                            const stateConfig = {
-                                draft: { bg: '#F6F6F6', color: '#758598', label: 'Đang soạn thảo' },
-                                active: { bg: '#C5FFE2', color: '#00882D', label: 'Hiệu lực' },
-                                inactive: { bg: '#FFEDED', color: '#EE0000', label: 'Hết hiệu lực' },
-                            }[requestAssignDetail.state];
-
-                            return stateConfig && (
-                                <Box
-                                    style={{
-                                        padding: `${generateClamp(6)} ${generateClamp(12)}`,
-                                        background: stateConfig.bg,
-                                        borderRadius: '8px',
-                                        display: 'inline-flex',
-                                        alignSelf: 'flex-start',
-                                    }}
-                                >
-                                    <Box style={{ color: stateConfig.color, fontSize: generateClamp(14) }}>
-                                        {stateConfig.label}
-                                    </Box>
-                                </Box>
-                            );
-                        })()}
-                    </Box>
-                </Box>
+                <Header requestAssignDetail={requestAssignDetail} />
 
                 {/* Main Content */}
                 <Box
@@ -1387,7 +1356,7 @@ export default function DetailReview() {
                                     }}
                                 >
                                     <Box style={{ fontSize: generateClamp(14), color: '#151515' }}>
-                                        Tỷ lệ % giao định mức 111
+                                        Tỷ lệ % giao định mức
                                     </Box>
                                     <Box
                                         style={{
@@ -1480,7 +1449,7 @@ export default function DetailReview() {
                                 gap: generateClamp(24),
                             }}
                         >
-                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức 111</Box>
+                            <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
                                 {totalSummaryData.totalPercentage.toFixed(2)}%
                             </Box>

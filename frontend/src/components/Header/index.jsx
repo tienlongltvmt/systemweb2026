@@ -183,7 +183,7 @@ function Header(props) {
         const listPage = ['detail', 'news-detail'];
         const spitPathRoute = location.pathname?.split('/');
         if (!listPage.includes(spitPathRoute[2])) {
-            changeDocumentTitle('MyEWG');
+            changeDocumentTitle('EWG');
         }
     }, [location?.pathname]);
 

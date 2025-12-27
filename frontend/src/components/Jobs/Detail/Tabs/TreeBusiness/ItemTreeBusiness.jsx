@@ -321,19 +321,16 @@ const Item = (props) => {
                             </Typography>
                             {/* SUAP-1069 Tại tab Quá trình xử lý, ẩn trường Định mức thời hạn với những công việc KHÔNG có quy tắc giao việc */}
                             {dataSource?.counter_unit?.id !== 0 && 
-                                <Tooltip
-                                    title={'Định mức thời hạn'}
-                                    arrow
-                                    placement='top-start'
-                                    TransitionComponent={Zoom}
+                                <Box 
+                                    className={classes?.styleSLA} 
+                                    style={{ width: 48 }}
+                                    title="Định mức thời hạn"
                                 >
-                                    <Box className={classes?.styleSLA} style={{ width: 48 }}>
-                                        <img className={classes?.iconClock} src={icons?.iconClock} />
-                                        <Typography className={classes?.txtClockSLA}>
-                                            {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}
-                                        </Typography>
-                                    </Box>
-                                </Tooltip>
+                                    <img className={classes?.iconClock} src={icons?.iconClock} />
+                                    <Typography className={classes?.txtClockSLA}>
+                                        {getPerArtifactTime(item?.bas_limit_time, item?.number_of_artifacts)}111
+                                    </Typography>
+                                </Box>
                             }
                         </Box>
 

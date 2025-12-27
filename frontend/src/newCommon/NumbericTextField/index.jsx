@@ -109,9 +109,14 @@ function NumbericTextField(props) {
             </Box>
 
             {/* Hiển thị lỗi */}
-            <FormHelperText className={classes.textErrorForm} id={idError}>
-                {isError && error?.message}
-            </FormHelperText>
+            {
+                isError && (
+                    <FormHelperText className={classes.textErrorForm} id={idError}>
+                        {error?.message}
+                    </FormHelperText>
+                )
+            }
+           
         </FormControl>
     );
 }

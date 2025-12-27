@@ -4,11 +4,11 @@ import { listDefaultImpact, listDefaultUrgency,
     listDefaultSecurity } from '@constants/defaultValue';
 export const convertData = (data) => {
     const dataClone = {
-        // assign_department_id: _.get(data, 'assign_department_id', false) ? ({
-        //     id: _.get(data, 'assign_department_id', false),
-        //     value: _.get(data, 'assign_department_id', false),
-        //     label:  _.get(data, 'assign_department_name', ''),
-        // }) : false,
+        assign_department_id: _.get(data, 'assign_department_id', false),
+        assign_department_name: _.get(data, 'assign_department_name', ''),
+        assign_department_code: _.get(data, 'assign_department_code', ''),
+        user_id: _.get(data, 'user_id', false),
+        user_name: _.get(data, 'user_name', ''),
         default_impact: listDefaultImpact.find((item) => item.value === _.get(data, 'default_impact', '')), // muc do quan trong
         default_urgency: listDefaultUrgency.find((item) => item.value === _.get(data, 'default_urgency', '')), // muc do uu tien 
         service_id: _.get(data, 'service_id', false) ? ({
@@ -31,11 +31,6 @@ export const convertData = (data) => {
                 name:  _.get(data, 'category_name', ''),
             },
         }) : false, // loai cong viec
-        // user_id: _.get(data, 'user_id', false) ? ({
-        //     id: _.get(data, 'user_id', false),
-        //     value: _.get(data, 'user_id', false),
-        //     label:  _.get(data, 'user_name', ''),
-        // }) : false, // nguoi thuc hien 
         name_request:  `${_.get(data, 'name_request', '')} [sub-task]` , // tieu de
         expect_work_result:  `${_.get(data, 'expect_work_result', '')}` , // ket qua can dat duoc
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Box, Typography, TextField } from '@material-ui/core';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
+import WorkListPopup from '../PopupWorkReportList/WorkListPopup';
 import './styles.scss';
 import Checkbox from '@newCommon/Checkbox';
 
@@ -28,7 +29,8 @@ const PersonalPerformanceReport = ({
     loading = false,
     isFromDetail = false,
     isNewVersion = false,
-    reportState = null
+    reportState = null,
+    reportWorkData = null
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -37,6 +39,8 @@ const PersonalPerformanceReport = ({
         totalActualQuota: 0,
         groups: []
     });
+    const [popupOpen, setPopupOpen] = useState(false);
+    const [popupWorkData, setPopupWorkData] = useState([]);
 
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
@@ -368,7 +372,17 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.value !== null ? row.value : ''}</Typography>;
+                if (isParent) return null;
+                if (row.value === null || row.value === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.value);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                    </Typography>
+                );
             }
         },
         {
@@ -390,7 +404,17 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.progress !== null ? `${row.progress}%` : ''}</Typography>;
+                if (isParent) return null;
+                if (row.progress === null || row.progress === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.progress);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         {
@@ -432,9 +456,17 @@ const PersonalPerformanceReport = ({
                     );
                 }
 
+                const formatActualValue = (val) => {
+                    if (val === null || val === undefined || val === '') return '';
+                    const num = Number(val);
+                    if (isNaN(num)) return val;
+                    const rounded = Math.round(num * 100) / 100;
+                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(2);
+                };
+
                 return (
                     <TextField
-                        value={row.actualValue}
+                        value={formatActualValue(row.actualValue)}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
@@ -468,10 +500,16 @@ const PersonalPerformanceReport = ({
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
-                if (row.completionRate === null || row.completionRate === undefined) return <Typography style={{ fontSize: 14 }}></Typography>;
+                if (row.completionRate === null || row.completionRate === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
                 const num = Number(row.completionRate);
-                const truncated = Math.floor(num * 100) / 100;
-                return <Typography style={{ fontSize: 14 }}>{truncated % 1 === 0 ? truncated : truncated.toFixed(2)}</Typography>;
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                    </Typography>
+                );
             }
         },
         {
@@ -529,6 +567,33 @@ const PersonalPerformanceReport = ({
         children: group.items
     }));
 
+    const handleRowClick = (row) => {
+        if (reportWorkData) {
+            const workData = [];
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                workData.push({
+                                    name: task.code,
+                                    assignee: task.assignee,
+                                    deadline: task.deadline,
+                                    progress: task.progress,
+                                    request_name: task.name,
+                                    requestId: task.requestId || task.id
+                                });
+                            });
+                        }
+                    });
+                }
+            });
+            
+            setPopupWorkData(workData);
+            setPopupOpen(true);
+        }
+    };
+
     const content = (
         <Box className="personal-performance-report">
             {!isEmbedded && (
@@ -553,6 +618,7 @@ const PersonalPerformanceReport = ({
                     hideExpandIcon={true}
                     childrenColumns={columns}
                     disableResize={true}
+                    handleClickRow={handleRowClick}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'
@@ -631,7 +697,17 @@ const PersonalPerformanceReport = ({
         </Box>
     );
 
-    return isEmbedded ? content : <MainLayout showFooter={true}>{content}</MainLayout>;
+    return isEmbedded ? (
+        <>
+            {content}
+            <WorkListPopup 
+                open={popupOpen} 
+                onClose={() => setPopupOpen(false)} 
+                workData={popupWorkData}
+                hideAssigneeColumn={true}
+            />
+        </>
+    ) : <MainLayout showFooter={true}>{content}</MainLayout>;
 };
 
 export default PersonalPerformanceReport;

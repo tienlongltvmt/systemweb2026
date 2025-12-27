@@ -836,30 +836,21 @@ const ShowListTag = (props) => {
                 return (
                     <>
                         {index < 3 && (
-                            <Tooltip
+                            <div
+                                className={classes.userFollower}
+                                style={{ zIndex: 2 + index, right, cursor: 'pointer' }}
+                                onClick={handleShow}
                                 title={
-                                    <ShowToolTipInfo
-                                        name={i.name}
-                                        departmentName={i?.user_department_id?.name}
-                                    />
+                                    `${i.name}${i?.user_department_id?.name ? ` - ${i.user_department_id.name}` : ''}`
                                 }
-                                arrow
-                                placement='top-start'
-                                TransitionComponent={Zoom}
                             >
-                                <div
-                                    className={classes.userFollower}
-                                    style={{ zIndex: 2 + index, right, cursor: 'pointer' }}
-                                    onClick={handleShow}
-                                >
-                                    <img
-                                        src={i?.avatar ? i?.avatar : images?.avatarDefault}
-                                        width={36}
-                                        height={36}
-                                        className={classes.avatarFollower}
-                                    />
-                                </div>
-                            </Tooltip>
+                                <img
+                                    src={i?.avatar ? i?.avatar : images?.avatarDefault}
+                                    width={36}
+                                    height={36}
+                                    className={classes.avatarFollower}
+                                />
+                            </div>
                         )}
                     </>
                 );

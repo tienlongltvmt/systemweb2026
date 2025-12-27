@@ -620,7 +620,7 @@ export default function MainCreate(props) {
                                 pointerEvents: ((filteredObjectiveData?.objective_years?.length === 0 && childData?.length === 0) || !selectedTargetYearId) ? 'none' : 'auto',
                             }}
                         >
-                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px' }}>Kỳ kế hoạch</Typography>
+                            <Typography className='task-title' style={{ color: '#677383', fontWeight: '500', fontSize: '12px', marginBottom: 16 }}>Kỳ kế hoạch</Typography>
                             <Box className='wrap-month'>
                                 {targetMonthList.map((item) => {
                                     const { month, modifyDeadline, description } = item;
@@ -646,7 +646,7 @@ export default function MainCreate(props) {
                                     const hasYearlyObjectives = (objectiveData?.objective_years?.length > 0) || (childData?.length > 0);
                                     const disabled = isPast || !selectedTargetYearId || !hasYearlyObjectives;
                                     return (
-                                        <Box className='month-item' key={month}>
+                                        <Box className={`month-item ${isPast ? 'past-month' : ''}`} key={month}>
                                             <Box
                                                 display={'flex'}
                                                 alignItems={'center'}

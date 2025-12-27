@@ -23,6 +23,7 @@ import OvertimeModify from './OvertimeModify';
 import ConfirmEditDraft from './ConfirmEditDraft';
 import ConfirmCreateNewVersion from './ConfirmCreateNewVersion';
 import ConfirmInProgressAssign from './ConfirmInProgressAssign';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
 const schema = yup.object().shape({
@@ -55,7 +56,13 @@ export default function PopupSelectYear(props) {
         resolver: yupResolver(schema),
         defaultValues: {
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             plan: null,
         },
     });
@@ -73,7 +80,13 @@ export default function PopupSelectYear(props) {
         // Reset form về giá trị mặc định khi đóng
         reset({
             term: null,
-            unit: null,
+            unit: {
+                id: userInfo.department_id,
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
+            },
             plan: null,
         });
         onClose && onClose();
@@ -207,6 +220,7 @@ export default function PopupSelectYear(props) {
                 // Lấy thông tin từ form
                 const departmentId = unit?.id || '';
                 const monthlyPeriodId = plan?.id || '';
+                const monthlyPeriodCode = plan?.data?.code || '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.label || unit?.name || '';
                 
@@ -247,6 +261,9 @@ export default function PopupSelectYear(props) {
                 if (termCode) {
                     queryParams.append('term_code', termCode);
                 }
+                if (monthlyPeriodCode) {
+                    queryParams.append('monthly_period_code', monthlyPeriodCode);
+                }
                 
                 // Đóng popup
                 handleCloseDialog();
@@ -279,7 +296,7 @@ export default function PopupSelectYear(props) {
 
     return (
         <>
-            <CommonDialog
+            <DialogRequestAssign
                 open={open}
                 onClose={handleCloseDialog}
                 nameDialog='Thông tin khai báo'
@@ -325,7 +342,8 @@ export default function PopupSelectYear(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    has_child: false
+                                    // has_child: false
+                                    from_kpi_assign: true
                                 }
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị'
@@ -385,7 +403,7 @@ export default function PopupSelectYear(props) {
                         }}
                     />
                 </Box>
-            </CommonDialog>
+            </DialogRequestAssign>
 
             {/* Loading khi call API */}
             <LoadingHelper openDialog={isLoading} />
@@ -448,6 +466,7 @@ export default function PopupSelectYear(props) {
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
                         const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const monthlyPeriodCode = savedFormData.plan?.data?.code || '';
                         const periodName = savedFormData.periodName || '';
                         const departmentName = savedFormData.departmentName || '';
                         const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
@@ -496,6 +515,9 @@ export default function PopupSelectYear(props) {
                         if (termCode) {
                             queryParams.append('term_code', termCode);
                         }
+                        if (monthlyPeriodCode) {
+                            queryParams.append('monthly_period_code', monthlyPeriodCode);
+                        }
                         
                         // Đóng popup chính
                         handleCloseDialog();
@@ -526,6 +548,7 @@ export default function PopupSelectYear(props) {
                     if (savedFormData && savedApiData) {
                         const departmentId = savedFormData.unit?.id || '';
                         const monthlyPeriodId = savedFormData.plan?.id || '';
+                        const monthlyPeriodCode = savedFormData.plan?.data?.code || '';
                         const periodName = savedFormData.plan?.label || savedFormData.plan?.name || savedFormData.plan?.description || '';
                         const departmentName = savedFormData.unit?.label || savedFormData.unit?.name || '';
                         const yearlyPeriodName = 
@@ -555,13 +578,16 @@ export default function PopupSelectYear(props) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
                         }
 
-                        const planCode = savedFormData.term?.data?.code || '';
+                        const planCode = savedFormData.plan?.data?.code || '';
                         const termCode = savedFormData.term?.data?.code || '';
                         if (planCode) {
                             queryParams.append('plan_code', planCode);
                         }
                         if (termCode) {
                             queryParams.append('term_code', termCode);
+                        }
+                        if (monthlyPeriodCode) {
+                            queryParams.append('monthly_period_code', monthlyPeriodCode);
                         }
                         
                         // Đóng popup chính

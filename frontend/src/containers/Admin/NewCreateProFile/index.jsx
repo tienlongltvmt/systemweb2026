@@ -615,6 +615,7 @@ const NewCreateProFileContainer = (props) => {
             setDataCreateProfile({
                 ...dataCreateProfile,
                 category_id: value?.value ? +value?.value : null,
+                list_attribute_value_id: [],
             });
         }
 

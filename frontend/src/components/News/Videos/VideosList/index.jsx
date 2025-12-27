@@ -56,7 +56,7 @@ const VideosList = () => {
         <PageComponent showAll paddingX={isTablet ? '0 24px' : '0 159px 0 153px'}>
             <LoadingHelper openDialog={loading} />
             <div className='video-container' style={{ marginTop: '65px' }}>
-                <span className='title-page'>Video EWH</span>
+                <span className='title-page'>Video EWG</span>
                 <div className='video-grid'>
                     {listVideos?.length > 0 &&
                         listVideos.map((item) => (

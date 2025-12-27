@@ -531,9 +531,17 @@ function SelectFieldSearch(props) {
                     })}
                     onBlur={onBlur}
                 />
-                <FormHelperText className={classes.textErrorForm}>
-                    {isError && (typeof error === 'string' ? error : error?.message ? t(error.message) : '')}
-                </FormHelperText>
+                
+                {isError && (
+                    <FormHelperText className={classes.textErrorForm}>
+                        {typeof error === 'string'
+                            ? error
+                            : error?.message
+                                ? t(error.message)
+                                : ''}
+                    </FormHelperText>
+                )}
+
             </FormControl>
         </>
     );

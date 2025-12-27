@@ -100,7 +100,7 @@ function MenuLeft(props) {
     };
 
     // =========================
-    //  PIN "TRANG CHỦ" RA NGOÀI EWH APP (KHÔNG TẠO MỚI)
+    //  PIN "TRANG CHỦ" RA NGOÀI EWG APP (KHÔNG TẠO MỚI)
     // =========================
     const isHomeApp = useCallback((app) => {
         const key = (app?.default_menu_key || app?.code || "").toUpperCase();
@@ -273,7 +273,7 @@ function MenuLeft(props) {
         );
     }, [menuPermissions, open, itemSelected, openParentKey, handleSetOpenParentKey]);
 
-    // ========= EWH App: render phần còn lại (đÃ LOẠI Trang chủ) =========
+    // ========= EWG App: render phần còn lại (đÃ LOẠI Trang chủ) =========
     const applicationMemo = useMemo(() => {
         return (
             restApps?.length > 0 &&
@@ -424,16 +424,16 @@ function MenuLeft(props) {
                     </TreeView>
                 )}
 
-                {/* EWH APP */}
-                {open ? <p className={classes.titleListMenuApp}>EWH App</p> : <hr style={{ width: 34 }} />}
+                {/* EWG APP */}
+                {open ? <p className={classes.titleListMenuApp}>EWG App</p> : <hr style={{ width: 34 }} />}
                 <div className={classes.menuLeftMain}>{applicationMemo}</div>
             </div>
 
-            {/* Button Download EWH App */}
+            {/* Button Download EWG App */}
             <div className={classes.downloadAppButton}>
                 <button
                     className={open ? classes.downloadButton : classes.downloadButtonClose}
-                    onClick={() => console.log("Download EWH App")}
+                    onClick={() => console.log("Download EWG App")}
                 >
                     <div className={classes.buttonContent}>
                         <img src={icons.downloadEWP} height={18} width={18} alt="" />

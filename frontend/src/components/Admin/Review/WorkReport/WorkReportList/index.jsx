@@ -44,7 +44,7 @@ export default function WorkReportList() {
     useEffect(() => {
         dispatch(
             settingCommonAction.setBreadcrumb([
-                { label: 'MyEWG', path: '/home-page' },
+                { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc' },
             ])
         );
@@ -67,6 +67,7 @@ export default function WorkReportList() {
     const [editConfirmData, setEditConfirmData] = useState(null);
     const [warnDepartmentData, setWarnDepartmentData] = useState(null);
     const [updateDataInfo, setUpdateDataInfo] = useState(null);
+    const [defaultValues, setDefaultValues] = useState(null);
 
     const [searchParams, setSearchParams] = useState({
         searchText: '',
@@ -265,12 +266,12 @@ export default function WorkReportList() {
                         if (reportType === 'personal') {
                             const employeeCode = currentVersionData?.employee_id?.code || '';
                             const employeeName = currentVersionData?.employee_id?.name || '';
-                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
                             message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
                         } else {
                             const departmentCode = currentVersionData?.department_id?.code || '';
                             const departmentName = currentVersionData?.department_id?.name || '';
-                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
                             message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
                         }
                         toastFail(message);
@@ -283,6 +284,7 @@ export default function WorkReportList() {
                         employee_id: row.employee_id?.id,
                         department_id: row.department_id?.id,
                         employee_name: row.employee_id?.name,
+                        department_name: row.department_id?.name,
                         report_period_start_date: row.report_period_id?.start_date,
                         report_period_to_date: row.report_period_id?.to_date
                     };
@@ -357,6 +359,11 @@ export default function WorkReportList() {
                     },
                 },
                 (yearlyPeriodList) => {
+                    // Lưu defaults vào state
+                    if (yearlyPeriodList?.defaults && !defaultValues) {
+                        setDefaultValues(yearlyPeriodList.defaults);
+                    }
+                    
                     if (!yearlyPeriodList?.records) {
                         toastFail('Không lấy được danh sách kỳ năm');
                         return;
@@ -793,7 +800,30 @@ export default function WorkReportList() {
     };
 
     const handleAddNew = () => {
-        setOpenCreateModal(true);
+        if (defaultValues) {
+            setOpenCreateModal(true);
+        } else {
+            dispatch(
+                getYearlyPeriodList(
+                    {
+                        login: userInfo.login,
+                        params: {
+                            limit: 20,
+                            page: 1,
+                            filter_conditions: {
+                                keyword: '',
+                                get_past: false,
+                            },
+                        },
+                    },
+                    (yearlyPeriodList) => {
+                        const defaults = yearlyPeriodList?.defaults;
+                        setDefaultValues(defaults);
+                        setOpenCreateModal(true);
+                    }
+                )
+            );
+        }
     };
 
     const handleCloseCreateModal = () => {
@@ -1254,6 +1284,7 @@ export default function WorkReportList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 selected={selected}
                 setSelected={setSelected}
@@ -1288,6 +1319,7 @@ export default function WorkReportList() {
                 open={openCreateModal}
                 onClose={handleCloseCreateModal}
                 onSubmit={handleSubmitCreate}
+                defaultValues={defaultValues}
             />
 
             {/* Modal xác nhận xóa */}
