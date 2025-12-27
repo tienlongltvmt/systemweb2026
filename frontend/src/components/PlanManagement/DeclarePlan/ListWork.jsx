@@ -473,10 +473,25 @@ export default function ListWork(props) {
             setOpenWarningDialog();
             return;
         }
+        // Lấy thông tin period từ detailData
+        const yearlyPeriodId = detailData?.yearly_period_id?.id;
+        const yearlyPeriodName = detailData?.yearly_period_id?.description;
+        const monthlyPeriodId = detailData?.monthly_period_id?.id;
+        const monthlyPeriodName = detailData?.monthly_period_id?.description;
+        
+        // Tạo query string
+        const searchParams = new URLSearchParams();
+        if (yearlyPeriodId) searchParams.append('yearlyPeriodId', yearlyPeriodId);
+        if (yearlyPeriodName) searchParams.append('yearlyPeriodName', yearlyPeriodName);
+        if (monthlyPeriodId) searchParams.append('monthlyPeriodId', monthlyPeriodId);
+        if (monthlyPeriodName) searchParams.append('monthlyPeriodName', monthlyPeriodName);
+        
+        const queryString = searchParams.toString();
         
         // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
+            search: queryString ? `?${queryString}` : '',
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
