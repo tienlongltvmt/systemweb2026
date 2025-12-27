@@ -1096,7 +1096,7 @@ function Detail(props) {
                                             )}
                                         </CollapseTaskComponent>
                                         {/* Kế hoạch */}
-                                        {(dataSource?.yearly_period_id?.id || dataSource?.monthly_period_id?.id || dataSource?.report_period_id?.id || dataSource?.kpi_id?.id) && (
+                                        {(dataSource?.yearly_period_id?.id || dataSource?.monthly_period_id?.id || dataSource?.report_period_id?.id || dataSource?.kpi_id?.id) ? (
                                             <div className={classes.otherInfoContainer} style={{ marginTop: 16 }}>
                                                 <CollapseTaskComponent title='Kế hoạch' defaultShow={true}>
                                                     <Box>
@@ -1137,7 +1137,7 @@ function Detail(props) {
                                                     </Box>
                                                 </CollapseTaskComponent>
                                             </div>
-                                        )}
+                                        ) : null}
                                         {
                                             dataSource?.type?.code == 'cms' && dataSource?.fund_lines?.length > 0 ?
                                                 <div className={classes.otherInfoContainer}>
