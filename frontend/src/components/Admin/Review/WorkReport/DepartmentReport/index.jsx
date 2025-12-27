@@ -463,7 +463,8 @@ export default function DepartmentReport() {
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch, location.state, history]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
         // Giữ lại sourceRowData nếu có từ location.state
@@ -507,13 +508,16 @@ export default function DepartmentReport() {
         const initialFormData = initializeKpiFormData(processedKpiData, isFromEdit || isFromDetail, isNewVersion);
         setKpiFormData(initialFormData);
 
-        const options = stateData?.detailData?.employee_reports_summary.map((ers) => {
-            return {
-                value: ers.report_id,
-                label: ers.employee_name,
-                data: ers,
-            };
-        });
+        const employeeSummary = stateData?.detailData?.employee_reports_summary;
+        const options = Array.isArray(employeeSummary) 
+            ? employeeSummary.map((ers) => {
+                return {
+                    value: ers.report_id,
+                    label: ers.employee_name,
+                    data: ers,
+                };
+            })
+            : [];
         setPersonalOptions(options);
 
         // Lưu reportState để sử dụng cho logic hiển thị button
