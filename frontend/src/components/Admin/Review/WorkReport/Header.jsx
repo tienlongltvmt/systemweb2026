@@ -93,10 +93,10 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
 
             if (reportType === 'department') {
-                const departmentName = detailData?.department_id?.name 
-                    || formData?.department_name 
-                    || checkResponseData?.department_name
-                    || checkResponseData?.current_version_data?.department_id?.name
+                const departmentName = `[${detailData?.department_id?.code ?? ''}] - ${detailData?.department_id?.name ?? ''}`
+                    || `[${formData?.department_code ?? ''}] - ${formData?.department_name ?? ''}`
+                    || `[${checkResponseData?.department_code ?? ''}] - ${checkResponseData?.department_name ?? ''}`
+                    || `[${checkResponseData?.current_version_data?.department_id?.code ?? ''}] - ${checkResponseData?.current_version_data?.department_id?.name ?? ''}`
                     || '';
                 setValue('department', departmentName, { shouldValidate: false });
             }

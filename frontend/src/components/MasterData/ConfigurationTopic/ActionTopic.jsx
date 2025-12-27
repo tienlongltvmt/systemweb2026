@@ -175,7 +175,7 @@ const ActionTopic = (props) => {
             },
             {
                 id: 4,
-                title: 'Hồ sơ',
+                title: 'Tờ trình',
                 key: 'cms',
                 minWidth: 70,
                 render: (row, handCheck) => {
@@ -186,7 +186,7 @@ const ActionTopic = (props) => {
             },
             {
                 id: 5,
-                title: 'Giao việc',
+                title: 'Công việc',
                 key: 'task',
                 minWidth: 70,
                 render: (row, handCheck) => {
