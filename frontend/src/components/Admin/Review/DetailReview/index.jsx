@@ -575,9 +575,15 @@ export default function DetailReview() {
             fromDetailReview: true,
         };
         
+        const yearlyPeriodId = requestAssignDetail?.yearly_period_id?.id;
+        const yearlyPeriodName = encodeURIComponent(requestAssignDetail?.yearly_period_id?.description || '');
+        const monthlyPeriodId = requestAssignDetail?.monthly_period_id?.id;
+        const monthlyPeriodName = encodeURIComponent(requestAssignDetail?.monthly_period_id?.description || '');
+        
         dispatch(setRequestAssignState(requestAssignState));
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${request.id}`,
+            search: `?yearlyPeriodId=${yearlyPeriodId}&yearlyPeriodName=${yearlyPeriodName}&monthlyPeriodId=${monthlyPeriodId}&monthlyPeriodName=${monthlyPeriodName}`,
             state: requestAssignState,
         });
     };
