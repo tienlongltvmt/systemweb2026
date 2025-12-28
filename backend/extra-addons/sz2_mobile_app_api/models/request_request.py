@@ -2846,7 +2846,9 @@ class RequestRequest(models.Model):
         if self._check_notify_close():
             if self._context.get('confirm_done', False):
                 self.action_push_notify('confirm_done')
+                self.action_push_notify('done')
             elif self.check_is_root_request():
+                self.action_push_notify('done')
                 self.action_push_notify('done_root_request')
             else:
                 self.action_push_notify('done')
@@ -3260,6 +3262,7 @@ class RequestRequest(models.Model):
         @return:
         """
         users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_notify_cancel(self):
@@ -3270,10 +3273,12 @@ class RequestRequest(models.Model):
 
         assigner = self.env['res.users']
         if not self.wkf_request:
-            assigner |= (self.created_by_id | self.s_user_id) - self.env.user
+            # assigner |= (self.created_by_id | self.s_user_id) - self.env.user
+            assigner |= (self.created_by_id | self.s_user_id)
         assignee = self.env['res.users']
         if self.active_to_noti and not self.child_ids.ids:
-            assignee |= self.user_id - self.env.user
+            # assignee |= self.user_id - self.env.user
+            assignee |= self.user_id
 
         users = assigner | assignee
         receiver_ids = ','.join([str(i) for i in users.ids])
@@ -3480,6 +3485,7 @@ class RequestRequest(models.Model):
         users = self.env['res.users']
         # current_user = self.env.user
         users |= (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3526,6 +3532,7 @@ class RequestRequest(models.Model):
         """
         # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
         users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_closed_request_notify(self):
@@ -3535,6 +3542,7 @@ class RequestRequest(models.Model):
         """
         # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
         users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_confirmed_request_notify(self):
@@ -3542,8 +3550,11 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        user = self.user_id - self.env.user
-        return user.id or ''
+        # user = self.user_id - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
+        return ','.join([str(uid) for uid in users.ids])
+        # return user.id or ''
 
     def get_receiver_for_confirmed_request_email(self):
         """
@@ -3558,8 +3569,10 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        user = self.user_id - self.env.user
-        return user.id or ''
+        # user = self.user_id - self.env.user
+        users = self.user_id | self.created_by_id | self.s_user_id
+        users |= self.message_partner_ids.mapped('user_ids')
+        return ','.join([str(uid) for uid in users.ids])
 
     def get_request_type_value_notify(self):
         self.ensure_one()
