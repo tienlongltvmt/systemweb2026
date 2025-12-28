@@ -184,7 +184,7 @@ const TableTargetAllocation = forwardRef(
             employeeRoleMap.set(empId, {
                 job_standard: jobStandard != null && jobStandard !== '' 
                     ? Number(jobStandard) 
-                    : (isManager ? 0 : 80),
+                    : 0,
                 is_manager_kpi: isManager,
                 is_employee_kpi: isEmployee,
             });
@@ -437,10 +437,8 @@ const TableTargetAllocation = forwardRef(
                 setValue(roleFieldName, 'employee');
             }
             
-            // Set job_standard
-            if (roleInfo.job_standard != null) {
-                setValue(jobNormFieldName, roleInfo.job_standard);
-            }
+            // Set job_standard (bao gồm cả giá trị 0 và null)
+            setValue(jobNormFieldName, roleInfo.job_standard ?? '');
         });
     };
 
