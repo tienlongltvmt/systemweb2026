@@ -155,8 +155,15 @@ export default function PopupCreatePerformance(props) {
     const handleCreate = async (data) => {
         
         const { yearPeriod, planPeriod, reportPeriod, block } = data;
-        const nameEvaluation = `Đánh giá chỉ tiêu ${block?.data?.name}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
-        const abbreviatedName = block?.data?.name_short || block?.data?.name;
+        
+        // Lấy block_name và loại bỏ phần [code] - ở đầu
+        let blockName = block.label || block.data?.name || block.name;
+        if (blockName && typeof blockName === 'string') {
+            blockName = blockName.replace(/^\[.*?\]\s*-\s*/, '');
+        }
+        
+        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
+        const abbreviatedName = block?.data?.name_short || blockName;
         const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearPeriod?.data?.year}.${planPeriod?.data?.description}.${reportPeriod?.data?.sequence}`;
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
@@ -263,7 +270,7 @@ export default function PopupCreatePerformance(props) {
                     report_period_id: Number(reportPeriod.id),
                     report_period_name: reportPeriod.label || reportPeriod.data?.name,
                     block_id: Number(block.id),
-                    block_name: block.label || block.data?.name,
+                    block_name: blockName,
                     block_code: block.data?.code || block.code,
                 };
                 onSubmit && onSubmit(submitData);
