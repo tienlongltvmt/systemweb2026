@@ -70,7 +70,7 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: userInfo?.department_org_level === 4 ? {
+            block: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
@@ -138,7 +138,7 @@ export default function PopupCreatePerformance(props) {
             yearPeriod: null,
             planPeriod: null,
             reportPeriod: null,
-            block: userInfo?.department_org_level === 4 ? {
+            block: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
