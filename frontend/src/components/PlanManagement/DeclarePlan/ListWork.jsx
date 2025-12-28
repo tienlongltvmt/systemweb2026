@@ -473,10 +473,25 @@ export default function ListWork(props) {
             setOpenWarningDialog();
             return;
         }
+        // Lấy thông tin period từ detailData
+        const yearlyPeriodId = detailData?.yearly_period_id?.id;
+        const yearlyPeriodName = detailData?.yearly_period_id?.description;
+        const monthlyPeriodId = detailData?.monthly_period_id?.id;
+        const monthlyPeriodName = detailData?.monthly_period_id?.description;
+        
+        // Tạo query string
+        const searchParams = new URLSearchParams();
+        if (yearlyPeriodId) searchParams.append('yearlyPeriodId', yearlyPeriodId);
+        if (yearlyPeriodName) searchParams.append('yearlyPeriodName', yearlyPeriodName);
+        if (monthlyPeriodId) searchParams.append('monthlyPeriodId', monthlyPeriodId);
+        if (monthlyPeriodName) searchParams.append('monthlyPeriodName', monthlyPeriodName);
+        
+        const queryString = searchParams.toString();
         
         // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
+            search: queryString ? `?${queryString}` : '',
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
@@ -583,21 +598,28 @@ export default function ListWork(props) {
                 <Box
                     className='t-row'
                     style={{
-                        paddingLeft: level > 0 ? `${level * 12}px` : '0'
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
+                        cursor: isReadOnly ? 'not-allowed' : 'default'
                     }}
-                    draggable
+                    draggable={!isReadOnly}
                     onDragStart={(e) => {
-                        e.dataTransfer.setData(
-                            'application/json',
-                            JSON.stringify({
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
+                        const dragData = {
                                 source: 'pool',
                                 request: item,
                                 parentRequest: parentItem, // Pass parent info
                                 isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
-                            })
-                        );
+                        };
+                        e.dataTransfer.setData('application/json', JSON.stringify(dragData));
                     }}
                     onTouchStart={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         const dragData = JSON.stringify({
                             source: 'pool',
@@ -609,9 +631,17 @@ export default function ListWork(props) {
                         e.target.style.opacity = '0.5';
                     }}
                     onTouchMove={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                     }}
                     onTouchEnd={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         e.target.style.opacity = '1';
                     }}
