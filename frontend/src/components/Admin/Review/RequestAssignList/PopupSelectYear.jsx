@@ -90,10 +90,17 @@ export default function PopupSelectYear(props) {
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
         const { term, unit, monthly_period_id } = data;
+        
+        // Lấy department_name và loại bỏ phần [code] - ở đầu
+        let departmentName = unit.label || unit.data?.name || unit.name;
+        if (departmentName && typeof departmentName === 'string') {
+            departmentName = departmentName.replace(/^\[.*?\]\s*-\s*/, '');
+        }
+        
         onSubmit &&
             onSubmit({
                 department_id: Number(unit.id),
-                department_name: unit.data?.name || unit.label || unit.name,
+                department_name: departmentName,
                 department_code: unit.data?.code || unit.code || 'CNTT',
                 yearly_period_id: Number(term.id),
                 yearly_period_year: term.data?.year || new Date().getFullYear(),
