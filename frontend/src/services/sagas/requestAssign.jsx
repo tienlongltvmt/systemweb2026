@@ -16,7 +16,7 @@ import {
     updateRequestAssignSuccess, updateRequestAssignFailed, setRequestAssignStateSuccess, setRequestAssignStateFailed,
     updateTaskDialogSuccess, updateTaskDialogFailed, getYearlyPeriodListSuccess, getYearlyPeriodListFailed,
     getMonthlyPeriodListSuccess, getMonthlyPeriodListFailed, getReportPeriodListSuccess, getReportPeriodListFailed,
-    getEmployeeWorkDetailSuccess, getEmployeeWorkDetailFailed,
+    getEmployeeWorkDetailSuccess, getEmployeeWorkDetailFailed, getWorkDetailSuccess, getWorkDetailFailed,
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
@@ -25,7 +25,7 @@ import {
     getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
     updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, getYearlyPeriodListApi, getMonthlyPeriodListApi,
     getReportPeriodListApi,
-    updateLatestKpiEmployeeApi, getEmployeeWorkDetailApi,
+    updateLatestKpiEmployeeApi, getEmployeeWorkDetailApi, getWorkDetailApi,
 } from '@services/apis/requestAssignApi';
 import {
     FETCH_REQUEST_ASSIGN_LIST,
@@ -37,7 +37,7 @@ import {
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
     SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, GET_YEARLY_PERIOD_LIST, GET_MONTHLY_PERIOD_LIST,
     REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST,
-    UPDATE_LATEST_KPI_EMPLOYEE, GET_EMPLOYEE_WORK_DETAIL,
+    UPDATE_LATEST_KPI_EMPLOYEE, GET_EMPLOYEE_WORK_DETAIL, GET_WORK_DETAIL,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest, takeEvery } from 'redux-saga/effects';
 
@@ -380,6 +380,22 @@ function* actionGetEmployeeWorkDetail(action) {
     }
 }
 
+function* actionGetWorkDetail(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(getWorkDetailApi, params);
+        const { status, data } = response;
+        if (status === 200 && data?.result?.RESULT === 'SUCCESS') {
+            yield put(getWorkDetailSuccess(data.result.DATA));
+            callback && callback(data.result.DATA);
+        } else {
+            yield put(getWorkDetailFailed(data?.result));
+        }
+    } catch (error) {
+        yield put(getWorkDetailFailed(error));
+    }
+}
+
 export function* watchRequestAssign() {
     yield takeLatest(FETCH_REQUEST_ASSIGN_LIST, actionGetRequestAssignList);
     yield takeLatest(CHECK_CREATE_REQUEST_ASSIGN, actionCheckCreateRequestAssign);
@@ -398,4 +414,5 @@ export function* watchRequestAssign() {
     yield takeEvery(REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST, actionGetReportPeriodList);
     yield takeLatest(UPDATE_LATEST_KPI_EMPLOYEE, actionUpdateLatestKpiEmployee);
     yield takeLatest(GET_EMPLOYEE_WORK_DETAIL, actionGetEmployeeWorkDetail);
+    yield takeLatest(GET_WORK_DETAIL, actionGetWorkDetail);
 }

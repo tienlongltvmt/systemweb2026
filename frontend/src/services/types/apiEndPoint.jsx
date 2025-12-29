@@ -499,3 +499,6 @@ export const API_UPDATE_KPI_INFO = `${API_END_POINT}/v2/common/request.request/u
 
 // Lấy thông tin chi tiết công việc của nhân viên
 export const API_GET_EMPLOYEE_WORK_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_work_detail`;
+
+// Lấy thông tin chi tiết công việc (total_job_standard và standard_percent)
+export const API_GET_WORK_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_work_detail`;
