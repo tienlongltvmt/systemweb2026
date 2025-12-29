@@ -59,6 +59,7 @@ import CollapsibleTable from './CollapsibleTable';
 import DialogListFile from './DialogListFile';
 import LoadingPageComponent from './LoadingPageComponent';
 import TruncateText from './TrunCateText';
+import TextFieldWithIcon from './CommonDialog/TextFieldWithIcon';
 
 export {
     ListWork,
@@ -120,5 +121,6 @@ export {
     CollapsibleTable,
     DialogListFile,
     LoadingPageComponent,
-    TruncateText
+    TruncateText,
+    TextFieldWithIcon
 };

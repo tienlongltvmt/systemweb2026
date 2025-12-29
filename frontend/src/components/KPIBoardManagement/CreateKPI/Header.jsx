@@ -5,8 +5,7 @@ import { useHistory } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 
-import { DatePickerHelper } from '@helpers/';
-import { TextFieldDefault } from '@helpers/index';
+import { TextFieldDefault, TextFieldWithIcon } from '@helpers/index';
 import TypographySystem from '@newCommon/Typography';
 import { COMPONENT_TYPE } from '../constant';
 import BoxStatus from '@helpers/BoxStatus';
@@ -25,6 +24,8 @@ export default function Header(props) {
         requestName = '', // Tên của request (mã tờ trình)
         departmentCode = '', // Mã đơn vị
         yearly, // Kỳ năm
+        yearlyCode,
+        objectiveVersion,
         request,
         orgName,
         termData = null, // Thông tin kỳ năm
@@ -51,6 +52,13 @@ export default function Header(props) {
             .toUpperCase();
     };
 
+    // Kết hợp planningPeriod và yearly tương tự TargetAllocation Filter
+    const getPlanningDisplayValue = () => {
+        return [planningPeriod, yearlyCode]
+            .filter(Boolean)
+            .join(', ');
+    };
+
     const {
         formState: {},
         control,
@@ -60,12 +68,13 @@ export default function Header(props) {
     } = useForm({
         resolver: yupResolver(),
         defaultValues: {
-            planning: planningPeriod || '',
+            planning: getPlanningDisplayValue(),
             versionCode: versionCodeProp || '',
             copyVersion: oldVersionCode || '',
             request: request || '',
             department: getDepartmentDisplayValue(),
-            yearly: yearly || ''
+            yearly: yearly || '',
+            objectiveVersion: objectiveVersion || ''
         }
     });
 
@@ -96,14 +105,15 @@ export default function Header(props) {
     useEffect(() => {
         const versionCode = versionCodeProp || generateVersionCode();
         reset({
-            planning: planningPeriod || '',
+            planning: getPlanningDisplayValue(),
             versionCode: versionCode,
             copyVersion: oldVersionCode || '',
             request: request || '',
             department: getDepartmentDisplayValue(),
             yearly: yearly || '',
+            objectiveVersion: objectiveVersion || ''
         });
-    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, request, termData, planningPeriodData, reset]);
+    }, [planningPeriod, componentType, versionCodeProp, oldVersionCode, departmentName, departmentCode, yearly, objectiveVersion, request, termData, planningPeriodData, reset]);
 
     // Update copyVersion khi oldVersionCode thay đổi
     useEffect(() => {
@@ -156,34 +166,11 @@ export default function Header(props) {
 
             <Box className='flex-input'>
                 <Box flex={1}>
-                    <TextFieldDefault
-                        title='Kỳ năm'
-                        control={control}
-                        name='yearly'
-                        defaultValue={yearly}
-                        labelMarginBottom={8}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        error={''}
-                        disabled
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                    />
-                </Box>
-
-                <Box flex={1}>
-                    <TextFieldDefault
+                    <TextFieldWithIcon
                         title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
-                        defaultValue={planningPeriod}
+                        defaultValue={getPlanningDisplayValue()}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -197,6 +184,7 @@ export default function Header(props) {
                         }}
                         error={''}
                         disabled
+                        isShowIcon={true}
                         titleWrapperStyle={{ marginBottom: 8 }}
                     />
                 </Box>
@@ -253,6 +241,29 @@ export default function Header(props) {
                         control={control}
                         name='department'
                         defaultValue={getDepartmentDisplayValue()}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        error={''}
+                        disabled
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                    />
+                </Box>
+
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Mã phiên bản mục tiêu'
+                        control={control}
+                        name='objectiveVersion'
+                        defaultValue={objectiveVersion}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
