@@ -783,6 +783,46 @@ export default function RequestAssignList() {
                 let caseCheck = responseData.case;
 
                 switch (caseCheck) {
+                    case 1:
+                        if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                            setOpenConfirmModalInactive(true);
+                            setIdEdit(responseData.record_id.id);
+                            setParamUrlEdit({
+                                kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                            });
+                        } else {
+                            setOpenConfirmModal1(true);
+                            setIdEdit(responseData.record_id.id);
+                            setParamUrlEdit({
+                                monthly_period_id: targetMonthlyPeriodId,
+                                yearly_period_id,
+                                department_id,
+                                department_name,
+                                department_code,
+                                yearly_period_year,
+                                yearly_period_description,
+                                kpi_plan_id: responseData.kpi_plan_id,
+                                kpi_employee_id: responseData.kpi_employee_id,
+                            });
+                        }
+                        break;
+                    case 2:
+                        setExistingObjectiveData(responseData.current_version_data || null);
+                        setUpgradeItemsData(responseData.current_version_data?.items || null);
+                        setOpenConfirmModal2(true);
+                        setParamUrlEdit({
+                            monthly_period_id: targetMonthlyPeriodId,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                        break;
                     case 3: {
                         const paramData = {
                             monthly_period_id: targetMonthlyPeriodId,
