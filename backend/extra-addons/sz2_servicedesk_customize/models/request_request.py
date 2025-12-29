@@ -2309,8 +2309,7 @@ class RequestRequest(models.Model):
         if not request:
             raise MissingError('Không tìm thấy công việc!')
 
-        # TẠM TẮT ĐỂ TEST - NHỚ BẬT LẠI!
-        # request._check_request_security('action_reassign')
+        request._check_request_security('action_reassign')
 
         user_reassign = self.env['res.users'].sudo().search([('id', '=', user_id)], limit=1)
         if not user_reassign:
