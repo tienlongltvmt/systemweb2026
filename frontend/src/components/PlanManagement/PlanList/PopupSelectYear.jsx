@@ -242,10 +242,7 @@ export default function PopupSelectYear(props) {
                             const planTime = plan?.label || plan?.data?.description || '';
                             
                             // Extract department name
-                            const rawDeptName = unit?.label || unit?.name || '';
-                            const departmentName = rawDeptName.includes(' - ') 
-                                ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
-                                : rawDeptName;
+                            const departmentName = (unit?.label || unit?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
                             
                             // Extract department code
                             const departmentCode = unit?.data?.code || '';
@@ -317,10 +314,7 @@ export default function PopupSelectYear(props) {
                     const planTime = plan?.label || plan?.data?.description || '';
                     
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
-                    const rawDeptName = unit?.label || unit?.name || '';
-                    const departmentName = rawDeptName.includes(' - ') 
-                        ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
-                        : rawDeptName;
+                    const departmentName = (unit?.label || unit?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
                     
                     // Extract department code từ data gốc
                     const departmentCode = unit?.data?.code || '';
