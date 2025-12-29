@@ -71,6 +71,7 @@ export default function DeclarePlan() {
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
         monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        upgrade: queryParams.get('upgrade') === 'true' || location?.state?.upgrade === true,
     };
     
     // Lấy jobId và targetId từ URL query params (để tự động kéo job sang Mainleft)
@@ -1277,7 +1278,8 @@ export default function DeclarePlan() {
             const params = {
                 login: userInfo.login,
                 params: {
-                    data: planDataToSave
+                    data: planDataToSave,
+                    ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
             
@@ -3315,7 +3317,8 @@ export default function DeclarePlan() {
             const params = {
                 login: userInfo.login,
                 params: {
-                    data: planData
+                    data: planData,
+                    ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
             
@@ -4022,6 +4025,7 @@ export default function DeclarePlan() {
                         handleSubmitForApproval={handleSubmitForApproval}
                         hasAnyWork={hasAnyWork}
                         backUrl={location?.state?.backUrl}
+                        upgrade={queryParamsData.upgrade}
                     />
                 </Box>
             </Box>
