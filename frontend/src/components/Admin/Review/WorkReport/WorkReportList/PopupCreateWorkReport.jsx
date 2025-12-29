@@ -259,8 +259,8 @@ export default function PopupCreateWorkReport(props) {
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
         if (reportType.code === 'department' && unit) {
             submitData.department_id = Number(unit.id);
-            submitData.department_name = unit.data?.department_name || unit.label;
-            submitData.department_code = unit.data?.department_code;
+            submitData.department_name = (unit.label || unit.data?.department_name || unit.data?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
+            submitData.department_code = unit.data?.department_code || unit.data?.code;
         }
 
         // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"
