@@ -50,7 +50,6 @@ export default function CreateTarget() {
     const serviceIdKey = serviceIdParam || ''; // Dùng toàn bộ string "71,72" cho localStorage key
     const serviceId = serviceIds.length > 0 ? serviceIds[0] : null; // ID đầu tiên cho backward compatible
     
-    console.log('[CreateTarget] Parsed service IDs:', { serviceIdParam, serviceIds, serviceIdKey, serviceId });
     
     const yearlyPeriodId = searchParams.get('yearly_period_id');
     const departmentIdFromUrl = searchParams.get('department_id');
@@ -82,7 +81,6 @@ export default function CreateTarget() {
     
     useEffect(() => {
         if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
-            console.log('[CreateTarget] Record ID changed, resetting selectedTarget');
             hasRestoredMonthListRef.current = false; // Reset flag khi chuyển record
             hasRestoredDetailDataRef.current = false; // Reset flag khi chuyển record
             setSelectedTarget(null);
@@ -108,7 +106,6 @@ export default function CreateTarget() {
                 
                 // Migration: Chuyển service_id (cũ) sang service_ids (mới)
                 if (parsed.service_id !== undefined && !parsed.service_ids) {
-                    console.log('[CreateTarget] Migrating draft: service_id → service_ids');
                     parsed.service_ids = typeof parsed.service_id === 'number' 
                         ? [parsed.service_id] 
                         : [];
@@ -189,7 +186,6 @@ export default function CreateTarget() {
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
     const targetMonthList = useSelector((state) => {
         const monthList = state?.targetList?.targetMonthList;
-        console.log('[CreateTarget] targetMonthList from Redux:', monthList);
         return monthList;
     });
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
@@ -274,7 +270,6 @@ export default function CreateTarget() {
         // CLEAR DATA NGAY LẬP TỨC để tránh auto-select trên data cũ
         // NHƯNG không clear khi back từ màn view (sẽ restore data)
         if (!isBackFromView) {
-            console.log('[CreateTarget] useEffect triggered, clearing old data first');
             dispatch(clearTargetDetailData());
         } else {
             console.log('[CreateTarget] useEffect triggered, SKIP clearing (back from view)');
@@ -289,7 +284,6 @@ export default function CreateTarget() {
             // Restore detailData vào Redux để hiển thị đúng "Phiên bản sao chép"
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.detailData && typeof preserveData.detailData === 'object' && !hasRestoredDetailDataRef.current) {
-                console.log('[CreateTarget] Restoring detailData from preserveData:', preserveData.detailData);
                 
                 dispatch({
                     type: 'GET_DETAIL_TARGET_SUCCESS',
@@ -297,13 +291,11 @@ export default function CreateTarget() {
                 });
                 
                 hasRestoredDetailDataRef.current = true; // Đánh dấu đã restore
-                console.log('[CreateTarget] Marked detailData as restored, will not restore again');
             }
             
             // Restore targetMonthList vào Redux để hiển thị đúng kỳ kế hoạch
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.targetMonthList && Array.isArray(preserveData.targetMonthList) && !hasRestoredMonthListRef.current) {
-                console.log('[CreateTarget] Restoring targetMonthList from preserveData:', preserveData.targetMonthList);
                 
                 // Chuyển targetMonthList về format API để dispatch vào Redux
                 const records = preserveData.targetMonthList.map(item => ({
@@ -316,7 +308,6 @@ export default function CreateTarget() {
                     code: item.description,
                 }));
                 
-                console.log('[CreateTarget] Dispatching restored records:', records);
                 
                 dispatch({
                     type: 'GET_MONTHLY_PERIOD_LIST_SUCCESS',
@@ -324,7 +315,6 @@ export default function CreateTarget() {
                 });
                 
                 hasRestoredMonthListRef.current = true; // Đánh dấu đã restore
-                console.log('[CreateTarget] Marked as restored, will not restore again');
             }
         }
         
@@ -351,10 +341,8 @@ export default function CreateTarget() {
         // NHƯNG skip khi back từ màn view (đã có data trong preserveData)
         const shouldSkipMonthlyPeriod = isBackFromView && !!(preserveData?.targetMonthList && preserveData.targetMonthList.length > 0);
         
-        console.log('[CreateTarget] Check skip monthly period:', { shouldSkipMonthlyPeriod, isBackFromView, hasTargetMonthList: !!preserveData?.targetMonthList });
-        
+       
         if (yearlyPeriodId && !shouldSkipMonthlyPeriod) {
-            console.log('[CreateTarget] Calling API getMonthlyPeriodList');
             const monthlyParams = {
                 login: userInfo.login,
                 params: {
@@ -369,7 +357,6 @@ export default function CreateTarget() {
         if (storagePreserveData?.fromView) {
             try {
                 sessionStorage.removeItem(PREVIEW_DATA_KEY);
-                console.log('[CreateTarget] Cleared preview data from sessionStorage');
             } catch (error) {
                 console.error('[CreateTarget] Error clearing preview data from sessionStorage:', error);
             }
@@ -1131,8 +1118,6 @@ export default function CreateTarget() {
             } else {
                 // Không có thay đổi, chỉ call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
-                    console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
-                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
@@ -1140,7 +1125,6 @@ export default function CreateTarget() {
                     console.log('[CreateTarget] Submit error, navigating to list');
                 };
                 
-                console.log('[CreateTarget] No changes, directly dispatching submitObjectiveRequest');
                 dispatch(submitObjectiveRequest({ 
                     id: Number(id), 
                     callback: submitCallback,
@@ -1182,8 +1166,6 @@ export default function CreateTarget() {
                 
                 // Sau khi create thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
-                    console.log('[CreateTarget] Submit SUCCESS callback (CREATE mode) received:', submitResponse);
-                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
@@ -1192,7 +1174,6 @@ export default function CreateTarget() {
                     console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
                 };
                 
-                console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');
                 dispatch(submitObjectiveRequest({ 
                     id: Number(newTargetId), 
                     callback: submitCallback,

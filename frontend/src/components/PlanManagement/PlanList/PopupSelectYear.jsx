@@ -61,6 +61,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -86,6 +88,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -96,6 +100,7 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
+        console.log('formData:', formData)
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -242,10 +247,10 @@ export default function PopupSelectYear(props) {
                             const planTime = plan?.label || plan?.data?.description || '';
                             
                             // Extract department name
-                            const departmentName = (unit?.label || unit?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
+                            const departmentName = (unit?.name || unit?.label || '').replace(/^\[.*?\]\s*-\s*/, '');
                             
                             // Extract department code
-                            const departmentCode = unit?.data?.code || '';
+                            const departmentCode = unit?.data?.code || unit?.code;
                             
                             // Extract monthly_period_name
                             const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
@@ -314,10 +319,10 @@ export default function PopupSelectYear(props) {
                     const planTime = plan?.label || plan?.data?.description || '';
                     
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
-                    const departmentName = (unit?.label || unit?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
+                    const departmentName = (unit?.name || unit?.label || '').replace(/^\[.*?\]\s*-\s*/, '');
                     
                     // Extract department code từ data gốc
-                    const departmentCode = unit?.data?.code || '';
+                    const departmentCode = unit?.data?.code || unit?.code;
                     
                     // Extract monthly_period_name từ plan.label hoặc plan.data
                     const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
