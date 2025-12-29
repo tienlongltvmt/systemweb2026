@@ -35,7 +35,6 @@ export default function PopupCreateWorkReport(props) {
     const userInfo = getUserInfoAruze();
     const classes = useStyles();
 
-    console.log('defaultValues:', defaultValues);
 
     // Validation schema - dynamic dựa vào loại báo cáo
     const schema = yup.object().shape({
@@ -103,7 +102,6 @@ export default function PopupCreateWorkReport(props) {
     const selectedReportType = watch('reportType');
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
-    console.log(defaultValues, 'defaultValues');
 
     // Lọc reportTypes dựa vào is_manager
     const filteredReportTypes = useMemo(() => {
@@ -261,8 +259,8 @@ export default function PopupCreateWorkReport(props) {
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
         if (reportType.code === 'department' && unit) {
             submitData.department_id = Number(unit.id);
-            submitData.department_name = unit.data?.name || unit.label;
-            submitData.department_code = unit.data?.code || unit.code;
+            submitData.department_name = (unit.label || unit.data?.department_name || unit.data?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
+            submitData.department_code = unit.data?.department_code || unit.data?.code;
         }
 
         // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"

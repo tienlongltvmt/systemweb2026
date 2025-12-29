@@ -95,11 +95,12 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            const yearlyCode = row?.yearly_period_id?.code || '';
-            const monthlyCode = row?.monthly_period_id?.code || '';
-            const lastTwoDigits = monthlyCode.slice(-2);
-            const displayCode = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : row?.code;
-            return <Box>{displayCode}</Box>;
+            // const yearlyCode = row?.yearly_period_id?.code || '';
+            // const monthlyCode = row?.monthly_period_id?.code || '';
+            // const lastTwoDigits = monthlyCode.slice(-2);
+            // const displayCode = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : row?.code;
+            // return <Box>{displayCode}</Box>;
+            return <Box>{row?.code}</Box>;
         },
     },
 
@@ -110,14 +111,15 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            const yearlyCode = row?.yearly_period_id?.code || '';
-            const monthlyCode = row?.monthly_period_id?.code || '';
-            const lastTwoDigits = monthlyCode.slice(-2);
-            const versionPrefix = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : '';
-            const versionParts = row?.version?.split('.') || [];
-            const versionNumber = versionParts[versionParts.length - 1] || '01';
-            const displayVersion = versionPrefix ? `${versionPrefix}.${versionNumber}` : row?.version;
-            return <Box style={{ color: '#005FAF' }}>{displayVersion}</Box>;
+            // const yearlyCode = row?.yearly_period_id?.code || '';
+            // const monthlyCode = row?.monthly_period_id?.code || '';
+            // const lastTwoDigits = monthlyCode.slice(-2);
+            // const versionPrefix = yearlyCode && lastTwoDigits ? `CT.${yearlyCode}.${lastTwoDigits}` : '';
+            // const versionParts = row?.version?.split('.') || [];
+            // const versionNumber = versionParts[versionParts.length - 1] || '01';
+            // const displayVersion = versionPrefix ? `${versionPrefix}.${versionNumber}` : row?.version;
+            // return <Box style={{ color: '#005FAF' }}>{displayVersion}</Box>;
+            return <Box style={{ color: '#005FAF' }}>{row?.version}</Box>;
         },
     },
 

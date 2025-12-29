@@ -383,7 +383,7 @@ class RequestRequest(models.Model):
         users |= self.follower_ids
         if self.id != self.root_request_id.id:
             users |= self.root_request_id.follower_ids
-        users -= current_user
+        # users -= current_user
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -462,7 +462,7 @@ class RequestRequest(models.Model):
         users |= self.follower_ids
         if self.id != self.root_request_id.id:
             users |= self.root_request_id.follower_ids
-        users -= current_user
+        # users -= current_user
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -524,7 +524,7 @@ class RequestRequest(models.Model):
         users |= follower_ids
         if self.id != self.root_request_id.id:
             users |= self.root_request_id.follower_detail_ids.mapped('user_id')
-        users -= self.env.user
+        # users -= self.env.user
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_done_root_request_notify(self):
@@ -542,11 +542,12 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        users = self.user_id
+        # users = self.user_id
+        users = self.created_by_id | self.s_user_id | self.user_id
         users |= self.follower_ids
         if self.id != self.root_request_id.id:
             users |= self.root_request_id.follower_ids
-        users -= self.env.user
+        # users -= self.env.user
         return ','.join([str(uid) for uid in users.ids])
 
     # 9320
@@ -580,7 +581,7 @@ class RequestRequest(models.Model):
         users |= self.follower_ids
         if self.id != self.root_request_id.id:
             users |= self.root_request_id.follower_ids
-        users -= self.env.user
+        # users -= self.env.user
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
