@@ -236,9 +236,9 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                     {/* Rows */}
                                                                     {monthItem.kpi_data?.map(
                                                                         (kpi, index) => {
-                                                                            // Check if this KPI was dragged from right (has originalGroupId)
-                                                                            const isDraggableKpi = !!kpi.originalGroupId;
-                                                                            
+                                                                            // Hiển thị icon kéo thả cho tất cả KPI
+                                                                            const showDragIcon = true;
+
                                                                             return (
                                                                             <Box
                                                                                 key={
@@ -259,7 +259,7 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                         kpi?.kpi_id?.name
                                                                                     }
                                                                                 >
-                                                                                    {isDraggableKpi && (
+                                                                                    {showDragIcon && (
                                                                                         <svg
                                                                                             width='15'
                                                                                             height='22'
