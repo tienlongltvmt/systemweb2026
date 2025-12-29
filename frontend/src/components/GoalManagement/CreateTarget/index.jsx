@@ -995,47 +995,30 @@ export default function CreateTarget() {
         }
 
         // Kiểm tra các chức năng nhiệm vụ chưa được khai báo mục tiêu năm
-        // CHỈ kiểm tra CNNV level 1 (category cha) được tạo từ popup (có trong service_ids)
-        const allParentTypeIds = new Set();
         const declaredTypeIds = new Set();
+        objectiveData.objective_years.forEach(year => {
+            if (year.type_id) declaredTypeIds.add(year.type_id);
+        });
         
-        // Thu thập tất cả type_id của CNNV level 1 (category cha)
-        // CHỈ lấy những category thuộc service_ids được chọn từ popup
+        const undeclaredTypeIds = [];
         if (listMissionFunction && Array.isArray(listMissionFunction)) {
             listMissionFunction.forEach(category => {
-                // Kiểm tra category có thuộc service_ids không
-                // Category.id chính là service_id
                 if (category.id && objectiveData.service_ids.includes(category.id)) {
-
-                    // Nếu category có con (type_data), lấy tất cả id của con
-                    if (category.type_data && Array.isArray(category.type_data) && category.type_data.length > 0) {
-                        category.type_data.forEach(subItem => {
-                            allParentTypeIds.add(subItem.id);
-                        });
-                    } else {
-                        // Nếu category không có con, lấy id của chính nó
-                        allParentTypeIds.add(category.id);
+                    if (category.type_data && category.type_data.length > 0) {
+                        // Kiểm tra TẤT CẢ các con đều chưa có mục tiêu năm
+                        const allChildrenUndeclared = category.type_data.every(subItem => !declaredTypeIds.has(subItem.id));
+                        if (allChildrenUndeclared) {
+                            category.type_data.forEach(subItem => undeclaredTypeIds.push(subItem.id));
+                        }
+                    } else if (!declaredTypeIds.has(category.id)) {
+                        undeclaredTypeIds.push(category.id);
                     }
-                } else {
                 }
             });
         }
-        
-        // Thu thập các type_id đã được khai báo mục tiêu năm
-        objectiveData.objective_years.forEach(year => {
-            if (year.type_id) {
-                declaredTypeIds.add(year.type_id);
-            }
-        });
-        
 
-        // Tìm các type_id chưa được khai báo
-        const undeclaredTypeIds = [...allParentTypeIds].filter(id => !declaredTypeIds.has(id));
-        
-
-        // Nếu có chức năng nhiệm vụ chưa được khai báo, hiển thị cảnh báo
         if (undeclaredTypeIds.length > 0) {
-            setUndeclaredTypeIds(undeclaredTypeIds); // Lưu vào state để highlight
+            setUndeclaredTypeIds(undeclaredTypeIds);
             setOpenUndeclaredWarning(true);
             return;
         }

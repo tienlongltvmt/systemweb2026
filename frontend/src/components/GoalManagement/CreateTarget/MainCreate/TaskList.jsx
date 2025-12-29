@@ -43,6 +43,16 @@ const TaskList = ({
         }, 0);
     };
     
+    // Kiểm tra xem category có tất cả các con đều chưa có mục tiêu năm không
+    const hasAllChildrenUndeclared = (category) => {
+        if (!category.type_data || category.type_data.length === 0) {
+            // Không có con, kiểm tra chính nó
+            return undeclaredTypeIds.includes(category.id);
+        }
+        // Có con, kiểm tra xem TẤT CẢ các con có trong undeclaredTypeIds không
+        return category.type_data.every(subItem => undeclaredTypeIds.includes(subItem.id));
+    };
+    
     // Ref để track đã auto-select cho parentRecordId hiện tại chưa
     const hasAutoSelectedRef = useRef({});
     const previousRecordIdRef = useRef(parentRecordId);
@@ -209,10 +219,8 @@ const TaskList = ({
         >
             {filteredCategories.length > 0 ? (
                 filteredCategories.map((category) => {
-                    // Kiểm tra xem category này có CNNV con chưa được khai báo không
-                    const hasUndeclaredChild = category.type_data?.some(subItem => 
-                        undeclaredTypeIds.includes(subItem.id)
-                    ) || false;
+                    // Kiểm tra xem category này có TẤT CẢ CNNV con chưa được khai báo không
+                    const shouldHighlight = hasAllChildrenUndeclared(category);
                     
                     return (
                     <Box key={category.id}>
@@ -221,7 +229,7 @@ const TaskList = ({
                             className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} 
                             onClick={() => toggleCategory(category.id)}
                             style={{
-                                ...(hasUndeclaredChild ? {
+                                ...(shouldHighlight ? {
                                     border: '2px solid #FFC107',
                                     backgroundColor: '#FFF3CD'
                                 } : {})
