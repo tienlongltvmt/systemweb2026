@@ -104,8 +104,17 @@ class KPIAssignEmployeeMonthMain(models.Model):
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
+        # Ưu tiên lấy bản ghi Hiệu lực (active) mới nhất để đảm bảo dữ liệu chính xác
         active_assign_record = self.env['kpi.assign.month.main'].search(
-            [('state', 'in', ['active', 'wait']),
+            [('state', '=', 'active'),
+             ('department_id', '=', department_id),
+             ('monthly_period_id', '=', monthly_period_id)],
+            order='create_date DESC', limit=1)
+        
+        # Nếu không có bản Hiệu lực, hệ thống mới tìm đến bản Chờ phê duyệt (wait) mới nhất
+        if not active_assign_record:
+            active_assign_record = self.env['kpi.assign.month.main'].search(
+                [('state', '=', 'wait'),
              ('department_id', '=', department_id),
              ('monthly_period_id', '=', monthly_period_id)],
             order='create_date DESC', limit=1)
@@ -259,6 +268,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
+        
+        if self.kpi_assign_id.state == 'wait':
+            raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
+        
+        if self.kpi_assign_id.state != 'active':
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
 
         now = datetime.now()
         

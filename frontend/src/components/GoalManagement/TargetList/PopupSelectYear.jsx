@@ -98,10 +98,16 @@ export default function PopupSelectYear(props) {
         
         console.log('[PopupSelectYear] handleCreate - serviceIds parsed:', serviceIds);
 
+        // Lấy department_name và loại bỏ phần [code] - ở đầu
+        let departmentName = unit.label || unit.data?.name || unit.name;
+        if (departmentName && typeof departmentName === 'string') {
+            departmentName = departmentName.replace(/^\[.*?\]\s*-\s*/, '');
+        }
+
         // Truyền đầy đủ thông tin về component cha để generate code/name/version
         onSubmit && onSubmit({
             department_id: Number(unit.id),
-            department_name: unit.data?.name || unit.label || unit.name,
+            department_name: departmentName,
             department_code: unit.data?.code || unit.code || 'CNTT',
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
