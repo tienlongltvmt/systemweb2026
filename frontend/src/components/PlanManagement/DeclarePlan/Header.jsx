@@ -3,7 +3,7 @@ import { Box, Button, Typography } from '@material-ui/core';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import { DatePickerHelper } from '@helpers/';
-import { TextFieldDefault } from '@helpers/index';
+import { TextFieldDefault, TextFieldWithIcon } from '@helpers/index';
 import BoxStatus from '@helpers/BoxStatus';
 import { icons } from '@assets/index';
 import { useSelector } from 'react-redux';
@@ -22,6 +22,7 @@ export default function Header(props) {
         monthlyPeriodIdFromQuery,
         monthlyPeriodNameFromQuery,
         yearlyPeriodNameFromQuery,
+        yearlyPeriodCodeFromQuery,
         id,
         isCollapsed = false
     } = props;
@@ -44,9 +45,13 @@ export default function Header(props) {
             const yearlyPeriod = detailData?.yearly_period_id?.description || '';
             setValue('yearlyPeriod', yearlyPeriod);
             
-            // Kỳ lập kế hoạch: Lấy từ monthly_period_id.description (VD: "Tháng 11")
+            // Kỳ lập kế hoạch: Kết hợp monthly_period_id.description và yearly_period_id.code
             const monthlyPeriodDescription = detailData?.monthly_period_id?.description || '';
-            setValue('planning', monthlyPeriodDescription);
+            const yearlyPeriodCode = detailData?.yearly_period_id?.code || '';
+            const planningValue = [monthlyPeriodDescription, yearlyPeriodCode]
+                .filter(v => v !== null && v !== undefined && v !== '')
+                .join(', ');
+            setValue('planning', planningValue);
             
             // Mã version: Lấy từ version
             setValue('oldVersion', detailData?.version || '');
@@ -56,6 +61,8 @@ export default function Header(props) {
             
             // Đơn vị: Lấy từ department_id.name
             setValue('department', detailData?.department_id?.name || '');
+
+            setValue('objectiveVersion', detailData?.kpi_objective_main_id?.version || '');
             
             // Status
             setValue('boxStatus', detailData?.state);
@@ -66,8 +73,11 @@ export default function Header(props) {
             // Kỳ năm: Lấy từ yearlyPeriodNameFromQuery
             setValue('yearlyPeriod', yearlyPeriodNameFromQuery || '');
             
-            // Kỳ lập kế hoạch: Lấy từ monthlyPeriodNameFromQuery
-            setValue('planning', monthlyPeriodNameFromQuery || planTimeFromQuery || '');
+            // Kỳ lập kế hoạch: Kết hợp monthlyPeriodNameFromQuery và yearlyPeriodNameFromQuery
+            const planningValue = [monthlyPeriodNameFromQuery || planTimeFromQuery, yearlyPeriodCodeFromQuery]
+                .filter(Boolean)
+                .join(', ');
+            setValue('planning', planningValue);
             
             // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_id][năm].01
             // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
@@ -169,27 +179,7 @@ export default function Header(props) {
                 display: 'flex'
             }}>
                 <Box className='flex-input'>
-                    <TextFieldDefault
-                        title='Kỳ năm'
-                        control={control}
-                        name='yearlyPeriod'
-                        defaultValue={getValues('yearlyPeriod')}
-                        labelMarginBottom={8}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                        disabled
-                    />
-
-                    <TextFieldDefault
+                    <TextFieldWithIcon
                         title='Kỳ kế hoạch'
                         control={control}
                         name='planning'
@@ -207,6 +197,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
+                        isShowIcon={true}
                     />
 
                     <Box>
@@ -258,6 +249,28 @@ export default function Header(props) {
                             control={control}
                             name='department'
                             defaultValue={getValues('department')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
+
+                    <Box>
+                        <TextFieldDefault
+                            title="Mã phiên bản mục tiêu"
+                            control={control}
+                            name="objectiveVersion"
+                            defaultValue={getValues('objectiveVersion')}
                             labelMarginBottom={8}
                             customTitleStyle={{
                                 fontWeight: 500,
