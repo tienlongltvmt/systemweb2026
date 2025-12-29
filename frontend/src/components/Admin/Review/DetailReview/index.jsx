@@ -12,7 +12,7 @@ import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
-import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import { deleteRequestAssign, setRequestAssignState, getWorkDetail } from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
 import Header from './Header';
 
@@ -61,6 +61,9 @@ export default function DetailReview() {
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
     const loading = useSelector((state) => state?.requestAssign?.status?.isLoading);
+    const workDetail = useSelector((state) => state?.requestAssign?.workDetail);
+    const [totalJobStandard, setTotalJobStandard] = useState(0);
+    const [standardPercent, setStandardPercent] = useState(0);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -126,6 +129,17 @@ export default function DetailReview() {
                     },
                 }),
             );
+            
+            // Gọi API để lấy total_job_standard và standard_percent khi vào màn hình
+            dispatch(getWorkDetail({
+                login: userInfo?.login,
+                id: Number(id)
+            }, (data) => {
+                if (data) {
+                    setTotalJobStandard(data.total_job_standard || 0);
+                    setStandardPercent(data.standard_percent || 0);
+                }
+            }));
         }
     }, [requestAssignDetail]);
 
@@ -319,6 +333,17 @@ export default function DetailReview() {
             });
         };
         setFullRequestList(updateTaskInList(fullRequestList));
+        
+        // Call API để lấy thông tin mới về total_job_standard và standard_percent
+        dispatch(getWorkDetail({
+            login: userInfo?.login,
+            id: Number(id)
+        }, (data) => {
+            if (data) {
+                setTotalJobStandard(data.total_job_standard || 0);
+                setStandardPercent(data.standard_percent || 0);
+            }
+        }));
     };
 
     useEffect(() => {
@@ -1445,7 +1470,7 @@ export default function DetailReview() {
                                     fontWeight: '600',
                                 }}
                             >
-                                {`${totalProgress}h`}
+                                {`${totalJobStandard}h`}
                             </Box>
                         </Box>
                         <Box
@@ -1457,7 +1482,7 @@ export default function DetailReview() {
                         >
                             <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
-                                {totalSummaryData.totalPercentage.toFixed(2)}%
+                                {standardPercent}%
                             </Box>
                         </Box>
                     </Box>
