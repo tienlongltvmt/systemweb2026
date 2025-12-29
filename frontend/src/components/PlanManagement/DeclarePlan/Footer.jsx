@@ -26,7 +26,8 @@ const FooterCpn = ({
     handleSubmitForApproval,
     hasAnyWork,
     backUrl,
-    upgrade
+    upgrade,
+    planDataFromQuery
 }) => {
     const {
         formState: { errors },
@@ -200,6 +201,11 @@ const FooterCpn = ({
                             ...(upgrade ? { upgrade: true } : {})
                         }
                     };
+
+                    // Kiểm tra nếu case = 2 và case_type = "can_upgrade" thì thêm upgrade = true
+                    if (planDataFromQuery?.case === 2 && planDataFromQuery?.case_type === 'can_upgrade') {
+                        params.params.upgrade = true;
+                    }
 
                     setIsLoadingSavePlan && setIsLoadingSavePlan(true);
                     
