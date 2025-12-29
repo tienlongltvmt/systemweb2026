@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
@@ -16,10 +16,12 @@ import {
 } from '@constants/shared';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import DialogRequestAssign from '@newCommon/DialogRequestAssign';
+import { getYearlyPeriodListTargetApi } from '@services/apis/targetListApi';
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onOpenConfirm, onSubmit } = props;
     const userInfo = getUserInfoAruze();
+    const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Validation schema
     const schema = yup.object().shape({
@@ -61,6 +63,36 @@ export default function PopupSelectYear(props) {
             service_id: null
         },
     });
+
+    // Lấy default department code từ API khi component mount
+    useEffect(() => {
+        const fetchDefaultDepartmentCode = async () => {
+            try {
+                const response = await getYearlyPeriodListTargetApi({
+                    login: userInfo.login,
+                    params: {
+                        limit: 1,
+                        page: 1,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                });
+                
+                const defaultUnit = response?.data?.result?.DATA?.defaults?.default_unit;
+                if (defaultUnit?.code) {
+                    setDefaultDepartmentCode(defaultUnit.code);
+                }
+            } catch (error) {
+                console.error('Error fetching default department code:', error);
+            }
+        };
+
+        if (userInfo?.login) {
+            fetchDefaultDepartmentCode();
+        }
+    }, [userInfo?.login]);
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
@@ -108,7 +140,7 @@ export default function PopupSelectYear(props) {
         onSubmit && onSubmit({
             department_id: Number(unit.id),
             department_name: departmentName,
-            department_code: unit.data?.code || unit.code || 'CNTT',
+            department_code: unit.data?.code || unit.code || defaultDepartmentCode,
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
             yearly_period_description: term.label || term.data?.description, // Thêm description
