@@ -454,7 +454,7 @@ export default function KpiList() {
         // Format: mm/yyyy
         const planningPeriodFormatted = data?.planning_period?.data?.description;
 
-        // Lấy tên đơn vị từ dialog
+        // Lấy tên đơn vị từ dialog và loại bỏ prefix [code] -
         const departmentName = (data?.unit?.data?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
         // Lấy mã đơn vị từ dialog
         const departmentCode = data?.unit?.data?.code || '';

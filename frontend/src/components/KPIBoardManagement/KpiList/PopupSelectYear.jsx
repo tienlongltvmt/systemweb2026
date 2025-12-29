@@ -83,26 +83,9 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = handleSubmit((data) => {
-        // Xử lý department_name và department_code từ unit
-        const { unit } = data;
-        const departmentName = (unit.label || unit.data?.name || unit.name || '').replace(/^\[.*?\]\s*-\s*/, '');
-        const departmentCode = unit.data?.code || unit.code || '';
-
-        // Cập nhật data.unit.data với thông tin đã xử lý
-        const processedData = {
-            ...data,
-            unit: {
-                ...unit,
-                data: {
-                    ...unit.data,
-                    name: departmentName,
-                    code: departmentCode
-                }
-            }
-        };
         // Truyền data ra component cha
         if (onSubmit) {
-            onSubmit(processedData);
+            onSubmit(data);
         }
         
         // Đóng dialog hiện tại
