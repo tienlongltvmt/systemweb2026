@@ -149,10 +149,11 @@ export default function PopupCreatePerformance(props) {
         onClose && onClose();
     };
 
-    const formatDate = (date) => date?.replace(/-/g, "/");
+    // const formatDate = (date) => date?.replace(/-/g, "/");
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
+        console.log('formdata', data)
         
         const { yearPeriod, planPeriod, reportPeriod, block } = data;
         
@@ -162,7 +163,8 @@ export default function PopupCreatePerformance(props) {
             blockName = blockName.replace(/^\[.*?\]\s*-\s*/, '');
         }
         
-        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
+        // const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
+        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${reportPeriod?.data?.description}/${yearPeriod?.data?.year}`;
         const abbreviatedName = block?.data?.name_short || blockName;
         const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearPeriod?.data?.year}.${planPeriod?.data?.description}.${reportPeriod?.data?.sequence}`;
         try {

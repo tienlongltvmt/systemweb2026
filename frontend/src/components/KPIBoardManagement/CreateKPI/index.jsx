@@ -442,7 +442,7 @@ export default function CreateKPI() {
             }
             
             if (periodText) {
-                return `Bảng giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
+                return `Giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
             }
         }
         return '';

@@ -1017,7 +1017,9 @@ export default function PersonalReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
         } else {
-            employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
+            const case1 = `${reportData?.detailData?.employee_id?.name } - ${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`
+            const case2 = `${reportData?.formData?.employee_name } - ${reportData?.formData?.department_id?.name} ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`
+            employeeName = case1 || case2;
         }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
@@ -1025,20 +1027,20 @@ export default function PersonalReport() {
         // Tạo tên báo cáo theo quy tắc: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
         let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
         // Ưu tiên lấy từ reportPeriodInfo (detail/edit), sau đó từ formData (create từ popup)
-        const startDateStr = reportPeriodInfo.start_date 
-            || reportData?.formData?.report_period_start_date 
-            || null;
-        const endDateStr = reportPeriodInfo.to_date 
-            || reportData?.formData?.report_period_to_date 
-            || null;
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDateStr = reportPeriodInfo.start_date 
+        //     || reportData?.formData?.report_period_start_date 
+        //     || null;
+        // const endDateStr = reportPeriodInfo.to_date 
+        //     || reportData?.formData?.report_period_to_date 
+        //     || null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
 
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
@@ -1324,11 +1326,12 @@ export default function PersonalReport() {
         if (location.state?.isFromCreateNewPeriod) {
             // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            console.log('sourceData:>>>', sourceData)
             employeeName = sourceData?.employee_name || '';
         } else {
             // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
-            employeeName = reportData?.detailData?.employee_id?.name 
-                || reportData?.formData?.employee_name 
+            employeeName = `${reportData?.detailData?.employee_id?.name } - ${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`
+                || `${reportData?.formData?.employee_name } - ${reportData?.formData?.department_id?.name} ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`
                 || '';
         }
         
@@ -1356,11 +1359,11 @@ export default function PersonalReport() {
         const startDate = startDateStr ? new Date(startDateStr) : null;
         const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
         
         return reportName;
     };

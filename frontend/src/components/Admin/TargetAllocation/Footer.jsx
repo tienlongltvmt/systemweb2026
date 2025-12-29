@@ -406,7 +406,7 @@ export default function Footer({
         const departmentName = queryParams.department_name || '';
         const periodName = queryParams.period_name || '';
         const yearName = String(year);
-        const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName},${yearName}`;
+        const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName}/${yearName}`;
         
         let version = code;
         const isUpgrade = queryParams.isUpgrade === '1';
