@@ -775,6 +775,8 @@ class KPIAssignMonthMain(models.Model):
                 'version': self.kpi_plan_id.version or '',
                 'state': self.kpi_plan_id.state,
             },
+            'kpi_objective_main_id': self.kpi_plan_id.get_kpi_objective_main_data(
+                self.kpi_plan_id.kpi_objective_month_main_id),
         }
 
     # Tạo tờ trình
