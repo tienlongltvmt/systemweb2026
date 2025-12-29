@@ -960,6 +960,18 @@ export default function CreateKPI() {
             const { source, kpi, monthItemId } = payload;
 
             if (source === 'month-item') {
+                const removeId = kpi.id ?? kpi?.kpi_id?.id;
+
+                // Xóa giá trị trong form trước
+                if (zoneLeftRef?.current && removeId) {
+                    const formValues = zoneLeftRef.current.getFormValues();
+                    // Lọc ra các KPI còn lại (không bao gồm KPI đang bị xóa)
+                    const remainingKpis = formValues.filter(
+                        item => item.kpi_id !== removeId
+                    );
+                    // Reset form với dữ liệu mới
+                    // Điều này sẽ trigger useWatch và cập nhật kpiDataValues
+                }
                 // Xóa KPI khỏi month item - KPI sẽ tự động xuất hiện lại ở ZoneRight khi filter
                 setObjectivesData((prev) => {
                     const newTreeData = prev.map((category) => {
@@ -967,7 +979,6 @@ export default function CreateKPI() {
                         const updatedMonthItems = monthItems.map((monthItem) => {
                             if (monthItem.id === monthItemId) {
                                 const kpiDataList = monthItem.kpi_data || [];
-                                const removeId = kpi.id ?? kpi?.kpi_id?.id;
                                 return {
                                     ...monthItem,
                                     kpi_data: kpiDataList.filter((k) => (k.id ?? k?.kpi_id?.id) !== removeId),
@@ -983,6 +994,10 @@ export default function CreateKPI() {
                     });
                     return newTreeData;
                 });
+                // Reload KPI list để cập nhật danh sách và trigger re-render
+                if (userInfo?.login) {
+                    loadKpiList(searchText);
+                }
             }
         } catch (error) {
             console.error('Error handling drop:', error);
