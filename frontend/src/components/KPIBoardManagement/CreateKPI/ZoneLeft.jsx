@@ -17,6 +17,7 @@ import { convertDirection } from '@constants/shared';
 import { toastFail } from '@commons/utils';
 
 import useDynamicTaskListHeight from '@hook/useDynamicTaskListHeight';
+import { getUserInfoAruze } from '@commons/storage';
 
 // Tạo validation schema động từ objectivesData
 const createValidationSchema = (objectivesData) => {
@@ -127,6 +128,7 @@ const ZoneLeft = forwardRef((props, ref) => {
     const [expandedMonthItems, setExpandedMonthItems] = useState([]);
     const [, forceUpdate] = useState({});
     const [searchKeyword, setSearchKeyword] = useState('');
+    const userInfo = getUserInfoAruze();
 
     // Tạo defaultValues từ objectivesData
     const getDefaultValues = () => {
@@ -225,6 +227,27 @@ const ZoneLeft = forwardRef((props, ref) => {
     useEffect(() => {
         const defaultValues = getDefaultValues();
         const currentValues = getValues();
+
+        // Xóa các KPI không còn tồn tại trong objectivesData
+        const validKpiIds = new Set();
+        objectivesData?.forEach((item) => {
+            item?.obj_month_items?.forEach((child) => {
+                child?.kpi_data?.forEach((kpi) => {
+                    const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                    if (kpiId) validKpiIds.add(String(kpiId));
+                });
+            });
+        });
+
+        // Xóa các field không còn hợp lệ
+        if (currentValues.kpi_data) {
+            Object.keys(currentValues.kpi_data).forEach((kpiId) => {
+                if (!validKpiIds.has(kpiId)) {
+                    setValue(`kpi_data.${kpiId}`, undefined);
+                }
+            });
+        }
+
         if (defaultValues.kpi_data) {
             Object.keys(defaultValues.kpi_data).forEach((kpiId) => {
                 const item = defaultValues.kpi_data[kpiId];
@@ -761,9 +784,12 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                         >
                                                             {kpis.map((kpi) => {
                                                                 const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
-                                                                // Check if this KPI was dragged from right (has originalGroupId)
-                                                                const isDraggableKpi = !!kpi.originalGroupId;
-                                                                const canDrag = !isViewDetail && isDraggableKpi;
+                                                                // Kiểm tra quyền kéo thả: 
+                                                                // - Nếu không có item_create_uid (item mới drop từ ZoneRight): cho phép kéo
+                                                                // - Nếu có item_create_uid: chỉ cho phép nếu là owner
+                                                                const isOwner = !kpi?.item_create_uid || kpi?.item_create_uid?.id === userInfo?.uid;
+                                                                const canDrag = !isViewDetail && isDraftState && isOwner;
+                                                                const showDragIcon = !isViewDetail && isDraftState;
 
                                                                 return (
                                                                 <Box
@@ -832,7 +858,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 title={kpi?.name || (kpi.kpi_id && kpi.kpi_id.name)}
                                                                             >
                                                                                 <Box display={'flex'} alignItems={'center'} style={{ gap: '8px' }}>
-                                                                                    {isDraggableKpi && (
+                                                                                    {showDragIcon && (
                                                                                         <svg
                                                                                             width='15'
                                                                                             height='22'
@@ -976,15 +1002,21 @@ const ZoneLeft = forwardRef((props, ref) => {
                             >
                                 {(() => {
                                     let total = 0;
-                                    if (kpiDataValues && typeof kpiDataValues === 'object') {
-                                        Object.values(kpiDataValues).forEach(item => {
-                                            let w = Number(item?.weight);
-                                            if (!Number.isNaN(w)) {
-                                                if (w < 1 && w >= 0) w = w * 100;
-                                                total += w;
-                                            }
+                                    // Tính tổng dựa trên objectivesData thực tế thay vì kpiDataValues
+                                    objectivesData?.forEach((item) => {
+                                        item?.obj_month_items?.forEach((child) => {
+                                            child?.kpi_data?.forEach((kpi) => {
+                                                const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                                                if (kpiId && kpiDataValues?.[kpiId]) {
+                                                    let w = Number(kpiDataValues[kpiId]?.weight);
+                                                    if (!Number.isNaN(w)) {
+                                                        if (w < 1 && w >= 0) w = w * 100;
+                                                        total += w;
+                                                    }
+                                                }
+                                            });
                                         });
-                                    }
+                                    });
                                     const displayValue = total % 1 === 0 ? total : total.toFixed(2);
                                     return `${displayValue}%`;
                                 })()}
