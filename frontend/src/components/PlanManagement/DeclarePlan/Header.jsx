@@ -61,6 +61,8 @@ export default function Header(props) {
             
             // Đơn vị: Lấy từ department_id.name
             setValue('department', detailData?.department_id?.name || '');
+
+            setValue('objectiveVersion', detailData?.kpi_objective_main_id?.version || '');
             
             // Status
             setValue('boxStatus', detailData?.state);
@@ -247,6 +249,28 @@ export default function Header(props) {
                             control={control}
                             name='department'
                             defaultValue={getValues('department')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
+
+                    <Box>
+                        <TextFieldDefault
+                            title="Mã phiên bản mục tiêu"
+                            control={control}
+                            name="objectiveVersion"
+                            defaultValue={getValues('objectiveVersion')}
                             labelMarginBottom={8}
                             customTitleStyle={{
                                 fontWeight: 500,

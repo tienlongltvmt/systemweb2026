@@ -50,13 +50,12 @@ export default function Header(props) {
             setValue('boxStatus', requestAssignDetail?.state);
             
             // Mã phiên bản bảng phân bổ chỉ tiêu cá nhân: Lấy từ kpi_employee_data.code
-            console.log('requestAssignDetail', requestAssignDetail)
             const employeeAssignCode = requestAssignDetail?.kpi_employee_data?.code || '';
             setEmployeeAssignVersion(employeeAssignCode);
             setValue('employeeAssignVersion', employeeAssignCode);
             
             // Mã phiên bản kế hoạch đơn vị: Lấy từ kpi_plan_data.code
-            const planConfigCode = requestAssignDetail?.kpi_plan_data?.code || '';
+            const planConfigCode = requestAssignDetail?.kpi_plan_data?.version || '';
             setPlanConfigVersion(planConfigCode);
             setValue('planConfigVersion', planConfigCode);
         }
