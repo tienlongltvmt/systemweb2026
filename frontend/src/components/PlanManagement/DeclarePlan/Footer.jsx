@@ -25,7 +25,8 @@ const FooterCpn = ({
     onTogglePreview,
     handleSubmitForApproval,
     hasAnyWork,
-    backUrl
+    backUrl,
+    upgrade
 }) => {
     const {
         formState: { errors },
@@ -195,7 +196,8 @@ const FooterCpn = ({
                     const params = {
                         login: userInfo.login,
                         params: {
-                            data: planData
+                            data: planData,
+                            ...(upgrade ? { upgrade: true } : {})
                         }
                     };
 

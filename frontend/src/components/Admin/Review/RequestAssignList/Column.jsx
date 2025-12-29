@@ -61,11 +61,11 @@ export const columns = (
                         isDisabled={isUpgradeDisabled}
                     />
 
-                    {/* <ButtonIcon
+                    <ButtonIcon
                         iconSvg={icons?.iconCircleCreate}
                         titleTooltip='Tạo mới kỳ sau'
                         onClick={() => handleCreateNewPeriod(row)}
-                    /> */}
+                    />
                 </Box>
             );
         },
