@@ -305,6 +305,11 @@ class HrEmployee(models.Model):
                 'login': self.user_id.login,
                 'avatar': self.user_id.get_avatar_url()
             },
+            'department_id': {
+              'id': self.department_id.id or 0,
+              'name': self.department_id.name or '',
+              'code': self.department_id.code or '',
+            },
             'name': self.name,
             'email': self.work_email
         }
