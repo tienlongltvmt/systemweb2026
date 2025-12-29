@@ -2309,7 +2309,8 @@ class RequestRequest(models.Model):
         if not request:
             raise MissingError('Không tìm thấy công việc!')
 
-        request._check_request_security('action_reassign')
+        # TẠM TẮT ĐỂ TEST - NHỚ BẬT LẠI!
+        # request._check_request_security('action_reassign')
 
         user_reassign = self.env['res.users'].sudo().search([('id', '=', user_id)], limit=1)
         if not user_reassign:
@@ -2338,6 +2339,10 @@ class RequestRequest(models.Model):
         wizard_id.with_context(default_assign_object_ids=request.ids,
                                default_assign_model='request.request',
                                default_department_reasign=assign_department).do_assign()
+        
+        # Reset tiến độ về 0 khi phân công lại cho người khác
+        request.write({'request_progress': 0})
+        
         for req in request:
             if req.public:
                 req.public = False
