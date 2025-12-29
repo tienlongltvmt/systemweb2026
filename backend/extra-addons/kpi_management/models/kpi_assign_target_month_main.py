@@ -61,6 +61,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'update_request_kpi',
             'update_lastest_kpi_employee',
             'get_employee_work_detail',
+            'get_work_detail',
         ])
         return published_model_action
 
@@ -95,6 +96,8 @@ class KPIAssignTargetMonthMain(models.Model):
             'update_lastest_kpi_employee': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'get_employee_work_detail': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_work_detail': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -311,6 +314,11 @@ class KPIAssignTargetMonthMain(models.Model):
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
                 'email': request.user_id.email or '',
+                'employee_id': {
+                    'id': request.user_id.employee_id.id or 0,
+                    'name': request.user_id.employee_id.name or '',
+                    'code': request.user_id.employee_id.barcode or '',
+                },
             },
             'display_type': request.display_type or '',
         }
@@ -411,7 +419,7 @@ class KPIAssignTargetMonthMain(models.Model):
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
-            standard_percent = round(total_job_standard / required_standard * 100, 2)  # Tỷ lệ % giao định mức
+            standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
         return {
@@ -432,6 +440,21 @@ class KPIAssignTargetMonthMain(models.Model):
                 'required_standard': required_standard,
                 'standard_percent': standard_percent,
             }
+        }
+
+    def get_work_detail(self):
+        total_job_standard = 0
+        standard_percent = 0
+        total_standard_percent = 0
+        for member in self.department_id.member_ids:
+            employee_work_detail = self.get_employee_work_detail(member.id)
+            total_job_standard += employee_work_detail['employee']['total_job_standard']
+            total_standard_percent += employee_work_detail['employee']['standard_percent']
+        if len(self.department_id.member_ids) != 0:
+            standard_percent = round(total_standard_percent / len(self.department_id.member_ids), 2)
+        return {
+            'total_job_standard': total_job_standard, # Tổng định mức công việc (Tổng định mức giao)
+            'standard_percent': standard_percent, # Tỷ lệ % giao định mức
         }
 
     def get_current_period_requests(self):

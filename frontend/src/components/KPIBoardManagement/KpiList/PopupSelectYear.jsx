@@ -50,6 +50,8 @@ export default function PopupSelectYear(props) {
                 id: userInfo.department_id,
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 description: userInfo.parent_department?.name || '',
                 data: userInfo
             },
@@ -73,6 +75,8 @@ export default function PopupSelectYear(props) {
                 id: userInfo.department_id,
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 description: userInfo.parent_department?.name || '',
                 data: userInfo
             },

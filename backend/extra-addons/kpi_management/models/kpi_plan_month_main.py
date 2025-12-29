@@ -990,6 +990,16 @@ class KpiPlanMonthMain(models.Model):
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
+            'kpi_objective_main_id': self.get_kpi_objective_main_data(self.kpi_objective_month_main_id),
+        }
+
+    def get_kpi_objective_main_data(self, kpi_objective_month_main_id):
+        return {
+            'id': kpi_objective_month_main_id.kpi_objective_year_main_id.id or 0,
+            'name': kpi_objective_month_main_id.kpi_objective_year_main_id.name or '',
+            'code': kpi_objective_month_main_id.kpi_objective_year_main_id.code or '',
+            'version': kpi_objective_month_main_id.kpi_objective_year_main_id.version or '',
+            'state': kpi_objective_month_main_id.kpi_objective_year_main_id.state or '',
         }
 
     def get_detail(self):

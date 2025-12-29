@@ -2338,6 +2338,10 @@ class RequestRequest(models.Model):
         wizard_id.with_context(default_assign_object_ids=request.ids,
                                default_assign_model='request.request',
                                default_department_reasign=assign_department).do_assign()
+        
+        # Reset tiến độ về 0 khi phân công lại cho người khác
+        request.write({'request_progress': 0})
+        
         for req in request:
             if req.public:
                 req.public = False
