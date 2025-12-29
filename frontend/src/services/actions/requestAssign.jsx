@@ -352,3 +352,25 @@ export const getEmployeeWorkDetailFailed = (error) => ({
         error,
     },
 });
+
+export const getWorkDetail = (params, callback) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getWorkDetailSuccess = (data) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL_SUCCESS,
+    payload: {
+        data,
+    },
+});
+
+export const getWorkDetailFailed = (error) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});

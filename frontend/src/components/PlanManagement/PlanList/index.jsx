@@ -574,6 +574,7 @@ export default function PlanList() {
                                 plan_time: planTime,
                                 monthly_period_name: nextMonthlyPeriod?.description,
                                 yearly_period_name: yearlyPeriod?.description,
+                                yearly_period_code: yearlyPeriod?.code,
                             }).toString();
 
                             history.push({

@@ -99,7 +99,6 @@ export default function MainCreate(props) {
     const previousRecordIdRef = useRef(parentRecordId);
     useEffect(() => {
         if (previousRecordIdRef.current !== parentRecordId && previousRecordIdRef.current !== undefined) {
-            console.log('[MainCreate] Record changed, resetting selectedTarget');
             setSelectedTarget(null);
         }
         previousRecordIdRef.current = parentRecordId;
@@ -146,7 +145,6 @@ export default function MainCreate(props) {
 
         // Nếu KHÔNG có mục tiêu năm HOẶC không có selectedTargetYearId → Hiển thị 12 cột RỖNG
         if (!hasYearlyObjectives || !selectedTargetYearId) {
-            console.log('[MainCreate] No yearly objectives or no selection, clearing month data');
             return monthListBase.map(item => ({
                 ...item,
                 detailMonth: [] // Clear data, chỉ giữ structure
@@ -195,15 +193,12 @@ export default function MainCreate(props) {
 
     // Search mục tiêu năm ở client-side
     const handleSearchTargetYearly = () => {
-        console.log('[MainCreate] handleSearchTargetYearly called:', { targetYearly, objectiveData });
-        
         if (!targetYearly || targetYearly.trim() === '') {
             // Nếu không có search text, hiển thị tất cả
             setFilteredObjectiveData(objectiveData);
             // Auto-select item đầu tiên nếu có
             if (objectiveData?.objective_years?.length > 0) {
                 const firstItem = objectiveData.objective_years[0];
-                console.log('[MainCreate] Search cleared, auto-selecting first item:', firstItem);
                 // Pass full object để auto-select đúng
                 const targetObject = {
                     id: firstItem.temp_id || firstItem.id,
@@ -233,7 +228,6 @@ export default function MainCreate(props) {
         // Auto-select item đầu tiên trong kết quả search nếu có
         if (filteredYears.length > 0) {
             const firstItem = filteredYears[0];
-            console.log('[MainCreate] Search result, auto-selecting first item:', firstItem);
             // Pass full object để auto-select đúng
             const targetObject = {
                 id: firstItem.temp_id || firstItem.id,
@@ -272,17 +266,10 @@ export default function MainCreate(props) {
 
     // Handler cho TaskList khi click sub item
     const handleSubItemClick = (subItemId, subItemData) => {
-        console.log('[MainCreate] handleSubItemClick:', {
-            subItemId,
-            subItemData,
-            previousSelectedTarget: selectedTarget?.id
-        });
-        
         // CLEAR selectedTargetYearId CHỈ KHI:
         // 1. selectedTarget ĐÃ TỒN TẠI (không phải lần đầu select)
         // 2. VÀ đang chuyển sang chức năng nhiệm vụ KHÁC
         if (selectedTarget?.id && selectedTarget.id !== subItemId) {
-            console.log('[MainCreate] Clearing selectedTargetYearId due to new task function');
             onLoadTargetMonthlyData?.(null); // Clear selection
         }
         
@@ -516,6 +503,7 @@ export default function MainCreate(props) {
                                 filterVersionsRef={filterVersionsRef}
                                 parentRecordId={parentRecordId}
                                 objectiveData={objectiveData}
+                                undeclaredTypeIds={props.undeclaredTypeIds || []}
                             />
                         </Box>
                     </Box>

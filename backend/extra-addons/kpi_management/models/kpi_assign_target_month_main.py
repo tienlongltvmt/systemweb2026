@@ -419,7 +419,7 @@ class KPIAssignTargetMonthMain(models.Model):
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
-            standard_percent = round(total_job_standard / required_standard * 100, 2)  # Tỷ lệ % giao định mức
+            standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
         return {
