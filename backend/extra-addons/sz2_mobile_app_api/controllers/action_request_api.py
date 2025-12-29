@@ -207,12 +207,6 @@ class ActionRequest(http.Controller):
             }
             return res
         try:
-            # Reset tiến độ về 0 khi phân công lại cho người KHÁC
-            request_records = request.env['request.request'].browse(request_ids if isinstance(request_ids, list) else [request_ids])
-            for req in request_records:
-                if req.user_id.id != user_id:
-                    req.write({'request_progress': 0})
-            
             return_data = request.env['request.request'].action_reasign(user_id, request_ids, comment, assign_department, add_follower)
             return return_data
         except Exception as e:
