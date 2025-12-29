@@ -1374,16 +1374,16 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            only_doing = (
-                'action_refuse_request_request',  # Từ chối duyệt
-                'action_approved_request_request',  # Duyệt tờ trình
-                'action_wait_done',  # Đồng ý
-                'action_refuse',  # Từ chối
-            )
-
-            # CHỈ hiển thị ở trạng thái Đang thực hiện
-            if button_key in only_doing and self.status != 'doing':
-                continue
+            # only_doing = (
+            #     'action_refuse_request_request',  # Từ chối duyệt
+            #     'action_approved_request_request',  # Duyệt tờ trình
+            #     'action_wait_done',  # Đồng ý
+            #     'action_refuse',  # Từ chối
+            # )
+            #
+            # # CHỈ hiển thị ở trạng thái Đang thực hiện
+            # if button_key in only_doing and self.status != 'doing':
+            #     continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':
