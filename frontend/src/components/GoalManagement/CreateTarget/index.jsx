@@ -32,7 +32,8 @@ import { COMPONENT_TYPE, STATE } from '@components/GoalManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ButtonContainer from '@commons/Button/ButtonContainer';
-import Overview from './Overview'
+import Overview from './Overview';
+import { getYearlyPeriodListTargetApi } from '@services/apis/targetListApi';
 
 export default function CreateTarget() {
     const dispatch = useDispatch();
@@ -72,6 +73,7 @@ export default function CreateTarget() {
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
+    const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
@@ -478,6 +480,36 @@ export default function CreateTarget() {
         }
     }, [isLoadingMission, isLoadingDetail, listMissionFunction, targetMonthList, detailData, id, location?.state?.fromView, location?.state?.preserveData]);
 
+    // Lấy default department code từ API khi component mount
+    useEffect(() => {
+        const fetchDefaultDepartmentCode = async () => {
+            try {
+                const response = await getYearlyPeriodListTargetApi({
+                    login: userInfo.login,
+                    params: {
+                        limit: 1,
+                        page: 1,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                });
+                
+                const defaultUnit = response?.data?.result?.DATA?.defaults?.default_unit;
+                if (defaultUnit?.code) {
+                    setDefaultDepartmentCode(defaultUnit.code);
+                }
+            } catch (error) {
+                console.error('Error fetching default department code:', error);
+            }
+        };
+
+        if (userInfo?.login) {
+            fetchDefaultDepartmentCode();
+        }
+    }, [userInfo?.login]);
+
     // Auto-generate code, name, version CHỈ MỘT LẦN (chỉ khi tạo mới và KHÔNG có draft)
     const hasGeneratedRef = useRef(false);
     
@@ -505,7 +537,7 @@ export default function CreateTarget() {
             if (departmentInfo) {
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
-                departmentCode = departmentInfo.department_code || 'CNTT';
+                departmentCode = departmentInfo.department_code || defaultDepartmentCode;
                 year = departmentInfo.yearly_period_year || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
@@ -513,7 +545,7 @@ export default function CreateTarget() {
             else if (userInfo) {
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name || 'Ban Công nghệ thông tin';
-                departmentCode = 'CNTT';
+                departmentCode = defaultDepartmentCode;
                 yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
@@ -534,7 +566,7 @@ export default function CreateTarget() {
         } catch (error) {
             console.error('Error in auto-generate useEffect:', error);
         }
-    }, [departmentInfo, id, objectiveData.code, objectiveData.name]);
+    }, [departmentInfo, id, objectiveData.code, objectiveData.name, defaultDepartmentCode]);
 
     // Load các mục tiêu tháng (objective items) khi user chọn một mục tiêu năm cụ thể
     // CHỈ gọi khi KHÔNG PHẢI là màn tạo mới (vì màn tạo mới data lưu trong state)

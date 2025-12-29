@@ -4,7 +4,7 @@ import { yupResolver } from '@hookform/resolvers/yup';
 
 import { Box } from '@material-ui/core';
 
-import { TextFieldDefault } from '@helpers/index';
+import { TextFieldDefault, TextFieldWithIcon } from '@helpers/index';
 
 export default function Filter({ 
     periodName = '', 
@@ -46,7 +46,7 @@ export default function Filter({
     return (
         <Box className='filter-area'>
             <Box flex={1}>
-                <TextFieldDefault
+                <TextFieldWithIcon
                     title='Kỳ kế hoạch'
                     control={control}
                     name='planning'
@@ -65,6 +65,7 @@ export default function Filter({
                     error={''}
                     disabled
                     titleWrapperStyle={{ marginBottom: 8 }}
+                    isShowIcon={true}
                 />
             </Box>
 

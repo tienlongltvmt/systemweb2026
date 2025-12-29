@@ -71,6 +71,8 @@ export default function DeclarePlan() {
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
         monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        yearlyPeriodCode: decodeURIComponent(queryParams.get('yearly_period_code') || ''),
+        objectiveMonthMainId: queryParams.get('objective_month_main_id') || '',
         upgrade: queryParams.get('upgrade') === 'true' || location?.state?.upgrade === true,
     };
     
@@ -415,12 +417,17 @@ export default function DeclarePlan() {
         }
 
         // Case 3: Không có id nhưng có planDataFromQuery → map objectives_data
-        if (planDataFromQuery?.objectives_data) {
+        // Ưu tiên dùng current_version_data.items, fallback về lastest_division_objective_data.objectives_data
+        const objectivesData = planDataFromQuery?.current_version_data?.items 
+            || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+            || planDataFromQuery?.objectives_data;
+        
+        if (objectivesData) {
             // Build GLOBAL request map trước (cho tất cả objectives)
             const globalRequestMap = new Map();
             let hasExplicitParent = false;
 
-            planDataFromQuery.objectives_data.forEach((yearItem) => {
+            objectivesData.forEach((yearItem) => {
                 yearItem.obj_month_items.forEach((monthItem) => {
                     const allRequests = monthItem.requests || [];
                     allRequests.forEach((req) => {
@@ -451,7 +458,7 @@ export default function DeclarePlan() {
             }
 
             // Map lại vào từng objective
-            return planDataFromQuery.objectives_data.map((yearItem) => ({
+            return objectivesData.map((yearItem) => ({
                 id: yearItem.obj_year_item_id,
                 name: `${yearItem.obj_year_item_code}. ${yearItem.obj_year_item_name}`,
                 code: yearItem.obj_year_item_code,
@@ -623,10 +630,15 @@ export default function DeclarePlan() {
             });
         }
         // Case 2: Có objectives_data (từ check_create API khi tạo mới)
-        else if (planDataFromQuery?.objectives_data && Array.isArray(planDataFromQuery.objectives_data)) {
+        // Ưu tiên dùng current_version_data.items, fallback về lastest_division_objective_data.objectives_data
+        const objectivesDataForIds = planDataFromQuery?.current_version_data?.items 
+            || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+            || planDataFromQuery?.objectives_data;
+        
+        if (objectivesDataForIds && Array.isArray(objectivesDataForIds)) {
             const extractAllRequestIds = () => {
                 const ids = [];
-                planDataFromQuery.objectives_data.forEach(yearItem => {
+                objectivesDataForIds.forEach(yearItem => {
                     yearItem.obj_month_items?.forEach(monthItem => {
                         monthItem.requests?.forEach(request => {
                             ids.push(request.id);
@@ -643,7 +655,7 @@ export default function DeclarePlan() {
                 return newSet;
             });
         }
-    }, [detailData?.items, planDataFromQuery?.objectives_data]);
+    }, [detailData?.items, planDataFromQuery?.current_version_data?.items, planDataFromQuery?.lastest_division_objective_data?.objectives_data, planDataFromQuery?.objectives_data]);
 
     const refDetailData = useRef();
 
@@ -3758,6 +3770,7 @@ export default function DeclarePlan() {
                     monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
                     monthlyPeriodNameFromQuery={queryParamsData.monthlyPeriodName}
                     yearlyPeriodNameFromQuery={queryParamsData.yearlyPeriodName}
+                    yearlyPeriodCodeFromQuery={queryParamsData.yearlyPeriodCode}
                     id={id}
                     isCollapsed={isHeaderCollapsed}
                 />
@@ -4026,6 +4039,7 @@ export default function DeclarePlan() {
                         hasAnyWork={hasAnyWork}
                         backUrl={location?.state?.backUrl}
                         upgrade={queryParamsData.upgrade}
+                        planDataFromQuery={planDataFromQuery}
                     />
                 </Box>
             </Box>
