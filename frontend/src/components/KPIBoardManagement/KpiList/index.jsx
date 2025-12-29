@@ -455,9 +455,9 @@ export default function KpiList() {
         const planningPeriodFormatted = data?.planning_period?.data?.description;
 
         // Lấy tên đơn vị từ dialog
-        const departmentName = data?.unit?.data?.name || '';
+        const departmentName = data?.unit?.data?.department_name || data?.unit?.data?.name;
         // Lấy mã đơn vị từ dialog
-        const departmentCode = data?.unit?.data?.code || '';
+        const departmentCode = data?.unit?.data?.department_code || data?.unit?.data?.code;
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
         const termData = data?.term?.data || {};
         const planningPeriodData = data?.planning_period?.data || {};
