@@ -99,6 +99,16 @@ const TableTargetAllocation = forwardRef(
         });
     }, [listKPI, searchKPI]);
 
+    // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Tổng giá trị")
+    const shouldShowTotalValueColumn = React.useMemo(() => {
+        return filteredListKPI?.some((group) => {
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+            return kpiAssignData.some(
+                (item) => item?.kpi_id?.kpi_type !== 'qualitative'
+            );
+        });
+    }, [filteredListKPI]);
+
     // Filter employees dựa trên search term
     const filteredEmployees = React.useMemo(() => {
         if (!searchEmployee || searchEmployee.trim() === '') {
@@ -954,6 +964,7 @@ const TableTargetAllocation = forwardRef(
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
+                                {shouldShowTotalValueColumn && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -963,6 +974,7 @@ const TableTargetAllocation = forwardRef(
                                         Tổng giá trị
                                     </TypographySystem>
                                 </TableCell>
+                                )}
                             </TableRow>
                         </TableHead>
 
@@ -1117,6 +1129,7 @@ const TableTargetAllocation = forwardRef(
 
                                                         {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' ? (
                                                             <Box
                                                                 display='flex'
                                                                 alignItems='center'
@@ -1195,6 +1208,7 @@ const TableTargetAllocation = forwardRef(
                                                                     </Box>
                                                                 )}
                                                             </Box>
+                                                            ) : null}
                                                         </TableCell>
                                                     </TableRow>
                                                 );
