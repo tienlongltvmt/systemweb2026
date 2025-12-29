@@ -537,6 +537,8 @@ export const convertDataListDescription = (listData, noneCode = false) => {
                       id: item.id,
                       value: item.id,
                       label: noneCode ? `${item?.name}` : `[${item.code}] - ${item?.name}`,
+                      code: item?.code,
+                      name: item?.name,
                       description,
                       data: item,
                   };
