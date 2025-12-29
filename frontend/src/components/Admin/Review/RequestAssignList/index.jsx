@@ -111,11 +111,12 @@ export default function RequestAssignList() {
     };
 
     const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
+        console.log('paramData', paramData);
         const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
-            ? paramData.monthly_period_description : `Kỳ ${paramData.monthly_period_description}`;
-        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, 
+            ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
+        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/
             ${paramData.yearly_period_year}`;
         let version = code;
         if (isUpgrade && versionData) {
@@ -175,6 +176,7 @@ export default function RequestAssignList() {
 
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
+        console.log('handleSubmitPopupSelectYear', data);
         const {
             department_id,
             department_name,

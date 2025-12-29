@@ -795,10 +795,14 @@ export default function DepartmentReport() {
         // Lấy thông tin đơn vị
         let departmentName = '';
         if (location.state?.isFromCreateNewPeriod) {
+            console.log('sourceData', sourceData)
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
         } else {
-            departmentName = reportData?.formData?.department_name || reportData?.detailData?.department_id?.name || '';
+            console.log('reportData>>>', reportData)
+            const case1 = `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`;
+            const case2 = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`;
+            departmentName =  case1 || case2
         }
 
         // Lấy caseValue từ reportData
@@ -807,20 +811,20 @@ export default function DepartmentReport() {
         // Tạo tên báo cáo theo quy tắc mới: Báo cáo + tên đơn vị + từ + ngày bắt đầu - ngày kết thúc
         let reportName = `Báo cáo ${departmentName}`;
         // Ưu tiên lấy từ reportPeriodInfo (detail/edit), sau đó từ formData (create từ popup)
-        const startDateStr = reportPeriodInfo.start_date 
-            || reportData?.formData?.report_period_start_date 
-            || null;
-        const endDateStr = reportPeriodInfo.to_date 
-            || reportData?.formData?.report_period_to_date 
-            || null;
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDateStr = reportPeriodInfo.start_date 
+        //     || reportData?.formData?.report_period_start_date 
+        //     || null;
+        // const endDateStr = reportPeriodInfo.to_date 
+        //     || reportData?.formData?.report_period_to_date 
+        //     || null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
 
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
@@ -1213,8 +1217,9 @@ export default function DepartmentReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
         } else {
-            departmentName = reportData?.detailData?.department_id?.name 
-                || reportData?.formData?.department_name 
+            console.log('reportData::>>>', reportData)
+            departmentName = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}` 
+                || `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}` 
                 || '';
         }
         
@@ -1239,14 +1244,14 @@ export default function DepartmentReport() {
                 || null;
         }
         
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
         
         return reportName;
     };
