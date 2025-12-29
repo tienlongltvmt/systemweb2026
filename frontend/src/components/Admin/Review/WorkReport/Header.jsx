@@ -125,7 +125,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             if (reportType === 'personal') {
                 const version = (isFromCreateNewPeriod && sourceRowData?.version_code)
                     || detailData?.kpi_assign_target_data?.version 
-                    || checkResponseData?.current_version_data?.kpi_assign_target_data?.version
+                    || checkResponseData?.kpi_assign_target_data?.version || checkResponseData?.current_version_data?.kpi_assign_target_data?.version // SUAP-2498
                     || '';
                 setValue('version', version, { shouldValidate: false });
             }

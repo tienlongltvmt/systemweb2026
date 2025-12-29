@@ -240,6 +240,7 @@ export default function PopupCreateWorkReport(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
+        console.log('formdata:', data)
         const { reportType, reportPeriod, yearPeriod, planPeriod, unit, employee } = data;
 
         // Truyền đầy đủ thông tin về component cha
@@ -253,7 +254,7 @@ export default function PopupCreateWorkReport(props) {
             yearly_period_id: Number(yearPeriod.id),
             yearly_period_year: yearPeriod.data?.year,
             monthly_period_id: Number(planPeriod.id),
-            monthly_period_name: planPeriod.label || planPeriod.data?.name,
+            monthly_period_name: planPeriod.data?.description || planPeriod.label || planPeriod.data?.name,
         };
 
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
@@ -268,6 +269,7 @@ export default function PopupCreateWorkReport(props) {
             submitData.employee_id = Number(employee.id);
             submitData.employee_name = employee.data?.name || employee.label;
             submitData.employee_code = employee.data?.code || employee.code;
+            submitData.department_id = employee.data?.department_id;
         }
 
         onSubmit && onSubmit(submitData);

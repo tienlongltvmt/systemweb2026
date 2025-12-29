@@ -50,6 +50,7 @@ export default function CreateTarget() {
     const serviceIdKey = serviceIdParam || ''; // Dùng toàn bộ string "71,72" cho localStorage key
     const serviceId = serviceIds.length > 0 ? serviceIds[0] : null; // ID đầu tiên cho backward compatible
     
+    
     const yearlyPeriodId = searchParams.get('yearly_period_id');
     const departmentIdFromUrl = searchParams.get('department_id');
 
@@ -107,7 +108,7 @@ export default function CreateTarget() {
                 
                 // Migration: Chuyển service_id (cũ) sang service_ids (mới)
                 if (parsed.service_id !== undefined && !parsed.service_ids) {
-                    parsed.service_ids = typeof parsed.service_id === 'number'
+                    parsed.service_ids = typeof parsed.service_id === 'number' 
                         ? [parsed.service_id] 
                         : [];
                     delete parsed.service_id; // Xóa field cũ
@@ -284,7 +285,7 @@ export default function CreateTarget() {
             // Restore detailData vào Redux để hiển thị đúng "Phiên bản sao chép"
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.detailData && typeof preserveData.detailData === 'object' && !hasRestoredDetailDataRef.current) {
-
+                
                 dispatch({
                     type: 'GET_DETAIL_TARGET_SUCCESS',
                     payload: { params: { DATA: preserveData.detailData } }
@@ -296,7 +297,7 @@ export default function CreateTarget() {
             // Restore targetMonthList vào Redux để hiển thị đúng kỳ kế hoạch
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.targetMonthList && Array.isArray(preserveData.targetMonthList) && !hasRestoredMonthListRef.current) {
-
+                
                 // Chuyển targetMonthList về format API để dispatch vào Redux
                 const records = preserveData.targetMonthList.map(item => ({
                     id: item.periodId,
@@ -308,7 +309,7 @@ export default function CreateTarget() {
                     code: item.description,
                 }));
                 
-
+                
                 dispatch({
                     type: 'GET_MONTHLY_PERIOD_LIST_SUCCESS',
                     payload: { params: { DATA: { records } } }
@@ -341,7 +342,7 @@ export default function CreateTarget() {
         // NHƯNG skip khi back từ màn view (đã có data trong preserveData)
         const shouldSkipMonthlyPeriod = isBackFromView && !!(preserveData?.targetMonthList && preserveData.targetMonthList.length > 0);
         
-
+       
         if (yearlyPeriodId && !shouldSkipMonthlyPeriod) {
             const monthlyParams = {
                 login: userInfo.login,
@@ -1153,7 +1154,7 @@ export default function CreateTarget() {
                     console.log('[CreateTarget] Submit error, navigating to list');
                 };
                 
-                dispatch(submitObjectiveRequest({
+                dispatch(submitObjectiveRequest({ 
                     id: Number(id), 
                     callback: submitCallback,
                     errorCallback: submitErrorCallback
@@ -1201,7 +1202,7 @@ export default function CreateTarget() {
                     // Nếu submit bị lỗi → Push về màn list
                     console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
                 };
-
+                
                 dispatch(submitObjectiveRequest({ 
                     id: Number(newTargetId), 
                     callback: submitCallback,
