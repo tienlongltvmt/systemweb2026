@@ -804,11 +804,14 @@ class RequestRequest(models.Model):
             return return_data
 
     # lấy thông tin NCN, Chủ đề, loại công việc
-    def get_config_service_data(self, user, page, limit, type_menu):
+    def get_config_service_data(self, user, page, limit, type_menu, keyword=''):
+        domain = []
         if type_menu == 'service_desk':
-            service_obj = self.env['generic.service'].sudo().search([('is_service_desk', '=', True)], order='code asc')
-        else:
-            service_obj = self.env['generic.service'].sudo().search([], order='code asc')
+            domain.append(('is_service_desk', '=', True))
+        if keyword:
+            keyword = keyword.strip()
+            domain = ['&'] + domain + ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)] if domain else ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+        service_obj = self.env['generic.service'].sudo().search(domain, order='code asc')
         res = {}
         list_service = []
         for service in service_obj:
@@ -848,8 +851,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_type_data(self, user, page, limit):
-        type_obj = self.env['request.type'].sudo().search([], order='code asc')
+    def get_config_type_data(self, user, page, limit, keyword=''):
+        domain = []
+        if keyword:
+            keyword = keyword.strip()
+            domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+        type_obj = self.env['request.type'].sudo().search(domain, order='code asc')
         res = {}
         list_type = []
 
@@ -889,8 +896,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_category_data(self, user, page, limit):
-        category_obj = self.env['request.category'].sudo().search([], order='code asc')
+    def get_config_category_data(self, user, page, limit, keyword=''):
+        domain = []
+        if keyword:
+            keyword = keyword.strip()
+            domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+        category_obj = self.env['request.category'].sudo().search(domain, order='code asc')
         res = {}
         list_category = []
 
