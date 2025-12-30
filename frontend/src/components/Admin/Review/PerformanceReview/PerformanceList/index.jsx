@@ -206,7 +206,7 @@ export default function PerformanceList() {
     const handleCreateNewPeriod = (row) => {
         const department_id = row.department_id?.id;
         const department_name = row.department_id?.name;
-        const department_name_short = row.department_id?.name_short;
+        const department_code = row.department_id?.code;
         const report_period_id = row.report_period_id?.id;
         const monthly_period_id = row.monthly_period_id?.id;
         const yearly_period_id = row.yearly_period_id?.id;
@@ -270,7 +270,7 @@ export default function PerformanceList() {
                                                     reportPeriodList.records[reportIndex + 1].id,
                                                     reportPeriodList.records[reportIndex + 1],
                                                     yearly_period_year,
-                                                    monthly_period_description
+                                                    monthly_period_id
                                                 );
                                             } else if (monthlyIndex < monthlyPeriodList.records.length - 1) {
                                                 const nextMonthly = monthlyPeriodList.records[monthlyIndex + 1];
@@ -286,7 +286,7 @@ export default function PerformanceList() {
                                                                 nextReportList.records[0].id,
                                                                 nextReportList.records[0],
                                                                 yearly_period_year,
-                                                                nextMonthly.description
+                                                                nextMonthly?.id
                                                             );
                                                         }
                                                     )
@@ -314,7 +314,7 @@ export default function PerformanceList() {
                                                                             finalReportList.records[0].id,
                                                                             finalReportList.records[0],
                                                                             nextYearly.year,
-                                                                            firstMonthly.description
+                                                                            firstMonthly?.id,
                                                                         );
                                                                     }
                                                                 )
@@ -335,14 +335,13 @@ export default function PerformanceList() {
             )
         );
 
-        const processCreatePerformance = async (targetReportPeriodId, reportPeriodData, yearValue, monthlyDesc) => {
+        const processCreatePerformance = async (targetReportPeriodId, reportPeriodData, yearValue, monthlyId) => {
             try {
                 setLoading(true);
                 
                 const formatDate = (date) => date?.replace(/-/g, '/');
                 const nameEvaluation = `Đánh giá chỉ tiêu ${department_name}, từ ${formatDate(reportPeriodData?.start_date)} - ${formatDate(reportPeriodData?.to_date)}`;
-                const abbreviatedName = department_name_short || department_name;
-                const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearValue}.${monthlyDesc}.${reportPeriodData?.sequence}`;
+                const codeEvaluation = `DGCT.${department_code}.${yearValue}.${String(monthlyId).slice(-2).padStart(2, '0')}.${String(reportPeriodData?.sequence).slice(-2).padStart(2, '0')}`;
                 
                 const payload = {
                     params: {
