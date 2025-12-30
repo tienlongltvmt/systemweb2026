@@ -539,11 +539,10 @@ const KPIReview = () => {
     
     const onChangeUnit = async (selectedOption) => {
         const departmentId = selectedOption?.value;
-        if (!departmentId || !assignId) {
-            setValue('departmentId', selectedOption);
+        const recordId = assignId || kpiReviewData?.id;
+        if (!departmentId || !recordId) {
             return;
         }
-        setValue('departmentId', selectedOption);
         setIsLoading(true);
         try {
             const payload = {
@@ -551,7 +550,7 @@ const KPIReview = () => {
                 params: {
                     department_id: departmentId,
                 },
-                id: Number(assignId),
+                id: Number(recordId),
             };
             const res = await getDetailApi(payload);
             if (res?.data?.result?.RESULT === 'SUCCESS') {
@@ -687,9 +686,6 @@ const KPIReview = () => {
                 }
             }
             
-            // Log ra data của các record đã nhập
-            console.log('Submitted records:', submittedRecords);
-            
             const assessment_data = submittedRecords?.map((item) => {
                 return {
                     assessment_record_id: Number(item.assessmentRecordId),
@@ -735,7 +731,6 @@ const KPIReview = () => {
             setIsLoading(true);
             try {
                 const res = await submitInitialApi();
-                console.log('res', res?.data)
                 if (res?.data?.RESULT === 'SUCCESS') {
                     setIdInitialSubmit(res?.data?.DATA);
                     
