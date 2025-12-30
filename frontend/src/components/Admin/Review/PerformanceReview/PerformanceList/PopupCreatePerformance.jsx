@@ -15,6 +15,7 @@ import {
     convertPlanningPeriod,
 } from '@constants/shared';
 import PopupWarningUnits from './PopupWarningUnits';
+import PopupConfirmCase2 from './PopupConfirmCase2';
 import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Convert riêng cho kỳ báo cáo - không hiển thị số thứ tự
@@ -38,6 +39,10 @@ export default function PopupCreatePerformance(props) {
         unreportedUnits: [],
         reportedUnits: [],
     });
+
+    // State cho popup confirm case 1
+    const [openConfirmCase1, setOpenConfirmCase1] = useState(false);
+    const [case1Data, setCase1Data] = useState(null);
 
     // Validation schema
     const schema = yup.object().shape({
@@ -131,6 +136,21 @@ export default function PopupCreatePerformance(props) {
         };
     }, [selectedPlanPeriod?.value, selectedPlanPeriod?.id]);
 
+    // Hàm xử lý khi đồng ý trong dialog case 1
+    const handleConfirmCase1 = () => {
+        setOpenConfirmCase1(false);
+        handleCloseDialog();
+        history.push('/request/kpi-review', {
+            kpiReviewData: case1Data
+        });
+    };
+
+    // Hàm xử lý khi không đồng ý trong dialog case 1
+    const handleCancelCase1 = () => {
+        setOpenConfirmCase1(false);
+        setCase1Data(null);
+    };
+
     // Hàm đóng dialog
     const handleCloseDialog = () => {
         // Reset form về giá trị mặc định khi đóng
@@ -196,17 +216,11 @@ export default function PopupCreatePerformance(props) {
                 return;
             }
             
-            // Kiểm tra case 1 - Điều hướng sang màn KPI Review
+            // Kiểm tra case 1 - Hiển thị dialog xác nhận
             if (result?.DATA?.case === 1) {
                 const recordData = result?.DATA?.record_data;
-                
-                // Đóng dialog hiện tại
-                handleCloseDialog();
-                
-                // Điều hướng sang màn KPI Review với data
-                history.push('/request/kpi-review', {
-                    kpiReviewData: recordData
-                });
+                setCase1Data(recordData);
+                setOpenConfirmCase1(true);
                 return;
             }
 
@@ -440,6 +454,25 @@ export default function PopupCreatePerformance(props) {
                 open={openWarningPopup}
                 onClose={() => setOpenWarningPopup(false)}
                 data={warningData}
+            />
+
+            {/* Popup confirm case 1 */}
+            <PopupConfirmCase2
+                open={openConfirmCase1}
+                onClose={handleCancelCase1}
+                messageCase2="Đang tồn tại bản báo cáo đơn vị đang soạn thảo, bạn có muốn sửa không?"
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmCase1,
+                    width: '160px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelCase1,
+                    width: '160px',
+                }}
             />
         </DialogRequestAssign>
     );
