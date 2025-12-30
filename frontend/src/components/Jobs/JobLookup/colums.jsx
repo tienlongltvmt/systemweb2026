@@ -253,7 +253,7 @@ export const getColumns = (t, natureOptions) =>
         // },
         {
             id: 8,
-            title: 'Phân loại thông',
+            title: 'Phân loại thông tin',
             key: 'default_impact',
             minWidth: 200,
             isSortable: true,
