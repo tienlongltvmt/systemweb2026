@@ -340,7 +340,7 @@ export default function PerformanceList() {
                 setLoading(true);
                 
                 const formatDate = (date) => date?.replace(/-/g, '/');
-                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name}, từ ${formatDate(reportPeriodData?.start_date)} - ${formatDate(reportPeriodData?.to_date)}`;
+                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name} ${monthly_period_description}/${yearly_period_year}`;
                 const codeEvaluation = `DGCT.${department_code}.${yearValue}.${String(monthlyId).slice(-2).padStart(2, '0')}.${String(reportPeriodData?.sequence).slice(-2).padStart(2, '0')}`;
                 
                 const payload = {

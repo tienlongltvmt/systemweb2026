@@ -91,6 +91,8 @@ export default function PopupCreatePerformance(props) {
 
     // Ref và state cho việc set default năm hiện tại
     const hasSetDefaultYear = React.useRef(false);
+    const [planKey, setPlanKey] = useState(0);
+    const [reportKey, setReportKey] = useState(0);
 
     // useEffect để reset hasSetDefaultYear khi đóng popup
     useEffect(() => {
@@ -103,11 +105,14 @@ export default function PopupCreatePerformance(props) {
     useEffect(() => {
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
+        setPlanKey(prev => prev + 1);
+        setReportKey(prev => prev + 1);
     }, [selectedYearPeriod?.id, setValue]);
 
     // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
     useEffect(() => {
         setValue('reportPeriod', null);
+        setReportKey(prev => prev + 1);
     }, [selectedPlanPeriod?.id, setValue]);
 
     // Build params cho Kỳ kế hoạch (monthly period)
@@ -184,7 +189,8 @@ export default function PopupCreatePerformance(props) {
         }
         
         // const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
-        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${reportPeriod?.data?.description}/${yearPeriod?.data?.year}`;
+        const planPeriodName = planPeriod?.data?.description || planPeriod?.label;
+        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${planPeriodName}/${yearPeriod?.data?.year}`;
         const departmentCode = block?.data?.department_code || block?.data?.code;
         const codeEvaluation = `DGCT.${departmentCode}.${yearPeriod?.data?.year}.${String(planPeriod?.data?.id).slice(-2).padStart(2, '0')}.${String(reportPeriod?.data?.sequence).slice(-2).padStart(2, '0')}`;
         try {
@@ -366,7 +372,7 @@ export default function PopupCreatePerformance(props) {
 
                 {/* Dropdown 2: Kỳ kế hoạch */}
                 <SelectWithPagination
-                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
+                    key={`plan-${planKey}`}
                     name='planPeriod'
                     error={errors?.planPeriod || ''}
                     control={control}
@@ -389,7 +395,7 @@ export default function PopupCreatePerformance(props) {
 
                 {/* Dropdown 3: Kỳ báo cáo */}
                 <SelectWithPagination
-                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
+                    key={`report-${reportKey}`}
                     name='reportPeriod'
                     error={errors?.reportPeriod || ''}
                     control={control}

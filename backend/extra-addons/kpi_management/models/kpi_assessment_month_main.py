@@ -309,8 +309,8 @@ class KPIAssessmentMonthMain(models.Model):
         }
 
     def get_detail(self, department_id=False):
-        total_assign_standard = 100  # todo
-        total_actual_standard = 90  # todo
+        total_assign_standard = 0  # bỏ, không cần hiển thị
+        total_actual_standard = 0  # không cần hiển thị
         assessment_rounds = []
         for assessment_round in self.round_ids:
             assessment_rounds.append({
