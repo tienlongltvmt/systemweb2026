@@ -60,6 +60,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_request_kpi',
             'update_request_kpi',
             'update_lastest_kpi_employee',
+            'force_update_lastest_kpi_employee',
             'get_employee_work_detail',
             'get_work_detail',
         ])
@@ -94,6 +95,8 @@ class KPIAssignTargetMonthMain(models.Model):
             'update_request_kpi': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'update_lastest_kpi_employee': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'force_update_lastest_kpi_employee': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'get_employee_work_detail': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
@@ -807,3 +810,51 @@ class KPIAssignTargetMonthMain(models.Model):
                 'report_period_id': data.get('report_period_id', False),
             })
         return item.id
+
+    # Lấy bản ghi Bảng giao chỉ tiêu cá nhân hiệu lực mới nhất
+    def get_lastest_kpi_employee(self):
+        active_domain = [('state', '=', 'active'),
+                         ('department_id', '=', self.department_id.id),
+                         ('monthly_period_id', '=', self.monthly_period_id.id)]
+        record = self.env['kpi.assign.employee.month.main'].search(
+            active_domain,
+            order='create_date DESC', limit=1)
+        return record
+
+    # cập nhật dữ liệu bảng phân bổ chỉ tiêu cá nhân hiệu lực mới nhất
+    def force_update_lastest_kpi_employee(self):
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        lastest_kpi_employee = self.get_lastest_kpi_employee()
+        if not lastest_kpi_employee:
+            raise ValidationError(
+                'Không tồn tại bản ghi Bảng phân bổ chỉ tiêu cá nhân hiệu lực!')
+        if self.kpi_employee_id.id != lastest_kpi_employee.id:
+            self.kpi_employee_id = lastest_kpi_employee.id
+            employee_assign_data = {}
+            for employee_assign_item in lastest_kpi_employee.item_ids:
+                if employee_assign_item.objective_month_item_id:
+                    if employee_assign_item.objective_month_item_id.id not in employee_assign_data:
+                        employee_assign_data[
+                            employee_assign_item.objective_month_item_id.id] = []
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+                    else:
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+            items_to_delete = []
+            for item in self.item_ids:
+                if item.objective_month_item_id.id not in employee_assign_data:
+                    items_to_delete.append(item.id)
+                else:
+                    if item.request_id and item.request_id.user_id and item.request_id.user_id.id not in \
+                            employee_assign_data[
+                                item.objective_month_item_id.id]:
+                        items_to_delete.append(item.id)
+            if len(items_to_delete) > 0:
+                self.env['kpi.assign.target.month.item'].search([('id', 'in', items_to_delete)]).unlink()
+        return self.get_detail()
