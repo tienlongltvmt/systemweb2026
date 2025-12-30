@@ -1470,7 +1470,7 @@ export default function DetailReview() {
                                     fontWeight: '600',
                                 }}
                             >
-                                {`${totalJobStandard}h`}
+                                {selectedStaff?.value ? `${selectedStaff?.jobStandard}h` :`${totalJobStandard}h`}
                             </Box>
                         </Box>
                         <Box
@@ -1482,7 +1482,7 @@ export default function DetailReview() {
                         >
                             <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
-                                {standardPercent}%
+                                {selectedStaff?.value ? `${selectedStaff?.standardPercent}`: standardPercent}%
                             </Box>
                         </Box>
                     </Box>
