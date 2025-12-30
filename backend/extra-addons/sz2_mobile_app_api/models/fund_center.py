@@ -6957,26 +6957,17 @@ class FundCenter(models.Model):
                                 result.append(val)
 
         if model == 'generic.service':
+            domain = ['|', ('name', 'ilike', key), ('code', 'ilike', key)]
             if type_menu == 'service_desk':
-                res = model_obj.sudo().search(
-                    [('is_service_desk', '=', True), '|', ('name', 'ilike', key), ('code', 'ilike', key)], limit=limit,
-                    order='id desc')
-                for r in res:
-                    val = {
-                        'id': r.id,
-                        'code': r.code or '',
-                        'name': r.name or ''
-                    }
-                    result.append(val)
-            else:
-                res = model_obj.sudo().search(['|', ('name', 'ilike', key), ('code', 'ilike', key)], limit=limit, order='id desc')
-                for r in res:
-                    val = {
-                        'id': r.id,
-                        'code': r.code or '',
-                        'name': r.name or ''
-                    }
-                    result.append(val)
+                domain.append(('is_service_desk', '=', True))
+            res = model_obj.sudo().search(domain, limit=limit, order='id desc')
+            for r in res:
+                val = {
+                    'id': r.id,
+                    'code': r.code or '',
+                    'name': r.name or ''
+                }
+                result.append(val)
         if model in ('bas.project.management', 'fund.center', 'commitment.group'):
             res = model_obj.sudo().search(['|', ('name', 'ilike', key), ('code', 'ilike', key)], limit=limit, order='id desc')
             for r in res:
