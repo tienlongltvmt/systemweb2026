@@ -20,7 +20,7 @@ class GetConfiguration(http.Controller):
         page = json_value.get('page')
         config_type = json_value.get('config_type')
         type_menu = json_value.get('type_menu', False)
-        key_word = json_value.get('key_word', '')
+        key_word = json_value.get('key_word', '') or json_value.get('keyword', '')
         try:
             token = header_token.replace('Bearer ', '')
             # login = json_value.get('login', False)
