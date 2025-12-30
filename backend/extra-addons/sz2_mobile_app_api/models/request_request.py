@@ -810,7 +810,7 @@ class RequestRequest(models.Model):
             domain.append(('is_service_desk', '=', True))
         if keyword:
             keyword = keyword.strip()
-            domain = ['&'] + domain + ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)] if domain else ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+            domain = expression.AND([domain, ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]])
         service_obj = self.env['generic.service'].sudo().search(domain, order='code asc')
         res = {}
         list_service = []
