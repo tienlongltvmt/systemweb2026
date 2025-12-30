@@ -1361,9 +1361,13 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
-            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
-                continue
+            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Cần tiếp nhận/Đang thực hiện/Thực hiện lại
+            if button_key == 'update_progress':
+                if self.status == 'started':
+                    if not (self.env.user.id == self.user_id.id and self.active_to_noti):
+                        continue
+                elif self.status not in ('doing', 'refuse_done'):
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
