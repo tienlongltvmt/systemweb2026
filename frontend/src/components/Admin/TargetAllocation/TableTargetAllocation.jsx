@@ -84,19 +84,33 @@ const TableTargetAllocation = forwardRef(
             return listKPI;
         }
         const searchTerm = searchKPI.toLowerCase().trim();
-        return listKPI.filter((group) => {
-            // Tìm theo tên mục tiêu
-            const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
-            if (objectiveName.includes(searchTerm)) {
-                return true;
-            }
-            // Tìm theo tên chỉ tiêu KPI
-            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-            return kpiAssignData.some((item) => {
-                const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
-                return kpiName.includes(searchTerm);
-            });
-        });
+        return listKPI
+            .map((group) => {
+                const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
+                const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                
+                // Nếu tên mục tiêu khớp, giữ nguyên toàn bộ group
+                if (objectiveName.includes(searchTerm)) {
+                    return group;
+                }
+                
+                // Nếu không, filter các KPI con
+                const filteredKPIs = kpiAssignData.filter((item) => {
+                    const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
+                    return kpiName.includes(searchTerm);
+                });
+                
+                // Nếu có KPI con khớp, trả về group với KPI đã filter
+                if (filteredKPIs.length > 0) {
+                    return {
+                        ...group,
+                        kpi_assign_data: filteredKPIs
+                    };
+                }
+                
+                return null;
+            })
+            .filter(Boolean);
     }, [listKPI, searchKPI]);
 
     // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Tổng giá trị")
