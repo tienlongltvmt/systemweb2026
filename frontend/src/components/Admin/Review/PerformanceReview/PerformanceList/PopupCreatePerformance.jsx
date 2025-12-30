@@ -185,8 +185,8 @@ export default function PopupCreatePerformance(props) {
         
         // const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
         const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${reportPeriod?.data?.description}/${yearPeriod?.data?.year}`;
-        const abbreviatedName = block?.data?.name_short || blockName;
-        const codeEvaluation = `ĐGCT.${abbreviatedName}.${yearPeriod?.data?.year}.${planPeriod?.data?.description}.${reportPeriod?.data?.sequence}`;
+        const departmentCode = block?.data?.department_code || block?.data?.code;
+        const codeEvaluation = `DGCT.${departmentCode}.${yearPeriod?.data?.year}.${String(planPeriod?.data?.id).slice(-2).padStart(2, '0')}.${String(reportPeriod?.data?.sequence).slice(-2).padStart(2, '0')}`;
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
             const payload = {
