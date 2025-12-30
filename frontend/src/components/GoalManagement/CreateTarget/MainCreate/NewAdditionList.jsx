@@ -349,31 +349,6 @@ export default function NewAdditionList(props) {
         };
     }, []);
     
-    // Close dropdown khi scroll trong list "Mục tiêu năm"
-    useEffect(() => {
-        if (!openDropdown) return;
-        
-        const handleScroll = () => {
-            setOpenDropdown(null);
-        };
-        
-        // Lắng nghe scroll event ở tất cả parent elements
-        const scrollableContainer = document.querySelector('.list-target > div[style*="maxHeight"]');
-        if (scrollableContainer) {
-            scrollableContainer.addEventListener('scroll', handleScroll);
-        }
-        
-        // Lắng nghe scroll event ở window (nếu scroll cả trang)
-        window.addEventListener('scroll', handleScroll, true);
-        
-        return () => {
-            if (scrollableContainer) {
-                scrollableContainer.removeEventListener('scroll', handleScroll);
-            }
-            window.removeEventListener('scroll', handleScroll, true);
-        };
-    }, [openDropdown]);
-
     // Component DropdownMenu để render dropdown trực tiếp trong target-item
     const DropdownMenu = ({ isOpen, children }) => {
         if (!isOpen) return null;
