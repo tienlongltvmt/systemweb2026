@@ -202,29 +202,21 @@ class KpiObjectiveYearMain(models.Model):
             ])
         if service_ids:
             domain.extend([('service_ids', 'in', service_ids)])
-        
+        else:
+            service_ids = self.env['generic.service'].search([], order='name asc').ids
         request_types = self.env['request.type'].search(domain, order=order)
-        
-        # Nếu không có service_ids trong filter, lấy service_ids từ request_types tìm được
-        if not service_ids:
-            service_ids_set = set()
-            for request_type in request_types:
-                service_ids_set.update(request_type.service_ids.ids)
-            service_ids = sorted(service_ids_set)
-        
         objective_count_data = self.get_count_objective_year_group_by_request_type(
             objective_id)
         data = []
         for service_id in service_ids:
             service_data = {'id': service_id, 'type_data': []}
-            has_types = False
             for request_type in request_types:
+                if 'name' not in service_data:
+                    service_record = request_type.service_ids.filtered(lambda s: s.id == service_id)
+                    if service_record:
+                        service_data['name'] = service_record.name
+                        service_data['code'] = service_record.code
                 if service_id in request_type.service_ids.ids:
-                    if 'name' not in service_data:
-                        service_record = request_type.service_ids.filtered(lambda s: s.id == service_id)
-                        if service_record:
-                            service_data['name'] = service_record.name
-                            service_data['code'] = service_record.code
                     objective_count = 0
                     for count_data in objective_count_data:
                         if count_data.get('service_id', False) == service_id and count_data.get('type_id', False) == request_type.id:
@@ -235,10 +227,7 @@ class KpiObjectiveYearMain(models.Model):
                         'name': request_type.name or '',
                         'objective_count': objective_count,
                     })
-                    has_types = True
-            # Chỉ thêm service vào kết quả nếu có ít nhất 1 request type
-            if has_types:
-                data.append(service_data)
+            data.append(service_data)
         return data
 
     # lấy dữ liệu mục tiêu năm theo chức năng nhiệm vụ
