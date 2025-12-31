@@ -795,11 +795,9 @@ export default function DepartmentReport() {
         // Lấy thông tin đơn vị
         let departmentName = '';
         if (location.state?.isFromCreateNewPeriod) {
-            console.log('sourceData', sourceData)
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
         } else {
-            console.log('reportData>>>', reportData)
             const case1 = `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`;
             const case2 = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`;
             departmentName =  case1 || case2
@@ -1212,15 +1210,22 @@ export default function DepartmentReport() {
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
         let departmentName = '';
-        
+
         if (location.state?.isFromCreateNewPeriod) {
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            const sourceData =
+                location.state?.sourceRowData ||
+                location.state?.reportData?.sourceRowData;
+
             departmentName = sourceData?.department_name || '';
         } else {
-            console.log('reportData::>>>', reportData)
-            departmentName = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}` 
-                || `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}` 
-                || '';
+            const detail = reportData?.detailData;
+            const form = reportData?.formData;
+
+            if (detail?.department_id?.name) {
+                departmentName = `${detail.department_id.name} ${detail.report_period_id?.description} - ${detail.monthly_period_id?.description}/${detail.yearly_period_id?.year}`;
+            } else if (form?.department_name) {
+                departmentName = `${form.department_name} ${form.report_period_name} - ${form.monthly_period_name}/${form.yearly_period_year}`;
+            }
         }
         
         let reportName = `Báo cáo ${departmentName}`;

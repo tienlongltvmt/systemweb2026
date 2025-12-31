@@ -240,7 +240,6 @@ export default function PopupCreateWorkReport(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
-        console.log('formdata:', data)
         const { reportType, reportPeriod, yearPeriod, planPeriod, unit, employee } = data;
 
         // Truyền đầy đủ thông tin về component cha
@@ -269,7 +268,9 @@ export default function PopupCreateWorkReport(props) {
             submitData.employee_id = Number(employee.id);
             submitData.employee_name = employee.data?.name || employee.label;
             submitData.employee_code = employee.data?.code || employee.code;
-            submitData.department_id = employee.data?.department_id;
+            submitData.department_id =  employee.data?.department_id ?? employee.data?.department_id?.id;
+            submitData.department_code =  employee.data?.department_id?.code ?? userInfo.department_code;
+            submitData.department_name =  employee.data?.department_id?.name ?? userInfo.department_name;
         }
 
         onSubmit && onSubmit(submitData);
