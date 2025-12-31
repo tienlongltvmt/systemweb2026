@@ -543,7 +543,7 @@ export default function PersonalReport() {
 
     // Hàm tính tổng thời gian cho tất cả tasks
     const calculateTotalTime = (timeType) => {
-        let totalMinutes = 0;
+        let totalHours = 0;
         
         try {
             // Duyệt qua tất cả sections
@@ -556,11 +556,9 @@ export default function PersonalReport() {
 
                                 // Kiểm tra và validate timeValue trước khi parse
                                 if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
-                                    try {
-                                        const minutes = parseTimeToMinutes(timeValue);
-                                        totalMinutes += minutes;
-                                    } catch (error) {
-                                        // Bỏ qua task có lỗi parse
+                                    const hours = Number(timeValue);
+                                    if (!isNaN(hours)) {
+                                        totalHours += hours;
                                     }
                                 }
                             });
@@ -569,10 +567,10 @@ export default function PersonalReport() {
                 }
             });
         } catch (error) {
-            return '0h0p'; // Return default value on error
+            return '0'; // Return default value on error
         }
 
-        return formatMinutesToTimeString(totalMinutes);
+        return totalHours.toString();
     };
 
     // Hàm xử lý các button actions
@@ -838,7 +836,6 @@ export default function PersonalReport() {
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
-        console.log(type, 'log1');
         hideConfirmModal();
 
         try {
@@ -1322,20 +1319,24 @@ export default function PersonalReport() {
     const getReportTitle = () => {
         // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
         let employeeName = '';
-        
+
         if (location.state?.isFromCreateNewPeriod) {
-            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            console.log('sourceData:>>>', sourceData)
+            const sourceData =
+                location.state?.sourceRowData ||
+                location.state?.reportData?.sourceRowData;
+
             employeeName = sourceData?.employee_name || '';
         } else {
-            // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
-            employeeName = `${reportData?.detailData?.employee_id?.name } - ${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`
-                || `${reportData?.formData?.employee_name } - ${reportData?.formData?.department_id?.name} ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`
-                || '';
+            const detail = reportData?.detailData;
+            const form = reportData?.formData;
+            if (detail?.employee_id?.name) {
+                employeeName = `${detail.employee_id.name} - ${detail.department_id?.name} ${detail.report_period_id?.description} - ${detail.monthly_period_id?.description}/${detail.yearly_period_id?.year}`;
+            } else if (form?.employee_name) {
+                employeeName = `${form.employee_name} - ${form.department_id?.name ?? form.department_name} ${form.report_period_name} - ${form.monthly_period_name}/${form.yearly_period_year}`;
+            }
         }
         
-        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+        let reportName = `Báo cáo cá nhân ${employeeName}`;
 
         let startDateStr = null;
         let endDateStr = null;
@@ -1356,8 +1357,8 @@ export default function PersonalReport() {
                 || null;
         }
         
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
         // if (startDate && endDate) {
         //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;

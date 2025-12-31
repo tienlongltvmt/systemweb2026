@@ -463,7 +463,7 @@ export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.ass
 export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
 
 export const API_UPDATE_LATEST_KPI_EMPLOYEE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/update_lastest_kpi_employee`;
-
+export const API_FORCE_UPDATE_LATEST_KPI_EMPLOYEE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/force_update_lastest_kpi_employee`;
 
 // Báo cáo công việc
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
