@@ -32,7 +32,7 @@ const TableContainer = ({
                         // Áp dụng format thời gian cho các cột thời gian trong summary
                         let displayContent = item.content;
                         if (header && (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime')) {
-                            displayContent = formatTimeDisplay(item.content);
+                            displayContent = `${item.content}h`;
                         }
                         
                         return (
