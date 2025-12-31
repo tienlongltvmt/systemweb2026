@@ -161,7 +161,7 @@ function BoxHeader(props) {
     }, [isOpen]);
 
     return (
-        <Box className={classes.rootBox} style={styleBox} flex={1}>
+        <Box className={`root-box ${classes.rootBox}`} style={styleBox}>
             <Grid
                 container
                 className={clsx({

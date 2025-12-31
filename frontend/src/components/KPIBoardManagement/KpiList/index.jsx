@@ -101,7 +101,7 @@ export default function KpiList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
-    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao chỉ tiêu (KPI)");
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Giao chỉ tiêu (KPI)");
     
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
@@ -874,7 +874,7 @@ export default function KpiList() {
 
     // Breadcrumb
     useEffect(() => {
-        let label = "Bảng giao chỉ tiêu (KPI)";
+        let label = "Giao chỉ tiêu (KPI)";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
 
         setBreadcrumbLabel(label);
