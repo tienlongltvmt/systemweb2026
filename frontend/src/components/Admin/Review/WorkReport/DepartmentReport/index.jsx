@@ -1604,11 +1604,13 @@ export default function DepartmentReport() {
                                 kpiFormData={kpiFormData}
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
-                                onSaveDraft={(!location.state?.isFromDetail || reportState === 'draft') ? handleSaveDraft : null}
+                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
+                                onEdit={(location.state?.isFromDetail && reportState === 'draft') ? handleEdit : null}
                                 onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
                                 onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
+                                onDelete={(location.state?.isFromDetail && reportState === 'draft') ? handleDeleteWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
