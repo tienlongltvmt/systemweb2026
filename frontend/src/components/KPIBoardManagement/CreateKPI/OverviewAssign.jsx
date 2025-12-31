@@ -9,6 +9,8 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
     const [openYearItems, setOpenYearItems] = useState({});
     const [openMonthItems, setOpenMonthItems] = useState({});
 
+    console.log('objectivesData::>>>', objectivesData)
+
     useEffect(() => {
         // Mặc định mở tất cả khi mở dialog
         if (open && objectivesData) {
@@ -337,13 +339,10 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                             ''}
                                                                                     </Box>
                                                                                     <Box
-                                                                                        className='overview-assign__kpi-cell'
-                                                                                        textAlign={
-                                                                                            'center'
-                                                                                        }
+                                                                                        className="overview-assign__kpi-cell"
+                                                                                        textAlign="center"
                                                                                     >
-                                                                                        {kpi?.amount ??
-                                                                                            ''}
+                                                                                        {kpi?.kpi_id?.type === 'qualitative' ? '' : kpi?.amount ?? ''}
                                                                                     </Box>
                                                                                 </Box>
                                                                             </Box>
