@@ -149,12 +149,9 @@ export default function CreateTarget() {
 
     // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Diễn giải Kỳ năm}
     const generateObjectiveName = (departmentName, yearlyPeriodDescription) => {
-        // Thêm "Ban" vào đầu nếu tên đơn vị chưa có
-        const fullDepartmentName = departmentName.startsWith('Ban ') 
-            ? departmentName 
-            : `Ban ${departmentName}`;
-        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${yearlyPeriodDescription || ''}`;
+        return `Mục tiêu/Kế hoạch năm ${departmentName} ${yearlyPeriodDescription || ''}`;
     };
+    
 
     // Function sinh mã phiên bản: MT.{Kỳ năm}.001
     const generateVersionCode = (year, versionNumber = 1) => {
@@ -545,7 +542,7 @@ export default function CreateTarget() {
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
                 departmentId = userInfo.department_id;
-                departmentName = userInfo.department_name || 'Ban Công nghệ thông tin';
+                departmentName = userInfo.department_name;
                 departmentCode = defaultDepartmentCode;
                 yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
