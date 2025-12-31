@@ -81,7 +81,8 @@ class KPIAssessmentMonthMain(models.Model):
     def get_child_department(self, filter_conditions, sort="name ASC"):
         department_id = filter_conditions.get('department_id', False)
         keyword = filter_conditions.get('keyword', False)
-        domain = [('id', 'child_of', department_id)]
+        # chỉ hiển thị cấp dưới của Khối (org_level > 3)
+        domain = [('id', 'child_of', department_id), ('org_level', '>', 3)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip())])
