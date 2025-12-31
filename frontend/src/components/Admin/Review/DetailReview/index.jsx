@@ -12,9 +12,15 @@ import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
-import { deleteRequestAssign, setRequestAssignState, getWorkDetail } from '@services/actions/requestAssign';
+import {
+    deleteRequestAssign,
+    setRequestAssignState,
+    getWorkDetail,
+} from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
 import Header from './Header';
+import useToggle from '@newCommon/useToggle';
+import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -64,6 +70,7 @@ export default function DetailReview() {
     const workDetail = useSelector((state) => state?.requestAssign?.workDetail);
     const [totalJobStandard, setTotalJobStandard] = useState(0);
     const [standardPercent, setStandardPercent] = useState(0);
+    const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -912,6 +919,39 @@ export default function DetailReview() {
         );
     };
 
+    const handleCloseModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+    };
+
+    const handleConfirmModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+        const forceUpdateCallback = () => {
+            if (history && id) {
+                // Sau khi xác nhận thành công, redirect về màn xem chi tiết
+                history.push({
+                    pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                    search: '?mode=detail',
+                    state: {
+                        componentType: COMPONENT_TYPE.DETAIL,
+                        departmentInfo: reqAssignData?.departmentInfo,
+                        kpi_plan_id: reqAssignData?.kpi_plan_id,
+                        kpi_employee_id: reqAssignData?.kpi_employee_id,
+                    },
+                });
+            }
+        };
+
+        dispatch(
+            requestAssignAction.forceUpdateLatestKpiEmployee(
+                {
+                    login: userInfo?.login,
+                    id: Number(id),
+                },
+                forceUpdateCallback,
+            ),
+        );
+    };
+
     const handelConfirm = () => {
         if (id) {
             const confirmCallback = () => {
@@ -930,15 +970,19 @@ export default function DetailReview() {
                 }
             };
 
-            dispatch(
-                requestAssignAction.confirmRequestAssign(
-                    {
-                        login: userInfo?.login,
-                        id: Number(id)
-                    },
-                    confirmCallback
-                ),
-            );
+            if (requestAssignDetail?.kpi_employee_data?.state === 'inactive') {
+                setOpenConfirmModalInactive(true);
+            } else {
+                dispatch(
+                    requestAssignAction.confirmRequestAssign(
+                        {
+                            login: userInfo?.login,
+                            id: Number(id),
+                        },
+                        confirmCallback,
+                    ),
+                );
+            }
         }
     };
 
@@ -1590,6 +1634,12 @@ export default function DetailReview() {
                     </Box>
                 </Box>
             </Box>
+
+            <PopupConfirmInactive
+                open={openConfirmModalInactive}
+                onClose={handleCloseModalInactive}
+                onOpenConfirm={handleConfirmModalInactive}
+            />
         </MainLayout>
     );
 }
