@@ -373,6 +373,7 @@ function* actionForceUpdateLatestKpiEmployee(action) {
                 toastFail(data?.result.MESSAGE);
                 yield put(fetchError(data));
             } else if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật thông tin phân bổ mới nhất thành công');
                 if (typeof callback === 'function') {
                     yield call(callback);
                 }
