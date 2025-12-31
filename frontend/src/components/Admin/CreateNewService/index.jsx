@@ -904,13 +904,15 @@ const NewServiceComponent = (props) => {
                                 <Typography className={classes.heading} style={{ width: 'auto' }}>
                                     {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
-                                <BoxHeader
-                                    eleType='linkPopOver'
-                                    eleLeft={t('su_dung_bieu_mau')}
-                                    noPaddingHorizontal
-                                    dataOptions={dataOptions}
-                                    onCLickLink={handleCloneWork} // todo clone
-                                />
+                                <Box width='210px'>
+                                  <BoxHeader
+                                      eleType='linkPopOver'
+                                      eleLeft={t('su_dung_bieu_mau')}
+                                      noPaddingHorizontal
+                                      dataOptions={dataOptions}
+                                      onCLickLink={handleCloneWork} // todo clone
+                                  />
+                                </Box>
                             </Box>
                             {/* <Box style={{ width: "100%" }}>{eleRight}</Box> */}
                         </Box>
