@@ -41,10 +41,17 @@ class SystemZUserApplication(models.Model):
         return published_action_permissions
 
     def get_settings(self):
+        # Danh sách các application code cần ẩn
+        hidden_app_codes = ['project', 'booking', 'help', 'travel', 'thanks', 'assets', 'okrs', 'kpi', 'voc', 'vehicle']
+        
         noti_setting = self.env['systemz.settings'].search([])
         total_record = len(self.env['systemz.settings'].search([]))
         data = []
         for r in noti_setting:
+            # Bỏ qua các setting có application code nằm trong danh sách ẩn
+            if r.code in hidden_app_codes:
+                continue
+                
             noti_user = self.search([('user_id', '=', self.env.user.id), ('setting_id', '=', r.id)])
             data.append({
                 'id': r.id,

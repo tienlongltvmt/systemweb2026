@@ -1157,7 +1157,6 @@ class RequestRequest(models.Model):
         """
         leafs = self.with_context(include_private=True)._get_leafs()
         named_leafs = leafs.filtered(lambda x: x.name.startswith('HS.')
-                                                 or x.name.startswith('TT.')
                                                  or x.name.startswith('GV.')
                                                  or x.name.startswith('DV.')
                                                  or x.name.startswith('DA.'))
