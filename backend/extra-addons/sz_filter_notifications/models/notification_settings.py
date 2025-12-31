@@ -41,10 +41,16 @@ class SystemZUserApplication(models.Model):
         return published_action_permissions
 
     def get_settings(self):
+        # Danh sách mã ứng dụng cần ẩn vĩnh viễn
+        hidden_app_codes = ['project', 'booking', 'help', 'travel', 'thanks', 'assets', 'okrs', 'kpi', 'voc', 'vehicle']
+        
         noti_setting = self.env['systemz.settings'].search([])
-        total_record = len(self.env['systemz.settings'].search([]))
         data = []
         for r in noti_setting:
+            # Bỏ qua các settings thuộc application cần ẩn
+            if r.application_id and r.application_id.code in hidden_app_codes:
+                continue
+                
             noti_user = self.search([('user_id', '=', self.env.user.id), ('setting_id', '=', r.id)])
             data.append({
                 'id': r.id,
@@ -55,15 +61,15 @@ class SystemZUserApplication(models.Model):
                     'string': r._get_selection_field_string('type', r.type)
                 },
                 'application': {
-                    'id': r.application_id.id,
-                    'code': r.application_id.code,
-                    'name': r.application_id.name
+                    'id': r.application_id.id if r.application_id else False,
+                    'code': r.application_id.code if r.application_id else False,
+                    'name': r.application_id.name if r.application_id else False
                 },
                 'value': noti_user.value if noti_user.value else r.default_value,
             })
         return {
             'records': data,
-            'total_record': total_record
+            'total_record': len(data)
         }
 
     def save_settings(self, data):
