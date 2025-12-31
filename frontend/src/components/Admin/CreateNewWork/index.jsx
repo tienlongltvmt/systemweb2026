@@ -1271,13 +1271,15 @@ const NewWorkComponent = (props) => {
                     <Box className={classes.headerBox1}>
                         <Box flex={1} style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}>
                             <Typography className={classes.heading}>{t('tao_moi_giao_viec')}</Typography>
-                            <BoxHeader
-                                eleType='linkPopOver'
-                                eleLeft={t('su_dung_bieu_mau')}
-                                noPaddingHorizontal
-                                dataOptions={dataOptions}
-                                onCLickLink={handleCloneWork} // todo clone
-                            />
+                            <Box width='210px'>
+                              <BoxHeader
+                                  eleType='linkPopOver'
+                                  eleLeft={t('su_dung_bieu_mau')}
+                                  noPaddingHorizontal
+                                  dataOptions={dataOptions}
+                                  onCLickLink={handleCloneWork} // todo clone
+                              />
+                            </Box>
                         </Box>
                         <Box>{eleRight}</Box>
                     </Box>
@@ -1368,6 +1370,7 @@ const NewWorkComponent = (props) => {
                                                     fontWeight: 500,
                                                     marginBottom: 12
                                                 }}
+                                                closeIconPosTop={13}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>

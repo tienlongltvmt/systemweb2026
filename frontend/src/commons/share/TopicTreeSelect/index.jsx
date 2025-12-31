@@ -35,6 +35,7 @@ const TopicTreeSelect = (props) => {
         isLoadMore,
         textFieldStyle,
         styleLabel,
+        closeIconPosTop,
     } = props;
     const [valueText, setValueText] = useState('');
     const [focusInput, setFocusInput] = useState(false);
@@ -299,7 +300,7 @@ const TopicTreeSelect = (props) => {
                             height: '16px',
                             position: 'absolute',
                             right: 5,
-                            top: 24,
+                            top: closeIconPosTop ? closeIconPosTop : 24,
                             cursor: 'pointer',
                             color: 'hsl(0, 0%, 80%)',
                             zIndex: 10,
