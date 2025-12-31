@@ -574,7 +574,7 @@ export default function DepartmentReport() {
 
     // Hàm tính tổng thời gian cho tất cả tasks
     const calculateTotalTime = (timeType) => {
-        let totalMinutes = 0;
+        let totalHours = 0;
         
         try {
             // Duyệt qua tất cả sections
@@ -587,11 +587,9 @@ export default function DepartmentReport() {
 
                                 // Kiểm tra và validate timeValue trước khi parse
                                 if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
-                                    try {
-                                        const minutes = parseTimeToMinutes(timeValue);
-                                        totalMinutes += minutes;
-                                    } catch (error) {
-                                        // Bỏ qua task có lỗi parse
+                                    const hours = Number(timeValue);
+                                    if (!isNaN(hours)) {
+                                        totalHours += hours;
                                     }
                                 }
                             });
@@ -600,10 +598,10 @@ export default function DepartmentReport() {
                 }
             });
         } catch (error) {
-            return '0h0p'; // Return default value on error
+            return '0'; // Return default value on error
         }
 
-        return formatMinutesToTimeString(totalMinutes);
+        return totalHours.toString();
     };
 
     const tableSections = [
@@ -795,11 +793,9 @@ export default function DepartmentReport() {
         // Lấy thông tin đơn vị
         let departmentName = '';
         if (location.state?.isFromCreateNewPeriod) {
-            console.log('sourceData', sourceData)
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
         } else {
-            console.log('reportData>>>', reportData)
             const case1 = `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`;
             const case2 = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`;
             departmentName =  case1 || case2
@@ -1212,15 +1208,22 @@ export default function DepartmentReport() {
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
         let departmentName = '';
-        
+
         if (location.state?.isFromCreateNewPeriod) {
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            const sourceData =
+                location.state?.sourceRowData ||
+                location.state?.reportData?.sourceRowData;
+
             departmentName = sourceData?.department_name || '';
         } else {
-            console.log('reportData::>>>', reportData)
-            departmentName = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}` 
-                || `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}` 
-                || '';
+            const detail = reportData?.detailData;
+            const form = reportData?.formData;
+
+            if (detail?.department_id?.name) {
+                departmentName = `${detail.department_id.name} ${detail.report_period_id?.description} - ${detail.monthly_period_id?.description}/${detail.yearly_period_id?.year}`;
+            } else if (form?.department_name) {
+                departmentName = `${form.department_name} ${form.report_period_name} - ${form.monthly_period_name}/${form.yearly_period_year}`;
+            }
         }
         
         let reportName = `Báo cáo ${departmentName}`;
