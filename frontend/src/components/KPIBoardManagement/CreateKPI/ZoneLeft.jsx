@@ -941,20 +941,30 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                 placeholder=''
                                                                             />
                                                                             </Grid>
-
-                                                                            {!(kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative') && (
-                                                                            <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
-                                                                            <NumberInputField
-                                                                                control={control}
-                                                                                name={`kpi_data.${kpiId}.value`}
-                                                                                type='number'
-                                                                                center
-                                                                                disabled={isViewDetail || !isDraftState}
-                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
-                                                                                placeholder=''
-                                                                            />
+                                                                            
+                                                                            <Grid
+                                                                                item
+                                                                                xs={3}
+                                                                                style={{ paddingTop: 0, paddingBottom: 0 }}
+                                                                                className="qualitative"
+                                                                            >
+                                                                                {
+                                                                                    (kpi?.type === 'qualitative' || kpi?.kpi_id?.type === 'qualitative')
+                                                                                        ? ''
+                                                                                        : (
+                                                                                            <NumberInputField
+                                                                                                control={control}
+                                                                                                name={`kpi_data.${kpiId}.value`}
+                                                                                                type="number"
+                                                                                                center
+                                                                                                disabled={isViewDetail || !isDraftState}
+                                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
+                                                                                                placeholder=""
+                                                                                            />
+                                                                                        )
+                                                                                }
                                                                             </Grid>
-                                                                            )}
+
                                                                         </Grid>
                                                                     </Grid>
                                                                 </Box>
