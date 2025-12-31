@@ -3792,6 +3792,7 @@ export default function DeclarePlan() {
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
                     monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
+                    monthlyPeriodCodeFromQuery={queryParamsData.monthlyPeriodCode}
                     monthlyPeriodNameFromQuery={queryParamsData.monthlyPeriodName}
                     yearlyPeriodNameFromQuery={queryParamsData.yearlyPeriodName}
                     yearlyPeriodCodeFromQuery={queryParamsData.yearlyPeriodCode}

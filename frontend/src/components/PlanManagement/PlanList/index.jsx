@@ -569,6 +569,7 @@ export default function PlanList() {
                             const queryString = new URLSearchParams({
                                 department_id: row?.department_id?.id,
                                 monthly_period_id: nextMonthlyPeriod?.id,
+                                monthly_period_code: nextMonthlyPeriod?.code,
                                 department_name: departmentName,
                                 department_code: departmentCode,
                                 plan_time: planTime,
