@@ -52,7 +52,6 @@ const PersonalPerformanceReport = ({
     };
 
     const displayCompletionRate = (data) => {
-        console.log('data', data)
         const actual = toNumber(data?.actualValue ?? data?.actual_amount ?? 0);
         const assign = toNumber(data?.assign_amount ?? data?.value ?? 0);
         const kpiType = (data?.kpi_type || '').toLowerCase();
@@ -366,13 +365,16 @@ const PersonalPerformanceReport = ({
         // },
         {
             key: 'value',
-            title: 'Giá trị giao',
+            title: 'Giá trị',
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
+                if (row.kpi_type === 'qualitative') {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
                 if (row.value === null || row.value === undefined) {
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
