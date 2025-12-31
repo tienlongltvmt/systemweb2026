@@ -543,7 +543,7 @@ export default function PersonalReport() {
 
     // Hàm tính tổng thời gian cho tất cả tasks
     const calculateTotalTime = (timeType) => {
-        let totalMinutes = 0;
+        let totalHours = 0;
         
         try {
             // Duyệt qua tất cả sections
@@ -556,11 +556,9 @@ export default function PersonalReport() {
 
                                 // Kiểm tra và validate timeValue trước khi parse
                                 if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
-                                    try {
-                                        const minutes = parseTimeToMinutes(timeValue);
-                                        totalMinutes += minutes;
-                                    } catch (error) {
-                                        // Bỏ qua task có lỗi parse
+                                    const hours = Number(timeValue);
+                                    if (!isNaN(hours)) {
+                                        totalHours += hours;
                                     }
                                 }
                             });
@@ -569,10 +567,10 @@ export default function PersonalReport() {
                 }
             });
         } catch (error) {
-            return '0h0p'; // Return default value on error
+            return '0'; // Return default value on error
         }
 
-        return formatMinutesToTimeString(totalMinutes);
+        return totalHours.toString();
     };
 
     // Hàm xử lý các button actions
