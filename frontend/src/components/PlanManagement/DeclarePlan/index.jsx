@@ -417,10 +417,22 @@ export default function DeclarePlan() {
         }
 
         // Case 3: Không có id nhưng có planDataFromQuery → map objectives_data
-        // Ưu tiên dùng current_version_data.items, fallback về lastest_division_objective_data.objectives_data
-        const objectivesData = planDataFromQuery?.current_version_data?.items 
-            || planDataFromQuery?.lastest_division_objective_data?.objectives_data
-            || planDataFromQuery?.objectives_data;
+        // Logic ưu tiên:
+        // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
+        // - Ngược lại → ưu tiên current_version_data.items
+        let objectivesData = null;
+        const caseType = planDataFromQuery?.case_type;
+        const hasChildDepartment = planDataFromQuery?.has_child_department;
+        
+        if (caseType === 'can_upgrade' && hasChildDepartment === false) {
+            objectivesData = planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.current_version_data?.items
+                || planDataFromQuery?.objectives_data;
+        } else {
+            objectivesData = planDataFromQuery?.current_version_data?.items 
+                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.objectives_data;
+        }
         
         if (objectivesData) {
             // Build GLOBAL request map trước (cho tất cả objectives)
@@ -630,10 +642,22 @@ export default function DeclarePlan() {
             });
         }
         // Case 2: Có objectives_data (từ check_create API khi tạo mới)
-        // Ưu tiên dùng current_version_data.items, fallback về lastest_division_objective_data.objectives_data
-        const objectivesDataForIds = planDataFromQuery?.current_version_data?.items 
-            || planDataFromQuery?.lastest_division_objective_data?.objectives_data
-            || planDataFromQuery?.objectives_data;
+        // Logic ưu tiên:
+        // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
+        // - Ngược lại → ưu tiên current_version_data.items
+        let objectivesDataForIds = null;
+        const caseTypeForIds = planDataFromQuery?.case_type;
+        const hasChildDepartmentForIds = planDataFromQuery?.has_child_department;
+        
+        if (caseTypeForIds === 'can_upgrade' && hasChildDepartmentForIds === false) {
+            objectivesDataForIds = planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.current_version_data?.items
+                || planDataFromQuery?.objectives_data;
+        } else {
+            objectivesDataForIds = planDataFromQuery?.current_version_data?.items 
+                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.objectives_data;
+        }
         
         if (objectivesDataForIds && Array.isArray(objectivesDataForIds)) {
             const extractAllRequestIds = () => {
@@ -655,7 +679,7 @@ export default function DeclarePlan() {
                 return newSet;
             });
         }
-    }, [detailData?.items, planDataFromQuery?.current_version_data?.items, planDataFromQuery?.lastest_division_objective_data?.objectives_data, planDataFromQuery?.objectives_data]);
+    }, [detailData?.items, planDataFromQuery?.current_version_data?.items, planDataFromQuery?.lastest_division_objective_data?.objectives_data, planDataFromQuery?.objectives_data, planDataFromQuery?.case_type, planDataFromQuery?.has_child_department]);
 
     const refDetailData = useRef();
 

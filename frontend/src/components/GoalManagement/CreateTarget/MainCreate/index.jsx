@@ -315,31 +315,6 @@ export default function MainCreate(props) {
         };
     }, []);
 
-    // Close dropdown khi scroll trong "Kỳ kế hoạch"
-    useEffect(() => {
-        if (!openDropdown) return;
-
-        const handleScroll = () => {
-            setOpenDropdown(null);
-        };
-
-        // Lắng nghe scroll ở window (scroll tổng thể)
-        window.addEventListener('scroll', handleScroll, true);
-        
-        // Lắng nghe scroll trong các container có scroll riêng
-        const monthContainers = document.querySelectorAll('.monthly-goals .tasks');
-        monthContainers.forEach(container => {
-            container.addEventListener('scroll', handleScroll);
-        });
-        
-        return () => {
-            window.removeEventListener('scroll', handleScroll, true);
-            monthContainers.forEach(container => {
-                container.removeEventListener('scroll', handleScroll);
-            });
-        };
-    }, [openDropdown]);
-
     // Xử lý kéo giãn thu nhỏ giữa yearly-goal và monthly-goals
     useEffect(() => {
         let rafId = null;

@@ -3518,12 +3518,12 @@ msgstr ""
 #: model:mail.message.subtype,name:generic_request.mt_request_stage_changed
 #: model:mail.message.subtype,name:generic_request.mt_type_request_stage_changed
 msgid "Request stage changed"
-msgstr ""
+msgstr "Trạng thái công việc đã thay đổi"
 
 #. module: generic_request
 #: model:mail.message.subtype,description:generic_request.mt_request_stage_changed
 msgid "Request stage changed!"
-msgstr ""
+msgstr "Trạng thái công việc đã thay đổi!"
 
 #. module: generic_request
 #: model_terms:ir.ui.view,arch_db:generic_request.generic_request_creation_template_view_form
