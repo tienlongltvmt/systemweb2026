@@ -121,11 +121,16 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if not active_assign_record:
             raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị ở trạng thái Hiệu lực hoặc Chờ phê duyệt!')
         if not exist_record:
+            # Tìm các bản ghi đang soạn thảo hoặc chờ phê duyệt
             inprogress_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', 'in', ['draft', 'wait']),
                  ('department_id', '=', department_id),
                  ('monthly_period_id', '=', monthly_period_id)],
                 order='create_date DESC', limit=1)
+
+            # Nếu chỉ có bản wait (không có active) thì không hiển thị popup
+            if active_assign_record.state != 'active':
+                inprogress_assign_record = self.env['kpi.assign.month.main']
             data = {
                 'case': 3,
                 'kpi_assign_id': active_assign_record.id or 0,
