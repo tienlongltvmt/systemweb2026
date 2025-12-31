@@ -848,7 +848,6 @@ const FilterJobLookup = props => {
                                 marginTop: 12,
                                 minHeight: 40,
                                 height: 40,
-                                padding: '4px 26px 7px 15px',
                             }}
                             styleLabel={{
                                 fontSize: 14,
@@ -869,7 +868,7 @@ const FilterJobLookup = props => {
 
                     {isFilterVisible('assign') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 name='assign'
                                 error=''
                                 control={control}
@@ -877,10 +876,24 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.assign}
                                 setValue={(val) => updateFilter('assign', val)}
-                                dataOption={usersDataAssgin}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                onBlur={() => setUsersDataAssgin(usersDataAssignAll)}
+                                apiConfig={{
+                                    key: 'res.users',
+                                    method: 'get_users',
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map(val => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        ...(search ? { name: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người yêu cầu'
+                                }}
                                 labelMarginBottom={12}
                             />
                         </Grid>
@@ -888,7 +901,7 @@ const FilterJobLookup = props => {
 
                     {isFilterVisible('implement') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 name='implement'
                                 error=''
                                 control={control}
@@ -896,11 +909,25 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.implement}
                                 setValue={(val) => updateFilter('implement', val)}
-                                dataOption={usersDataImplement}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                onBlur={() => setUsersDataImplement(usersDataImplementAll)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    key: 'res.users',
+                                    method: 'get_users',
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map(val => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        ...(search ? { name: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người thực hiện'
+                                }}
                             />
                         </Grid>
                     )}
