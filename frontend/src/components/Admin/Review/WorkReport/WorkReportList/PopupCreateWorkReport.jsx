@@ -97,6 +97,8 @@ export default function PopupCreateWorkReport(props) {
     const yearPeriodRef = React.useRef(null);
     const [yearPeriodOptions, setYearPeriodOptions] = React.useState([]);
     const hasSetDefaultYear = React.useRef(false);
+    const hasSetDefaultPlan = React.useRef(false);
+    const hasSetDefaultReport = React.useRef(false);
 
     // Watch các giá trị để tạo dependent dropdowns
     const selectedReportType = watch('reportType');
@@ -116,6 +118,9 @@ export default function PopupCreateWorkReport(props) {
     useEffect(() => {
         if (!open) {
             hasSetDefaultYear.current = false;
+            hasSetDefaultPlan.current = false;
+            hasSetDefaultReport.current = false;
+            hasSetDefaultUnit.current = false;
             setYearPeriodOptions([]);
             return;
         }
@@ -139,18 +144,33 @@ export default function PopupCreateWorkReport(props) {
         // Reset kỳ kế hoạch và kỳ báo cáo khi thay đổi kỳ năm
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
+        hasSetDefaultPlan.current = false;
+        hasSetDefaultReport.current = false;
     }, [selectedYearPeriod?.id, setValue]);
+
+    useEffect(() => {
+        setValue('reportPeriod', null);
+        hasSetDefaultReport.current = false;
+    }, [selectedPlanPeriod?.id, setValue]);
+
+    // Ref để theo dõi việc đã set default unit/employee
+    const hasSetDefaultUnit = React.useRef(false);
 
     // useEffect để reset field đơn vị/cá nhân khi thay đổi loại báo cáo
     useEffect(() => {
+        if (!selectedReportType?.code) return;
+        
         if (selectedReportType?.code === 'department') {
-            setValue('unit', {
-                id: userInfo.department_id,
-                value: userInfo.department_id,
-                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
-                description: userInfo.parent_department?.name || '',
-                data: userInfo
-            });
+            if (!hasSetDefaultUnit.current) {
+                setValue('unit', {
+                    id: userInfo.department_id,
+                    value: userInfo.department_id,
+                    label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                    description: userInfo.parent_department?.name || '',
+                    data: userInfo
+                });
+                hasSetDefaultUnit.current = true;
+            }
             setValue('employee', null);
         } else if (selectedReportType?.code === 'personal') {
             const personalEmail =
@@ -169,17 +189,20 @@ export default function PopupCreateWorkReport(props) {
                     : userInfo.employee_id?.name || '';
 
             setValue('unit', null);
-            setValue('employee', {
-                id: userInfo.employee_id?.id,
-                value: userInfo.employee_id?.id,
-                label: personalLabel,
-                email: personalEmail,
-                data: {
-                    name: userInfo.employee_id?.name,
-                    code: userInfo.employee_id?.code,
-                    work_email: personalEmail,
-                }
-            });
+            if (!hasSetDefaultUnit.current) {
+                setValue('employee', {
+                    id: userInfo.employee_id?.id,
+                    value: userInfo.employee_id?.id,
+                    label: personalLabel,
+                    email: personalEmail,
+                    data: {
+                        name: userInfo.employee_id?.name,
+                        code: userInfo.employee_id?.code,
+                        work_email: personalEmail,
+                    }
+                });
+                hasSetDefaultUnit.current = true;
+            }
         } else {
             setValue('unit', null);
             setValue('employee', null);
@@ -379,14 +402,15 @@ export default function PopupCreateWorkReport(props) {
                             const records = response?.data?.result?.DATA.records || [];
                             const convertedData = convertPlanningPeriod(records);
                             
-                            // Set default từ defaultValues
-                            if (defaultValues?.default_monthly_period?.id && convertedData.length > 0) {
+                            // Set default từ defaultValues chỉ khi chưa set
+                            if (!hasSetDefaultPlan.current && defaultValues?.default_monthly_period?.id && convertedData.length > 0) {
                                 const defaultOption = convertedData.find(
                                     (item) => item.id === defaultValues.default_monthly_period.id
                                 );
                                 if (defaultOption) {
                                     setTimeout(() => {
                                         setValue('planPeriod', defaultOption);
+                                        hasSetDefaultPlan.current = true;
                                     }, 0);
                                 }
                             }
@@ -416,14 +440,15 @@ export default function PopupCreateWorkReport(props) {
                             const records = response?.data?.result?.DATA?.records || [];
                             const convertedData = convertReportPeriod(records);
                             
-                            // Set default từ defaultValues
-                            if (defaultValues?.default_report_period?.id && convertedData.length > 0) {
+                            // Set default từ defaultValues chỉ khi chưa set
+                            if (!hasSetDefaultReport.current && defaultValues?.default_report_period?.id && convertedData.length > 0) {
                                 const defaultOption = convertedData.find(
                                     (item) => item.id === defaultValues.default_report_period.id
                                 );
                                 if (defaultOption) {
                                     setTimeout(() => {
                                         setValue('reportPeriod', defaultOption);
+                                        hasSetDefaultReport.current = true;
                                     }, 0);
                                 }
                             }
