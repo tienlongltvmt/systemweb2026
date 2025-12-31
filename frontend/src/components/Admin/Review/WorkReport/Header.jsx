@@ -45,11 +45,6 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const checkResponseData = reportData?.checkResponseData;
             const sourceRowData = reportData?.sourceRowData;
 
-            console.log('detailData111:>>', detailData)
-            console.log('formData:>>', formData)
-            console.log('checkResponseData:>>', checkResponseData)
-            console.log('sourceRowData:>>', sourceRowData)
-            
             // Mã bảng - xử lý tăng số cuối cùng nếu là flow "Tạo mới kỳ sau"
             let reportCode = detailData?.code 
                 || formData?.code 
