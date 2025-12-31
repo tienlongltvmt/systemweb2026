@@ -275,8 +275,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
 
         if self.kpi_assign_id.state == 'wait':
-            raise ValidationError(
-                'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
+            raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
 
         if self.kpi_assign_id.state != 'active':
             raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
@@ -363,7 +362,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         self.item_ids.mapped('objective_month_item_id')
         self.item_ids.mapped('employee_id.job_id')
 
-        kpi_details_data = {}  # cache kpi detail data
+        kpi_details_data = {}     # cache kpi detail data
         kpi_assign_ratio_data = {}  # cache trọng số ở bảng giao KPI đơn vị
         kpi_assign_amount_data = {}  # cache giá trị ở bảng giao KPI đơn vị
 
