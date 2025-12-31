@@ -508,8 +508,8 @@ const TaskTooltipContent = ({ node }) => {
           src={iconWriteRightTooltipPlan} 
           alt="Tooltip icon"
           style={{
-            width: '58px',
-            height: '58px'
+            width: '30px',
+            height: 'auto'
           }}
         />
       </div>
