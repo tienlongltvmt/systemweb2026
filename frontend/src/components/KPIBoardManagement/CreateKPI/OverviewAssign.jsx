@@ -337,13 +337,10 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
                                                                                             ''}
                                                                                     </Box>
                                                                                     <Box
-                                                                                        className='overview-assign__kpi-cell'
-                                                                                        textAlign={
-                                                                                            'center'
-                                                                                        }
+                                                                                        className="overview-assign__kpi-cell"
+                                                                                        textAlign="center"
                                                                                     >
-                                                                                        {kpi?.amount ??
-                                                                                            ''}
+                                                                                        {kpi?.kpi_id?.type === 'qualitative' ? '' : kpi?.amount ?? ''}
                                                                                     </Box>
                                                                                 </Box>
                                                                             </Box>

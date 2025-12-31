@@ -8,7 +8,7 @@ import {
     API_KPI_ACTION_CREATE, API_KPI_ACTION_UPDATE, API_KPI_ACTION_CONFIRM, API_DELETE_REQUEST_ASSIGN,
     API_GET_REPORT_PERIOD_LIST, API_CHECK_CREATE_REQUEST_ASSIGN, API_UPDATE_REQUEST_KPI, API_GET_WORK_REASSIGN,
     API_USER_FOR_ASSIGNMENT, API_GET_YEARLY_PERIOD_LIST, API_GET_MONTHLY_PERIOD_LIST,
-    API_UPDATE_LATEST_KPI_EMPLOYEE, API_GET_EMPLOYEE_WORK_DETAIL, API_GET_WORK_DETAIL_KPI,
+    API_UPDATE_LATEST_KPI_EMPLOYEE, API_FORCE_UPDATE_LATEST_KPI_EMPLOYEE, API_GET_EMPLOYEE_WORK_DETAIL, API_GET_WORK_DETAIL_KPI,
 } from '@services/types/apiEndPoint';
 
 export const getRequestListApi = (data) => {
@@ -77,6 +77,10 @@ export const getMonthlyPeriodListApi = (data) => {
 
 export const updateLatestKpiEmployeeApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_LATEST_KPI_EMPLOYEE, data);
+};
+
+export const forceUpdateLatestKpiEmployeeApi = (data) => {
+    return axiosBodyToAPI('POST', API_FORCE_UPDATE_LATEST_KPI_EMPLOYEE, data);
 };
 
 export const getEmployeeWorkDetailApi = (data) => {

@@ -99,6 +99,8 @@ export default function RequestAssignList() {
     const [upgradeItemsData, setUpgradeItemsData] = useState(null);
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [isPopupConfirm2FromSelectYear, setIsPopupConfirm2FromSelectYear] = useState(false);
+    const [isPopupConfirm1FromSelectYear, setIsPopupConfirm1FromSelectYear] = useState(false);
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -223,6 +225,7 @@ export default function RequestAssignList() {
                             kpi_employee_id: responseData.lastest_kpi_employee_id.id,
                         });
                     } else {
+                        setIsPopupConfirm1FromSelectYear(true);
                         setOpenConfirmModal1(true);
                         setIdEdit(responseData.record_id.id);
                         setParamUrlEdit({
@@ -241,6 +244,7 @@ export default function RequestAssignList() {
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
                     setUpgradeItemsData(responseData.current_version_data?.items || null);
+                    setIsPopupConfirm2FromSelectYear(true);
                     setOpenConfirmModal2(true);
                     setParamUrlEdit({
                         monthly_period_id,
@@ -313,7 +317,10 @@ export default function RequestAssignList() {
             kpi_plan_id: null,
             kpi_employee_id: null,
         });
-        setOpenSelectYearModal(true);
+        if (isPopupConfirm1FromSelectYear) {
+            setOpenSelectYearModal(true);
+        }
+        setIsPopupConfirm1FromSelectYear(false);
     };
 
     const handleOpenConfirm1 = () => {
@@ -409,7 +416,10 @@ export default function RequestAssignList() {
             department_code: null,
             yearly_period_year: null,
         });
-        setOpenSelectYearModal(true);
+        if (isPopupConfirm2FromSelectYear) {
+            setOpenSelectYearModal(true);
+        }
+        setIsPopupConfirm2FromSelectYear(false);
     };
 
     const handleCloseModalInactive = () => {
@@ -793,6 +803,7 @@ export default function RequestAssignList() {
                                 kpi_employee_id: responseData.lastest_kpi_employee_id.id,
                             });
                         } else {
+                            setIsPopupConfirm1FromSelectYear(false);
                             setOpenConfirmModal1(true);
                             setIdEdit(responseData.record_id.id);
                             setParamUrlEdit({
@@ -811,6 +822,7 @@ export default function RequestAssignList() {
                     case 2:
                         setExistingObjectiveData(responseData.current_version_data || null);
                         setUpgradeItemsData(responseData.current_version_data?.items || null);
+                        setIsPopupConfirm2FromSelectYear(false);
                         setOpenConfirmModal2(true);
                         setParamUrlEdit({
                             monthly_period_id: targetMonthlyPeriodId,

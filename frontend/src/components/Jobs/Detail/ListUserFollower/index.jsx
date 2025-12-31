@@ -15,12 +15,13 @@ import Button from '@newCommon/Button';
 const ListUserFollower = (props) => {
     const classes = useStyles();
     const { t } = useTranslation();
-    const { typeDialog, openDialog, closeDialog, id, setReload, setTypeDialog } = props;
+    const { typeDialog, openDialog, closeDialog, id, setReload, setTypeDialog, dataSource } = props;
     const userInfoAruze = getUserInfoAruze();
     const [selectUser, setSelectUser] = useState([]);
     const [userList, setUserList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState();
+    const isCreatedByCurrentUser = dataSource?.create_uid?.id === userInfoAruze?.uid;
     // default params search
     const defaultValueSearch = {
         data: {
@@ -37,7 +38,7 @@ const ListUserFollower = (props) => {
 
     const [dataSearch, setDataSearch] = useState(defaultValueSearch);
     const dataShow = userList?.length > 0 ? userList : [];
-    const isHasAccess = dataShow.some((i) => i.access);
+    const isHasAccess = isCreatedByCurrentUser && dataShow.some((i) => i.access);
 
     const handleAddFollower = () => {
         if (!isHasAccess) {
@@ -181,6 +182,7 @@ const ListUserFollower = (props) => {
                                 return (
                                     <StaffForm
                                         {...item}
+                                        access={isCreatedByCurrentUser && item?.access}
                                         handleChooseUser={handleChooseUser}
                                         selectUser={selectUser.map((i) => String(i?.id))}
                                     />
