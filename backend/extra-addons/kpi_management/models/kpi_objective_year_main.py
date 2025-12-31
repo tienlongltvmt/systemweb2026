@@ -194,8 +194,12 @@ class KpiObjectiveYearMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         service_ids = filter_conditions.get('service_ids', [])
         if keyword:
-            domain.extend(
-                ['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
+            domain.extend([
+                '|', '|',
+                ('name', 'ilike', keyword.strip()),
+                ('code', 'ilike', keyword.strip()),
+                ('service_ids.name', 'ilike', keyword.strip())
+            ])
         if service_ids:
             domain.extend([('service_ids', 'in', service_ids)])
         else:
