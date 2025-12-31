@@ -17,6 +17,7 @@ import {
     updateTaskDialogSuccess, updateTaskDialogFailed, getYearlyPeriodListSuccess, getYearlyPeriodListFailed,
     getMonthlyPeriodListSuccess, getMonthlyPeriodListFailed, getReportPeriodListSuccess, getReportPeriodListFailed,
     getEmployeeWorkDetailSuccess, getEmployeeWorkDetailFailed, getWorkDetailSuccess, getWorkDetailFailed,
+    forceUpdateLatestKpiEmployeeSuccess, forceUpdateLatestKpiEmployeeFailed,
 } from '@services/actions/requestAssign';
 import {
     getRequestAssignListApi,
@@ -25,7 +26,7 @@ import {
     getRequestAssignDetailApi, deleteRequestAssignApi, confirmRequestAssignApi, checkCreateRequestAssignApi,
     updateRequestAssignApi, updateRequestKpiApi, actionReassignApi, getYearlyPeriodListApi, getMonthlyPeriodListApi,
     getReportPeriodListApi,
-    updateLatestKpiEmployeeApi, getEmployeeWorkDetailApi, getWorkDetailApi,
+    updateLatestKpiEmployeeApi, forceUpdateLatestKpiEmployeeApi, getEmployeeWorkDetailApi, getWorkDetailApi,
 } from '@services/apis/requestAssignApi';
 import {
     FETCH_REQUEST_ASSIGN_LIST,
@@ -37,7 +38,7 @@ import {
     UPDATE_REVIEW_DETAIL, CONFIRM_REQUEST_ASSIGN, CHECK_CREATE_REQUEST_ASSIGN, UPDATE_REQUEST_ASSIGN,
     SET_REQUEST_ASSIGN_STATE, UPDATE_TASK_DIALOG, GET_YEARLY_PERIOD_LIST, GET_MONTHLY_PERIOD_LIST,
     REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST,
-    UPDATE_LATEST_KPI_EMPLOYEE, GET_EMPLOYEE_WORK_DETAIL, GET_WORK_DETAIL,
+    UPDATE_LATEST_KPI_EMPLOYEE, FORCE_UPDATE_LATEST_KPI_EMPLOYEE, GET_EMPLOYEE_WORK_DETAIL, GET_WORK_DETAIL,
 } from '@services/types/requestAssign';
 import { call, put, takeLatest, takeEvery } from 'redux-saga/effects';
 
@@ -362,6 +363,29 @@ function* actionUpdateLatestKpiEmployee(action) {
     }
 }
 
+function* actionForceUpdateLatestKpiEmployee(action) {
+    try {
+        const { params, callback } = action.payload;
+        const response = yield call(forceUpdateLatestKpiEmployeeApi, params);
+        const { status, data } = response;
+        if (status === 200) {
+            if (data && data.result.RESULT === 'ERROR') {
+                toastFail(data?.result.MESSAGE);
+                yield put(fetchError(data));
+            } else if (data && data.result.RESULT === 'SUCCESS') {
+                toastSuccess('Cập nhật thông tin phân bổ mới nhất thành công');
+                if (typeof callback === 'function') {
+                    yield call(callback);
+                }
+            } else {
+                yield put(fetchError(data.result));
+            }
+        }
+    } catch (error) {
+        yield put(fetchError(error));
+    }
+}
+
 function* actionGetEmployeeWorkDetail(action) {
     try {
         const { params, callback } = action.payload;
@@ -413,6 +437,7 @@ export function* watchRequestAssign() {
     yield takeEvery(GET_MONTHLY_PERIOD_LIST, actionGetMonthlyPeriodList);
     yield takeEvery(REQUEST_ASSIGN_GET_REPORT_PERIOD_LIST, actionGetReportPeriodList);
     yield takeLatest(UPDATE_LATEST_KPI_EMPLOYEE, actionUpdateLatestKpiEmployee);
+    yield takeLatest(FORCE_UPDATE_LATEST_KPI_EMPLOYEE, actionForceUpdateLatestKpiEmployee);
     yield takeLatest(GET_EMPLOYEE_WORK_DETAIL, actionGetEmployeeWorkDetail);
     yield takeLatest(GET_WORK_DETAIL, actionGetWorkDetail);
 }
