@@ -9,8 +9,6 @@ export default function OverviewAssign({ open, onClose, objectivesData }) {
     const [openYearItems, setOpenYearItems] = useState({});
     const [openMonthItems, setOpenMonthItems] = useState({});
 
-    console.log('objectivesData::>>>', objectivesData)
-
     useEffect(() => {
         // Mặc định mở tất cả khi mở dialog
         if (open && objectivesData) {
