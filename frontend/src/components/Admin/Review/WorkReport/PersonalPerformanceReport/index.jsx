@@ -373,6 +373,12 @@ const PersonalPerformanceReport = ({
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
+
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+                if (kpiType === QUALITATIVE) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+
                 if (row.value === null || row.value === undefined) {
                     return <Typography style={{ fontSize: 14 }}></Typography>;
                 }
