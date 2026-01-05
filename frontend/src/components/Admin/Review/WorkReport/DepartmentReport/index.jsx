@@ -1433,7 +1433,7 @@ export default function DepartmentReport() {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
             <Box className='department-report-wrapper'>
                 <Header 
