@@ -34,7 +34,8 @@ export const convertData = (data) => {
         name_request:  `${_.get(data, 'name_request', '')} [sub-task]` , // tieu de
         expect_work_result:  `${_.get(data, 'expect_work_result', '')}` , // ket qua can dat duoc
         urgency_reason:  `${_.get(data, 'urgency_reason', '')}`,
-        request_text: _.get(data, 'request_text', ''), //mo ta cong viec,
+        request_text: _.get(data, 'request_text_html', '') || _.get(data, 'request_text', ''), //mo ta cong viec - uu tien HTML
+        request_text_html: _.get(data, 'request_text_html', ''), // Luu rieng HTML
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),
