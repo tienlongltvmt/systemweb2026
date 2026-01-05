@@ -1377,7 +1377,7 @@ export default function PersonalReport() {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
             <Box className='personal-report-wrapper'>
                 <Header 
