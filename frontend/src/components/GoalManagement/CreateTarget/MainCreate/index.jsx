@@ -74,6 +74,7 @@ export default function MainCreate(props) {
     const history = useHistory();
     const triggerRefs = useRef({});
     const dropdownRef = useRef(null);
+    const dropdownMenuRef = useRef(null);
     const dragContainerRef = useRef(null);
     const isResizingRef = useRef(false);
 
@@ -382,7 +383,10 @@ export default function MainCreate(props) {
         if (!isOpen) return null;
         return (
             <Box
-                ref={dropdownRef}
+                ref={(el) => {
+                    dropdownRef.current = el;
+                    dropdownMenuRef.current = el;
+                }}
                 style={{
                     position: 'absolute',
                     top: '100%',
@@ -408,6 +412,15 @@ export default function MainCreate(props) {
             setOpenDropdown(itemId);
         }
     };
+
+    // Auto-scroll dropdown into view when opened
+    useEffect(() => {
+        if (openDropdown && dropdownMenuRef.current) {
+            setTimeout(() => {
+                dropdownMenuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 0);
+        }
+    }, [openDropdown]);
 
     const handleEditTargetMonth = (monthId) => {
         setOpenPopupEdit();
