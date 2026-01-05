@@ -38,7 +38,7 @@ const ListUserFollower = (props) => {
 
     const [dataSearch, setDataSearch] = useState(defaultValueSearch);
     const dataShow = userList?.length > 0 ? userList : [];
-    const isHasAccess = isCreatedByCurrentUser && dataShow.some((i) => i.access);
+    const isHasAccess = dataShow.some((i) => i.access);
 
     const handleAddFollower = () => {
         if (!isHasAccess) {
@@ -67,7 +67,6 @@ const ListUserFollower = (props) => {
             })
             .catch((error) => {
                 toastFail(t('da_co_loi_xay_ra_khi_bo_theo_doi'));
-                console.error(error, '<<<<<----error');
             })
             .finally(() => {
                 setReload(true);
@@ -179,13 +178,12 @@ const ListUserFollower = (props) => {
                         )}
                         {dataShow?.length > 0 &&
                             dataShow.map((item) => {
-                              console.log(item, 'item')
                                 return (
                                     <StaffForm
                                         {...item}
                                         access={
                                             (isCreatedByCurrentUser && item?.access) ||
-                                            item?.id == userInfoAruze?.uid
+                                            item?.id === userInfoAruze?.uid
                                         }
                                         handleChooseUser={handleChooseUser}
                                         selectUser={selectUser.map((i) => String(i?.id))}
