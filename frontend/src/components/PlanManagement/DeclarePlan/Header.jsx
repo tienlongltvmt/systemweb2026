@@ -20,6 +20,7 @@ export default function Header(props) {
         departmentNameFromQuery,
         planTimeFromQuery,
         monthlyPeriodIdFromQuery,
+        monthlyPeriodCodeFromQuery,
         monthlyPeriodNameFromQuery,
         yearlyPeriodNameFromQuery,
         yearlyPeriodCodeFromQuery,
@@ -79,11 +80,11 @@ export default function Header(props) {
                 .join(', ');
             setValue('planning', planningValue);
             
-            // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_id][năm].01
-            // Ví dụ: monthly_period_id=57, plan_time="11/Năm 2027" → KH.572027.01
+            // Mã version: Tự động tính theo format KH.[2_số_cuối_monthly_period_code][năm].01
+            // Ví dụ: monthly_period_code có 2 số cuối là "57", plan_time="11/Năm 2027" → KH.572027.01
             let autoVersion = '';
             
-            if (planTimeFromQuery && monthlyPeriodIdFromQuery) {
+            if (planTimeFromQuery && (monthlyPeriodCodeFromQuery || monthlyPeriodIdFromQuery)) {
                 // Extract năm từ plan_time (format: "MM/Năm YYYY" hoặc "MM/YYYY")
                 let year = '';
                 const yearMatch = planTimeFromQuery.match(/\d{4}/);
@@ -97,9 +98,14 @@ export default function Header(props) {
                     }
                 }
                 
-                // Lấy 2 số cuối của monthly_period_id
-                const periodId = Number(monthlyPeriodIdFromQuery);
-                const last2Digits = String(periodId).slice(-2).padStart(2, '0');
+                // Lấy 2 số cuối: ưu tiên monthly_period_code, fallback monthly_period_id
+                let last2Digits = '';
+                if (monthlyPeriodCodeFromQuery) {
+                    last2Digits = String(monthlyPeriodCodeFromQuery).slice(-2).padStart(2, '0');
+                } else if (monthlyPeriodIdFromQuery) {
+                    const periodId = Number(monthlyPeriodIdFromQuery);
+                    last2Digits = String(periodId).slice(-2).padStart(2, '0');
+                }
                 
                 if (year && last2Digits) {
                     autoVersion = `KH.${last2Digits}${year}.01`;
@@ -125,7 +131,7 @@ export default function Header(props) {
             // Status: draft
             setValue('boxStatus', 'draft');
         }
-    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery, yearlyPeriodNameFromQuery]);
+    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery, monthlyPeriodCodeFromQuery, yearlyPeriodNameFromQuery]);
 
     const getHeaderTitle = () => {
         return isReadOnly

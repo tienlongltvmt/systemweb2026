@@ -239,7 +239,7 @@ export const ADMIN_ROUTES = [
     {
         id: 1017,
         pathRoute: `${PATH_ROUTE.createKPI}`,
-        name: 'Thêm mới bảng giao KPI',
+        name: 'Thêm mới giao chỉ tiêu',
         exact: true,
         module: 'admin',
         component: CreateKPI,
@@ -347,7 +347,7 @@ export const ADMIN_ROUTES = [
     {
         id: 1009,
         pathRoute: PATH_ROUTE.kpiBoardManagement,
-        name: 'Bảng giao chỉ tiêu (KPI)',
+        name: 'Giao chỉ tiêu (KPI)',
         exact: true,
         module: 'admin',
         component: KpiList,

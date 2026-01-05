@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { useLocation, useHistory } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import moment from 'moment';
 import MainLayout from '@commons/MainLayout';
 import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
@@ -796,9 +797,11 @@ export default function DepartmentReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
         } else {
-            const case1 = `${reportData?.formData?.department_name} ${reportData?.formData?.report_period_name} - ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`;
-            const case2 = `${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.report_period_id?.description} - ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`;
-            departmentName =  case1 || case2
+            const form = reportData?.formData;
+            const detail = reportData?.detailData;
+            const case1 = `${form.department_name} từ ${form?.report_period_start_date ? moment(form.report_period_start_date).format('DD/MM/YYYY') : ''} - ${form?.report_period_to_date ? moment(form.report_period_to_date).format('DD/MM/YYYY') : ''}`;
+            const case2 = `${detail?.department_id?.name} từ ${detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : ''} - ${detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : ''}`;
+            departmentName =  case1 || case2;
         }
 
         // Lấy caseValue từ reportData
@@ -1220,9 +1223,13 @@ export default function DepartmentReport() {
             const form = reportData?.formData;
 
             if (detail?.department_id?.name) {
-                departmentName = `${detail.department_id.name} ${detail.report_period_id?.description} - ${detail.monthly_period_id?.description}/${detail.yearly_period_id?.year}`;
+                const startDate = detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : '';
+                const endDate = detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : '';
+                departmentName = `${detail.department_id.name} từ ${startDate} - ${endDate}`;
             } else if (form?.department_name) {
-                departmentName = `${form.department_name} ${form.report_period_name} - ${form.monthly_period_name}/${form.yearly_period_year}`;
+                const startDate = form?.report_period_start_date ? moment(form?.report_period_start_date).format('DD/MM/YYYY') : '';
+                const endDate = form?.report_period_to_date ? moment(form?.report_period_to_date).format('DD/MM/YYYY') : '';
+                departmentName = `${form.department_name} từ ${startDate} - ${endDate}`;
             }
         }
         
@@ -1426,7 +1433,7 @@ export default function DepartmentReport() {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
             <Box className='department-report-wrapper'>
                 <Header 
@@ -1604,11 +1611,13 @@ export default function DepartmentReport() {
                                 kpiFormData={kpiFormData}
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
-                                onSaveDraft={(!location.state?.isFromDetail || reportState === 'draft') ? handleSaveDraft : null}
+                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
+                                onEdit={(location.state?.isFromDetail && reportState === 'draft') ? handleEdit : null}
                                 onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
                                 onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
+                                onDelete={(location.state?.isFromDetail && reportState === 'draft') ? handleDeleteWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}

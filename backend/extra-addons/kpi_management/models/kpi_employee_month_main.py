@@ -87,11 +87,11 @@ class KPIAssignEmployeeMonthMain(models.Model):
     def check_create(self, department_id=False, monthly_period_id=False):
         """
         Check existence of KPI Employee Assignment record.
-        
+
         Args:
             department_id: Department ID
             monthly_period_id: Monthly period ID
-            
+
         Returns:
             dict: Case information
                 case 1: Draft record exists => Redirect to edit screen
@@ -110,22 +110,27 @@ class KPIAssignEmployeeMonthMain(models.Model):
              ('department_id', '=', department_id),
              ('monthly_period_id', '=', monthly_period_id)],
             order='create_date DESC', limit=1)
-        
+
         # Nếu không có bản Hiệu lực, hệ thống mới tìm đến bản Chờ phê duyệt (wait) mới nhất
         if not active_assign_record:
             active_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', '=', 'wait'),
-             ('department_id', '=', department_id),
-             ('monthly_period_id', '=', monthly_period_id)],
-            order='create_date DESC', limit=1)
+                 ('department_id', '=', department_id),
+                 ('monthly_period_id', '=', monthly_period_id)],
+                order='create_date DESC', limit=1)
         if not active_assign_record:
             raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị ở trạng thái Hiệu lực hoặc Chờ phê duyệt!')
         if not exist_record:
+            # Tìm các bản ghi đang soạn thảo hoặc chờ phê duyệt
             inprogress_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', 'in', ['draft', 'wait']),
                  ('department_id', '=', department_id),
                  ('monthly_period_id', '=', monthly_period_id)],
                 order='create_date DESC', limit=1)
+
+            # Nếu chỉ có bản wait (không có active) thì không hiển thị popup
+            if active_assign_record.state != 'active':
+                inprogress_assign_record = self.env['kpi.assign.month.main']
             data = {
                 'case': 3,
                 'kpi_assign_id': active_assign_record.id or 0,
@@ -208,13 +213,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
             raise ValidationError(
                 'Chỉ có thể chỉnh sửa bản ghi ở trạng thái đang soạn thảo!')
         items_vals = data.get('items', [])
-        
+
         # Build a map of existing items for faster lookup
         existing_items = {item.id: item for item in self.item_ids}
         item_ids = []
         items_to_create = []
         items_to_update = []
-        
+
         for item_val in items_vals:
             item_update_val = {
                 'kpi_id': item_val.get('kpi_id', False),
@@ -226,7 +231,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'is_employee_kpi': item_val.get('is_employee_kpi', False),
                 'job_standard': item_val.get('job_standard', 0),
             }
-            
+
             item_id = item_val.get('item_id', False)
             if item_id and item_id in existing_items:
                 # Update existing item
@@ -236,16 +241,16 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 # Create new item
                 item_update_val['kpi_employee_id'] = self.id
                 items_to_create.append(item_update_val)
-        
+
         # Batch update existing items
         for item_id, vals in items_to_update:
             existing_items[item_id].write(vals)
-        
+
         # Batch create new items
         if items_to_create:
             new_items = self.env['kpi.assign.employee.month.item'].create(items_to_create)
             item_ids.extend(new_items.ids)
-        
+
         # Delete items not in the updated list (batch operation)
         items_to_delete = self.env['kpi.assign.employee.month.item'].search(
             [('kpi_employee_id', '=', self.id), ('id', 'not in', item_ids)])
@@ -264,19 +269,19 @@ class KPIAssignEmployeeMonthMain(models.Model):
         """
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
-        
+
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
-        
+
         if self.kpi_assign_id.state == 'wait':
             raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
-        
+
         if self.kpi_assign_id.state != 'active':
             raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
 
         now = datetime.now()
-        
+
         self.write({
             'state': 'active',
             'active_date': now,
@@ -288,13 +293,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
             ('department_id', '=', self.department_id.id),
             ('id', '!=', self.id)
         ])
-        
+
         if to_update_records:
             to_update_records.write({
                 'state': 'inactive',
                 'inactive_date': now - timedelta(minutes=1),
             })
-        
+
         return self.get_detail()
 
     def get_general_data(self):
@@ -332,7 +337,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'version': self.kpi_assign_id.version or '',
             },
         }
-        
+
         # Only access old_version_id if it exists to avoid unnecessary query
         if self.old_version_id:
             result['old_version_id'] = {
@@ -343,7 +348,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             }
         else:
             result['old_version_id'] = {'id': 0, 'version': '', 'name': '', 'code': ''}
-        
+
         return result
 
     def get_detail(self):
@@ -351,13 +356,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
         Get detailed information of the record with optimized prefetching.
         """
         data = self.get_general_data()
-        
+
         # Prefetch related fields to avoid N+1 queries
         self.item_ids.mapped('kpi_id')
         self.item_ids.mapped('objective_month_item_id')
         self.item_ids.mapped('employee_id.job_id')
 
-        kpi_details_data = {}  # cache kpi detail data
+        kpi_details_data = {}     # cache kpi detail data
         kpi_assign_ratio_data = {}  # cache trọng số ở bảng giao KPI đơn vị
         kpi_assign_amount_data = {}  # cache giá trị ở bảng giao KPI đơn vị
 
@@ -447,13 +452,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
         offset = limit * (page - 1)
         records = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
-        
+
         # Prefetch related fields for all records at once
         records.mapped('department_id')
         records.mapped('monthly_period_id')
         records.mapped('old_version_id')
         records.mapped('create_uid')
-        
+
         data = []
         for record in records:
             record_data = record.get_general_data()
@@ -477,12 +482,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
                   keyword.strip())])
         assign_items = self.env['kpi.assign.month.item'].search(
             assign_items_domain)
-        
+
         # Prefetch related fields to avoid N+1 queries
         assign_items.mapped('kpi_id')
         assign_items.mapped('objective_month_item_id')
-        kpi_details_data = {}       # cache kpi detail data
-        
+        kpi_details_data = {}  # cache kpi detail data
+
         data_dict = {}
         data = []
         for item in assign_items:
@@ -520,38 +525,38 @@ class KPIAssignEmployeeMonthMain(models.Model):
     def get_employee_list_data(self, filter_conditions, sort='name ASC'):
         """
         Get list of employees in a department with manager highlighted.
-        
+
         Args:
             filter_conditions: Filter dictionary with keyword and department_id
             sort: Sort order (default: 'name ASC')
-            
+
         Returns:
             dict: List of employees with manager first
         """
         keyword = filter_conditions.get('keyword', False)
         department_id = filter_conditions.get('department_id', False)
-        
+
         if not department_id:
             raise ValidationError('Department ID is required!')
-        
+
         # Get department and manager info first
         department = self.env['hr.department'].browse(department_id)
         manager_id = department.manager_id.id if department.manager_id else False
-        
+
         # Build domain for employee search
         domain = [('department_id', '=', department_id)]
         if keyword:
             domain.extend(['|', ('name', 'ilike', keyword.strip()),
                            ('work_email', 'ilike', keyword.strip())])
-        
+
         employee_list = self.env['hr.employee'].search(domain, order=sort)
-        
+
         # Prefetch job_id for all employees at once to avoid N+1 queries
         employee_list.mapped('job_id')
-        
+
         employee_list_data = []
         manager_info = {}
-        
+
         for employee in employee_list:
             employee_info = {
                 'id': employee.id,
@@ -565,7 +570,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'code': employee.job_id.code or '',
                 },
             }
-            
+
             # Separate manager from regular employees
             if employee.id == manager_id:
                 manager_info = employee_info
@@ -574,7 +579,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
 
         result_list = [manager_info] if manager_info else []
         result_list.extend(employee_list_data)
-        
+
         return {
             'records': result_list,
         }
@@ -590,9 +595,9 @@ class KPIAssignEmployeeMonthMain(models.Model):
         record = self.browse(record_id)
         if not record.exists():
             raise ValidationError('Không tồn tại bản ghi!')
-        
+
         if record.state != 'draft':
             raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
-        
+
         record.unlink()
         return record_id

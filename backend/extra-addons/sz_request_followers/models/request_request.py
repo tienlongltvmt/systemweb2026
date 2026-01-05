@@ -60,6 +60,11 @@ class RequestRequest(models.Model):
                 'name': u.name,
                 'avatar': u.get_avatar_url(),
                 'login': u.login,
+                'email': u.partner_id.email or '',
+                'job': {
+                    'id': u.employee_id.job_id.id or 0,
+                    'name': u.employee_id.job_id.name or '',
+                },
                 'main_department': {
                     'id': main_department.id,
                     'name': main_department.name,
@@ -150,7 +155,7 @@ class RequestRequest(models.Model):
 
     def get_user_for_following_request(self, keyword=None, limit=20, page=1):
         """
-
+        Get list of users for adding as followers with search by name, email, and job title
         @return:
         """
         self.check_detail_request_security()
@@ -160,7 +165,13 @@ class RequestRequest(models.Model):
         # domain = [('id', 'not in', followed_users.ids)]
         domain = []
         if keyword and keyword.strip():
-            domain.extend(['|', ('partner_id.name', 'ilike', keyword), ('login', 'ilike', keyword)])
+            # Search by name, email (login), partner email, or job title
+            domain.extend([
+                '|', ('partner_id.name', 'ilike', keyword),
+                '|', ('login', 'ilike', keyword),
+                '|', ('partner_id.email', 'ilike', keyword),
+                ('employee_id.job_id.name', 'ilike', keyword)
+            ])
 
         offset = (limit * (page - 1)) if limit else None
         users = self.env['res.users'].search(domain, limit=limit, offset=offset)
@@ -235,7 +246,7 @@ class RequestRequest(models.Model):
 
     def list_follower_request(self, keyword=None, limit=20, page=1):
         """
-
+        List followers with search by name, email, and job title
         @param keyword:
         @param limit:
         @param page:
@@ -246,7 +257,13 @@ class RequestRequest(models.Model):
 
         domain = [('request_id', '=', self.id)]
         if keyword and keyword.strip():
-            domain.extend(['|', ('name', 'ilike', keyword), ('login', 'ilike', keyword)])
+            # Search by name, email (login), partner email, or job title
+            domain.extend([
+                '|', ('user_id.partner_id.name', 'ilike', keyword),
+                '|', ('user_id.login', 'ilike', keyword),
+                '|', ('user_id.partner_id.email', 'ilike', keyword),
+                ('user_id.employee_id.job_id.name', 'ilike', keyword)
+            ])
         offset = limit * (page - 1)
         follower_details = self.env['request.follower'].search(domain, limit=limit, offset=offset)
         total_record = self.env['request.follower'].search([('request_id', '=', self.id)], count=True)
@@ -259,6 +276,11 @@ class RequestRequest(models.Model):
                 'id': u.user_id.id,
                 'name': u.user_id.name,
                 'avatar': u.user_id.get_avatar_url(),
+                'email': u.user_id.partner_id.email or '',
+                'job': {
+                    'id': u.user_id.employee_id.job_id.id or 0,
+                    'name': u.user_id.employee_id.job_id.name or '',
+                },
                 'access': u.assigner_id.id == self.env.user.id or u.user_id.id == self.env.uid,
                 'main_department': {
                     'id': main_department.id or False,

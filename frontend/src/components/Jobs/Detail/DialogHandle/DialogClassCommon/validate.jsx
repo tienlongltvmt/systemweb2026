@@ -36,7 +36,7 @@ const validate = Yup.object().shape({
         then: Yup.number()
             .typeError('Nhập hiệu suất thực tế')
             .required('Nhập hiệu suất thực tế')
-            .min(0, 'Không được nhập giá trị nhở hơn hoặc bằng 0'),
+            .min(1, 'Không được nhập giá trị nhở hơn hoặc bằng 0'),
     }),
 });
 export default validate;
