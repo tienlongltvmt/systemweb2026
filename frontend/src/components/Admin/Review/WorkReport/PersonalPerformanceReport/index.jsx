@@ -22,10 +22,12 @@ const PersonalPerformanceReport = ({
     onKpiDataChange,
     onCancel,
     onSaveDraft,
+    onEdit,
     onSubmit,
     onApprove,
     onDeny,
     onCancelReport,
+    onDelete,
     loading = false,
     isFromDetail = false,
     isNewVersion = false,
@@ -656,12 +658,29 @@ const PersonalPerformanceReport = ({
                                 Đóng
                             </Box>
                         )}
-                        {(!isFromDetail || reportState === 'draft') && onSaveDraft && (
+                        {!isFromDetail && onSaveDraft && (
                             <Box
                                 className={`btn-draft ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSaveDraft}
                             >
                                 Lưu nháp
+                            </Box>
+                        )}
+                        {(isFromDetail && reportState === 'draft') && onEdit && (
+                            <Box
+                                className={`btn-edit ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onEdit}
+                                style={{
+                                    padding: '8px 28px',
+                                    borderRadius: '50px',
+                                    border: '1px solid #005FAF',
+                                    cursor: loading ? 'not-allowed' : 'pointer',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                    color: '#005FAF',
+                                }}
+                            >
+                                Chỉnh sửa
                             </Box>
                         )}
                         {isFromDetail && reportState !== 'draft' && onCancelReport && (
@@ -678,6 +697,23 @@ const PersonalPerformanceReport = ({
                                 onClick={loading ? null : onSubmit}
                             >
                                 Gửi duyệt
+                            </Box>
+                        )}
+                        {(isFromDetail && reportState === 'draft') && onDelete && (
+                            <Box
+                                className={`btn-delete ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onDelete}
+                                style={{
+                                    padding: '8px 16px',
+                                    borderRadius: '50px',
+                                    border: '1px solid #EE0000',
+                                    cursor: loading ? 'not-allowed' : 'pointer',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                    color: '#EE0000',
+                                }}
+                            >
+                                Xoá
                             </Box>
                         )}
                         {isFromDetail && onDeny && (
