@@ -49,7 +49,6 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_delete',
             'action_confirm',
             'check_before_confirm',
-            'action_force_delete',
             'get_kpi_list',
             'get_detail',
             'get_list',
@@ -72,8 +71,6 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_confirm': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'check_before_confirm': [
-                'kpi_management.res_permissions_kpi_employee_setting'],
-            'action_force_delete': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'get_kpi_list': [
                 'kpi_management.res_permissions_kpi_employee_user',
@@ -276,14 +273,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             return {
                 'success': False,
                 'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                'action_required': 'force_delete',
-                'record_info': {
-                    'monthly_period': self.monthly_period_id.code or '',
-                    'yearly_period': self.yearly_period_id.code or '',
-                    'department_code': self.department_id.code or '',
-                    'department_name': self.department_id.name or '',
-                    'version': self.version or '',
-                }
+                'action_required': 'delete'
             }
 
         # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản
@@ -307,34 +297,6 @@ class KPIAssignEmployeeMonthMain(models.Model):
 
         # Pass tất cả validation
         return {'success': True, 'can_confirm': True}
-
-    def action_force_delete(self):
-        """
-        Force delete record when dept KPI is cancelled/refused.
-        Only callable after check_before_confirm returns force_delete warning.
-        """
-        if not self.kpi_assign_id or self.kpi_assign_id.state not in ['cancel', 'refuse']:
-            raise ValidationError('Không thể xoá bản ghi này!')
-
-        monthly_period = self.monthly_period_id.code or ''
-        yearly_period = self.yearly_period_id.code or ''
-        dept_code = self.department_id.code or ''
-        dept_name = self.department_id.name or ''
-        version = self.version or ''
-
-        self.unlink()
-
-        return {
-            'success': True,
-            'deleted': True,
-            'record_info': {
-                'monthly_period': monthly_period,
-                'yearly_period': yearly_period,
-                'department_code': dept_code,
-                'department_name': dept_name,
-                'version': version,
-            }
-        }
 
     def action_confirm(self):
         """
