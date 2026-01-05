@@ -2692,42 +2692,51 @@ export default function DeclarePlan() {
                                 }
                             }
                             
-                            // FIX: Nếu không tìm thấy existingParent, tạo parent mới từ parentRequest
-                            if (!existingParent) {
-                                existingParent = { ...parentRequest };
+                            if (existingParent) {
+                                // Merge children từ:
+                                // 1. existingParent.children (từ API - đã có trong Mainleft)
+                                // 2. requestToAdd (child mới được kéo)
+                                // LƯU Ý: KHÔNG merge tất cả children từ parentRequest vì các children khác chưa được kéo sang Mainleft
+                                // Preserve isNewJobDrag flag cho tất cả children đệ quy
+
+                                // Bắt đầu với children từ existingParent (API)
+                                const existingChildren = (existingParent.children || []).map(
+                                    child => deepPreserveIsNewJobDrag(child)
+                                );
+
+                                // Check duplicate và merge - đảm bảo không có duplicate
+                                const childIds = new Set(existingChildren.map(c => c && c.id).filter(Boolean));
+                                const mergedChildren = [...existingChildren];
+
+                                // CHỈ merge child được kéo (requestToAdd), KHÔNG merge tất cả children từ parentRequest
+                                // vì các children khác chưa được kéo sang Mainleft
+                                if (!childIds.has(request.id)) {
+                                    mergedChildren.push(deepPreserveIsNewJobDrag(requestToAdd));
+                                    childIds.add(request.id);
+                                }
+
+                                const updatedParent = {
+                                    ...existingParent,
+                                    isNewJobDrag: true, // Mark parent as draggable
+                                    children: mergedChildren
+                                };
+
+                                return {
+                                    ...prev,
+                                    [targetMonthId]: [...monthRequests, updatedParent],
+                                };
                             }
-                            
-                            // Merge children từ:
-                            // 1. existingParent.children (từ API - đã có trong Mainleft)
-                            // 2. requestToAdd (child mới được kéo)
-                            // LƯU Ý: KHÔNG merge tất cả children từ parentRequest vì các children khác chưa được kéo sang Mainleft
-                            // Preserve isNewJobDrag flag cho tất cả children đệ quy
-                            
-                            // Bắt đầu với children từ existingParent (API)
-                            const existingChildren = (existingParent.children || []).map(
-                                child => deepPreserveIsNewJobDrag(child)
-                            );
-                            
-                            // Check duplicate và merge - đảm bảo không có duplicate
-                            const childIds = new Set(existingChildren.map(c => c && c.id).filter(Boolean));
-                            const mergedChildren = [...existingChildren];
-                            
-                            // CHỈ merge child được kéo (requestToAdd), KHÔNG merge tất cả children từ parentRequest
-                            // vì các children khác chưa được kéo sang Mainleft
-                            if (!childIds.has(request.id)) {
-                                mergedChildren.push(deepPreserveIsNewJobDrag(requestToAdd));
-                                childIds.add(request.id);
-                            }
-                            
-                            const updatedParent = {
-                                ...existingParent,
+
+                            // Fallback: tạo mới parent với child
+                            // Áp dụng deepPreserveIsNewJobDrag để đảm bảo tất cả children đều có isNewJobDrag: true
+                            const newParent = {
+                                ...parentRequest,
                                 isNewJobDrag: true, // Mark parent as draggable
-                                children: mergedChildren
+                                children: [deepPreserveIsNewJobDrag(requestToAdd)],
                             };
-                            
                             return {
                                 ...prev,
-                                [targetMonthId]: [...monthRequests, updatedParent],
+                                [targetMonthId]: [...monthRequests, newParent],
                             };
                         } else {
                             // Parent chưa có trong Mainleft → tạo mới parent với child
@@ -3018,61 +3027,6 @@ export default function DeclarePlan() {
                     }
                     return false;
                 };
-                
-                // Helper: Kiểm tra xem parent còn children nào chưa được kéo sang không
-                const checkParentHasRemainingChildren = (parentId, currentChildId) => {
-                    // Tìm parent trong workListStore để lấy tất cả children gốc
-                    let parentInWorkList = null;
-                    if (workListStore && Array.isArray(workListStore)) {
-                        const findParent = (requests) => {
-                            for (const req of requests) {
-                                if (req.id === parentId) return req;
-                                if (req.children) {
-                                    const found = findParent(req.children);
-                                    if (found) return found;
-                                }
-                            }
-                            return null;
-                        };
-                        parentInWorkList = findParent(workListStore);
-                    }
-                    
-                    // Tìm parent trong returnedToPool để lấy children đã được kéo về
-                    const parentInReturned = returnedToPool.find(r => r.id === parentId);
-                    
-                    // Merge tất cả children từ cả 2 nguồn
-                    const allChildren = [];
-                    const childIds = new Set();
-                    
-                    if (parentInWorkList && parentInWorkList.children) {
-                        parentInWorkList.children.forEach(child => {
-                            if (!childIds.has(child.id)) {
-                                allChildren.push(child);
-                                childIds.add(child.id);
-                            }
-                        });
-                    }
-                    
-                    if (parentInReturned && parentInReturned.children) {
-                        parentInReturned.children.forEach(child => {
-                            if (!childIds.has(child.id)) {
-                                allChildren.push(child);
-                                childIds.add(child.id);
-                            }
-                        });
-                    }
-                    
-                    if (allChildren.length === 0) return false;
-                    
-                    // Kiểm tra xem có child nào chưa bị moved không
-                    // (bao gồm cả child đang được kéo - currentChildId)
-                    return allChildren.some(child => {
-                        // Bỏ qua child đang được kéo
-                        if (child.id === currentChildId) return false;
-                        // Kiểm tra child khác đã bị moved chưa
-                        return !movedRequestIds.has(child.id);
-                    });
-                };
 
                 // Tính toán allIds dựa trên logic: sau khi setDraftRequests, request sẽ được thêm vào
                 // Nên ta tính toán dựa trên state hiện tại và logic đã biết
@@ -3087,13 +3041,11 @@ export default function DeclarePlan() {
                 
                 if (parentRequest) {
                     // Case: Kéo task con
-                    // → CHỈ mark child ID
+                    // → Chỉ mark child ID
                     allIds = [request.id];
-                    
-                    // QUAN TRỌNG: Kiểm tra xem sau khi kéo child này, parent còn children nào không
-                    // Nếu không còn children nào → mark parent ID để ẩn parent
-                    const hasRemainingChildren = checkParentHasRemainingChildren(parentRequest.id, request.id);
-                    if (!hasRemainingChildren) {
+                    // Chỉ mark parent ID nếu parent CHƯA tồn tại trong cả draftRequests VÀ mappedTreeData
+                    // (tức là parent mới được tạo lần đầu trong setDraftRequests)
+                    if (!parentExistsInDraft && !parentExists) {
                         allIds.push(parentRequest.id);
                     }
                 } else {
@@ -3151,23 +3103,14 @@ export default function DeclarePlan() {
                     }
                 });
 
-                // Bước 4: Update removedFromMainleft - xóa khỏi removed để hiển thị lại
+                // Bước 4: Update removedFromMainleft
                 setRemovedFromMainleft(prev => {
                     const newSet = new Set(prev);
-                    
-                    // Lấy tất cả IDs (parent + children) để xóa khỏi removedFromMainleft
                     const requestIds = getAllRequestIds(request);
                     
-                    // Xóa tất cả keys có format "targetMonthId:requestId"
-                    requestIds.forEach(id => {
-                        newSet.delete(`${targetMonthId}:${id}`);
-                    });
-                    
-                    // QUAN TRỌNG: Nếu kéo child và parent đã bị ẩn, cần xóa parent khỏi removed
-                    // để parent hiển thị lại khi có child
-                    if (parentRequest) {
-                        newSet.delete(`${targetMonthId}:${parentRequest.id}`);
-                    }
+                    // Khi kéo từ ListWork sang Mainleft: chỉ cần "unhide" những request đang được add lại
+                    // (không add thêm removed keys ở đây, vì Mainleft đã có merge theo id để tránh duplicate).
+                    requestIds.forEach(id => newSet.delete(`${targetMonthId}:${id}`));
                     
                     return newSet;
                 });
