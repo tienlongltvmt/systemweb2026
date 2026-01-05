@@ -2698,35 +2698,35 @@ export default function DeclarePlan() {
                                 // 2. requestToAdd (child mới được kéo)
                                 // LƯU Ý: KHÔNG merge tất cả children từ parentRequest vì các children khác chưa được kéo sang Mainleft
                                 // Preserve isNewJobDrag flag cho tất cả children đệ quy
-                                
+
                                 // Bắt đầu với children từ existingParent (API)
                                 const existingChildren = (existingParent.children || []).map(
                                     child => deepPreserveIsNewJobDrag(child)
                                 );
-                                
+
                                 // Check duplicate và merge - đảm bảo không có duplicate
                                 const childIds = new Set(existingChildren.map(c => c && c.id).filter(Boolean));
                                 const mergedChildren = [...existingChildren];
-                                
+
                                 // CHỈ merge child được kéo (requestToAdd), KHÔNG merge tất cả children từ parentRequest
                                 // vì các children khác chưa được kéo sang Mainleft
                                 if (!childIds.has(request.id)) {
                                     mergedChildren.push(deepPreserveIsNewJobDrag(requestToAdd));
                                     childIds.add(request.id);
                                 }
-                                
+
                                 const updatedParent = {
                                     ...existingParent,
                                     isNewJobDrag: true, // Mark parent as draggable
                                     children: mergedChildren
                                 };
-                                
+
                                 return {
                                     ...prev,
                                     [targetMonthId]: [...monthRequests, updatedParent],
                                 };
                             }
-                            
+
                             // Fallback: tạo mới parent với child
                             // Áp dụng deepPreserveIsNewJobDrag để đảm bảo tất cả children đều có isNewJobDrag: true
                             const newParent = {
