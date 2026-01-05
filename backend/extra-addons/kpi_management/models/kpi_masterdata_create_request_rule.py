@@ -55,6 +55,11 @@ class KPIMasterDataCreateRequestRule(models.Model):
          ('project', 'Project')], default='cms',
         string='Type of request', required=True)
     request_name = fields.Char(string='Request Name')
+    attribute_value_ids = fields.Many2many('bas.attribute.value',
+                                           'create_request_rule_config_attribute_value_rel',
+                                           'config_id',
+                                           'value_id',
+                                           string='Giá trị thuộc tính')
 
     @api.model
     def _prepare_rule_config_domain(self, department_id, employee_id, year,
@@ -119,6 +124,9 @@ class KPIMasterDataCreateRequestRule(models.Model):
                 if attribute_value:
                     attribute_value_ids = [attribute_value.id]
                     attribute_ids = [attribute_value.attribute_id.id]
+        if self.attribute_value_ids:
+            attribute_ids += self.attribute_value_ids.mapped('attribute_id').ids
+            attribute_value_ids += self.attribute_value_ids.ids
         has_workflow = self.env['request.request'].has_workflow(type_id=self.type_id.id, category_id=self.category_id.id, attribute_ids=attribute_ids, attribute_value_ids=attribute_value_ids)
         if not has_workflow:
             assign_department_id = self.assign_department_id.id
