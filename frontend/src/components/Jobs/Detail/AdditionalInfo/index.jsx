@@ -105,29 +105,31 @@ const AdditionalInfo = (props) => {
         <>
             <Box className={classes.root}>
                 {/* Tiến độ công việc */}
-                {viewData?.buttons?.find(btn => btn.key === 'update_progress') && (
-                    <Box className={classes.progressContainer}>
-                        <Box className={classes.progressContent}>
-                            <Box className={classes.progressInfo}>
-                                <Typography className={classes.progressTitle}>Tiến độ công việc</Typography>
-                                {/* TODO: BE sẽ xử lý data phần này sau */}
-                                {/*<Typography className={classes.progressLastUpdate}>Lần cập nhật cuối: 20:30 - 21/12/2025</Typography>*/}
-                            </Box>
+                <Box className={classes.progressContainer}>
+                    <Box className={classes.progressContent}>
+                        <Box className={classes.progressInfo}>
+                            <Typography className={classes.progressTitle}>Tiến độ công việc</Typography>
+                            {/* TODO: BE sẽ xử lý data phần này sau */}
+                            {/*<Typography className={classes.progressLastUpdate}>Lần cập nhật cuối: 20:30 - 21/12/2025</Typography>*/}
+                        </Box>
+                        {viewData?.buttons?.find(btn => btn.key === 'update_progress') && (
                             <Box onClick={handleUpdateProgress} className={classes.progressButton}>
-                                <Typography className={classes.progressButtonText}>Cập nhật tiến độ</Typography>
+                                <Typography className={classes.progressButtonText}>
+                                    Cập nhật tiến độ
+                                </Typography>
                             </Box>
-                        </Box>
-                        <Box className={classes.progressCircle}>
-                            <svg width="60" height="60" style={{ position: 'absolute' }}>
-                                <circle cx="30" cy="30" r="28" fill="none" stroke="#B3CFE7" strokeWidth="2.5" />
-                                <circle cx="30" cy="30" r="28" fill="none" stroke="#00CD66" strokeWidth="3.75"
-                                    strokeDasharray={circumference} strokeDashoffset={strokeDashoffset} 
-                                    transform="rotate(-90 30 30)" strokeLinecap="round" />
-                            </svg>
-                            <Typography className={classes.progressPercentage}>{requestProgress || 0}%</Typography>
-                        </Box>
+                        )}
                     </Box>
-                )}
+                    <Box className={classes.progressCircle}>
+                        <svg width="62.73" height="62.82" style={{ position: 'absolute' }}>
+                            <circle cx="30" cy="30" r="28" fill="none" stroke="#B3CFE7" strokeWidth="2.5" />
+                            <circle cx="30" cy="30" r="28" fill="none" stroke="#00CD66" strokeWidth="3.75"
+                                strokeDasharray={circumference} strokeDashoffset={strokeDashoffset}
+                                transform="rotate(-90 30 30)" strokeLinecap="round" />
+                        </svg>
+                        <Typography className={classes.progressPercentage}>{requestProgress || 0}%</Typography>
+                    </Box>
+                </Box>
 
                 <p className={classes.titleContainer}>Thông tin bổ sung</p>
                 <Box className={classes.boxContainer} style={{
