@@ -31,7 +31,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id" ref="ai_request_security.systemz_application_project"/>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_help" model="systemz.settings">
         <field name="name">Hướng dẫn sử dụng</field>
@@ -40,7 +40,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id" ref="ai_request_security.systemz_application_help"/>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_employeeinfo" model="systemz.settings">
         <field name="name">Thông tin nhân viên</field>
@@ -57,7 +57,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_timemanagement" model="systemz.settings">
         <field name="name">Quản lý thời gian</field>
@@ -74,7 +74,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_thanks" model="systemz.settings">
         <field name="name">Cảm ơn</field>
@@ -83,7 +83,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_assets" model="systemz.settings">
         <field name="name">Kiểm kê</field>
@@ -92,7 +92,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_okrs" model="systemz.settings">
         <field name="name">OKRs</field>
@@ -101,7 +101,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_kpi" model="systemz.settings">
         <field name="name">KPI</field>
@@ -110,7 +110,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_voc" model="systemz.settings">
         <field name="name">VOC</field>
@@ -119,7 +119,7 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
     <record id="systemz_notification_vehicle" model="systemz.settings">
         <field name="name">Quản lý xe</field>
@@ -128,6 +128,6 @@
         <field name="type">notification</field>
         <field name="default_value" eval="True"/>
         <field name="application_id"></field>
-        <field name="is_hidden" eval="True"/>
+        <field name="active" eval="False"/>
     </record>
 </odoo>
