@@ -244,11 +244,18 @@ const RichTextEditor = React.memo((props) => {
       const plain = editorLikeTinyMCE.getContent({ format: 'text' });
       const html = editorLikeTinyMCE.getContent();
 
-      handleOnChange?.(name, content, plain?.length ?? 0, editorLikeTinyMCE);
+      handleOnChange?.(name, html, plain?.length ?? 0, editorLikeTinyMCE);
 
-      if (plain?.trim()) inputProps.onChange(plain);
-      else if (/<img\s/i.test(html)) inputProps.onChange('[image]');
-      else inputProps.onChange('');
+      // Lưu HTML vào form thay vì plain text
+      if (html?.trim()) {
+        inputProps.onChange(html);
+      } else if (plain?.trim()) {
+        inputProps.onChange(plain);
+      } else if (/<img\s/i.test(html)) {
+        inputProps.onChange('[image]');
+      } else {
+        inputProps.onChange('');
+      }
     } catch (error) {
       console.warn('Editor change error:', error);
     }
