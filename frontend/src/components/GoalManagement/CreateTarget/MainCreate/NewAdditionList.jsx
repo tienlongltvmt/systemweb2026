@@ -67,6 +67,7 @@ export default function NewAdditionList(props) {
     const triggerRefs = useRef({});
     const previousSelectedTargetRef = useRef(null);
     const hasAutoSelectedRef = useRef({}); // Track đã auto-select cho selectedTarget.id nào chưa
+    const dropdownMenuRef = useRef(null);
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
@@ -237,6 +238,15 @@ export default function NewAdditionList(props) {
         }
     };
 
+    // Auto-scroll dropdown into view when opened
+    useEffect(() => {
+        if (openDropdown && dropdownMenuRef.current) {
+            setTimeout(() => {
+                dropdownMenuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 0);
+        }
+    }, [openDropdown]);
+
     const handleEditTarget = (itemId) => {
         const dataEdit = displayData.find((item) => item.id === itemId);
 
@@ -354,7 +364,10 @@ export default function NewAdditionList(props) {
         if (!isOpen) return null;
         return (
             <Box
-                ref={dropdownRef}
+                ref={(el) => {
+                    dropdownRef.current = el;
+                    dropdownMenuRef.current = el;
+                }}
                 style={{
                     position: 'absolute',
                     top: '100%',

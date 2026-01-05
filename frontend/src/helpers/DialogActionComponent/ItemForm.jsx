@@ -107,6 +107,14 @@ const ItemForm = (props) => {
         setValue('editor', val);
     };
 
+    const handleOnChangeActualPerformance = (name, value) => {
+        // Chỉ cho phép số nguyên dương - luôn filter để đảm bảo
+        const stringValue = String(value || '');
+        const numericValue = stringValue.replace(/[^0-9]/g, '');
+        // Luôn cập nhật giá trị đã được filter (ngay cả khi giống nhau để đảm bảo sync)
+        setValue('actual_performance', numericValue, { shouldValidate: true });
+    };
+
     useEffect(() => {
         if (!isUserInitialized.current && !_.isEmpty(listUser) && control._defaultValues.user_id && !getValues('user_id')) {
             const defaultUser = listUser.find(user => user.id === control._defaultValues.user_id.id);
@@ -190,8 +198,71 @@ const ItemForm = (props) => {
                                 title="Hiệu suất thực tế"
                                 labelMarginBottom={12}
                                 require
-                                type="number"
+                                type="text"
                                 placeholder="Nhập số giờ"
+                                handleOnChange={handleOnChangeActualPerformance}
+                                InputProps={{
+                                    inputProps: {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        onBeforeInput: (e) => {
+                                            // Chặn trước khi nhập - chỉ cho phép số
+                                            const data = e.data || '';
+                                            if (data && !/^[0-9]$/.test(data)) {
+                                                e.preventDefault();
+                                            }
+                                        },
+                                        onKeyDown: (e) => {
+                                            // Chặn tất cả ký tự không phải số (0-9) và các phím điều hướng
+                                            const allowedKeys = [
+                                                'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
+                                                'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
+                                                'Home', 'End', 'PageUp', 'PageDown'
+                                            ];
+                                            
+                                            // Cho phép các phím điều hướng và điều khiển
+                                            if (allowedKeys.includes(e.key)) {
+                                                return;
+                                            }
+                                            
+                                            // Cho phép Ctrl/Cmd + A, C, V, X
+                                            if (e.ctrlKey || e.metaKey) {
+                                                return;
+                                            }
+                                            
+                                            // Chỉ cho phép số 0-9
+                                            if (!/^[0-9]$/.test(e.key)) {
+                                                e.preventDefault();
+                                            }
+                                        },
+                                        onPaste: (e) => {
+                                            // Xử lý paste: chỉ lấy số
+                                            e.preventDefault();
+                                            const paste = (e.clipboardData || window.clipboardData).getData('text');
+                                            const numericValue = paste.replace(/[^0-9]/g, '');
+                                            if (numericValue) {
+                                                const input = e.target;
+                                                const start = input.selectionStart || 0;
+                                                const end = input.selectionEnd || 0;
+                                                const currentValue = input.value || '';
+                                                const newValue = currentValue.slice(0, start) + numericValue + currentValue.slice(end);
+                                                const finalValue = newValue.replace(/[^0-9]/g, '');
+                                                // Cập nhật giá trị
+                                                setValue('actual_performance', finalValue, { shouldValidate: true });
+                                            }
+                                        },
+                                        onInput: (e) => {
+                                            // Filter ngay khi nhập để chặn mọi ký tự không phải số
+                                            const value = e.target.value;
+                                            const numericValue = value.replace(/[^0-9]/g, '');
+                                            if (numericValue !== value) {
+                                                e.target.value = numericValue;
+                                                // Cập nhật giá trị trong form
+                                                setValue('actual_performance', numericValue, { shouldValidate: true });
+                                            }
+                                        },
+                                    },
+                                }}
                             />
                         </Box>
                     </Grid>

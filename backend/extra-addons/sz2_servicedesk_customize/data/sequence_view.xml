@@ -21,7 +21,7 @@
     <record id="systemz_cms_request_name" model="ir.sequence">
         <field name="name">Default CMS Request Name Sequence</field>
         <field name="code">cms.request.name</field>
-        <field name="prefix">HS.%(y)s.</field>
+        <field name="prefix">TT.%(y)s.</field>
         <field name="padding">6</field>
         <field name="use_date_range" eval="True"/>
         <field name="date_range_ids" eval="[(0, 0, {'date_from': '2022-01-01', 'date_to': '2022-12-31', 'number_next_actual': 1}),

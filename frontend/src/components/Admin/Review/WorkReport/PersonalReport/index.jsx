@@ -19,6 +19,7 @@ import PersonalPerformanceReport from '../PersonalPerformanceReport';
 import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
 import { addHoursToDateTime } from '@constants/shared';
+import moment from 'moment/moment';
 
 const generateClamp = (value) => {
     const min = value * 0.5;
@@ -1014,15 +1015,17 @@ export default function PersonalReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
         } else {
-            const case1 = `${reportData?.detailData?.employee_id?.name } - ${reportData?.detailData?.department_id?.name} ${reportData?.detailData?.monthly_period_id?.description}/${reportData?.detailData?.yearly_period_id?.year}`
-            const case2 = `${reportData?.formData?.employee_name } - ${reportData?.formData?.department_id?.name} ${reportData?.formData?.monthly_period_name}/${reportData?.formData?.yearly_period_year}`
+            const form = reportData?.formData;
+            const detail = reportData?.detailData;
+            const case1 = `${form?.employee_name} từ ${form?.report_period_start_date ? moment(form.report_period_start_date).format('DD/MM/YYYY') : ''} - ${form?.report_period_to_date ? moment(form.report_period_to_date).format('DD/MM/YYYY') : ''}`
+            const case2 = `${detail?.employee_id?.name} từ ${detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : ''} - ${detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : ''}`
             employeeName = case1 || case2;
         }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
 
         // Tạo tên báo cáo theo quy tắc: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+        let reportName = `Báo cáo cá nhân ${employeeName}`;
         // Ưu tiên lấy từ reportPeriodInfo (detail/edit), sau đó từ formData (create từ popup)
         // const startDateStr = reportPeriodInfo.start_date 
         //     || reportData?.formData?.report_period_start_date 
@@ -1330,9 +1333,13 @@ export default function PersonalReport() {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
             if (detail?.employee_id?.name) {
-                employeeName = `${detail.employee_id.name} - ${detail.department_id?.name} ${detail.report_period_id?.description} - ${detail.monthly_period_id?.description}/${detail.yearly_period_id?.year}`;
+                const startDate = detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : '';
+                const endDate = detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : '';
+                employeeName = `${detail.employee_id.name} từ ${startDate} - ${endDate}`;
             } else if (form?.employee_name) {
-                employeeName = `${form.employee_name} - ${form.department_id?.name ?? form.department_name} ${form.report_period_name} - ${form.monthly_period_name}/${form.yearly_period_year}`;
+                const startDate = form?.report_period_start_date ? moment(form?.report_period_start_date).format('DD/MM/YYYY') : '';
+                const endDate = form?.report_period_to_date ? moment(form?.report_period_to_date).format('DD/MM/YYYY') : '';
+                employeeName = `${form.employee_name} từ ${startDate} - ${endDate}`;
             }
         }
         
@@ -1370,7 +1377,7 @@ export default function PersonalReport() {
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
             <Box className='personal-report-wrapper'>
                 <Header 
@@ -1515,11 +1522,13 @@ export default function PersonalReport() {
                                 kpiFormData={kpiFormData}
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
-                                onSaveDraft={(!location.state?.isFromDetail || reportState === 'draft') ? handleSaveDraft : null}
+                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
+                                onEdit={(location.state?.isFromDetail && reportState === 'draft') ? handleEdit : null}
                                 onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
                                 onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
+                                onDelete={(location.state?.isFromDetail && reportState === 'draft') ? handleDeleteWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
