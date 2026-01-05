@@ -88,18 +88,18 @@ const Summary = props => {
                     </Box>
                 }
             </Box>
-            <Box
-                sx={{
-                    padding: '16px 45px',
-                    borderBottomLeftRadius: 24,
-                    backgroundColor: '#F8F8F8',
-                    '& div': {
-                        backgroundColor: '#F8F8F8 !important',
-                    },
-                }}
-            >
-                <Footer />
-            </Box>
+            {/*<Box*/}
+            {/*    sx={{*/}
+            {/*        padding: '16px 45px',*/}
+            {/*        borderBottomLeftRadius: 24,*/}
+            {/*        backgroundColor: '#F8F8F8',*/}
+            {/*        '& div': {*/}
+            {/*            backgroundColor: '#F8F8F8 !important',*/}
+            {/*        },*/}
+            {/*    }}*/}
+            {/*>*/}
+            {/*    <Footer />*/}
+            {/*</Box>*/}
 
         </Box>
 

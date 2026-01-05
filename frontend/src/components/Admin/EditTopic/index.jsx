@@ -567,6 +567,7 @@ const EditTopicComponent = (props) => {
   return (
     <PageComponent
       showAll
+      showFotter={false}
       onClickSave={onClickSave}
       handleSubmit={handleSubmit}
     >
