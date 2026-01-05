@@ -179,10 +179,14 @@ const ListUserFollower = (props) => {
                         )}
                         {dataShow?.length > 0 &&
                             dataShow.map((item) => {
+                              console.log(item, 'item')
                                 return (
                                     <StaffForm
                                         {...item}
-                                        access={isCreatedByCurrentUser && item?.access}
+                                        access={
+                                            (isCreatedByCurrentUser && item?.access) ||
+                                            item?.id == userInfoAruze?.uid
+                                        }
                                         handleChooseUser={handleChooseUser}
                                         selectUser={selectUser.map((i) => String(i?.id))}
                                     />
