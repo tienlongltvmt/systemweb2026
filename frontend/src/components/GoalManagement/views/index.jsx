@@ -625,6 +625,7 @@ export default function ObjectiveDetailView() {
 
                     {/* Footer - Always visible in viewport */}
                     <Box
+                        className='footer-section-objective-detail'
                         style={{
                             display: 'flex',
                             justifyContent: 'flex-end',
