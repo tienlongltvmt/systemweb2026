@@ -41,7 +41,7 @@ const ListUserFollower = (props) => {
     const isHasAccess = dataShow.some((i) => i.access);
 
     const handleAddFollower = () => {
-        if (!isHasAccess) {
+        if (!isHasAccess && !isCreatedByCurrentUser) {
             return;
         }
         if (selectUser.length <= 0) {
@@ -182,7 +182,7 @@ const ListUserFollower = (props) => {
                                     <StaffForm
                                         {...item}
                                         access={
-                                            (isCreatedByCurrentUser && item?.access) ||
+                                            (isCreatedByCurrentUser || item?.access) ||
                                             item?.id === userInfoAruze?.uid
                                         }
                                         handleChooseUser={handleChooseUser}
