@@ -10,6 +10,7 @@ import KPITable from '../components/KPITable';
 import PopupOverview from '../components/PopupOverview';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '@constants/options';
 import './index.scss';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -478,17 +479,22 @@ const KPIReview = () => {
     ];
 
     useEffect(() => {
+        // Xác định label breadcrumb dựa trên chế độ
+        // Kiểm tra caseType để xác định chế độ view/edit
+        const isViewOnly = caseType === COMPONENT_TYPE.VIEW_DETAIL;
+        const breadcrumbLabel = isViewOnly ? 'Xem chi tiết' : 'Khai báo';
+        
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Đánh giá', path: PATH_ROUTE.performanceList },
-                { label: 'Đánh giá chỉ tiêu' },
+                { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
+                { label: breadcrumbLabel },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch]);
+    }, [dispatch, caseType]);
 
     const toggleDept = (deptId) =>
         setExpandedDepts((prev) => ({ ...prev, [deptId]: !prev[deptId] }));

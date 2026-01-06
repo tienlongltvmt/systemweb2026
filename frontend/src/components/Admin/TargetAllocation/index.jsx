@@ -335,26 +335,26 @@ export default function TargetAllocation() {
     useEffect(() => {
         const breadcrumbItems = [
             { label: 'EWG', path: '/home-page' },
-            { label: 'Danh sách', path: PATH_ROUTE.employeeAssignConfig },
+            { label: 'Bảng phân bổ chỉ tiêu cá nhân', path: PATH_ROUTE.employeeAssignConfig },
         ];
 
         if (id) {
             if (isEditMode) {
                 // Mode chỉnh sửa: bỏ qua "Chi tiết", đi thẳng từ "Danh sách" sang "Chỉnh sửa"
                 breadcrumbItems.push({
-                    label: 'Chỉnh sửa phân bổ chỉ tiêu cá nhân',
+                  label: 'Khai báo',
                 });
             } else {
                 // Mode xem chi tiết
                 breadcrumbItems.push({
-                    label: 'Chi tiết phân bổ chỉ tiêu cá nhân',
+                    label: 'Xem chi tiết',
                     path: `${PATH_ROUTE.createEmployeeAssignConfig}/${id}`,
                 });
             }
         } else {
             // Mode tạo mới
             breadcrumbItems.push({
-                label: 'Tạo mới phân bổ chỉ tiêu cá nhân',
+                label: 'Khai báo',
             });
         }
 
