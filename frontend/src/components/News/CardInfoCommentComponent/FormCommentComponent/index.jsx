@@ -13,6 +13,8 @@ import PopoverIcon from './PopoverIcon';
 import { IconEmojiLink } from './data';
 import { useTranslation } from 'react-i18next';
 import Button from '@newCommon/Button';
+import IconButton from '@material-ui/core/IconButton';
+import { icons } from '@assets/index';
 
 const FormCommentComponent = forwardRef((props, ref) => {
     const {
@@ -217,30 +219,29 @@ const FormCommentComponent = forwardRef((props, ref) => {
                 }}
             /> */}
             <div className='div-chat' onClick={handleClickDiv}>
-                <input
+                <textarea
                     className='root-chat'
-                    maxlength="255"
+                    maxLength={255}
                     id={`timeline-${idFocus}`}
                     ref={inputRef}
-                    contentEditable={true}
                     onChange={handleChangeInput}
                     onKeyPress={handleKeyPress}
                     placeholder='Bạn nghĩ gì về bài viết này'
+                    rows={2}
                 />
-                {/* <PopoverIcon
-                    handleSelected={handleSelectedIcon}
-                    id_f={`timeline-${idFocus}`}
-                    listIconUsed={listIconUsed}
-                    setListIconUsed={setListIconUsed}
-                /> */}
-                <Button
-                    width='96px'
-                    disabled={!inputCmt?.trim()}
-                    height='36px'
-                    onClick={handleSubmit(onSubmit)}
-                >
-                    Bình luận
-                </Button>
+                <div className='action-row'>
+                    <IconButton className='icon-attach'>
+                        <img style={{ width: '24px', height: '24px' }} src={icons?.attach}/>
+                    </IconButton>
+                    <Button
+                        width='96px'
+                        disabled={!inputCmt?.trim()}
+                        height='36px'
+                        onClick={handleSubmit(onSubmit)}
+                    >
+                        Bình luận
+                    </Button>
+                </div>
             </div>
         </form>
     );

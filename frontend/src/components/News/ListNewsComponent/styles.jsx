@@ -10,7 +10,7 @@ export default makeStyles((theme) => ({
         flexDirection:'column',
         width: '100%',
         borderWidth:0,
-        paddingTop:40,
+        paddingTop:20,
         '@media (max-width: 1025px)': {
             paddingTop: 0
         }

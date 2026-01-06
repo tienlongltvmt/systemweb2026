@@ -49,7 +49,6 @@ export default function PerformanceList() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
-                { label: 'Danh sách bảng đánh giá chỉ tiêu' },
             ])
         );
         return () => {
@@ -112,10 +111,10 @@ export default function PerformanceList() {
                 filter_conditions.report_period_ids = [Number(searchParams.reportPeriod.id)];
             }
             if (searchParams.yearPeriod?.id) {
-                filter_conditions.yearly_period_ids = [Number(searchParams.yearPeriod.id)];
+                filter_conditions.yearly_period_id = Number(searchParams.yearPeriod.id);
             }
             if (searchParams.planPeriod?.id) {
-                filter_conditions.monthly_period_ids = [Number(searchParams.planPeriod.id)];
+                filter_conditions.monthly_period_id = [Number(searchParams.planPeriod.id)];
             }
             if (searchParams.unit?.id) {
                 filter_conditions.department_ids = [Number(searchParams.unit.id)];
@@ -180,7 +179,8 @@ export default function PerformanceList() {
             
             if (detailData) {
                 history.push('/request/kpi-review', {
-                    kpiReviewData: detailData
+                    kpiReviewData: detailData,
+                    caseType: COMPONENT_TYPE.VIEW_DETAIL
                 });
             } else {
                 console.error('No detail data found in response');
