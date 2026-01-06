@@ -15,7 +15,7 @@ class SystemZSettings(models.Model):
     ], string='Type')
     default_value = fields.Char(string='Default value')
     application_id = fields.Many2one('systemz.application', string='Application')
-    is_hidden = fields.Boolean(string='Hidden', default=False, help='If True, this setting will be hidden from API response')
+    active = fields.Boolean(string='Active', default=True)
 
 
 class SystemZUserApplication(models.Model):
@@ -42,8 +42,8 @@ class SystemZUserApplication(models.Model):
         return published_action_permissions
 
     def get_settings(self):
-        # Chỉ lấy các settings không bị ẩn (is_hidden = False)
-        noti_setting = self.env['systemz.settings'].search([('is_hidden', '=', False)])
+        # Chỉ lấy các settings đang active
+        noti_setting = self.env['systemz.settings'].search([('active', '=', True)])
         total_record = len(noti_setting)
         data = []
         for r in noti_setting:

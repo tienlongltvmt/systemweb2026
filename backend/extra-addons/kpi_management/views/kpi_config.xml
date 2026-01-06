@@ -6,13 +6,13 @@
         <field name="arch" type="xml">
             <tree editable="bottom">
                 <field name="author_department_id"/>
-                <field name="responsible_department_id"/>
-                <field name="responsible_employee_id"/>
+<!--                <field name="responsible_department_id"/>-->
+<!--                <field name="responsible_employee_id"/>-->
                 <field name="active"/>
-                <field name="valid_from"/>
-                <field name="valid_to"/>
-                <field name="year"/>
-                <field name="month"/>
+<!--                <field name="valid_from"/>-->
+<!--                <field name="valid_to"/>-->
+<!--                <field name="year"/>-->
+<!--                <field name="month"/>-->
                 <field name="type"/>
                 <field name="assign_department_id"/>
                 <field name="service_id"/>
@@ -21,6 +21,7 @@
                 <field name="document_type_id"/>
                 <field name="request_type"/>
                 <field name="request_name"/>
+                <field name="attribute_value_ids" widget="many2many_tags"/>
             </tree>
         </field>
     </record>
