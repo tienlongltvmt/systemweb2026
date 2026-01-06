@@ -853,7 +853,7 @@ const HeaderSearchComponent = (props) => {
         </CustomPopover>
 
       </Grid>
-      <hr style={{ margin: '28px 0' }} color={colors.otherBorderC1} />
+      <div style={{ margin: '28px 0', height: '1px', backgroundColor: colors.otherBorderC1, opacity: 1 }} />
       {/* <Box sx={{
                     display: 'flex',
                     justifyContent: 'space-between',
