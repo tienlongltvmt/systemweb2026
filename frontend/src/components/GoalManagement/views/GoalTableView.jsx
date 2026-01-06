@@ -417,12 +417,18 @@ export default function GoalTableView(props) {
             // Lấy chiều cao của header-section-objective-detail - dùng getBoundingClientRect
             const headerSectionEl = document.querySelector('.header-section-objective-detail');
             const headerSectionHeight = headerSectionEl 
-                ? (headerSectionEl.getBoundingClientRect().height + 16) 
+                ? (headerSectionEl.getBoundingClientRect().height - 5) 
+                : 0;
+
+            // Lấy chiều cao của footer-section-objective-detail để chừa chỗ cho button dưới
+            const footerSectionEl = document.querySelector('.footer-section-objective-detail');
+            const footerSectionHeight = footerSectionEl
+                ? footerSectionEl.getBoundingClientRect().height
                 : 0;
             
             // Tính maxHeight ban đầu
             const viewportHeightPx = window.innerHeight;
-            const totalOffset = headerPageHeight + headerSectionHeight;
+            const totalOffset = headerPageHeight + headerSectionHeight + footerSectionHeight;
             let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
             
             // Kiểm tra scale: đo chiều cao thực tế và tính tỉ lệ để bù
@@ -453,9 +459,10 @@ export default function GoalTableView(props) {
         // Lắng nghe sự kiện resize
         window.addEventListener('resize', calculateMaxHeight);
         
-        // Sử dụng ResizeObserver để theo dõi thay đổi chiều cao của các header
+        // Sử dụng ResizeObserver để theo dõi thay đổi chiều cao của các header/footer
         const headerPageEl = document.querySelector('.header-page');
         const headerSectionEl = document.querySelector('.header-section-objective-detail');
+        const footerSectionEl = document.querySelector('.footer-section-objective-detail');
         
         const resizeObserver = new ResizeObserver(() => {
             calculateMaxHeight();
@@ -466,6 +473,9 @@ export default function GoalTableView(props) {
         }
         if (headerSectionEl) {
             resizeObserver.observe(headerSectionEl);
+        }
+        if (footerSectionEl) {
+            resizeObserver.observe(footerSectionEl);
         }
         
         return () => {
