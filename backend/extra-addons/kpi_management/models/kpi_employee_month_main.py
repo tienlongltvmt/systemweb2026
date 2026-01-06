@@ -273,7 +273,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             return {
                 'success': False,
                 'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                'action_required': 'delete'
+                'action_required': 'force_delete'
             }
 
         # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản
@@ -615,10 +615,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'records': result_list,
         }
 
-    def action_delete(self, record_id):
+    def action_delete(self, record_id, force=False):
         """
-            Delete a draft record.
-            Uses browse() instead of search() for better performance.
+        Delete a record.
+        Args:
+            record_id: ID of record to delete
+            force: If True, skip state validation and delete regardless of state
+        Uses browse() instead of search() for better performance.
         """
         if not record_id:
             raise ValidationError('Thiếu dữ liệu!')
@@ -627,7 +630,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if not record.exists():
             raise ValidationError('Không tồn tại bản ghi!')
         
-        if record.state != 'draft':
+        if not force and record.state != 'draft':
             raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
         
         record.unlink()
