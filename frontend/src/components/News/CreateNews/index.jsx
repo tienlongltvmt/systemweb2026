@@ -1158,7 +1158,6 @@ const CreateNewsComponent = (props) => {
                             >{t('xem_truoc')}</p>
                         }
                         <Button
-                            variant='outline'
                             type='submit'
                             onClick={() => {
                                 setValue('type', '');

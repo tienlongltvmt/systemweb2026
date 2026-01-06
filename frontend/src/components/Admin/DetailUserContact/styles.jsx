@@ -50,7 +50,7 @@ export default makeStyles((theme) => ({
         display: 'flex',
         alignItems: 'center',
         gap: 16,
-        marginTop: 4,
+        marginTop: 16,
         '& .MuiInputBase-root': {
             borderRadius: '28px',
         },
@@ -161,6 +161,9 @@ export default makeStyles((theme) => ({
         borderRadius: 16,
         padding: '8px 14px',
         wordBreak: 'break-word',
+        '&:last-child': {
+            marginTop: 20,
+        },
     },
     sectionTitle: {
         fontSize: 18,
