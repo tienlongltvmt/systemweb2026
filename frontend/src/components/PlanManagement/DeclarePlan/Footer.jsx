@@ -202,9 +202,15 @@ const FooterCpn = ({
                         }
                     };
 
-                    // Kiểm tra nếu case = 2 và case_type = "can_upgrade" thì thêm upgrade = true
+                    // Kiểm tra nếu case = 2 và case_type = "can_upgrade" thì thêm upgrade và objective_month_main_id
                     if (planDataFromQuery?.case === 2 && planDataFromQuery?.case_type === 'can_upgrade') {
                         params.params.upgrade = true;
+                        const objectiveMonthMainId =
+                            planDataFromQuery?.lastest_division_objective_data?.objective_month_main_id
+                            ?? planDataFromQuery?.current_version_data?.objective_month_main_id;
+                        if (objectiveMonthMainId) {
+                            params.params.data.objective_month_main_id = objectiveMonthMainId;
+                        }
                     }
 
                     setIsLoadingSavePlan && setIsLoadingSavePlan(true);
