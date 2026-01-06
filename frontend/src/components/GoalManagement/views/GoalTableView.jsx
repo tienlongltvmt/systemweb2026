@@ -185,6 +185,9 @@ const useStyles = makeStyles(() => ({
         cursor: 'pointer',
         userSelect: 'none',
     },
+    top50: {
+      top: '50px !important',
+    }
 }));
 
 // months sẽ được tạo động từ targetMonthList prop
@@ -240,6 +243,7 @@ export default function GoalTableView(props) {
     const { objectiveData, listMissionFunction, targetMonthList } = props;
     const classes = useStyles();
     const [showMonths, setShowMonths] = React.useState(true);
+    const scrollContainerRef = React.useRef(null);
     
     // Tạo danh sách tháng động từ targetMonthList
     const months = React.useMemo(() => {
@@ -392,12 +396,93 @@ export default function GoalTableView(props) {
         return result.length > 0 ? result : data; // Fallback về data tĩnh nếu không có
     }, [objectiveData, listMissionFunction, targetMonthList]);
 
+    // Tính maxHeight động: window.innerHeight - header-page height - header-section-objective-detail height
+    const [maxHeight, setMaxHeight] = React.useState(() => {
+        if (typeof window === 'undefined') {
+            return 'calc(100vh - 350px)';
+        }
+        return 'calc(100vh - 350px)'; // Giá trị mặc định, sẽ được tính lại trong useEffect
+    });
+    
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const viewportHeight = window.innerHeight;
+            
+            // Lấy chiều cao của header-page - dùng getBoundingClientRect để lấy height chính xác
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            // Lấy chiều cao của header-section-objective-detail - dùng getBoundingClientRect
+            const headerSectionEl = document.querySelector('.header-section-objective-detail');
+            const headerSectionHeight = headerSectionEl 
+                ? (headerSectionEl.getBoundingClientRect().height + 16) 
+                : 0;
+            
+            // Tính maxHeight ban đầu
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerSectionHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            // Kiểm tra scale: đo chiều cao thực tế và tính tỉ lệ để bù
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                // Set giá trị ban đầu
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                // Đợi DOM render rồi đo và điều chỉnh
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    // Nếu ratio < 1 (bị scale nhỏ), nhân ngược lại để bù
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 50);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+
+        // Tính toán lần đầu sau khi DOM đã render
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        // Lắng nghe sự kiện resize
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        // Sử dụng ResizeObserver để theo dõi thay đổi chiều cao của các header
+        const headerPageEl = document.querySelector('.header-page');
+        const headerSectionEl = document.querySelector('.header-section-objective-detail');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (headerSectionEl) {
+            resizeObserver.observe(headerSectionEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     return (
         <Paper className={classes.root}>
             <Box
+                ref={scrollContainerRef}
                 className={classes.scrollContainer}
                 style={{ 
                     overflowX: showMonths ? 'auto' : 'hidden',
+                    maxHeight: maxHeight,
                 }}
             >
                 {!showMonths && (
@@ -513,15 +598,15 @@ export default function GoalTableView(props) {
                         {showMonths ? (
                             <TableRow>
                                 <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-1`}
+                                    className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-3`}
                                 />
                                 <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-2`}
+                                    className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-4`}
                                 />
                                 {months.map((m) => (
                                     <TableCell 
                                         key={m.number} 
-                                        className={`${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                        className={`${classes.top50} ${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
                                         style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
                                     >
                                         {m.label}

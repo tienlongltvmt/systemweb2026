@@ -42,3 +42,26 @@ th.goal-table-header-sticky-col-2.MuiTableCell-root,
     z-index: 11 !important;
 }
 
+/* Header sticky */
+table.MuiTable-root th.goal-table-header-sticky-col-3,
+th.goal-table-header-sticky-col-3.MuiTableCell-root,
+.goal-table-header-sticky-col-3 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 50px !important;
+    left: 0px !important;
+    background: #F6F8FA !important;
+    z-index: 12 !important;
+}
+
+table.MuiTable-root th.goal-table-header-sticky-col4,
+th.goal-table-header-sticky-col-4.MuiTableCell-root,
+.goal-table-header-sticky-col-4 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 50px !important;
+    left: 180px !important;
+    background: #F6F8FA !important;
+    z-index: 11 !important;
+}
+
