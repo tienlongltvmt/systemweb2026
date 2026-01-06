@@ -16,7 +16,8 @@ const StaffForm = (props) => {
     avatar,
     name,
     main_department,
-    positionName,
+    job,
+    email,
     id,
     handleChooseUser,
     selectUser,
@@ -26,17 +27,34 @@ const StaffForm = (props) => {
   const { t } = useTranslation();
   return (
     <Box className={classes.staffInfo}>
-      <Box display="flex">
+      <Box display="flex" style={{ alignItems: 'center' }}>
         <img
           className={classes.imgAvatar}
           src={avatar ? getAvatarUrl(props) : images?.avatarDefault}
         />
         <div className={classes.formInfoStaff}>
           <Box className={classes.txtNameStaff}>{name}</Box>
-          <Box className={classes.txtDepartmentName}>
-            {main_department?.name &&
-              `${main_department?.name}` +
-              `${_.isEmpty(positionName) ? '' : ` - ${positionName}`}`}
+          <Box style={{ display: 'flex', alignItems: 'center' }}>
+            <Box className={classes.txtDepartmentName}>
+              {job?.name || ''}
+            </Box>
+            <>
+              {job?.name && (
+                  <Box
+                      style={{
+                        width: '21px',
+                        height: '0px',
+                        border: '1px solid #E3E3E3',
+                        transform: 'rotate(90deg)',
+                        margin: '0 12px',
+                      }}
+                  />
+              )}
+
+              <Box className={classes.txtDepartmentName}>
+                {email}
+              </Box>
+            </>
           </Box>
         </div>
       </Box>
