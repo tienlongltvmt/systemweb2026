@@ -49,7 +49,6 @@ export default function PerformanceList() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
-                { label: 'Danh sách bảng đánh giá chỉ tiêu' },
             ])
         );
         return () => {
@@ -180,7 +179,8 @@ export default function PerformanceList() {
             
             if (detailData) {
                 history.push('/request/kpi-review', {
-                    kpiReviewData: detailData
+                    kpiReviewData: detailData,
+                    caseType: COMPONENT_TYPE.VIEW_DETAIL
                 });
             } else {
                 console.error('No detail data found in response');
