@@ -72,6 +72,7 @@ class KPIReportMonthMain(models.Model):
             'get_list',
             'action_cancel',
             'update_lastest_kpi_assign_target',
+            'get_lastest_kpi_assign_target',
         ])
         return published_model_action
 
@@ -102,6 +103,8 @@ class KPIReportMonthMain(models.Model):
             'action_cancel': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'update_lastest_kpi_assign_target': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'get_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -276,29 +279,16 @@ class KPIReportMonthMain(models.Model):
             professional_kpi_data = []
             management_kpi_data = []
             kpi_ids = []
-            kpi_assign_total_data = {}
-            # tìm danh sách KPI, tổng trọng số, chỉ tiêu, giá trị theo từng KPI
-            for kpi_item in report_kpi_items:
-                if kpi_item.kpi_id.id not in kpi_ids:
-                    kpi_ids.append(kpi_item.kpi_id.id)
-                if kpi_item.kpi_id.id not in kpi_assign_total_data:
-                    kpi_assign_total_data[kpi_item.kpi_id.id] = {
-                        'total_assign_ratio': kpi_item.assign_ratio,
-                        'total_target_amount': kpi_item.target_amount,
-                        'total_assign_amount': kpi_item.assign_amount,
-                        'total_system_amount': kpi_item.system_amount,
-                        'count': 1,
+            # trọng số, chỉ tiêu, giá trị lấy từ bảng giao đơn vị hiệu lực mới nhất
+            kpi_metrics_data = {}
+            kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
+            for assign_item in kpi_assign_record.item_ids:
+                if assign_item.kpi_id.id not in kpi_metrics_data:
+                    kpi_metrics_data[assign_item.kpi_id.id] = {
+                        'assign_ratio': assign_item.assign_ratio,
+                        'assign_amount': assign_item.assign_amount,
+                        'target_amount': assign_item.amount,
                     }
-                else:
-                    kpi_assign_total_data[kpi_item.kpi_id.id]['count'] += 1
-                    kpi_assign_total_data[kpi_item.kpi_id.id][
-                        'total_target_amount'] += kpi_item.target_amount
-                    kpi_assign_total_data[kpi_item.kpi_id.id][
-                        'total_assign_amount'] += kpi_item.assign_amount
-                    kpi_assign_total_data[kpi_item.kpi_id.id][
-                        'total_system_amount'] += kpi_item.system_amount
-                    kpi_assign_total_data[kpi_item.kpi_id.id][
-                        'total_assign_ratio'] += kpi_item.assign_ratio
             kpi_progress_detail = self.get_kpi_request_progress(
                 kpi_ids, False, department_id, request_ids,
                 report_period_id)
@@ -313,37 +303,17 @@ class KPIReportMonthMain(models.Model):
                         'name': kpi_item.kpi_id.kpi_unit_id.name,
                     }
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'professional':
-                    kpi_target_amount = 0
-                    kpi_assign_amount = 0
-                    kpi_system_amount = 0
-                    kpi_assign_ratio = 0
-                    if kpi_item.kpi_id.id in kpi_assign_total_data:
-                        kpi_target_amount = round(
-                            kpi_assign_total_data[kpi_item.kpi_id.id][
-                                'total_target_amount'] /
-                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
-                        kpi_assign_amount = round(
-                            kpi_assign_total_data[kpi_item.kpi_id.id][
-                                'total_assign_amount'] /
-                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
-                        kpi_system_amount = round(
-                            kpi_assign_total_data[kpi_item.kpi_id.id][
-                                'total_system_amount'] /
-                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
-                        kpi_assign_ratio = round(
-                            kpi_assign_total_data[kpi_item.kpi_id.id][
-                                'total_assign_ratio'] /
-                            kpi_assign_total_data[kpi_item.kpi_id.id]['count'])
+                    kpi_metric = kpi_metrics_data.get(kpi_item.kpi_id.id, {})
                     professional_kpi_data.append({
                         'id': kpi_item.kpi_id.id,
                         'name': kpi_item.kpi_id.kpi_name or '',
                         'code': kpi_item.kpi_id.kpi_code or '',
                         'formula': kpi_item.kpi_id.formula or '',
                         'kpi_type': kpi_item.kpi_id.kpi_type or '',
-                        'assign_ratio': kpi_assign_ratio,
-                        'target_amount': kpi_target_amount,
-                        'assign_amount': kpi_assign_amount,
-                        'system_amount': kpi_system_amount,
+                        'assign_ratio': kpi_metric.get('assign_ratio', 0),
+                        'target_amount': kpi_metric.get('target_amount', 0),
+                        'assign_amount': kpi_metric.get('assign_amount', 0),
+                        'system_amount': 0,
                         'progress': kpi_progress_detail.get(kpi_item.kpi_id.id,
                                                             0),
                         'completion_rate': 0,
@@ -393,6 +363,14 @@ class KPIReportMonthMain(models.Model):
                     'current_version_data': exist_record.get_detail()
                 }
         return data
+
+    def get_lastest_kpi_assign_record(self, department_id, monthly_period_id):
+        kpi_assign_record = self.env['kpi.assign.month.main'].search([
+                                    ('department_id', '=', department_id),
+                                    ('monthly_period_id', '=',
+                                     monthly_period_id)], limit=1,
+                                   order='create_date DESC')
+        return kpi_assign_record
 
     def _get_request_general_data(self, request):
         job_standard, actual_standard = request.get_job_standard_data()
@@ -1214,7 +1192,7 @@ class KPIReportMonthMain(models.Model):
     def update_lastest_kpi_assign_target(self, lastest_kpi_assign_target_id):
         # update kpi_assign_target_id và tab danh sách công việc
         if self.report_type != 'employee':
-            return False
+            return self.get_detail()
         self.kpi_assign_target_id = lastest_kpi_assign_target_id
         prev_period = self.env['kpi.masterdata.report.period'].search(
             [('sequence', '<', self.report_period_id.sequence), ('monthly_period_id', '=', self.report_period_id.monthly_period_id.id)],
@@ -1256,3 +1234,19 @@ class KPIReportMonthMain(models.Model):
             }
             request_item_vals.append((0, 0, item_val))
         return request_item_vals
+
+    def get_lastest_kpi_assign_target(self):
+        kpi_assign_domain = [('state', '=', 'active'),
+                             ('department_id', '=', self.employee_id.department_id.id),
+                             ('monthly_period_id', '=',
+                              self.monthly_period_id.id)]
+        assign_target = self.env['kpi.assign.target.month.main'].search(
+            kpi_assign_domain, limit=1,
+            order='create_date DESC')
+        return {
+            'id': assign_target.id or 0,
+            'name': assign_target.name or '',
+            'code': assign_target.code or '',
+            'version': assign_target.version or '',
+            'state': assign_target.state or '',
+        }
