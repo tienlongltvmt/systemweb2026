@@ -628,6 +628,11 @@ class KpiPlanMonthMain(models.Model):
                 objective_month_item.kpi_objective_year_item_id.type_id),
             'parent_type_id': self.get_request_type_data(
                 objective_month_item.kpi_objective_year_item_id.type_id.parent_id),
+            'service_id': {
+                'id': objective_month_item.kpi_objective_year_item_id.service_id.id or 0,
+                'name': objective_month_item.kpi_objective_year_item_id.service_id.name or '',
+                'code': objective_month_item.kpi_objective_year_item_id.service_id.code or '',
+            },
             'requests': objective_request
         }
 
