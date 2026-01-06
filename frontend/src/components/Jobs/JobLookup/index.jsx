@@ -439,7 +439,7 @@ const JobLookup = props => {
                 <CustomizedGroupTable 
                     columns={cols}
                     childrenColumns={childrenColumns}
-                    // defaultCollapse
+                    defaultCollapse
                     showChildrenHeader={false}
                     handleClickRow={handleClickRow}
                     isLoading={loading}
