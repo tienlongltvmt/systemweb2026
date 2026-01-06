@@ -19,6 +19,12 @@ const PostInfo = ({
         COMMENT: 'comment',
     };
 
+    const stripHtml = (html) => {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html;
+        return tmp.textContent || tmp.innerText || '';
+    };
+
     return (
         <>
             {/* header */}
@@ -47,8 +53,8 @@ const PostInfo = ({
             </div>
 
             {/* title */}
-            <div className='post-title'>{postTitle}</div>
-            <div className='post-summary' dangerouslySetInnerHTML={{ __html: postContent }} />
+            <div className='post-title' title={postTitle}>{postTitle}</div>
+            <div className='post-summary' title={stripHtml(postContent || '')} dangerouslySetInnerHTML={{ __html: postContent }} />
         </>
     );
 };
