@@ -953,9 +953,9 @@ const CreateNewsComponent = (props) => {
                                 <p className={classes.titleAddNews}>{isView ? 'Xem bài viết' : id ? 'Chỉnh sửa bài viết' : 'Thêm bài viết'}</p>
                                 <p>{renderLabelStatus()}</p>
                             </div>
-                            <Grid container spacing={3} className={classes.contentContainer}>
-                                <Grid item xs={12} md={8} spacing={6}
-                                    style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+                            <>
+                            <div className={classes.contentContainer}>
+                                <div className={classes.leftSection}>
                                     <p className={classes.titleInfoNews}>Thông tin bài viết</p>
                                     <div style={{ display: 'flex', gap: '24px' }}>
                                         {
@@ -1013,8 +1013,7 @@ const CreateNewsComponent = (props) => {
                                         textDefault={dataDetail?.DATA?.summary}
                                         maxLength={500}
                                     />
-                                    <Grid item xs={12} md={12}>
-                                        <TinyMCEFieldCustom
+                                    <TinyMCEFieldCustom
                                             require
                                             handleOnChange={_.debounce(handleOnChangeContent, 300)}
                                             title="Nội dung"
@@ -1061,9 +1060,8 @@ const CreateNewsComponent = (props) => {
                                                 }
                                             }}
                                         />
-                                    </Grid>
-                                </Grid>
-                                <Grid item xs={12} md={4}>
+                                </div>
+                                <div className={classes.rightSection}>
                                     <div className={classes.titleImgContainer}>
                                         <p className={classes.titleImg}>Hình ảnh</p>
                                         <span className={classes.required}>*</span>
@@ -1115,11 +1113,10 @@ const CreateNewsComponent = (props) => {
                                                 <></>
                                         }
                                     </div>
-                                </Grid>
-                                <Grid item xs={12} md={12}>
-                                </Grid>
-                                {id && (
-                                    <Grid item xs={12} md={12}>
+                                </div>
+                            </div>
+                            {id && (
+                                <div className={classes.commentSection}>
                                         <CommentAndAttachComponent
                                             stateComment={dataComment}
                                             isReload={isLoadingComment}
@@ -1135,9 +1132,9 @@ const CreateNewsComponent = (props) => {
                                             setValue={setValue}
                                             getValues={getValues}
                                         />
-                                    </Grid>
+                                    </div>
                                 )}
-                            </Grid>
+                            </>
                         </>
                 }
                 <div className={classes.footer}>
