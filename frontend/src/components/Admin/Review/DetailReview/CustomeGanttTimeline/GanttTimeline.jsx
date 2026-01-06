@@ -626,6 +626,7 @@ export const GanttTimeline = ({
                                                 return {
                                                     value: item.employee_user_id.toString(),
                                                     label: item.name,
+                                                    description: item?.email,
                                                     position: item?.position?.name,
                                                     proWorkStandard:
                                                     item?.professional_work_standard,
@@ -650,6 +651,7 @@ export const GanttTimeline = ({
                                         customApi: getEmployeeListApi,
                                         errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
                                     }}
+                                    hideDescription={true}
                                 />
                             </div>
                         </div>
