@@ -266,6 +266,14 @@ export const updateLatestKpiEmployee = (params, callback) => ({
         callback,
     },
 });
+
+export const forceUpdateLatestKpiEmployee = (params, callback) => ({
+    type: requestAssignTypes.FORCE_UPDATE_LATEST_KPI_EMPLOYEE,
+    payload: {
+        params,
+        callback,
+    },
+});
 export const getYearlyPeriodListSuccess = (data) => ({
     type: requestAssignTypes.GET_YEARLY_PERIOD_LIST_SUCCESS,
     payload: {
@@ -331,6 +339,19 @@ export const updateLatestKpiEmployeeFailed = (error) => ({
     },
 });
 
+export const forceUpdateLatestKpiEmployeeSuccess = (params) => ({
+    type: requestAssignTypes.FORCE_UPDATE_LATEST_KPI_EMPLOYEE_SUCCESS,
+    payload: {
+        params,
+    },
+});
+export const forceUpdateLatestKpiEmployeeFailed = (error) => ({
+    type: requestAssignTypes.FORCE_UPDATE_LATEST_KPI_EMPLOYEE_FAILED,
+    payload: {
+        error,
+    },
+});
+
 export const getEmployeeWorkDetail = (params, callback) => ({
     type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL,
     payload: {
@@ -348,6 +369,28 @@ export const getEmployeeWorkDetailSuccess = (data) => ({
 
 export const getEmployeeWorkDetailFailed = (error) => ({
     type: requestAssignTypes.GET_EMPLOYEE_WORK_DETAIL_FAILED,
+    payload: {
+        error,
+    },
+});
+
+export const getWorkDetail = (params, callback) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL,
+    payload: {
+        params,
+        callback,
+    },
+});
+
+export const getWorkDetailSuccess = (data) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL_SUCCESS,
+    payload: {
+        data,
+    },
+});
+
+export const getWorkDetailFailed = (error) => ({
+    type: requestAssignTypes.GET_WORK_DETAIL_FAILED,
     payload: {
         error,
     },

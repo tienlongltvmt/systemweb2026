@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState, useRef, useMemo } from 'react';
 
 import borderCheckBox from '@assets/icon/borderCheckBox.svg';
 import iconChecked from '@assets/icon/iconChecked.svg';
@@ -808,6 +808,53 @@ const NewServiceComponent = (props) => {
     }, [statusPeronal, dataClone]);
 
     const userID = watch('user_id');
+    const assignDepartmentId = watch('assign_department_id');
+    const selectedYearPeriod = watch('yearPeriod');
+    const selectedPlanPeriod = watch('planPeriod');
+    const selectedReportPeriod = watch('reportPeriod');
+
+    // useEffect để reset các field khi kỳ năm thay đổi
+    useEffect(() => {
+        setValue('planPeriod', null);
+        setValue('reportPeriod', null);
+    }, [selectedYearPeriod?.id, setValue]);
+
+    // useEffect để reset kỳ báo cáo và KPI khi thay đổi kỳ kế hoạch
+    useEffect(() => {
+        setValue('reportPeriod', null);
+        setValue('kpi_id', null);
+    }, [selectedPlanPeriod?.id, setValue]);
+
+    // useEffect để reset KPI khi thay đổi phòng ban hoặc người thực hiện
+    useEffect(() => {
+        setValue('kpi_id', null);
+    }, [assignDepartmentId?.id, userID?.id, setValue]);
+
+    // Build params cho Kỳ kế hoạch
+    const buildPlanParams = useMemo(() => {
+        const yearlyPeriodId = selectedYearPeriod?.value || selectedYearPeriod?.id;
+        return (page, limit, search) => {
+            if (!yearlyPeriodId) {
+                return null;
+            }
+            return {
+                yearly_period_id: yearlyPeriodId,
+            };
+        };
+    }, [selectedYearPeriod?.value, selectedYearPeriod?.id]);
+
+    // Build params cho Kỳ báo cáo
+    const buildReportParams = useMemo(() => {
+        const monthlyPeriodId = selectedPlanPeriod?.value || selectedPlanPeriod?.id;
+        return (page, limit, search) => {
+            if (!monthlyPeriodId) {
+                return null;
+            }
+            return {
+                monthly_period_id: monthlyPeriodId,
+            };
+        };
+    }, [selectedPlanPeriod?.value, selectedPlanPeriod?.id]);
 
     useEffect(() => {
         // Set breadcrumb for news list page
@@ -857,13 +904,15 @@ const NewServiceComponent = (props) => {
                                 <Typography className={classes.heading} style={{ width: 'auto' }}>
                                     {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
-                                <BoxHeader
-                                    eleType='linkPopOver'
-                                    eleLeft={t('su_dung_bieu_mau')}
-                                    noPaddingHorizontal
-                                    dataOptions={dataOptions}
-                                    onCLickLink={handleCloneWork} // todo clone
-                                />
+                                <Box width='210px'>
+                                  <BoxHeader
+                                      eleType='linkPopOver'
+                                      eleLeft={t('su_dung_bieu_mau')}
+                                      noPaddingHorizontal
+                                      dataOptions={dataOptions}
+                                      onCLickLink={handleCloneWork} // todo clone
+                                  />
+                                </Box>
                             </Box>
                             {/* <Box style={{ width: "100%" }}>{eleRight}</Box> */}
                         </Box>
@@ -1195,6 +1244,207 @@ const NewServiceComponent = (props) => {
                       error={errors}
                     />
                   )} */}
+                                </CollapseTaskComponent>
+                            </div>
+
+                            {/* Kế hoạch */}
+                            <div
+                                style={{
+                                    padding: '16px 16px 16px 0',
+                                    borderRadius: 10,
+                                    marginBottom: 16,
+                                    lineHeight: '24px',
+                                }}
+                            >
+                                <CollapseTaskComponent
+                                    title='Kế hoạch'
+                                    defaultShow
+                                    newCmsFunc={true}
+                                    style={{marginBottom: '16px'}}
+                                >
+                                    <Box>
+                                        <Grid container spacing={2}>
+                                            <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
+                                                <SelectWithPagination
+                                                    key={watch('yearPeriod')?.id || 'no-year-selected'}
+                                                    id='yearPeriod'
+                                                    label='Kỳ năm'
+                                                    placeholder='Chọn kỳ năm'
+                                                    control={control}
+                                                    handleChange={() => {
+                                                        setValue('planPeriod', null);
+                                                        setValue('reportPeriod', null);
+                                                    }}
+                                                    name='yearPeriod'
+                                                    value={watch('yearPeriod')}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'} !important`,
+                                                        }),
+                                                    }}
+                                                    apiConfig={{
+                                                        key: 'kpi.masterdata.yearly.period',
+                                                        method: 'get_list',
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA?.records || [];
+                                                            return records.map((item) => ({
+                                                                id: item.id,
+                                                                value: item.id,
+                                                                label: item.description || item.name || '',
+                                                                data: item,
+                                                            }));
+                                                        },
+                                                        buildParams: (page, limit, search) => ({
+                                                            limit,
+                                                            page,
+                                                            filter_conditions: {
+                                                                keyword: search || '',
+                                                                get_past: false,
+                                                            },
+                                                        }),
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ năm'
+                                                    }}
+                                                />
+                                            </Grid>
+                                            <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
+                                                <SelectWithPagination
+                                                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
+                                                    id='planPeriod'
+                                                    label='Kỳ kế hoạch'
+                                                    placeholder='Chọn kỳ kế hoạch'
+                                                    control={control}
+                                                    handleChange={() => {
+                                                        setValue('reportPeriod', null);
+                                                    }}
+                                                    name='planPeriod'
+                                                    value={watch('planPeriod')}
+                                                    disabled={!selectedYearPeriod}
+                                                    immediate={false}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'} !important`,
+                                                        }),
+                                                    }}
+                                                    apiConfig={{
+                                                        key: 'kpi.masterdata.monthly.period',
+                                                        method: 'get_list',
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA?.records || [];
+                                                            return records.map((item) => ({
+                                                                id: item.id,
+                                                                value: item.id,
+                                                                label: item.description || item.name || '',
+                                                                data: item,
+                                                            }));
+                                                        },
+                                                        buildParams: buildPlanParams,
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch'
+                                                    }}
+                                                />
+                                            </Grid>
+                                            <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
+                                                <SelectWithPagination
+                                                    key={selectedPlanPeriod?.value || selectedPlanPeriod?.id || 'no-plan-selected'}
+                                                    id='reportPeriod'
+                                                    label='Kỳ báo cáo'
+                                                    placeholder='Chọn kỳ báo cáo'
+                                                    control={control}
+                                                    handleChange={() => {}}
+                                                    name='reportPeriod'
+                                                    value={watch('reportPeriod')}
+                                                    disabled={!selectedPlanPeriod}
+                                                    immediate={false}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'} !important`,
+                                                        }),
+                                                    }}
+                                                    apiConfig={{
+                                                        key: 'kpi.masterdata.report.period',
+                                                        method: 'get_list',
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA?.records || [];
+                                                            return records.map((item) => ({
+                                                                id: item.id,
+                                                                value: item.id,
+                                                                label: item.description || item.name || '',
+                                                                data: item,
+                                                            }));
+                                                        },
+                                                        buildParams: buildReportParams,
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo'
+                                                    }}
+                                                />
+                                            </Grid>
+                                        </Grid>
+                                        <Grid container spacing={2}>
+                                            <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>
+                                                <SelectWithPagination
+                                                    key={`${selectedPlanPeriod?.id || 'no-plan'}-${assignDepartmentId?.id || 'no-dept'}-${userID?.id || 'no-user'}`}
+                                                    id='kpi_id'
+                                                    label='Chỉ tiêu (KPI)'
+                                                    placeholder='Chọn chỉ tiêu (KPI)'
+                                                    control={control}
+                                                    handleChange={() => {}}
+                                                    name='kpi_id'
+                                                    value={watch('kpi_id')}
+                                                    disabled={!selectedPlanPeriod || !assignDepartmentId?.id || !userID?.id}
+                                                    immediate={false}
+                                                    styles={{
+                                                        control: (base, state) => ({
+                                                            ...base,
+                                                            marginTop: 12,
+                                                            borderRadius: 8,
+                                                            minHeight: 40,
+                                                            border: `1px solid ${state.isFocused ? '#B3CFE7' : '#e3e3e3'} !important`,
+                                                        }),
+                                                    }}
+                                                    apiConfig={{
+                                                        key: 'request.request',
+                                                        method: 'get_request_kpi_list',
+                                                        transformData: (response) => {
+                                                            const records = response?.data?.result?.DATA || [];
+                                                            return records.map((item) => ({
+                                                                id: item.id,
+                                                                value: item.id,
+                                                                label: item.kpi_name || '',
+                                                                data: item,
+                                                            }));
+                                                        },
+                                                        buildParams: (page, limit, search) => {
+                                                            const monthlyPeriodId = selectedPlanPeriod?.value || selectedPlanPeriod?.id;
+                                                            const departmentId = assignDepartmentId?.id || assignDepartmentId?.value;
+                                                            const userId = userID?.id || userID?.value;
+                                                            if (!monthlyPeriodId || !departmentId || !userId) {
+                                                                return null;
+                                                            }
+                                                            const params = {
+                                                                filter_conditions: {
+                                                                    department_id: departmentId,
+                                                                    monthly_period_id: monthlyPeriodId,
+                                                                    user_id: userId,
+                                                                },
+                                                            };
+                                                            return params;
+                                                        },
+                                                        errorMessage: 'Đã có lỗi khi lấy danh sách chỉ tiêu KPI'
+                                                    }}
+                                                />
+                                            </Grid>
+                                        </Grid>
+                                    </Box>
                                 </CollapseTaskComponent>
                             </div>
 

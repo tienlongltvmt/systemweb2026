@@ -6,7 +6,7 @@ import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 
 export default function PopupConfirmCase2(props) {
-    const { open, onClose, messageCase2 } = props;
+    const { open, onClose, messageCase2, primaryButton, secondaryButton } = props;
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
@@ -23,8 +23,9 @@ export default function PopupConfirmCase2(props) {
             maxWidth='sm'
             paddingTitle='18px 20px 0px 20px'
             contentPadding='0px 20px 20px 20px'
-            secondaryButton={{
-                text: 'Đóng',
+            primaryButton={primaryButton}
+            secondaryButton={secondaryButton || {
+                text: 'Đóng',
                 variant: 'outlined',
                 onClick: handleCloseDialog,
                 width: '160px',

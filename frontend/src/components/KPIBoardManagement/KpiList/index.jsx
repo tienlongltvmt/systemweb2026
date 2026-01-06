@@ -101,7 +101,7 @@ export default function KpiList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
-    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao chỉ tiêu (KPI)");
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Giao chỉ tiêu (KPI)");
     
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
@@ -452,17 +452,12 @@ export default function KpiList() {
         } = apiData;
 
         // Format: mm/yyyy
-        const planningPeriodSequence = data?.planning_period?.data?.sequence;
-        const termYear = data?.term?.data?.year;
-        const planningPeriodFormatted =
-            planningPeriodSequence && termYear
-            ? `${String(planningPeriodSequence).padStart(2, '0')}/${termYear}`
-            : '';
+        const planningPeriodFormatted = data?.planning_period?.data?.description;
 
         // Lấy tên đơn vị từ dialog
-        const departmentName = data?.unit?.data?.name || '';
+        const departmentName = data?.unit?.data?.department_name || data?.unit?.data?.name;
         // Lấy mã đơn vị từ dialog
-        const departmentCode = data?.unit?.data?.code || '';
+        const departmentCode = data?.unit?.data?.department_code || data?.unit?.data?.code;
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
         const termData = data?.term?.data || {};
         const planningPeriodData = data?.planning_period?.data || {};
@@ -475,7 +470,7 @@ export default function KpiList() {
                 related_assign_ids,
                 objective_month_main_id,
                 planning_period: planningPeriodFormatted,
-                departmentId: data.unit.data.id,
+                departmentId: data.unit.data.department_id || data.unit.data.id,
                 departmentName,
                 departmentCode,
                 monthlyPeriodId: data.planning_period.data.id,
@@ -494,7 +489,7 @@ export default function KpiList() {
     const handleSubmitSelectYear = useCallback(async (data) => {
         setIsLoading(true);
         try {
-            const { id: departmentId } = data.unit.data;
+            const departmentId = data.unit?.data?.id || data.unit?.id || data.unit?.value || userInfo.department_id;
             const { id: monthlyPeriodId } = data.planning_period.data;
 
             const response = await checkCreateKpiAssignApi({
@@ -879,7 +874,7 @@ export default function KpiList() {
 
     // Breadcrumb
     useEffect(() => {
-        let label = "Bảng giao chỉ tiêu (KPI)";
+        let label = "Giao chỉ tiêu (KPI)";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
 
         setBreadcrumbLabel(label);

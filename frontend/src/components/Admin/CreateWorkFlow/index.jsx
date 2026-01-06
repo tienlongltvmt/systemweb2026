@@ -833,7 +833,7 @@ const CreateWorkFlowComponent = (props) => {
         }
     }, [selectFields, stageFileds]);
     return (
-        <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+        <PageComponent showAll showFotter={false} onClickSave={onSubmit} handleSubmit={handleSubmit}>
             <Box
                 style={{
                     backgroundColor: '#ffffff',
@@ -906,7 +906,7 @@ const CreateWorkFlowComponent = (props) => {
                                             <SelectFieldDefault
                                                 require
                                                 isNoLabel={false}
-                                                placeholder='Chọn nhóm CNNV'
+                                                placeholder='Chọn nhóm chức năng'
                                                 handleChange={handleChangeService}
                                                 onChangeSearch={_.debounce(onChangeSearch, 100)}
                                                 control={control}

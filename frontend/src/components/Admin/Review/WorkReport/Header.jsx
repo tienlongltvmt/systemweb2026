@@ -44,7 +44,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             const formData = reportData?.formData;
             const checkResponseData = reportData?.checkResponseData;
             const sourceRowData = reportData?.sourceRowData;
-            
+
             // Mã bảng - xử lý tăng số cuối cùng nếu là flow "Tạo mới kỳ sau"
             let reportCode = detailData?.code 
                 || formData?.code 
@@ -93,11 +93,20 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             setValue('yearlyPeriod', yearlyPeriodDesc, { shouldValidate: false });
 
             if (reportType === 'department') {
-                const departmentName = detailData?.department_id?.name 
-                    || formData?.department_name 
-                    || checkResponseData?.department_name
-                    || checkResponseData?.current_version_data?.department_id?.name
-                    || '';
+                // Kiểm tra từng nguồn dữ liệu, chỉ tạo template string khi có đủ code và name
+                let departmentName = '';
+            
+                if (detailData?.department_id?.code && detailData?.department_id?.name) {
+                    departmentName = `[${detailData.department_id.code}] - ${detailData.department_id.name}`;
+                } else if (formData?.department_code && formData?.department_name) {
+                    departmentName = `[${formData.department_code}] - ${formData.department_name}`;
+                } else if (checkResponseData?.department_code && checkResponseData?.department_name) {
+                    departmentName = `[${checkResponseData.department_code}] - ${checkResponseData.department_name}`;
+                } else if (checkResponseData?.current_version_data?.department_id?.code && 
+                          checkResponseData?.current_version_data?.department_id?.name) {
+                    departmentName = `[${checkResponseData.current_version_data.department_id.code}] - ${checkResponseData.current_version_data.department_id.name}`;
+                }
+                
                 setValue('department', departmentName, { shouldValidate: false });
             }
             
@@ -111,7 +120,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
             if (reportType === 'personal') {
                 const version = (isFromCreateNewPeriod && sourceRowData?.version_code)
                     || detailData?.kpi_assign_target_data?.version 
-                    || checkResponseData?.current_version_data?.kpi_assign_target_data?.version
+                    || checkResponseData?.kpi_assign_target_data?.version || checkResponseData?.current_version_data?.kpi_assign_target_data?.version // SUAP-2498
                     || '';
                 setValue('version', version, { shouldValidate: false });
             }
@@ -127,7 +136,7 @@ export default function Header({ reportData, title, reportType = 'personal', isF
                     color: '#151515',
                     fontSize: 24,
                     fontWeight: 600,
-                    marginBottom: 8
+                    marginBottom: 12
                 }}>
                     {title}
                 </Typography>

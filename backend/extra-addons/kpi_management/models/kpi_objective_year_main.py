@@ -194,8 +194,12 @@ class KpiObjectiveYearMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         service_ids = filter_conditions.get('service_ids', [])
         if keyword:
-            domain.extend(
-                ['|', ('name', 'ilike', keyword.strip()), ('code', 'ilike', keyword.strip())])
+            domain.extend([
+                '|', '|',
+                ('name', 'ilike', keyword.strip()),
+                ('code', 'ilike', keyword.strip()),
+                ('service_ids.name', 'ilike', keyword.strip())
+            ])
         if service_ids:
             domain.extend([('service_ids', 'in', service_ids)])
         else:
@@ -954,9 +958,10 @@ class KpiObjectiveYearMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
-            domain.extend(['|', '|', '|', ('version', 'ilike', keyword.strip()),
+            domain.extend(['|', '|', '|',  '|', ('version', 'ilike', keyword.strip()),
                            ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip()),
+                           ('request_ids.name', 'ilike', keyword.strip()),
                            ('create_uid.name', 'ilike', keyword.strip())])
         if department_ids:
             domain.extend([('department_id', 'in', department_ids)])
@@ -1097,7 +1102,7 @@ class KpiObjectiveYearMain(models.Model):
                                         ('id', '!=', self.id),
                                         ('department_id', '=', self.department_id.id)])
         if to_do_objectives > 0:
-            raise ValidationError('Bạn đang có mục tiêu chưa được duyệt, vui lòng kiểm tra lại!')
+            raise ValidationError('Vẫn còn tờ trình phiên bản mục tiêu trước đó đang thực hiện, vui lòng xử lý trước khi trình hiệu lực!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')

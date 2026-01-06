@@ -64,13 +64,13 @@
         <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
     </record>
 
-    <record id="field_discuss_group_tab" model="access.info.screen.field">
-        <field name="name">Nhóm trao đổi</field>
-        <field name="key">discuss_group_tab</field>
-        <field name="sequence" eval="30"/>
-        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>
-        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>
-    </record>
+<!--    <record id="field_discuss_group_tab" model="access.info.screen.field">-->
+<!--        <field name="name">Nhóm trao đổi</field>-->
+<!--        <field name="key">discuss_group_tab</field>-->
+<!--        <field name="sequence" eval="30"/>-->
+<!--        <field name="parent_id" ref="ai_request_security.detail_request_screen"/>-->
+<!--        <field name="group_ids" eval="[(6, False, [ref('sz2_servicedesk_customize.bas_group_expert')])]"/>-->
+<!--    </record>-->
 
     <record id="field_addition_info_tab" model="access.info.screen.field">
         <field name="name">Thông tin bổ sung</field>

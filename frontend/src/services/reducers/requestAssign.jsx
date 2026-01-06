@@ -14,7 +14,8 @@ const initialState = {
     requestAssignList: [],
     requestAssignDetail: null,
     reviewDetails: {},
-    requestAssignState: null
+    requestAssignState: null,
+    workDetail: null
 };
 const statusDefault = {
     isLoading: false,
@@ -194,6 +195,29 @@ const reducer = (state = initialState, action) => {
             };
         }
         case requestAssignTypes.UPDATE_TASK_DIALOG_FAILED: {
+            return {
+                ...state,
+                status: statusDefault,
+                errors: action.payload.error,
+            };
+        }
+        case requestAssignTypes.GET_WORK_DETAIL: {
+            return {
+                ...state,
+                status: {
+                    ...statusDefault,
+                    isLoading: true,
+                },
+            };
+        }
+        case requestAssignTypes.GET_WORK_DETAIL_SUCCESS: {
+            return {
+                ...state,
+                status: statusDefault,
+                workDetail: action.payload.data,
+            };
+        }
+        case requestAssignTypes.GET_WORK_DETAIL_FAILED: {
             return {
                 ...state,
                 status: statusDefault,

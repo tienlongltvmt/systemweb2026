@@ -303,9 +303,7 @@ workflow_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
-                'required': [
-                    # 'request.status in ["started", "doing", "refuse_done"]',
-                ]
+                'required': []
             },
             'action_un_private': {
                 'key': 'action_un_private',
@@ -480,6 +478,11 @@ non_workflow_request = {
                     'request.active_to_noti'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_wait_done': {
                 'key': 'action_wait_done',
                 'label': 'Phe duyet',
@@ -603,6 +606,11 @@ non_workflow_request = {
                     'self.env.user.id == request.user_id.id'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_reject': {
                 'key': 'action_reject',
                 'label': 'Tra lai',
@@ -762,6 +770,11 @@ non_workflow_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_un_private': {
                 'key': 'action_un_private',
                 'label': 'Công khai',
@@ -846,6 +859,11 @@ non_workflow_request = {
                 'label': 'Them cong viec',
                 'required': []
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'action_reassign': {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
@@ -905,6 +923,11 @@ task_or_service_desk_root_request = {
                     'request._is_allow_adjust()'
                 ]
             },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
@@ -948,6 +971,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_reject': {
                 'key': 'action_reject',
@@ -1027,6 +1055,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'request._is_create_uid()'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             }
         },
         'refuse_done': {
@@ -1036,6 +1069,11 @@ task_or_service_desk_root_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id'
                 ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
             },
             'action_reject': {
                 'key': 'action_reject',
@@ -1323,9 +1361,13 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
-            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
-                continue
+            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Cần tiếp nhận/Đang thực hiện/Thực hiện lại
+            if button_key == 'update_progress':
+                if self.status == 'started':
+                    if not (self.env.user.id == self.user_id.id and self.active_to_noti):
+                        continue
+                elif self.status not in ('doing', 'refuse_done'):
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
@@ -1336,16 +1378,16 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            # only_doing = (
-            #     'action_refuse_request_request',  # Từ chối duyệt
-            #     'action_approved_request_request',  # Duyệt tờ trình
-            #     'approved_request_request',  # Đồng ý
-            #     'flag_reject',  # Từ chối
-            # )
-            #
-            # # CHỈ hiển thị ở trạng thái Đang thực hiện
-            # if button_key in only_doing and self.status != 'doing':
-            #     continue
+            only_doing = (
+                'action_refuse_request_request',  # Từ chối duyệt
+                'action_approved_request_request',  # Duyệt tờ trình
+                'action_wait_done',  # Đồng ý
+                'action_refuse',  # Từ chối
+            )
+
+            # CHỈ hiển thị ở trạng thái Đang thực hiện
+            if button_key in only_doing and self.status != 'doing':
+                continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':

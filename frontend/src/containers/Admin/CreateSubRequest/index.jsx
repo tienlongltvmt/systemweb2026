@@ -63,6 +63,7 @@ function CreateSubRequest(props) {
     const [visibleDialog, setVisibleDialog] = useState(false);
     const [typeDialog, setTypeDialog] = useState('');
     const [dataViewProcessFlow, setDataViewProcessFlow] = useState('');
+    const [shouldUpdateDepartment, setShouldUpdateDepartment] = useState(false);
     const requestAssignState = useSelector((state) => state.requestAssign?.requestAssignState);
 
     const userInfoAruze =getUserInfoAruze();
@@ -168,7 +169,11 @@ function CreateSubRequest(props) {
             milestone_id:params.milestone_id?.id,
             request_text:params?.request_text ? params?.request_text : '',
             urgency_reason:params?.urgency_reason || '',
-            bas_from_date:params?.bas_from_date ? formatDateTimeToUTC(params?.bas_from_date) : undefined
+            bas_from_date:params?.bas_from_date ? formatDateTimeToUTC(params?.bas_from_date) : undefined,
+            report_period_id: params.report_period_id || '',
+            monthly_period_id: params.monthly_period_id || '',
+            yearly_period_id: params.yearly_period_id || '',
+            kpi_id: params.kpi_id || '',
         };
 
         if (params.default_impact?.value === '3') {
@@ -535,15 +540,16 @@ function CreateSubRequest(props) {
             });
             setAttrId(arrAttr);
             setAttrValueId(arrAttrValue);
-        if (assignDepartmentId && urgency) {
+        if (assignDepartmentId) {
             getDeadLine(
                 {
-                    urgency: urgency,
+                    urgency: '1',
                     assignDepartmentId: assignDepartmentId,
                     attribute_ids: arrAttr,
-                    attribute_value_ids: arrAttrValue
+                    attribute_value_ids: arrAttrValue,
                 });
         }
+        setShouldUpdateDepartment(true);
         departmentActionCreators.getAssignDepartmentInfo({
             login:  userInfoAruze?.login,
             request_type: 'task',
@@ -817,6 +823,8 @@ function CreateSubRequest(props) {
             typeDialog={typeDialog}
             closeDialog={closeDialog}
             dataViewProcessFlow={dataViewProcessFlow}
+            shouldUpdateDepartment={shouldUpdateDepartment}
+            setShouldUpdateDepartment={setShouldUpdateDepartment}
         />        
     );
 }

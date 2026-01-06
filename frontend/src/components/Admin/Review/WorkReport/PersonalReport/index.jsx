@@ -8,7 +8,7 @@ import * as settingCommonAction from '@services/actions/settingCommon';
 import { useDispatch } from 'react-redux';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { getUserInfoAruze } from '@commons/storage';
-import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi } from '@services/apis/workReport';
+import { createReportApi, updateReportApi, getReportDetailApi, deleteReportApi, submitReportApi, getLastestKpiAssignTargetApi, updateLatestEmployeeReportApi } from '@services/apis/workReport';
 import { approveReportApi, denyReportApi, cancelReportApi } from '@services/apis/workReport';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -18,6 +18,8 @@ import TreeTable from '../components/TreeTable';
 import PersonalPerformanceReport from '../PersonalPerformanceReport';
 import Header from '../Header';
 import { parseTimeToMinutes, formatMinutesToTimeString } from '../utils/timeUtils';
+import { addHoursToDateTime } from '@constants/shared';
+import moment from 'moment/moment';
 
 const generateClamp = (value) => {
     const min = value * 0.5;
@@ -131,6 +133,10 @@ export default function PersonalReport() {
         message: ''
     });
 
+    // State cho popup cập nhật dữ liệu
+    const [openUpdateDataModal, setOpenUpdateDataModal] = useState(false);
+    const [updateDataInfo, setUpdateDataInfo] = useState(null);
+
     // Hàm khởi tạo kpiFormData từ kpiData
     const initializeKpiFormData = (kpiData, isFromEdit = false, isNewVersion = false) => {
         const initialData = [];
@@ -149,6 +155,8 @@ export default function PersonalReport() {
             assign_amount: item.assign_amount,
             system_amount: item.system_amount,
             progress: item.progress,
+            actual_amount: item.actual_amount || 0,
+            note: item.note || ''
         });
 
         // Professional KPI
@@ -175,7 +183,7 @@ export default function PersonalReport() {
         return initialData;
     };
 
-    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm
+    // Hàm format date từ YYYY-MM-DD HH:mm:ss sang DD/MM/YYYY hh:mm và cộng 7 giờ
     const formatDeadline = (dateString) => {
         if (!dateString) return '';
         const date = new Date(dateString);
@@ -184,7 +192,8 @@ export default function PersonalReport() {
         const year = date.getFullYear();
         const hours = String(date.getHours()).padStart(2, '0');
         const minutes = String(date.getMinutes()).padStart(2, '0');
-        return `${day}/${month}/${year} ${hours}:${minutes}`;
+        const formatted = `${day}/${month}/${year} ${hours}:${minutes}`;
+        return addHoursToDateTime(formatted, 7);
     };
 
     // Hàm chuyển đổi dữ liệu API thành format cho component
@@ -212,7 +221,8 @@ export default function PersonalReport() {
                     unplanned: request?.unplanned || false,
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
-                    objectiveName: objective?.name || ''
+                    objectiveName: objective?.name || '',
+                    requestId: request?.id
                 };
             });
         };
@@ -283,7 +293,8 @@ export default function PersonalReport() {
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
-                    item_id: item.item_id || null
+                    item_id: item.item_id || null,
+                    requestId: request?.id || request
                 };
             });
         };
@@ -403,21 +414,14 @@ export default function PersonalReport() {
         let isNewVersion = location.state?.isNewVersion;
         let reportId = location.state?.reportId;
 
-        // Kiểm tra nếu có reportId trong URL query string (từ tab mới từ DepartmentReport)
+        // Kiểm tra nếu có reportId trong URL query string (từ tab mới từ DepartmentReport hoặc refresh)
         const urlParams = new URLSearchParams(window.location.search);
         const reportIdFromUrl = urlParams.get('reportId');
 
-        if (reportIdFromUrl) {
+        if (reportIdFromUrl && !reportId) {
             // Nếu có reportId từ URL, sử dụng nó và set isFromDetail = true
             reportId = reportIdFromUrl;
             isFromDetail = true;
-            
-            // Xóa reportId khỏi URL sau khi đọc
-            urlParams.delete('reportId');
-            const newUrl = urlParams.toString() 
-                ? `${window.location.pathname}?${urlParams.toString()}`
-                : window.location.pathname;
-            window.history.replaceState({}, '', newUrl);
         }
 
         // Nếu có reportId (từ edit, detail, URL hoặc từ màn hình khác), call API để lấy dữ liệu
@@ -540,7 +544,7 @@ export default function PersonalReport() {
 
     // Hàm tính tổng thời gian cho tất cả tasks
     const calculateTotalTime = (timeType) => {
-        let totalMinutes = 0;
+        let totalHours = 0;
         
         try {
             // Duyệt qua tất cả sections
@@ -553,11 +557,9 @@ export default function PersonalReport() {
 
                                 // Kiểm tra và validate timeValue trước khi parse
                                 if (timeValue !== null && timeValue !== undefined && timeValue !== '' && timeValue !== '0' && timeValue !== 0) {
-                                    try {
-                                        const minutes = parseTimeToMinutes(timeValue);
-                                        totalMinutes += minutes;
-                                    } catch (error) {
-                                        // Bỏ qua task có lỗi parse
+                                    const hours = Number(timeValue);
+                                    if (!isNaN(hours)) {
+                                        totalHours += hours;
                                     }
                                 }
                             });
@@ -566,10 +568,10 @@ export default function PersonalReport() {
                 }
             });
         } catch (error) {
-            return '0h0p'; // Return default value on error
+            return '0'; // Return default value on error
         }
 
-        return formatMinutesToTimeString(totalMinutes);
+        return totalHours.toString();
     };
 
     // Hàm xử lý các button actions
@@ -728,8 +730,51 @@ export default function PersonalReport() {
     };
 
     // Wrapper functions cho các actions với confirmation
-    const handleSubmitWithConfirm = () => {
-        showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+    const handleSubmitWithConfirm = async () => {
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+
+            if (!reportId) {
+                // Nếu chưa có reportId, giữ nguyên logic ban đầu
+                setLoading(false);
+                showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+                return;
+            }
+
+            // Gọi API getDetail để kiểm tra trạng thái kpi_assign_target_data
+            const checkParams = {
+                login: userInfo.login,
+                id: Number(reportId)
+            };
+
+            const checkResponse = await getReportDetailApi(checkParams);
+            
+            if (checkResponse?.data?.result?.RESULT === 'SUCCESS') {
+                const detailData = checkResponse?.data?.result?.DATA;
+                const kpiAssignTargetData = detailData?.kpi_assign_target_data;
+                const state = kpiAssignTargetData?.state;
+
+                if (state === 'inactive') {
+                    // Hiển thị popup cập nhật dữ liệu
+                    setUpdateDataInfo({
+                        reportId: Number(reportId)
+                    });
+                    setOpenUpdateDataModal(true);
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            // Nếu không phải inactive hoặc có lỗi, giữ nguyên logic ban đầu
+            setLoading(false);
+            showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+        } catch (error) {
+            // Nếu có lỗi khi gọi API kiểm tra, giữ nguyên logic ban đầu
+            setLoading(false);
+            showConfirmModal('submit', 'Bạn đã chắc chắn muốn Gửi duyệt báo cáo?');
+        }
     };
 
     const handleDenyWithConfirm = () => {
@@ -792,7 +837,6 @@ export default function PersonalReport() {
     // Function xử lý confirm action
     const handleConfirmAction = async () => {
         const { type } = confirmModal;
-        console.log(type, 'log1');
         hideConfirmModal();
 
         try {
@@ -854,6 +898,76 @@ export default function PersonalReport() {
         }
     };
 
+    const handleConfirmUpdateData = async () => {
+        setOpenUpdateDataModal(false);
+        if (!updateDataInfo) return;
+
+        try {
+            setLoading(true);
+            const userInfo = getUserInfoAruze();
+            const { reportId } = updateDataInfo;
+
+            // Bước 1: Gọi API get_lastest_kpi_assign_target để lấy id mới nhất
+            const getLatestParams = {
+                login: userInfo.login,
+                id: reportId
+            };
+
+            const getLatestResponse = await getLastestKpiAssignTargetApi(getLatestParams);
+
+            if (getLatestResponse?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(getLatestResponse?.data?.result?.MESSAGE || 'Lấy thông tin bảng giao việc mới nhất thất bại');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            const latestKpiAssignTargetId = getLatestResponse?.data?.result?.DATA?.id;
+
+            if (!latestKpiAssignTargetId) {
+                toastFail('Không tìm thấy bảng giao việc mới nhất');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            // Bước 2: Gọi API update_lastest_kpi_assign_target để cập nhật
+            const updateParams = {
+                login: userInfo.login,
+                id: reportId,
+                params: {
+                    lastest_kpi_assign_target_id: latestKpiAssignTargetId
+                }
+            };
+
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                setUpdateDataInfo(null);
+                setLoading(false);
+                return;
+            }
+
+            // Hiển thị toast thành công
+            toastSuccess('Cập nhập dữ liệu thành công');
+
+            // Reset state và tắt loading
+            setUpdateDataInfo(null);
+            setLoading(false);
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra');
+            setUpdateDataInfo(null);
+            setLoading(false);
+        }
+    };
+
+    const handleCancelUpdateData = () => {
+        setOpenUpdateDataModal(false);
+        setUpdateDataInfo(null);
+        // Chỉ đóng popup, không submit
+    };
+
     const handleKpiDataChange = (newKpiFormData) => {
         // Merge dữ liệu mới với dữ liệu hiện tại để preserve input values
         setKpiFormData(prevData => {
@@ -901,28 +1015,32 @@ export default function PersonalReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
         } else {
-            employeeName = reportData?.formData?.employee_name || reportData?.detailData?.employee_id?.name || '';
+            const form = reportData?.formData;
+            const detail = reportData?.detailData;
+            const case1 = `${form?.employee_name} từ ${form?.report_period_start_date ? moment(form.report_period_start_date).format('DD/MM/YYYY') : ''} - ${form?.report_period_to_date ? moment(form.report_period_to_date).format('DD/MM/YYYY') : ''}`
+            const case2 = `${detail?.employee_id?.name} từ ${detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : ''} - ${detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : ''}`
+            employeeName = case1 || case2;
         }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
 
         // Tạo tên báo cáo theo quy tắc: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
-        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+        let reportName = `Báo cáo cá nhân ${employeeName}`;
         // Ưu tiên lấy từ reportPeriodInfo (detail/edit), sau đó từ formData (create từ popup)
-        const startDateStr = reportPeriodInfo.start_date 
-            || reportData?.formData?.report_period_start_date 
-            || null;
-        const endDateStr = reportPeriodInfo.to_date 
-            || reportData?.formData?.report_period_to_date 
-            || null;
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDateStr = reportPeriodInfo.start_date 
+        //     || reportData?.formData?.report_period_start_date 
+        //     || null;
+        // const endDateStr = reportPeriodInfo.to_date 
+        //     || reportData?.formData?.report_period_to_date 
+        //     || null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
 
         // Ưu tiên lấy năm từ yearly_period_year (từ popup) khi tạo mới, sau đó từ yearlyPeriod.code, cuối cùng là năm hiện tại
         const yearCode = reportData?.formData?.yearly_period_year 
@@ -1139,7 +1257,14 @@ export default function PersonalReport() {
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
                     toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = reportData?.formData?.report_id || reportData?.detailData?.id;
+                    history.push({
+                        pathname: '/request/personal-report',
+                        state: {
+                            reportId,
+                            isFromDetail: true
+                        }
+                    });
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1151,8 +1276,19 @@ export default function PersonalReport() {
                 const response = await createReportApi(params);
 
                 if (response?.data?.result?.RESULT === 'SUCCESS') {
-                    toastSuccess('Lưu nháp thành công');
-                    // history.push('/request/work-report-list'); SUAP-2159
+                    const reportId = response?.data?.result?.DATA?.record?.id;
+                    if (reportId) {
+                        toastSuccess('Lưu nháp thành công');
+                        // Chuyển sang mode detail, useEffect sẽ tự động gọi getReportDetailApi
+                        history.replace({
+                            pathname: '/request/personal-report',
+                            search: `?reportId=${reportId}`,
+                            state: {
+                                reportId,
+                                isFromDetail: true
+                            }
+                        });
+                    }
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
                     toastFail(errorMessage);
@@ -1186,19 +1322,28 @@ export default function PersonalReport() {
     const getReportTitle = () => {
         // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
         let employeeName = '';
-        
+
         if (location.state?.isFromCreateNewPeriod) {
-            // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
+            const sourceData =
+                location.state?.sourceRowData ||
+                location.state?.reportData?.sourceRowData;
+
             employeeName = sourceData?.employee_name || '';
         } else {
-            // Ưu tiên lấy từ detailData.employee_id.name (detail/edit), sau đó từ formData.employee_name (create)
-            employeeName = reportData?.detailData?.employee_id?.name 
-                || reportData?.formData?.employee_name 
-                || '';
+            const detail = reportData?.detailData;
+            const form = reportData?.formData;
+            if (detail?.employee_id?.name) {
+                const startDate = detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : '';
+                const endDate = detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : '';
+                employeeName = `${detail.employee_id.name} từ ${startDate} - ${endDate}`;
+            } else if (form?.employee_name) {
+                const startDate = form?.report_period_start_date ? moment(form?.report_period_start_date).format('DD/MM/YYYY') : '';
+                const endDate = form?.report_period_to_date ? moment(form?.report_period_to_date).format('DD/MM/YYYY') : '';
+                employeeName = `${form.employee_name} từ ${startDate} - ${endDate}`;
+            }
         }
         
-        let reportName = `Báo cáo công việc cá nhân ${employeeName}`;
+        let reportName = `Báo cáo cá nhân ${employeeName}`;
 
         let startDateStr = null;
         let endDateStr = null;
@@ -1219,20 +1364,20 @@ export default function PersonalReport() {
                 || null;
         }
         
-        const startDate = startDateStr ? new Date(startDateStr) : null;
-        const endDate = endDateStr ? new Date(endDateStr) : null;
+        // const startDate = startDateStr ? new Date(startDateStr) : null;
+        // const endDate = endDateStr ? new Date(endDateStr) : null;
         
-        if (startDate && endDate) {
-            const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-            const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-            reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        }
+        // if (startDate && endDate) {
+        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
+        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
+        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
+        // }
         
         return reportName;
     };
 
     return (
-        <MainLayout showFooter={true}>
+        <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
             <Box className='personal-report-wrapper'>
                 <Header 
@@ -1370,22 +1515,25 @@ export default function PersonalReport() {
                 ) : (
                     <>
                         {(kpiData.professional.length > 0 || kpiData.personal.length > 0 || kpiData.management.length > 0) ? (
-                            <PersonalPerformanceReport
+                                <PersonalPerformanceReport
                                 isEmbedded={true}
                                 kpiData={kpiData}
                                 reportData={reportData}
                                 kpiFormData={kpiFormData}
                                 onKpiDataChange={handleKpiDataChange}
                                 onCancel={handleCancel}
-                                onSaveDraft={(!location.state?.isFromDetail || reportState === 'draft') ? handleSaveDraft : null}
+                                onSaveDraft={!location.state?.isFromDetail ? handleSaveDraft : null}
+                                onEdit={(location.state?.isFromDetail && reportState === 'draft') ? handleEdit : null}
                                 onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
                                 onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
+                                onDelete={(location.state?.isFromDetail && reportState === 'draft') ? handleDeleteWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
+                                reportWorkData={reportWorkData}
                             />
                         ) : (
                             <Box className='no-kpi-data'>
@@ -1433,6 +1581,47 @@ export default function PersonalReport() {
                         }}
                     >
                         {confirmModal.message}
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal xác nhận cập nhật dữ liệu mới */}
+            <CommonDialog
+                open={openUpdateDataModal}
+                onClose={setOpenUpdateDataModal}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmUpdateData,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelUpdateData,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bảng giao việc chi tiết tương ứng đã được cập nhật, bạn có muốn cập nhật dữ liệu mới nhất không?
                     </Typography>
                 </Box>
             </CommonDialog>

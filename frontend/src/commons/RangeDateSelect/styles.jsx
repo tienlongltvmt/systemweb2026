@@ -11,7 +11,7 @@ export default makeStyles((theme)=>({
         fontSize:14,
         fontWeight:'400',
         color:colors?.black,
-        padding:'1px 10px 0px 16px',
+        padding:'1px 60px 0px 16px',
         cursor:'pointer',
         display:'flex',
         alignItems:'center',

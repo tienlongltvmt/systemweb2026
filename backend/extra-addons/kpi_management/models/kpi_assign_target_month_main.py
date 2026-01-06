@@ -60,7 +60,9 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_request_kpi',
             'update_request_kpi',
             'update_lastest_kpi_employee',
+            'force_update_lastest_kpi_employee',
             'get_employee_work_detail',
+            'get_work_detail',
         ])
         return published_model_action
 
@@ -94,7 +96,11 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'update_lastest_kpi_employee': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'force_update_lastest_kpi_employee': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
             'get_employee_work_detail': [
+                'kpi_management.res_permissions_kpi_assign_target_setting'],
+            'get_work_detail': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -311,6 +317,11 @@ class KPIAssignTargetMonthMain(models.Model):
                 'id': request.user_id.id or 0,
                 'name': request.user_id.name or '',
                 'email': request.user_id.email or '',
+                'employee_id': {
+                    'id': request.user_id.employee_id.id or 0,
+                    'name': request.user_id.employee_id.name or '',
+                    'code': request.user_id.employee_id.barcode or '',
+                },
             },
             'display_type': request.display_type or '',
         }
@@ -387,25 +398,31 @@ class KPIAssignTargetMonthMain(models.Model):
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
              ('kpi_employee_id', '=', self.kpi_employee_id.id)], limit=1)
-        total_request = len(employee_requests)  # Tổng số công việc
+        total_request = 0  # Tổng số công việc
 
         professional_work_standard = 0  # Chỉ tiêu định mức công việc chuyên môn => lấy từ bảng phân bổ chỉ tiêu cá nhân
         if assign_employee_item:
             professional_work_standard = assign_employee_item.job_standard
 
+        # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
+        current_period_requests = self.get_current_period_requests()
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
         for request in employee_requests:
             if request.child_ids: # không tính định mức công việc cha
                 continue
+            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
+                continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
             total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
+            # Tổng số công việc không tính công việc cha
+            total_request += 1
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
-        if total_job_standard != 0:
-            standard_percent = round(total_actual_standard / total_job_standard * 100, 2)  # Tỷ lệ % định mức
+        if required_standard != 0:
+            standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
         return {
@@ -427,6 +444,28 @@ class KPIAssignTargetMonthMain(models.Model):
                 'standard_percent': standard_percent,
             }
         }
+
+    def get_work_detail(self):
+        total_job_standard = 0
+        standard_percent = 0
+        total_standard_percent = 0
+        for member in self.department_id.member_ids:
+            employee_work_detail = self.get_employee_work_detail(member.id)
+            total_job_standard += employee_work_detail['employee']['total_job_standard']
+            total_standard_percent += employee_work_detail['employee']['standard_percent']
+        if len(self.department_id.member_ids) != 0:
+            standard_percent = round(total_standard_percent / len(self.department_id.member_ids), 2)
+        return {
+            'total_job_standard': total_job_standard, # Tổng định mức công việc (Tổng định mức giao)
+            'standard_percent': standard_percent, # Tỷ lệ % giao định mức
+        }
+
+    def get_current_period_requests(self):
+        request_ids = []
+        for item in self.item_ids:
+            if item.report_period_id.monthly_period_id == self.monthly_period_id:
+                request_ids.append(item.request_id.id)
+        return request_ids
 
     def get_kpi_employee_list(self, kpi_employee_id, user_id,
                               obj_month_item_id):
@@ -771,3 +810,51 @@ class KPIAssignTargetMonthMain(models.Model):
                 'report_period_id': data.get('report_period_id', False),
             })
         return item.id
+
+    # Lấy bản ghi Bảng giao chỉ tiêu cá nhân hiệu lực mới nhất
+    def get_lastest_kpi_employee(self):
+        active_domain = [('state', '=', 'active'),
+                         ('department_id', '=', self.department_id.id),
+                         ('monthly_period_id', '=', self.monthly_period_id.id)]
+        record = self.env['kpi.assign.employee.month.main'].search(
+            active_domain,
+            order='create_date DESC', limit=1)
+        return record
+
+    # cập nhật dữ liệu bảng phân bổ chỉ tiêu cá nhân hiệu lực mới nhất
+    def force_update_lastest_kpi_employee(self):
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        lastest_kpi_employee = self.get_lastest_kpi_employee()
+        if not lastest_kpi_employee:
+            raise ValidationError(
+                'Không tồn tại bản ghi Bảng phân bổ chỉ tiêu cá nhân hiệu lực!')
+        if self.kpi_employee_id.id != lastest_kpi_employee.id:
+            self.kpi_employee_id = lastest_kpi_employee.id
+            employee_assign_data = {}
+            for employee_assign_item in lastest_kpi_employee.item_ids:
+                if employee_assign_item.objective_month_item_id:
+                    if employee_assign_item.objective_month_item_id.id not in employee_assign_data:
+                        employee_assign_data[
+                            employee_assign_item.objective_month_item_id.id] = []
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+                    else:
+                        if employee_assign_item.assign_amount > 0 and employee_assign_item.employee_id:
+                            employee_assign_data[
+                                employee_assign_item.objective_month_item_id.id].append(
+                                employee_assign_item.employee_id.user_id.id)
+            items_to_delete = []
+            for item in self.item_ids:
+                if item.objective_month_item_id.id not in employee_assign_data:
+                    items_to_delete.append(item.id)
+                else:
+                    if item.request_id and item.request_id.user_id and item.request_id.user_id.id not in \
+                            employee_assign_data[
+                                item.objective_month_item_id.id]:
+                        items_to_delete.append(item.id)
+            if len(items_to_delete) > 0:
+                self.env['kpi.assign.target.month.item'].search([('id', 'in', items_to_delete)]).unlink()
+        return self.get_detail()

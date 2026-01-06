@@ -848,7 +848,6 @@ const FilterJobLookup = props => {
                                 marginTop: 12,
                                 minHeight: 40,
                                 height: 40,
-                                padding: '4px 26px 7px 15px',
                             }}
                             styleLabel={{
                                 fontSize: 14,
@@ -869,7 +868,7 @@ const FilterJobLookup = props => {
 
                     {isFilterVisible('assign') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 name='assign'
                                 error=''
                                 control={control}
@@ -877,10 +876,24 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.assign}
                                 setValue={(val) => updateFilter('assign', val)}
-                                dataOption={usersDataAssgin}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                onBlur={() => setUsersDataAssgin(usersDataAssignAll)}
+                                apiConfig={{
+                                    key: 'res.users',
+                                    method: 'get_users',
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map(val => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        ...(search ? { name: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người yêu cầu'
+                                }}
                                 labelMarginBottom={12}
                             />
                         </Grid>
@@ -888,7 +901,7 @@ const FilterJobLookup = props => {
 
                     {isFilterVisible('implement') && (
                         <Grid item xs={12} sm={6} md={6} lg={3}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 name='implement'
                                 error=''
                                 control={control}
@@ -896,18 +909,32 @@ const FilterJobLookup = props => {
                                 placeholder={t('tat_ca')}
                                 value={filters.implement}
                                 setValue={(val) => updateFilter('implement', val)}
-                                dataOption={usersDataImplement}
-                                onChangeSearch={_.debounce(onChangeSearch, 700)}
-                                isSearching={isSearching}
-                                onBlur={() => setUsersDataImplement(usersDataImplementAll)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    key: 'res.users',
+                                    method: 'get_users',
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.DATA?.records || [];
+                                        return records.map(val => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: val?.name && val?.work_email ? `${val.name} (${val.work_email})` : val.name,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        limit,
+                                        page,
+                                        ...(search ? { name: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách người thực hiện'
+                                }}
                             />
                         </Grid>
                     )}
 
                      {isFilterVisible('departmentApprove') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 isMulti
                                 name='departmentApprove'
                                 error=''
@@ -915,19 +942,33 @@ const FilterJobLookup = props => {
                                 label={t('don_vi_yeu_cau')}
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentApprove}
-                                setValue={(val) => updateFilter('departmentApprove', val)}
-                                dataOption={departments}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearch, 200)}
-                                onBlur={() => setDepartments(departmentsAll)}
+                                handleChange={(val) => updateFilter('departmentApprove', val)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return records.map((val) => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: `[${val.code}] - ${val.name}`,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Grid>
                     )}
 
                     {isFilterVisible('departmentImplement') && (
                         <Grid item xs={12} sm={6} md={6} lg={6}>
-                            <SelectFieldSearch
+                            <SelectWithPagination
                                 isMulti
                                 name='departmentImplement'
                                 error=''
@@ -935,12 +976,26 @@ const FilterJobLookup = props => {
                                 label={t('don_vi_thuc_hien')}
                                 placeholder={t('tat_ca')}
                                 value={filters.departmentImplement}
-                                setValue={(val) => updateFilter('departmentImplement', val)}
-                                dataOption={departments}
-                                isSearching={isSearching}
-                                onChangeSearch={_.debounce(onChangeSearch, 200)}
-                                onBlur={() => setDepartments(departmentsAll)}
+                                handleChange={(val) => updateFilter('departmentImplement', val)}
                                 labelMarginBottom={12}
+                                apiConfig={{
+                                    customApi: getListDepartmentApi,
+                                    transformData: (response) => {
+                                        const records = response?.data?.result?.list_department || [];
+                                        return records.map((val) => ({
+                                            id: val.id,
+                                            value: val.id,
+                                            label: `[${val.code}] - ${val.name}`,
+                                        }));
+                                    },
+                                    buildParams: (page, limit, search) => ({
+                                        login: userInfo.login,
+                                        limit,
+                                        page,
+                                        ...(search ? { key_word: search } : {}),
+                                    }),
+                                    errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',
+                                }}
                             />
                         </Grid>
                     )}

@@ -63,6 +63,7 @@ import Divider from '@newCommon/Divider';
 import icons from '@assets/icon';
 import SideBarSchedule from './SideBarSchedule';
 import { getDocumentTypeListAction } from '@services/actions/department';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 
 function NewCreateProFile(props) {
     const {
@@ -1189,6 +1190,7 @@ function NewCreateProFile(props) {
             onClickSave={onSubmit}
             showFotter={false}
             handleSubmit={handleSubmit}
+            paddingX={'0 60px 132px 60px'}
         >
             <LoadingHelper
                 onCloseDialog={handleClose}

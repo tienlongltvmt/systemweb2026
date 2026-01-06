@@ -31,9 +31,10 @@ const useStyles = makeStyles(() => ({
 }));
 
 export default function PopupCreateWorkReport(props) {
-    const { open, onClose, onSubmit } = props;
+    const { open, onClose, onSubmit, defaultValues } = props;
     const userInfo = getUserInfoAruze();
     const classes = useStyles();
+
 
     // Validation schema - dynamic dựa vào loại báo cáo
     const schema = yup.object().shape({
@@ -83,11 +84,10 @@ export default function PopupCreateWorkReport(props) {
             planPeriod: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             employee: null,
         },
@@ -97,52 +97,112 @@ export default function PopupCreateWorkReport(props) {
     const yearPeriodRef = React.useRef(null);
     const [yearPeriodOptions, setYearPeriodOptions] = React.useState([]);
     const hasSetDefaultYear = React.useRef(false);
+    const hasSetDefaultPlan = React.useRef(false);
+    const hasSetDefaultReport = React.useRef(false);
 
     // Watch các giá trị để tạo dependent dropdowns
     const selectedReportType = watch('reportType');
     const selectedYearPeriod = watch('yearPeriod');
     const selectedPlanPeriod = watch('planPeriod');
 
+    // Lọc reportTypes dựa vào is_manager
+    const filteredReportTypes = useMemo(() => {
+        if (!defaultValues) return reportTypes;
+        if (defaultValues.is_manager === false) {
+            return reportTypes.filter(r => r.code === 'personal');
+        }
+        return reportTypes;
+    }, [defaultValues]);
+
     // useEffect để set default value cho Kỳ năm là năm hiện tại
     useEffect(() => {
         if (!open) {
             hasSetDefaultYear.current = false;
+            hasSetDefaultPlan.current = false;
+            hasSetDefaultReport.current = false;
+            hasSetDefaultUnit.current = false;
             setYearPeriodOptions([]);
             return;
         }
-    }, [open]);
+        
+        // Set default report type từ defaultValues
+        if (defaultValues?.is_manager === true) {
+            const departmentType = filteredReportTypes.find(r => r.code === 'department');
+            if (departmentType) {
+                setValue('reportType', departmentType);
+            }
+        } else if (defaultValues?.default_report_type) {
+            const reportType = filteredReportTypes.find(r => r.code === defaultValues.default_report_type);
+            if (reportType) {
+                setValue('reportType', reportType);
+            }
+        }
+    }, [open, defaultValues, filteredReportTypes, setValue]);
 
     // useEffect để reset các field khi kỳ năm thay đổi
     useEffect(() => {
         // Reset kỳ kế hoạch và kỳ báo cáo khi thay đổi kỳ năm
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
+        hasSetDefaultPlan.current = false;
+        hasSetDefaultReport.current = false;
     }, [selectedYearPeriod?.id, setValue]);
+
+    useEffect(() => {
+        setValue('reportPeriod', null);
+        hasSetDefaultReport.current = false;
+    }, [selectedPlanPeriod?.id, setValue]);
+
+    // Ref để theo dõi việc đã set default unit/employee
+    const hasSetDefaultUnit = React.useRef(false);
 
     // useEffect để reset field đơn vị/cá nhân khi thay đổi loại báo cáo
     useEffect(() => {
+        if (!selectedReportType?.code) return;
+        
         if (selectedReportType?.code === 'department') {
-            setValue('unit', {
-                id: userInfo.department_id,
-                value: userInfo.department_id,
-                label: `[${userInfo.department_id}] - ${userInfo.department_name}`,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
-            });
+            if (!hasSetDefaultUnit.current) {
+                setValue('unit', {
+                    id: userInfo.department_id,
+                    value: userInfo.department_id,
+                    label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                    description: userInfo.parent_department?.name || '',
+                    data: userInfo
+                });
+                hasSetDefaultUnit.current = true;
+            }
             setValue('employee', null);
         } else if (selectedReportType?.code === 'personal') {
+            const personalEmail =
+                userInfo.employee_id?.work_email ||
+                userInfo.employee_id?.email ||
+                userInfo.employee_id?.workEmail ||
+                userInfo.employee_id?.mail ||
+                userInfo.work_email ||
+                userInfo.workEmail ||
+                userInfo.mail ||
+                userInfo.email ||
+                '';
+            const personalLabel =
+                userInfo.employee_id?.name && personalEmail
+                    ? `${userInfo.employee_id?.name} (${personalEmail})`
+                    : userInfo.employee_id?.name || '';
+
             setValue('unit', null);
-            setValue('employee', {
-                id: userInfo.employee_id?.id,
-                value: userInfo.employee_id?.id,
-                label: `[${userInfo.employee_id?.code}] - ${userInfo.employee_id?.name}`,
-                data: {
-                    name: userInfo.employee_id?.name,
-                    code: userInfo.employee_id?.code
-                }
-            });
+            if (!hasSetDefaultUnit.current) {
+                setValue('employee', {
+                    id: userInfo.employee_id?.id,
+                    value: userInfo.employee_id?.id,
+                    label: personalLabel,
+                    email: personalEmail,
+                    data: {
+                        name: userInfo.employee_id?.name,
+                        code: userInfo.employee_id?.code,
+                        work_email: personalEmail,
+                    }
+                });
+                hasSetDefaultUnit.current = true;
+            }
         } else {
             setValue('unit', null);
             setValue('employee', null);
@@ -191,11 +251,10 @@ export default function PopupCreateWorkReport(props) {
             planPeriod: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                data: userInfo
             },
             employee: null,
         });
@@ -217,14 +276,14 @@ export default function PopupCreateWorkReport(props) {
             yearly_period_id: Number(yearPeriod.id),
             yearly_period_year: yearPeriod.data?.year,
             monthly_period_id: Number(planPeriod.id),
-            monthly_period_name: planPeriod.label || planPeriod.data?.name,
+            monthly_period_name: planPeriod.data?.description || planPeriod.label || planPeriod.data?.name,
         };
 
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
         if (reportType.code === 'department' && unit) {
             submitData.department_id = Number(unit.id);
-            submitData.department_name = unit.data?.name || unit.label;
-            submitData.department_code = unit.data?.code || unit.code;
+            submitData.department_name = (unit.label || unit.data?.department_name || unit.data?.name || '').replace(/^\[.*?\]\s*-\s*/, '');
+            submitData.department_code = unit.data?.department_code || unit.data?.code;
         }
 
         // Thêm thông tin cá nhân nếu loại báo cáo là "Cá nhân"
@@ -232,6 +291,9 @@ export default function PopupCreateWorkReport(props) {
             submitData.employee_id = Number(employee.id);
             submitData.employee_name = employee.data?.name || employee.label;
             submitData.employee_code = employee.data?.code || employee.code;
+            submitData.department_id =  employee.data?.department_id ?? employee.data?.department_id?.id;
+            submitData.department_code =  employee.data?.department_id?.code ?? userInfo.department_code;
+            submitData.department_name =  employee.data?.department_id?.name ?? userInfo.department_name;
         }
 
         onSubmit && onSubmit(submitData);
@@ -271,7 +333,7 @@ export default function PopupCreateWorkReport(props) {
                     placeholder='Chọn loại báo cáo'
                     require
                     labelMarginBottom={12}
-                    dataOption={reportTypes}
+                    dataOption={filteredReportTypes}
                 />
 
                 {/* Kỳ năm */}
@@ -295,12 +357,12 @@ export default function PopupCreateWorkReport(props) {
                             
                             if (!hasSetDefaultYear.current && convertedData.length > 0) {
                                 const currentYear = new Date().getFullYear();
+                                // Tìm kỳ năm có code chính xác bằng năm hiện tại (ví dụ: "2025")
                                 const currentYearOption = convertedData.find(
-                                    (item) => item.data?.year === currentYear
+                                    (item) => item.data?.year === currentYear && item.data?.code === String(currentYear)
                                 );
                                 
                                 if (currentYearOption) {
-                                    // Dùng setTimeout để đảm bảo set value sau khi component đã render
                                     setTimeout(() => {
                                         setValue('yearPeriod', currentYearOption);
                                         hasSetDefaultYear.current = true;
@@ -338,7 +400,22 @@ export default function PopupCreateWorkReport(props) {
                         method: 'get_list',
                         transformData: (response) => {
                             const records = response?.data?.result?.DATA.records || [];
-                            return convertPlanningPeriod(records);
+                            const convertedData = convertPlanningPeriod(records);
+                            
+                            // Set default từ defaultValues chỉ khi chưa set
+                            if (!hasSetDefaultPlan.current && defaultValues?.default_monthly_period?.id && convertedData.length > 0) {
+                                const defaultOption = convertedData.find(
+                                    (item) => item.id === defaultValues.default_monthly_period.id
+                                );
+                                if (defaultOption) {
+                                    setTimeout(() => {
+                                        setValue('planPeriod', defaultOption);
+                                        hasSetDefaultPlan.current = true;
+                                    }, 0);
+                                }
+                            }
+                            
+                            return convertedData;
                         },
                         buildParams: buildPlanParams,
                         errorMessage: 'Đã có lỗi khi lấy danh sách kỳ kế hoạch',
@@ -361,7 +438,22 @@ export default function PopupCreateWorkReport(props) {
                         method: 'get_list',
                         transformData: (response) => {
                             const records = response?.data?.result?.DATA?.records || [];
-                            return convertReportPeriod(records);
+                            const convertedData = convertReportPeriod(records);
+                            
+                            // Set default từ defaultValues chỉ khi chưa set
+                            if (!hasSetDefaultReport.current && defaultValues?.default_report_period?.id && convertedData.length > 0) {
+                                const defaultOption = convertedData.find(
+                                    (item) => item.id === defaultValues.default_report_period.id
+                                );
+                                if (defaultOption) {
+                                    setTimeout(() => {
+                                        setValue('reportPeriod', defaultOption);
+                                        hasSetDefaultReport.current = true;
+                                    }, 0);
+                                }
+                            }
+                            
+                            return convertedData;
                         },
                         buildParams: buildReportParams,
                         errorMessage: 'Đã có lỗi khi lấy danh sách kỳ báo cáo',
@@ -387,13 +479,7 @@ export default function PopupCreateWorkReport(props) {
                             transformData: (response) => {
                                 const { data = {} } = response;
                                 const dataDepartment = data?.result?.DATA?.records || [];
-                                // Chỉ hiển thị [code] - name, không hiển thị parent department
-                                return dataDepartment.map((item) => ({
-                                    id: item.id,
-                                    value: item.id,
-                                    label: `[${item.code}] - ${item.name}`,
-                                    data: item,
-                                }));
+                                return convertDataListDescription(dataDepartment);
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,
@@ -422,7 +508,18 @@ export default function PopupCreateWorkReport(props) {
                             method: 'get_list',
                             transformData: (response) => {
                                 const records = response?.data?.result?.DATA?.records || [];
-                                return convertEmployeeList(records);
+                                return records.map((item) => {
+                                    const email = item.work_email || item.email || '';
+                                    const label =
+                                        item.name && email ? `${item.name} (${email})` : item.name || '';
+                                    return {
+                                        id: item.id,
+                                        value: item.id,
+                                        label,
+                                        email,
+                                        data: item,
+                                    };
+                                });
                             },
                             buildParams: (page, limit, search) => ({
                                 limit,

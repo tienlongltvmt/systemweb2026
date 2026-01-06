@@ -672,7 +672,7 @@ class RequestRequest(models.Model):
 
         """
 
-        default_domain = [('status', '!=', 'flag_cancel')]
+        # default_domain = [('status', '!=', 'flag_cancel')]
         if not filter_conditions:
             filter_conditions = {}
         if not filter_statistic:
@@ -681,7 +681,7 @@ class RequestRequest(models.Model):
         self._validate_params_for_list(filter_conditions)
 
         domain = self._prepare_domain_for_list_request(filter_conditions=filter_conditions)
-        domain = expression.AND([default_domain, domain])
+        # domain = expression.AND([default_domain, domain])
         keyword = filter_conditions.get('keyword', False)
         if keyword and keyword.strip() != '':
             keyword = keyword.strip()
@@ -3957,10 +3957,25 @@ class RequestRequest(models.Model):
                 or task.status == "save_request_request" or task.status == "started"
                 or task.status == "waiting_done"  or task.status == "flag_active").mapped('personal_responsible_id').ids
         receiver_ids.append(search_request.root_request_id.mapped('personal_responsible_id').id)
+        if search_request.user_id:
+            receiver_ids.append(search_request.user_id.id)
+
+        if hasattr(search_request, 's_user_id') and search_request.s_user_id:
+            receiver_ids.append(search_request.s_user_id.id)
+        if hasattr(search_request, 'created_by_id') and search_request.created_by_id:
+            receiver_ids.append(search_request.created_by_id.id)
+        if search_request.create_uid:
+            receiver_ids.append(search_request.create_uid.id)
+            # [THÊM MỚI] Thêm Followers (Người theo dõi)
+        if search_request.message_partner_ids:
+            follower_users = self.env['res.users'].search(
+                [('partner_id', 'in', search_request.message_partner_ids.ids)])
+            receiver_ids.extend(follower_users.ids)
+
         # Remove duplicates
         receiver_ids = list(set(receiver_ids))
-        if self.env.user.id in receiver_ids:
-            receiver_ids.remove(self.env.user.id)
+        # if self.env.user.id in receiver_ids:
+        #     receiver_ids.remove(self.env.user.id)
         self.env['bas.push.noti'].action_push_noti(action_type=bas_type,
                                                    res_id=search_request.root_request_id.id,
                                                    user_ids=receiver_ids)

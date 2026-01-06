@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box } from '@material-ui/core';
 
 import { yupResolver } from '@hookform/resolvers/yup/dist/yup.js';
@@ -15,10 +15,13 @@ import {
     convertDataListDescriptionYear
 } from '@constants/shared';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
+import DialogRequestAssign from '@newCommon/DialogRequestAssign';
+import { getYearlyPeriodListTargetApi } from '@services/apis/targetListApi';
 
 export default function PopupSelectYear(props) {
     const { open, onClose, onOpenConfirm, onSubmit } = props;
     const userInfo = getUserInfoAruze();
+    const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Validation schema
     const schema = yup.object().shape({
@@ -28,7 +31,7 @@ export default function PopupSelectYear(props) {
         unit: yup.mixed().nullable().test('required', 'Vui lòng chọn đơn vị', (value) => {
             return value !== null && value !== undefined;
         }),
-        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm CNNV', (value) => {
+        service_id: yup.mixed().nullable().test('required', 'Vui lòng chọn nhóm chức năng', (value) => {
             // Hỗ trợ cả single và multi select
             if (Array.isArray(value)) {
                 return value.length > 0;
@@ -52,15 +55,46 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
+                data: userInfo
             } : null,
             service_id: null
         },
     });
+
+    // Lấy default department code từ API khi component mount
+    useEffect(() => {
+        const fetchDefaultDepartmentCode = async () => {
+            try {
+                const response = await getYearlyPeriodListTargetApi({
+                    login: userInfo.login,
+                    params: {
+                        limit: 1,
+                        page: 1,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                });
+                
+                const defaultUnit = response?.data?.result?.DATA?.defaults?.default_unit;
+                if (defaultUnit?.code) {
+                    setDefaultDepartmentCode(defaultUnit.code);
+                }
+            } catch (error) {
+                console.error('Error fetching default department code:', error);
+            }
+        };
+
+        if (userInfo?.login) {
+            fetchDefaultDepartmentCode();
+        }
+    }, [userInfo?.login]);
 
     // Hàm đóng dialog
     const handleCloseDialog = () => {
@@ -69,11 +103,12 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: userInfo?.department_org_level === 3 ? {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
+                data: userInfo
             } : null,
             service_id: null
         });
@@ -82,12 +117,8 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
-
         const { term, unit, service_id } = data;
 
-        // service_id có thể là mảng (multi select) hoặc object (single select)
-        console.log('[PopupSelectYear] handleCreate - service_id from form:', service_id);
-        
         let serviceIds = [];
         if (Array.isArray(service_id)) {
             // Multi select: [{id: 1, label: 'A'}, {id: 2, label: 'B'}]
@@ -97,13 +128,11 @@ export default function PopupSelectYear(props) {
             serviceIds = [Number(service_id.id)];
         }
         
-        console.log('[PopupSelectYear] handleCreate - serviceIds parsed:', serviceIds);
-
         // Truyền đầy đủ thông tin về component cha để generate code/name/version
         onSubmit && onSubmit({
             department_id: Number(unit.id),
-            department_name: unit.data?.name || unit.label || unit.name,
-            department_code: unit.data?.code || unit.code || 'CNTT',
+            department_name: unit.name || unit.data?.name,
+            department_code: unit.data?.code || unit.code || defaultDepartmentCode,
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
             yearly_period_description: term.label || term.data?.description, // Thêm description
@@ -117,7 +146,7 @@ export default function PopupSelectYear(props) {
 
 
     return (
-        <CommonDialog
+        <DialogRequestAssign
             open={open}
             onClose={handleCloseDialog}
             nameDialog='Thông tin khai báo'
@@ -213,8 +242,8 @@ export default function PopupSelectYear(props) {
                     id="service_id"
                     error={errors?.service_id || ''}
                     control={control}
-                    label='Nhóm CNNV'
-                    placeholder='Chọn nhóm CNNV'
+                    label='Nhóm chức năng'
+                    placeholder='Chọn nhóm chức năng'
                     labelMarginBottom={12}
                     isMulti={true}
                     // menuPortalTarget={document.body}
@@ -235,10 +264,10 @@ export default function PopupSelectYear(props) {
                             department_id: userInfo?.department_id,
                             ...(search ? { key_word: search, keyword: search } : {}),
                         }),
-                        errorMessage: 'Đã có lỗi khi lấy danh sách nhóm CNNV'
+                        errorMessage: 'Đã có lỗi khi lấy danh sách nhóm chức năng'
                     }}
                 />
             </Box>
-        </CommonDialog>
+        </DialogRequestAssign>
     );
 }

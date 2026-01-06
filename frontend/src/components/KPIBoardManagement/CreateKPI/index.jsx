@@ -13,6 +13,7 @@ import './index.scss';
 
 // api
 import { getListKpiApi, createAssignApi, getDetailAssignApi, updateAssignApi, createRequestApi } from "@services/apis/kpiListApi";
+import PopupPlanUpgrade from './PopupPlanUpgrade';
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { LoadingHelper } from '@helpers/index';
@@ -54,6 +55,8 @@ export default function CreateKPI() {
     const [versionCode, setVersionCode] = useState('');
     const [orgName, setOrgName] = useState('');
     const [yearly, setYearly] = useState('');
+    const [yearlyCode, setYearlyCode] = useState('');
+    const [objectiveVersion, setObjectiveVersion] = useState('');
     const [oldVersionCode, setOldVersionCode] = useState('');
     const [requestName, setRequestName] = useState('');
     const [requestId, setRequestId] = useState(null);
@@ -62,6 +65,7 @@ export default function CreateKPI() {
     const [createdAssignId, setCreatedAssignId] = useState(null);
 
     const [isOverview, setIsOverview] = useState(false);
+    const [showPlanUpgradeDialog, setShowPlanUpgradeDialog] = useState(false);
 
     // Lấy danh sách tất cả KPI IDs đã được kéo sang (trong kpi_data)
     const getUsedKpiIds = () => {
@@ -114,7 +118,7 @@ export default function CreateKPI() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu (KPI)', path: PATH_ROUTE.kpiBoardManagement },
+                { label: 'Giao chỉ tiêu (KPI)', path: PATH_ROUTE.kpiBoardManagement },
                 { label: breadcrumbLabel },
             ])
         );
@@ -193,11 +197,7 @@ export default function CreateKPI() {
                     const data = result?.DATA || {};
                     const items = Array.isArray(data?.items) ? data.items : [];
                     setObjectivesData(items);
-                    const seq = data?.monthly_period_id?.sequence;
-                    const yearCode = data?.yearly_period_id?.code;
-                    if (seq && yearCode) {
-                        setPlanningPeriod(`${String(seq).padStart(2, '0')}/${yearCode}`);
-                    }
+                    setPlanningPeriod(data?.monthly_period_id?.description);
                     const ver = data?.version;
                     if (ver) setVersionCode(ver);
                     // Lấy version của old_version_id để hiển thị trong "Phiên bản đã sao chép"
@@ -207,6 +207,8 @@ export default function CreateKPI() {
                     // Chỉ set yearly từ API khi có assignId (không phải case CREATE)
                     // Vì ở case CREATE, yearly đã được set từ termData.description ở useEffect location.state
                     setYearly(data?.yearly_period_id?.description);
+                    setYearlyCode(data?.yearly_period_id?.code);
+                    setObjectiveVersion(data?.kpi_objective_main_id?.version);
                     setRequestName(data?.request_id?.name)
                     setRequestId(data?.request_id?.id)
                     const state = data?.state;
@@ -312,6 +314,7 @@ export default function CreateKPI() {
             // Nếu là case CREATE, lấy yearly từ termData.description
             if (stateComponentType === COMPONENT_TYPE.CREATE && stateTermData?.description) {
                 setYearly(stateTermData.description);
+                setYearlyCode(stateTermData?.code);
             }
         }
         if (statePlanningPeriodData) {
@@ -439,7 +442,7 @@ export default function CreateKPI() {
             }
             
             if (periodText) {
-                return `Bảng giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
+                return `Giao chỉ tiêu (KPI) ${departmentName} ${periodText}`;
             }
         }
         return '';
@@ -453,10 +456,10 @@ export default function CreateKPI() {
         if (componentType === 'CREATE' && departmentCode && termData && planningPeriodData) {
             // Lấy kỳ năm từ termData
             const termYear = termData?.year || termData?.code || '';
-            // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
-            const planningPeriodId = planningPeriodData?.id || '';
-            const planningSequenceFormatted = planningPeriodId 
-                ? String(planningPeriodId).slice(-2).padStart(2, '0') 
+            // Lấy kỳ kế hoạch từ code (2 ký tự cuối)
+            const planningPeriodCode = planningPeriodData?.code || '';
+            const planningSequenceFormatted = planningPeriodCode
+                ? String(planningPeriodCode).slice(-2).padStart(2, '0')
                 : '';
             
             if (termYear && planningSequenceFormatted) {
@@ -626,6 +629,23 @@ export default function CreateKPI() {
             }
             
             try {
+                // Kiểm tra trạng thái kế hoạch trước khi trình hiệu lực
+                const detailRes = await getDetailAssignApi({
+                    login: userInfo?.login,
+                    id: Number(assignId),
+                });
+                const detailResult = detailRes?.data?.result;
+                
+                if (detailResult?.RESULT === 'SUCCESS') {
+                    const planState = detailResult?.DATA?.kpi_plan_id?.state;
+                    if (planState === 'inactive') {
+                        setShowPlanUpgradeDialog(true);
+                        setIsLoading(false);
+                        return;
+                    }
+                }
+                
+                // Tiếp tục trình hiệu lực nếu kế hoạch còn hiệu lực
                 const requestRes = await createRequestApi({
                     login: userInfo?.login,
                     id: Number(assignId)
@@ -739,7 +759,7 @@ export default function CreateKPI() {
                 if (createdAssignId) {
                     assignIdForRequest = Number(createdAssignId);
                 } else {
-                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3), 
+                    // Bước 1: Ở trạng thái CREATE (từ handleSubmitSelectYear case 3),
                     // bắt buộc phải lưu nháp (tạo assign) trước để có assign_id
                     const payload = {
                         code: code,
@@ -772,7 +792,7 @@ export default function CreateKPI() {
                     }
                 }
             } else if (isEdit) {
-                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước 
+                // Bước 1: Ở trạng thái EDIT, cũng phải lưu nháp (update) trước
                 // để lưu các thay đổi (weight, target, value) trước khi trình hiệu lực
                 const payload = { items };
 
@@ -796,7 +816,7 @@ export default function CreateKPI() {
                     return;
                 }
             }
-            
+
             // Bước 2: Gọi API trình hiệu lực với assign_id
             if (assignIdForRequest) {
                 const requestRes = await createRequestApi({
@@ -835,6 +855,39 @@ export default function CreateKPI() {
             }
         }
         setIsOverview(true);
+    }
+
+    /* Xử lý xác nhận trình hiệu lực khi kế hoạch đã nâng cấp */
+    const handleConfirmPlanUpgrade = async () => {
+        setShowPlanUpgradeDialog(false);
+        setIsLoading(true);
+        
+        try {
+            const idToSubmit = assignId || createdAssignId;
+            if (!idToSubmit) {
+                toastFail('Không tìm thấy ID bảng giao để trình hiệu lực');
+                return;
+            }
+            
+            const requestRes = await createRequestApi({
+                login: userInfo?.login,
+                id: Number(idToSubmit)
+            });
+            
+            const requestResult = requestRes?.data?.result;
+            
+            if (requestResult?.RESULT === 'SUCCESS') {
+                history.push(`${PATH_ROUTE.detailRequestNew}/${requestResult?.DATA}`);
+            } else {
+                const errorMessage = requestResult?.MESSAGE || 'Đã có lỗi khi trình hiệu lực';
+                toastFail(errorMessage);
+            }
+        } catch (error) {
+            console.error('[CreateKPI] handleConfirmPlanUpgrade error:', error);
+            toastFail('Đã có lỗi khi trình hiệu lực!');
+        } finally {
+            setIsLoading(false);
+        }
     }
 
     // Filter KPI list để ẩn những KPI đã được kéo sang (nhưng vẫn hiển thị group để có thể drop vào)
@@ -912,6 +965,18 @@ export default function CreateKPI() {
             const { source, kpi, monthItemId } = payload;
 
             if (source === 'month-item') {
+                const removeId = kpi.id ?? kpi?.kpi_id?.id;
+
+                // Xóa giá trị trong form trước
+                if (zoneLeftRef?.current && removeId) {
+                    const formValues = zoneLeftRef.current.getFormValues();
+                    // Lọc ra các KPI còn lại (không bao gồm KPI đang bị xóa)
+                    const remainingKpis = formValues.filter(
+                        item => item.kpi_id !== removeId
+                    );
+                    // Reset form với dữ liệu mới
+                    // Điều này sẽ trigger useWatch và cập nhật kpiDataValues
+                }
                 // Xóa KPI khỏi month item - KPI sẽ tự động xuất hiện lại ở ZoneRight khi filter
                 setObjectivesData((prev) => {
                     const newTreeData = prev.map((category) => {
@@ -919,7 +984,6 @@ export default function CreateKPI() {
                         const updatedMonthItems = monthItems.map((monthItem) => {
                             if (monthItem.id === monthItemId) {
                                 const kpiDataList = monthItem.kpi_data || [];
-                                const removeId = kpi.id ?? kpi?.kpi_id?.id;
                                 return {
                                     ...monthItem,
                                     kpi_data: kpiDataList.filter((k) => (k.id ?? k?.kpi_id?.id) !== removeId),
@@ -935,6 +999,10 @@ export default function CreateKPI() {
                     });
                     return newTreeData;
                 });
+                // Reload KPI list để cập nhật danh sách và trigger re-render
+                if (userInfo?.login) {
+                    loadKpiList(searchText);
+                }
             }
         } catch (error) {
             console.error('Error handling drop:', error);
@@ -958,6 +1026,8 @@ export default function CreateKPI() {
                     orgName={orgName}
                     termData={termData}
                     yearly={yearly}
+                    yearlyCode={yearlyCode}
+                    objectiveVersion={objectiveVersion}
                     planningPeriodData={planningPeriodData}
                 />
                 <Box className='wrap-rounded rounded'>
@@ -1022,6 +1092,12 @@ export default function CreateKPI() {
                 open={isOverview} 
                 onClose={handleCloseOverview}
                 objectivesData={objectivesData}
+            />
+            
+            <PopupPlanUpgrade
+                open={showPlanUpgradeDialog}
+                onClose={() => setShowPlanUpgradeDialog(false)}
+                onConfirm={handleConfirmPlanUpgrade}
             />
         </MainLayout>
     );

@@ -3,6 +3,7 @@ import { Box, Typography, TextField } from '@material-ui/core';
 import Checkbox from '@newCommon/Checkbox';
 import CustomizedGroupTable from '@commons/CustomizedGroupTable';
 import MainLayout from '@commons/MainLayout';
+import WorkListPopup from '../PopupWorkReportList/WorkListPopup';
 import './index.scss';
 
 const generateClamp = (value) => {
@@ -20,16 +21,21 @@ const DepartmentPerformanceReport = ({
     onKpiDataChange,
     onCancel,
     onSaveDraft,
+    onEdit,
     onSubmit,
     onApprove,
     onDeny,
     onCancelReport,
+    onDelete,
     loading = false,
     isFromDetail = false,
     isNewVersion = false,
-    reportState = null
+    reportState = null,
+    reportWorkData = null
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
+    const [popupOpen, setPopupOpen] = useState(false);
+    const [popupWorkData, setPopupWorkData] = useState([]);
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
     const QUALITATIVE = 'qualitative';
@@ -344,7 +350,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.weight}%</Typography>;
+                if (isParent) return null;
+                if (row.weight === null || row.weight === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.weight);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         // {
@@ -366,7 +382,23 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.value !== null ? row.value : ''}</Typography>;
+                if (isParent) return null;
+                
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+                if (kpiType === QUALITATIVE) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                
+                if (row.value === null || row.value === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.value);
+                const rounded = Math.round(num * 100000) / 100000;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
+                    </Typography>
+                );
             }
         },
         {
@@ -388,7 +420,17 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.progress !== null ? `${row.progress}%` : ''}</Typography>;
+                if (isParent) return null;
+                if (row.progress === null || row.progress === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                const num = Number(row.progress);
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                    </Typography>
+                );
             }
         },
         {
@@ -430,9 +472,17 @@ const DepartmentPerformanceReport = ({
                     );
                 }
 
+                const formatActualValue = (val) => {
+                    if (val === null || val === undefined || val === '') return '';
+                    const num = Number(val);
+                    if (isNaN(num)) return val;
+                    const rounded = Math.round(num * 100000) / 100000;
+                    return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(5);
+                };
+
                 return (
                     <TextField
-                        value={row.actualValue}
+                        value={formatActualValue(row.actualValue)}
                         onChange={(e) => {
                             if (!isFromDetail) {
                                 handleInputChange(groupId, row.id, 'actualValue', e.target.value);
@@ -466,10 +516,16 @@ const DepartmentPerformanceReport = ({
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
-                if (row.completionRate === null || row.completionRate === undefined) return <Typography style={{ fontSize: 14 }}></Typography>;
+                if (row.completionRate === null || row.completionRate === undefined) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
                 const num = Number(row.completionRate);
-                const truncated = Math.floor(num * 100) / 100;
-                return <Typography style={{ fontSize: 14 }}>{truncated % 1 === 0 ? truncated : truncated.toFixed(2)}</Typography>;
+                const rounded = Math.round(num * 100) / 100;
+                return (
+                    <Typography style={{ fontSize: 14 }}>
+                        {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                    </Typography>
+                );
             }
         },
         {
@@ -528,6 +584,34 @@ const DepartmentPerformanceReport = ({
         children: group.items
     }));
 
+    const handleRowClick = (row) => {
+        if (reportWorkData) {
+            const workData = [];
+            Object.values(reportWorkData).forEach(section => {
+                if (Array.isArray(section)) {
+                    section.forEach(milestone => {
+                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                            milestone.tasks.forEach(task => {
+                                workData.push({
+                                    name: task.code,
+                                    assignee: task.assignee,
+                                    deadline: task.deadline,
+                                    progress: task.progress,
+                                    request_name: task.name,
+                                    requestId: task.requestId || task.id
+                                });
+                            });
+                        }
+                    });
+                }
+            });
+            
+            console.log('Work data:', workData);
+            setPopupWorkData(workData);
+            setPopupOpen(true);
+        }
+    };
+
     const content = (
         <Box className="department-performance-report">
             <CustomizedGroupTable
@@ -537,6 +621,7 @@ const DepartmentPerformanceReport = ({
                     hideExpandIcon={true}
                     childrenColumns={columns}
                     disableResize={true}
+                    handleClickRow={handleRowClick}
                     styleScrollX={{
                         overflowX: 'auto',
                         overflowY: 'auto'
@@ -569,12 +654,29 @@ const DepartmentPerformanceReport = ({
                                 Đóng
                             </Box>
                         )}
-                        {(!isFromDetail || reportState === 'draft') && onSaveDraft && (
+                        {!isFromDetail && onSaveDraft && (
                             <Box
                                 className={`btn-draft ${loading ? 'disabled' : ''}`}
                                 onClick={loading ? null : onSaveDraft}
                             >
                                 Lưu nháp
+                            </Box>
+                        )}
+                        {(isFromDetail && reportState === 'draft') && onEdit && (
+                            <Box
+                                className={`btn-edit ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onEdit}
+                                style={{
+                                    padding: '8px 28px',
+                                    borderRadius: '50px',
+                                    border: '1px solid #005FAF',
+                                    cursor: loading ? 'not-allowed' : 'pointer',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                    color: '#005FAF',
+                                }}
+                            >
+                                Chỉnh sửa
                             </Box>
                         )}
                         {isFromDetail && reportState !== 'draft' && onCancelReport && (
@@ -591,6 +693,23 @@ const DepartmentPerformanceReport = ({
                                 onClick={loading ? null : onSubmit}
                             >
                                 Gửi duyệt
+                            </Box>
+                        )}
+                        {(isFromDetail && reportState === 'draft') && onDelete && (
+                            <Box
+                                className={`btn-delete ${loading ? 'disabled' : ''}`}
+                                onClick={loading ? null : onDelete}
+                                style={{
+                                    padding: '8px 16px',
+                                    borderRadius: '50px',
+                                    border: '1px solid #EE0000',
+                                    cursor: loading ? 'not-allowed' : 'pointer',
+                                    fontSize: '16px',
+                                    fontWeight: '600',
+                                    color: '#EE0000',
+                                }}
+                            >
+                                Xoá
                             </Box>
                         )}
                         {isFromDetail && onDeny && (
@@ -615,7 +734,16 @@ const DepartmentPerformanceReport = ({
         </Box>
     );
 
-    return isEmbedded ? content : (
+    return isEmbedded ? (
+        <>
+            {content}
+            <WorkListPopup 
+                open={popupOpen} 
+                onClose={() => setPopupOpen(false)} 
+                workData={popupWorkData} 
+            />
+        </>
+    ) : (
         <MainLayout showFooter={true}>
             <Box className="department-performance-report">
                 <Box className="report-header">

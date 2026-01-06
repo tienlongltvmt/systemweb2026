@@ -84,20 +84,44 @@ const TableTargetAllocation = forwardRef(
             return listKPI;
         }
         const searchTerm = searchKPI.toLowerCase().trim();
-        return listKPI.filter((group) => {
-            // Tìm theo tên mục tiêu
-            const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
-            if (objectiveName.includes(searchTerm)) {
-                return true;
-            }
-            // Tìm theo tên chỉ tiêu KPI
-            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-            return kpiAssignData.some((item) => {
-                const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
-                return kpiName.includes(searchTerm);
-            });
-        });
+        return listKPI
+            .map((group) => {
+                const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
+                const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                
+                // Nếu tên mục tiêu khớp, giữ nguyên toàn bộ group
+                if (objectiveName.includes(searchTerm)) {
+                    return group;
+                }
+                
+                // Nếu không, filter các KPI con
+                const filteredKPIs = kpiAssignData.filter((item) => {
+                    const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
+                    return kpiName.includes(searchTerm);
+                });
+                
+                // Nếu có KPI con khớp, trả về group với KPI đã filter
+                if (filteredKPIs.length > 0) {
+                    return {
+                        ...group,
+                        kpi_assign_data: filteredKPIs
+                    };
+                }
+                
+                return null;
+            })
+            .filter(Boolean);
     }, [listKPI, searchKPI]);
+
+    // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Tổng giá trị")
+    const shouldShowTotalValueColumn = React.useMemo(() => {
+        return filteredListKPI?.some((group) => {
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+            return kpiAssignData.some(
+                (item) => item?.kpi_id?.kpi_type !== 'qualitative'
+            );
+        });
+    }, [filteredListKPI]);
 
     // Filter employees dựa trên search term
     const filteredEmployees = React.useMemo(() => {
@@ -184,7 +208,7 @@ const TableTargetAllocation = forwardRef(
             employeeRoleMap.set(empId, {
                 job_standard: jobStandard != null && jobStandard !== '' 
                     ? Number(jobStandard) 
-                    : (isManager ? 0 : 80),
+                    : 0,
                 is_manager_kpi: isManager,
                 is_employee_kpi: isEmployee,
             });
@@ -437,10 +461,8 @@ const TableTargetAllocation = forwardRef(
                 setValue(roleFieldName, 'employee');
             }
             
-            // Set job_standard
-            if (roleInfo.job_standard != null) {
-                setValue(jobNormFieldName, roleInfo.job_standard);
-            }
+            // Set job_standard (bao gồm cả giá trị 0 và null)
+            setValue(jobNormFieldName, roleInfo.job_standard ?? '');
         });
     };
 
@@ -479,6 +501,9 @@ const TableTargetAllocation = forwardRef(
                 };
 
                 const targetValueNum = parseValue(targetValue);
+                const kpiType = item?.kpi_id?.kpi_type;
+                const isQualitative = kpiType === 'qualitative';
+                const isZeroValue = targetValueNum === 0;
 
                 // Tính tổng giá trị giao từ các input
                 let totalAssigned = 0;
@@ -496,15 +521,16 @@ const TableTargetAllocation = forwardRef(
                     const assignAmount = allFormValues[fieldName];
                     const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
 
-                    if (targetValueNum === 0) {
-                        // Nếu giá trị = 0, hiển thị checkbox (true/false)
+                    // Nếu giá trị = 0 hoặc là qualitative KPI, hiển thị checkbox (true/false)
+                    if (isZeroValue || isQualitative) {
+                        // Nếu giá trị = 0 hoặc qualitative, hiển thị checkbox (true/false)
                         rowData[`emp_${empId}`] = isKpiAssigned;
                         // Tính tổng số checkbox được checked (không bao gồm disabled fields)
                         if (isKpiAssigned && !isDisabledField) {
                             totalAssigned += 1;
                         }
                     } else {
-                        // Nếu giá trị > 0, hiển thị số lượng giao
+                        // Nếu giá trị > 0 và không phải qualitative, hiển thị số lượng giao
                         const numericAmount = 
                         assignAmount != null && assignAmount !== '' && !Number.isNaN(Number(assignAmount))
                             ? Number(assignAmount)
@@ -518,7 +544,12 @@ const TableTargetAllocation = forwardRef(
                 });
 
                 // Lấy tổng giá trị đã giao (totalAssigned) để hiển thị trong cột "Tổng giá trị"
-                rowData.total = totalAssigned;
+                // Nếu là qualitative hoặc zero value và không có checkbox nào được tích, để trống
+                if ((isZeroValue || isQualitative) && totalAssigned === 0) {
+                    rowData.total = '';
+                } else {
+                    rowData.total = totalAssigned;
+                }
                 // Lưu targetValue để tính warning trong PopupOverview
                 rowData.targetValue = targetValue;
                 // Lưu kpi_type để xác định logic warning
@@ -566,11 +597,11 @@ const TableTargetAllocation = forwardRef(
             const jobNormFieldName = `job_norm_${empId}`;
             const jobNormValue = allFormValues[jobNormFieldName];
             
-            // Hiển thị giá trị định mức, nếu không có thì để trống
+            // Hiển thị giá trị định mức, nếu không có thì hiển thị 0
             jobNormRowData[`emp_${empId}`] = 
                 jobNormValue != null && jobNormValue !== '' && jobNormValue !== undefined
                     ? Number(jobNormValue)
-                    : '';
+                    : 0;
         });
 
         rows.push(jobNormRowData);
@@ -947,6 +978,7 @@ const TableTargetAllocation = forwardRef(
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
+                                {shouldShowTotalValueColumn && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -956,6 +988,7 @@ const TableTargetAllocation = forwardRef(
                                         Tổng giá trị
                                     </TypographySystem>
                                 </TableCell>
+                                )}
                             </TableRow>
                         </TableHead>
 
@@ -1110,6 +1143,7 @@ const TableTargetAllocation = forwardRef(
 
                                                         {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' ? (
                                                             <Box
                                                                 display='flex'
                                                                 alignItems='center'
@@ -1188,6 +1222,7 @@ const TableTargetAllocation = forwardRef(
                                                                     </Box>
                                                                 )}
                                                             </Box>
+                                                            ) : null}
                                                         </TableCell>
                                                     </TableRow>
                                                 );

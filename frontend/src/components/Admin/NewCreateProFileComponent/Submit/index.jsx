@@ -184,6 +184,12 @@ const Submit = (props) => {
         }
     }, [statusPerson]);
 
+    // Theo dõi sự thay đổi của checkTypeNotWF và isTrueWL để set shouldHideDeadline
+    useEffect(() => {
+        // Set shouldHideDeadline khi checkTypeNotWF && !isTrueWL
+        setValue('shouldHideDeadline', checkTypeNotWF && !isTrueWL);
+    }, [checkTypeNotWF, isTrueWL]);
+
     const handleSetValueDetail = (dataSource) => {
         const impactId = dataSource?.default_impact.find((val) => val.active === true).code;
         const urgencyId = dataSource?.default_urgency.find((val) => val.active === true).code;
@@ -222,7 +228,11 @@ const Submit = (props) => {
     }, []);
 
     const isRequirePOCode = useMemo(() => {
-        return !isLoadingPOCode && Array.isArray(topicsWithPOCode) && topicsWithPOCode.includes(selectedTopic?.data?.code);
+        return (
+            !isLoadingPOCode &&
+            Array.isArray(topicsWithPOCode) &&
+            topicsWithPOCode.includes(selectedTopic?.data?.code)
+        );
     }, [selectedTopic, topicsWithPOCode, isLoadingPOCode]);
 
     const handleUrgency = (index, item) => {
@@ -289,6 +299,8 @@ const Submit = (props) => {
                 if (res.status === 200 && result.RESULT === 'SUCCESS') {
                     setIsTrueWL && setIsTrueWL(DATA);
                     setValue('isNotWorkflow', !DATA);
+                    // Set shouldHideDeadline khi checkTypeNotWF && !isTrueWL (tức là checkTypeNotWF && !DATA)
+                    setValue('shouldHideDeadline', checkTypeNotWF && !DATA);
                     if (DATA) {
                         setValue('user_id', null);
                         setValue('department_id', null);
@@ -301,6 +313,8 @@ const Submit = (props) => {
             !checkTypeNotWF && setValue('isNotWorkflow', false);
 
             setValue('isNotWorkflow', false);
+            // Set shouldHideDeadline khi checkTypeNotWF && !isTrueWL (tức là checkTypeNotWF && false)
+            setValue('shouldHideDeadline', checkTypeNotWF && false);
             setValue('user_id', null);
             // load data department_id
             // setValue('department_id', null);
@@ -676,32 +690,34 @@ const Submit = (props) => {
                                     />
                                 </Box>
                             </Grid>
-                            <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
-                                <Box className={classes.boxSelectDateLine}>
-                                    <DatePickerHelper
-                                        id='deadline_date'
-                                        require
-                                        requireSignal
-                                        isNoLabel={false}
-                                        placeholder={t('chon_dead_line_yeu_cau')}
-                                        isTitleNotMarginBot={true}
-                                        title={t('dead_line_yeu_cau')}
-                                        control={control}
-                                        // handleChangeDate={(e) =>handleChangeDeadline(e)}
-                                        name='deadline_date'
-                                        error={_.get(errors, 'deadline_date', '')}
-                                        selectTimeStamp={true}
-                                        defaultValue={getValues().deadline_date}
-                                        minDate={new Date()}
-                                        isShowIcon={true}
-                                        styleTitle={{ marginBottom: 12 }}
-                                        textFieldStyle={{
-                                            minHeight: 40,
-                                            padding: '7px 0 7px 15px',
-                                        }}
-                                    />
-                                </Box>
-                            </Grid>
+                            {!(checkTypeNotWF && !isTrueWL) && (
+                                <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
+                                    <Box className={classes.boxSelectDateLine}>
+                                        <DatePickerHelper
+                                            id='deadline_date'
+                                            require
+                                            requireSignal
+                                            isNoLabel={false}
+                                            placeholder={t('chon_dead_line_yeu_cau')}
+                                            isTitleNotMarginBot={true}
+                                            title={t('dead_line_yeu_cau')}
+                                            control={control}
+                                            // handleChangeDate={(e) =>handleChangeDeadline(e)}
+                                            name='deadline_date'
+                                            error={_.get(errors, 'deadline_date', '')}
+                                            selectTimeStamp={true}
+                                            defaultValue={getValues().deadline_date}
+                                            minDate={new Date()}
+                                            isShowIcon={true}
+                                            styleTitle={{ marginBottom: 12 }}
+                                            textFieldStyle={{
+                                                minHeight: 40,
+                                                padding: '7px 0 7px 15px',
+                                            }}
+                                        />
+                                    </Box>
+                                </Grid>
+                            )}
                         </>
                     )}
                     {isRequirePOCode && (

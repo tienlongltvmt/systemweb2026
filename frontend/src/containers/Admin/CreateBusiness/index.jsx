@@ -83,6 +83,7 @@ function CreateBusiness(props) {
     const [dataSubTask, setDataSubTask] = React.useState([]);
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [label, setLabel] = React.useState('');
+    const saveTemplateCallbackRef = React.useRef(null); // Lưu callback để gọi sau khi save_template xong
     const [isLoading, setIsLoading] = React.useState(false);
     const [listAttribute, setListAttribute] = React.useState([]);
     const [attrId, setAttrId] = React.useState([]);
@@ -246,7 +247,8 @@ function CreateBusiness(props) {
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
             if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
-              paramcreate.callback = (request_id) => {
+              // Tạo hàm redirect callback
+              const redirectCallback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
                     searchParams.set('jobId', request_id);
@@ -314,6 +316,14 @@ function CreateBusiness(props) {
                     });
                 }
               };
+              
+              // Nếu có isSaveTemplate, lưu callback vào ref để gọi sau khi save_template xong
+              // Nếu không, gọi callback ngay
+              if (params?.isSaveTemplate) {
+                  saveTemplateCallbackRef.current = redirectCallback;
+              } else {
+                  paramcreate.callback = redirectCallback;
+              }
             }
 
             workActionCreators.creatWorkFrequence({
@@ -365,6 +375,10 @@ function CreateBusiness(props) {
                 project_id: +params.project_id?.id ?? undefined,
                 milestone_id: params.milestone_id?.id,
                 urgency_reason: params?.urgency_reason || '',
+                report_period_id: params?.report_period_id || '',
+                monthly_period_id: params?.monthly_period_id || '',
+                yearly_period_id: params?.yearly_period_id || '',
+                kpi_id: params?.kpi_id || '',
             };
 
             if(params?.isPlanned) {
@@ -385,7 +399,8 @@ function CreateBusiness(props) {
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
             if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
-              callback = (request_id) => {
+              // Tạo hàm redirect callback
+              const redirectCallback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
                     searchParams.set('jobId', request_id);
@@ -453,6 +468,14 @@ function CreateBusiness(props) {
                     });
                 }
               };
+              
+              // Nếu có isSaveTemplate, lưu callback vào ref để gọi sau khi save_template xong
+              // Nếu không, gọi callback ngay
+              if (params?.isSaveTemplate) {
+                  saveTemplateCallbackRef.current = redirectCallback;
+              } else {
+                  callback = redirectCallback;
+              }
             }
 
             workActionCreators.creatWork({
@@ -1085,13 +1108,24 @@ function CreateBusiness(props) {
         if (isCreateWork) {
             setCreateSuccess(true);
             if (isSaveTemplate) {
+                // Đợi API save_template hoàn thành trước khi cho phép redirect
                 actionSaveTemplate({
                     login: userInfoAruze.login,
                     params: {
                         request_id: +dataCreateWork.request_id,
                         name: label,
                     },
+                }, () => {
+                    // Callback sau khi save_template thành công
+                    // Gọi callback redirect đã được lưu trong ref
+                    if (saveTemplateCallbackRef.current) {
+                        saveTemplateCallbackRef.current(dataCreateWork.request_id);
+                        saveTemplateCallbackRef.current = null; // Clear ref sau khi gọi
+                    }
                 });
+            } else {
+                // Không có isSaveTemplate, callback đã được gọi từ saga
+                // Không cần làm gì ở đây
             }
             if (fileUpload && fileUpload.length > 0) {
                 if (isCreateFrequence) {

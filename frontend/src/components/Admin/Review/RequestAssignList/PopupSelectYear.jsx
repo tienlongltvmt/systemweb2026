@@ -57,11 +57,12 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
+                data: userInfo
             },
             monthly_period_id: null,
         },
@@ -78,11 +79,12 @@ export default function PopupSelectYear(props) {
             term: null,
             unit: {
                 id: userInfo.department_id,
-                label: userInfo.department_name,
-                data: {
-                    name: userInfo.department_name,
-                    code: userInfo.department_id
-                }
+                value: userInfo.department_id,
+                label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
+                description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
+                data: userInfo
             },
             monthly_period_id: null,
         });
@@ -91,11 +93,13 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
+        console.log('dataform', data);
         const { term, unit, monthly_period_id } = data;
+        
         onSubmit &&
             onSubmit({
                 department_id: Number(unit.id),
-                department_name: unit.data?.name || unit.label || unit.name,
+                department_name: unit?.name,
                 department_code: unit.data?.code || unit.code || 'CNTT',
                 yearly_period_id: Number(term.id),
                 yearly_period_year: term.data?.year || new Date().getFullYear(),
@@ -154,7 +158,8 @@ export default function PopupSelectYear(props) {
                             page,
                             filter_conditions: {
                                 keyword: search ? search : '',
-                                has_child: false
+                                // has_child: false
+                                from_kpi_assign: true
                             },
                         }),
                         errorMessage: 'Đã có lỗi khi lấy danh sách đơn vị',

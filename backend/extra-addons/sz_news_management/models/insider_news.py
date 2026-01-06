@@ -1639,7 +1639,7 @@ class InsiderNews(models.Model):
             'author_approve_id': self.env.user.id,
             'status': 'public',
             'date_submit': datetime.now()})
-        # record.notify_for_user(type='approved_post')
+        record.notify_for_user(type='approved_post')
         return id
 
     def action_approve_news_list(self, ids):
@@ -1669,7 +1669,7 @@ class InsiderNews(models.Model):
         record.write({'state': 'refuse',
                       'reason_refuse': reason_refuse})
         record.create_comment_insider_news(self.env.user, id, f"Lý do từ chối: {reason_refuse}", [])
-        # record.notify_for_user(type='refuse_post')
+        record.notify_for_user(type='refuse_post')
         return id
 
     def send_insider_news(self, id):

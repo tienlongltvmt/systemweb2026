@@ -64,6 +64,7 @@ export default function CustomizedTabs(props) {
                     },
                 },
             }}
+            className='tab-summary'
         >
             {labels.map((label) => (
                 <Tab key={label} label={t(label)} />

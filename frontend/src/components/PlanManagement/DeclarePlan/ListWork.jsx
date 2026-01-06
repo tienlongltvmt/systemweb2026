@@ -204,39 +204,40 @@ export default function ListWork(props) {
 
         if (!mergedWorkList || !Array.isArray(mergedWorkList)) return mergedWorkList;
 
-        const filterRequests = (requests, parentRequest = null) => {
+        /**
+         * Filter requests để ẩn các task đã kéo sang Mainleft
+         * Logic xử lý parent-child:
+         * 1. Task con bị moved → ẩn task con
+         * 2. Task cha bị moved nhưng còn con chưa moved → giữ cha để hiển thị con
+         * 3. Task cha bị moved và hết con → ẩn cha
+         * 4. Task cha không moved nhưng hết con (do con bị moved hết) → ẩn cha
+         */
+        const filterRequests = (requests) => {
             return requests.map(request => {
-                // Clone request để không mutate original
                 const clonedRequest = { ...request };
-                const hadChildren = clonedRequest.children && clonedRequest.children.length > 0;
+                const hadChildren = Boolean(clonedRequest.children?.length);
 
-                // Nếu có children, filter children
+                // Đệ quy filter children trước
                 if (hadChildren) {
-                    const filteredChildren = filterRequests(clonedRequest.children, clonedRequest)
+                    clonedRequest.children = filterRequests(clonedRequest.children)
                         .filter(child => !movedRequestIds.has(child.id));
-                    clonedRequest.children = filteredChildren;
                 }
 
                 return { ...clonedRequest, hadChildren };
             }).filter(request => {
-                // Kiểm tra xem request có bị moved không
                 const isRequestMoved = movedRequestIds.has(request.id);
+                const hasRemainingChildren = request.children?.length > 0;
                 
-                // Nếu request bị moved nhưng vẫn còn children chưa moved → giữ lại để hiển thị children
-                if (isRequestMoved && request.children && request.children.length > 0) {
-                    return true; // Giữ parent để hiển thị children còn lại
-                }
+                // Case 1: Task bị moved + còn children → giữ để hiển thị children
+                if (isRequestMoved && hasRemainingChildren) return true;
                 
-                // Nếu request bị moved và không còn children → ẩn
-                if (isRequestMoved) {
-                    return false;
-                }
+                // Case 2: Task bị moved + hết children → ẩn
+                if (isRequestMoved) return false;
                 
-                // Nếu request không bị moved nhưng có children ban đầu và giờ hết children → ẩn
-                if (request.hadChildren && (!request.children || request.children.length === 0)) {
-                    return false; // Ẩn parent khi hết children
-                }
+                // Case 3: Task không moved + có children ban đầu + giờ hết children → ẩn
+                if (request.hadChildren && !hasRemainingChildren) return false;
 
+                // Case 4: Các trường hợp khác → hiển thị
                 return true;
             });
         };
@@ -472,10 +473,25 @@ export default function ListWork(props) {
             setOpenWarningDialog();
             return;
         }
+        // Lấy thông tin period từ detailData
+        const yearlyPeriodId = detailData?.yearly_period_id?.id;
+        const yearlyPeriodName = detailData?.yearly_period_id?.description;
+        const monthlyPeriodId = detailData?.monthly_period_id?.id;
+        const monthlyPeriodName = detailData?.monthly_period_id?.description;
+        
+        // Tạo query string
+        const searchParams = new URLSearchParams();
+        if (yearlyPeriodId) searchParams.append('yearlyPeriodId', yearlyPeriodId);
+        if (yearlyPeriodName) searchParams.append('yearlyPeriodName', yearlyPeriodName);
+        if (monthlyPeriodId) searchParams.append('monthlyPeriodId', monthlyPeriodId);
+        if (monthlyPeriodName) searchParams.append('monthlyPeriodName', monthlyPeriodName);
+        
+        const queryString = searchParams.toString();
         
         // Không có draftRequests hoặc không phải CREATE/EDIT mode → navigate ngay
         history.push({
             pathname: `${PATH_ROUTE.createSubrequest}/${requestId}`,
+            search: queryString ? `?${queryString}` : '',
             state: {
                 componentType,
                 pageRoot: PAGE_ROOT.PLAN,
@@ -582,21 +598,28 @@ export default function ListWork(props) {
                 <Box
                     className='t-row'
                     style={{
-                        paddingLeft: level > 0 ? `${level * 12}px` : '0'
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
+                        cursor: isReadOnly ? 'not-allowed' : 'default'
                     }}
-                    draggable
+                    draggable={!isReadOnly}
                     onDragStart={(e) => {
-                        e.dataTransfer.setData(
-                            'application/json',
-                            JSON.stringify({
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
+                        const dragData = {
                                 source: 'pool',
                                 request: item,
                                 parentRequest: parentItem, // Pass parent info
                                 isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
-                            })
-                        );
+                        };
+                        e.dataTransfer.setData('application/json', JSON.stringify(dragData));
                     }}
                     onTouchStart={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         const dragData = JSON.stringify({
                             source: 'pool',
@@ -608,9 +631,17 @@ export default function ListWork(props) {
                         e.target.style.opacity = '0.5';
                     }}
                     onTouchMove={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                     }}
                     onTouchEnd={(e) => {
+                        if (isReadOnly) {
+                            e.preventDefault();
+                            return;
+                        }
                         e.preventDefault();
                         e.target.style.opacity = '1';
                     }}

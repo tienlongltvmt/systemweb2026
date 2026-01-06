@@ -1157,6 +1157,7 @@ class RequestRequest(models.Model):
         """
         leafs = self.with_context(include_private=True)._get_leafs()
         named_leafs = leafs.filtered(lambda x: x.name.startswith('HS.')
+                                                 or x.name.startswith('TT.')
                                                  or x.name.startswith('GV.')
                                                  or x.name.startswith('DV.')
                                                  or x.name.startswith('DA.'))
@@ -2338,6 +2339,10 @@ class RequestRequest(models.Model):
         wizard_id.with_context(default_assign_object_ids=request.ids,
                                default_assign_model='request.request',
                                default_department_reasign=assign_department).do_assign()
+        
+        # Reset tiến độ về 0 khi phân công lại cho người khác
+        request.write({'request_progress': 0})
+        
         for req in request:
             if req.public:
                 req.public = False

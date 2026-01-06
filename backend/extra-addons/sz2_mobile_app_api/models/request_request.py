@@ -412,8 +412,8 @@ class RequestRequest(models.Model):
         return request
 
     def action_update(self, data):
-        if not self or not ((self.status == 'started' and not self.parent_id and self.create_uid == self.env.user and self.type == 'cms') or (self.type in ['task', 'service_desk'] and self.status not in ['closed', 'flag_cancel', 'flag_reject'])):
-            raise ValidationError('Không thể chỉnh sửa bản ghi!')
+        # if not self or not ((self.status == 'started' and not self.parent_id and self.create_uid == self.env.user and self.type == 'cms') or (self.type in ['task', 'service_desk'] and self.status not in ['closed', 'flag_cancel', 'flag_reject'])):
+        #     raise ValidationError('Không thể chỉnh sửa bản ghi!')
         # SUAP-1064: cho phép cập nhật thông tin cơ bản (ko ảnh hưởng Workflow, quy tắc giao việc)
         update_vals = self._prepare_request_update_vals(data)
         if len(update_vals) > 0:
@@ -804,11 +804,14 @@ class RequestRequest(models.Model):
             return return_data
 
     # lấy thông tin NCN, Chủ đề, loại công việc
-    def get_config_service_data(self, user, page, limit, type_menu):
+    def get_config_service_data(self, user, page, limit, type_menu, keyword=''):
+        domain = []
         if type_menu == 'service_desk':
-            service_obj = self.env['generic.service'].sudo().search([('is_service_desk', '=', True)], order='code asc')
-        else:
-            service_obj = self.env['generic.service'].sudo().search([], order='code asc')
+            domain.append(('is_service_desk', '=', True))
+        if keyword:
+            keyword = keyword.strip()
+            domain = expression.AND([domain, ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]])
+        service_obj = self.env['generic.service'].sudo().search(domain, order='code asc')
         res = {}
         list_service = []
         for service in service_obj:
@@ -848,8 +851,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_type_data(self, user, page, limit):
-        type_obj = self.env['request.type'].sudo().search([], order='code asc')
+    def get_config_type_data(self, user, page, limit, keyword=''):
+        domain = []
+        if keyword:
+            keyword = keyword.strip()
+            domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+        type_obj = self.env['request.type'].sudo().search(domain, order='code asc')
         res = {}
         list_type = []
 
@@ -889,8 +896,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_category_data(self, user, page, limit):
-        category_obj = self.env['request.category'].sudo().search([], order='code asc')
+    def get_config_category_data(self, user, page, limit, keyword=''):
+        domain = []
+        if keyword:
+            keyword = keyword.strip()
+            domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
+        category_obj = self.env['request.category'].sudo().search(domain, order='code asc')
         res = {}
         list_category = []
 
@@ -1086,7 +1097,8 @@ class RequestRequest(models.Model):
         Check logic to notify when request need to start
         @return:
         """
-        return not (not self.parent_id and self.type == 'cms')
+        # return not (not self.parent_id and self.type == 'cms')
+        return True
 
     def _action_start(self):
         """
@@ -1163,6 +1175,11 @@ class RequestRequest(models.Model):
             #         wizard_id.with_context(chec   k_deadline=True).action_api_start_request()
             #     else:
             #         wizard_id.action_api_start_request()
+            # for req in requests:
+            #     self.env['bas.push.noti'].action_push_noti('start', req.id)
+            for req in requests:
+                if req._check_notify_start():
+                    req.action_push_notify('start')
 
         return_data = {
             'RESULT': _('SUCCESS'),
@@ -1288,6 +1305,7 @@ class RequestRequest(models.Model):
             )
             #   Action dong y xac nhan hoan thanh cong viec
             request.with_context(confirm_done=True).action_close(done_reason)
+            # self.env['bas.push.noti'].action_push_noti('confirm_done', request.id)
         else:
             #   Action hoan thanh cong viec
             request.action_close(done_reason)
@@ -1295,6 +1313,7 @@ class RequestRequest(models.Model):
                 'actual_performance': actual_performance,
                 'employee_actual_complete_date': employee_actual_complete_date,
             })
+            # self.env['bas.push.noti'].action_push_noti('done', request.id)
         if action_type == 'confirmApproved':
             return _('Phê duyệt công việc thành công.')
         else:
@@ -2838,7 +2857,9 @@ class RequestRequest(models.Model):
         if self._check_notify_close():
             if self._context.get('confirm_done', False):
                 self.action_push_notify('confirm_done')
+                self.action_push_notify('done')
             elif self.check_is_root_request():
+                self.action_push_notify('done')
                 self.action_push_notify('done_root_request')
             else:
                 self.action_push_notify('done')
@@ -3246,6 +3267,15 @@ class RequestRequest(models.Model):
 
         return False
 
+    def get_receipt_for_noti_cancel(self):
+        """
+        Get receiver for cancel notification
+        @return:
+        """
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
+        return ','.join([str(uid) for uid in users.ids])
+
     def get_receiver_for_notify_cancel(self):
         """
 
@@ -3254,10 +3284,12 @@ class RequestRequest(models.Model):
 
         assigner = self.env['res.users']
         if not self.wkf_request:
-            assigner |= (self.created_by_id | self.s_user_id) - self.env.user
+            # assigner |= (self.created_by_id | self.s_user_id) - self.env.user
+            assigner |= (self.created_by_id | self.s_user_id)
         assignee = self.env['res.users']
         if self.active_to_noti and not self.child_ids.ids:
-            assignee |= self.user_id - self.env.user
+            # assignee |= self.user_id - self.env.user
+            assignee |= self.user_id
 
         users = assigner | assignee
         receiver_ids = ','.join([str(i) for i in users.ids])
@@ -3443,15 +3475,15 @@ class RequestRequest(models.Model):
     # for start
     def get_receipt_for_noti_start(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
     def get_receipt_for_noti_wait_done(self):
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3462,8 +3494,9 @@ class RequestRequest(models.Model):
         :return:
         """
         users = self.env['res.users']
-        current_user = self.env.user
-        users |= (self.created_by_id | self.s_user_id) - current_user
+        # current_user = self.env.user
+        users |= (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         receiver_ids = ','.join([str(i) for i in users.ids])
         return receiver_ids
 
@@ -3508,7 +3541,9 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_closed_request_notify(self):
@@ -3516,7 +3551,9 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        # users = (self.created_by_id | self.s_user_id | self.user_id) - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
         return ','.join([str(uid) for uid in users.ids])
 
     def get_receiver_for_confirmed_request_notify(self):
@@ -3524,8 +3561,11 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        user = self.user_id - self.env.user
-        return user.id or ''
+        # user = self.user_id - self.env.user
+        users = (self.created_by_id | self.s_user_id | self.user_id)
+        users |= self.message_partner_ids.mapped('user_ids')
+        return ','.join([str(uid) for uid in users.ids])
+        # return user.id or ''
 
     def get_receiver_for_confirmed_request_email(self):
         """
@@ -3540,8 +3580,10 @@ class RequestRequest(models.Model):
 
         @return:
         """
-        user = self.user_id - self.env.user
-        return user.id or ''
+        # user = self.user_id - self.env.user
+        users = self.user_id | self.created_by_id | self.s_user_id
+        users |= self.message_partner_ids.mapped('user_ids')
+        return ','.join([str(uid) for uid in users.ids])
 
     def get_request_type_value_notify(self):
         self.ensure_one()
@@ -3549,7 +3591,7 @@ class RequestRequest(models.Model):
             if self.type == 'cms':
                 return 'Hồ sơ'
             elif self.type == 'task':
-                return 'Giao việc'
+                return 'Công việc'
             elif self.type == 'service_desk':
                 return 'Dịch vụ hỗ trợ'
             else:

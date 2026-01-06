@@ -139,9 +139,6 @@ export default function TargetList() {
     const handleSubmitPopupSelectYear = (data) => {
         const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_ids } = data;
         
-        console.log('[TargetList] handleSubmitPopupSelectYear - service_ids received:', service_ids);
-
-
         // Tạo params để gọi API với yearly_period_id fix cứng là 1
         const params = {
             login: userInfo.login,
@@ -755,6 +752,7 @@ export default function TargetList() {
 
             <CustomizedGroupTable
                 defaultCollapse
+                hideExpandIcon={true}
                 handleClickRow={handleClickRow}
                 // isHasCheckbox={true}
                 selected={selected}
