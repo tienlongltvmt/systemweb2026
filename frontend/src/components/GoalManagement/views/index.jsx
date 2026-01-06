@@ -481,7 +481,7 @@ export default function ObjectiveDetailView() {
                 minHeight: '100%',
             }}>
                 {/* Header Section - Fixed */}
-                <Box style={{ marginBottom: '16px', flexShrink: 0 }}>
+                <Box className='header-section-objective-detail' style={{ marginBottom: '16px', flexShrink: 0 }}>
                     <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                         <Typography
                             style={{
@@ -606,7 +606,7 @@ export default function ObjectiveDetailView() {
                     minHeight: 0,
                     overflow: 'hidden',
                 }}>
-                    <Box style={{
+                    <Box className='box-container-table-goal' style={{
                         background: '#f6f6f6',
                         padding: '12px',
                         borderRadius: '16px 16px 0 0',
