@@ -259,7 +259,7 @@ const AddFollowerDialog = (props) => {
             //     isNotSubmit={true}
             //     titleButtonLeft={t('huy_bo')}
             //     titleButtonRight={t('them_theo_doi')}
-            nameDialog={t('them_nguoi_theo_doi')}
+            nameDialog={'Thêm người theo dõi mới'}
             title={''}
             //     ref={ref}
             //     btnLeft={true}
