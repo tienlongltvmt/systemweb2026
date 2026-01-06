@@ -440,11 +440,15 @@ export default function PersonalReport() {
             return;
         }
 
+        // Xác định label breadcrumb dựa trên chế độ
+        const isViewOnly = isFromDetail && !isFromEdit;
+        const breadcrumbLabel = isViewOnly ? 'Xem chi tiết' : 'Khai báo';
+        
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
-                { label: 'Báo cáo công việc cá nhân' },
+                { label: breadcrumbLabel },
             ])
         );
 
