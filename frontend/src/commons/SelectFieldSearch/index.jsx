@@ -101,6 +101,7 @@ function SelectFieldSearch(props) {
         showEndMessage = false,
         endOfListLabel = 'Đã tải hết dữ liệu',
         filterOption,
+        hideDescription = false,
     } = props;
     const {
         field: { ref, value: controllerValue, ...inputProps }, // SUAP-1568
@@ -296,7 +297,7 @@ function SelectFieldSearch(props) {
                 ) : (
                     <div style={ellipsisStyle} title={displayLabel}>{displayLabel}</div>
                 )}
-                {description ? (
+                {description && !hideDescription ? (
                     <div 
                         style={{ ...ellipsisStyle, color: '#a29d9d' }} 
                         title={displayDesc}
