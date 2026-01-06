@@ -1154,14 +1154,26 @@ const CreateNewsComponent = (props) => {
                                 onClick={handleSubmit(onPreview)}
                             >{t('xem_truoc')}</p>
                         }
-                        <Button
-                            type='submit'
-                            onClick={() => {
-                                setValue('type', '');
-                            }}
-                        >
-                            {id && !isView ? 'Cập nhật' : t('luu_ban_nhap')}
-                        </Button>
+                        {id && !isView ? (
+                            <Button
+                                type='submit'
+                                onClick={() => {
+                                    setValue('type', '');
+                                }}
+                            >
+                                Cập nhật
+                            </Button>
+                        ) : (
+                            <Button
+                                variant='outline'
+                                type='submit'
+                                onClick={() => {
+                                    setValue('type', '');
+                                }}
+                            >
+                                {t('luu_ban_nhap')}
+                            </Button>
+                        )}
                         {!id && (
                             <Button
                                 type='submit'
