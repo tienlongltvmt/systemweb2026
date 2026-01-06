@@ -990,6 +990,7 @@ class KpiPlanMonthMain(models.Model):
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
+            'objective_month_main_id': self.kpi_objective_month_main_id.id or 0,
             'kpi_objective_main_id': self.get_kpi_objective_main_data(self.kpi_objective_month_main_id),
         }
 
