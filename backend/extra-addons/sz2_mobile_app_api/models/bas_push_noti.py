@@ -214,9 +214,8 @@ class BasPushNoti(models.Model):
                 for template_id in template_ids:
                     if template_id.model_id.model == 'request.request':
                         request = self.env['request.request'].sudo().browse(res_id)
-                        if request.exists() and request.kind_line_id.id:
-                            if not request.kind_line_id.active:
-                                continue
+                        if request.exists() and not request.active:
+                            continue
                     bas_type_value = dict(template_id._fields['bas_type'].selection)
                     if template_id:
                         list_user = user_ids
