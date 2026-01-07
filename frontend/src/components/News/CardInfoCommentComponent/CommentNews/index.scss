@@ -31,6 +31,7 @@
         $_treeview-level-size: 55px;
         padding-left: 0;
         overflow: hidden;
+        margin-top: 24px;
         //General styles for bootstrap
         ul {
             list-style: none;
@@ -38,7 +39,7 @@
             padding: 0;
             margin-left: 0;
             li {
-                padding: 24px 0;
+                padding: 12px 0;
                 position: relative;
                 padding-bottom: 0;
                 padding-right: 0;
