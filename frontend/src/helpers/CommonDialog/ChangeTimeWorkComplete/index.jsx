@@ -35,52 +35,52 @@ function ChangeTimeWorkCompleteHelper (props) {
     
     const onClickSubmit = async (data) => {
         // Validate deadline trước khi submit
-        if (data.deadline_date) {
-            try {
-                const deadlineUtc = convertDateStringLocalToISOUTC(data.deadline_date);
-                const payload = {
-                    data: {
-                        login: userInfoAruze?.login,
-                        params: { deadline_date: deadlineUtc },
-                    },
-                    key: 'request.request',
-                    method: 'validate_deadline_date_holiday',
-                };
-                const res = await commonApi(payload);
-                const result = res?.data?.result;
+        // if (data.deadline_date) {
+        //     try {
+        //         const deadlineUtc = convertDateStringLocalToISOUTC(data.deadline_date);
+        //         const payload = {
+        //             data: {
+        //                 login: userInfoAruze?.login,
+        //                 params: { deadline_date: deadlineUtc },
+        //             },
+        //             key: 'request.request',
+        //             method: 'validate_deadline_date_holiday',
+        //         };
+        //         const res = await commonApi(payload);
+        //         const result = res?.data?.result;
                 
-                // Kiểm tra lỗi validation
-                if (result?.DATA?.error === true) {
-                    const errorMessage = result?.DATA?.message_error || 'Thời gian không hợp lệ';
-                    setError('deadline_date', {
-                        type: 'validate',
-                        message: errorMessage
-                    });
-                    return; // Chặn submit
-                }
+        //         // Kiểm tra lỗi validation
+        //         if (result?.DATA?.error === true) {
+        //             const errorMessage = result?.DATA?.message_error || 'Thời gian không hợp lệ';
+        //             setError('deadline_date', {
+        //                 type: 'validate',
+        //                 message: errorMessage
+        //             });
+        //             return; // Chặn submit
+        //         }
                 
-                // Kiểm tra lỗi chung từ API
-                if (result?.RESULT === 'ERROR') {
-                    const errorMessage = result?.MESSAGE || 'Thời gian không hợp lệ';
-                    setError('deadline_date', {
-                        type: 'validate',
-                        message: errorMessage
-                    });
-                    return; // Chặn submit
-                }
+        //         // Kiểm tra lỗi chung từ API
+        //         if (result?.RESULT === 'ERROR') {
+        //             const errorMessage = result?.MESSAGE || 'Thời gian không hợp lệ';
+        //             setError('deadline_date', {
+        //                 type: 'validate',
+        //                 message: errorMessage
+        //             });
+        //             return; // Chặn submit
+        //         }
                 
-                // Validation thành công, clear error nếu có
-                clearErrors('deadline_date');
-            } catch (error) {
-                console.error('Error validating deadline:', error);
-                const errorMessage = 'Lỗi khi kiểm tra thời gian';
-                setError('deadline_date', {
-                    type: 'validate',
-                    message: errorMessage
-                });
-                return; // Chặn submit
-            }
-        }
+        //         // Validation thành công, clear error nếu có
+        //         clearErrors('deadline_date');
+        //     } catch (error) {
+        //         console.error('Error validating deadline:', error);
+        //         const errorMessage = 'Lỗi khi kiểm tra thời gian';
+        //         setError('deadline_date', {
+        //             type: 'validate',
+        //             message: errorMessage
+        //         });
+        //         return; // Chặn submit
+        //     }
+        // }
         
         // Sau khi validate thành công, tiếp tục logic submit hiện tại
         if(type === 'propose' && request_id){ //đề xuất
