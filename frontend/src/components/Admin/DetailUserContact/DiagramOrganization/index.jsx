@@ -138,6 +138,14 @@ function DiagramOrganization({ dataDiagram, loading }) {
                                                     </div>
                                                 ))}
                                         </div>
+                                        {children.length > visibleCount && (
+                                            <div className={classes.wrapperNodeLevel}>
+                                                <div className={classes.viewMore} onClick={handleViewMore}>
+                                                    <p>Xem thêm</p>
+                                                    <img src={icons?.altArrowDown} width={20} height={20} />
+                                                </div>
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             ) : (
@@ -201,13 +209,13 @@ function DiagramOrganization({ dataDiagram, loading }) {
                                                   </div>
                                               ))
                                             : null}
+                                        {children.length > visibleCount && (
+                                            <div className={classes.viewMore} onClick={handleViewMore}>
+                                                <p>Xem thêm</p>
+                                                <img src={icons?.altArrowDown} width={20} height={20} />
+                                            </div>
+                                        )}
                                     </div>
-                                </div>
-                            )}
-                            {children.length > visibleCount && (
-                                <div className={classes.viewMore} onClick={handleViewMore}>
-                                    <p>Xem thêm</p>
-                                    <img src={icons?.altArrowDown} width={20} height={20} />
                                 </div>
                             )}
                         </>

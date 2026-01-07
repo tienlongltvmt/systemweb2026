@@ -1100,7 +1100,6 @@ export default function WorkReportList() {
                         kpi_assign_target_id: responseData?.kpi_assign_target_id,
                         kpi_assign_employee_id: responseData?.kpi_assign_employee_id
                     };
-                    console.log('reportData', reportData)
                     // Redirect tới màn hình tương ứng với dữ liệu
                     if (data.report_type === 'personal') {
                         history.push({
