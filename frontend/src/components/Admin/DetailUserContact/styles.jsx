@@ -5,7 +5,7 @@ export default makeStyles((theme) => ({
         position: 'relative',
         backgroundColor: '#F6F6F6',
         borderRadius: 28,
-        padding: '40px 48px 24px 48px',
+        padding: '40px 64px 95px 64px',
         margin: '70px 50px 50px 50px',
         minHeight: 'calc(100vh - 135px)',
         display: 'flex',
@@ -134,7 +134,11 @@ export default makeStyles((theme) => ({
         gridTemplateColumns: '2fr 1fr',
         backgroundColor: '#FFFFFF',
         borderRadius: 28,
-        minHeight: 'calc(100vh - 340px)',
+        gap: 48,
+        paddingBottom: 24,
+        paddingLeft: 48,
+        paddingRight: 48,
+        paddingTop: 24,
         [theme.breakpoints.down('1280')]: {
             gridTemplateColumns: '1fr',
         },
@@ -159,7 +163,6 @@ export default makeStyles((theme) => ({
     infoCard: {
         backgroundColor: '#FFFFFF',
         borderRadius: 16,
-        padding: '8px 14px',
         wordBreak: 'break-word',
         '&:last-child': {
             marginTop: 20,
