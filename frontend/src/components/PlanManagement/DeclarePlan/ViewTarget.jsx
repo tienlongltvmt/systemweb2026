@@ -155,16 +155,16 @@ export default function ViewTarget(props) {
                             </Box>
 
                             <Box className='info-elm'>
-                                <Typography className='text-key'>CNNV _ LV1</Typography>
+                                <Typography className='text-key'>Nhóm chức năng</Typography>
                                 <Typography className='text-value'>
-                                    {dataDetail?.parent_type_id?.name}
+                                    {dataDetail?.service_id?.name}
                                 </Typography>
                             </Box>
                         </Box>
 
                         <Box className='view-info-elm'>
                             <Box className='info-elm'>
-                                <Typography className='text-key'>CNNV _ LV2</Typography>
+                                <Typography className='text-key'>Chức năng nhiệm vụ</Typography>
                                 <Typography className='text-value'>
                                     {dataDetail?.type_id?.name}
                                 </Typography>
