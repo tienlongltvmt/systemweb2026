@@ -254,6 +254,7 @@ export default function FilterPlan(props) {
                         control={control}
                         label='Kỳ năm'
                         placeholder='Tất cả'
+                        value={searchParams.term}
                         labelMarginBottom={12}
                         handleChange={onChangeTerm}
                         apiConfig={{
@@ -281,6 +282,7 @@ export default function FilterPlan(props) {
                         control={control}
                         label='Kỳ kế hoạch'
                         placeholder='Tất cả'
+                        value={searchParams.plan}
                         labelMarginBottom={12}
                         handleChange={onChangePlan}
                         disabled={!selectedTerm}
