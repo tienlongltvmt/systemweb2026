@@ -5,8 +5,6 @@ export default makeStyles((theme) => ({
         width: '100%',
         height: '100%',
         position: 'relative',
-        paddingTop: 8,
-        paddingRight: 16,
     },
     body: {
         background: '#fff',
@@ -65,7 +63,7 @@ export default makeStyles((theme) => ({
         '&::before': { height: '40%' },
     },
     multiChild: {
-        '&::before': { height: '93%' },
+        '&::before': { height: '92%' },
     },
     noLineNode: {
         composes: '$level',
