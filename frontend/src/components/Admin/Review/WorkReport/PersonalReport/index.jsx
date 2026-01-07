@@ -1003,13 +1003,15 @@ export default function PersonalReport() {
         const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
         // Ưu tiên lấy từ detailData (edit/detail), sau đó từ checkResponseData (create), cuối cùng là object rỗng
         const reportPeriodInfo = reportData?.checkResponseData?.report_period_id 
-            || reportData?.formData?.report_period_id 
+            || reportData?.formData?.report_period_sequence
+            || reportData?.checkResponseData?.current_version_data?.report_period_id
             || {};
         const yearlyPeriod = reportData?.checkResponseData?.yearly_period_id 
             || reportData?.formData?.yearly_period_id 
             || {};
         const monthlyPeriod = reportData?.checkResponseData?.monthly_period_id 
-            || reportData?.formData?.monthly_period_id 
+            || reportData?.formData?.monthly_period_code
+            || reportData?.checkResponseData?.current_version_data?.monthly_period_id
             || {};
 
         // Lấy thông tin nhân viên
@@ -1053,11 +1055,11 @@ export default function PersonalReport() {
         || new Date().getFullYear().toString();
 
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        // Lấy monthlyPeriod code: ưu tiên từ checkResponseData, sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
+        // Lấy monthlyPeriod code: ưu tiên từ formData (popup), sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
         let monthlyPeriodCode = '';
-        // Ưu tiên 1: Từ checkResponseData (từ API response)
-        if (reportData?.checkResponseData?.monthly_period_id?.code) {
-            monthlyPeriodCode = reportData.checkResponseData.monthly_period_id.code;
+        // Ưu tiên 1: Từ monthly_period_code.code (từ popup)
+        if (reportData?.formData?.monthly_period_code?.code) {
+            monthlyPeriodCode = reportData.formData.monthly_period_code.code;
         }
         // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
         if (!monthlyPeriodCode && location.state?.isFromCreateNewPeriod) {
@@ -1078,9 +1080,9 @@ export default function PersonalReport() {
         
         // Lấy reportPeriod code tương tự
         let reportPeriodCode = '';
-        // Ưu tiên 1: Từ checkResponseData (từ API response)
-        if (reportData?.checkResponseData?.report_period_id?.code) {
-            reportPeriodCode = reportData.checkResponseData.report_period_id.code;
+        // Ưu tiên 1: Từ report_period_sequence.sequence (từ popup)
+        if (reportData?.formData?.report_period_sequence?.sequence) {
+            reportPeriodCode = reportData.formData.report_period_sequence.sequence;
         }
         // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
         if (!reportPeriodCode && location.state?.isFromCreateNewPeriod) {
@@ -1093,11 +1095,12 @@ export default function PersonalReport() {
             }
         }
         // Ưu tiên 3: Từ reportPeriodInfo object
-        if (!reportPeriodCode && reportPeriodInfo?.code) {
-            reportPeriodCode = reportPeriodInfo.code;
+        if (!reportPeriodCode && reportPeriodInfo?.sequence !== null) {
+            reportPeriodCode = reportPeriodInfo?.sequence;
         }
-        const lastTwoDigitReportCode = reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00';
-        
+        const lastTwoDigitReportCode = location.state?.isFromCreateNewPeriod
+            ? (reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00')
+            : reportPeriodCode;
         const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
 
