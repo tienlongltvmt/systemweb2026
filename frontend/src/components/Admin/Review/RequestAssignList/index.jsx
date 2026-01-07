@@ -1055,7 +1055,7 @@ export default function RequestAssignList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa bảng giao việc này không?
+                        Bạn có chắc chắn muốn xóa bảng giao việc này không?
                     </Typography>
                 </Box>
             </CommonDialog>

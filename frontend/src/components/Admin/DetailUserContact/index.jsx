@@ -191,7 +191,7 @@ const DetailUserContact = () => {
                     </Box>
 
                     {/* Body */}
-                    <Grid container spacing={2} className={classes.body}>
+                    <Grid container className={classes.body}>
                         {/* Left: Info */}
                         <Grid item className={classes.leftCol}>
                             <Box className={classes.infoCard}>
