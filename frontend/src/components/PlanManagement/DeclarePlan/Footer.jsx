@@ -6,12 +6,15 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { COMPONENT_TYPE, STATE } from '../constant';
 import { useHistory } from 'react-router-dom';
-import { createRequestAction, addPlanAction } from '@services/actions/planList';
+import { createRequestAction, addPlanAction, deletePlanAction } from '@services/actions/planList';
 import { updatePlanApi } from '@services/apis/planListApi';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import _ from 'lodash';
 import { toastSuccess, toastFail } from '@commons/utils';
+import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
+import { Typography } from '@material-ui/core';
 
 const FooterCpn = ({ 
     componentType, 
@@ -42,6 +45,7 @@ const FooterCpn = ({
     const userInfo = getUserInfoAruze();
 
     const [showFormName, setShowFormName] = useState(true);
+    const [showConfirmDeleteDialog, setShowConfirmDeleteDialog] = useState(false);
     const detailData = useSelector((state) => state?.planList?.detailData);
 
     const handleClose = () => {
@@ -78,6 +82,21 @@ const FooterCpn = ({
                     // Kiểm tra nếu ở mode CREATE và chưa có công việc nào được kéo sang
                     if (componentType === COMPONENT_TYPE.CREATE && !id && hasAnyWork && !hasAnyWork()) {
                         toastFail('Bạn chưa gán công việc vào mục tiêu');
+                        return;
+                    }
+                    
+                    // Kiểm tra trường kpi_objective_main_id.state
+                    const checkKpiObjectiveState = () => {
+                        if (detailData.kpi_objective_main_id?.state === 'cancel' ||
+                            detailData.kpi_objective_main_id?.state === 'refuse') {
+                            return true;
+                        }
+                        return false;
+                    };
+                    
+                    if (checkKpiObjectiveState()) {
+                        // Hiển thị dialog confirm
+                        setShowConfirmDeleteDialog(true);
                         return;
                     }
                     
@@ -250,6 +269,42 @@ const FooterCpn = ({
         dispatch
     ]);
 
+    // Xử lý khi user xác nhận xóa kế hoạch
+    const handleConfirmDelete = useCallback(() => {
+        setShowConfirmDeleteDialog(false);
+        
+        const params = {
+            login: userInfo.login,
+            params: {
+                plan_id: id || detailData?.id,
+            },
+        };
+
+        const callback = () => {
+            // Tạo message với thông tin từ detailData
+            const monthlyPeriod = detailData?.monthly_period_id?.description || '';
+            const yearlyPeriod = detailData?.yearly_period_id?.description || '';
+            const departmentCode = detailData?.department_id?.code || '';
+            const departmentName = detailData?.department_id?.name || '';
+            const version = detailData?.version || '';
+            
+            const message = `Xoá kế hoạch ${monthlyPeriod}/${yearlyPeriod} của đơn vị ${departmentCode} – ${departmentName}, phiên bản ${version} thành công.`;
+            
+            toastSuccess(message);
+            // Redirect về trang danh sách
+            history.push({
+                pathname: `${PATH_ROUTE.planConfig}`,
+            });
+        };
+        
+        dispatch(deletePlanAction({ params, callback }));
+    }, [userInfo.login, id, detailData?.id, history, dispatch]);
+
+    // Xử lý khi user hủy xóa
+    const handleCancelDelete = useCallback(() => {
+        setShowConfirmDeleteDialog(false);
+    }, []);
+
     return (
         <Box className='wrap-bottom'>
             <Box />
@@ -356,6 +411,46 @@ const FooterCpn = ({
                     />
                 )}
             </Box>
+            
+            {/* Dialog xác nhận xóa kế hoạch */}
+            <CommonDialog
+                open={showConfirmDeleteDialog}
+                onClose={handleCancelDelete}
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth="xs"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="0"
+                actionsPadding="0 24px 20px 24px"
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCancelDelete,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Phiên bản mục tiêu tương ứng đã bị huỷ, bạn có muốn xoá kế hoạch không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </Box>
     );
 };

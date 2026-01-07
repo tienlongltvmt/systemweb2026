@@ -1170,6 +1170,7 @@ const CreateNewsComponent = (props) => {
                                 onClick={() => {
                                     setValue('type', '');
                                 }}
+                                style={{ fontWeight: 600 }}
                             >
                                 {t('luu_ban_nhap')}
                             </Button>
@@ -1179,6 +1180,7 @@ const CreateNewsComponent = (props) => {
                                 type='submit'
                                 onClick={() => handleClickSendApprove()}
                                 disabled={!hasAny}
+                                appendStyle={!hasAny ? classes.disabledWhiteText : ''}
                             >
                                 {t('gui_duyet')}
                             </Button>

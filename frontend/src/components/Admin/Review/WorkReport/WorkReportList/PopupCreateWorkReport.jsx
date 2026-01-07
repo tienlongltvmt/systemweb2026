@@ -277,6 +277,12 @@ export default function PopupCreateWorkReport(props) {
             yearly_period_year: yearPeriod.data?.year,
             monthly_period_id: Number(planPeriod.id),
             monthly_period_name: planPeriod.data?.description || planPeriod.label || planPeriod.data?.name,
+            monthly_period_code: {
+                code: planPeriod?.data?.code
+            },
+            report_period_sequence: {
+                sequence: reportPeriod?.data?.sequence,
+            }
         };
 
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
@@ -295,6 +301,14 @@ export default function PopupCreateWorkReport(props) {
             submitData.department_code =  employee.data?.department_id?.code ?? userInfo.department_code;
             submitData.department_name =  employee.data?.department_id?.name ?? userInfo.department_name;
         }
+
+        // Thêm 2 trường mới
+        submitData.monthly_period_code = {
+            code: planPeriod?.data?.code
+        };
+        submitData.report_period_sequence = {
+            sequence: reportPeriod?.data?.sequence,
+        };
 
         onSubmit && onSubmit(submitData);
     };
