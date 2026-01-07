@@ -21,6 +21,9 @@ import { LoadingHelper } from '@helpers/index';
 import Header from './Header';
 import useToggle from '@newCommon/useToggle';
 import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
+import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
+import { Typography } from '@material-ui/core';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -71,6 +74,7 @@ export default function DetailReview() {
     const [totalJobStandard, setTotalJobStandard] = useState(0);
     const [standardPercent, setStandardPercent] = useState(0);
     const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
+    const [openDeleteModal, setOpenDeleteModal] = useToggle();
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -986,7 +990,11 @@ export default function DetailReview() {
         }
     };
 
-    const handleDelete = () => {
+    const handleClickDelete = () => {
+        setOpenDeleteModal();
+    };
+
+    const handleConfirmDelete = () => {
         if (id) {
             const params = {
                 login: userInfo.login,
@@ -1000,6 +1008,7 @@ export default function DetailReview() {
             };
             dispatch(deleteRequestAssign(params, callback));
         }
+        setOpenDeleteModal();
     };
 
     const navigateToEdit = () => {
@@ -1563,7 +1572,7 @@ export default function DetailReview() {
 
                                 <Box
                                     onClick={() => {
-                                        handleDelete();
+                                        handleClickDelete();
                                     }}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1614,7 +1623,7 @@ export default function DetailReview() {
 
                                     <Box
                                         onClick={() => {
-                                            handleDelete();
+                                            handleClickDelete();
                                         }}
                                         style={{
                                             padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1640,6 +1649,46 @@ export default function DetailReview() {
                 onClose={handleCloseModalInactive}
                 onOpenConfirm={handleConfirmModalInactive}
             />
+
+            <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=""
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth="xs"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="0"
+                actionsPadding="0 24px 20px 24px"
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có chắc chắn muốn xóa bảng giao việc này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }
