@@ -433,12 +433,15 @@ const ReassignDialogComponent = (props) => {
         if (getValues()?.assign_department?.id && getValues()?.user_id?.id) return;
         setSearchKey('');
     }, [getValues()?.assign_department?.id, getValues()?.user_id?.id]);
+    // Xác định title dựa trên việc có user_id hay không
+    const dialogTitle = dataNew?.user_id?.id ? 'Phân công lại' : 'Phân công';
+    
     return (
         <DialogActionComponent
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title='Phân công lại'
+            title={dialogTitle}
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}
