@@ -368,23 +368,32 @@ const TableTargetAllocation = forwardRef(
                 }
 
                 // Validate positive/negative: chưa giao đủ chỉ tiêu
-                // Tính tổng giá trị đã giao (không bao gồm những trường disabled)
+                // Tính tổng giá trị đã giao (không bao gồm những trường disabled - manager)
                 let totalValue = 0;
+                let targetValueForEmployees = targetValueNum; // Giá trị mục tiêu cho employees
+                
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const isDisabledField = Boolean(emp?.is_manager_role);
+                    const roleFieldName = `employee_role_${empId}`;
+                    const roleValue = allFormValues[roleFieldName];
+                    const isManager = roleValue === 'manager';
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const value = allFormValues[fieldName];
                     const parsedValue = parseValue(value);
-                    // Skip disabled fields in total calculation
-                    if (isDisabledField) return;
-                    totalValue += parsedValue;
+                    
+                    if (isManager) {
+                        // Trừ giá trị của manager khỏi target
+                        targetValueForEmployees -= parsedValue;
+                    } else {
+                        // Cộng giá trị của employee vào total
+                        totalValue += parsedValue;
+                    }
                 });
 
-                if (targetValueNum > 0 && totalValue >= 0) {
+                if (targetValueForEmployees > 0 && totalValue >= 0) {
                     // KPI thuận (positive): giá trị càng cao càng tốt
                     if (kpiType === 'positive') {
-                        if (totalValue < targetValueNum) {
+                        if (totalValue < targetValueForEmployees) {
                             const kpiName = item?.kpi_id?.kpi_name || 'KPI';
                             warningErrors.push({
                                 kpiName,
