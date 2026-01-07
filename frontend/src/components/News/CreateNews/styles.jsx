@@ -274,5 +274,10 @@ export default makeStyles((theme) => ({
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
+    },
+    disabledWhiteText: {
+      '&:disabled': {
+        color: '#fff !important',
+      }
     }
 }));
