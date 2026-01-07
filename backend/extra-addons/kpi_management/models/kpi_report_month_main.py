@@ -876,21 +876,6 @@ class KPIReportMonthMain(models.Model):
             employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
                 self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
-
-        # Map dữ liệu từ màn Kiểm soát khối lượng công việc cho báo cáo cá nhân
-        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
-            try:
-                work_detail = self.kpi_assign_target_id.get_employee_work_detail(self.employee_id.id)
-                employee_work_data = work_detail.get('employee', {})
-                data['total_job_standard'] = employee_work_data.get('total_job_standard', 0)
-                data['total_actual_standard'] = employee_work_data.get('total_actual_standard', 0)
-            except:
-                data['total_job_standard'] = 0
-                data['total_actual_standard'] = 0
-        else:
-            data['total_job_standard'] = 0
-            data['total_actual_standard'] = 0
-
         return data
 
     def action_delete(self, record_id):
