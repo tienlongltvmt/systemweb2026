@@ -48,6 +48,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_update',
             'action_delete',
             'action_confirm',
+            'check_before_confirm',
             'get_kpi_list',
             'get_detail',
             'get_list',
@@ -68,6 +69,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_delete': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'action_confirm': [
+                'kpi_management.res_permissions_kpi_employee_setting'],
+            'check_before_confirm': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'get_kpi_list': [
                 'kpi_management.res_permissions_kpi_employee_user',
@@ -261,6 +264,53 @@ class KPIAssignEmployeeMonthMain(models.Model):
         return {
             'record': self.get_detail()
         }
+
+    def check_before_confirm(self):
+        """
+        Check validations before confirming.
+        Returns validation result and required actions.
+        """
+        if not self:
+            raise ValidationError('Không tồn tại bản ghi!')
+
+        if self.state != 'draft':
+            raise ValidationError('Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
+
+        # Validation 1: Bảng giao đơn vị đang chờ phê duyệt
+        if self.kpi_assign_id and self.kpi_assign_id.state == 'wait':
+            raise ValidationError(
+                'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, '
+                'không thể xác nhận phân bổ chỉ tiêu cá nhân')
+
+        # Validation 2: Bảng giao đơn vị bị Huỷ/Từ chối
+        if self.kpi_assign_id and self.kpi_assign_id.state in ['cancel', 'refuse']:
+            return {
+                'success': False,
+                'warning_code': 'CONFIRM_CANCELLED_DELETE',
+                'action_required': 'force_delete'
+            }
+
+        # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản
+        if self.kpi_assign_id and self.kpi_assign_id.state == 'inactive':
+            newer_dept_kpi = self.env['kpi.assign.month.main'].search([
+                ('department_id', '=', self.department_id.id),
+                ('monthly_period_id', '=', self.monthly_period_id.id),
+                ('state', '=', 'active'),
+                ('id', '!=', self.kpi_assign_id.id),
+                ('create_date', '>', self.kpi_assign_id.create_date)
+            ], limit=1)
+
+            if newer_dept_kpi:
+                return {
+                    'success': False,
+                    'warning_code': 'CONFIRM_VERSION_UPGRADED',
+                    'action_required': 'upgrade_version',
+                    'newer_kpi_assign_id': newer_dept_kpi.id,
+                    'current_kpi_assign_id': self.kpi_assign_id.id,
+                }
+
+        # Pass tất cả validation
+        return {'success': True, 'can_confirm': True}
 
     def action_confirm(self):
         """
@@ -584,7 +634,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'records': result_list,
         }
 
-    def action_delete(self, record_id):
+    def action_delete(self, record_id, force=False):
         """
             Delete a draft record.
             Uses browse() instead of search() for better performance.
@@ -596,7 +646,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         if not record.exists():
             raise ValidationError('Không tồn tại bản ghi!')
 
-        if record.state != 'draft':
+        if not force and record.state != 'draft':
             raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
 
         record.unlink()

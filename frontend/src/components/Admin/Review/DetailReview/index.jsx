@@ -565,8 +565,8 @@ export default function DetailReview() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
-                { label: 'Giao việc chi tiết' },
+                { label: 'Giao việc chi tiết', path: PATH_ROUTE.requestAssignConfig },
+                { label: mode === 'detail' ? 'Xem chi tiết' : 'Khai báo' },
             ]),
         );
         return () => {

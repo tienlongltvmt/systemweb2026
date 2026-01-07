@@ -17,7 +17,8 @@ const StaffForm = (props) => {
         avatar,
         name,
         main_department,
-        positionName,
+        job,
+        email,
         id,
         handleChooseUser,
         selectUser,
@@ -36,8 +37,27 @@ const StaffForm = (props) => {
                 />
                 <div className={classes.formInfoStaff}>
                     <Box className={classes.txtNameStaff}>{name}</Box>
-                    <Box className={classes.txtDepartmentName}>
-                        {positionName ? positionName : ''}
+                    <Box style={{ display: 'flex', alignItems: 'center' }}>
+                        <Box className={classes.txtDepartmentName}>
+                            {job?.name || ''}
+                        </Box>
+                        <>
+                            {job?.name && (
+                                <Box
+                                    style={{
+                                        width: '21px',
+                                        height: '0px',
+                                        border: '1px solid #E3E3E3',
+                                        transform: 'rotate(90deg)',
+                                        margin: '0 12px',
+                                    }}
+                                />
+                            )}
+
+                            <Box className={classes.txtDepartmentName}>
+                                {email}
+                            </Box>
+                        </>
                     </Box>
                 </div>
             </Box>
