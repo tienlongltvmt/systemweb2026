@@ -737,8 +737,8 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            if self.type == 'task' and not self.sla_tag_id:
-                self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            # if self.type == 'task' and not self.sla_tag_id:
+            #     self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
