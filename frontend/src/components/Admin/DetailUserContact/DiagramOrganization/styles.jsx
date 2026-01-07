@@ -6,7 +6,7 @@ export default makeStyles((theme) => ({
         height: '100%',
         position: 'relative',
         paddingTop: 8,
-        paddingRight: 8,
+        paddingRight: 16,
     },
     body: {
         background: '#fff',
