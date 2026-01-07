@@ -850,6 +850,8 @@ const Footer = (props) => {
 
                                     const variant = checkRenderStyle(item.key);
 
+                                    const reassignLabel = dataSource?.user_id?.id ? 'Phân công lại' : 'Phân công';
+                                    const displayName = item.key === 'action_reassign' ? reassignLabel : item?.name;
                                     return (
                                         <Button
                                             key={`btn-action-${index}`}
@@ -862,7 +864,7 @@ const Footer = (props) => {
                                             }}
                                             appendStyle={variant === 'text' ? 'remove-hover' : ''}
                                         >
-                                            {item?.name}
+                                            {displayName}
                                         </Button>
                                     );
                                 })}
