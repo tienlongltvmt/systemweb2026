@@ -28,9 +28,18 @@ class RequestRequest(models.Model):
         self.ensure_one()
         request_progress = 0
         if not self.child_ids:
-            if self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
+            #Khi user click "Không đồng ý", hiển thị tiến độ 100%
+            # Xảy ra khi flag_closed_change_status == 'refuse_request_request'
+            if self.flag_closed_change_status == 'refuse_request_request':
                 request_progress = 100
+            # Logic gốc: Đóng hoặc duyệt -> 100%
+            elif self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
+                request_progress = 100
+            # Logic gốc: Hủy hoặc từ chối -> 0%
             elif self.status in ['flag_cancel', 'flag_reject']:
+                request_progress = 0
+            # Khi từ chối xác nhận hoàn thành, reset tiến độ về 0%
+            elif self.status == 'started' and self.request_progress == 100:
                 request_progress = 0
             else:
                 request_progress = self.request_progress
