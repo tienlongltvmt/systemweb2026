@@ -370,8 +370,8 @@ export default function TargetAllocation() {
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
         if (!id) {
             // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
-            if (upgradeData?.current_version_data?.name) {
-                return upgradeData.current_version_data.name;
+            if (upgradeData?.kpi_assign_data?.name) {
+                return upgradeData.kpi_assign_data.name;
             }
             return 'Phân bổ chỉ tiêu cá nhân';
         }

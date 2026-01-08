@@ -1219,55 +1219,36 @@ export default function DepartmentReport() {
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
         let departmentName = '';
+        let reportPeriodDesc = '';
+        let monthlyPeriodDesc = '';
+        let yearlyPeriodDesc = '';
 
         if (location.state?.isFromCreateNewPeriod) {
-            const sourceData =
-                location.state?.sourceRowData ||
-                location.state?.reportData?.sourceRowData;
-
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
+            reportPeriodDesc = sourceData?.report_period_description || '';
+            monthlyPeriodDesc = sourceData?.monthly_period_description || '';
+            yearlyPeriodDesc = sourceData?.yearly_period_description || '';
         } else {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
+            const checkData = reportData?.checkResponseData;
 
-            if (detail?.department_id?.name) {
-                departmentName = `${detail.department_id.name} ${detail?.monthly_period_id.description}/${detail?.yearly_period_id.description}`;
-            } else if (form?.department_name) {
-                departmentName = `${form.department_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`;
+            if (detail) {
+                departmentName = detail?.department_id?.name || '';
+                reportPeriodDesc = detail?.report_period_id?.description || '';
+                monthlyPeriodDesc = detail?.monthly_period_id?.description || '';
+                yearlyPeriodDesc = detail?.yearly_period_id?.description || '';
+            } else if (form) {
+                departmentName = form?.department_name || '';
+                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_name || '';
+                monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
+                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_year || '';
             }
         }
         
-        let reportName = `Báo cáo ${departmentName}`;
-
-        let startDateStr = null;
-        let endDateStr = null;
-        
-        if (location.state?.isFromCreateNewPeriod) {
-            // Lấy trực tiếp từ location.state thay vì từ reportData state
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            startDateStr = sourceData?.start_date;
-            endDateStr = sourceData?.end_date;
-        } else {
-            startDateStr = reportData?.detailData?.report_period_id?.start_date
-                || reportData?.checkResponseData?.report_period_id?.start_date
-                || reportData?.formData?.report_period_start_date
-                || null;
-            endDateStr = reportData?.detailData?.report_period_id?.to_date
-                || reportData?.checkResponseData?.report_period_id?.to_date
-                || reportData?.formData?.report_period_to_date
-                || null;
-        }
-        
-        // const startDate = startDateStr ? new Date(startDateStr) : null;
-        // const endDate = endDateStr ? new Date(endDateStr) : null;
-        
-        // if (startDate && endDate) {
-        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        // }
-        
-        return reportName;
+        // Format: Báo cáo [Tên đơn vị] [Diễn giải kỳ báo cáo]-[Diễn giải kỳ kế hoạch]/[Diễn giải kỳ năm]
+        return `Báo cáo ${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
     };
 
     const summaryItems = [
