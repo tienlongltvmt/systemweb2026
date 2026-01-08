@@ -102,6 +102,9 @@ export default function DeclarePlan() {
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentTypeNew
     );
+    const isEdit = [COMPONENT_TYPE.EDIT].includes(
+        componentTypeNew,
+    );
     
     // Helper: Check xem request có bị disable không (đồng bộ với logic disable trong Mainleft)
     // Logic disable:
@@ -3845,6 +3848,7 @@ export default function DeclarePlan() {
                     pageRoot={pageRoot}
                     componentType={componentTypeNew}
                     isReadOnly={isReadOnly}
+                    isEdit={isEdit}
                     planDataFromQuery={planDataFromQuery}
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}

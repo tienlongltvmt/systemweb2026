@@ -148,8 +148,8 @@ export default function CreateTarget() {
     };
 
     // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Diễn giải Kỳ năm}
-    const generateObjectiveName = (departmentName, yearlyPeriodDescription) => {
-        return `Mục tiêu/Kế hoạch năm ${departmentName} ${yearlyPeriodDescription || ''}`;
+    const generateObjectiveName = (departmentName, yearlyPeriodYear) => {
+        return `Mục tiêu kế hoạch năm ${departmentName} ${yearlyPeriodYear || ''}`;
     };
     
 
@@ -555,7 +555,7 @@ export default function CreateTarget() {
                     department_name: departmentName,
                     department_code: departmentCode,
                     code: generateObjectiveCode(departmentCode, year),
-                    name: generateObjectiveName(departmentName, yearlyPeriodDescription),
+                    name: generateObjectiveName(departmentName, year),
                     version: generateVersionCode(year, 1)
                 }));
                 
@@ -1361,7 +1361,7 @@ export default function CreateTarget() {
             return `${name ? `${name}` : ''}`;
         }
 
-        return 'Khai báo mục tiêu';
+        return `Mục tiêu kế hoạch năm ${departmentInfo?.department_name} ${departmentInfo?.yearly_period_year}`;
     };
 
     const findBoxId = () => {
