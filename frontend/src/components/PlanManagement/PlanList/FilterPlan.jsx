@@ -44,6 +44,7 @@ export default function FilterPlan(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const { t } = useTranslation();
     const userInfo = getUserInfoAruze();
+    const [shouldSearchOnClear, setShouldSearchOnClear] = useState(false);
     
     // Lấy giá trị term đã chọn để truyền vào yearly_period_id
     const selectedTerm = watch('term');
@@ -84,6 +85,14 @@ export default function FilterPlan(props) {
         }
     }, [searchParams.createUser, setValue, watch]);
 
+    // Gọi API search khi clear input (click icon X)
+    useEffect(() => {
+        if (shouldSearchOnClear && searchParams.searchText === '') {
+            handleSearch();
+            setShouldSearchOnClear(false);
+        }
+    }, [shouldSearchOnClear, searchParams.searchText, handleSearch]);
+
     // Build params cho createUser API - luôn load 20 records mỗi lần
     const buildCreateUserParams = useMemo(() => {
         return (page, limit, search) => {
@@ -113,6 +122,16 @@ export default function FilterPlan(props) {
             ...prev,
             searchText: val,
         }));
+    };
+
+    // Callback riêng khi click vào icon X (clear)
+    const onClearTextSearch = () => {
+        setSearchParams((prev) => ({
+            ...prev,
+            searchText: '',
+        }));
+        // Set flag để trigger useEffect gọi API search sau khi state được cập nhật
+        setShouldSearchOnClear(true);
     };
 
     // Handler cho đơn vị
@@ -241,6 +260,7 @@ export default function FilterPlan(props) {
                         placeholder='Từ khoá tìm kiếm'
                         value={searchParams.searchText}
                         handleOnChange={onChangeTextSearch}
+                        handleOnClear={onClearTextSearch}
                         labelMarginBottom={12}
                     />
 

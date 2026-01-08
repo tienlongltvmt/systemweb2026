@@ -850,11 +850,10 @@ const Footer = (props) => {
 
                                     const variant = checkRenderStyle(item.key);
 
-                                    // Nếu ở trạng thái "Chờ tiếp nhận" (started) thì luôn hiển thị "Phân công"
-                                    // Ngược lại, nếu có user_id thì hiển thị "Phân công lại", không có thì "Phân công"
-                                    const reassignLabel = dataSource?.state?.code === 'started' 
+                                    // Nếu ở trạng thái "Chờ tiếp nhận" (started) và không có user_id thì hiển thị Phân công
+                                    const reassignLabel = dataSource?.state?.code === 'started' && !dataSource?.user_id?.id
                                         ? 'Phân công' 
-                                        : (dataSource?.user_id?.id ? 'Phân công lại' : 'Phân công');
+                                        : 'Phân công lại';
                                     const displayName = item.key === 'action_reassign' ? reassignLabel : item?.name;
                                     return (
                                         <Button
