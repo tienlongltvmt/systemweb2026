@@ -279,6 +279,7 @@ export default function TargetList() {
                     department_name: event.department_id.name,
                     department_code: event.department_id.code,
                     yearly_period_year: event.yearly_period_id.year,
+                    yearly_period_description: event.yearly_period_id.description,
                 },
             },
         });
@@ -342,6 +343,7 @@ export default function TargetList() {
                         department_name: responseData.record.department_id.name,
                         department_code: responseData.record.department_id.code,
                         yearly_period_year: responseData.record.yearly_period_id.year,
+                        yearly_period_description: responseData.record.yearly_period_id.description,
                     },
                 },
             });
