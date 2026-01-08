@@ -96,6 +96,7 @@ export default function PopupCreateWorkReport(props) {
     // Ref cho SelectWithPagination của Kỳ năm
     const yearPeriodRef = React.useRef(null);
     const [yearPeriodOptions, setYearPeriodOptions] = React.useState([]);
+    const [planPeriodKey, setPlanPeriodKey] = React.useState(0);
     const hasSetDefaultYear = React.useRef(false);
     const hasSetDefaultPlan = React.useRef(false);
     const hasSetDefaultReport = React.useRef(false);
@@ -141,11 +142,13 @@ export default function PopupCreateWorkReport(props) {
 
     // useEffect để reset các field khi kỳ năm thay đổi
     useEffect(() => {
+        if (!selectedYearPeriod?.id) return;
         // Reset kỳ kế hoạch và kỳ báo cáo khi thay đổi kỳ năm
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
         hasSetDefaultPlan.current = false;
         hasSetDefaultReport.current = false;
+        setPlanPeriodKey(prev => prev + 1);
     }, [selectedYearPeriod?.id, setValue]);
 
     useEffect(() => {
@@ -208,11 +211,6 @@ export default function PopupCreateWorkReport(props) {
             setValue('employee', null);
         }
     }, [selectedReportType?.code, setValue, userInfo]);
-
-    // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
-    useEffect(() => {
-        setValue('reportPeriod', null);
-    }, [selectedPlanPeriod?.id, setValue]);
 
     // Build params cho Kỳ kế hoạch (monthly period) - theo format FilterKpi.jsx
     const buildPlanParams = useMemo(() => {
@@ -383,7 +381,7 @@ export default function PopupCreateWorkReport(props) {
                                     }, 0);
                                 }
                             }
-                            
+
                             return convertedData;
                         },
                         buildParams: (page, limit, search) => ({
@@ -400,7 +398,7 @@ export default function PopupCreateWorkReport(props) {
 
                 {/* Kỳ kế hoạch */}
                 <SelectWithPagination
-                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
+                    key={`plan-${planPeriodKey}`}
                     name='planPeriod'
                     error={errors?.planPeriod || ''}
                     control={control}
