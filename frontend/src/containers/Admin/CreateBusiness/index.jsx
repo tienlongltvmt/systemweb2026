@@ -668,7 +668,6 @@ function CreateBusiness(props) {
 
     const handleChangeAssignDepartment = (event, userValue) => {
         const assignDepartmentValue = event?.value;
-        console.log(event, 'log1');
         setAssignDepartment(assignDepartmentValue);
         if (assignDepartmentValue && !userValue) {
             let payload;
@@ -712,7 +711,6 @@ function CreateBusiness(props) {
             
         }
     };
-    console.log(assignDepartmentId, 'log2');
     const handleChangePartnerDepartment = (event) => {
         const partnerDepartmentId = event?.value;
         setPartnerDepartment(partnerDepartmentId);
@@ -794,7 +792,6 @@ function CreateBusiness(props) {
     };
 
     const handleGetDeadLine = (urgency, category, number_of_artifacts) => {
-        console.log(assignDepartmentId, 'log3');
         const payload = {
             category_id: category ? category : categoryId ? categoryId : null,
             urgency: urgency ? String(urgency) : '',
@@ -889,7 +886,6 @@ function CreateBusiness(props) {
         // });
     };
     const getDeadLine = (params) => {
-        console.log(assignDepartmentId, 'log4');  // In ra state assignDepartmentId tại thời điểm gọi hàm
         if (!checkedAssignWork) {
             getConfigInfoActionCreators.getDeadline({
                 login: userInfoAruze?.login,
