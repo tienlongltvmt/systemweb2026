@@ -443,10 +443,10 @@ export const GanttTimeline = ({
 
     // Level 0: Category (đậm hơn), Level 1+: Month item, Request, Children
     const levelStyles = [
-        { background: '#005FAF', color: '#FFFFFF' }, // Level 0
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 1
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 2
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 3+
+        { background: '#66A9F5', color: '#515E71' }, // Level 0
+        { background: '#A5C6E2', color: '#515E71' }, // Level 1
+        { background: '#E6EFF7', color: '#515E71' }, // Level 2
+        { background: '#CFE1F0', color: '#515E71' }, // Level 3+
     ];
 
     const getBackgroundColor = (node) => {
@@ -465,6 +465,14 @@ export const GanttTimeline = ({
         // Level 0: #005FAF
         if (node.level === 0) {
             return levelStyles[0].background;
+        }
+        
+        // Kiểm tra nếu không có người thực hiện
+        const userId = node.task?.user_id?.id || node.task?.assigneeId;
+        const hasAssignee = userId && userId !== 0;
+        
+        if (!hasAssignee) {
+            return '#f3f3f3';
         }
         
         // Level 1, 2, 3+: #80AFD7
@@ -806,7 +814,9 @@ export const GanttTimeline = ({
                                     
                                     // Giữ nguyên cách hiển thị text như cũ
                                     const showDates = node.level >= 2 || hasFullInfo;
-                                    const displayText = node.task.assignee || '';
+                                    const userId = node.task?.user_id?.id || node.task?.assigneeId;
+                                    const hasAssignee = userId && userId !== 0;
+                                    const displayText = hasAssignee && node.task.assignee && String(node.task.assignee) !== '0' ? node.task.assignee : '';
                                     
                                     // Lấy màu text
                                     const taskColor = getTextColor(node);
@@ -823,13 +833,14 @@ export const GanttTimeline = ({
                                         }
                                     };
 
-                                    const showProgressBar = (node?.level > 1 || hasFullInfo) &&
-                                        node?.task?.stateCode !== 'started' &&
-                                        node?.task?.stateCode !== 'closed' &&
-                                        node?.task?.requestProgress !== undefined;
+                                    const isCompleted = node.task?.requestProgress === 100 || node.task?.stateCode === 'closed';
+                                    const hasProgress = node.task?.requestProgress !== undefined && node.task?.requestProgress > 0;
+                                    
+                                    const showProgressBar = hasAssignee && hasProgress;
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
+                                    const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
 
                                     return (
                                         <div
@@ -867,24 +878,28 @@ export const GanttTimeline = ({
                                             title={tooltipText}
                                         >
                                             {/* Progress bar background */}
-                                            {showProgressBar && (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        left: 0,
-                                                        top: 0,
-                                                        bottom: 0,
-                                                        width: progressWidth,
-                                                        background: 'rgba(0, 95, 175, 0.1)',
-                                                        zIndex: 0,
-                                                        borderRadius: '6px',
-                                                    }}
-                                                />
-                                            )}
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    left: 0,
+                                                    top: 0,
+                                                    bottom: 0,
+                                                    width: progressWidth,
+                                                    background: progressColor,
+                                                    zIndex: 0,
+                                                    borderRadius: '6px',
+                                                }}
+                                            />
                                             
                                             {/* Icon cho task bắt đầu trước kỳ */}
                                             {node.task.isStartedBeforePeriod && (
-                                                <svg 
+                                                <div style={{
+                                                    zIndex: 2,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}>
+                                                    <svg 
                                                     width="14" 
                                                     height="14" 
                                                     viewBox="0 0 14 14" 
@@ -902,6 +917,7 @@ export const GanttTimeline = ({
                                                         strokeLinejoin="round"
                                                     />
                                                 </svg>
+                                                </div>
                                             )}
                                             
                                             {/* Avatar icon trước công việc */}
@@ -928,7 +944,8 @@ export const GanttTimeline = ({
                                                                     display: 'block',
                                                                     visibility: 'visible',
                                                                     opacity: 1,
-                                                                    marginLeft: '8px'
+                                                                    marginLeft: '8px',
+                                                                    zIndex: 2
                                                                 }}
                                                             />
                                                         );
@@ -946,7 +963,8 @@ export const GanttTimeline = ({
                                                                 fontSize: '10px',
                                                                 fontWeight: 500,
                                                                 flexShrink: 0,
-                                                                marginLeft: '8px'
+                                                                marginLeft: '8px',
+                                                                zIndex: 2
                                                             }}>
                                                                 {userName.charAt(0).toUpperCase()}
                                                             </div>
