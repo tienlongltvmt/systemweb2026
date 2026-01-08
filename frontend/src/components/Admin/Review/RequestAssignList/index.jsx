@@ -117,7 +117,7 @@ export default function RequestAssignList() {
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
             ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
-        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/
             ${paramData.yearly_period_year}`;
         let version = code;
         if (isUpgrade && versionData) {
