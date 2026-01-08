@@ -247,11 +247,11 @@ export default function PopupCreatePerformance(props) {
                     } else if (dept.report_state === 'draft') {
                         // Đang soạn thảo - không hiển thị (theo yêu cầu chỉ hiển thị sent và approve)
                     } else if (dept.report_state === 'sent') {
-                        // Chờ duyệt
+                        // Chờ phê duyệt
                         reportedUnits.push({
                             name: dept.department_name,
                             status: 'pending',
-                            statusLabel: 'Chờ duyệt'
+                            statusLabel: 'Chờ phê duyệt'
                         });
                     } else if (dept.report_state === 'approve') {
                         // Đã duyệt
