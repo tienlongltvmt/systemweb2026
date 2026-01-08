@@ -23,6 +23,7 @@ import { statusRequestAssign } from '@components/Admin/Review/constant';
 export default function FilterAssignList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const userInfo = getUserInfoAruze();
+    const [shouldSearchOnClear, setShouldSearchOnClear] = useState(false);
 
     const {
         formState: { errors },
@@ -154,11 +155,29 @@ export default function FilterAssignList(props) {
         }));
     };
 
+    // Gọi API search khi clear input (click icon X)
+    useEffect(() => {
+        if (shouldSearchOnClear && searchParams.searchText === '') {
+            handleSearch();
+            setShouldSearchOnClear(false);
+        }
+    }, [shouldSearchOnClear, searchParams.searchText, handleSearch]);
+
     const onChangeTextSearch = (val) => {
         setSearchParams({
             ...searchParams,
             searchText: val,
         });
+    };
+
+    // Callback riêng khi click vào icon X (clear)
+    const onClearTextSearch = () => {
+        setSearchParams({
+            ...searchParams,
+            searchText: '',
+        });
+        // Set flag để trigger useEffect gọi API search sau khi state được cập nhật
+        setShouldSearchOnClear(true);
     };
 
     // Handler cho người tạo - SelectWithPagination sẽ tự quản lý search và pagination
@@ -243,6 +262,7 @@ export default function FilterAssignList(props) {
                                 placeholder="Từ khoá tìm kiếm"
                                 value={searchParams.searchText}
                                 handleOnChange={onChangeTextSearch}
+                                handleOnClear={onClearTextSearch}
                                 labelMarginBottom={12}
                             />
                         </Box>
