@@ -371,7 +371,7 @@ export default function PerformanceList() {
                             reportedUnits.push({
                                 name: dept.department_name,
                                 status: 'pending',
-                                statusLabel: 'Chờ duyệt'
+                                statusLabel: 'Chờ phê duyệt'
                             });
                         } else if (dept.report_state === 'approve') {
                             reportedUnits.push({
