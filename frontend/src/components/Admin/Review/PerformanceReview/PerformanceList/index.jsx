@@ -341,7 +341,7 @@ export default function PerformanceList() {
                 setLoading(true);
                 
                 const formatDate = (date) => date?.replace(/-/g, '/');
-                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name}, từ ${formatDate(reportPeriodData?.start_date)} - ${formatDate(reportPeriodData?.to_date)}`;
+                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name} ${monthly_period_description}/${yearly_period_year}`;
                 const codeEvaluation = `DGCT.${department_code}.${yearValue}.${String(monthlyCode).slice(-2).padStart(2, '0')}.${String(reportPeriodData?.sequence+1).slice(-2).padStart(2, '0')}`;
                 
                 const payload = {
@@ -371,7 +371,7 @@ export default function PerformanceList() {
                             reportedUnits.push({
                                 name: dept.department_name,
                                 status: 'pending',
-                                statusLabel: 'Chờ duyệt'
+                                statusLabel: 'Chờ phê duyệt'
                             });
                         } else if (dept.report_state === 'approve') {
                             reportedUnits.push({

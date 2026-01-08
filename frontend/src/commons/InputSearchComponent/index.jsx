@@ -7,7 +7,7 @@ import useStyles from './styles';
 
 const InputSearchComponent = (props) => {
     const {
-        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch, handleOnChange, isLoading,
+        value, setValue, title, placeholder, require, isNoLabel, disabled, handleSearch, handleOnChange, handleOnClear, isLoading,
         showSearchIcon = true, // Mặc định hiển thị icon search
         // custom styles
         labelMarginBottom = 0,
@@ -67,9 +67,15 @@ const InputSearchComponent = (props) => {
 
     const handleClear = () => {
         setValue && setValue('');
-        handleOnChange && handleOnChange('');
-        if (props.onChange) {
-            props.onChange('');
+        // Gọi handleOnClear riêng nếu có (để phân biệt với xóa bằng backspace)
+        if (handleOnClear) {
+            handleOnClear('');
+        } else {
+            // Fallback: gọi handleOnChange nếu không có handleOnClear
+            handleOnChange && handleOnChange('');
+            if (props.onChange) {
+                props.onChange('');
+            }
         }
     };
 
