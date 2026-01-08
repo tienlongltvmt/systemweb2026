@@ -16,6 +16,7 @@ export default function Header(props) {
     const {
         componentType,
         isReadOnly,
+        isEdit,
         planDataFromQuery,
         departmentNameFromQuery,
         planTimeFromQuery,
@@ -135,8 +136,8 @@ export default function Header(props) {
 
     const getHeaderTitle = () => {
         return isReadOnly
-            ? `${detailData?.name ?? ''}`
-            : 'Khai báo kế hoạch công việc';
+            ? `${detailData?.name ?? ''}` : isEdit ? `${detailData?.name ?? ''}`
+            : `Kế hoạch ${departmentNameFromQuery} ${monthlyPeriodNameFromQuery}/${yearlyPeriodNameFromQuery}`;
     };
 
 
