@@ -113,8 +113,6 @@ export default function RequestAssignList() {
     };
 
     const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
-        console.log('paramData', paramData);
-        console.log(versionData, 'versionData');
         const lastTwoDigits = String(paramData?.monthly_period_data?.code).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
@@ -179,7 +177,6 @@ export default function RequestAssignList() {
 
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
-        console.log('handleSubmitPopupSelectYear', data);
         const {
             department_id,
             department_name,
