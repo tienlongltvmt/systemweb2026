@@ -781,7 +781,9 @@ export default function DetailReview() {
                             width: columnWidths.standard,
                             color: '#151515',
                             fontSize: generateClamp(14),
+                            cursor: (request.job_standard && !hasChildren) ? 'pointer' : 'default',
                         }}
+                        title={(request.job_standard && !hasChildren) ? formatJobStandard(request.job_standard) : ''}
                     >
                         { (request.job_standard && !hasChildren) ? `${request.job_standard}h` : ''}
                     </Box>
@@ -1033,6 +1035,14 @@ export default function DetailReview() {
 
     const navigateToTaskDetail = (taskId) => {
         window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${taskId}`, '_blank');
+    };
+
+    const formatJobStandard = (hours) => {
+        if (!hours) return '';
+        const totalMinutes = Math.round(hours * 60);
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return `${h} giờ ${m} phút (${totalMinutes} phút)`;
     };
 
     return (
