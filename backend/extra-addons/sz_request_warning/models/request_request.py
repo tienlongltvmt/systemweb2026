@@ -130,7 +130,7 @@ class RequestRequest(models.Model):
 
         now = datetime.datetime.now()
         if config.warning_before_deadline != 0 and \
-                self.get_warning_before_deadline_job().state not in ('pending', 'enqueued') and self.deadline_date > now:
+                self.get_warning_before_deadline_job().state not in ('pending', 'enqueued'):
             warning_time_before_deadline = calendar_obj.compute_working_day(
                 self.deadline_date, config.warning_before_deadline * -1,
                 compute_time=self.compute_time or 'calendar',
