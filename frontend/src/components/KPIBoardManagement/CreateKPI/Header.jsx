@@ -122,6 +122,17 @@ export default function Header(props) {
         }
     }, [oldVersionCode, setValue]);
 
+    // Tạo title hiển thị theo format: Giao chỉ tiêu (KPI) + [Tên đơn vị] + [Diễn giải kỳ kế hoạch]/[Diễn giải kỳ năm]
+    const getTitle = () => {
+        if (componentType === COMPONENT_TYPE.CREATE) {
+            if (departmentName && planningPeriod && yearly) {
+                return `Giao chỉ tiêu (KPI) ${departmentName} ${planningPeriod}/${yearly}`;
+            }
+            return 'Khai báo bảng giao chỉ tiêu (KPI)';
+        }
+        return orgName;
+    };
+
     return (
         <Box className='header-area' mb={3}>
             <Box style={{marginBottom: '22px'}}>
@@ -130,9 +141,7 @@ export default function Header(props) {
                     tag="h1"
                     style={{marginBottom: '12px'}}
                 >
-                    {componentType === COMPONENT_TYPE.CREATE 
-                        ? 'Khai báo bảng giao chỉ tiêu (KPI)' 
-                        : orgName}
+                    {getTitle()}
                 </TypographySystem>
                 
                 {(stateAssign || request) && (
