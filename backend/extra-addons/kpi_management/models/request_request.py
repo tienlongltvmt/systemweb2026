@@ -224,7 +224,6 @@ class RequestRequest(models.Model):
         published_model_action.extend([
             'update_kpi_info',
             'get_request_kpi_list',
-            'test_get_progress_debug',  # API test để debug tiến độ
         ])
         return published_model_action
 
@@ -236,118 +235,8 @@ class RequestRequest(models.Model):
                 'sz2_servicedesk_customize.res_permissions_request_general'],
             'get_request_kpi_list': [
                 'sz2_servicedesk_customize.res_permissions_request_general'],
-            'test_get_progress_debug': [
-                'sz2_servicedesk_customize.res_permissions_request_general'],
         })
         return published_action_permissions
-
-    def test_get_progress_debug(self, request_id):
-        """
-        API test để debug progress display - BUG 1 & BUG 2
-        
-        Usage:
-            POST /api/v1/test_get_progress_debug
-            Body: {"request_id": 123}
-        
-        Returns:
-            {
-                "request_id": 123,
-                "request_name": "...",
-                "status": "flag_reject",
-                "flag_closed_change_status": null,
-                "request_progress": 20,
-                "display_progress": 100,
-                "has_children": false,
-                "debug_info": {
-                    "started": false,
-                    "waiting_done": false,
-                    "refuse_done": false,
-                    "closed": false,
-                    "flag_active": false,
-                    "flag_reject": true,
-                    "flag_cancel": false,
-                    "stage_name": "...",
-                    "stage_code": "...",
-                    "matched_condition": "flag_reject -> 100%"
-                }
-            }
-        """
-        request = self.browse(request_id)
-        
-        if not request.exists():
-            return {
-                'success': False,
-                'message': f'Request ID {request_id} không tồn tại!'
-            }
-        
-        # Get display progress
-        display_progress = request.get_display_request_progress()
-        
-        # Determine which condition was matched
-        matched_condition = "unknown"
-        if not request.child_ids:
-            if request.status == 'flag_reject':
-                matched_condition = "BUG FIX 1: flag_reject -> 100%"
-            elif request.flag_closed_change_status == 'refuse_request_request':
-                matched_condition = "refuse_request_request -> 100%"
-            elif request.status == 'closed' or request.flag_closed_change_status == 'approved_request_request':
-                matched_condition = "closed/approved -> 100%"
-            elif request.status == 'refuse_done':
-                matched_condition = "BUG FIX 2: refuse_done -> 0%"
-            elif request.status == 'flag_cancel':
-                matched_condition = "flag_cancel -> 0%"
-            else:
-                matched_condition = f"default -> request_progress = {request.request_progress}%"
-        else:
-            matched_condition = f"has_children -> average of {len(request.child_ids)} children"
-        
-        return {
-            'success': True,
-            'data': {
-                'request_id': request.id,
-                'request_name': request.name,
-                'status': request.status,
-                'flag_closed_change_status': request.flag_closed_change_status or None,
-                'request_progress': request.request_progress,
-                'display_progress': display_progress,
-                'has_children': bool(request.child_ids),
-                'children_count': len(request.child_ids),
-                'debug_info': {
-                    # Boolean flags
-                    'started': request.started,
-                    'waiting_done': request.waiting_done,
-                    'refuse_done': request.refuse_done,
-                    'closed': request.closed,
-                    'flag_active': request.flag_active,
-                    'flag_reject': request.flag_reject,
-                    'flag_cancel': request.flag_cancel,
-                    # Stage info
-                    'stage_id': request.stage_id.id if request.stage_id else None,
-                    'stage_name': request.stage_id.name if request.stage_id else None,
-                    'stage_code': request.stage_id.code if request.stage_id else None,
-                    # Which condition matched
-                    'matched_condition': matched_condition,
-                    # Expected vs Actual
-                    'test_result': {
-                        'BUG_1_flag_reject': {
-                            'condition': 'status == flag_reject',
-                            'is_matched': request.status == 'flag_reject',
-                            'expected_progress': 100,
-                            'actual_progress': display_progress,
-                            'is_correct': (request.status == 'flag_reject' and display_progress == 100) or (request.status != 'flag_reject')
-                        },
-                        'BUG_2_refuse_done': {
-                            'condition': 'status == refuse_done',
-                            'is_matched': request.status == 'refuse_done',
-                            'expected_progress': 0,
-                            'actual_progress': display_progress,
-                            'is_correct': (request.status == 'refuse_done' and display_progress == 0) or (request.status != 'refuse_done')
-                        }
-                    }
-                }
-            }
-        }
-
 
     def update_kpi_info(self, data):
         if not self.exists():
