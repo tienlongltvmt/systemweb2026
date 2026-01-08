@@ -167,9 +167,9 @@ const useStyles = makeStyles(() => ({
         borderBottom: '1px solid #e3e3e3',
     },
     monthCol: {
-        width: 350,
-        minWidth: 350,
-        maxWidth: 350,
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
     },
     monthBorderBottom: {
         borderBottom: '1px solid #e3e3e3',
