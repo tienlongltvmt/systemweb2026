@@ -1023,8 +1023,8 @@ export default function PersonalReport() {
         } else {
             const form = reportData?.formData;
             const detail = reportData?.detailData;
-            const case1 = `${form?.employee_name} từ ${form?.report_period_start_date ? moment(form.report_period_start_date).format('DD/MM/YYYY') : ''} - ${form?.report_period_to_date ? moment(form.report_period_to_date).format('DD/MM/YYYY') : ''}`
-            const case2 = `${detail?.employee_id?.name} từ ${detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : ''} - ${detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : ''}`
+            const case1 = `${form?.employee_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`
+            const case2 = `${detail?.employee_id?.name} ${detail?.monthly_period_id?.description}/${detail?.yearly_period_id?.year}`
             employeeName = case1 || case2;
         }
         // Lấy caseValue từ reportData
@@ -1340,13 +1340,9 @@ export default function PersonalReport() {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
             if (detail?.employee_id?.name) {
-                const startDate = detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : '';
-                const endDate = detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : '';
-                employeeName = `${detail.employee_id.name} từ ${startDate} - ${endDate}`;
+                employeeName = `${detail?.employee_id?.name} ${detail?.monthly_period_id.description}/${detail?.yearly_period_id.description}`;
             } else if (form?.employee_name) {
-                const startDate = form?.report_period_start_date ? moment(form?.report_period_start_date).format('DD/MM/YYYY') : '';
-                const endDate = form?.report_period_to_date ? moment(form?.report_period_to_date).format('DD/MM/YYYY') : '';
-                employeeName = `${form.employee_name} từ ${startDate} - ${endDate}`;
+                employeeName = `${form.employee_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`;
             }
         }
         
