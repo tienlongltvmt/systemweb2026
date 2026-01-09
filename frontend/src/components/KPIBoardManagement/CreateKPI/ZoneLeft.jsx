@@ -85,6 +85,7 @@ const createValidationSchema = (objectivesData) => {
                 // Giá trị: chỉ bắt buộc nếu KPI là định lượng (qualitative), phải >= 0
                 const typeKpi = kpi?.type ?? kpi?.kpi_id?.type ?? '';
                 const isQualitative = typeKpi === 'qualitative';
+                const uniqueKey = `${child.id}_${kpiId}`; // Unique key cho validation
 
                 const valueField = isQualitative
                     ? optionalNumberField.test('value-non-negative', '', function (value) {
@@ -102,9 +103,9 @@ const createValidationSchema = (objectivesData) => {
                         return true;
                     });
 
-                // Tạo schema cho kpi_data[kpiId] object
-                if (!requestsSchemaFields[kpiId]) {
-                    requestsSchemaFields[kpiId] = Yup.object().shape({
+                // Tạo schema cho kpi_data[uniqueKey] object
+                if (!requestsSchemaFields[uniqueKey]) {
+                    requestsSchemaFields[uniqueKey] = Yup.object().shape({
                         weight: weightField,
                         value: valueField,
                     });
@@ -139,9 +140,10 @@ const ZoneLeft = forwardRef((props, ref) => {
             item?.obj_month_items?.forEach((child) => {
                 child?.kpi_data?.forEach((kpi) => {
                     const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                    const uniqueKey = `${child.id}_${kpiId}`; // Unique key: monthItemId_kpiId
                     // Khởi tạo object cho mỗi kpi trong kpi_data
-                    if (!defaultValues.kpi_data[kpiId]) {
-                        defaultValues.kpi_data[kpiId] = {};
+                    if (!defaultValues.kpi_data[uniqueKey]) {
+                        defaultValues.kpi_data[uniqueKey] = {};
                     }
                     // Ưu tiên field từ API detail nếu khác tên
                     // Nếu không có, lấy từ ratio (từ KPI list khi drop) và convert từ 0-1 sang 0-100
@@ -166,11 +168,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                     const value = kpi?.value !== null && kpi?.value !== undefined ? kpi.value : (kpi?.amount !== null && kpi?.amount !== undefined ? kpi.amount : '');
                     const unitName = kpi?.unit_id?.name ?? kpi?.kpi_id?.unit_id?.name ?? '';
                     const typeKpi = kpi?.type ?? kpi?.kpi_id?.type ?? '';
-                    defaultValues.kpi_data[kpiId].weight = weight;
-                    defaultValues.kpi_data[kpiId].target = target;
-                    defaultValues.kpi_data[kpiId].value = value;
-                    defaultValues.kpi_data[kpiId].unit_name = unitName;
-                    defaultValues.kpi_data[kpiId].type = convertDirection(typeKpi);
+                    defaultValues.kpi_data[uniqueKey].weight = weight;
+                    defaultValues.kpi_data[uniqueKey].target = target;
+                    defaultValues.kpi_data[uniqueKey].value = value;
+                    defaultValues.kpi_data[uniqueKey].unit_name = unitName;
+                    defaultValues.kpi_data[uniqueKey].type = convertDirection(typeKpi);
                 });
             });
         });
@@ -229,39 +231,40 @@ const ZoneLeft = forwardRef((props, ref) => {
         const currentValues = getValues();
 
         // Xóa các KPI không còn tồn tại trong objectivesData
-        const validKpiIds = new Set();
+        const validKeys = new Set();
         objectivesData?.forEach((item) => {
             item?.obj_month_items?.forEach((child) => {
                 child?.kpi_data?.forEach((kpi) => {
                     const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
-                    if (kpiId) validKpiIds.add(String(kpiId));
+                    const uniqueKey = `${child.id}_${kpiId}`;
+                    if (uniqueKey) validKeys.add(uniqueKey);
                 });
             });
         });
 
         // Xóa các field không còn hợp lệ
         if (currentValues.kpi_data) {
-            Object.keys(currentValues.kpi_data).forEach((kpiId) => {
-                if (!validKpiIds.has(kpiId)) {
-                    setValue(`kpi_data.${kpiId}`, undefined);
+            Object.keys(currentValues.kpi_data).forEach((key) => {
+                if (!validKeys.has(key)) {
+                    setValue(`kpi_data.${key}`, undefined);
                 }
             });
         }
 
         if (defaultValues.kpi_data) {
-            Object.keys(defaultValues.kpi_data).forEach((kpiId) => {
-                const item = defaultValues.kpi_data[kpiId];
+            Object.keys(defaultValues.kpi_data).forEach((uniqueKey) => {
+                const item = defaultValues.kpi_data[uniqueKey];
                 if (item) {
                     ['weight', 'target', 'value', 'unit_name', 'type'].forEach((field) => {
-                        const current = _.get(currentValues, `kpi_data.${kpiId}.${field}`);
+                        const current = _.get(currentValues, `kpi_data.${uniqueKey}.${field}`);
                         // Chỉ set giá trị mặc định nếu hiện tại đang rỗng/undefined
                         // Không dùng || vì sẽ mất giá trị 0
                         if (current === undefined || current === null || current === '') {
                             const defVal = item[field];
                             if (defVal !== undefined && defVal !== null) {
-                                setValue(`kpi_data.${kpiId}.${field}`, defVal);
+                                setValue(`kpi_data.${uniqueKey}.${field}`, defVal);
                             } else if (defVal === null || defVal === undefined) {
-                                setValue(`kpi_data.${kpiId}.${field}`, '');
+                                setValue(`kpi_data.${uniqueKey}.${field}`, '');
                             }
                         }
                     });
@@ -283,8 +286,8 @@ const ZoneLeft = forwardRef((props, ref) => {
             // Đợi một chút để errors được update sau khi trigger
             if (!isValid) {
                 setTimeout(() => {
-                    const weightErrors = Object.keys(errors?.kpi_data || {}).filter(kpiId => {
-                        const weightError = _.get(errors, `kpi_data.${kpiId}.weight`);
+                    const weightErrors = Object.keys(errors?.kpi_data || {}).filter(key => {
+                        const weightError = _.get(errors, `kpi_data.${key}.weight`);
                         return weightError && (weightError.type === 'max' || weightError.type === 'min-max');
                     });
                     
@@ -300,7 +303,7 @@ const ZoneLeft = forwardRef((props, ref) => {
             const values = getValues();
             const result = [];
 
-            // Tạo mapping từ kpi_id -> { objective_month_item_id, obj_year_item_id }
+            // Tạo mapping từ uniqueKey -> { kpi_id, objective_month_item_id, obj_year_item_id }
             const kpiMapping = {};
             objectivesData?.forEach((item) => {
                 const objYearItemId = item.obj_year_item_id || item.id;
@@ -308,7 +311,9 @@ const ZoneLeft = forwardRef((props, ref) => {
                     const objectiveMonthItemId = child.id;
                     child?.kpi_data?.forEach((kpi) => {
                         const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
-                        kpiMapping[kpiId] = {
+                        const uniqueKey = `${child.id}_${kpiId}`;
+                        kpiMapping[uniqueKey] = {
+                            kpi_id: kpiId,
                             objective_month_item_id: objectiveMonthItemId,
                             obj_year_item_id: objYearItemId,
                         };
@@ -318,13 +323,13 @@ const ZoneLeft = forwardRef((props, ref) => {
 
             // Lấy giá trị từ kpi_data object và format theo yêu cầu
             if (values.kpi_data && typeof values.kpi_data === 'object' && !Array.isArray(values.kpi_data)) {
-                Object.keys(values.kpi_data).forEach((kpiId) => {
-                    const item = values.kpi_data[kpiId];
+                Object.keys(values.kpi_data).forEach((uniqueKey) => {
+                    const item = values.kpi_data[uniqueKey];
                     if (item && typeof item === 'object') {
-                        const mapping = kpiMapping[kpiId];
+                        const mapping = kpiMapping[uniqueKey];
                         if (mapping) {
                             const kpiData = {
-                                kpi_id: Number(kpiId),
+                                kpi_id: Number(mapping.kpi_id),
                                 objective_month_item_id: mapping.objective_month_item_id,
                                 obj_year_item_id: mapping.obj_year_item_id,
                             };
@@ -784,6 +789,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                         >
                                                             {kpis.map((kpi) => {
                                                                 const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
+                                                                const uniqueKey = `${child.id}_${kpiId}`;
                                                                 // Kiểm tra quyền kéo thả: 
                                                                 // - Nếu không có item_create_uid (item mới drop từ ZoneRight): cho phép kéo
                                                                 // - Nếu có item_create_uid: chỉ cho phép nếu là owner
@@ -794,7 +800,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                 return (
                                                                 <Box
                                                                     className='grand-child-item flex-title'
-                                                                    key={kpiId}
+                                                                    key={uniqueKey}
                                                                     draggable={canDrag}
                                                                     onDragStart={canDrag ? (e) => {
                                                                         e.dataTransfer.effectAllowed = 'move';
@@ -911,7 +917,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                                 <NumberInputField
                                                                                     control={control}
-                                                                                    name={`kpi_data.${kpiId}.unit_name`}
+                                                                                    name={`kpi_data.${uniqueKey}.unit_name`}
                                                                                     type='text'
                                                                                     center
                                                                                     disabled={true}
@@ -922,7 +928,7 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                                 <NumberInputField
                                                                                     control={control}
-                                                                                    name={`kpi_data.${kpiId}.type`}
+                                                                                    name={`kpi_data.${uniqueKey}.type`}
                                                                                     type='text'
                                                                                     center
                                                                                     disabled={true}
@@ -933,11 +939,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                             <Grid item xs={3} style={{paddingTop: 0, paddingBottom: 0}}>
                                                                             <NumberInputField
                                                                                 control={control}
-                                                                                name={`kpi_data.${kpiId}.weight`}
+                                                                                name={`kpi_data.${uniqueKey}.weight`}
                                                                                 type='number'
                                                                                 center
                                                                                 disabled={isViewDetail || !isDraftState}
-                                                                                error={_.get(errors, `kpi_data.${kpiId}.weight`) ? ' ' : ''}
+                                                                                error={_.get(errors, `kpi_data.${uniqueKey}.weight`) ? ' ' : ''}
                                                                                 placeholder=''
                                                                             />
                                                                             </Grid>
@@ -954,11 +960,11 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                                         : (
                                                                                             <NumberInputField
                                                                                                 control={control}
-                                                                                                name={`kpi_data.${kpiId}.value`}
+                                                                                                name={`kpi_data.${uniqueKey}.value`}
                                                                                                 type="number"
                                                                                                 center
                                                                                                 disabled={isViewDetail || !isDraftState}
-                                                                                                error={_.get(errors, `kpi_data.${kpiId}.value`) ? ' ' : ''}
+                                                                                                error={_.get(errors, `kpi_data.${uniqueKey}.value`) ? ' ' : ''}
                                                                                                 placeholder=""
                                                                                             />
                                                                                         )
@@ -1017,8 +1023,9 @@ const ZoneLeft = forwardRef((props, ref) => {
                                         item?.obj_month_items?.forEach((child) => {
                                             child?.kpi_data?.forEach((kpi) => {
                                                 const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
-                                                if (kpiId && kpiDataValues?.[kpiId]) {
-                                                    let w = Number(kpiDataValues[kpiId]?.weight);
+                                                const uniqueKey = `${child.id}_${kpiId}`;
+                                                if (uniqueKey && kpiDataValues?.[uniqueKey]) {
+                                                    let w = Number(kpiDataValues[uniqueKey]?.weight);
                                                     if (!Number.isNaN(w)) {
                                                         if (w < 1 && w >= 0) w = w * 100;
                                                         total += w;
