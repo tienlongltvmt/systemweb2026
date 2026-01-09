@@ -5,7 +5,7 @@ import { useController } from 'react-hook-form';
 // Component wrapper đơn giản chỉ dùng cho ZoneLeft
 const NumberInputField = ({ name, control, error, type = 'number', center, placeholder = '', disabled = false }) => {
     const {
-        field: { ref, ...inputProps },
+        field: { ref, onChange, ...inputProps },
     } = useController({
         name,
         control,
@@ -13,6 +13,27 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
     });
 
     const isError = Boolean(error);
+
+    const handleKeyDown = (e) => {
+        if (type === 'number') {
+            // Chặn các ký tự: e, E, +, -, dấu chấm thứ 2
+            if (['e', 'E', '+', '-'].includes(e.key)) {
+                e.preventDefault();
+            }
+        }
+    };
+
+    const handleChange = (e) => {
+        if (type === 'number') {
+            const value = e.target.value;
+            // Chỉ cho phép số dương và 0
+            if (value === '' || (/^\d*\.?\d*$/.test(value) && parseFloat(value) >= 0)) {
+                onChange(value);
+            }
+        } else {
+            onChange(e);
+        }
+    };
 
     return (
         <Box
@@ -46,6 +67,8 @@ const NumberInputField = ({ name, control, error, type = 'number', center, place
                 error={isError}
                 disabled={disabled}
                 fullWidth
+                onChange={handleChange}
+                onKeyDown={handleKeyDown}
                 InputProps={{
                     disableUnderline: true,
                     style: {
