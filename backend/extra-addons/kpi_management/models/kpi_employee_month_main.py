@@ -107,19 +107,33 @@ class KPIAssignEmployeeMonthMain(models.Model):
                                     ('monthly_period_id', '=',
                                      monthly_period_id)], limit=1,
                                    order='create_date DESC')
+        # Ưu tiên lấy bản ghi Hiệu lực (active) mới nhất để đảm bảo dữ liệu chính xác
         active_assign_record = self.env['kpi.assign.month.main'].search(
-            [('state', 'in', ['active', 'wait']),
+            [('state', '=', 'active'),
              ('department_id', '=', department_id),
              ('monthly_period_id', '=', monthly_period_id)],
             order='create_date DESC', limit=1)
+
+        # Nếu không có bản Hiệu lực, hệ thống mới tìm đến bản Chờ phê duyệt (wait) mới nhất
+        if not active_assign_record:
+            active_assign_record = self.env['kpi.assign.month.main'].search(
+                [('state', '=', 'wait'),
+                 ('department_id', '=', department_id),
+                 ('monthly_period_id', '=', monthly_period_id)],
+                order='create_date DESC', limit=1)
         if not active_assign_record:
             raise ValidationError('Chưa có Bảng giao chỉ tiêu đơn vị ở trạng thái Hiệu lực hoặc Chờ phê duyệt!')
         if not exist_record:
+            # Tìm các bản ghi đang soạn thảo hoặc chờ phê duyệt
             inprogress_assign_record = self.env['kpi.assign.month.main'].search(
                 [('state', 'in', ['draft', 'wait']),
                  ('department_id', '=', department_id),
                  ('monthly_period_id', '=', monthly_period_id)],
                 order='create_date DESC', limit=1)
+
+            # Nếu chỉ có bản wait (không có active) thì không hiển thị popup
+            if active_assign_record.state != 'active':
+                inprogress_assign_record = self.env['kpi.assign.month.main']
             data = {
                 'case': 3,
                 'kpi_assign_id': active_assign_record.id or 0,
@@ -310,6 +324,12 @@ class KPIAssignEmployeeMonthMain(models.Model):
             raise ValidationError(
                 'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
 
+        if self.kpi_assign_id.state == 'wait':
+            raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
+
+        if self.kpi_assign_id.state != 'active':
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
+
         now = datetime.now()
 
         self.write({
@@ -392,7 +412,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
         self.item_ids.mapped('objective_month_item_id')
         self.item_ids.mapped('employee_id.job_id')
 
-        kpi_details_data = {}  # cache kpi detail data
+        kpi_details_data = {}     # cache kpi detail data
         kpi_assign_ratio_data = {}  # cache trọng số ở bảng giao KPI đơn vị
         kpi_assign_amount_data = {}  # cache giá trị ở bảng giao KPI đơn vị
 
@@ -616,11 +636,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
 
     def action_delete(self, record_id, force=False):
         """
-        Delete a record.
-        Args:
-            record_id: ID of record to delete
-            force: If True, skip state validation and delete regardless of state
-        Uses browse() instead of search() for better performance.
+            Delete a draft record.
+            Uses browse() instead of search() for better performance.
         """
         if not record_id:
             raise ValidationError('Thiếu dữ liệu!')
