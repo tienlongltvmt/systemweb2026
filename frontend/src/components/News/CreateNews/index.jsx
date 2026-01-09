@@ -425,8 +425,9 @@ const CreateNewsComponent = (props) => {
         setValue('video_link', val);
     };
     const handleOnChangeContent = (e, val, _, edtior) => {
-        setValue('content', edtior.getContent());
-        setValue('content_preview', edtior?.getContent({ format: 'text' }));
+        const htmlContent = edtior.getContent();
+        setValue('content', htmlContent);
+        setValue('content_preview', htmlContent);
     };
     const handleOnChangeContentBrief = (e, val) => {
         setValue('summary', val);
@@ -1021,7 +1022,7 @@ const CreateNewsComponent = (props) => {
                                             control={control}
                                             name="content_preview"
                                             error={_.get(errors, "content_preview", "")}
-                                            defaultValue={dataDetail?.DATA?.content}
+                                            defaultValue={getValues('content_preview') || dataDetail?.DATA?.content}
                                             disabled={isView}
                                             styleComponent={{
                                                 marginBottom: '40px'

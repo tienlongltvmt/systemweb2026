@@ -107,6 +107,10 @@ export default makeStyles(() => ({
       maxHeight: "60vh",
       overflow: "auto",
     },
+    // Align dropdown xổ lên trên
+    "& .se-resizing-align-list": {
+      transform: "translateY(-100%) !important",
+    },
     '& .se-dialog-content.se-dialog-image': {
       marginTop: '120px !important'
     }
