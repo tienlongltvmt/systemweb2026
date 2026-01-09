@@ -340,7 +340,7 @@ const RichTextEditor = React.memo((props) => {
         'undo', 'redo', 'removeFormat',
         'font', 'fontSize', 'formatBlock',
         'bold', 'underline', 'italic', 'strike',
-        'fontColor','align', 'lineHeight', 'list', 'table', 'link',
+        'fontColor','align', 'lineHeight', 'list', 'link',
         ...(showImageUpdate === true ? ['image'] : []),
         'codeView'
       ]

@@ -62,6 +62,7 @@ const FormCommentComponent = forwardRef((props, ref) => {
                     handleReload();
                     handleReloadTimeline();
                     inputRef.current.value = '';
+                    setInputCmt('');
                 } else {
                     toastFail(MESSAGE ? MESSAGE : t('da_co_loi_xay_ra_khi_binh_luan_bai_dang'));
                 }
@@ -158,22 +159,14 @@ const FormCommentComponent = forwardRef((props, ref) => {
         setInputCmt(e.target.value);
     };
     const handleKeyPress = (e) => {
-        const dom = document.getElementById(`timeline-${idFocus}`);
         if (e.charCode == 13 && !e.shiftKey) {
-            const name = getValues('name');
-            if (name?.trim() === '' || dom?.childNodes.length === 0 || !ref) {
+            e.preventDefault();
+            const name = e.target.value;
+            if (!name?.trim()) {
                 toastFail(t('khong_duoc_de_trong_noi_dung_binh_luan'));
                 return;
             }
-
-            if (dom) {
-                const clone = dom.cloneNode(true);
-                clone.contentEditable = 'false';
-                clone.id = '';
-                onSubmit({ name: `${clone.outerHTML}` });
-            } else {
-                onSubmit({ name: e.target.value });
-            }
+            onSubmit({ name: name });
         }
     };
     const handleClickDiv = () => {

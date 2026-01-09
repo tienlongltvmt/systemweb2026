@@ -27,7 +27,7 @@ export default function CardContentVertical({
             className={`content-card-container-vertical ${customClassName}`}
             style={{
                 // maxWidth: componentConfig.componentSz.width,
-                maxHeight: componentConfig.componentSz.height,
+                // maxHeight: componentConfig.componentSz.height,
             }}
         >
             <div
