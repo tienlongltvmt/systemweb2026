@@ -96,7 +96,7 @@ const cleanHtmlContent = (html) => {
         .replace(/<\/div>/gi, '</p>');
 
     cleanHtml = cleanHtml.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, (match, src) => {
-        if (!src || src.startsWith('blob:')) return '';
+        if (!src) return '';
         return `<img src="${src}" style="max-width:100%; height:auto;" />`;
     });
 
@@ -129,6 +129,7 @@ const RichTextEditor = React.memo((props) => {
     onImageUploadBefore,
     showImageUpdate,
     styleComponent = {},
+    autoHeight = false,
   } = props;
 
   const classes = useStyles();
@@ -170,26 +171,19 @@ const RichTextEditor = React.memo((props) => {
     }
 
     try {
-      // Sanitize HTML để giữ lại font-family và các style properties
-      const sanitizedValue = cleanHtmlContent(String(content));
-      
-      // Thử set trực tiếp vào DOM element của editor để giữ lại style
+      // Set trực tiếp content mà không sanitize để giữ nguyên ảnh và các element
       const core = ed.core;
       if (core && core.getEditor) {
         const editorElement = core.getEditor();
         if (editorElement) {
-          // Set trực tiếp vào innerHTML để giữ lại toàn bộ HTML và style
-          editorElement.innerHTML = sanitizedValue;
-          
-          // Trigger input event để editor nhận biết thay đổi
+          editorElement.innerHTML = String(content);
           const inputEvent = new Event('input', { bubbles: true });
           editorElement.dispatchEvent(inputEvent);
-          
         } else {
-          ed.setContents(sanitizedValue, true);
+          ed.setContents(String(content), true);
         }
       } else {
-        ed.setContents(sanitizedValue, true);
+        ed.setContents(String(content), true);
       }
     } catch (error) {
       console.error('❌ Editor setContent error:', error);
@@ -335,12 +329,13 @@ const RichTextEditor = React.memo((props) => {
     zIndex: 200000,
     charCounter: maxLength ? true : false,
     ...(maxLength ? { maxCharCount: maxLength } : {}),
+    ...(autoHeight ? { minHeight: `${minHeight}px`, height: 'auto' } : {}),
     buttonList: [
       [
         'undo', 'redo', 'removeFormat',
         'font', 'fontSize', 'formatBlock',
         'bold', 'underline', 'italic', 'strike',
-        'fontColor','align', 'lineHeight', 'list', 'table', 'link',
+        'fontColor','align', 'lineHeight', 'list', 'link',
         ...(showImageUpdate === true ? ['image'] : []),
         'codeView'
       ]
@@ -361,7 +356,7 @@ const RichTextEditor = React.memo((props) => {
     resizingBar: true,
     enableToolbar: !disabled,
     ...initMCE,
-  }), [maxLength, showImageUpdate, disabled, initMCE]);
+  }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
 
     const handlePaste = (event) => {
         event.preventDefault();
@@ -404,7 +399,7 @@ const RichTextEditor = React.memo((props) => {
             ref={editorRef}
             disable={disabled}
             placeholder={placeholder}
-            height={`${minHeight}px`}
+            {...(!autoHeight ? { height: `${minHeight}px` } : {})}
             setOptions={editorOptions}
             onChange={onEditorChange}
             onKeyDown={onKeyDown}
