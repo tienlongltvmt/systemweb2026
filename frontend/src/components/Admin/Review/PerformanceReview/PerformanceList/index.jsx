@@ -160,7 +160,6 @@ export default function PerformanceList() {
     };
 
     const handleEditReport = async (event) => {
-        console.log('handleEditReport called with event:', event);
         const recordId = event?.id;
         if (!recordId) {
             console.error('No record ID found');
@@ -180,7 +179,7 @@ export default function PerformanceList() {
             if (detailData) {
                 history.push('/request/kpi-review', {
                     kpiReviewData: detailData,
-                    caseType: COMPONENT_TYPE.VIEW_DETAIL
+                    caseType: COMPONENT_TYPE.EDIT
                 });
             } else {
                 console.error('No detail data found in response');

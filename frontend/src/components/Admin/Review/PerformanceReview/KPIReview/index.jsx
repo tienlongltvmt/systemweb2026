@@ -166,6 +166,7 @@ const KPIReview = () => {
     const location = useLocation();
     const [kpiReviewData, setKpiReviewData] = useState(location.state?.kpiReviewData);
     const caseType = location.state?.caseType;
+    console.log('caseType', caseType)
     const data = useMemo(() => transformKPIData(kpiReviewData), [kpiReviewData]);
     const rootDepartmentId = useMemo(() => {
         return (
