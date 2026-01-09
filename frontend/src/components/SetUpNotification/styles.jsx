@@ -38,4 +38,14 @@ export default makeStyles(theme => ({
         borderRadius: "50%",
         cursor:'pointer',
     },
+    btnSave: {
+        '& .MuiTypography-root': {
+            color: 'white !important'
+        }
+    },
+    btnCancel: {
+        '& .MuiTypography-root': {
+            color: '#005FAF !important'
+        }
+    }
 }))
