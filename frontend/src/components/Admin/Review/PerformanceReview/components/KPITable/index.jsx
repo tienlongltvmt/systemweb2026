@@ -151,7 +151,7 @@ const KPITable = ({
             item.kpiName,
             `${item.weight}%`,
             // Ẩn cột chỉ tiêu
-            // item.targetValue, 
+            // item.targetValue,
             item.value,
             item.unit,
             `${item.progress}%`,
@@ -314,15 +314,15 @@ const KPITable = ({
                         )}
                     </Box>
                 </Box>
-                {expandedDepts?.[dept?.id] && (
+                {expandedDepts[dept.id] && (
                     <>
-                        {/* {dept?.directItems?.map((item, idx) => {
+                        {dept.directItems.map((item, idx) => {
                             const isLastDirectItem = idx === dept.directItems.length - 1;
                             const hasMembers = dept.members && dept.members.length > 0;
                             const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
                             const contextPath = `${dept.id}.directItems.`;
                             return renderKPIRow(item, isLastRow, contextPath);
-                        })} */}
+                        })}
                         {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
                     </>
                 )}
@@ -376,7 +376,7 @@ const KPITable = ({
             </Box>
 
             <Box className='table-body' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
-                {data?.departments?.map((dept, idx) => renderDepartment(dept, idx))}
+                {data.departments.map((dept, idx) => renderDepartment(dept, idx))}
             </Box>
         </Box>
     );
