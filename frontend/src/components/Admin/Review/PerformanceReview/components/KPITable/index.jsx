@@ -150,7 +150,8 @@ const KPITable = ({
         const cells = [
             item.kpiName,
             `${item.weight}%`,
-            item.targetValue,
+            // Ẩn cột chỉ tiêu
+            // item.targetValue,
             item.value,
             item.unit,
             `${item.progress}%`,
