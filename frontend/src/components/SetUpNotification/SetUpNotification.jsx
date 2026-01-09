@@ -108,11 +108,15 @@ const SetUpNotification = props => {
                 </List>
                 <LoadingHelper openDialog={loading} onCloseDialog={()=>setLoading(false)}/>
             </Box>
-            <Box display={'flex'}justifyContent='flex-end'>
-                <ButtonOutLine title="Hủy bỏ" onClick={() => history.back()}/>
-                <ButtonOutLine 
+            <Box display={'flex'} justifyContent='flex-end'>
+                <ButtonOutLine className={classes.btnCancel}
+                               style={{ border: "1px solid #005FAF",
+                                        background: "white" }}
+                               title="Hủy bỏ" onClick={() => history.back()}/>
+                <ButtonOutLine
+                        className={classes.btnSave}
                         title={'Lưu'} 
-                        style={{  background: 'rgb(247, 194, 69)', marginLeft: 10 }}
+                        style={{  background: '#005FAF', marginLeft: 10 }}
                         onClick={saveAppNoti}/>
             </Box>
         </Box>
