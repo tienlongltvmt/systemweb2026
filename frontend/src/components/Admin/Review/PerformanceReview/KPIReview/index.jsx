@@ -395,12 +395,13 @@ const KPIReview = () => {
             width: baseColumnWidths[1],
             flex: showEvaluationSection ? undefined : 1
         },
-        { 
-            key: 'target', 
-            label: 'Chỉ tiêu', 
-            width: baseColumnWidths[2],
-            flex: showEvaluationSection ? undefined : 1
-        },
+        // Ẩn cột chỉ tiêu
+        // { 
+        //     key: 'target', 
+        //     label: 'Chỉ tiêu', 
+        //     width: baseColumnWidths[2],
+        //     flex: showEvaluationSection ? undefined : 1
+        // },
         { 
             key: 'value', 
             label: 'Giá trị', 
