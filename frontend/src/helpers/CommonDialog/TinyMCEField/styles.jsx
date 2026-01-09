@@ -56,6 +56,7 @@ export default makeStyles(() => ({
       fontFamily: "Inter, sans-serif",
       fontSize: 14,
       color: "#151515",
+      overflow: "auto !important",
       // SunEditor uses .se-wrapper-inner for the editable area
       "& .se-wrapper-inner": {
         fontFamily: "Inter, sans-serif",

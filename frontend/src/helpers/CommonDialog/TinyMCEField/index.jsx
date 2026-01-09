@@ -129,6 +129,7 @@ const RichTextEditor = React.memo((props) => {
     onImageUploadBefore,
     showImageUpdate,
     styleComponent = {},
+    autoHeight = false,
   } = props;
 
   const classes = useStyles();
@@ -328,6 +329,7 @@ const RichTextEditor = React.memo((props) => {
     zIndex: 200000,
     charCounter: maxLength ? true : false,
     ...(maxLength ? { maxCharCount: maxLength } : {}),
+    ...(autoHeight ? { minHeight: `${minHeight}px`, height: 'auto' } : {}),
     buttonList: [
       [
         'undo', 'redo', 'removeFormat',
@@ -354,7 +356,7 @@ const RichTextEditor = React.memo((props) => {
     resizingBar: true,
     enableToolbar: !disabled,
     ...initMCE,
-  }), [maxLength, showImageUpdate, disabled, initMCE]);
+  }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
 
     const handlePaste = (event) => {
         event.preventDefault();
@@ -397,7 +399,7 @@ const RichTextEditor = React.memo((props) => {
             ref={editorRef}
             disable={disabled}
             placeholder={placeholder}
-            height={`${minHeight}px`}
+            {...(!autoHeight ? { height: `${minHeight}px` } : {})}
             setOptions={editorOptions}
             onChange={onEditorChange}
             onKeyDown={onKeyDown}

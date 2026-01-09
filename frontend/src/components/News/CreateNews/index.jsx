@@ -1028,6 +1028,7 @@ const CreateNewsComponent = (props) => {
                                                 marginBottom: '40px'
                                             }}
                                             minHeight={250}
+                                            autoHeight={true}
                                             showImageUpdate={true}
                                             onImageUploadBefore={async (files, info, uploadHandler) => {
                                                 const formData = new FormData();
