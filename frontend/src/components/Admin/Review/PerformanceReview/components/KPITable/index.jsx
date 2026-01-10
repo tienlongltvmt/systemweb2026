@@ -13,8 +13,8 @@ const CustomTooltip = withStyles({
         justifyContent: 'center',
         alignItems: 'center',
         padding: '4px 12px',
-        width: '210px',
-        height: '29px',
+        maxWidth: '800px',
+        // height: '29px',
         background: 'rgba(0, 95, 175, 0.4)',
         borderRadius: '8px',
         fontSize: '14px',
@@ -150,7 +150,8 @@ const KPITable = ({
         const cells = [
             item.kpiName,
             `${item.weight}%`,
-            item.targetValue,
+            // Ẩn cột chỉ tiêu
+            // item.targetValue,
             item.value,
             item.unit,
             `${item.progress}%`,

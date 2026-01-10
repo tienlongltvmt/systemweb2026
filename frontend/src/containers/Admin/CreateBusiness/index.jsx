@@ -83,6 +83,7 @@ function CreateBusiness(props) {
     const [dataSubTask, setDataSubTask] = React.useState([]);
     const [isSaveTemplate, setIsSaveTemplate] = React.useState(false);
     const [label, setLabel] = React.useState('');
+    const saveTemplateCallbackRef = React.useRef(null); // Lưu callback để gọi sau khi save_template xong
     const [isLoading, setIsLoading] = React.useState(false);
     const [listAttribute, setListAttribute] = React.useState([]);
     const [attrId, setAttrId] = React.useState([]);
@@ -246,7 +247,8 @@ function CreateBusiness(props) {
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
             if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
-              paramcreate.callback = (request_id) => {
+              // Tạo hàm redirect callback
+              const redirectCallback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
                     searchParams.set('jobId', request_id);
@@ -314,6 +316,14 @@ function CreateBusiness(props) {
                     });
                 }
               };
+              
+              // Nếu có isSaveTemplate, lưu callback vào ref để gọi sau khi save_template xong
+              // Nếu không, gọi callback ngay
+              if (params?.isSaveTemplate) {
+                  saveTemplateCallbackRef.current = redirectCallback;
+              } else {
+                  paramcreate.callback = redirectCallback;
+              }
             }
 
             workActionCreators.creatWorkFrequence({
@@ -389,7 +399,8 @@ function CreateBusiness(props) {
             // Chỉ cần check pageRoot === PAGE_ROOT.PLAN, không cần check originalQueryParams
             // Vì originalQueryParams có thể là null nhưng vẫn cần redirect về DeclarePlan
             if(idPlanConfig || taskId || state?.pageRoot === PAGE_ROOT.PLAN) {
-              callback = (request_id) => {
+              // Tạo hàm redirect callback
+              const redirectCallback = (request_id) => {
                 const searchParams = new URLSearchParams();
                 if (request_id) {
                     searchParams.set('jobId', request_id);
@@ -457,6 +468,14 @@ function CreateBusiness(props) {
                     });
                 }
               };
+              
+              // Nếu có isSaveTemplate, lưu callback vào ref để gọi sau khi save_template xong
+              // Nếu không, gọi callback ngay
+              if (params?.isSaveTemplate) {
+                  saveTemplateCallbackRef.current = redirectCallback;
+              } else {
+                  callback = redirectCallback;
+              }
             }
 
             workActionCreators.creatWork({
@@ -691,21 +710,6 @@ function CreateBusiness(props) {
             // }
             
         }
-        // Chỉ gọi getDeadLine khi:
-        // - listAttribute có data (length > 0) và đã chọn đủ attribute
-        // - HOẶC không cần attribute (listAttribute.length === 0 và đã load xong API)
-        const shouldCallDeadline = 
-            (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
-            (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
-        
-        if (shouldCallDeadline) {
-            getDeadLine({
-                urgency: urgency ? urgency : '1',
-                assignDepartmentId: assignDepartmentValue,
-                attribute_ids: attrId,
-                attribute_value_ids: attrValueId,
-            });
-        }
     };
     const handleChangePartnerDepartment = (event) => {
         const partnerDepartmentId = event?.value;
@@ -734,7 +738,6 @@ function CreateBusiness(props) {
         setDataSubTask([]);
         userActionCreators.resetAssignUser();
         const defaultUrgency = '1';
-        handleGetDeadLine(defaultUrgency, event?.value);
         const categoryId = event?.value;
         departmentActionCreators.getAssignDepartmentInfo({
             login: userInfoAruze?.login,
@@ -789,7 +792,6 @@ function CreateBusiness(props) {
     };
 
     const handleGetDeadLine = (urgency, category, number_of_artifacts) => {
-        
         const payload = {
             category_id: category ? category : categoryId ? categoryId : null,
             urgency: urgency ? String(urgency) : '',
@@ -931,14 +933,6 @@ function CreateBusiness(props) {
               });
         setAttrId(arrAttr);
         setAttrValueId(arrAttrValue);
-        if (assignDepartmentId && urgency) {
-            getDeadLine({
-                urgency: urgency,
-                assignDepartmentId: assignDepartmentId,
-                attribute_ids: arrAttr,
-                attribute_value_ids: arrAttrValue,
-            });
-        }
         departmentActionCreators.getAssignDepartmentInfo({
             login: userInfoAruze?.login,
             request_type: 'task',
@@ -951,13 +945,6 @@ function CreateBusiness(props) {
     };
     const handleDateCreate = (date) => {
         setCurrentDateCreate(date);
-        getDeadLine({
-            urgency: urgency,
-            assignDepartmentId: assignDepartmentId,
-            attribute_ids: attrId,
-            attribute_value_ids: attrValueId,
-            date_created: formatDateTimeToUTC(date), // date line 'YYYY-MM-DD HH:mm:ss'
-        });
     };
 
     const handleSearch = (paramSearch) => {
@@ -983,21 +970,6 @@ function CreateBusiness(props) {
                     ...dataItem,
                     ...convertData(dataCloneWork),
                 });
-                getDeadLine({
-                    urgency: dataCloneWork?.default_urgency,
-                    assignDepartmentId: dataCloneWork?.department?.id,
-                    category_id: dataCloneWork?.category?.id,
-                    type_id: dataCloneWork?.request_type?.id,
-                    partner_department_id: dataCloneWork?.presiding_department_id?.id,
-                    attribute_ids:
-                        dataCloneWork?.attributes?.length > 0
-                            ? dataCloneWork?.attributes.map((item) => item?.id)
-                            : [],
-                    attribute_value_ids:
-                        dataCloneWork?.attributes?.lengt > 0
-                            ? dataCloneWork?.attributes.map((item) => item?.name)
-                            : [],
-                });
             }
             workActionCreators.resetWork();
             scheduleActionCreators.resetScheduleDetail();
@@ -1014,15 +986,6 @@ function CreateBusiness(props) {
             setDataClone({
                 ...dataItem,
                 ...convertDataWork(dataCloneBusiness),
-            });
-            getDeadLine({
-                urgency: dataCloneBusiness.default_urgency,
-                assignDepartmentId: dataCloneBusiness.assign_department_id,
-                attribute_ids: dataCloneBusiness.list_attribute_id,
-                attribute_value_ids: dataCloneBusiness.list_attribute_value_id,
-                category_id: dataCloneBusiness.category_id,
-                type_id: dataCloneBusiness.type_id,
-                partner_department_id: dataCloneBusiness.partner_department_id,
             });
             workActionCreators.resetWork();
         }
@@ -1089,13 +1052,24 @@ function CreateBusiness(props) {
         if (isCreateWork) {
             setCreateSuccess(true);
             if (isSaveTemplate) {
+                // Đợi API save_template hoàn thành trước khi cho phép redirect
                 actionSaveTemplate({
                     login: userInfoAruze.login,
                     params: {
                         request_id: +dataCreateWork.request_id,
                         name: label,
                     },
+                }, () => {
+                    // Callback sau khi save_template thành công
+                    // Gọi callback redirect đã được lưu trong ref
+                    if (saveTemplateCallbackRef.current) {
+                        saveTemplateCallbackRef.current(dataCreateWork.request_id);
+                        saveTemplateCallbackRef.current = null; // Clear ref sau khi gọi
+                    }
                 });
+            } else {
+                // Không có isSaveTemplate, callback đã được gọi từ saga
+                // Không cần làm gì ở đây
             }
             if (fileUpload && fileUpload.length > 0) {
                 if (isCreateFrequence) {
@@ -1190,21 +1164,8 @@ function CreateBusiness(props) {
                 Array.isArray(listAssignDepartment) && listAssignDepartment?.length > 0
                     ? listAssignDepartment[0]?.id
                     : null;
-            const payload = {
-                assignDepartmentId: isDepartmentAssign,
-                urgency: urgency ? urgency : '1',
-                attribute_ids: attrId ? attrId : [],
-                attribute_value_ids: attrValueId ? attrValueId : [],
-            };
-            // Chỉ gọi getDeadLine khi:
-            // - listAttribute có data (length > 0) và đã chọn đủ attribute
-            // - HOẶC không cần attribute (listAttribute.length === 0 và đã load xong API)
-            const shouldCallDeadline = 
-                (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
-                (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
-            
-            if (shouldCallDeadline) {
-                getDeadLine(payload);
+            if (isDepartmentAssign) {
+                setAssignDepartment(isDepartmentAssign);
             }
         }
     }, [statusDepartment]);
@@ -1230,6 +1191,25 @@ function CreateBusiness(props) {
             config_type: 'urgency',
         });
     };
+
+    // Thêm useEffect để gọi getDeadLine khi các state liên quan thay đổi
+    useEffect(() => {
+        const shouldCallDeadline =
+            (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
+            (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
+
+        if (shouldCallDeadline && assignDepartmentId && categoryId && typeId) {
+            getDeadLine({
+                urgency: urgency || '1',
+                assignDepartmentId,
+                attribute_ids: attrId,
+                attribute_value_ids: attrValueId,
+                date_created: currentDateCreate ? formatDateTimeToUTC(currentDateCreate) : false,
+                // Thêm number_of_artifacts nếu cần từ state khác
+            });
+        }
+    }, [assignDepartmentId, urgency, attrId, attrValueId, currentDateCreate, listAttribute, statusConfigGruation.isGetListAttribute, categoryId, typeId]);
+
     return (
         <>
             <LoadingHelper openDialog={statusWork.isLoadingClone || (taskId && !dataClone)} />

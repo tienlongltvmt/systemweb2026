@@ -16,6 +16,7 @@ class RequestRequest(models.Model):
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc", default=0)
+    progress_note = fields.Char(string="Ghi chú Tiến độ công việc")
     report_period_id = fields.Many2one('kpi.masterdata.report.period',
                                        string='Kỳ báo cáo')
     monthly_period_id = fields.Many2one('kpi.masterdata.monthly.period',
@@ -28,9 +29,20 @@ class RequestRequest(models.Model):
         self.ensure_one()
         request_progress = 0
         if not self.child_ids:
-            if self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
+            #Khi user click "Không đồng ý" (action_reject) -> status = 'flag_reject' -> hiển thị 100%
+            if self.status == 'flag_reject':
                 request_progress = 100
-            elif self.status in ['flag_cancel', 'flag_reject']:
+            # Khi flag_closed_change_status == 'refuse_request_request' (từ action_refuse_request_request)
+            elif self.flag_closed_change_status == 'refuse_request_request':
+                request_progress = 100
+            #Đóng hoặc duyệt -> 100%
+            elif self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
+                request_progress = 100
+            #Khi từ chối xác nhận hoàn thành (status = 'refuse_done'), reset tiến độ về 0%
+            elif self.status == 'refuse_done':
+                request_progress = 0
+            # Hủy -> 0%
+            elif self.status == 'flag_cancel':
                 request_progress = 0
             else:
                 request_progress = self.request_progress
@@ -63,6 +75,7 @@ class RequestRequest(models.Model):
         data = super(RequestRequest, self).get_request_detail_data(get_children,
                                                                    limit_recs)
         data.update(expect_work_result=self.expect_work_result or '')
+        data.update(progress_note=self.progress_note or '')
         data.update(report_period_id=self.report_period_id.get_detail())
         data.update(monthly_period_id=self.monthly_period_id.get_detail())
         data.update(yearly_period_id=self.yearly_period_id.get_detail())
@@ -128,6 +141,7 @@ class RequestRequest(models.Model):
         res["monthly_period_id"] = self.monthly_period_id.get_detail()
         res["yearly_period_id"] = self.yearly_period_id.get_detail()
         res["request_progress"] = self.get_display_request_progress()
+        res["progress_note"] = self.progress_note or ''
         res["kpi_id"] = {
             'id': self.kpi_id.id or 0,
             'name': self.kpi_id.kpi_name or '',
@@ -238,6 +252,8 @@ class RequestRequest(models.Model):
             update_val['request_progress'] = data['request_progress']
         if 'performance_standard' in data:
             update_val['performance_standard'] = data['performance_standard']
+        if 'request_description' in data:
+            update_val['progress_note'] = data['request_description']
         if len(update_val) > 0:
             self.write(update_val)
         return self.id

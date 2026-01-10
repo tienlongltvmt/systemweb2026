@@ -335,26 +335,26 @@ export default function TargetAllocation() {
     useEffect(() => {
         const breadcrumbItems = [
             { label: 'EWG', path: '/home-page' },
-            { label: 'Danh sách', path: PATH_ROUTE.employeeAssignConfig },
+            { label: 'Bảng phân bổ chỉ tiêu cá nhân', path: PATH_ROUTE.employeeAssignConfig },
         ];
 
         if (id) {
             if (isEditMode) {
                 // Mode chỉnh sửa: bỏ qua "Chi tiết", đi thẳng từ "Danh sách" sang "Chỉnh sửa"
                 breadcrumbItems.push({
-                    label: 'Chỉnh sửa phân bổ chỉ tiêu cá nhân',
+                  label: 'Khai báo',
                 });
             } else {
                 // Mode xem chi tiết
                 breadcrumbItems.push({
-                    label: 'Chi tiết phân bổ chỉ tiêu cá nhân',
+                    label: 'Xem chi tiết',
                     path: `${PATH_ROUTE.createEmployeeAssignConfig}/${id}`,
                 });
             }
         } else {
             // Mode tạo mới
             breadcrumbItems.push({
-                label: 'Tạo mới phân bổ chỉ tiêu cá nhân',
+                label: 'Khai báo',
             });
         }
 
@@ -370,8 +370,8 @@ export default function TargetAllocation() {
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
         if (!id) {
             // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
-            if (upgradeData?.current_version_data?.name) {
-                return upgradeData.current_version_data.name;
+            if (upgradeData?.kpi_assign_data?.name) {
+                return upgradeData.kpi_assign_data.name;
             }
             return 'Phân bổ chỉ tiêu cá nhân';
         }

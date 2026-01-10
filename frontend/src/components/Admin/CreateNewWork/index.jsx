@@ -981,36 +981,36 @@ const NewWorkComponent = (props) => {
 
     const handleClickSave = async (params) => {
         // If user manually changed deadline, validate holiday before submit
-        try {
-            if (isUserChangeDeadline) {
-                const deadlineLocal = getValues('date_assigned');
-                if (deadlineLocal) {
-                    const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
-                    const payload = {
-                        data: {
-                            login: userInfo?.login || userInfoAruze?.login,
-                            params: { deadline_date: deadlineUtc },
-                        },
-                        key: 'request.request',
-                        method: 'validate_deadline_date_holiday',
-                    };
-                    const res = await commonApi(payload);
-                    const result = res?.data?.result;
-                    if (result?.DATA?.error === true) {
-                        toastFail(result?.DATA?.message_error);
-                        return; // stop submitting create_request
-                    }
-                    // Defensive: if API signals general ERROR
-                    if (result?.RESULT === 'ERROR') {
-                        toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
-                        return;
-                    }
-                }
-            }
-        } catch (e) {
-            toastFail('Không kiểm tra được ngày nghỉ');
-            return;
-        }
+        // try {
+        //     if (isUserChangeDeadline) {
+        //         const deadlineLocal = getValues('date_assigned');
+        //         if (deadlineLocal) {
+        //             const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
+        //             const payload = {
+        //                 data: {
+        //                     login: userInfo?.login || userInfoAruze?.login,
+        //                     params: { deadline_date: deadlineUtc },
+        //                 },
+        //                 key: 'request.request',
+        //                 method: 'validate_deadline_date_holiday',
+        //             };
+        //             const res = await commonApi(payload);
+        //             const result = res?.data?.result;
+        //             if (result?.DATA?.error === true) {
+        //                 toastFail(result?.DATA?.message_error);
+        //                 return; // stop submitting create_request
+        //             }
+        //             // Defensive: if API signals general ERROR
+        //             if (result?.RESULT === 'ERROR') {
+        //                 toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+        //                 return;
+        //             }
+        //         }
+        //     }
+        // } catch (e) {
+        //     toastFail('Không kiểm tra được ngày nghỉ');
+        //     return;
+        // }
         if (params.isSaveTemplate) {
             if (!params.name_clone || params.name_clone.trim() === '') {
                 return toastFail('Chưa nhập tên biểu mẫu');
@@ -1271,13 +1271,15 @@ const NewWorkComponent = (props) => {
                     <Box className={classes.headerBox1}>
                         <Box flex={1} style={{ display: 'flex', 'align-items': 'center', gap: '40px' }}>
                             <Typography className={classes.heading}>{t('tao_moi_giao_viec')}</Typography>
-                            <BoxHeader
-                                eleType='linkPopOver'
-                                eleLeft={t('su_dung_bieu_mau')}
-                                noPaddingHorizontal
-                                dataOptions={dataOptions}
-                                onCLickLink={handleCloneWork} // todo clone
-                            />
+                            <Box width='210px'>
+                              <BoxHeader
+                                  eleType='linkPopOver'
+                                  eleLeft={t('su_dung_bieu_mau')}
+                                  noPaddingHorizontal
+                                  dataOptions={dataOptions}
+                                  onCLickLink={handleCloneWork} // todo clone
+                              />
+                            </Box>
                         </Box>
                         <Box>{eleRight}</Box>
                     </Box>
@@ -1368,6 +1370,7 @@ const NewWorkComponent = (props) => {
                                                     fontWeight: 500,
                                                     marginBottom: 12
                                                 }}
+                                                closeIconPosTop={13}
                                             />
                                         </Grid>
                                         <Grid item md={4} xs={12} style={{padding: '12px 8px'}}>

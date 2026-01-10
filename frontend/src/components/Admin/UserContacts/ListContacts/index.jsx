@@ -100,11 +100,23 @@ const CardItemView = (props) => {
             <Box className={classes.info}>
                 <Typography className={classes.name}>{name}</Typography>
                 <Typography className={classes.jobLine}>
-                  <span>
+                  <span title={department?.name} style={{ 
+                    maxWidth: '45%', 
+                    overflow: 'hidden', 
+                    textOverflow: 'ellipsis', 
+                    whiteSpace: 'nowrap',
+                    display: 'inline-block'
+                  }}>
                     {department?.name}
                   </span>
-                    {'  |  '}
-                    <span>{job?.name}</span>
+                  {'  |  '}
+                  <span title={job?.name} style={{ 
+                    maxWidth: '45%', 
+                    overflow: 'hidden', 
+                    textOverflow: 'ellipsis', 
+                    whiteSpace: 'nowrap',
+                    display: 'inline-block'
+                  }}>{job?.name}</span>
                 </Typography>
                 <Box className={classes.emailRow}>
                     <img src={icons.mail2} alt="" className={classes.iconMail} />

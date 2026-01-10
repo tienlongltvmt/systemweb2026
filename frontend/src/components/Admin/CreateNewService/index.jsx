@@ -745,36 +745,36 @@ const NewServiceComponent = (props) => {
         clearErrors('date_assigned');
 
         // If user manually changed deadline, validate holiday before submit
-        try {
-            if (isUserChangeDeadline) {
-                const deadlineLocal = getValues('date_assigned');
-                if (deadlineLocal) {
-                    const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
-                    const payload = {
-                        data: {
-                            login: userInfoAruze?.login,
-                            params: { deadline_date: deadlineUtc },
-                        },
-                        key: 'request.request',
-                        method: 'validate_deadline_date_holiday',
-                    };
-                    const res = await commonApi(payload);
-                    const result = res?.data?.result;
-                    if (result?.DATA?.error === true) {
-                        toastFail(result?.DATA?.message_error);
-                        return; // stop submitting create_request
-                    }
-                    // Defensive: if API signals general ERROR
-                    if (result?.RESULT === 'ERROR') {
-                        toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
-                        return;
-                    }
-                }
-            }
-        } catch (e) {
-            toastFail('Không kiểm tra được ngày nghỉ');
-            return;
-        }
+        // try {
+        //     if (isUserChangeDeadline) {
+        //         const deadlineLocal = getValues('date_assigned');
+        //         if (deadlineLocal) {
+        //             const deadlineUtc = convertDateStringLocalToISOUTC(deadlineLocal);
+        //             const payload = {
+        //                 data: {
+        //                     login: userInfoAruze?.login,
+        //                     params: { deadline_date: deadlineUtc },
+        //                 },
+        //                 key: 'request.request',
+        //                 method: 'validate_deadline_date_holiday',
+        //             };
+        //             const res = await commonApi(payload);
+        //             const result = res?.data?.result;
+        //             if (result?.DATA?.error === true) {
+        //                 toastFail(result?.DATA?.message_error);
+        //                 return; // stop submitting create_request
+        //             }
+        //             // Defensive: if API signals general ERROR
+        //             if (result?.RESULT === 'ERROR') {
+        //                 toastFail(result?.MESSAGE || 'Deadline không hợp lệ');
+        //                 return;
+        //             }
+        //         }
+        //     }
+        // } catch (e) {
+        //     toastFail('Không kiểm tra được ngày nghỉ');
+        //     return;
+        // }
 
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: 'Vui lòng xóa file lỗi' });
@@ -904,13 +904,15 @@ const NewServiceComponent = (props) => {
                                 <Typography className={classes.heading} style={{ width: 'auto' }}>
                                     {t('Tạo mới dịch vụ nội bộ')}
                                 </Typography>
-                                <BoxHeader
-                                    eleType='linkPopOver'
-                                    eleLeft={t('su_dung_bieu_mau')}
-                                    noPaddingHorizontal
-                                    dataOptions={dataOptions}
-                                    onCLickLink={handleCloneWork} // todo clone
-                                />
+                                <Box width='210px'>
+                                  <BoxHeader
+                                      eleType='linkPopOver'
+                                      eleLeft={t('su_dung_bieu_mau')}
+                                      noPaddingHorizontal
+                                      dataOptions={dataOptions}
+                                      onCLickLink={handleCloneWork} // todo clone
+                                  />
+                                </Box>
                             </Box>
                             {/* <Box style={{ width: "100%" }}>{eleRight}</Box> */}
                         </Box>

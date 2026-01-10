@@ -31,8 +31,6 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
     const [videoLoaded, setVideoLoaded] = useState(false);
 
     const dispatch = useDispatch();
-    const theme = useTheme();
-    const fullScreen = useMediaQuery(theme.breakpoints.down('md'));
 
     useEffect(() => {
         fetchData();
@@ -167,19 +165,28 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
             <Dialog
                 open={open && videoLoaded}
                 onClose={onClose}
-                fullScreen={fullScreen}
                 maxWidth={false}
                 fullWidth
                 PaperProps={{
                     sx: {
                         borderRadius: 2,
                         overflow: 'hidden',
-                        width: 'calc(100vw - 64px)',
+                        width: 'calc(100vw - 32px)',
                         maxWidth: '1700px',
+                        height: 'auto',
+                        maxHeight: '90vh',
+                        m: 2,
                     },
                 }}
             >
-                <DialogContent style={{paddingTop: '35px', paddingRight: '35px'}}>
+                <DialogContent sx={{ 
+                    p: 0, 
+                    height: '100%', 
+                    overflow: 'hidden',
+                    '@media (max-width: 1023px)': {
+                        overflow: 'auto'
+                    }
+                }}>
                     {localDetail?.id && (
                     <Box className="video-detail-container">
                         {/* Nút đóng */}
@@ -187,11 +194,10 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                             onClick={onClose}
                             sx={{
                                 position: 'absolute',
-                                zIndex: 10,
                                 width: '30px',
                                 height: '30px',
-                                top: 5,
-                                right: 15,
+                                top: 16,
+                                right: 16,
                                 zIndex: 10,
                                 bgcolor: 'rgba(0,0,0,0.4)',
                                 color: '#fff',
@@ -215,60 +221,62 @@ const VideoDetail = ({ videoInfo, onClose, open }) => {
                         </Box>
 
                         <Box className="video-content-container">
-                            <PostInfo
-                                authorIcon={localDetail.author.avatar}
-                                authorName={localDetail.author.name}
-                                postTime={localDetail.create_date}
-                                views={localDetail.count_view}
-                                likes={localDetail.count_liked}
-                                comments={localDetail.count_comment}
-                                postTitle={localDetail.name}
-                                postContent={localDetail.content}
-                            />
-
-                            <div className="card-comment-main">
-                                <div
-                                    className="favorite-info"
-                                    onClick={handleFavoriteTimeline}
-                                >
-                                    <img
-                                        src={
-                                            localDetail?.liked
-                                                ? icons.notFavorite
-                                                : icons.newIconHeart
-                                        }
-                                        alt=""
-                                    />
-                                    {localDetail?.count_liked} {t('yeu_thich')}
-                                </div>
-                                <div
-                                    className="comment-info"
-                                    onClick={handleFocusComment}
-                                >
-                                    <img
-                                        src={icons.newIconCmtNewsDetail}
-                                        alt=""
-                                    />
-                                    {localDetail?.count_comment}{' '}
-                                    {t('binh_luan')}
-                                </div>
-                            </div>
-
-                            <div className="video-detail-comment">
-                                <CommentNews
-                                    id={id}
-                                    ref={commentRef}
-                                    data={localDetail.comments}
-                                    count_comment={localDetail.count_comment}
-                                    handleReloadTimeline={() =>
-                                        setLocalDetail((prev) => ({
-                                            ...prev,
-                                            count_comment:
-                                                (prev?.count_comment ?? 0) + 1,
-                                        }))
-                                    }
-                                    avatarUser={localDetail.author.avatar}
+                            <div className="video-info-scroll">
+                                <PostInfo
+                                    authorIcon={localDetail.author.avatar}
+                                    authorName={localDetail.author.name}
+                                    postTime={localDetail.create_date}
+                                    views={localDetail.count_view}
+                                    likes={localDetail.count_liked}
+                                    comments={localDetail.count_comment}
+                                    postTitle={localDetail.name}
+                                    postContent={localDetail.content}
                                 />
+
+                                <div className="card-comment-main">
+                                    <div
+                                        className="favorite-info"
+                                        onClick={handleFavoriteTimeline}
+                                    >
+                                        <img
+                                            src={
+                                                localDetail?.liked
+                                                    ? icons.notFavorite
+                                                    : icons.newIconHeart
+                                            }
+                                            alt=""
+                                        />
+                                        {localDetail?.count_liked} {t('yeu_thich')}
+                                    </div>
+                                    <div
+                                        className="comment-info"
+                                        onClick={handleFocusComment}
+                                    >
+                                        <img
+                                            src={icons.newIconCmtNewsDetail}
+                                            alt=""
+                                        />
+                                        {localDetail?.count_comment}{' '}
+                                        {t('binh_luan')}
+                                    </div>
+                                </div>
+
+                                <div className="video-detail-comment">
+                                    <CommentNews
+                                        id={id}
+                                        ref={commentRef}
+                                        data={localDetail.comments}
+                                        count_comment={localDetail.count_comment}
+                                        handleReloadTimeline={() =>
+                                            setLocalDetail((prev) => ({
+                                                ...prev,
+                                                count_comment:
+                                                    (prev?.count_comment ?? 0) + 1,
+                                            }))
+                                        }
+                                        avatarUser={localDetail.author.avatar}
+                                    />
+                                </div>
                             </div>
                         </Box>
                     </Box>

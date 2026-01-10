@@ -32,13 +32,15 @@ const reportTypes = [
 const reportStatuses = [
     { id: 1, value: 'draft', label: 'Đang soạn thảo', code: 'draft' },
     { id: 2, value: 'sent', label: 'Chờ phê duyệt', code: 'sent' },
-    { id: 3, value: 'approve', label: 'Phê duyệt', code: 'approve' },
-    { id: 4, value: 'reject', label: 'Từ chối', code: 'reject' },
+    { id: 3, value: 'approve', label: 'Hiệu lực', code: 'approve' },
+    { id: 4, value: 'cancel', label: 'Hủy', code: 'cancel' },
+    { id: 5, value: 'reject', label: 'Từ chối', code: 'reject' },
 ];
 
 export default function FilterWorkReportList(props) {
     const { handleSearch, searchParams, setSearchParams, setCanSearchWhenSelectOption } = props;
     const userInfo = getUserInfoAruze();
+    const [shouldSearchOnClear, setShouldSearchOnClear] = useState(false);
     
     const {
         formState: { errors },
@@ -118,11 +120,29 @@ export default function FilterWorkReportList(props) {
         });
     };
 
+    // Gọi API search khi clear input (click icon X)
+    useEffect(() => {
+        if (shouldSearchOnClear && searchParams.searchText === '') {
+            handleSearch();
+            setShouldSearchOnClear(false);
+        }
+    }, [shouldSearchOnClear, searchParams.searchText, handleSearch]);
+
     const onChangeTextSearch = (val) => {
         setSearchParams({
             ...searchParams,
             searchText: val,
         });
+    };
+
+    // Callback riêng khi click vào icon X (clear)
+    const onClearTextSearch = () => {
+        setSearchParams({
+            ...searchParams,
+            searchText: '',
+        });
+        // Set flag để trigger useEffect gọi API search sau khi state được cập nhật
+        setShouldSearchOnClear(true);
     };
 
     // Build params cho createUser API - luôn load 20 records mỗi lần
@@ -241,6 +261,7 @@ export default function FilterWorkReportList(props) {
                                 placeholder='Từ khoá tìm kiếm'
                                 value={searchParams.searchText}
                                 handleOnChange={onChangeTextSearch}
+                                handleOnClear={onClearTextSearch}
                                 labelMarginBottom={12}
                             />
                         </Box>

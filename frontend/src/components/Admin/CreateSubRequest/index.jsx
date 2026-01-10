@@ -1171,6 +1171,9 @@ const CreateSubRequestComponent = (props) => {
                                 noPaddingHorizontal
                                 dataOptions={dataOptions}
                                 onCLickLink={handleCloneWork} // todo clone
+                                styleBox={{
+                                    minWidth: '210px'
+                                }}
                             />
                         </Box>
                         {/* <Box>{eleRight}</Box> */}

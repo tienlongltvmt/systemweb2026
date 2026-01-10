@@ -10,6 +10,7 @@ import KPITable from '../components/KPITable';
 import PopupOverview from '../components/PopupOverview';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { COMPONENT_TYPE } from '@constants/options';
 import './index.scss';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIconText from '@commons/Button/ButtomIconText';
@@ -394,12 +395,13 @@ const KPIReview = () => {
             width: baseColumnWidths[1],
             flex: showEvaluationSection ? undefined : 1
         },
-        { 
-            key: 'target', 
-            label: 'Chỉ tiêu', 
-            width: baseColumnWidths[2],
-            flex: showEvaluationSection ? undefined : 1
-        },
+        // Ẩn cột chỉ tiêu
+        // { 
+        //     key: 'target', 
+        //     label: 'Chỉ tiêu', 
+        //     width: baseColumnWidths[2],
+        //     flex: showEvaluationSection ? undefined : 1
+        // },
         { 
             key: 'value', 
             label: 'Giá trị', 
@@ -478,17 +480,22 @@ const KPIReview = () => {
     ];
 
     useEffect(() => {
+        // Xác định label breadcrumb dựa trên chế độ
+        // Kiểm tra caseType để xác định chế độ view/edit
+        const isViewOnly = caseType === COMPONENT_TYPE.VIEW_DETAIL;
+        const breadcrumbLabel = isViewOnly ? 'Xem chi tiết' : 'Khai báo';
+        
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Đánh giá', path: PATH_ROUTE.performanceList },
-                { label: 'Đánh giá chỉ tiêu' },
+                { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
+                { label: breadcrumbLabel },
             ])
         );
         return () => {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
-    }, [dispatch]);
+    }, [dispatch, caseType]);
 
     const toggleDept = (deptId) =>
         setExpandedDepts((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
@@ -539,11 +546,10 @@ const KPIReview = () => {
     
     const onChangeUnit = async (selectedOption) => {
         const departmentId = selectedOption?.value;
-        if (!departmentId || !assignId) {
-            setValue('departmentId', selectedOption);
+        const recordId = assignId || kpiReviewData?.id;
+        if (!departmentId || !recordId) {
             return;
         }
-        setValue('departmentId', selectedOption);
         setIsLoading(true);
         try {
             const payload = {
@@ -551,7 +557,7 @@ const KPIReview = () => {
                 params: {
                     department_id: departmentId,
                 },
-                id: Number(assignId),
+                id: Number(recordId),
             };
             const res = await getDetailApi(payload);
             if (res?.data?.result?.RESULT === 'SUCCESS') {
@@ -687,9 +693,6 @@ const KPIReview = () => {
                 }
             }
             
-            // Log ra data của các record đã nhập
-            console.log('Submitted records:', submittedRecords);
-            
             const assessment_data = submittedRecords?.map((item) => {
                 return {
                     assessment_record_id: Number(item.assessmentRecordId),
@@ -735,7 +738,6 @@ const KPIReview = () => {
             setIsLoading(true);
             try {
                 const res = await submitInitialApi();
-                console.log('res', res?.data)
                 if (res?.data?.RESULT === 'SUCCESS') {
                     setIdInitialSubmit(res?.data?.DATA);
                     

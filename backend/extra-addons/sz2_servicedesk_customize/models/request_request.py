@@ -737,8 +737,8 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            if self.type == 'task' and not self.sla_tag_id:
-                self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            # if self.type == 'task' and not self.sla_tag_id:
+            #     self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -1157,6 +1157,7 @@ class RequestRequest(models.Model):
         """
         leafs = self.with_context(include_private=True)._get_leafs()
         named_leafs = leafs.filtered(lambda x: x.name.startswith('HS.')
+                                                 or x.name.startswith('TT.')
                                                  or x.name.startswith('GV.')
                                                  or x.name.startswith('DV.')
                                                  or x.name.startswith('DA.'))
@@ -2338,6 +2339,10 @@ class RequestRequest(models.Model):
         wizard_id.with_context(default_assign_object_ids=request.ids,
                                default_assign_model='request.request',
                                default_department_reasign=assign_department).do_assign()
+        
+        # Reset tiến độ về 0 khi phân công lại cho người khác
+        request.write({'request_progress': 0})
+        
         for req in request:
             if req.public:
                 req.public = False

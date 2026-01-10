@@ -14,7 +14,7 @@
         background: #dcdcdc;
         border-radius: 10px;
         padding: 0 20px;
-        margin: 0 20px;
+        margin: 0 0 24px 0;
         font-weight: 500;
         font-size: 14px;
         line-height: 20px;
@@ -29,33 +29,22 @@
         display: flex;
         flex-direction: column-reverse;
         $_treeview-level-size: 55px;
-        padding-left: 24px;
+        padding-left: 0;
         overflow: hidden;
+        margin-top: 24px;
         //General styles for bootstrap
         ul {
             list-style: none;
             margin: 0;
             padding: 0;
-            margin-left: -55px;
+            margin-left: 0;
             li {
-                padding: 16px 20px;
+                padding: 12px 0;
                 position: relative;
                 padding-bottom: 0;
-                padding-right: 4px;
+                padding-right: 0;
                 width: 100%;
-                &:before {
-                    content: '';
-                    position: absolute;
-                    top: -75px;
-                    left: 13px;
-                    border-left: 1px solid #a2a5b5;
-                    border-bottom: 1px solid #a2a5b5;
-                    width: 29px;
-                    border-radius: 0 0 0 8px;
-                    height: 100%;
-                    min-height: 130px;
-                }
-
+                
                 &:last-child:before {
                     top: -75px;
                     height: 125px;
@@ -63,7 +52,7 @@
             }
         }
         & > ul {
-            width: calc(100% + 55px);
+            width: 100%;
             & > li {
                 &:after,
                 &:last-child:before {
@@ -72,7 +61,7 @@
 
                 &:before {
                     top: 50px;
-                    left: 52px;
+                    left: 17px;
                 }
 
                 &:not(:last-child) > ul > li {
@@ -96,13 +85,11 @@
         .level {
             display: flex;
             width: 100%;
-            padding: 7px;
             border-radius: 5px;
             font-weight: 700;
             position: relative;
             z-index: 1;
             gap: 12px;
-            padding-left: 34px;
             &-btns {
                 margin-left: 15px;
                 display: inline-block;
@@ -134,10 +121,8 @@
             }
             .paper-info {
                 background: #f6f6f6;
-                margin-right: 12px;
+                margin-right: 0;
                 padding: 8px 16px;
-                box-shadow: 0px -0.7px 0.45px rgba(17, 41, 63, 0.14),
-                    0px 0.8px 2.5px rgba(17, 41, 63, 0.32);
                 border-radius: 10px;
                 display: flex;
                 flex-direction: column;
@@ -199,7 +184,7 @@
                 font-weight: 500;
                 font-size: 14px;
                 line-height: 32px;
-                color: #555555;
+                color: #005FAF; 
                 gap: 11px;
                 padding-top: 12px;
                 cursor: pointer;

@@ -63,6 +63,7 @@ export default function FilterKpi(props) {
     const { t } = useTranslation();
     const classes = useStyles();
     const userInfo = getUserInfoAruze();
+    const [shouldSearchOnClear, setShouldSearchOnClear] = useState(false);
     
     // Popover states
     const filterButtonRef = useRef(null);
@@ -86,6 +87,19 @@ export default function FilterKpi(props) {
             }
         }
     }, [searchParams.createUser, setValue, watch]);
+
+    // Gọi API search khi clear input (click icon X)
+    useEffect(() => {
+        if (shouldSearchOnClear && searchParams.searchText === '') {
+            // Tạo params mới với searchText rỗng để đảm bảo keyword = ''
+            const clearedParams = {
+                ...searchParams,
+                searchText: '',
+            };
+            handleSearch(clearedParams);
+            setShouldSearchOnClear(false);
+        }
+    }, [shouldSearchOnClear, searchParams.searchText, handleSearch]);
 
     useEffect(() => {
         const handleKeyPress = (event) => {
@@ -136,6 +150,16 @@ export default function FilterKpi(props) {
             ...prev,
             searchText: val,
         }));
+    };
+
+    // Callback riêng khi click vào icon X (clear)
+    const onClearTextSearch = () => {
+        setSearchParams(prev => ({
+            ...prev,
+            searchText: '',
+        }));
+        // Set flag để trigger useEffect gọi API search sau khi state được cập nhật
+        setShouldSearchOnClear(true);
     };
 
     // Handler cho đơn vị
@@ -268,6 +292,7 @@ export default function FilterKpi(props) {
                         placeholder='Từ khoá tìm kiếm'
                         value={searchParams.searchText}
                         handleOnChange={onChangeTextSearch}
+                        handleOnClear={onClearTextSearch}
                         labelMarginBottom={12}
                     />
 

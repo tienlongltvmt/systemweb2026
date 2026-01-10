@@ -67,6 +67,7 @@ export default function NewAdditionList(props) {
     const triggerRefs = useRef({});
     const previousSelectedTargetRef = useRef(null);
     const hasAutoSelectedRef = useRef({}); // Track đã auto-select cho selectedTarget.id nào chưa
+    const dropdownMenuRef = useRef(null);
 
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
@@ -237,6 +238,15 @@ export default function NewAdditionList(props) {
         }
     };
 
+    // Auto-scroll dropdown into view when opened
+    useEffect(() => {
+        if (openDropdown && dropdownMenuRef.current) {
+            setTimeout(() => {
+                dropdownMenuRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 0);
+        }
+    }, [openDropdown]);
+
     const handleEditTarget = (itemId) => {
         const dataEdit = displayData.find((item) => item.id === itemId);
 
@@ -349,37 +359,15 @@ export default function NewAdditionList(props) {
         };
     }, []);
     
-    // Close dropdown khi scroll trong list "Mục tiêu năm"
-    useEffect(() => {
-        if (!openDropdown) return;
-        
-        const handleScroll = () => {
-            setOpenDropdown(null);
-        };
-        
-        // Lắng nghe scroll event ở tất cả parent elements
-        const scrollableContainer = document.querySelector('.list-target > div[style*="maxHeight"]');
-        if (scrollableContainer) {
-            scrollableContainer.addEventListener('scroll', handleScroll);
-        }
-        
-        // Lắng nghe scroll event ở window (nếu scroll cả trang)
-        window.addEventListener('scroll', handleScroll, true);
-        
-        return () => {
-            if (scrollableContainer) {
-                scrollableContainer.removeEventListener('scroll', handleScroll);
-            }
-            window.removeEventListener('scroll', handleScroll, true);
-        };
-    }, [openDropdown]);
-
     // Component DropdownMenu để render dropdown trực tiếp trong target-item
     const DropdownMenu = ({ isOpen, children }) => {
         if (!isOpen) return null;
         return (
             <Box
-                ref={dropdownRef}
+                ref={(el) => {
+                    dropdownRef.current = el;
+                    dropdownMenuRef.current = el;
+                }}
                 style={{
                     position: 'absolute',
                     top: '100%',

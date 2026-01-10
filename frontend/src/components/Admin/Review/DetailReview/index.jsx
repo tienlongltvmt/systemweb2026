@@ -12,9 +12,18 @@ import { generateClamp } from './constant';
 import GanttPreview from './CustomeGanttTimeline/GanttPreview';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, PAGE_ROOT } from '../constant';
-import { deleteRequestAssign, setRequestAssignState } from '@services/actions/requestAssign';
+import {
+    deleteRequestAssign,
+    setRequestAssignState,
+    getWorkDetail,
+} from '@services/actions/requestAssign';
 import { LoadingHelper } from '@helpers/index';
 import Header from './Header';
+import useToggle from '@newCommon/useToggle';
+import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
+import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
+import { Typography } from '@material-ui/core';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -61,6 +70,11 @@ export default function DetailReview() {
     const [totalProgress, setTotalProgress] = useState(null);
     const {state} = location;
     const loading = useSelector((state) => state?.requestAssign?.status?.isLoading);
+    const workDetail = useSelector((state) => state?.requestAssign?.workDetail);
+    const [totalJobStandard, setTotalJobStandard] = useState(0);
+    const [standardPercent, setStandardPercent] = useState(0);
+    const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
+    const [openDeleteModal, setOpenDeleteModal] = useToggle();
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -126,6 +140,17 @@ export default function DetailReview() {
                     },
                 }),
             );
+            
+            // Gọi API để lấy total_job_standard và standard_percent khi vào màn hình
+            dispatch(getWorkDetail({
+                login: userInfo?.login,
+                id: Number(id)
+            }, (data) => {
+                if (data) {
+                    setTotalJobStandard(data.total_job_standard || 0);
+                    setStandardPercent(data.standard_percent || 0);
+                }
+            }));
         }
     }, [requestAssignDetail]);
 
@@ -319,6 +344,17 @@ export default function DetailReview() {
             });
         };
         setFullRequestList(updateTaskInList(fullRequestList));
+        
+        // Call API để lấy thông tin mới về total_job_standard và standard_percent
+        dispatch(getWorkDetail({
+            login: userInfo?.login,
+            id: Number(id)
+        }, (data) => {
+            if (data) {
+                setTotalJobStandard(data.total_job_standard || 0);
+                setStandardPercent(data.standard_percent || 0);
+            }
+        }));
     };
 
     useEffect(() => {
@@ -529,8 +565,8 @@ export default function DetailReview() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
-                { label: 'Giao việc chi tiết' },
+                { label: 'Giao việc chi tiết', path: PATH_ROUTE.requestAssignConfig },
+                { label: mode === 'detail' ? 'Xem chi tiết' : 'Khai báo' },
             ]),
         );
         return () => {
@@ -745,7 +781,9 @@ export default function DetailReview() {
                             width: columnWidths.standard,
                             color: '#151515',
                             fontSize: generateClamp(14),
+                            cursor: (request.job_standard && !hasChildren) ? 'pointer' : 'default',
                         }}
+                        title={(request.job_standard && !hasChildren) ? formatJobStandard(request.job_standard) : ''}
                     >
                         { (request.job_standard && !hasChildren) ? `${request.job_standard}h` : ''}
                     </Box>
@@ -887,6 +925,39 @@ export default function DetailReview() {
         );
     };
 
+    const handleCloseModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+    };
+
+    const handleConfirmModalInactive = () => {
+        setOpenConfirmModalInactive(false);
+        const forceUpdateCallback = () => {
+            if (history && id) {
+                // Sau khi xác nhận thành công, redirect về màn xem chi tiết
+                history.push({
+                    pathname: `${PATH_ROUTE.createRequestAssign}/${id}`,
+                    search: '?mode=detail',
+                    state: {
+                        componentType: COMPONENT_TYPE.DETAIL,
+                        departmentInfo: reqAssignData?.departmentInfo,
+                        kpi_plan_id: reqAssignData?.kpi_plan_id,
+                        kpi_employee_id: reqAssignData?.kpi_employee_id,
+                    },
+                });
+            }
+        };
+
+        dispatch(
+            requestAssignAction.forceUpdateLatestKpiEmployee(
+                {
+                    login: userInfo?.login,
+                    id: Number(id),
+                },
+                forceUpdateCallback,
+            ),
+        );
+    };
+
     const handelConfirm = () => {
         if (id) {
             const confirmCallback = () => {
@@ -905,19 +976,27 @@ export default function DetailReview() {
                 }
             };
 
-            dispatch(
-                requestAssignAction.confirmRequestAssign(
-                    {
-                        login: userInfo?.login,
-                        id: Number(id)
-                    },
-                    confirmCallback
-                ),
-            );
+            if (requestAssignDetail?.kpi_employee_data?.state === 'inactive') {
+                setOpenConfirmModalInactive(true);
+            } else {
+                dispatch(
+                    requestAssignAction.confirmRequestAssign(
+                        {
+                            login: userInfo?.login,
+                            id: Number(id),
+                        },
+                        confirmCallback,
+                    ),
+                );
+            }
         }
     };
 
-    const handleDelete = () => {
+    const handleClickDelete = () => {
+        setOpenDeleteModal();
+    };
+
+    const handleConfirmDelete = () => {
         if (id) {
             const params = {
                 login: userInfo.login,
@@ -931,6 +1010,7 @@ export default function DetailReview() {
             };
             dispatch(deleteRequestAssign(params, callback));
         }
+        setOpenDeleteModal();
     };
 
     const navigateToEdit = () => {
@@ -955,6 +1035,14 @@ export default function DetailReview() {
 
     const navigateToTaskDetail = (taskId) => {
         window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${taskId}`, '_blank');
+    };
+
+    const formatJobStandard = (hours) => {
+        if (!hours) return '';
+        const totalMinutes = Math.round(hours * 60);
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return `${h} giờ ${m} phút (${totalMinutes} phút)`;
     };
 
     return (
@@ -1445,7 +1533,7 @@ export default function DetailReview() {
                                     fontWeight: '600',
                                 }}
                             >
-                                {`${totalProgress}h`}
+                                {selectedStaff?.value ? `${selectedStaff?.jobStandard}h` :`${totalJobStandard}h`}
                             </Box>
                         </Box>
                         <Box
@@ -1457,7 +1545,7 @@ export default function DetailReview() {
                         >
                             <Box style={{ fontSize: generateClamp(16) }}>Tỷ lệ % giao định mức</Box>
                             <Box style={{ fontSize: generateClamp(18), fontWeight: '500' }}>
-                                {totalSummaryData.totalPercentage.toFixed(2)}%
+                                {selectedStaff?.value ? `${selectedStaff?.standardPercent}`: standardPercent}%
                             </Box>
                         </Box>
                     </Box>
@@ -1494,7 +1582,7 @@ export default function DetailReview() {
 
                                 <Box
                                     onClick={() => {
-                                        handleDelete();
+                                        handleClickDelete();
                                     }}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1545,7 +1633,7 @@ export default function DetailReview() {
 
                                     <Box
                                         onClick={() => {
-                                            handleDelete();
+                                            handleClickDelete();
                                         }}
                                         style={{
                                             padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1565,6 +1653,52 @@ export default function DetailReview() {
                     </Box>
                 </Box>
             </Box>
+
+            <PopupConfirmInactive
+                open={openConfirmModalInactive}
+                onClose={handleCloseModalInactive}
+                onOpenConfirm={handleConfirmModalInactive}
+            />
+
+            <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=""
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth="xs"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="0"
+                actionsPadding="0 24px 20px 24px"
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có chắc chắn muốn xóa bảng giao việc này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </MainLayout>
     );
 }

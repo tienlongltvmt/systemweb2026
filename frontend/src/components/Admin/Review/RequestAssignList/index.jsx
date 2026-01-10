@@ -99,6 +99,8 @@ export default function RequestAssignList() {
     const [upgradeItemsData, setUpgradeItemsData] = useState(null);
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
+    const [isPopupConfirm2FromSelectYear, setIsPopupConfirm2FromSelectYear] = useState(false);
+    const [isPopupConfirm1FromSelectYear, setIsPopupConfirm1FromSelectYear] = useState(false);
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -111,11 +113,11 @@ export default function RequestAssignList() {
     };
 
     const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
-        const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
+        const lastTwoDigits = String(paramData?.monthly_period_data?.code).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
-            ? paramData.monthly_period_description : `Kỳ ${paramData.monthly_period_description}`;
-        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, 
+            ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/
             ${paramData.yearly_period_year}`;
         let version = code;
         if (isUpgrade && versionData) {
@@ -221,6 +223,7 @@ export default function RequestAssignList() {
                             kpi_employee_id: responseData.lastest_kpi_employee_id.id,
                         });
                     } else {
+                        setIsPopupConfirm1FromSelectYear(true);
                         setOpenConfirmModal1(true);
                         setIdEdit(responseData.record_id.id);
                         setParamUrlEdit({
@@ -231,6 +234,7 @@ export default function RequestAssignList() {
                             department_code,
                             yearly_period_year,
                             yearly_period_description,
+                            monthly_period_data,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
                         });
@@ -239,6 +243,7 @@ export default function RequestAssignList() {
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
                     setUpgradeItemsData(responseData.current_version_data?.items || null);
+                    setIsPopupConfirm2FromSelectYear(true);
                     setOpenConfirmModal2(true);
                     setParamUrlEdit({
                         monthly_period_id,
@@ -249,6 +254,7 @@ export default function RequestAssignList() {
                         yearly_period_year,
                         yearly_period_description,
                         monthly_period_description,
+                        monthly_period_data,
                         kpi_plan_id: responseData.kpi_plan_id,
                         kpi_employee_id: responseData.kpi_employee_id,
                     });
@@ -263,6 +269,7 @@ export default function RequestAssignList() {
                         yearly_period_year,
                         yearly_period_description,
                         monthly_period_description,
+                        monthly_period_data,
                         kpi_plan_id: responseData.kpi_plan_id,
                         kpi_employee_id: responseData.kpi_employee_id,
                     };
@@ -311,7 +318,10 @@ export default function RequestAssignList() {
             kpi_plan_id: null,
             kpi_employee_id: null,
         });
-        setOpenSelectYearModal(true);
+        if (isPopupConfirm1FromSelectYear) {
+            setOpenSelectYearModal(true);
+        }
+        setIsPopupConfirm1FromSelectYear(false);
     };
 
     const handleOpenConfirm1 = () => {
@@ -360,6 +370,7 @@ export default function RequestAssignList() {
             yearly_period_year: paramUrlEdit.yearly_period_year,
             yearly_period_description: paramUrlEdit.yearly_period_description,
             monthly_period_description: paramUrlEdit.monthly_period_description,
+            monthly_period_data: paramUrlEdit.monthly_period_data,
             kpi_plan_id: paramUrlEdit.kpi_plan_id,
             kpi_employee_id: paramUrlEdit.kpi_employee_id,
         };
@@ -407,7 +418,10 @@ export default function RequestAssignList() {
             department_code: null,
             yearly_period_year: null,
         });
-        setOpenSelectYearModal(true);
+        if (isPopupConfirm2FromSelectYear) {
+            setOpenSelectYearModal(true);
+        }
+        setIsPopupConfirm2FromSelectYear(false);
     };
 
     const handleCloseModalInactive = () => {
@@ -622,6 +636,7 @@ export default function RequestAssignList() {
                             yearly_period_year,
                             yearly_period_description,
                             monthly_period_description,
+                            monthly_period_data,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
                         };
@@ -725,7 +740,10 @@ export default function RequestAssignList() {
                                 // Kiểm tra nếu không phải giá trị cuối trong monthly period
                                 if (monthlyIndex < monthlyPeriodList.records.length - 1) {
                                     // Lấy monthly period tiếp theo
-                                    nextMonthlyPeriodId = monthlyPeriodList.records[monthlyIndex + 1].id;
+                                    const nextMonthlyPeriod = monthlyPeriodList.records[monthlyIndex + 1];
+                                    nextMonthlyPeriodId = nextMonthlyPeriod.id;
+                                    processCreateNewPeriod(nextMonthlyPeriodId, nextMonthlyPeriod);
+                                    return;
                                 } else {
                                     // Nếu là giá trị cuối, kiểm tra yearly period tiếp theo
                                     if (yearlyIndex === yearlyPeriodList.records.length - 1) {
@@ -753,15 +771,14 @@ export default function RequestAssignList() {
 
                                                 // Lấy monthly period đầu tiên của yearly period tiếp theo
                                                 const firstMonthlyPeriod = nextMonthlyPeriodList.records[0];
-                                                processCreateNewPeriod(firstMonthlyPeriod.id);
+                                                processCreateNewPeriod(firstMonthlyPeriod.id, firstMonthlyPeriod);
                                             }
                                         )
                                     );
                                     return;
                                 }
 
-                                // Xử lý tạo bảng giao việc với monthly period tiếp theo
-                                processCreateNewPeriod(nextMonthlyPeriodId);
+
                             }
                         )
                     );
@@ -770,7 +787,7 @@ export default function RequestAssignList() {
         );
 
         // Hàm xử lý tạo bảng giao việc
-        const processCreateNewPeriod = (targetMonthlyPeriodId) => {
+        const processCreateNewPeriod = (targetMonthlyPeriodId, targetMonthlyPeriodData) => {
             const params = {
                 login: userInfo.login,
                 params: {
@@ -783,6 +800,50 @@ export default function RequestAssignList() {
                 let caseCheck = responseData.case;
 
                 switch (caseCheck) {
+                    case 1:
+                        if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                            setOpenConfirmModalInactive(true);
+                            setIdEdit(responseData.record_id.id);
+                            setParamUrlEdit({
+                                kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                            });
+                        } else {
+                            setIsPopupConfirm1FromSelectYear(false);
+                            setOpenConfirmModal1(true);
+                            setIdEdit(responseData.record_id.id);
+                            setParamUrlEdit({
+                                monthly_period_id: targetMonthlyPeriodId,
+                                yearly_period_id,
+                                department_id,
+                                department_name,
+                                department_code,
+                                yearly_period_year,
+                                yearly_period_description,
+                                monthly_period_data: targetMonthlyPeriodData,
+                                kpi_plan_id: responseData.kpi_plan_id,
+                                kpi_employee_id: responseData.kpi_employee_id,
+                            });
+                        }
+                        break;
+                    case 2:
+                        setExistingObjectiveData(responseData.current_version_data || null);
+                        setUpgradeItemsData(responseData.current_version_data?.items || null);
+                        setIsPopupConfirm2FromSelectYear(false);
+                        setOpenConfirmModal2(true);
+                        setParamUrlEdit({
+                            monthly_period_id: targetMonthlyPeriodId,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            monthly_period_data: targetMonthlyPeriodData,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                        break;
                     case 3: {
                         const paramData = {
                             monthly_period_id: targetMonthlyPeriodId,
@@ -793,6 +854,7 @@ export default function RequestAssignList() {
                             yearly_period_year,
                             yearly_period_description,
                             monthly_period_description,
+                            monthly_period_data: targetMonthlyPeriodData,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
                         };
@@ -1001,7 +1063,7 @@ export default function RequestAssignList() {
                             marginBottom: '16px',
                         }}
                     >
-                        Bạn có muốn xóa bảng giao việc này không?
+                        Bạn có chắc chắn muốn xóa bảng giao việc này không?
                     </Typography>
                 </Box>
             </CommonDialog>

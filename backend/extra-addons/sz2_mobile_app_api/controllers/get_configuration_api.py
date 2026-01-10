@@ -20,6 +20,7 @@ class GetConfiguration(http.Controller):
         page = json_value.get('page')
         config_type = json_value.get('config_type')
         type_menu = json_value.get('type_menu', False)
+        keyword  = json_value.get('keyword', '')
         try:
             token = header_token.replace('Bearer ', '')
             # login = json_value.get('login', False)
@@ -58,11 +59,11 @@ class GetConfiguration(http.Controller):
                     'STATUS_CODE': '04'
                 }
             if config_type == 'service':
-                return_data = request.env['request.request'].get_config_service_data(user, page, limit, type_menu)
+                return_data = request.env['request.request'].get_config_service_data(user, page, limit, type_menu, keyword )
             if config_type == 'type':
-                return_data = request.env['request.request'].get_config_type_data(user, page, limit)
+                return_data = request.env['request.request'].get_config_type_data(user, page, limit, keyword )
             if config_type == 'category':
-                return_data = request.env['request.request'].get_config_category_data(user, page, limit)
+                return_data = request.env['request.request'].get_config_category_data(user, page, limit, keyword )
             return return_data
         except Exception as e:
             request.env.cr.rollback()

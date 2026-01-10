@@ -168,12 +168,30 @@ export default makeStyles((theme) => ({
         fontSize: 16,
     },
     contentContainer: {
+      display: 'flex',
+      gap: 24,
+      marginBottom: 24,
       '@media ( max-width: 1280px)': {
         flexDirection: 'column',
-        '& > .MuiGrid-item': {
-          maxWidth: '100% !important',
-        }
       },
+    },
+    leftSection: {
+      flex: '1 1 66.66%',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 24,
+      '@media ( max-width: 1280px)': {
+        flex: '1 1 100%',
+      },
+    },
+    rightSection: {
+      flex: '1 1 33.33%',
+      '@media ( max-width: 1280px)': {
+        flex: '1 1 100%',
+      },
+    },
+    commentSection: {
+      width: '100%',
     },
     labelStatusDraft: {
       fontWeight: 400,
@@ -256,5 +274,10 @@ export default makeStyles((theme) => ({
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
+    },
+    disabledWhiteText: {
+      '&:disabled': {
+        color: '#fff !important',
+      }
     }
 }));

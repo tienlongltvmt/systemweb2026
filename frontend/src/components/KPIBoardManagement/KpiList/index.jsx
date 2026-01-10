@@ -101,7 +101,7 @@ export default function KpiList() {
 
     // type đơn vị
     const [unitType, setUnitType] = useState('assign-config');
-    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Bảng giao chỉ tiêu (KPI)");
+    const [breadcrumbLabel, setBreadcrumbLabel] = useState("Giao chỉ tiêu (KPI)");
     
     useEffect(() => {
         const arr = location.pathname.split("/").filter(Boolean);
@@ -455,9 +455,9 @@ export default function KpiList() {
         const planningPeriodFormatted = data?.planning_period?.data?.description;
 
         // Lấy tên đơn vị từ dialog
-        const departmentName = data?.unit?.data?.name || '';
+        const departmentName = data?.unit?.data?.department_name || data?.unit?.data?.name;
         // Lấy mã đơn vị từ dialog
-        const departmentCode = data?.unit?.data?.code || '';
+        const departmentCode = data?.unit?.data?.department_code || data?.unit?.data?.code;
         // Lấy thông tin kỳ năm và kỳ kế hoạch từ dialog
         const termData = data?.term?.data || {};
         const planningPeriodData = data?.planning_period?.data || {};
@@ -874,7 +874,7 @@ export default function KpiList() {
 
     // Breadcrumb
     useEffect(() => {
-        let label = "Bảng giao chỉ tiêu (KPI)";
+        let label = "Giao chỉ tiêu (KPI)";
         let breadcrumbPath = PATH_ROUTE.kpiBoardManagement;
 
         setBreadcrumbLabel(label);

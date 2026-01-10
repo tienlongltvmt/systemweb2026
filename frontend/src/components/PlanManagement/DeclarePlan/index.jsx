@@ -71,6 +71,9 @@ export default function DeclarePlan() {
         monthlyPeriodName: decodeURIComponent(queryParams.get('monthly_period_name') || ''),
         monthlyPeriodCode: queryParams.get('monthly_period_code') || '',
         yearlyPeriodName: decodeURIComponent(queryParams.get('yearly_period_name') || ''),
+        yearlyPeriodCode: decodeURIComponent(queryParams.get('yearly_period_code') || ''),
+        objectiveMonthMainId: queryParams.get('objective_month_main_id') || '',
+        upgrade: queryParams.get('upgrade') === 'true' || location?.state?.upgrade === true,
     };
     
     // Lấy jobId và targetId từ URL query params (để tự động kéo job sang Mainleft)
@@ -98,6 +101,9 @@ export default function DeclarePlan() {
     const monthItemId = location?.state?.monthItemId || '';
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentTypeNew
+    );
+    const isEdit = [COMPONENT_TYPE.EDIT].includes(
+        componentTypeNew,
     );
     
     // Helper: Check xem request có bị disable không (đồng bộ với logic disable trong Mainleft)
@@ -414,12 +420,29 @@ export default function DeclarePlan() {
         }
 
         // Case 3: Không có id nhưng có planDataFromQuery → map objectives_data
-        if (planDataFromQuery?.objectives_data) {
+        // Logic ưu tiên:
+        // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
+        // - Ngược lại → ưu tiên current_version_data.items
+        let objectivesData = null;
+        const caseType = planDataFromQuery?.case_type;
+        const hasChildDepartment = planDataFromQuery?.has_child_department;
+        
+        if (caseType === 'can_upgrade' && hasChildDepartment === false) {
+            objectivesData = planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.current_version_data?.items
+                || planDataFromQuery?.objectives_data;
+        } else {
+            objectivesData = planDataFromQuery?.current_version_data?.items 
+                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.objectives_data;
+        }
+        
+        if (objectivesData) {
             // Build GLOBAL request map trước (cho tất cả objectives)
             const globalRequestMap = new Map();
             let hasExplicitParent = false;
 
-            planDataFromQuery.objectives_data.forEach((yearItem) => {
+            objectivesData.forEach((yearItem) => {
                 yearItem.obj_month_items.forEach((monthItem) => {
                     const allRequests = monthItem.requests || [];
                     allRequests.forEach((req) => {
@@ -450,7 +473,7 @@ export default function DeclarePlan() {
             }
 
             // Map lại vào từng objective
-            return planDataFromQuery.objectives_data.map((yearItem) => ({
+            return objectivesData.map((yearItem) => ({
                 id: yearItem.obj_year_item_id,
                 name: `${yearItem.obj_year_item_code}. ${yearItem.obj_year_item_name}`,
                 code: yearItem.obj_year_item_code,
@@ -622,10 +645,27 @@ export default function DeclarePlan() {
             });
         }
         // Case 2: Có objectives_data (từ check_create API khi tạo mới)
-        else if (planDataFromQuery?.objectives_data && Array.isArray(planDataFromQuery.objectives_data)) {
+        // Logic ưu tiên:
+        // - Nếu case_type = 'can_upgrade' và has_child_department = false → ưu tiên lastest_division_objective_data.objectives_data
+        // - Ngược lại → ưu tiên current_version_data.items
+        let objectivesDataForIds = null;
+        const caseTypeForIds = planDataFromQuery?.case_type;
+        const hasChildDepartmentForIds = planDataFromQuery?.has_child_department;
+        
+        if (caseTypeForIds === 'can_upgrade' && hasChildDepartmentForIds === false) {
+            objectivesDataForIds = planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.current_version_data?.items
+                || planDataFromQuery?.objectives_data;
+        } else {
+            objectivesDataForIds = planDataFromQuery?.current_version_data?.items 
+                || planDataFromQuery?.lastest_division_objective_data?.objectives_data
+                || planDataFromQuery?.objectives_data;
+        }
+        
+        if (objectivesDataForIds && Array.isArray(objectivesDataForIds)) {
             const extractAllRequestIds = () => {
                 const ids = [];
-                planDataFromQuery.objectives_data.forEach(yearItem => {
+                objectivesDataForIds.forEach(yearItem => {
                     yearItem.obj_month_items?.forEach(monthItem => {
                         monthItem.requests?.forEach(request => {
                             ids.push(request.id);
@@ -642,7 +682,7 @@ export default function DeclarePlan() {
                 return newSet;
             });
         }
-    }, [detailData?.items, planDataFromQuery?.objectives_data]);
+    }, [detailData?.items, planDataFromQuery?.current_version_data?.items, planDataFromQuery?.lastest_division_objective_data?.objectives_data, planDataFromQuery?.objectives_data, planDataFromQuery?.case_type, planDataFromQuery?.has_child_department]);
 
     const refDetailData = useRef();
 
@@ -1277,7 +1317,8 @@ export default function DeclarePlan() {
             const params = {
                 login: userInfo.login,
                 params: {
-                    data: planDataToSave
+                    data: planDataToSave,
+                    ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
             
@@ -2654,51 +2695,42 @@ export default function DeclarePlan() {
                                 }
                             }
                             
-                            if (existingParent) {
-                                // Merge children từ:
-                                // 1. existingParent.children (từ API - đã có trong Mainleft)
-                                // 2. requestToAdd (child mới được kéo)
-                                // LƯU Ý: KHÔNG merge tất cả children từ parentRequest vì các children khác chưa được kéo sang Mainleft
-                                // Preserve isNewJobDrag flag cho tất cả children đệ quy
-                                
-                                // Bắt đầu với children từ existingParent (API)
-                                const existingChildren = (existingParent.children || []).map(
-                                    child => deepPreserveIsNewJobDrag(child)
-                                );
-                                
-                                // Check duplicate và merge - đảm bảo không có duplicate
-                                const childIds = new Set(existingChildren.map(c => c && c.id).filter(Boolean));
-                                const mergedChildren = [...existingChildren];
-                                
-                                // CHỈ merge child được kéo (requestToAdd), KHÔNG merge tất cả children từ parentRequest
-                                // vì các children khác chưa được kéo sang Mainleft
-                                if (!childIds.has(request.id)) {
-                                    mergedChildren.push(deepPreserveIsNewJobDrag(requestToAdd));
-                                    childIds.add(request.id);
-                                }
-                                
-                                const updatedParent = {
-                                    ...existingParent,
-                                    isNewJobDrag: true, // Mark parent as draggable
-                                    children: mergedChildren
-                                };
-                                
-                                return {
-                                    ...prev,
-                                    [targetMonthId]: [...monthRequests, updatedParent],
-                                };
+                            // FIX: Nếu không tìm thấy existingParent, tạo parent mới từ parentRequest
+                            if (!existingParent) {
+                                existingParent = { ...parentRequest };
                             }
-                            
-                            // Fallback: tạo mới parent với child
-                            // Áp dụng deepPreserveIsNewJobDrag để đảm bảo tất cả children đều có isNewJobDrag: true
-                            const newParent = {
-                                ...parentRequest,
+
+                            // Merge children từ:
+                            // 1. existingParent.children (từ API - đã có trong Mainleft)
+                            // 2. requestToAdd (child mới được kéo)
+                            // LƯU Ý: KHÔNG merge tất cả children từ parentRequest vì các children khác chưa được kéo sang Mainleft
+                            // Preserve isNewJobDrag flag cho tất cả children đệ quy
+
+                            // Bắt đầu với children từ existingParent (API)
+                            const existingChildren = (existingParent.children || []).map(
+                                child => deepPreserveIsNewJobDrag(child)
+                            );
+
+                            // Check duplicate và merge - đảm bảo không có duplicate
+                            const childIds = new Set(existingChildren.map(c => c && c.id).filter(Boolean));
+                            const mergedChildren = [...existingChildren];
+
+                            // CHỈ merge child được kéo (requestToAdd), KHÔNG merge tất cả children từ parentRequest
+                            // vì các children khác chưa được kéo sang Mainleft
+                            if (!childIds.has(request.id)) {
+                                mergedChildren.push(deepPreserveIsNewJobDrag(requestToAdd));
+                                childIds.add(request.id);
+                            }
+
+                            const updatedParent = {
+                                ...existingParent,
                                 isNewJobDrag: true, // Mark parent as draggable
-                                children: [deepPreserveIsNewJobDrag(requestToAdd)],
+                                children: mergedChildren
                             };
+
                             return {
                                 ...prev,
-                                [targetMonthId]: [...monthRequests, newParent],
+                                [targetMonthId]: [...monthRequests, updatedParent],
                             };
                         } else {
                             // Parent chưa có trong Mainleft → tạo mới parent với child
@@ -2990,6 +3022,61 @@ export default function DeclarePlan() {
                     return false;
                 };
 
+                // Helper: Kiểm tra xem parent còn children nào chưa được kéo sang không
+                const checkParentHasRemainingChildren = (parentId, currentChildId) => {
+                    // Tìm parent trong workListStore để lấy tất cả children gốc
+                    let parentInWorkList = null;
+                    if (workListStore && Array.isArray(workListStore)) {
+                        const findParent = (requests) => {
+                            for (const req of requests) {
+                                if (req.id === parentId) return req;
+                                if (req.children) {
+                                    const found = findParent(req.children);
+                                    if (found) return found;
+                                }
+                            }
+                            return null;
+                        };
+                        parentInWorkList = findParent(workListStore);
+                    }
+
+                    // Tìm parent trong returnedToPool để lấy children đã được kéo về
+                    const parentInReturned = returnedToPool.find(r => r.id === parentId);
+
+                    // Merge tất cả children từ cả 2 nguồn
+                    const allChildren = [];
+                    const childIds = new Set();
+
+                    if (parentInWorkList && parentInWorkList.children) {
+                        parentInWorkList.children.forEach(child => {
+                            if (!childIds.has(child.id)) {
+                                allChildren.push(child);
+                                childIds.add(child.id);
+                            }
+                        });
+                    }
+
+                    if (parentInReturned && parentInReturned.children) {
+                        parentInReturned.children.forEach(child => {
+                            if (!childIds.has(child.id)) {
+                                allChildren.push(child);
+                                childIds.add(child.id);
+                            }
+                        });
+                    }
+
+                    if (allChildren.length === 0) return false;
+
+                    // Kiểm tra xem có child nào chưa bị moved không
+                    // (bao gồm cả child đang được kéo - currentChildId)
+                    return allChildren.some(child => {
+                        // Bỏ qua child đang được kéo
+                        if (child.id === currentChildId) return false;
+                        // Kiểm tra child khác đã bị moved chưa
+                        return !movedRequestIds.has(child.id);
+                    });
+                };
+
                 // Tính toán allIds dựa trên logic: sau khi setDraftRequests, request sẽ được thêm vào
                 // Nên ta tính toán dựa trên state hiện tại và logic đã biết
                 let allIds = [];
@@ -3003,11 +3090,13 @@ export default function DeclarePlan() {
                 
                 if (parentRequest) {
                     // Case: Kéo task con
-                    // → Chỉ mark child ID
+                    // → CHỈ mark child ID
                     allIds = [request.id];
-                    // Chỉ mark parent ID nếu parent CHƯA tồn tại trong cả draftRequests VÀ mappedTreeData
-                    // (tức là parent mới được tạo lần đầu trong setDraftRequests)
-                    if (!parentExistsInDraft && !parentExists) {
+
+                    // QUAN TRỌNG: Kiểm tra xem sau khi kéo child này, parent còn children nào không
+                    // Nếu không còn children nào → mark parent ID để ẩn parent
+                    const hasRemainingChildren = checkParentHasRemainingChildren(parentRequest.id, request.id);
+                    if (!hasRemainingChildren) {
                         allIds.push(parentRequest.id);
                     }
                 } else {
@@ -3065,14 +3154,23 @@ export default function DeclarePlan() {
                     }
                 });
 
-                // Bước 4: Update removedFromMainleft
+                // Bước 4: Update removedFromMainleft - xóa khỏi removed để hiển thị lại
                 setRemovedFromMainleft(prev => {
                     const newSet = new Set(prev);
+
+                    // Lấy tất cả IDs (parent + children) để xóa khỏi removedFromMainleft
                     const requestIds = getAllRequestIds(request);
                     
-                    // Khi kéo từ ListWork sang Mainleft: chỉ cần "unhide" những request đang được add lại
-                    // (không add thêm removed keys ở đây, vì Mainleft đã có merge theo id để tránh duplicate).
-                    requestIds.forEach(id => newSet.delete(`${targetMonthId}:${id}`));
+                    // Xóa tất cả keys có format "targetMonthId:requestId"
+                    requestIds.forEach(id => {
+                        newSet.delete(`${targetMonthId}:${id}`);
+                    });
+
+                    // QUAN TRỌNG: Nếu kéo child và parent đã bị ẩn, cần xóa parent khỏi removed
+                    // để parent hiển thị lại khi có child
+                    if (parentRequest) {
+                        newSet.delete(`${targetMonthId}:${parentRequest.id}`);
+                    }
                     
                     return newSet;
                 });
@@ -3315,7 +3413,8 @@ export default function DeclarePlan() {
             const params = {
                 login: userInfo.login,
                 params: {
-                    data: planData
+                    data: planData,
+                    ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
             
@@ -3749,12 +3848,15 @@ export default function DeclarePlan() {
                     pageRoot={pageRoot}
                     componentType={componentTypeNew}
                     isReadOnly={isReadOnly}
+                    isEdit={isEdit}
                     planDataFromQuery={planDataFromQuery}
                     departmentNameFromQuery={queryParamsData.departmentName}
                     planTimeFromQuery={queryParamsData.planTime}
                     monthlyPeriodIdFromQuery={queryParamsData.monthlyPeriodId}
+                    monthlyPeriodCodeFromQuery={queryParamsData.monthlyPeriodCode}
                     monthlyPeriodNameFromQuery={queryParamsData.monthlyPeriodName}
                     yearlyPeriodNameFromQuery={queryParamsData.yearlyPeriodName}
+                    yearlyPeriodCodeFromQuery={queryParamsData.yearlyPeriodCode}
                     id={id}
                     isCollapsed={isHeaderCollapsed}
                 />
@@ -4022,6 +4124,8 @@ export default function DeclarePlan() {
                         handleSubmitForApproval={handleSubmitForApproval}
                         hasAnyWork={hasAnyWork}
                         backUrl={location?.state?.backUrl}
+                        upgrade={queryParamsData.upgrade}
+                        planDataFromQuery={planDataFromQuery}
                     />
                 </Box>
             </Box>

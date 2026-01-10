@@ -1361,9 +1361,13 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # BUTTON "Cập nhật tiến độ": CHỈ hiển thị ở các trạng thái Cần tiếp nhận (started) / Đang thực hiện (doing) / Thực hiện lại (refuse_done)
-            if button_key == 'update_progress' and self.status not in ('started', 'doing', 'refuse_done'):
-                continue
+            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Cần tiếp nhận/Đang thực hiện/Thực hiện lại
+            if button_key == 'update_progress':
+                if self.status == 'started':
+                    if not (self.env.user.id == self.user_id.id and self.active_to_noti):
+                        continue
+                elif self.status not in ('doing', 'refuse_done'):
+                    continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
@@ -1374,16 +1378,16 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            # only_doing = (
-            #     'action_refuse_request_request',  # Từ chối duyệt
-            #     'action_approved_request_request',  # Duyệt tờ trình
-            #     'approved_request_request',  # Đồng ý
-            #     'flag_reject',  # Từ chối
-            # )
-            #
-            # # CHỈ hiển thị ở trạng thái Đang thực hiện
-            # if button_key in only_doing and self.status != 'doing':
-            #     continue
+            only_doing = (
+                'action_refuse_request_request',  # Từ chối duyệt
+                'action_approved_request_request',  # Duyệt tờ trình
+                'action_wait_done',  # Đồng ý
+                'action_refuse',  # Từ chối
+            )
+
+            # CHỈ hiển thị ở trạng thái Đang thực hiện
+            if button_key in only_doing and self.status != 'doing':
+                continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':

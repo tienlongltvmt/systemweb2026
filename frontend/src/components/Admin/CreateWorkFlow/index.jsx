@@ -833,7 +833,7 @@ const CreateWorkFlowComponent = (props) => {
         }
     }, [selectFields, stageFileds]);
     return (
-        <PageComponent showAll onClickSave={onSubmit} handleSubmit={handleSubmit}>
+        <PageComponent showAll showFotter={false} onClickSave={onSubmit} handleSubmit={handleSubmit}>
             <Box
                 style={{
                     backgroundColor: '#ffffff',

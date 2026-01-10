@@ -15,7 +15,6 @@
         grid-template-columns: repeat(4, 1fr);
         gap: 24px;
         align-items: start;
-        margin-bottom: 24px;
     }
     
     // Override InputSearchComponent height từ 36px lên 40px chỉ khi disabled
@@ -89,6 +88,7 @@
         background: #fff;
         border-top-left-radius: 16px;
         border-top-right-radius: 16px;
+        overflow-y: auto;
         
         .search-crtl {
             margin-bottom: 24px;
@@ -130,12 +130,11 @@
         border-top-left-radius: 16px;
         border-top-right-radius: 16px;
         overflow-x: auto;
-        overflow-y: hidden;
+        overflow-y: auto;
 
         .wrap-month {
             display: grid;
             grid-template-columns: repeat(12, 178px);
-            height: 100%;
             .month-item {
                 padding: 12px;
                 border-radius: 8px;

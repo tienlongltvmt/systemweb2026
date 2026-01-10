@@ -61,6 +61,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -86,6 +88,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -96,6 +100,7 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
+        console.log('formData:', formData)
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -242,13 +247,10 @@ export default function PopupSelectYear(props) {
                             const planTime = plan?.label || plan?.data?.description || '';
                             
                             // Extract department name
-                            const rawDeptName = unit?.label || unit?.name || '';
-                            const departmentName = rawDeptName.includes(' - ') 
-                                ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
-                                : rawDeptName;
+                            const departmentName = (unit?.name || unit?.label || '').replace(/^\[.*?\]\s*-\s*/, '');
                             
                             // Extract department code
-                            const departmentCode = unit?.data?.code || '';
+                            const departmentCode = unit?.data?.code || unit?.code;
                             
                             // Extract monthly_period_name
                             const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
@@ -317,19 +319,17 @@ export default function PopupSelectYear(props) {
                     const planTime = plan?.label || plan?.data?.description || '';
                     
                     // Extract department name: "[30000002] - [A] Văn phòng TĐ" → "[A] Văn phòng TĐ"
-                    const rawDeptName = unit?.label || unit?.name || '';
-                    const departmentName = rawDeptName.includes(' - ') 
-                        ? rawDeptName.split(' - ').slice(1).join(' - ').trim()
-                        : rawDeptName;
+                    const departmentName = (unit?.name || unit?.label || '').replace(/^\[.*?\]\s*-\s*/, '');
                     
                     // Extract department code từ data gốc
-                    const departmentCode = unit?.data?.code || '';
+                    const departmentCode = unit?.data?.code || unit?.code;
                     
                     // Extract monthly_period_name từ plan.label hoặc plan.data
                     const monthlyPeriodName = plan?.label || plan?.data?.description || plan?.data?.name || '';
                     
                     // Extract yearly_period_name từ term.label hoặc term.data
                     const yearlyPeriodName = term?.label || term?.data?.description || term?.data?.name || '';
+                    const yearlyPeriodCode = term?.data?.code || '';
                     // Extract monthly_period_code từ plan.data.code
                     const monthlyPeriodCode = plan?.data?.code || '';
                     
@@ -342,6 +342,7 @@ export default function PopupSelectYear(props) {
                         monthly_period_name: monthlyPeriodName,
                         monthly_period_code: monthlyPeriodCode,
                         yearly_period_name: yearlyPeriodName,
+                        yearly_period_code: yearlyPeriodCode,
                     }).toString();
                     
                     history.push({

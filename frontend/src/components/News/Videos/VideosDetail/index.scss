@@ -1,82 +1,103 @@
 .video-detail-container {
     display: flex;
-    flex-direction: column;
     width: 100%;
-    height: 100%;
+    position: relative;
+
+    @media (min-width: 1024px) {
+        flex-direction: row;
+        height: 100%;
+    }
 
     @media (max-width: 1023px) {
-        flex-direction: column; // chuyển sang dọc khi màn hình nhỏ
+        flex-direction: column;
     }
 }
 
 .video-popup-wrapper {
-    width: 100%;
     position: relative;
-    height: 100%;
-    box-sizing: border-box;
+    background: #000;
+
+    @media (min-width: 1024px) {
+        width: 60%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
 
     @media (max-width: 1023px) {
         width: 100%;
-        order: 1; // đảm bảo nằm TRÊN
-        height: fit-content;
+        height: auto;
+    }
+}
+
+.video-player-wrapper {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    iframe, video {
+        width: 100%;
+        height: 100%;
+        
+        @media (max-width: 1023px) {
+            height: auto;
+            aspect-ratio: 16 / 9;
+        }
     }
 }
 
 .bg-video-detail {
-    position: absolute;
-    aspect-ratio: 16 / 9;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 70%;
-    min-height: 60%;
-    object-fit: cover;
-    z-index: 0;
-
-    border-top-right-radius: 12px;
-    border-bottom-right-radius: 12px;
-
-    @media (max-width: 1023px) {
-        // height: 30%;
-        // min-height: 20%;
-        height: auto;
-        border-top-right-radius: 0px;
-        border-bottom-right-radius: 0px;
-    }
+    display: none;
 }
 
-.close-video-detail {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    width: 30px;
-    height: 30px;
-    cursor: pointer;
-    z-index: 10;
-}
 
-.you-video-detail {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    width: 100%;
-    height: auto;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 5;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-}
 
 .video-content-container {
-    width: 100%;
-    padding: 40px;
-    padding-bottom: 0px;
-    box-sizing: border-box;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+
+    @media (min-width: 1024px) {
+        width: 40%;
+        height: 100%;
+        overflow: hidden;
+    }
 
     @media (max-width: 1023px) {
         width: 100%;
-        order: 2; // nằm dưới
-        margin-top: 70px;
+    }
+}
+
+.video-info-scroll {
+    padding: 40px;
+    padding-bottom: 24px;
+
+    @media (min-width: 1024px) {
+        height: 100%;
+        overflow-y: auto;
+
+        &::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 3px;
+        }
+
+        &::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    }
+
+    @media (max-width: 1023px) {
         padding: 24px;
     }
 }
@@ -87,9 +108,11 @@
     align-items: center;
     justify-content: space-around;
     gap: 35px;
-    border-top: 1px solid var(--Other-Border-C1, #e3e3e3);
-    border-bottom: 1px solid var(--Other-Border-C1, #e3e3e3);
+    border-top: 1px solid #e3e3e3;
+    border-bottom: 1px solid #e3e3e3;
+    margin-top: 24px;
 }
+
 .favorite-info {
     display: flex;
     align-items: center;
@@ -97,9 +120,10 @@
     font-weight: 400;
     font-size: 16px;
     line-height: 32px;
-    color: rgb(0, 0, 0);
+    color: #000;
     cursor: pointer;
 }
+
 .comment-info {
     display: flex;
     align-items: center;
@@ -107,13 +131,10 @@
     font-weight: 400;
     font-size: 16px;
     line-height: 32px;
-    color: rgb(0, 0, 0);
+    color: #000;
     cursor: pointer;
 }
 
 .video-detail-comment {
-    margin-top: 40px;
-    @media (max-width: 1023px) {
-        margin-top: 24px;
-    }
+    margin-top: 24px;
 }

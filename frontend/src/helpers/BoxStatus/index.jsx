@@ -1,9 +1,9 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import { showPlanStatus } from '@commons/utils';
+import { showWorkStatus } from '@commons/utils';
 
 const BoxStatus = ({ status, style, title, titleStyles }) => {
-  const statusInfo = showPlanStatus(status);
+  const statusInfo = showWorkStatus(status);
 
   if (!statusInfo) return null;
 

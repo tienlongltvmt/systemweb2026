@@ -463,7 +463,7 @@ export const API_GET_REQUEST_ASSIGN_DETAIL = `${API_END_POINT}/v2/common/kpi.ass
 export const API_DELETE_REQUEST_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/action_delete`;
 
 export const API_UPDATE_LATEST_KPI_EMPLOYEE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/update_lastest_kpi_employee`;
-
+export const API_FORCE_UPDATE_LATEST_KPI_EMPLOYEE = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/force_update_lastest_kpi_employee`;
 
 // Báo cáo công việc
 export const API_GET_REPORT_PERIOD_LIST = `${API_END_POINT}/v2/common/kpi.masterdata.report.period/get_list`;
@@ -499,3 +499,6 @@ export const API_UPDATE_KPI_INFO = `${API_END_POINT}/v2/common/request.request/u
 
 // Lấy thông tin chi tiết công việc của nhân viên
 export const API_GET_EMPLOYEE_WORK_DETAIL = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_employee_work_detail`;
+
+// Lấy thông tin chi tiết công việc (total_job_standard và standard_percent)
+export const API_GET_WORK_DETAIL_KPI = `${API_END_POINT}/v2/common/kpi.assign.target.month.main/get_work_detail`;

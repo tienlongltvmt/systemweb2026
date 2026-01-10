@@ -40,7 +40,7 @@
     flex-direction: column;
     gap: 40px;
     @media (max-width: 1440px) {
-        max-width: 639px;
+        //max-width: 639px;
     }
 }
 
@@ -88,4 +88,19 @@
         text-overflow: ellipsis;
         display: inline-block;
     }
+}
+
+.title {
+    font-size: 32px;
+    font-weight: 600;
+    color: #151515;
+    line-height: 120%;
+}
+
+
+.related-container__title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #151515;
+    line-height: 140%;
 }

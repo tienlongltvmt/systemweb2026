@@ -129,9 +129,10 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') {
                                     displayValue = cellValue || '';
                                 } else if (col.key === 'total') {
-                                    // Hiển thị tổng giá trị, nếu rỗng thì để trống
-                                    // (cho row "Định mức công việc chuyên môn")
-                                    if (cellValue === '' || cellValue === null || cellValue === undefined) {
+                                    // Không hiển thị giá trị nếu là KPI định tính
+                                    if (row.kpiType === 'qualitative') {
+                                        displayValue = '';
+                                    } else if (cellValue === '' || cellValue === null || cellValue === undefined) {
                                         displayValue = '';
                                     } else {
                                         displayValue = String(cellValue);

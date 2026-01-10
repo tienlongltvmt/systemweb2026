@@ -84,20 +84,44 @@ const TableTargetAllocation = forwardRef(
             return listKPI;
         }
         const searchTerm = searchKPI.toLowerCase().trim();
-        return listKPI.filter((group) => {
-            // Tìm theo tên mục tiêu
-            const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
-            if (objectiveName.includes(searchTerm)) {
-                return true;
-            }
-            // Tìm theo tên chỉ tiêu KPI
-            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
-            return kpiAssignData.some((item) => {
-                const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
-                return kpiName.includes(searchTerm);
-            });
-        });
+        return listKPI
+            .map((group) => {
+                const objectiveName = (group?.objective_month_item_name || '').toLowerCase();
+                const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+                
+                // Nếu tên mục tiêu khớp, giữ nguyên toàn bộ group
+                if (objectiveName.includes(searchTerm)) {
+                    return group;
+                }
+                
+                // Nếu không, filter các KPI con
+                const filteredKPIs = kpiAssignData.filter((item) => {
+                    const kpiName = (item?.kpi_id?.kpi_name || '').toLowerCase();
+                    return kpiName.includes(searchTerm);
+                });
+                
+                // Nếu có KPI con khớp, trả về group với KPI đã filter
+                if (filteredKPIs.length > 0) {
+                    return {
+                        ...group,
+                        kpi_assign_data: filteredKPIs
+                    };
+                }
+                
+                return null;
+            })
+            .filter(Boolean);
     }, [listKPI, searchKPI]);
+
+    // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Tổng giá trị")
+    const shouldShowTotalValueColumn = React.useMemo(() => {
+        return filteredListKPI?.some((group) => {
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+            return kpiAssignData.some(
+                (item) => item?.kpi_id?.kpi_type !== 'qualitative'
+            );
+        });
+    }, [filteredListKPI]);
 
     // Filter employees dựa trên search term
     const filteredEmployees = React.useMemo(() => {
@@ -344,23 +368,32 @@ const TableTargetAllocation = forwardRef(
                 }
 
                 // Validate positive/negative: chưa giao đủ chỉ tiêu
-                // Tính tổng giá trị đã giao (không bao gồm những trường disabled)
+                // Tính tổng giá trị đã giao (không bao gồm những trường disabled - manager)
                 let totalValue = 0;
+                let targetValueForEmployees = targetValueNum; // Giá trị mục tiêu cho employees
+                
                 employees?.forEach((emp) => {
                     const empId = emp?.id ?? emp?.code;
-                    const isDisabledField = Boolean(emp?.is_manager_role);
+                    const roleFieldName = `employee_role_${empId}`;
+                    const roleValue = allFormValues[roleFieldName];
+                    const isManager = roleValue === 'manager';
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const value = allFormValues[fieldName];
                     const parsedValue = parseValue(value);
-                    // Skip disabled fields in total calculation
-                    if (isDisabledField) return;
-                    totalValue += parsedValue;
+                    
+                    if (isManager) {
+                        // Trừ giá trị của manager khỏi target
+                        targetValueForEmployees -= parsedValue;
+                    } else {
+                        // Cộng giá trị của employee vào total
+                        totalValue += parsedValue;
+                    }
                 });
 
-                if (targetValueNum > 0 && totalValue >= 0) {
+                if (targetValueForEmployees > 0 && totalValue >= 0) {
                     // KPI thuận (positive): giá trị càng cao càng tốt
                     if (kpiType === 'positive') {
-                        if (totalValue < targetValueNum) {
+                        if (totalValue < targetValueForEmployees) {
                             const kpiName = item?.kpi_id?.kpi_name || 'KPI';
                             warningErrors.push({
                                 kpiName,
@@ -954,6 +987,7 @@ const TableTargetAllocation = forwardRef(
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
+                                {shouldShowTotalValueColumn && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -963,6 +997,7 @@ const TableTargetAllocation = forwardRef(
                                         Tổng giá trị
                                     </TypographySystem>
                                 </TableCell>
+                                )}
                             </TableRow>
                         </TableHead>
 
@@ -1117,6 +1152,7 @@ const TableTargetAllocation = forwardRef(
 
                                                         {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' ? (
                                                             <Box
                                                                 display='flex'
                                                                 alignItems='center'
@@ -1195,6 +1231,7 @@ const TableTargetAllocation = forwardRef(
                                                                     </Box>
                                                                 )}
                                                             </Box>
+                                                            ) : null}
                                                         </TableCell>
                                                     </TableRow>
                                                 );
@@ -1376,7 +1413,6 @@ const TableTargetAllocation = forwardRef(
                                                         rawValue !== undefined &&
                                                         rawValue !== '' &&
                                                         Number(rawValue) === 0;
-
                                                     return (
                                                         <TableRow key={`r-${groupKey}-${itemKey}`}>
                                                             {filteredEmployees?.map((emp, empIndex) => {
@@ -1405,7 +1441,7 @@ const TableTargetAllocation = forwardRef(
                                                                         {isZeroValue ? (
                                                                             // View mode: hiển thị icon nếu true
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue ? (
+                                                                                isKpiAssignedValue || isManager ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1435,7 +1471,7 @@ const TableTargetAllocation = forwardRef(
                                                                                             justifyContent='center'
                                                                                             disabled={isKpiInputDisabled}
                                                                                             restStyle={{padding: 0}}
-                                                                                            checked={field.value || false}
+                                                                                            checked={isManager ? true : field.value || false}
                                                                                             onChange={(e) => {
                                                                                                 field.onChange(
                                                                                                     e.target.checked
@@ -1448,7 +1484,7 @@ const TableTargetAllocation = forwardRef(
                                                                         ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
                                                                             // Qualitative: hiển thị checkbox giống như isZeroValue
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue ? (
+                                                                                isKpiAssignedValue || isManager ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1478,7 +1514,7 @@ const TableTargetAllocation = forwardRef(
                                                                                             justifyContent='center'
                                                                                             disabled={isKpiInputDisabled}
                                                                                             restStyle={{padding: 0}}
-                                                                                            checked={field.value || false}
+                                                                                            checked={isManager ? true : field.value || false}
                                                                                             onChange={(e) => {
                                                                                                 field.onChange(
                                                                                                     e.target.checked

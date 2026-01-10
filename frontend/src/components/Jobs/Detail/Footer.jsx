@@ -850,6 +850,11 @@ const Footer = (props) => {
 
                                     const variant = checkRenderStyle(item.key);
 
+                                    // Nếu ở trạng thái "Chờ tiếp nhận" (started) và không có user_id thì hiển thị Phân công
+                                    const reassignLabel = dataSource?.state?.code === 'started' && !dataSource?.user_id?.id
+                                        ? 'Phân công' 
+                                        : 'Phân công lại';
+                                    const displayName = item.key === 'action_reassign' ? reassignLabel : item?.name;
                                     return (
                                         <Button
                                             key={`btn-action-${index}`}
@@ -862,7 +867,7 @@ const Footer = (props) => {
                                             }}
                                             appendStyle={variant === 'text' ? 'remove-hover' : ''}
                                         >
-                                            {item?.name}
+                                            {displayName}
                                         </Button>
                                     );
                                 })}

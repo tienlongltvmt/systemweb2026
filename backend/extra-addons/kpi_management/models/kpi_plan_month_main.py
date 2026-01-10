@@ -628,6 +628,11 @@ class KpiPlanMonthMain(models.Model):
                 objective_month_item.kpi_objective_year_item_id.type_id),
             'parent_type_id': self.get_request_type_data(
                 objective_month_item.kpi_objective_year_item_id.type_id.parent_id),
+            'service_id': {
+                'id': objective_month_item.kpi_objective_year_item_id.service_id.id or 0,
+                'name': objective_month_item.kpi_objective_year_item_id.service_id.name or '',
+                'code': objective_month_item.kpi_objective_year_item_id.service_id.code or '',
+            },
             'requests': objective_request
         }
 
@@ -990,6 +995,17 @@ class KpiPlanMonthMain(models.Model):
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
+            'objective_month_main_id': self.kpi_objective_month_main_id.id or 0,
+            'kpi_objective_main_id': self.get_kpi_objective_main_data(self.kpi_objective_month_main_id),
+        }
+
+    def get_kpi_objective_main_data(self, kpi_objective_month_main_id):
+        return {
+            'id': kpi_objective_month_main_id.kpi_objective_year_main_id.id or 0,
+            'name': kpi_objective_month_main_id.kpi_objective_year_main_id.name or '',
+            'code': kpi_objective_month_main_id.kpi_objective_year_main_id.code or '',
+            'version': kpi_objective_month_main_id.kpi_objective_year_main_id.version or '',
+            'state': kpi_objective_month_main_id.kpi_objective_year_main_id.state or '',
         }
 
     def get_detail(self):
@@ -1059,8 +1075,12 @@ class KpiPlanMonthMain(models.Model):
              ('department_id', '=', self.department_id.id)])
         if to_do_plans > 0:
             raise ValidationError('Vẫn còn tờ trình phiên bản kế hoạch trước đó đang đợi phê duyệt, vui lòng xử lý trước khi trình hiệu lực!')
-        if self.kpi_objective_month_main_id and self.kpi_objective_month_main_id.kpi_objective_year_main_id.state not in ['active', 'inactive']:
-            raise ValidationError('Phiên bản mục tiêu tương ứng chưa có hiệu lực!')
+        if self.kpi_objective_month_main_id:
+            if self.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'wait':
+                raise ValidationError(
+                    'Phiên bản mục tiêu tương ứng đang chờ phê duyệt, không thể trình hiệu lực kế hoạch!')
+            elif self.kpi_objective_month_main_id.kpi_objective_year_main_id.state not in ['active', 'inactive']:
+                raise ValidationError('Phiên bản mục tiêu tương ứng chưa có hiệu lực!')
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')

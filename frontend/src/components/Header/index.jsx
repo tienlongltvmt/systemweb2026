@@ -439,7 +439,7 @@ function Header(props) {
                     className={clsx(classes.appBarShift, { [classes.closeAppbar]: !open })}
                 >
                     <Toolbar
-                        className={clsx(classes.toolbarContainer, { [classes.openAppbar]: open })}
+                        className={clsx(classes.toolbarContainer,'header-page', { [classes.openAppbar]: open })}
                         style={padding}
                     >
                         {isHelpOnline && (

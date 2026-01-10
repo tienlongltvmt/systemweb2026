@@ -521,22 +521,24 @@ export default function WorkReportList() {
                 if (res?.data?.result?.RESULT === 'SUCCESS') {
                     const responseData = res?.data?.result?.DATA;
                     const caseValue = responseData?.case;
-                    const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                     if (caseValue === 1) {
                         // Kiểm tra state của lastest_kpi_assign_target
-                        if (lastestKpiState === 'inactive') {
-                            setUpdateDataInfo({
-                                targetReportPeriodId,
-                                reportPeriodDesc,
-                                monthlyPeriodDesc,
-                                yearlyPeriodDesc,
-                                startDate,
-                                endDate,
-                                responseData
-                            });
-                            setOpenUpdateDataModal(true);
-                            return;
+                        if (reportType === 'personal') {
+                            if (responseData?.record_id?.kpi_assign_target_data?.state === 'inactive'
+                                && responseData?.lastest_kpi_assign_target.id !== 0) {
+                                setUpdateDataInfo({
+                                    targetReportPeriodId,
+                                    reportPeriodDesc,
+                                    monthlyPeriodDesc,
+                                    yearlyPeriodDesc,
+                                    startDate,
+                                    endDate,
+                                    responseData
+                                });
+                                setOpenUpdateDataModal(true);
+                                return;
+                            }
                         }
                         // Tồn tại báo cáo đang soạn thảo
                         const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
@@ -870,18 +872,20 @@ export default function WorkReportList() {
                 // Lấy data từ response
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
-                const lastestKpiState = responseData?.lastest_kpi_assign_target?.state;
 
                 // Kiểm tra case và xử lý tương ứng
                 if (caseValue === 1) {
                     // Kiểm tra state của lastest_kpi_assign_target
-                    if (lastestKpiState === 'inactive') {
-                        setUpdateDataInfo({
-                            formData: data,
-                            responseData: responseData
-                        });
-                        setOpenUpdateDataModal(true);
-                        return;
+                    if (data.report_type === 'personal') {
+                        if (responseData?.record_id?.kpi_assign_target_data?.state === 'inactive'
+                                    && responseData?.lastest_kpi_assign_target.id !== 0) {
+                            setUpdateDataInfo({
+                                formData: data,
+                                responseData: responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
                     }
                     // Tạo message dựa trên loại báo cáo
                     const reportTypeText = data.report_type === 'personal' ? 'cá nhân' : 'đơn vị';
@@ -906,12 +910,12 @@ export default function WorkReportList() {
                         if (data.report_type === 'personal') {
                             const employeeCode = currentVersionData?.employee_id?.code || '';
                             const employeeName = currentVersionData?.employee_id?.name || '';
-                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
                             message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
                         } else if (data.report_type === 'department') {
                             const departmentCode = currentVersionData?.department_id?.code || '';
                             const departmentName = currentVersionData?.department_id?.name || '';
-                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'có hiệu lực';
+                            const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
                             message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
                         }
                         toastFail(message);

@@ -134,7 +134,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                             let cellContent = task[header.dataKey];
 
                                             if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
-                                                cellContent = formatTimeDisplay(cellContent);
+                                                cellContent = `${task[header.dataKey]}h`;
                                             }
 
                                             return (

@@ -61,6 +61,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -85,6 +87,8 @@ export default function PopupSelectYear(props) {
                 value: userInfo.department_id,
                 label: `[${userInfo.department_code}] - ${userInfo.department_name}`,
                 description: userInfo.parent_department?.name || '',
+                code: userInfo.department_code,
+                name: userInfo.department_name,
                 data: userInfo
             },
             plan: null,
@@ -94,6 +98,7 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
+        console.log('formData', formData);
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -222,7 +227,7 @@ export default function PopupSelectYear(props) {
                 const monthlyPeriodId = plan?.id || '';
                 const monthlyPeriodCode = plan?.data?.code || '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
-                const departmentName = unit?.label || unit?.name || '';
+                const departmentName = unit?.name || unit?.data?.department_name || unit?.label;
                 
                 // Lấy thông tin kỳ năm từ form
                 // label thường là code (ví dụ: "2025.01")

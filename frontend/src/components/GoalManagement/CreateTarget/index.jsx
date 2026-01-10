@@ -32,7 +32,8 @@ import { COMPONENT_TYPE, STATE } from '@components/GoalManagement/constant';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import ButtonContainer from '@commons/Button/ButtonContainer';
-import Overview from './Overview'
+import Overview from './Overview';
+import { getYearlyPeriodListTargetApi } from '@services/apis/targetListApi';
 
 export default function CreateTarget() {
     const dispatch = useDispatch();
@@ -49,7 +50,6 @@ export default function CreateTarget() {
     const serviceIdKey = serviceIdParam || ''; // Dùng toàn bộ string "71,72" cho localStorage key
     const serviceId = serviceIds.length > 0 ? serviceIds[0] : null; // ID đầu tiên cho backward compatible
     
-    console.log('[CreateTarget] Parsed service IDs:', { serviceIdParam, serviceIds, serviceIdKey, serviceId });
     
     const yearlyPeriodId = searchParams.get('yearly_period_id');
     const departmentIdFromUrl = searchParams.get('department_id');
@@ -64,6 +64,8 @@ export default function CreateTarget() {
     const [openOverview, setOpenOverview] = useState(false);
     const [openApplicableMonthModal, setOpenApplicableMonthModal] = useToggle();
     const [openCreateNewTaskModal, setOpenCreateNewTaskModal] = useState(false);
+    const [openUndeclaredWarning, setOpenUndeclaredWarning] = useState(false);
+    const [undeclaredTypeIds, setUndeclaredTypeIds] = useState([]);
     const [selectedTargetId, setSelectedTargetId] = useState(null);
     const [selectedMonthItem, setSelectedMonthItem] = useState(null);
     const [newMonthGoals, setNewMonthGoals] = useState(['']);
@@ -72,6 +74,7 @@ export default function CreateTarget() {
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
+    const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
@@ -80,7 +83,6 @@ export default function CreateTarget() {
     
     useEffect(() => {
         if (previousIdRef.current !== id && previousIdRef.current !== undefined) {
-            console.log('[CreateTarget] Record ID changed, resetting selectedTarget');
             hasRestoredMonthListRef.current = false; // Reset flag khi chuyển record
             hasRestoredDetailDataRef.current = false; // Reset flag khi chuyển record
             setSelectedTarget(null);
@@ -106,7 +108,6 @@ export default function CreateTarget() {
                 
                 // Migration: Chuyển service_id (cũ) sang service_ids (mới)
                 if (parsed.service_id !== undefined && !parsed.service_ids) {
-                    console.log('[CreateTarget] Migrating draft: service_id → service_ids');
                     parsed.service_ids = typeof parsed.service_id === 'number' 
                         ? [parsed.service_id] 
                         : [];
@@ -147,13 +148,10 @@ export default function CreateTarget() {
     };
 
     // Function sinh tiêu đề bảng mục tiêu: Mục tiêu {Tên đơn vị} {Diễn giải Kỳ năm}
-    const generateObjectiveName = (departmentName, yearlyPeriodDescription) => {
-        // Thêm "Ban" vào đầu nếu tên đơn vị chưa có
-        const fullDepartmentName = departmentName.startsWith('Ban ') 
-            ? departmentName 
-            : `Ban ${departmentName}`;
-        return `Mục tiêu/Kế hoạch năm ${fullDepartmentName} ${yearlyPeriodDescription || ''}`;
+    const generateObjectiveName = (departmentName, yearlyPeriodYear) => {
+        return `Mục tiêu kế hoạch năm ${departmentName} ${yearlyPeriodYear || ''}`;
     };
+    
 
     // Function sinh mã phiên bản: MT.{Kỳ năm}.001
     const generateVersionCode = (year, versionNumber = 1) => {
@@ -187,7 +185,6 @@ export default function CreateTarget() {
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
     const targetMonthList = useSelector((state) => {
         const monthList = state?.targetList?.targetMonthList;
-        console.log('[CreateTarget] targetMonthList from Redux:', monthList);
         return monthList;
     });
     const isLoadingDetail = useSelector((state) => state?.targetList?.status?.isLoadingDetail);
@@ -272,10 +269,8 @@ export default function CreateTarget() {
         // CLEAR DATA NGAY LẬP TỨC để tránh auto-select trên data cũ
         // NHƯNG không clear khi back từ màn view (sẽ restore data)
         if (!isBackFromView) {
-            console.log('[CreateTarget] useEffect triggered, clearing old data first');
             dispatch(clearTargetDetailData());
         } else {
-            console.log('[CreateTarget] useEffect triggered, SKIP clearing (back from view)');
         }
         
         // Nếu back từ màn view, restore lại objectiveData, detailData và targetMonthList
@@ -287,7 +282,6 @@ export default function CreateTarget() {
             // Restore detailData vào Redux để hiển thị đúng "Phiên bản sao chép"
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.detailData && typeof preserveData.detailData === 'object' && !hasRestoredDetailDataRef.current) {
-                console.log('[CreateTarget] Restoring detailData from preserveData:', preserveData.detailData);
                 
                 dispatch({
                     type: 'GET_DETAIL_TARGET_SUCCESS',
@@ -295,13 +289,11 @@ export default function CreateTarget() {
                 });
                 
                 hasRestoredDetailDataRef.current = true; // Đánh dấu đã restore
-                console.log('[CreateTarget] Marked detailData as restored, will not restore again');
             }
             
             // Restore targetMonthList vào Redux để hiển thị đúng kỳ kế hoạch
             // CHỈ restore 1 lần duy nhất để tránh conflict với API call sau này
             if (preserveData.targetMonthList && Array.isArray(preserveData.targetMonthList) && !hasRestoredMonthListRef.current) {
-                console.log('[CreateTarget] Restoring targetMonthList from preserveData:', preserveData.targetMonthList);
                 
                 // Chuyển targetMonthList về format API để dispatch vào Redux
                 const records = preserveData.targetMonthList.map(item => ({
@@ -314,7 +306,6 @@ export default function CreateTarget() {
                     code: item.description,
                 }));
                 
-                console.log('[CreateTarget] Dispatching restored records:', records);
                 
                 dispatch({
                     type: 'GET_MONTHLY_PERIOD_LIST_SUCCESS',
@@ -322,7 +313,6 @@ export default function CreateTarget() {
                 });
                 
                 hasRestoredMonthListRef.current = true; // Đánh dấu đã restore
-                console.log('[CreateTarget] Marked as restored, will not restore again');
             }
         }
         
@@ -349,10 +339,8 @@ export default function CreateTarget() {
         // NHƯNG skip khi back từ màn view (đã có data trong preserveData)
         const shouldSkipMonthlyPeriod = isBackFromView && !!(preserveData?.targetMonthList && preserveData.targetMonthList.length > 0);
         
-        console.log('[CreateTarget] Check skip monthly period:', { shouldSkipMonthlyPeriod, isBackFromView, hasTargetMonthList: !!preserveData?.targetMonthList });
-        
+       
         if (yearlyPeriodId && !shouldSkipMonthlyPeriod) {
-            console.log('[CreateTarget] Calling API getMonthlyPeriodList');
             const monthlyParams = {
                 login: userInfo.login,
                 params: {
@@ -361,13 +349,11 @@ export default function CreateTarget() {
             };
             dispatch(getMonthlyPeriodList(monthlyParams));
         } else if (shouldSkipMonthlyPeriod) {
-            console.log('[CreateTarget] Skipped getMonthlyPeriodList - Using preserved data');
         }
         
         if (storagePreserveData?.fromView) {
             try {
                 sessionStorage.removeItem(PREVIEW_DATA_KEY);
-                console.log('[CreateTarget] Cleared preview data from sessionStorage');
             } catch (error) {
                 console.error('[CreateTarget] Error clearing preview data from sessionStorage:', error);
             }
@@ -492,6 +478,36 @@ export default function CreateTarget() {
         }
     }, [isLoadingMission, isLoadingDetail, listMissionFunction, targetMonthList, detailData, id, location?.state?.fromView, location?.state?.preserveData]);
 
+    // Lấy default department code từ API khi component mount
+    useEffect(() => {
+        const fetchDefaultDepartmentCode = async () => {
+            try {
+                const response = await getYearlyPeriodListTargetApi({
+                    login: userInfo.login,
+                    params: {
+                        limit: 1,
+                        page: 1,
+                        filter_conditions: {
+                            keyword: '',
+                            get_past: false,
+                        }
+                    },
+                });
+                
+                const defaultUnit = response?.data?.result?.DATA?.defaults?.default_unit;
+                if (defaultUnit?.code) {
+                    setDefaultDepartmentCode(defaultUnit.code);
+                }
+            } catch (error) {
+                console.error('Error fetching default department code:', error);
+            }
+        };
+
+        if (userInfo?.login) {
+            fetchDefaultDepartmentCode();
+        }
+    }, [userInfo?.login]);
+
     // Auto-generate code, name, version CHỈ MỘT LẦN (chỉ khi tạo mới và KHÔNG có draft)
     const hasGeneratedRef = useRef(false);
     
@@ -519,15 +535,15 @@ export default function CreateTarget() {
             if (departmentInfo) {
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
-                departmentCode = departmentInfo.department_code || 'CNTT';
+                departmentCode = departmentInfo.department_code || defaultDepartmentCode;
                 year = departmentInfo.yearly_period_year || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
                 departmentId = userInfo.department_id;
-                departmentName = userInfo.department_name || 'Ban Công nghệ thông tin';
-                departmentCode = 'CNTT';
+                departmentName = userInfo.department_name;
+                departmentCode = defaultDepartmentCode;
                 yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
@@ -539,7 +555,7 @@ export default function CreateTarget() {
                     department_name: departmentName,
                     department_code: departmentCode,
                     code: generateObjectiveCode(departmentCode, year),
-                    name: generateObjectiveName(departmentName, yearlyPeriodDescription),
+                    name: generateObjectiveName(departmentName, year),
                     version: generateVersionCode(year, 1)
                 }));
                 
@@ -548,7 +564,7 @@ export default function CreateTarget() {
         } catch (error) {
             console.error('Error in auto-generate useEffect:', error);
         }
-    }, [departmentInfo, id, objectiveData.code, objectiveData.name]);
+    }, [departmentInfo, id, objectiveData.code, objectiveData.name, defaultDepartmentCode]);
 
     // Load các mục tiêu tháng (objective items) khi user chọn một mục tiêu năm cụ thể
     // CHỈ gọi khi KHÔNG PHẢI là màn tạo mới (vì màn tạo mới data lưu trong state)
@@ -663,16 +679,13 @@ export default function CreateTarget() {
 
     // Handler để load monthly data của target cũ
     const handleLoadTargetMonthlyData = (target) => {
-        console.log('[CreateTarget] handleLoadTargetMonthlyData called:', target);
         if (!target) {
             // Reset khi không có target (không có mục tiêu năm)
-            console.log('[CreateTarget] Reset selectedTargetId to null');
             setSelectedTargetId(null);
             return;
         }
         
         const newId = target.id || target.temp_id;
-        console.log('[CreateTarget] setSelectedTargetId to:', newId);
         setSelectedTargetId(newId);
     };
 
@@ -732,7 +745,6 @@ export default function CreateTarget() {
         }));
         
         // Auto-select mục tiêu vừa thêm (set state để trigger auto-select trong NewAdditionList)
-        console.log('[CreateTarget] Added new yearly objective, auto-selecting:', newYearObjective);
         setSelectedTargetId(tempId);
         
         return tempId;
@@ -980,6 +992,42 @@ export default function CreateTarget() {
             return;
         }
 
+        // Kiểm tra các chức năng nhiệm vụ chưa được khai báo mục tiêu năm
+        const declaredTypeIds = new Set();
+        objectiveData.objective_years.forEach(year => {
+            if (year.type_id) declaredTypeIds.add(year.type_id);
+        });
+        
+        const undeclaredTypeIds = [];
+        if (listMissionFunction && Array.isArray(listMissionFunction)) {
+            listMissionFunction.forEach(category => {
+                if (category.id && objectiveData.service_ids.includes(category.id)) {
+                    if (category.type_data && category.type_data.length > 0) {
+                        // Kiểm tra TẤT CẢ các con đều chưa có mục tiêu năm
+                        const allChildrenUndeclared = category.type_data.every(subItem => !declaredTypeIds.has(subItem.id));
+                        if (allChildrenUndeclared) {
+                            category.type_data.forEach(subItem => undeclaredTypeIds.push(subItem.id));
+                        }
+                    } else if (!declaredTypeIds.has(category.id)) {
+                        undeclaredTypeIds.push(category.id);
+                    }
+                }
+            });
+        }
+
+        if (undeclaredTypeIds.length > 0) {
+            setUndeclaredTypeIds(undeclaredTypeIds);
+            setOpenUndeclaredWarning(true);
+            return;
+        }
+
+        // Tiếp tục xử lý submit
+        proceedWithSubmit();
+    };
+
+    // Function xử lý submit sau khi đã validate
+    const proceedWithSubmit = () => {
+
         // Nhóm mục tiêu năm theo type_id (Chức năng - Nhiệm vụ)
         const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
             const typeId = year.type_id;
@@ -1077,8 +1125,6 @@ export default function CreateTarget() {
                 const updateCallback = (responseData) => {
                     // Sau khi update thành công, call API trình hồ sơ
                     const submitCallback = (submitResponse) => {
-                        console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
-                        console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                         history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     };
                     
@@ -1087,8 +1133,7 @@ export default function CreateTarget() {
                         history.push(PATH_ROUTE.targetList);
                     };
                     
-                    console.log('[CreateTarget] Dispatching submitObjectiveRequest with errorCallback');
-                    dispatch(submitObjectiveRequest({ 
+                    dispatch(submitObjectiveRequest({
                         id: Number(id), 
                         callback: submitCallback,
                         errorCallback: submitErrorCallback
@@ -1099,8 +1144,6 @@ export default function CreateTarget() {
             } else {
                 // Không có thay đổi, chỉ call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
-                    console.log('[CreateTarget] Submit SUCCESS callback received:', submitResponse);
-                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
@@ -1108,7 +1151,6 @@ export default function CreateTarget() {
                     console.log('[CreateTarget] Submit error, navigating to list');
                 };
                 
-                console.log('[CreateTarget] No changes, directly dispatching submitObjectiveRequest');
                 dispatch(submitObjectiveRequest({ 
                     id: Number(id), 
                     callback: submitCallback,
@@ -1150,8 +1192,6 @@ export default function CreateTarget() {
                 
                 // Sau khi create thành công, call API trình hồ sơ
                 const submitCallback = (submitResponse) => {
-                    console.log('[CreateTarget] Submit SUCCESS callback (CREATE mode) received:', submitResponse);
-                    console.log('[CreateTarget] Navigating to:', `${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                     history.push(`${PATH_ROUTE.detailRequestNew}/${submitResponse.DATA}`);
                 };
                 
@@ -1160,7 +1200,6 @@ export default function CreateTarget() {
                     console.log('[CreateTarget] Submit error (CREATE mode), navigating to list');
                 };
                 
-                console.log('[CreateTarget] Dispatching submitObjectiveRequest (CREATE) with errorCallback');
                 dispatch(submitObjectiveRequest({ 
                     id: Number(newTargetId), 
                     callback: submitCallback,
@@ -1322,7 +1361,7 @@ export default function CreateTarget() {
             return `${name ? `${name}` : ''}`;
         }
 
-        return 'Khai báo mục tiêu';
+        return `Mục tiêu kế hoạch năm ${departmentInfo?.department_name} ${departmentInfo?.yearly_period_year}`;
     };
 
     const findBoxId = () => {
@@ -1393,8 +1432,6 @@ export default function CreateTarget() {
                     onLoadTargetMonthlyData={handleLoadTargetMonthlyData}
                     onCreateNewTask={handleCreateNewTask}
                     listMissionFunction={listMissionFunction}
-                    // onTaskItemSelect={handleTaskItemSelect}
-                    // selectedTaskItem={selectedTaskItem}
                     selectedTargetYearId={selectedTargetId}
                     onSelectedTargetChange={handleSelectedTargetChange}
                     initialSelectedTarget={selectedTarget}
@@ -1416,6 +1453,7 @@ export default function CreateTarget() {
                     onPreview={handlePreview}
                     isLoadingPreview={isLoadingPreview}
                     isLoadingSubmit={isLoadingCreateTarget}
+                    undeclaredTypeIds={undeclaredTypeIds}
                 />
             
             {/* Popup tổng quan */}
@@ -1528,6 +1566,39 @@ export default function CreateTarget() {
                         </Button>
                     </Box>
                 </Box>
+            </CommonDialog>
+
+            {/* Popup cảnh báo chức năng nhiệm vụ chưa khai báo mục tiêu */}
+            <CommonDialog
+                open={openUndeclaredWarning}
+                onClose={() => setOpenUndeclaredWarning(false)}
+                nameDialog=''
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth='sm'
+                paddingTitle='18px 20px 0px 20px'
+                contentPadding='0px 20px 20px 20px'
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: () => {
+                        setOpenUndeclaredWarning(false);
+                        proceedWithSubmit();
+                    },
+                    width: '160px',
+                }}
+            >
+                <Typography style={{
+                    fontSize: '16px',
+                    fontWeight: 400,
+                    lineHeight: '150%',
+                    color: '#151515',
+                    maxWidth: '408px',
+                    textAlign: 'center',
+                    margin: '0 auto'
+                }}>
+                    Vẫn còn Chức năng nhiệm vụ chưa được khai báo mục tiêu, bạn có chắc chắn muốn trình hiệu lực?
+                </Typography>
             </CommonDialog>
         </MainLayout>
     );
