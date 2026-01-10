@@ -75,7 +75,7 @@ function StyledTreeViewFather(props) {
                         >
                             <img
                                 src={srcLight}
-                                style={{ marginLeft: openMenu ? '-4px' : '', zIndex: 10 }}
+                                style={{ zIndex: 10 }}
                                 className={clsx(classes.imgActive, {
                                     [classes.imgActiveOpen]: openMenu,
                                 })}
@@ -84,7 +84,7 @@ function StyledTreeViewFather(props) {
                     ) : (
                         <img
                             src={srcDark}
-                            style={{ marginLeft: openMenu ? '-4px' : '', zIndex: 10 }}
+                            style={{ zIndex: 10 }}
                         />
                     )}
                     {(openMenu || location.pathname === PATH_ROUTE.helpOnline) && (
@@ -95,6 +95,7 @@ function StyledTreeViewFather(props) {
                                 onClick={onClick}
                                 style={{
                                     color: icon && !isHelpOnline ? colors.white : colors.brandC1,
+                                    paddingLeft: icon && !isHelpOnline ? '3px' : 0,
                                 }}
                             />
                             <img src={isOpen ? arrowDown : arrowRight} alt="" />
