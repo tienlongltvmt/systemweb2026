@@ -262,7 +262,7 @@ export const columsProject = [
       return (
         <TableCell style={{ wordBreak: 'break-word' }} align='left'>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, cursor: 'pointer' }}>
-            <img src={item.avatar} width={54} height={42} style={{ borderRadius: 4 }} />
+            <img src={item.avatar}  style={{ borderRadius: 8, width: '54px', height: '42px', objectFit: 'cover' }} />
             <p className='text-truncate-2-lines' style={{
               ...normalText,
             }}>{item?.name}</p>
