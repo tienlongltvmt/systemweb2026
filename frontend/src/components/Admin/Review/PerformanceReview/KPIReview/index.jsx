@@ -244,6 +244,7 @@ const KPIReview = () => {
         return { columns, rows };
     }, [data]);
     const [expandedDepts, setExpandedDepts] = useState({});
+    const [expandedDeptItems, setExpandedDeptItems] = useState({});
     const [expandedMembers, setExpandedMembers] = useState({});
     const [expandedGroups, setExpandedGroups] = useState({});
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
@@ -259,11 +260,13 @@ const KPIReview = () => {
     useEffect(() => {
         if (data?.departments) {
             const depts = {};
+            const deptItems = {};
             const members = {};
             const groups = {};
 
             data.departments.forEach(dept => {
                 depts[dept.id] = true;
+                deptItems[dept.id] = true;
                 
                 dept.members?.forEach(member => {
                     members[member.id] = true;
@@ -275,6 +278,7 @@ const KPIReview = () => {
             });
 
             setExpandedDepts(depts);
+            setExpandedDeptItems(deptItems);
             setExpandedMembers(members);
             setExpandedGroups(groups);
         }
@@ -497,8 +501,8 @@ const KPIReview = () => {
         };
     }, [dispatch, caseType]);
 
-    const toggleDept = (deptId) =>
-        setExpandedDepts((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
+    const toggleDeptItems = (deptId) =>
+        setExpandedDeptItems((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
     const toggleMember = (memberId) =>
         setExpandedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
     const toggleGroup = (groupId) =>
@@ -1107,10 +1111,10 @@ const KPIReview = () => {
                         canEditEvaluation={canEditEvaluation}
                         evaluationColumnsCount={evaluationColumns.length}
                         baseColumnsCount={baseColumns.length}
-                        expandedDepts={expandedDepts}
+                        expandedDeptItems={expandedDeptItems}
                         expandedMembers={expandedMembers}
                         expandedGroups={expandedGroups}
-                        toggleDept={toggleDept}
+                        toggleDeptItems={toggleDeptItems}
                         toggleMember={toggleMember}
                         toggleGroup={toggleGroup}
                         handleInputChange={handleInputChange}
