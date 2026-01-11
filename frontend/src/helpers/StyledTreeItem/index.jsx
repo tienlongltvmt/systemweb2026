@@ -76,7 +76,7 @@ function StyledTreeItem(props) {
                             <ListItemText primary={primary}
                                 className={classes.itemChildText} 
                                 style={{
-                                    color: checkColor(),
+                                    color: checkColor()
                                 }}
                             />
                         </ListItem>
