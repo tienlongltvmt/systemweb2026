@@ -130,12 +130,21 @@ class RequestRequest(models.Model):
 
         now = datetime.datetime.now()
         if config.warning_before_deadline != 0 and \
-                self.get_warning_before_deadline_job().state not in ('pending', 'enqueued') and self.deadline_date > now:
+                self.get_warning_before_deadline_job().state not in ('pending',
+                                                                     'enqueued') and self.deadline_date > now:
             warning_time_before_deadline = calendar_obj.compute_working_day(
                 self.deadline_date, config.warning_before_deadline * -1,
                 compute_time=self.compute_time or 'calendar',
                 tz_offset_hours=tz_offset_hour
             )
+
+            # Fix: Nếu warning time đã qua (do tính theo working hours với deadline gần),
+            # đặt ETA = bây giờ + 1 phút để job chạy ngay
+            if warning_time_before_deadline <= now:
+                _logger.info(
+                    f'Warning time ({warning_time_before_deadline}) has already passed. Setting ETA to now + 1 minute.')
+                warning_time_before_deadline = now + datetime.timedelta(minutes=1)
+
             wbd_job = self.with_delay(
                 eta=warning_time_before_deadline,
                 description=f'Warning before deadline job for {self.name}'

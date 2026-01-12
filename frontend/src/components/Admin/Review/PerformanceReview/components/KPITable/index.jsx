@@ -39,10 +39,10 @@ const KPITable = ({
     canEditEvaluation = true,
     baseColumnsCount = 9,
     evaluationColumnsCount = 0,
-    expandedDepts,
+    expandedDeptItems,
     expandedMembers,
     expandedGroups,
-    toggleDept,
+    toggleDeptItems,
     toggleMember,
     toggleGroup,
     handleInputChange,
@@ -150,7 +150,8 @@ const KPITable = ({
         const cells = [
             item.kpiName,
             `${item.weight}%`,
-            item.targetValue,
+            // Ẩn cột chỉ tiêu
+            // item.targetValue,
             item.value,
             item.unit,
             `${item.progress}%`,
@@ -201,7 +202,7 @@ const KPITable = ({
                     <IconButton size='small'>{expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
                     <Typography 
                         style={{ 
-                            marginLeft: 9,
+                            // marginLeft: 9,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -225,18 +226,18 @@ const KPITable = ({
     const getAllRows = () => {
         const allRows = [];
         data.departments.forEach((dept) => {
-            if (expandedDepts[dept.id]) {
+            if (expandedDeptItems[dept.id]) {
                 dept.directItems.forEach((item) => allRows.push({ item, deptId: dept.id }));
-                dept.members.forEach((member) => {
-                    if (expandedMembers[member.id]) {
-                        member.groups.forEach((group) => {
-                            if (expandedGroups[group.id]) {
-                                group.items.forEach((item) => allRows.push({ item, deptId: dept.id, memberId: member.id, groupId: group.id }));
-                            }
-                        });
-                    }
-                });
             }
+            dept.members.forEach((member) => {
+                if (expandedMembers[member.id]) {
+                    member.groups.forEach((group) => {
+                        if (expandedGroups[group.id]) {
+                            group.items.forEach((item) => allRows.push({ item, deptId: dept.id, memberId: member.id, groupId: group.id }));
+                        }
+                    });
+                }
+            });
         });
         return allRows;
     };
@@ -286,9 +287,9 @@ const KPITable = ({
         const isLastDept = deptIdx === data.departments.length - 1;
         return (
             <Box key={dept.id}>
-                <Box className='department-header' onClick={() => toggleDept(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                <Box className='department-header' onClick={() => toggleDeptItems(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     <Box className='department-title'>
-                        <IconButton size='small'>{expandedDepts[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                        <IconButton size='small'>{expandedDeptItems[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
                         <Typography 
                             style={{
                                 whiteSpace: 'nowrap',
@@ -313,18 +314,16 @@ const KPITable = ({
                         )}
                     </Box>
                 </Box>
-                {expandedDepts[dept.id] && (
-                    <>
-                        {dept.directItems.map((item, idx) => {
-                            const isLastDirectItem = idx === dept.directItems.length - 1;
-                            const hasMembers = dept.members && dept.members.length > 0;
-                            const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
-                            const contextPath = `${dept.id}.directItems.`;
-                            return renderKPIRow(item, isLastRow, contextPath);
-                        })}
-                        {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
-                    </>
-                )}
+                <>
+                    {expandedDeptItems[dept.id] && dept.directItems && dept.directItems.length > 0 && dept.directItems.map((item, idx) => {
+                        const isLastDirectItem = idx === dept.directItems.length - 1;
+                        const hasMembers = dept.members && dept.members.length > 0;
+                        const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
+                        const contextPath = `${dept.id}.directItems.`;
+                        return renderKPIRow(item, isLastRow, contextPath);
+                    })}
+                    {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
+                </>
             </Box>
         );
     };

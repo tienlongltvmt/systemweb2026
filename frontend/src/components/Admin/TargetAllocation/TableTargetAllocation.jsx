@@ -1413,7 +1413,6 @@ const TableTargetAllocation = forwardRef(
                                                         rawValue !== undefined &&
                                                         rawValue !== '' &&
                                                         Number(rawValue) === 0;
-
                                                     return (
                                                         <TableRow key={`r-${groupKey}-${itemKey}`}>
                                                             {filteredEmployees?.map((emp, empIndex) => {
@@ -1442,7 +1441,7 @@ const TableTargetAllocation = forwardRef(
                                                                         {isZeroValue ? (
                                                                             // View mode: hiển thị icon nếu true
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue ? (
+                                                                                isKpiAssignedValue || isManager ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1472,7 +1471,7 @@ const TableTargetAllocation = forwardRef(
                                                                                             justifyContent='center'
                                                                                             disabled={isKpiInputDisabled}
                                                                                             restStyle={{padding: 0}}
-                                                                                            checked={field.value || false}
+                                                                                            checked={isManager ? true : field.value || false}
                                                                                             onChange={(e) => {
                                                                                                 field.onChange(
                                                                                                     e.target.checked
@@ -1485,7 +1484,7 @@ const TableTargetAllocation = forwardRef(
                                                                         ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
                                                                             // Qualitative: hiển thị checkbox giống như isZeroValue
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue ? (
+                                                                                isKpiAssignedValue || isManager ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1515,7 +1514,7 @@ const TableTargetAllocation = forwardRef(
                                                                                             justifyContent='center'
                                                                                             disabled={isKpiInputDisabled}
                                                                                             restStyle={{padding: 0}}
-                                                                                            checked={field.value || false}
+                                                                                            checked={isManager ? true : field.value || false}
                                                                                             onChange={(e) => {
                                                                                                 field.onChange(
                                                                                                     e.target.checked
@@ -1536,7 +1535,10 @@ const TableTargetAllocation = forwardRef(
                                                                                         color: '#677383',
                                                                                     }}
                                                                                 >
-                                                                                    {hasValue ? currentValue : (targetValue || 0)}
+                                                                                    {(() => {
+                                                                                        const displayValue = hasValue ? currentValue : (targetValue || 0);
+                                                                                        return displayValue === 0 ? '' : displayValue;
+                                                                                    })()}
                                                                                 </TypographySystem>
                                                                             ) : (
                                                                                 <NumberField
@@ -1545,6 +1547,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     center
                                                                                     placeholder='Nhập giá trị giao'
                                                                                     disabled={isKpiInputDisabled}
+                                                                                    hideIfViewModeAndZero={isViewMode}
                                                                                 />
                                                                             )
                                                                         )}
