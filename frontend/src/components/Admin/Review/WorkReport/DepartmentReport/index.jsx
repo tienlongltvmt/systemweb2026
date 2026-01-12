@@ -1068,6 +1068,8 @@ export default function DepartmentReport() {
                     const reportId = response?.data?.result?.DATA?.record?.id;
                     if (reportId) {
                         toastSuccess('Lưu nháp thành công');
+                        // Chuyển reportState về draft khi lưu nháp thành công
+                        setReportState('draft');
                         // Chuyển sang mode detail, useEffect sẽ tự động gọi getReportDetailApi
                         history.replace({
                             pathname: '/request/department-report',
