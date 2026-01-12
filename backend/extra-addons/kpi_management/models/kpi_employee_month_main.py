@@ -154,7 +154,17 @@ class KPIAssignEmployeeMonthMain(models.Model):
             }
         else:
             if exist_record.state == 'draft':
-                data = {'case': 1, 'record_id': exist_record.get_detail()}
+                # Kiểm tra xem bản draft có đang tham chiếu đến version cũ của bảng giao chỉ tiêu không
+                if exist_record.kpi_assign_id and exist_record.kpi_assign_id.id != active_assign_record.id:
+                    # Bảng giao chỉ tiêu đã được nâng cấp, cần thông báo người dùng
+                    data = {
+                        'case': 2,
+                        'kpi_assign_id': active_assign_record.id or 0,
+                        'current_version_data': exist_record.get_detail()
+                    }
+                else:
+                    # Bản draft vẫn đang tham chiếu đến version hiện tại
+                    data = {'case': 1, 'record_id': exist_record.get_detail()}
             else:
                 data = {
                     'case': 2,
