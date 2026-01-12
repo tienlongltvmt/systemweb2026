@@ -44,7 +44,8 @@ function StyledTreeItem(props) {
                             <ListItemText primary={primary}
                                 className={classes.itemChildText} 
                                 style={{
-                                    color:'rgb(255, 194, 20);'
+                                    color:'rgb(255, 194, 20);',
+                                    paddingLeft: '7px',
                                 }}
                             />
                         </ListItem>

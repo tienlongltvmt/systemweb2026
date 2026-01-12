@@ -772,7 +772,8 @@ export default function RequestAssignList() {
 
                                                 // Lấy monthly period đầu tiên của yearly period tiếp theo
                                                 const firstMonthlyPeriod = nextMonthlyPeriodList.records[0];
-                                                processCreateNewPeriod(firstMonthlyPeriod.id, firstMonthlyPeriod);
+                                                const nextYearlyPeriod = yearlyPeriodList.records[yearlyIndex + 1];
+                                                processCreateNewPeriod(firstMonthlyPeriod.id, firstMonthlyPeriod, nextYearlyPeriod);
                                             }
                                         )
                                     );
@@ -788,7 +789,10 @@ export default function RequestAssignList() {
         );
 
         // Hàm xử lý tạo bảng giao việc
-        const processCreateNewPeriod = (targetMonthlyPeriodId, targetMonthlyPeriodData) => {
+        const processCreateNewPeriod = (targetMonthlyPeriodId, targetMonthlyPeriodData, targetYearlyPeriodData = null) => {
+            const targetYearlyPeriodId = targetYearlyPeriodData?.id || yearly_period_id;
+            const targetYearlyPeriodYear = targetYearlyPeriodData?.year || yearly_period_year;
+            const targetYearlyPeriodDescription = targetYearlyPeriodData?.description || yearly_period_description;
             const params = {
                 login: userInfo.login,
                 params: {
@@ -814,12 +818,12 @@ export default function RequestAssignList() {
                             setIdEdit(responseData.record_id.id);
                             setParamUrlEdit({
                                 monthly_period_id: targetMonthlyPeriodId,
-                                yearly_period_id,
+                                yearly_period_id: targetYearlyPeriodId,
                                 department_id,
                                 department_name,
                                 department_code,
-                                yearly_period_year,
-                                yearly_period_description,
+                                yearly_period_year: targetYearlyPeriodYear,
+                                yearly_period_description: targetYearlyPeriodDescription,
                                 monthly_period_data: targetMonthlyPeriodData,
                                 kpi_plan_id: responseData.kpi_plan_id,
                                 kpi_employee_id: responseData.kpi_employee_id,
@@ -833,13 +837,13 @@ export default function RequestAssignList() {
                         setOpenConfirmModal2(true);
                         setParamUrlEdit({
                             monthly_period_id: targetMonthlyPeriodId,
-                            yearly_period_id,
+                            yearly_period_id: targetYearlyPeriodId,
                             department_id,
                             department_name,
                             department_code,
-                            yearly_period_year,
-                            yearly_period_description,
-                            monthly_period_description,
+                            yearly_period_year: targetYearlyPeriodYear,
+                            yearly_period_description: targetYearlyPeriodDescription,
+                            monthly_period_description: targetMonthlyPeriodData.description,
                             monthly_period_data: targetMonthlyPeriodData,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
@@ -848,13 +852,13 @@ export default function RequestAssignList() {
                     case 3: {
                         const paramData = {
                             monthly_period_id: targetMonthlyPeriodId,
-                            yearly_period_id,
+                            yearly_period_id: targetYearlyPeriodId,
                             department_id,
                             department_name,
                             department_code,
-                            yearly_period_year,
-                            yearly_period_description,
-                            monthly_period_description,
+                            yearly_period_year: targetYearlyPeriodYear,
+                            yearly_period_description: targetYearlyPeriodDescription,
+                            monthly_period_description: targetMonthlyPeriodData.description,
                             monthly_period_data: targetMonthlyPeriodData,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,

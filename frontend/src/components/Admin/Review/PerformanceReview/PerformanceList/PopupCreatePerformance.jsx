@@ -466,7 +466,7 @@ export default function PopupCreatePerformance(props) {
             <PopupConfirmCase2
                 open={openConfirmCase1}
                 onClose={handleCancelCase1}
-                messageCase2="Đang tồn tại bản báo cáo đơn vị đang soạn thảo, bạn có muốn sửa không?"
+                messageCase2="Đang tồn tại đánh giá chỉ tiêu đang soạn thảo, bạn có muốn sửa không?"
                 primaryButton={{
                     text: 'Đồng ý',
                     variant: 'contained',

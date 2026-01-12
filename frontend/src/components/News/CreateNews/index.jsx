@@ -52,7 +52,6 @@ const CreateNewsComponent = (props) => {
         resolver: yupResolver(validate),
     });
 
-    console.log('errors', errors)
 
     const location = useLocation();
     const urlParams = new URLSearchParams(location.search);
