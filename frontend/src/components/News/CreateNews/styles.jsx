@@ -176,6 +176,19 @@ export default makeStyles((theme) => ({
             display: 'block',
             margin: 'auto'
         },
+        '& table': {
+            borderCollapse: 'collapse',
+            width: '100%',
+            margin: '16px 0',
+        },
+        '& table td, & table th': {
+            border: '1px solid #ddd',
+            padding: '8px',
+        },
+        '& table th': {
+            backgroundColor: '#f2f2f2',
+            fontWeight: 'bold',
+        },
     },
     contentContainer: {
       display: 'flex',

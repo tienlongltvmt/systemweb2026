@@ -115,10 +115,11 @@ export default function RequestAssignList() {
     const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
         const lastTwoDigits = String(paramData?.monthly_period_data?.code).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
-        const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
-            ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
-        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/
-            ${paramData.yearly_period_year}`;
+        // const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
+        //     ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
+        const monthlyPeriodName = `${paramData.monthly_period_data?.description}/${paramData?.yearly_period_description}`;
+        console.log(paramData, 'paramData');
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}`;
         let version = code;
         if (isUpgrade && versionData) {
             const currentVersion = versionData;
