@@ -481,13 +481,13 @@ export default function PerformanceList() {
     };
 
     const handleSubmitCreate = (data) => {
-        //const unitCode = data.block_code; // mã đơn vị
-        const unitName = data.block_name; // tên đơn vị
+        const unitCode = data.block_code; // mã đơn vị
+        const unitName = data.block_name; // tên đơn vị
         const planPeriod = data.monthly_period_name; // kỳ kế hoạch
         const yearPeriod = data.yearly_period_year; // năm
         // const reportPeriod = data.report_period_name; // kỳ báo cáo
 
-        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitName} ${planPeriod}/${yearPeriod}`;
+        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitCode} - ${unitName} kỳ ${planPeriod}/${yearPeriod}`;
         setMessageCase2(message);
         setOpenConfirmCase2();
         // TODO: Navigate to create/edit page with params
