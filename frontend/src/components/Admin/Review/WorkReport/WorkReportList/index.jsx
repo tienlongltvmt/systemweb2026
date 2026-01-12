@@ -277,7 +277,7 @@ export default function WorkReportList() {
                         toastFail(message);
                         return;
                     }
-
+                    console.log(row, 'row');
                     const formData = {
                         report_type: reportType,
                         report_period_id: row.report_period_id?.id,
@@ -286,7 +286,10 @@ export default function WorkReportList() {
                         employee_name: row.employee_id?.name,
                         department_name: row.department_id?.name,
                         report_period_start_date: row.report_period_id?.start_date,
-                        report_period_to_date: row.report_period_id?.to_date
+                        report_period_to_date: row.report_period_id?.to_date,
+                        report_period_description: row?.report_period_id?.description,
+                        monthly_period_name: row?.monthly_period_id?.description,
+                        yearly_period_description: row?.yearly_period_id?.description,
                     };
 
                     const reportData = {

@@ -487,7 +487,7 @@ export default function PerformanceList() {
         const yearPeriod = data.yearly_period_year; // năm
         // const reportPeriod = data.report_period_name; // kỳ báo cáo
 
-        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitName} ${planPeriod}/${yearPeriod}`;
+        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của [${unitName}] ${planPeriod}/${yearPeriod}`;
         setMessageCase2(message);
         setOpenConfirmCase2();
         // TODO: Navigate to create/edit page with params

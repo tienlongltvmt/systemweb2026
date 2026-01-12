@@ -52,6 +52,7 @@ const KPITable = ({
     clearErrors,
     watch
 }) => {
+    console.log(data, 'data');
     const baseColumns = columns.slice(0, baseColumnsCount);
     const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
     // Luôn tạo inputColumns khi showEvaluationSection là true để có thể disable input
@@ -298,9 +299,9 @@ const KPITable = ({
                                 flex: 1,
                                 minWidth: 0
                             }}
-                            title={dept.name}
+                            title={dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         >
-                            {dept.name}
+                            {dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         </Typography>
                     </Box>
                     <Box className='department-stats'>

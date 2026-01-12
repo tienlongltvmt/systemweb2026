@@ -206,6 +206,7 @@ export default function CreateKPI() {
                     setOrgName(data?.name)
                     // Chỉ set yearly từ API khi có assignId (không phải case CREATE)
                     // Vì ở case CREATE, yearly đã được set từ termData.description ở useEffect location.state
+                    console.log(data, 'data');
                     setYearly(data?.yearly_period_id?.description);
                     setYearlyCode(data?.yearly_period_id?.code);
                     setObjectiveVersion(data?.kpi_objective_main_id?.version);

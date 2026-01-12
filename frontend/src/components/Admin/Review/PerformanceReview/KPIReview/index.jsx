@@ -130,6 +130,7 @@ const transformKPIData = (apiData) => {
         return {
             id: dept.department_id.id,
             name: dept.department_id.name || '',
+            code: dept.department_id.code || '',
             type: 'department',
             directItems: transformKPIItems(allKPIs),
             members,
