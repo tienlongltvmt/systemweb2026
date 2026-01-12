@@ -37,6 +37,9 @@ class KpiObjectiveYearMain(models.Model):
     item_ids = fields.One2many('kpi.objective.year.item',
                                'kpi_objective_year_main_id',
                                string="Mục tiêu năm")
+    extra_ids = fields.One2many('kpi.objective.year.extra',
+                               'kpi_objective_year_main_id',
+                               string="Thông tin thêm")
     objective_month_ids = fields.One2many('kpi.objective.year.month.main',
                                           'kpi_objective_year_main_id',
                                           string="Mục tiêu tháng")
@@ -328,6 +331,16 @@ class KpiObjectiveYearMain(models.Model):
             'yearly_period_id': yearly_period_id,
             'department_id': department_id,
         }
+        extra_info = data.get('extra_info', [])
+        if len(extra_info) > 0:
+            extra_info_vals = []
+            for info in extra_info:
+                extra_info_vals.append((0, 0, {
+                    'type_id': info.get('type_id', False),
+                    'expect_result': info.get('expect_result', False),
+                    'ratio': info.get('ratio', 0),
+                }))
+            objective_vals['extra_ids'] = extra_info_vals
         yearly_period = self.env['kpi.masterdata.yearly.period'].browse(yearly_period_id)
         if not yearly_period:
             raise ValidationError(f'Không tìm thấy Kỳ năm với ID {yearly_period_id}')
@@ -394,6 +407,15 @@ class KpiObjectiveYearMain(models.Model):
             'department_id': self.department_id.id,
             'objective_years': []
         }
+        if self.extra_ids:
+            extra_info_vals = []
+            for info in self.extra_ids:
+                extra_info_vals.append({
+                    'type_id': info.type_id.id,
+                    'expect_result': info.expect_result,
+                    'ratio': info.ratio,
+                })
+            new_version_val['extra_info'] = extra_info_vals
         for item in self.item_ids:
             item_val = {
                 "name": item.year_objective_name,
@@ -519,6 +541,25 @@ class KpiObjectiveYearMain(models.Model):
                                                 m_item_rec.month_objective_name = month_item.get('name', False)
                                             break
                             break
+        updated_extra_info = data.get('updated_extra_info', [])
+        if len(updated_extra_info) > 0:
+            extra_items_to_create = []
+            existing_extra_items = {extra.type_id.id: extra for extra in self.extra_ids}
+            for updated_info in updated_extra_info:
+                type_id = updated_info.get('type_id', False)
+                if type_id and type_id is not None:
+                    update_extra_item_val = {
+                        'expect_result': updated_info.get('expect_result', False),
+                        'ratio': updated_info.get('ratio', 0),
+                    }
+                    if type_id not in existing_extra_items:
+                        update_extra_item_val['type_id'] = type_id
+                        update_extra_item_val['kpi_objective_year_main_id'] = self.id
+                        extra_items_to_create.append(update_extra_item_val)
+                    else:
+                        existing_extra_items[type_id].write(update_extra_item_val)
+            if len(extra_items_to_create) > 0:
+                self.env['kpi.objective.year.extra'].create(extra_items_to_create)
         if submit:
             self.create_request()
         return self.get_detail()
@@ -1020,6 +1061,7 @@ class KpiObjectiveYearMain(models.Model):
                 'name': service.name or '',
                 'code': service.code or '',
             })
+        extra_info = self.get_extra_info()
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -1027,6 +1069,7 @@ class KpiObjectiveYearMain(models.Model):
             'code': self.code or '',
             'edit_type': self.edit_type or '',
             'service_ids': service_ids,
+            'extra_info': extra_info,
             'yearly_period_id': self.yearly_period_id.get_detail(),
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
@@ -1053,6 +1096,18 @@ class KpiObjectiveYearMain(models.Model):
                 'code': self.department_id.code or '',
             },
         }
+
+    def get_extra_info(self):
+        info = []
+        for extra_info in self.extra_ids:
+            info.append({
+                'type_id': extra_info.type_id.id or 0,
+                'type_name': extra_info.type_id.name or '',
+                'type_code': extra_info.type_id.code or '',
+                'expect_result': extra_info.expect_result or '',
+                'ratio': extra_info.ratio,
+            })
+        return info
 
     def _generate_objective_code(self, department_id, year):
         department_code = ''
