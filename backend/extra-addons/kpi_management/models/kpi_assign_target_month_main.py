@@ -267,6 +267,16 @@ class KPIAssignTargetMonthMain(models.Model):
                                                keyword)]])
         if user_id:
             domain = expression.AND([domain, [('user_id', '=', user_id)]])
+
+        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
+        # Những bản ghi này khi người tạo xem sẽ có state.code='draft'
+        domain = expression.AND([
+            domain,
+            ['|', ('status', '!=', 'started'),
+             '|', ('parent_id', '!=', False),
+             ('type', '!=', 'cms')]
+        ])
+
         request_records = self.env['request.request'].search(domain)
         parent_request_data_cache = {}
         request_records.mapped('user_id')
