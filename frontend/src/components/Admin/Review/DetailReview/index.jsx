@@ -157,12 +157,15 @@ export default function DetailReview() {
     const groupDataByParentId = (requests) => {
         if (!requests || requests.length === 0) return [];
 
+        // Filter out closed requests
+        const filteredRequests = requests.filter(request => request.state?.code !== 'closed');
+
         const taskMap = {};
         const parentMap = {};
         const rootTasks = [];
 
         // First pass: build taskMap and identify parents that exist as full objects
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             taskMap[task.id] = {
                 ...task, children: [], level: 1, type: task.type,
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
@@ -170,7 +173,7 @@ export default function DetailReview() {
         });
 
         // Second pass: build parent structure
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             if (task.parent?.id && !parentMap[task.parent.id]) {
                 // Check if parent exists as a full object in requests
                 const parentTask = taskMap[task.parent.id];
@@ -199,7 +202,7 @@ export default function DetailReview() {
         });
 
         // Third pass: assign children
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             if (task.parent?.id) {
                 // Skip if this task is also a parent (already in parentMap)
                 if (!parentMap[task.id]) {
@@ -822,7 +825,7 @@ export default function DetailReview() {
                         >
                             {!hasChildren && request.expect_work_result}
                         </Box>
-                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && (
+                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && request.state?.code !== 'closed' && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
