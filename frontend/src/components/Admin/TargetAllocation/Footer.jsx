@@ -586,7 +586,7 @@ export default function Footer({
             const departmentName = queryParams.department_name || '';
             const periodName = queryParams.monthly_period_description || '';
             const yearName = queryParams.yearly_period_description || '';
-            const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName},${yearName}`;
+            const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName}/${yearName}`;
             
             let version = code;
             const isUpgrade = queryParams.isUpgrade === '1';
