@@ -1535,7 +1535,10 @@ const TableTargetAllocation = forwardRef(
                                                                                         color: '#677383',
                                                                                     }}
                                                                                 >
-                                                                                    {hasValue ? currentValue : (targetValue || 0)}
+                                                                                    {(() => {
+                                                                                        const displayValue = hasValue ? currentValue : (targetValue || 0);
+                                                                                        return displayValue === 0 ? '' : displayValue;
+                                                                                    })()}
                                                                                 </TypographySystem>
                                                                             ) : (
                                                                                 <NumberField
@@ -1544,6 +1547,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     center
                                                                                     placeholder='Nhập giá trị giao'
                                                                                     disabled={isKpiInputDisabled}
+                                                                                    hideIfViewModeAndZero={isViewMode}
                                                                                 />
                                                                             )
                                                                         )}
