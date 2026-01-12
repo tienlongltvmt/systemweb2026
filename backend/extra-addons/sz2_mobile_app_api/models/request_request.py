@@ -2854,12 +2854,19 @@ class RequestRequest(models.Model):
         res = super(RequestRequest, self)._action_close(reason)
         if not res:
             return res
+
+        if self._context.get('action_change_status_request', False):
+            # Notification sẽ được gửi từ action_change_status_request_request
+            if self.closed:
+                self.active_next_request()
+            return res
+
         if self._check_notify_close():
             if self._context.get('confirm_done', False):
                 self.action_push_notify('confirm_done')
-                self.action_push_notify('done')
+                # self.action_push_notify('done')
             elif self.check_is_root_request():
-                self.action_push_notify('done')
+                # self.action_push_notify('done')
                 self.action_push_notify('done_root_request')
             else:
                 self.action_push_notify('done')
