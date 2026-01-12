@@ -43,6 +43,8 @@
                                     <field name="year_objective_code"/>
                                     <field name="type_id"/>
                                     <field name="service_id"/>
+                                    <field name="expect_result"/>
+                                    <field name="ratio"/>
                                 </tree>
                             </field>
                         </page>

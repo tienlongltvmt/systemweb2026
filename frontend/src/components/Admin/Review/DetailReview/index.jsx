@@ -24,6 +24,7 @@ import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/Pop
 import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
 import { Typography } from '@material-ui/core';
+import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -49,6 +50,7 @@ export default function DetailReview() {
     const dispatch = useDispatch();
     const location = useLocation();
     const [expandedItems, setExpandedItems] = useState({});
+    const [isAllExpanded, setIsAllExpanded] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [requestList, setRequestList] = useState([]);
     const [fullRequestList, setFullRequestList] = useState([]);
@@ -157,12 +159,15 @@ export default function DetailReview() {
     const groupDataByParentId = (requests) => {
         if (!requests || requests.length === 0) return [];
 
+        // Filter out closed requests
+        const filteredRequests = requests.filter(request => request.state?.code !== 'closed');
+
         const taskMap = {};
         const parentMap = {};
         const rootTasks = [];
 
         // First pass: build taskMap and identify parents that exist as full objects
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             taskMap[task.id] = {
                 ...task, children: [], level: 1, type: task.type,
                 kpiData: { id: null, name: null }, reportData: { id: null, name: null },
@@ -170,7 +175,7 @@ export default function DetailReview() {
         });
 
         // Second pass: build parent structure
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             if (task.parent?.id && !parentMap[task.parent.id]) {
                 // Check if parent exists as a full object in requests
                 const parentTask = taskMap[task.parent.id];
@@ -199,7 +204,7 @@ export default function DetailReview() {
         });
 
         // Third pass: assign children
-        requests.forEach((task) => {
+        filteredRequests.forEach((task) => {
             if (task.parent?.id) {
                 // Skip if this task is also a parent (already in parentMap)
                 if (!parentMap[task.id]) {
@@ -598,6 +603,42 @@ export default function DetailReview() {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
     };
 
+    const toggleExpandAll = () => {
+        if (isAllExpanded) {
+            // Collapse all
+            setExpandedItems({});
+            setIsAllExpanded(false);
+        } else {
+            // Expand all month items and requests with children
+            const newExpandedItems = {};
+
+            // Expand all month items that have requests
+            requestList.forEach(monthItem => {
+                if (monthItem.requests && monthItem.requests.length > 0) {
+                    newExpandedItems[monthItem.obj_month_item_id] = true;
+                }
+            });
+
+            // Expand all requests that have children
+            const expandRequestsWithChildren = (requests) => {
+                requests?.forEach(request => {
+                    if (request.children && request.children.length > 0) {
+                        newExpandedItems[request.id] = true;
+                        // Recursively expand children
+                        expandRequestsWithChildren(request.children);
+                    }
+                });
+            };
+
+            requestList.forEach(monthItem => {
+                expandRequestsWithChildren(monthItem.requests);
+            });
+
+            setExpandedItems(newExpandedItems);
+            setIsAllExpanded(true);
+        }
+    };
+
     const handleAddTask = (e, request) => {
         e.stopPropagation();
         
@@ -822,7 +863,7 @@ export default function DetailReview() {
                         >
                             {!hasChildren && request.expect_work_result}
                         </Box>
-                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && (
+                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && request.state?.code !== 'closed' && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
@@ -1103,48 +1144,69 @@ export default function DetailReview() {
                             >
                                 Mục tiêu/Công việc
                             </Box>
-                            <Box
-                                style={{
-                                    padding: `${generateClamp(8)} ${generateClamp(12)}`,
-                                    background: 'white',
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: '8px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: generateClamp(12),
-                                    width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
-                                    minWidth: 200,
-                                }}
-                            >
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <circle
-                                        cx="11"
-                                        cy="11"
-                                        r="7"
-                                        stroke="#7C8694"
-                                        strokeWidth="1.5"
-                                    />
-                                    <path
-                                        d="M20 20L17 17"
-                                        stroke="#7C8694"
-                                        strokeWidth="1.5"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                                <input
-                                    type="text"
-                                    placeholder="Từ khoá tìm kiếm"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    onKeyDown={handleSearchKeyDown}
+                            <Box display='flex' alignItems='center' gap={generateClamp(12)}>
+                              <Box
+                                  style={{
+                                      padding: `${generateClamp(8)} ${generateClamp(12)}`,
+                                      background: 'white',
+                                      border: '1px solid #E3E3E3',
+                                      borderRadius: '8px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: generateClamp(12),
+                                      width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
+                                      minWidth: 200,
+                                  }}
+                              >
+                                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                      <circle
+                                          cx="11"
+                                          cy="11"
+                                          r="7"
+                                          stroke="#7C8694"
+                                          strokeWidth="1.5"
+                                      />
+                                      <path
+                                          d="M20 20L17 17"
+                                          stroke="#7C8694"
+                                          strokeWidth="1.5"
+                                          strokeLinecap="round"
+                                      />
+                                  </svg>
+                                  <input
+                                      type="text"
+                                      placeholder="Từ khoá tìm kiếm"
+                                      value={searchTerm}
+                                      onChange={(e) => setSearchTerm(e.target.value)}
+                                      onKeyDown={handleSearchKeyDown}
+                                      style={{
+                                          flex: 1,
+                                          border: 'none',
+                                          outline: 'none',
+                                          fontSize: generateClamp(14),
+                                          color: '#151515',
+                                      }}
+                                  />
+                              </Box>
+                                <Box
+                                    onClick={toggleExpandAll}
                                     style={{
-                                        flex: 1,
-                                        border: 'none',
-                                        outline: 'none',
-                                        fontSize: generateClamp(14),
-                                        color: '#151515',
+                                        cursor: 'pointer',
+                                        padding: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0
                                     }}
-                                />
+                                    title={isAllExpanded ? 'Đóng tất cả' : 'Mở tất cả'}
+                                >
+                                    {isAllExpanded ? (
+                                        <MdUnfoldLess size={24} color='#005FAF' />
+                                    ) : (
+                                        <MdUnfoldMore size={24} color='#005FAF' />
+                                    )}
+                                </Box>
+
                             </Box>
                         </Box>
 
