@@ -145,7 +145,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
@@ -505,7 +505,7 @@ non_workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
@@ -946,7 +946,7 @@ task_or_service_desk_root_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
