@@ -198,7 +198,7 @@ class RequestRequest(models.Model):
         return common_domain
 
     def _add_public_rule(self, request_domain):
-        domain = [('public', '=', True), ('active_to_noti', '=', True)]
+        domain = [('active_to_noti', '=', True), '|', ('public', '=', True), ('user_id', '=', False)]
 
         user = self.env.user
         department_ids = [user.current_department_id.id]
