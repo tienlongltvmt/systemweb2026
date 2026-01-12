@@ -2037,6 +2037,8 @@ class RequestRequest(models.Model):
             raise ValidationError(_('Bạn phải cấu hình stage từ chối hoàn thành.'))
         self.stage_id = refuse_done.id
         self.refuse_done_reason = comment
+        # Reset tiến độ về 0 khi từ chối xác nhận hoàn thành
+        self.request_progress = 0
 
     def action_rate_invitation_task(self):
         self.ensure_one()

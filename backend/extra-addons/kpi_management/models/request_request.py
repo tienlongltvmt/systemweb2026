@@ -38,12 +38,10 @@ class RequestRequest(models.Model):
             #Đóng hoặc duyệt -> 100%
             elif self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
                 request_progress = 100
-            #Khi từ chối xác nhận hoàn thành (status = 'refuse_done'), reset tiến độ về 0%
-            elif self.status == 'refuse_done':
-                request_progress = 0
             # Hủy -> 0%
             elif self.status == 'flag_cancel':
                 request_progress = 0
+            # Các trường hợp còn lại (bao gồm 'refuse_done') -> hiển thị tiến độ thực tế
             else:
                 request_progress = self.request_progress
         else:
