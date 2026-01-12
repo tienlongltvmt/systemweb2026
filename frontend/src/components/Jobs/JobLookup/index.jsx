@@ -214,8 +214,10 @@ const JobLookup = props => {
                     params: {
                         limit: limit,
                         page: page,
-                        sort: order ? `${orderBy} ${order}` : 'create_date desc',
-                        sort_by: orderBy ? orderBy : undefined,
+                        // sort: order ? `${orderBy} ${order}` : 'create_date desc',
+                        // sort_by: orderBy ? orderBy : undefined,
+                        sort: 'write_date desc',
+                        sort_by: 'write_date',
                         filter_conditions
                     }
                 };
