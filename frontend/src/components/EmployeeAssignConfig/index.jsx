@@ -188,6 +188,8 @@ export default function EmployeeAssignConfigList() {
         const yearlyPeriodId = event.yearly_period_id?.id || '';
         const planCode = event.monthly_period_id?.code || '';
         const termCode = event.yearly_period_id?.code || '';
+        const monthlyPeriodDescription = event.monthly_period_id?.description || '';
+        const yearlyPeriodDescription = event.yearly_period_id?.description || '';
 
         try {
             const response = await checkCreateEmployeeAssignApi({
@@ -244,6 +246,12 @@ export default function EmployeeAssignConfigList() {
                 }
                 if (termCode) {
                     queryParams.append('term_code', termCode);
+                }
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 history.push({
@@ -321,20 +329,20 @@ export default function EmployeeAssignConfigList() {
                                     }
 
                                     nextMonthlyPeriod = nextMonthlyPeriods[0];
-                                    checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
+                                    checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod, nextMonthlyPeriod.description, nextYearlyPeriod.description);
                                 }
                             ));
                             return;
                         }
 
-                        checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
+                        checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod, nextMonthlyPeriod.description, nextYearlyPeriod.description);
                     }
                 ));
             }
         ));
     };
 
-    const checkAndNavigate = async (departmentId, monthlyPeriod, departmentName, yearlyPeriod) => {
+    const checkAndNavigate = async (departmentId, monthlyPeriod, departmentName, yearlyPeriod, monthlyPeriodDescription, yearlyPeriodDescription) => {
         try {
             const response = await checkCreateEmployeeAssignApi({
                 login: userInfo?.login,
@@ -371,6 +379,12 @@ export default function EmployeeAssignConfigList() {
                 }
                 if (yearlyPeriod?.code) {
                     queryParams.append('term_code', yearlyPeriod.code);
+                }
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 history.push({

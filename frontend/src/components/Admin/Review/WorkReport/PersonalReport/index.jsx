@@ -1022,10 +1022,11 @@ export default function PersonalReport() {
             employeeName = sourceData?.employee_name || '';
         } else {
             const form = reportData?.formData;
-            const detail = reportData?.detailData;
-            const case1 = `${form?.employee_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`
-            const case2 = `${detail?.employee_id?.name} ${detail?.monthly_period_id?.description}/${detail?.yearly_period_id?.year}`
-            employeeName = case1 || case2;
+            // const detail = reportData?.detailData;
+            // const case1 = `${form?.employee_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`
+            // [Báo cáo cá nhân ]  [Họ tên Cá nhân]-[Tên đơn vị]  [Diễn giải kỳ báo cáo][Diễn giải kỳ kế hoạch tương ứng]/[Diễn giải kỳ năm tương ứng]
+            const case2 = `${form?.employee_name}-${form?.department_name} ${form?.report_period_description}-${form?.monthly_period_name}/${form?.yearly_period_description}`;
+            employeeName = case2;
         }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
@@ -1333,8 +1334,6 @@ export default function PersonalReport() {
         let monthlyPeriodDesc = '';
         let yearlyPeriodDesc = '';
 
-        console.log('location.state', location.state)
-
         if (location.state?.isFromCreateNewPeriod) {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
@@ -1357,13 +1356,13 @@ export default function PersonalReport() {
                 employeeName = form?.employee_name || '';
                 departmentName = form?.department_name || '';
                 // Ưu tiên lấy description, nếu không có thì lấy name
-                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_name || '';
+                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_description || '';
                 monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
                 yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_year || '';
             }
         }
         
-        // Format: Báo cáo cá nhân [Họ tên]-[Tên đơn vị] [Diễn giải kỳ báo cáo]-[Diễn giải kỳ kế hoạch]/[Diễn giải kỳ năm]
+        // Format: [Báo cáo cá nhân ]  [Họ tên Cá nhân]-[Tên đơn vị]  [Diễn giải kỳ báo cáo][Diễn giải kỳ kế hoạch tương ứng]/[Diễn giải kỳ năm tương ứng]
         return `Báo cáo cá nhân ${employeeName}-${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
     };
 
