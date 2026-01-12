@@ -48,6 +48,15 @@
                                 </tree>
                             </field>
                         </page>
+                        <page name="extra_ids" string="Thông tin thêm">
+                            <field name="extra_ids">
+                                <tree>
+                                    <field name="type_id"/>
+                                    <field name="expect_result"/>
+                                    <field name="ratio"/>
+                                </tree>
+                            </field>
+                        </page>
                         <page name="objective_month" string="Mục tiêu tháng">
                             <field name="objective_month_ids">
                                 <tree>
