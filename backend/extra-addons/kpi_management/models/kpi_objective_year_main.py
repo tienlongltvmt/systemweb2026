@@ -344,6 +344,8 @@ class KpiObjectiveYearMain(models.Model):
                 'service_id': objective_year.get('service_id', False),
                 'year_objective_code': objective_year.get('code', False),
                 'year_objective_name': objective_year.get('name', False),
+                'expect_result': objective_year.get('expect_result', False),
+                'ratio': objective_year.get('ratio', 0),
                 'applied_for_months': objective_year.get('applied_for_months', False),
                 'objective_month_item_ids': []
             }
@@ -396,6 +398,8 @@ class KpiObjectiveYearMain(models.Model):
             item_val = {
                 "name": item.year_objective_name,
                 "code": item.year_objective_code,
+                "expect_result": item.expect_result,
+                "ratio": item.ratio,
                 "type_id": item.type_id.id,
                 "service_id": item.service_id.id,
                 "applied_for_months": item.applied_for_months,
@@ -478,6 +482,8 @@ class KpiObjectiveYearMain(models.Model):
                         'applied_for_months': objective_year.get('applied_for_months', False),
                         'year_objective_code': objective_year.get('code', False),
                         'year_objective_name': objective_year.get('name', False),
+                        'expect_result': objective_year.get('expect_result', False),
+                        'ratio': objective_year.get('ratio', 0),
                     }
                     new_objective_year = objective_year_item_env.create(objective_year_val)
                     for month_item in month_items:
@@ -489,10 +495,12 @@ class KpiObjectiveYearMain(models.Model):
                 else:
                     for item in self.item_ids:
                         if item.id == objective_year_id:
-                            if item.year_objective_name != objective_year.get('name', item.year_objective_name) or item.applied_for_months != objective_year.get('applied_for_months', item.applied_for_months):
+                            if item.ratio != objective_year.get('ratio', item.ratio) or item.expect_result != objective_year.get('expect_result', item.expect_result) or item.year_objective_name != objective_year.get('name', item.year_objective_name) or item.applied_for_months != objective_year.get('applied_for_months', item.applied_for_months):
                                 item.write({
                                     'applied_for_months': objective_year.get('applied_for_months', item.applied_for_months),
                                     'year_objective_name': objective_year.get('name', item.year_objective_name),
+                                    'expect_result': objective_year.get('expect_result', item.expect_result),
+                                    'ratio': objective_year.get('ratio', item.ratio),
                                 })
                             for month_item in month_items:
                                 if not month_item.get('id', False):
@@ -755,6 +763,8 @@ class KpiObjectiveYearMain(models.Model):
                 },
                 'code': item.year_objective_code or '',
                 'name': item.year_objective_name or '',
+                'expect_result': item.expect_result or '',
+                'ratio': item.ratio,
                 'applied_for_months': item.applied_for_months,
                 'month_items': []
             }

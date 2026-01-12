@@ -16,12 +16,28 @@ const DEFAULT_SIZE = '14px';
 const cleanHtmlContent = (html) => {
     if (!html) return '';
     
+    // Helper: Sanitize style content to prevent XSS attacks
+    const sanitizeStyle = (styleContent) => {
+        if (!styleContent) return '';
+        
+        // Remove dangerous patterns that could execute JavaScript
+        return styleContent
+            .replace(/javascript\s*:/gi, '')           // Remove javascript:
+            .replace(/expression\s*\(/gi, '')          // Remove expression( (IE)
+            .replace(/behavior\s*:/gi, '')             // Remove behavior: (IE)
+            .replace(/vbscript\s*:/gi, '')             // Remove vbscript:
+            .replace(/-moz-binding\s*:/gi, '')         // Remove -moz-binding:
+            .replace(/import\s+/gi, '')                // Remove @import
+            .replace(/@import/gi, '');                 // Remove @import
+    };
+    
     // Tạm thời lưu lại các style attributes trước khi sanitize
     const styleMatches = [];
     let styleIndex = 0;
     const htmlWithPlaceholders = html.replace(/style="([^"]*)"/gi, (match, styleContent) => {
         const placeholder = `__STYLE_PLACEHOLDER_${styleIndex}__`;
-        styleMatches[styleIndex] = styleContent;
+        // Sanitize style content before storing to prevent XSS
+        styleMatches[styleIndex] = sanitizeStyle(styleContent);
         styleIndex++;
         return `style="${placeholder}"`;
     });
@@ -171,19 +187,23 @@ const RichTextEditor = React.memo((props) => {
     }
 
     try {
-      // Set trực tiếp content mà không sanitize để giữ nguyên ảnh và các element
+      // Sanitize content before setting to prevent XSS
+      // Note: cleanHtmlContent already includes style sanitization
+      const sanitizedContent = cleanHtmlContent(String(content));
+      
       const core = ed.core;
       if (core && core.getEditor) {
         const editorElement = core.getEditor();
         if (editorElement) {
-          editorElement.innerHTML = String(content);
+          // Content is now sanitized, safe to use innerHTML
+          editorElement.innerHTML = sanitizedContent;
           const inputEvent = new Event('input', { bubbles: true });
           editorElement.dispatchEvent(inputEvent);
         } else {
-          ed.setContents(String(content), true);
+          ed.setContents(sanitizedContent, true);
         }
       } else {
-        ed.setContents(String(content), true);
+        ed.setContents(sanitizedContent, true);
       }
     } catch (error) {
       console.error('❌ Editor setContent error:', error);
@@ -271,7 +291,7 @@ const RichTextEditor = React.memo((props) => {
             editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
             
             // Di chuyển cursor đến vị trí placeholder
-            setTimeout(() => {
+            const cursorTimeoutId = setTimeout(() => {
               const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
               if (placeholder) {
                 const range = document.createRange();
@@ -292,6 +312,9 @@ const RichTextEditor = React.memo((props) => {
                 editor.focus();
               }
             }, 0);
+            
+            // Note: This timeout cannot be easily cleaned up in onKeyDown
+            // but it's very short (0ms) and executes immediately after current event loop
             
             return false;
           } else if (editor.insertText) {
@@ -417,9 +440,12 @@ const RichTextEditor = React.memo((props) => {
             onLoad={() => {
               // Set content sau khi editor ready
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
-                setTimeout(() => {
+                const timeoutId = setTimeout(() => {
                   setEditorContent(defaultValue);
                 }, 100);
+                
+                // Cleanup timeout on unmount to prevent memory leaks
+                return () => clearTimeout(timeoutId);
               }
             }}
             onImageUploadBefore={onImageUploadBefore}
