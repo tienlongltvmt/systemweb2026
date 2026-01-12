@@ -236,6 +236,12 @@
 }
 
 // Responsive layout for wrap-goal and yearly-goal
+.yearly-goal {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
 .wrap-goal {
     display: flex;
     gap: 20px;
