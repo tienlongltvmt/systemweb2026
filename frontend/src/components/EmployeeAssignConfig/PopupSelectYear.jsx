@@ -228,6 +228,8 @@ export default function PopupSelectYear(props) {
                 const monthlyPeriodCode = plan?.data?.code || '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.name || unit?.data?.department_name || unit?.label;
+                const monthlyPeriodDescription = plan?.data?.description || '';
+                const yearlyPeriodDescription = term?.data?.description || '';
                 
                 // Lấy thông tin kỳ năm từ form
                 // label thường là code (ví dụ: "2025.01")
@@ -248,6 +250,13 @@ export default function PopupSelectYear(props) {
                 }
                 if (departmentName) {
                     queryParams.append('department_name', departmentName);
+                }
+
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 // Thêm tên kỳ năm và id kỳ năm nếu có (cho case tạo mới)
@@ -476,6 +485,8 @@ export default function PopupSelectYear(props) {
                         const departmentName = savedFormData.departmentName || '';
                         const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
                         const yearlyPeriodId = savedFormData.yearlyPeriodId || '';
+                        const monthlyPeriodDescription = savedFormData?.plan?.data?.description || '';
+                        const yearlyPeriodDescription = savedFormData?.term?.data?.description || '';
                         
                         // Lấy kpi_assign_id từ API response
                         // Ưu tiên từ DATA.kpi_assign_id, sau đó từ current_version_data.kpi_assign_id
@@ -502,7 +513,13 @@ export default function PopupSelectYear(props) {
                         if (departmentName) {
                             queryParams.append('department_name', departmentName);
                         }
-                        
+                        if (monthlyPeriodDescription) {
+                            queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                        }
+                        if (yearlyPeriodDescription) {
+                            queryParams.append('yearly_period_description', yearlyPeriodDescription);
+                        }
+
                         // Thêm tên kỳ năm và id kỳ năm nếu có (cho case nâng version)
                         if (yearlyPeriodName) {
                             queryParams.append('yearly_period_name', yearlyPeriodName);
@@ -559,7 +576,8 @@ export default function PopupSelectYear(props) {
                         const yearlyPeriodName = 
                             savedFormData.term?.data?.code || savedFormData.term?.code || savedFormData.term?.label || savedFormData.term?.name || savedFormData.term?.description || '';
                         const yearlyPeriodId = savedFormData.term?.id || savedFormData.term?.value || savedFormData.term?.data?.id || '';
-                        
+                        const monthlyPeriodDescription = savedFormData?.plan?.data?.description || '';
+                        const yearlyPeriodDescription = savedFormData?.term?.data?.description || '';
                         // Tạo query params
                         const queryParams = new URLSearchParams({
                             kpi_assign_id: savedApiData.kpi_assign_id,
@@ -581,6 +599,13 @@ export default function PopupSelectYear(props) {
                         }
                         if (yearlyPeriodId) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                        }
+
+                        if (monthlyPeriodDescription) {
+                            queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                        }
+                        if (yearlyPeriodDescription) {
+                            queryParams.append('yearly_period_description', yearlyPeriodDescription);
                         }
 
                         const planCode = savedFormData.plan?.data?.code || '';

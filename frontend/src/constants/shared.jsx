@@ -36,7 +36,7 @@ import i18n from '@i18n/';
 const BASE_URL_ROCKET = process.env.URL_CHAT_API;
 
 // config DOMPURIFY
-export const CONFIG_DOMPURIFY = { ADD_TAGS: ['iframe'], KEEP_CONTENT: false, ADD_ATTR: ['target'] };
+export const CONFIG_DOMPURIFY = { ADD_TAGS: ['iframe', 'table', 'tbody', 'thead', 'tr', 'td', 'th'], KEEP_CONTENT: false, ADD_ATTR: ['target'] };
 // global func check type file
 export const checkTypeFile = (nameFile) => {
     const splitFile = nameFile.split('.');
