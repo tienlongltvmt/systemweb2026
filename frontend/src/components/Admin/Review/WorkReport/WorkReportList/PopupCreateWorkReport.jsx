@@ -262,7 +262,6 @@ export default function PopupCreateWorkReport(props) {
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
         const { reportType, reportPeriod, yearPeriod, planPeriod, unit, employee } = data;
-
         // Truyền đầy đủ thông tin về component cha
         const submitData = {
             report_type: reportType.code,
@@ -278,6 +277,8 @@ export default function PopupCreateWorkReport(props) {
             monthly_period_code: {
                 code: planPeriod?.data?.code
             },
+            report_period_description: reportPeriod?.data?.description,
+            yearly_period_description: yearPeriod?.data?.description,
             report_period_sequence: {
                 sequence: reportPeriod?.data?.sequence,
             }
