@@ -143,7 +143,13 @@ class KPIAssignMonthMain(models.Model):
                 if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
                 else:  # 3.1.2
-                    objectives_data = self.group_by_assign_items(child_department_assign_items, objective_year_item_list, monthly_period_id, objective_month_main_ids)
+                    # Don't pass objective_month_main_ids to get ALL month items from objective main
+                    # not just those that exist in child department assigns
+                    objectives_data = self.group_by_assign_items(
+                        child_department_assign_items, 
+                        objective_year_item_list, 
+                        monthly_period_id
+                    )
             data = {
                 'case': case,
                 'case_type': case_type,
