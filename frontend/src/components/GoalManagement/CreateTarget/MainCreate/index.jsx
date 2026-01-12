@@ -476,7 +476,7 @@ export default function MainCreate(props) {
                             <InputSearchOutline
                                 value={searchValue}
                                 setValue={setSearchValue}
-                                placeholder='Chức năng - Nhiệm vụ'
+                                placeholder='Danh sách CNNV'
                                 handleSearch={handleSearch}
                             />
                         </Box>
@@ -524,21 +524,6 @@ export default function MainCreate(props) {
                                 />
                             </Box>
 
-                            {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            {!isReadOnly &&
-                                <AddNewTarget
-                                    isReadOnly={isReadOnly}
-                                    isYearObjectiveDisabled={isYearObjectiveDisabled}
-                                    className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
-                                    selectedTarget={selectedTarget}
-                                    disabled={!selectedTaskItem}
-                                    getChildTarget={getChildTarget}
-                                    componentType={componentType}
-                                    idFromUrl={idFromUrl}
-                                    handleAddYearObjectiveToState={handleAddYearObjectiveToState}
-                                />
-                            }
-
                             <NewAdditionList
                                 recordId={parentRecordId}
                                 isReadOnly={isReadOnly}
@@ -556,6 +541,7 @@ export default function MainCreate(props) {
                                 handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
                                 handleEditYearObjectiveInState={handleEditYearObjectiveInState}
                                 handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
+                                handleAddYearObjectiveToState={handleAddYearObjectiveToState}
                                 targetMonthList={targetMonthList}
                             />
                         </Box>
