@@ -190,7 +190,7 @@ export default function PopupCreatePerformance(props) {
         
         // const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
         const planPeriodName = planPeriod?.data?.description || planPeriod?.label;
-        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${planPeriodName}/${yearPeriod?.data?.year}`;
+        const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${planPeriodName}/${yearPeriod?.data?.description}`;
         const departmentCode = block?.data?.department_code || block?.data?.code;
         const codeEvaluation = `DGCT.${departmentCode}.${yearPeriod?.data?.year}.${String(planPeriod?.data?.code).slice(-2).padStart(2, '0')}.${String(reportPeriod?.data?.sequence+1).slice(-2).padStart(2, '0')}`;
         try {
