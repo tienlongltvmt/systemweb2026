@@ -131,23 +131,31 @@ class KPIAssignMonthMain(models.Model):
                     objective_month_main_id = department_plan.kpi_objective_month_main_id.id
 
                     objectives_dict = {}
-                    for item in department_plan.item_ids:
+                    all_obj_month_items = department_plan.kpi_objective_month_main_id.item_ids
+                    for obj_month_item in all_obj_month_items:
                         month_item_data = {
-                            'id': item.objective_month_item_id.id,
-                            'name': item.objective_month_item_id.month_objective_name or '',
-                            'code': item.objective_month_item_id.month_objective_code or '',
+                            'id': obj_month_item.id,
+                            'name': obj_month_item.month_objective_name or '',
+                            'code': obj_month_item.month_objective_code or '',
                         }
-                        if item.objective_year_item_id and item.objective_year_item_id.id not in objectives_dict:
-                            objectives_dict[item.objective_year_item_id.id] = {
-                                'name': item.objective_year_item_id.year_objective_name or '',
-                                'code': item.objective_year_item_id.year_objective_code or '',
-                                'inserted_month_items': [item.objective_month_item_id.id],
+
+                        obj_year_item = obj_month_item.kpi_objective_year_item_id
+                        if not obj_year_item:
+                            continue
+
+                        obj_year_item_id = obj_year_item.id
+
+                        if obj_year_item_id not in objectives_dict:
+                            objectives_dict[obj_year_item_id] = {
+                                'name': obj_year_item.year_objective_name or '',
+                                'code': obj_year_item.year_objective_code or '',
+                                'inserted_month_items': [obj_month_item.id],
                                 'obj_month_items': [month_item_data]
                             }
                         else:
-                            if item.objective_month_item_id.id not in objectives_dict[item.objective_year_item_id.id]['inserted_month_items']:
-                                objectives_dict[item.objective_year_item_id.id]['obj_month_items'].append(month_item_data)
-                                objectives_dict[item.objective_year_item_id.id]['inserted_month_items'].append(item.objective_month_item_id.id)
+                            if obj_month_item.id not in objectives_dict[obj_year_item_id]['inserted_month_items']:
+                                objectives_dict[obj_year_item_id]['obj_month_items'].append(month_item_data)
+                                objectives_dict[obj_year_item_id]['inserted_month_items'].append(obj_month_item.id)
                     for obj_year_item_id in objectives_dict:
                         objectives_data.append({
                             'obj_year_item_id': obj_year_item_id,
@@ -348,7 +356,7 @@ class KPIAssignMonthMain(models.Model):
         if monthly_period and monthly_period.to_date and local_date > monthly_period.to_date:
             raise ValidationError(f'Đã quá hạn chỉnh sửa kỳ kế hoạch!')
 
-    def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False, objective_month_items=[]):
+    def group_by_assign_items(self, items, objective_year_items=[], monthly_period_id=False, objective_month_items=[], show_all_objectives=False):
         data = []  # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ
         if self.kpi_plan_id:
             objective_year_items = self.kpi_plan_id.item_ids.mapped('objective_year_item_id')
@@ -370,7 +378,8 @@ class KPIAssignMonthMain(models.Model):
                 'obj_month_items': [],
             }
             for objective_month_item in objective_year_item.objective_month_item_ids:
-                if objective_month_items and objective_month_item.id not in objective_month_items:
+                # Chỉ filter khi show_all_objectives=False (để maintain backward compatibility)
+                if not show_all_objectives and objective_month_items and objective_month_item.id not in objective_month_items:
                     continue
                 if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
                     objective_month_item_val = {
@@ -515,7 +524,7 @@ class KPIAssignMonthMain(models.Model):
 
     def get_detail(self):
         data = self.get_assign_data()
-        data['items'] = self.group_by_assign_items(items=self.item_ids)
+        data['items'] = self.group_by_assign_items(items=self.item_ids, show_all_objectives=True)
         child_department_assign_summary = {}
         if self.department_id.child_ids:
             active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id = self.get_lastest_child_assigns(
