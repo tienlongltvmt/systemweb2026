@@ -35,3 +35,4 @@ from . import kpi_assessment_month_main
 from . import kpi_assessment_month_round
 from . import kpi_masterdata_working_hours_standard
 from . import hr_employee
+from . import kpi_objective_year_extra
