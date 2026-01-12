@@ -217,6 +217,16 @@ const TaskList = ({
                 overflowY: 'auto',
             }}
         >
+            {/* Header label */}
+            <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px', marginBottom: '-8px' }}>
+                <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
+                    Chức năng - Nhiệm vụ
+                </Typography>
+                <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
+                    Trọng số
+                </Typography>
+            </Box>
+            
             {filteredCategories.length > 0 ? (
                 filteredCategories.map((category) => {
                     // Kiểm tra xem category này có TẤT CẢ CNNV con chưa được khai báo không
@@ -228,20 +238,10 @@ const TaskList = ({
                         <Box 
                             className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} 
                             onClick={() => toggleCategory(category.id)}
-                            style={{
-                                ...(shouldHighlight ? {
-                                    border: '2px solid #FFC107',
-                                    backgroundColor: '#FFF3CD'
-                                } : {})
-                            }}
                         >
                             <Box display='flex' alignItems='center' justifyContent='space-between' flex={1}>
                                 <Typography className='category-title'>
                                     {category.code ? `[${category.code}] ${category.name}` : category.name}
-                                </Typography>
-                                {/* Badge số lượng CHA */}
-                                <Typography className='category-number'>
-                                    {calculateParentCount(category)}
                                 </Typography>
                             </Box>
                             <Typography
@@ -273,11 +273,11 @@ const TaskList = ({
                                         >
                                             <Box display='flex' alignItems='center' justifyContent='space-between' style={{gap: '5px'}} className='wrap-sub-item'>
                                                 <Typography className='sub-item-title'>
-                                                    {subItem.code ? `[${subItem.code}] ${subItem.name}` : subItem.name}
+                                                    {subItem.code ? `[${subItem.code}] ${subItem.name}` : subItem.name} ({subItemCount})
                                                 </Typography>
-                                                {/* Badge số lượng CON */}
-                                                <Typography className='category-number'>
-                                                    {subItemCount}
+                                                {/* Icon + hoặc @ */}
+                                                <Typography style={{ fontSize: '18px', fontWeight: 600, color: '#005FAF' }}>
+                                                    {subItemCount > 0 ? '' : '+'}
                                                 </Typography>
                                             </Box>
                                         </Box>

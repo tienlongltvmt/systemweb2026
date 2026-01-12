@@ -606,8 +606,8 @@ export default function NewAdditionList(props) {
                                     </Box>
                                     <Box style={{ marginBottom: '16px' }}>
                                         <TextFieldDefault
-                                            title='Kết quả đạt được'
-                                            placeholder='Nhập kết quả đạt được'
+                                            title='Kết quả cần đạt được'
+                                            placeholder='Nhập kết quả cần đạt được'
                                             control={control}
                                             name='expect_result'
                                             multiline
@@ -690,7 +690,7 @@ export default function NewAdditionList(props) {
                             <thead>
                                 <tr style={{ borderBottom: '1px solid #E3E3E3' }}>
                                     <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515' }}>Mục tiêu năm</th>
-                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', width: '200px' }}>Kết quả mong đợi</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', width: '200px' }}>Kết quả</th>
                                     <th style={{ padding: '12px 8px', textAlign: 'center', fontSize: '14px', fontWeight: '500', color: '#151515', width: '80px' }}>Trọng số</th>
                                 </tr>
                             </thead>
@@ -761,7 +761,7 @@ export default function NewAdditionList(props) {
                                                             color: '#151515'
                                                         }}
                                                     >
-                                                        {ratio !== '-' ? `${ratio}%` : '-'}
+                                                        {ratio !== '-' ? `${ratio}%` : '0%'}
                                                     </Typography>
                                                 ) : (
                                                     !isReadOnly && !isYearObjectiveDisabled && (
@@ -955,8 +955,8 @@ export default function NewAdditionList(props) {
                                     </Box>
                                     <Box style={{ marginBottom: '16px' }}>
                                         <TextFieldDefault
-                                            title='Kết quả đạt được'
-                                            placeholder='Nhập kết quả đạt được'
+                                            title='Kết quả cần đạt được'
+                                            placeholder='Nhập kết quả cần đạt được'
                                             control={control}
                                             name='expect_result'
                                             multiline
@@ -1115,8 +1115,8 @@ export default function NewAdditionList(props) {
                     </Box>
                     <Box>
                         <TextFieldDefault
-                            title='Kết quả đạt được'
-                            placeholder='Nhập kết quả đạt được'
+                            title='Kết quả cần đạt được'
+                            placeholder='Nhập kết quả cần đạt được'
                             control={control}
                             name='expect_result'
                             multiline
