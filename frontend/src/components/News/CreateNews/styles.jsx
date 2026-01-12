@@ -166,6 +166,16 @@ export default makeStyles((theme) => ({
     },
     contentPreview: {
         fontSize: 16,
+        '& .__se__float-left': {
+            float: 'left',
+        },
+        '& .__se__float-right': {
+            float: 'right',
+        },
+        '& .__se__float-center': {
+            display: 'block',
+            margin: 'auto'
+        },
     },
     contentContainer: {
       display: 'flex',
