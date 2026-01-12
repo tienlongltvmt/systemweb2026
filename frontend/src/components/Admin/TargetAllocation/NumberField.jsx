@@ -25,6 +25,7 @@ const NumberField = ({
     disabled = false,
     defaultValue = '',
     max,
+    hideIfViewModeAndZero = false,
 }) => {
     const classes = useStyles();
 
@@ -37,6 +38,11 @@ const NumberField = ({
     });
 
     const isError = Boolean(error);
+
+    // Nếu hideIfViewModeAndZero = true và giá trị = 0, không hiển thị gì
+    if (hideIfViewModeAndZero && (inputProps.value === 0 || inputProps.value === '0' || inputProps.value === '')) {
+        return null;
+    }
 
     return (
         <Box
