@@ -1378,14 +1378,17 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
+            # Button Đồng ý: hiển thị ở cả Đang thực hiện VÀ Thực hiện lại (refuse_done)
+            if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
+                continue
+
+            # CHỈ hiển thị ở trạng thái Đang thực hiện
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
                 'action_approved_request_request',  # Duyệt tờ trình
-                'action_wait_done',  # Đồng ý
                 'action_refuse',  # Từ chối
             )
-
-            # CHỈ hiển thị ở trạng thái Đang thực hiện
+            
             if button_key in only_doing and self.status != 'doing':
                 continue
 
