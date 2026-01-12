@@ -536,7 +536,7 @@ export default function CreateTarget() {
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
                 departmentCode = departmentInfo.department_code || defaultDepartmentCode;
-                year = departmentInfo.yearly_period_year || year;
+                year = departmentInfo.yearly_period_description || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
@@ -1361,7 +1361,14 @@ export default function CreateTarget() {
             return `${name ? `${name}` : ''}`;
         }
 
-        return `Mục tiêu kế hoạch năm ${departmentInfo?.department_name} ${departmentInfo?.yearly_period_year}`;
+        const deptName = departmentInfo?.department_name || detailData?.department_id?.name || '';
+        const yearDesc = departmentInfo?.yearly_period_description || detailData?.yearly_period_id?.description || '';
+        
+        if (!deptName && !yearDesc) {
+            return 'Mục tiêu kế hoạch năm';
+        }
+        
+        return `Mục tiêu kế hoạch năm ${deptName} ${yearDesc}`.trim();
     };
 
     const findBoxId = () => {

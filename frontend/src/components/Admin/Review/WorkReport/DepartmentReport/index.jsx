@@ -804,10 +804,11 @@ export default function DepartmentReport() {
             departmentName = sourceData?.department_name || '';
         } else {
             const form = reportData?.formData;
-            const detail = reportData?.detailData;
-            const case1 = `${form.department_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`;
-            const case2 = `${detail?.department_id?.name} ${detail?.monthly_period_id?.description}/${detail?.yearly_period_id?.year}`;
-            departmentName =  case1 || case2;
+            // const detail = reportData?.detailData;
+            // const case1 = `${form.department_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`;
+            // [Báo cáo]  [Tên đơn vị]  [Diễn giải kỳ báo cáo]-[Diễn giải kỳ kế hoạch tương ứng]/[Diễn giải kỳ năm tương ứng]
+            const case2 = `${form?.department_name} ${form?.report_period_description}-${form?.monthly_period_name}/${form?.yearly_period_description}`;
+            departmentName =  case2;
         }
 
         // Lấy caseValue từ reportData
@@ -1241,12 +1242,11 @@ export default function DepartmentReport() {
                 yearlyPeriodDesc = detail?.yearly_period_id?.description || '';
             } else if (form) {
                 departmentName = form?.department_name || '';
-                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_name || '';
+                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_description || '';
                 monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
-                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_year || '';
+                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_description || '';
             }
         }
-        
         // Format: Báo cáo [Tên đơn vị] [Diễn giải kỳ báo cáo]-[Diễn giải kỳ kế hoạch]/[Diễn giải kỳ năm]
         return `Báo cáo ${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
     };
