@@ -555,8 +555,7 @@ export const convertDataListDescriptionYear = (listData, noneCode = false) => {
                   const data = {
                       id: item.id,
                       value: item.id,
-                      label: item.code,
-                      label: item.description,
+                      label: item.description || item.code,
                       data: item,
                   };
                   return data;
