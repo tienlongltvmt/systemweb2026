@@ -551,16 +551,17 @@ const KPIReview = () => {
     const onChangeUnit = async (selectedOption) => {
         const departmentId = selectedOption?.value;
         const recordId = assignId || kpiReviewData?.id;
-        if (!departmentId || !recordId) {
+        if (!recordId) {
             return;
         }
+
         setIsLoading(true);
         try {
             const payload = {
                 login: userInfo?.login,
-                params: {
+                params: departmentId ? {
                     department_id: departmentId,
-                },
+                } : {},
                 id: Number(recordId),
             };
             const res = await getDetailApi(payload);
