@@ -277,7 +277,6 @@ export default function WorkReportList() {
                         toastFail(message);
                         return;
                     }
-                    console.log(row, 'row');
                     const formData = {
                         report_type: reportType,
                         report_period_id: row.report_period_id?.id,

@@ -52,7 +52,6 @@ const KPITable = ({
     clearErrors,
     watch
 }) => {
-    console.log(data, 'data');
     const baseColumns = columns.slice(0, baseColumnsCount);
     const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
     // Luôn tạo inputColumns khi showEvaluationSection là true để có thể disable input

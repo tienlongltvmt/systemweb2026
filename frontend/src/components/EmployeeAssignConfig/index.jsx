@@ -272,7 +272,6 @@ export default function EmployeeAssignConfigList() {
         const currentMonthlyPeriodId = event.monthly_period_id?.id || '';
         const departmentName = event.department_id?.name || '';
         const yearlyPeriodId = event.yearly_period_id?.id || '';
-        console.log(event, 'event');
 
         dispatch(getYearlyPeriodListAction(
             { login: userInfo?.login, params: {

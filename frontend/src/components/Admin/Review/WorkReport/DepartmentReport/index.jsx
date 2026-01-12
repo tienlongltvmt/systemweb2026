@@ -1241,7 +1241,6 @@ export default function DepartmentReport() {
                 monthlyPeriodDesc = detail?.monthly_period_id?.description || '';
                 yearlyPeriodDesc = detail?.yearly_period_id?.description || '';
             } else if (form) {
-                console.log(form, 'log3');
                 departmentName = form?.department_name || '';
                 reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_description || '';
                 monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
