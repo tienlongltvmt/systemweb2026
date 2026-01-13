@@ -12,6 +12,12 @@ const ButtonIcon = (props) => {
         type,
         iconStyles,
         buttonStyles,
+        boxIconStyles = {
+            width: '100%',
+            display: 'inherit',
+            alignItems: 'inherit',
+            justifyContent: 'inherit',
+        },
         total,
         isDisabled = false, // Neu can style lai
     } = props;
@@ -73,7 +79,9 @@ const ButtonIcon = (props) => {
                     onBlur={() => setShowTooltip(false)}
                     style={buttonStyles}
                 >
-                    <span className={classes.styleIcon}>
+                    <span style={
+                        boxIconStyles
+                    }>
                         <img style={iconStyles} src={iconSvg}/>
                     </span>
                     {total !== undefined && <span className={classes.subElm}>{total}</span>}

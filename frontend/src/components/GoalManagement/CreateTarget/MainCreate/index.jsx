@@ -196,9 +196,9 @@ export default function MainCreate(props) {
     const handleSearchTargetYearly = () => {
         if (!targetYearly || targetYearly.trim() === '') {
             // Nếu không có search text, hiển thị tất cả
-            setFilteredObjectiveData(objectiveData);
-            // Auto-select item đầu tiên nếu có
-            if (objectiveData?.objective_years?.length > 0) {
+            // useEffect đã xử lý việc reset filteredObjectiveData, không cần làm lại ở đây
+            // Chỉ auto-select item đầu tiên nếu chưa có item nào được chọn
+            if (!selectedTargetYearId && objectiveData?.objective_years?.length > 0) {
                 const firstItem = objectiveData.objective_years[0];
                 // Pass full object để auto-select đúng
                 const targetObject = {
@@ -225,9 +225,19 @@ export default function MainCreate(props) {
             ...objectiveData,
             objective_years: filteredYears
         });
+        
+        // Nếu không có kết quả search, clear selection và không hiển thị data
+        if (filteredYears.length === 0) {
+            onLoadTargetMonthlyData?.(null);
+            return;
+        }
 
-        // Auto-select item đầu tiên trong kết quả search nếu có
-        if (filteredYears.length > 0) {
+        // Auto-select item đầu tiên trong kết quả search chỉ khi:
+        // 1. Chưa có item nào được chọn (selectedTargetYearId)
+        // 2. Hoặc item đang được chọn không còn trong kết quả search
+        const shouldAutoSelect = !selectedTargetYearId || 
+            !filteredYears.some(year => (year.temp_id || year.id) === selectedTargetYearId);
+        if (shouldAutoSelect && filteredYears.length > 0) {
             const firstItem = filteredYears[0];
             // Pass full object để auto-select đúng
             const targetObject = {
@@ -557,6 +567,7 @@ export default function MainCreate(props) {
                                 handleEditYearObjectiveInState={handleEditYearObjectiveInState}
                                 handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
                                 targetMonthList={targetMonthList}
+                                targetYearly={targetYearly}
                             />
                         </Box>
 
