@@ -71,6 +71,7 @@ import icWord from '@assets/icon/ic_word.svg';
 import icExcel from '@assets/icon/ic_excel.svg';
 import closeIcon from '@assets/icon/closeIcon.svg';
 import inputSearch from '@assets/icon/inputSearch.svg';
+import searchIcon2 from '@assets/icon/searchIcon2.svg';
 import closeIcon2 from '@assets/icon/closeIcon2.svg';
 import iconExcelActive from '@assets/icon/iconExcelActive.svg';
 import iconWordActive from '@assets/icon/iconWordActive.svg';
@@ -415,6 +416,7 @@ import attach from '@assets/icon/attach.svg';
 
 
 const icons = {
+    searchIcon2,
     permisionLogin,
     whiteTrash,
     NullData,

@@ -370,7 +370,7 @@ export default function TargetAllocation() {
     // Xác định title cho Header
     const headerTitle = useMemo(() => {
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
-        // if (!id) {
+        if (!id) {
             // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
             // if (upgradeData?.kpi_assign_data?.name) {
             //     return upgradeData.kpi_assign_data.name;
@@ -388,7 +388,7 @@ export default function TargetAllocation() {
             if (monthlyPeriod && yearlyPeriod) title += ` ${monthlyPeriod}/${yearlyPeriod}`;
             
             return title;
-        // }
+        }
         // Nếu là view hoặc chỉnh sửa (có id): lấy từ name trong employeeAssignDetail
         return employeeAssignDetail?.name || 'Phân bổ chỉ tiêu cá nhân';
     }, [id, employeeAssignDetail?.name, upgradeData]);

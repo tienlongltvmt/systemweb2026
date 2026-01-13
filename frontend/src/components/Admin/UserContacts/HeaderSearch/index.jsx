@@ -404,7 +404,7 @@ const HeaderSearch = (props) => {
                 <Box display="flex">
                     <ButtonIcon
                         buttonStyles={{ marginRight: 8 }}
-                        iconSvg={showFilter ? icons.closeIcon3 : icons.iconFilter}
+                        iconSvg={showFilter ? icons.closeIcon3 : icons.searchIcon2}
                         titleTooltip={showFilter ? 'Đóng bộ lọc' : 'Bộ lọc'}
                         onClick={toggleFilter}
                     />
