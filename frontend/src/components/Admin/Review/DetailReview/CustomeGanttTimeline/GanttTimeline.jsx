@@ -861,7 +861,7 @@ export const GanttTimeline = ({
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
-                                    const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
+                                    const progressColor = isCompleted ? '#00CD6656' : '#7FB3E0';
 
                                     return (
                                         <div
