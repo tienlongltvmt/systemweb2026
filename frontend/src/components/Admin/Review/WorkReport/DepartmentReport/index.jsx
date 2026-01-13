@@ -1043,6 +1043,7 @@ export default function DepartmentReport() {
         try {
             setLoading(true);
             const isFromEdit = location.state?.isFromEdit;
+            const userInfo = getUserInfoAruze();
 
             if (isFromEdit) {
                 // Edit mode - gọi API update
@@ -1072,17 +1073,56 @@ export default function DepartmentReport() {
                     const reportId = response?.data?.result?.DATA?.record?.id;
                     if (reportId) {
                         toastSuccess('Lưu nháp thành công');
-                        // Chuyển reportState về draft khi lưu nháp thành công
-                        setReportState('draft');
-                        // Chuyển sang mode detail, useEffect sẽ tự động gọi getReportDetailApi
-                        history.replace({
-                            pathname: '/request/department-report',
-                            search: `?reportId=${reportId}`,
-                            state: {
-                                reportId,
-                                isFromDetail: true
-                            }
-                        });
+                        // Gọi getReportDetailApi để lấy dữ liệu mới nhất
+                        const detailParams = {
+                            login: userInfo.login,
+                            id: Number(reportId)
+                        };
+                        const detailResponse = await getReportDetailApi(detailParams);
+                        if (detailResponse?.data?.result?.RESULT === 'SUCCESS') {
+                            const reportDetailData = detailResponse?.data?.result?.DATA;
+                            const newReportData = {
+                                detailData: reportDetailData,
+                                workData: {
+                                    prev_period: reportDetailData?.requests_data?.prev_period || [],
+                                    current_period: reportDetailData?.requests_data?.current_period || [],
+                                    next_period: reportDetailData?.requests_data?.next_period || []
+                                },
+                                kpiData: reportDetailData?.kpi_data || {},
+                                kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                                kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                                checkResponseData: {
+                                    kpi_data: reportDetailData?.kpi_data || {},
+                                    kpi_assign_target_id: reportDetailData?.kpi_assign_target_id,
+                                    kpi_assign_employee_id: reportDetailData?.kpi_assign_employee_id,
+                                    kpi_professional_percent: reportDetailData?.kpi_professional_percent || 0,
+                                    kpi_personal_percent: reportDetailData?.kpi_personal_percent || 0,
+                                    kpi_management_percent: reportDetailData?.kpi_management_percent || 0,
+                                    employee_reports_summary: reportDetailData?.employee_reports_summary || [],
+                                    child_department_report_summary: reportDetailData?.child_department_report_summary || []
+                                },
+                                formData: {
+                                    report_id: reportDetailData?.id,
+                                    report_type: reportDetailData?.report_type === 'employee' ? 'personal' : 'department',
+                                    report_period_id: reportDetailData?.report_period_id?.id,
+                                    employee_id: reportDetailData?.employee_id?.id,
+                                    department_id: reportDetailData?.department_id?.id || null,
+                                    employee_name: reportDetailData?.employee_id?.name,
+                                    employee_code: reportDetailData?.employee_id?.code,
+                                    department_name: reportDetailData?.department_id?.name,
+                                    state: reportDetailData?.state
+                                }
+                            };
+                            processReportData(newReportData, false, true, false);
+                            history.replace({
+                                pathname: '/request/department-report',
+                                search: `?reportId=${reportId}`,
+                                state: {
+                                    reportId,
+                                    isFromDetail: true
+                                }
+                            });
+                        }
                     }
                 } else {
                     const errorMessage = response?.data?.result?.MESSAGE || 'Đã có lỗi khi lưu nháp';
