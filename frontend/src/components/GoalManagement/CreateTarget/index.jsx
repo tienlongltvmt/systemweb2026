@@ -74,6 +74,7 @@ export default function CreateTarget() {
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
+    const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
@@ -879,25 +880,56 @@ export default function CreateTarget() {
         });
     };
 
+    // Handler để cập nhật extra_info trong detailData
+    const handleUpdateExtraInfo = (updatedInfo) => {
+        // updatedInfo là mảng chỉ chứa các items đã thay đổi hoặc mới thêm
+        setCurrentExtraInfo(updatedInfo);
+        
+        // Merge với extra_info hiện tại trong detailData để hiển thị đầy đủ
+        const originalExtraInfo = detailData?.extra_info || [];
+        const mergedExtraInfo = [...originalExtraInfo];
+        
+        updatedInfo.forEach(updatedItem => {
+            const index = mergedExtraInfo.findIndex(item => item.type_id === updatedItem.type_id);
+            if (index !== -1) {
+                mergedExtraInfo[index] = updatedItem;
+            } else {
+                mergedExtraInfo.push(updatedItem);
+            }
+        });
+        
+        dispatch({
+            type: 'GET_DETAIL_TARGET_SUCCESS',
+            payload: { 
+                params: { 
+                    DATA: {
+                        ...detailData,
+                        extra_info: mergedExtraInfo
+                    }
+                } 
+            }
+        });
+    };
+
     // Handler lưu dữ liệu - Call API create_objective hoặc update_objective
     const handleSaveObjective = () => {
         // Validate tổng trọng số = 100% cho từng CNNV
-        const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
-            const typeId = year.type_id;
-            if (!acc[typeId]) acc[typeId] = [];
-            acc[typeId].push(year);
-            return acc;
-        }, {});
+        // const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
+        //     const typeId = year.type_id;
+        //     if (!acc[typeId]) acc[typeId] = [];
+        //     acc[typeId].push(year);
+        //     return acc;
+        // }, {});
 
-        for (const typeId in groupedByType) {
-            const yearsInGroup = groupedByType[typeId];
-            const totalRatio = yearsInGroup.reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
+        // for (const typeId in groupedByType) {
+        //     const yearsInGroup = groupedByType[typeId];
+        //     const totalRatio = yearsInGroup.reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
             
-            if (totalRatio !== 100) {
-                toastFail('Tổng trọng số của tất cả Mục tiêu năm trong cùng 1 CNNV phải bằng 100%');
-                return;
-            }
-        }
+        //     if (totalRatio !== 100) {
+        //         toastFail('Tổng trọng số của tất cả Mục tiêu năm trong cùng 1 CNNV phải bằng 100%');
+        //         return;
+        //     }
+        // }
 
         const { department_name, department_code, ...dataToSend } = objectiveData;
         const isEditMode = id && id !== 'null';
@@ -942,7 +974,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: currentExtraInfo
                     }
                 }
             };
@@ -967,6 +1000,7 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
@@ -1142,7 +1176,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: currentExtraInfo
                     }
                 }
             };
@@ -1190,6 +1225,7 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
@@ -1488,6 +1524,7 @@ export default function CreateTarget() {
                     isLoadingPreview={isLoadingPreview}
                     isLoadingSubmit={isLoadingCreateTarget}
                     undeclaredTypeIds={undeclaredTypeIds}
+                    onUpdateExtraInfo={handleUpdateExtraInfo}
                 />
             
             {/* Popup tổng quan */}

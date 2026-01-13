@@ -60,6 +60,7 @@ export default function MainCreate(props) {
         isLoadingSubmit,
         onSelectedTargetChange,
         initialSelectedTarget,
+        onUpdateExtraInfo,
     } = props;
 
     const {
@@ -492,6 +493,7 @@ export default function MainCreate(props) {
                                 parentRecordId={parentRecordId}
                                 objectiveData={objectiveData}
                                 undeclaredTypeIds={props.undeclaredTypeIds || []}
+                                onAddExtraInfo={onUpdateExtraInfo}
                             />
                         </Box>
                     </Box>
