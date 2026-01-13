@@ -860,7 +860,12 @@ export default function DetailReview() {
                         >
                             {!hasChildren && request.expect_work_result}
                         </Box>
-                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && request.state?.code !== 'closed' && (
+                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value &&
+                            request.state?.code !== 'closed' &&
+                            request.state?.code !== 'approved_request_request' &&
+                            request.state?.code !== 'refuse_request_request' &&
+                            request.state?.code !== 'save_request_request' &&
+                            request.state?.code !== 'refuse_after_approved_request_request' && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
