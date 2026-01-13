@@ -182,8 +182,8 @@ export default function Footer({
         const monthlyPeriodName = paramData.monthly_period_description?.toLowerCase().includes('kỳ')
             ? paramData.monthly_period_description 
             : `Kỳ ${paramData.monthly_period_description}`;
-        const name = `Bảng giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ` +
-            `${paramData.yearly_period_year}`;
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ` +
+            `${paramData?.yearly_period_description}`;
         let version = code;
         
         if (isUpgrade && versionData) {
@@ -402,11 +402,10 @@ export default function Footer({
         }
         
         const code = `CT.${year}.${lastTwoDigits}`;
-        
         const departmentName = queryParams.department_name || '';
-        const periodName = queryParams.period_name || '';
-        const yearName = String(year);
-        const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName}/${yearName}`;
+        const periodName = queryParams.monthly_period_description || '';
+        const yearName = queryParams.yearly_period_description || '';
+        const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName}/${yearName}`;
         
         let version = code;
         const isUpgrade = queryParams.isUpgrade === '1';
@@ -585,9 +584,9 @@ export default function Footer({
             const code = `CT.${year}.${lastTwoDigits}`;
             
             const departmentName = queryParams.department_name || '';
-            const periodName = queryParams.period_name || '';
-            const yearName = String(year);
-            const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} Kỳ ${periodName},${yearName}`;
+            const periodName = queryParams.monthly_period_description || '';
+            const yearName = queryParams.yearly_period_description || '';
+            const name = `Phân bổ chỉ tiêu cá nhân ${departmentName} ${periodName}/${yearName}`;
             
             let version = code;
             const isUpgrade = queryParams.isUpgrade === '1';

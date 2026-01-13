@@ -208,6 +208,26 @@
                     .msgr-session.force-page-break {
                         page-break-before: always;
                     }
+                    /* CSS này chỉ nhắm vào các thẻ bảng bên trong vùng Nội dung gốc */
+                    .original-content-html table {
+                        border-collapse: collapse; /* Gộp các đường kẻ lại cho đẹp */
+                        width: 100% !important;
+                        margin-top: 5pt;
+                        margin-bottom: 5pt;
+                    }
+
+                    .original-content-html table td,
+                    .original-content-html table th {
+                        border: 1px solid black !important; /* Chỉ kẻ bảng nếu nội dung có thẻ table/td */
+                        padding: 5px !important;
+                        vertical-align: middle;
+                    }
+
+                    /* Đảm bảo nếu là text thuần (thẻ p, span) thì không bị kẻ khung */
+                    .original-content-html p,
+                    .original-content-html span {
+                        border: none !important;
+                    }
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
                 <div class="page systemz-request-report">
@@ -317,7 +337,7 @@
                                         </tr>
                                         <tr>
                                             <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
-                                            <td class="text-bold">: <span t-esc="o.type_id.name"/></td>
+                                            <td>: <span t-esc="o.type_id.name"/></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -358,7 +378,8 @@
 
                     <div class="border-full msgr-session force-page-break">
                         <div class="text-bold session-title-2">I. NỘI DUNG GỐC:</div>
-                        <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+<!--                        <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>-->
+                        <div class="original-content-html" t-field="o.request_text" widget="html"/>
                     </div>
 
                     <div class="msgr-session" t-if="include_history">

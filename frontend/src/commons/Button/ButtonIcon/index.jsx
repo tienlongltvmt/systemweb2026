@@ -73,7 +73,9 @@ const ButtonIcon = (props) => {
                     onBlur={() => setShowTooltip(false)}
                     style={buttonStyles}
                 >
-                    <img style={iconStyles} src={iconSvg} />
+                    <span className={classes.styleIcon}>
+                        <img style={iconStyles} src={iconSvg}/>
+                    </span>
                     {total !== undefined && <span className={classes.subElm}>{total}</span>}
                 </Button>
             </Box>

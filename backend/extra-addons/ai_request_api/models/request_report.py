@@ -156,12 +156,9 @@ class RequestReport(models.AbstractModel):
         # total_fund = total_fund_excluded + total_fund_include
 
     def get_qr_code(self):
-        """Generate QR code from configurable URL."""
-        params = self.env['ir.config_parameter'].sudo()
-
-        # Get URL from config, fallback to URL template
-        url = params.get_param('ai_request_api.qr_code_base_url') or \
-              'https://myewg.eurowindow-holding.com/'
+        """Generate QR code linking to this specific request."""
+        # Use existing method to get the request detail URL
+        url = self.get_request_detail_url()
 
         # Generate QR
         qr = qrcode.QRCode(version=1, box_size=5, border=2)

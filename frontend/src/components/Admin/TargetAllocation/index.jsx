@@ -53,6 +53,8 @@ export default function TargetAllocation() {
             isUpgrade: searchParams.get('isUpgrade'),
             yearly_period_name: decodeURIComponent(searchParams.get('yearly_period_name') || ''),
             yearly_period_id: searchParams.get('yearly_period_id'),
+            yearly_period_description: searchParams.get('yearly_period_description'),
+            monthly_period_description: searchParams.get('monthly_period_description'),
         };
     }, [location.search]);
 
@@ -370,10 +372,22 @@ export default function TargetAllocation() {
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
         if (!id) {
             // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
-            if (upgradeData?.kpi_assign_data?.name) {
-                return upgradeData.kpi_assign_data.name;
-            }
-            return 'Phân bổ chỉ tiêu cá nhân';
+            // if (upgradeData?.kpi_assign_data?.name) {
+            //     return upgradeData.kpi_assign_data.name;
+            // }
+            // Nối chuỗi với department_id, monthly_period_id, yearly_period_id
+            const departmentName = upgradeData?.current_version_data?.department_id?.name ||
+                queryParams?.department_name || '';
+            const monthlyPeriod = upgradeData?.current_version_data?.monthly_period_id?.description ||
+                queryParams?.monthly_period_description || '';
+            const yearlyPeriod = upgradeData?.current_version_data?.yearly_period_id?.description ||
+                queryParams?.yearly_period_description || '';
+            
+            let title = 'Phân bổ chỉ tiêu cá nhân';
+            if (departmentName) title += ` ${departmentName}`;
+            if (monthlyPeriod && yearlyPeriod) title += ` ${monthlyPeriod}/${yearlyPeriod}`;
+            
+            return title;
         }
         // Nếu là view hoặc chỉnh sửa (có id): lấy từ name trong employeeAssignDetail
         return employeeAssignDetail?.name || 'Phân bổ chỉ tiêu cá nhân';

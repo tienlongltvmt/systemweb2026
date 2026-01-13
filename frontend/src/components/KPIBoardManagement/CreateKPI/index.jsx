@@ -425,7 +425,7 @@ export default function CreateKPI() {
     const generateName = () => {
         if (componentType === 'CREATE' && departmentName && termData && monthlyPeriodDescription) {
             // Lấy tên kỳ năm từ data
-            const termName = termData?.name || termData?.year || '';
+            const termName = termData?.description || termData?.name || termData?.year || '';
             // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
             const planningPeriodDes = monthlyPeriodDescription || '';
             

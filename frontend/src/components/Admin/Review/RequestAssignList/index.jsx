@@ -118,7 +118,6 @@ export default function RequestAssignList() {
         // const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
         //     ? paramData.monthly_period_description : `${paramData.monthly_period_description}`;
         const monthlyPeriodName = `${paramData.monthly_period_data?.description}/${paramData?.yearly_period_description}`;
-        console.log(paramData, 'paramData');
         const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}`;
         let version = code;
         if (isUpgrade && versionData) {
