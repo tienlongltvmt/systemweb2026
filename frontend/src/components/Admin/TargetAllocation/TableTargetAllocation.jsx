@@ -123,6 +123,16 @@ const TableTargetAllocation = forwardRef(
         });
     }, [filteredListKPI]);
 
+    // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Giá trị" và "ĐVT")
+    const shouldShowValueAndUnitColumns = React.useMemo(() => {
+        return filteredListKPI?.some((group) => {
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+            return kpiAssignData.some(
+                (item) => item?.kpi_id?.kpi_type !== 'qualitative'
+            );
+        });
+    }, [filteredListKPI]);
+
     // Filter employees dựa trên search term
     const filteredEmployees = React.useMemo(() => {
         if (!searchEmployee || searchEmployee.trim() === '') {
@@ -970,6 +980,7 @@ const TableTargetAllocation = forwardRef(
                                         Chỉ tiêu
                                     </TypographySystem>
                                 </TableCell> */}
+                                {shouldShowValueAndUnitColumns && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -979,6 +990,8 @@ const TableTargetAllocation = forwardRef(
                                         Giá trị
                                     </TypographySystem>
                                 </TableCell>
+                                )}
+                                {shouldShowValueAndUnitColumns && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -988,6 +1001,7 @@ const TableTargetAllocation = forwardRef(
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
+                                )}
                                 {shouldShowTotalValueColumn && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
@@ -1072,7 +1086,7 @@ const TableTargetAllocation = forwardRef(
                                                     }, 0) ?? 0;
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
-                                                    <TableRow key={itemKey}>
+                                                    <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
                                                         {/* Tên KPI */}
                                                         <TableCell
                                                             className='ta-td-cell'
@@ -1130,6 +1144,7 @@ const TableTargetAllocation = forwardRef(
                                                         </TableCell> */}
 
                                                         {/* Giá trị */}
+                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && (
                                                         <TableCell className='ta-td-cell'>
                                                             <TypographySystem
                                                                 variant='label'
@@ -1139,8 +1154,10 @@ const TableTargetAllocation = forwardRef(
                                                                 {item?.kpi_id?.amount ?? item?.amount}
                                                             </TypographySystem>
                                                         </TableCell>
+                                                        )}
 
                                                         {/* ĐVT */}
+                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && (
                                                         <TableCell className='ta-td-cell'>
                                                             <TypographySystem
                                                                 variant='label'
@@ -1150,6 +1167,7 @@ const TableTargetAllocation = forwardRef(
                                                                 {item?.kpi_id?.kpi_unit?.name}
                                                             </TypographySystem>
                                                         </TableCell>
+                                                        )}
 
                                                         {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
