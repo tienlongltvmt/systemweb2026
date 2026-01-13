@@ -28,5 +28,15 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         fontWeight: 500,
         color: colors.white
+    },
+
+    styleIcon: {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: 40,
+        height: 40,
+        borderRadius: '50%',
+        background: '#f6f6f6'
     }
 }));
