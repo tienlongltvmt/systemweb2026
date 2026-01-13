@@ -1,3 +1,15 @@
+.func-task {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.list-func {
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+}
+
 .task-list-container {
     display: flex;
     flex-direction: column;

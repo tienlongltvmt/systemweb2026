@@ -92,6 +92,7 @@ export default function MainCreate(props) {
     const [filteredObjectiveData, setFilteredObjectiveData] = useState(objectiveData);
 
     const [selectedTarget, setSelectedTarget] = useState(null);
+    const [totalRatio, setTotalRatio] = useState(0);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
@@ -494,7 +495,36 @@ export default function MainCreate(props) {
                                 objectiveData={objectiveData}
                                 undeclaredTypeIds={props.undeclaredTypeIds || []}
                                 onAddExtraInfo={onUpdateExtraInfo}
+                                selectedTarget={selectedTarget}
+                                onTotalRatioChange={setTotalRatio}
                             />
+                        </Box>
+                        
+                        {/* Tổng trọng số */}
+                        <Box style={{ 
+                            marginTop: 'auto',
+                            paddingTop: '16px',
+                            borderTop: '1px solid #E3E3E3',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexShrink: 0,
+                            padding: '16px 8px 0 8px'
+                        }}>
+                            <Typography style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '500', 
+                                color: '#151515'
+                            }}>
+                                Tổng trọng số
+                            </Typography>
+                            <Typography style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '600', 
+                                color: totalRatio !== 100 ? '#E53935' : '#151515'
+                            }}>
+                                {totalRatio}%
+                            </Typography>
                         </Box>
                     </Box>
 

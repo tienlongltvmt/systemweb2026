@@ -22,6 +22,8 @@ const TaskList = ({
     objectiveData,
     undeclaredTypeIds = [],
     onAddExtraInfo,
+    selectedTarget,
+    onTotalRatioChange,
 }) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null);
@@ -382,32 +384,59 @@ const TaskList = ({
             return sum + (Number(extraInfo?.ratio) || 0);
         }, 0);
     };
+
+    // Tính tổng trọng số của nhóm chức năng đang active
+    const totalRatio = React.useMemo(() => {
+        if (!selectedTarget?.id) return 0;
+        
+        // Tìm parent category chứa selectedTarget
+        let parentCategory = null;
+        for (const category of dataSrc) {
+            if (category.type_data?.some(item => item.id === selectedTarget.id)) {
+                parentCategory = category;
+                break;
+            }
+        }
+        
+        if (!parentCategory?.type_data) return 0;
+        
+        // Tính tổng trọng số của tất cả các con trong nhóm từ localExtraInfo
+        return parentCategory.type_data.reduce((sum, subItem) => {
+            const extraInfo = localExtraInfo.find(item => item.type_id === subItem.id);
+            return sum + (Number(extraInfo?.ratio) || 0);
+        }, 0);
+    }, [selectedTarget, dataSrc, localExtraInfo]);
     
-    const totalRatio = calculateTotalRatio();
+    // Notify parent khi totalRatio thay đổi
+    React.useEffect(() => {
+        if (onTotalRatioChange) {
+            onTotalRatioChange(totalRatio);
+        }
+    }, [totalRatio, onTotalRatioChange]);
 
     return (
-        <Box
-            className='task-list-container'
-            style={{
-                maxHeight: '500px',
-                height: '500px',
-                display: 'flex',
-                flexDirection: 'column',
-                overflowY: 'auto',
-            }}
-        >
-            {/* Header label */}
-            <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px', marginBottom: '8px' }}>
-                <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
-                    Chức năng - Nhiệm vụ
-                </Typography>
-                <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
-                    Trọng số
-                </Typography>
-            </Box>
-            
-            {/* Danh sách */}
-            <Box style={{ flex: 1, overflowY: 'auto' }}>
+        <>
+            <Box
+                className='task-list-container'
+                style={{
+                    maxHeight: '500px',
+                    height: '500px',
+                    display: 'flex',
+                    flexDirection: 'column',
+                }}
+            >
+                {/* Header label */}
+                <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0 8px', marginBottom: '8px', flexShrink: 0 }}>
+                    <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
+                        Chức năng - Nhiệm vụ
+                    </Typography>
+                    <Typography style={{ fontSize: '12px', fontWeight: 500, color: '#677383' }}>
+                        Trọng số
+                    </Typography>
+                </Box>
+                
+                {/* Danh sách */}
+                <Box style={{ flex: 1, overflowY: 'auto', minHeight: 0 }}>
             {filteredCategories.length > 0 ? (
                 filteredCategories.map((category) => {
                     // Kiểm tra xem category này có TẤT CẢ CNNV con chưa được khai báo không
@@ -493,32 +522,6 @@ const TaskList = ({
                 </Box>
             )}
             </Box>
-            
-            {/* Tổng trọng số */}
-            <Box style={{ 
-                marginTop: 'auto',
-                paddingTop: '16px',
-                borderTop: '1px solid #E3E3E3',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                flexShrink: 0,
-                padding: '16px 8px 0 8px'
-            }}>
-                <Typography style={{ 
-                    fontSize: '14px', 
-                    fontWeight: '500', 
-                    color: '#151515'
-                }}>
-                    Tổng trọng số
-                </Typography>
-                <Typography style={{ 
-                    fontSize: '14px', 
-                    fontWeight: '600', 
-                    color: totalRatio !== 100 ? '#E53935' : '#151515'
-                }}>
-                    {totalRatio}%
-                </Typography>
             </Box>
             
             <CommonDialog
@@ -666,7 +669,7 @@ const TaskList = ({
                     </Box>
                 </Box>
             </CommonDialog>
-        </Box>
+        </>
     );
 };
 
