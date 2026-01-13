@@ -173,7 +173,20 @@ export default makeStyles((theme) => ({
         leadingTrim: 'NONE',
         lineHeight: '150%',
         letterSpacing: 0,
-        color: '#151515'
+        color: '#151515',
+        '& table': {
+            borderCollapse: 'collapse',
+            width: '100%',
+            margin: '16px 0',
+        },
+        '& table td, & table th': {
+            border: '1px solid #ddd',
+            padding: '8px',
+        },
+        '& table th': {
+            backgroundColor: '#f2f2f2',
+            fontWeight: 'bold',
+        },
     },
     txtStatus:{
         marginTop: 2 , fontSize: 12, fontWeight: 400, 
