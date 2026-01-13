@@ -196,8 +196,6 @@ const UploadFileCustom = (props) => {
     }));
 
     const classes = style();
-    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf', '.ppt', '.doc', '.docx', '.xls'];
-    
     
     const handleChangeFile = async (e) => {
         const files = Array.from(e.target.files);
@@ -247,8 +245,6 @@ const UploadFileCustom = (props) => {
         if (files.length === 0) return;
 
         const file = files[0]; // chỉ 1 file
-        const validExt = acceptImage.some(ext => file.name.toLowerCase().endsWith(ext));
-        if (!validExt) return;
 
         handleChangeFilterProfile([...dataCreateProfile, file]);
     };
@@ -258,7 +254,7 @@ const UploadFileCustom = (props) => {
                 <>
                     <input
                         style={{ display: 'none' }}
-                        accept={acceptImage}
+                        accept='*'
                         type='file'
                         multiple
                         onChange={handleChangeFile}
