@@ -447,6 +447,7 @@ class KPIAssessmentMonthMain(models.Model):
                 "id": item.kpi_id.id,
                 "name": item.kpi_id.kpi_name or '',
                 "code": item.kpi_id.kpi_code or '',
+                "kpi_type": item.kpi_id.kpi_type or '',
                 "uom": {
                     "id": item.kpi_id.kpi_unit_id.id or 0,
                     "name": item.kpi_id.kpi_unit_id.name or ''
