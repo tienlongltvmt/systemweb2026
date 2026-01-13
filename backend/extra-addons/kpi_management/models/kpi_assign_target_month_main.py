@@ -277,6 +277,12 @@ class KPIAssignTargetMonthMain(models.Model):
              ('type', '!=', 'cms')]
         ])
 
+        # Loại bỏ các công việc đã kết thúc
+        domain = expression.AND([
+            domain,
+            [('status', 'not in', ['closed', 'flag_cancel', 'cancelled', 'flag_reject', 'rejected'])]
+        ])
+
         request_records = self.env['request.request'].search(domain)
         parent_request_data_cache = {}
         request_records.mapped('user_id')
