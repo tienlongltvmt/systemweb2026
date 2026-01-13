@@ -19,6 +19,26 @@ td.goal-table-sticky-col-2.MuiTableCell-root,
     z-index: 9 !important;
 }
 
+table.MuiTable-root td.goal-table-sticky-col-3,
+td.goal-table-sticky-col-3.MuiTableCell-root,
+.goal-table-sticky-col-3 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    left: 380px !important;
+    background: #fff !important;
+    z-index: 8 !important;
+}
+
+table.MuiTable-root td.goal-table-sticky-col-4,
+td.goal-table-sticky-col-4.MuiTableCell-root,
+.goal-table-sticky-col-4 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    left: 580px !important;
+    background: #fff !important;
+    z-index: 7 !important;
+}
+
 /* Header sticky */
 table.MuiTable-root th.goal-table-header-sticky-col-1,
 th.goal-table-header-sticky-col-1.MuiTableCell-root,
@@ -63,5 +83,27 @@ th.goal-table-header-sticky-col-4.MuiTableCell-root,
     left: 180px !important;
     background: #F6F8FA !important;
     z-index: 11 !important;
+}
+
+table.MuiTable-root th.goal-table-header-sticky-col-5,
+th.goal-table-header-sticky-col-5.MuiTableCell-root,
+.goal-table-header-sticky-col-5 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 50px !important;
+    left: 380px !important;
+    background: #F6F8FA !important;
+    z-index: 10 !important;
+}
+
+table.MuiTable-root th.goal-table-header-sticky-col-6,
+th.goal-table-header-sticky-col-6.MuiTableCell-root,
+.goal-table-header-sticky-col-6 {
+    position: -webkit-sticky !important;
+    position: sticky !important;
+    top: 50px !important;
+    left: 580px !important;
+    background: #F6F8FA !important;
+    z-index: 9 !important;
 }
 

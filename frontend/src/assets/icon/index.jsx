@@ -286,6 +286,7 @@ import closeSideBar from '@assets/icon/closeSideBar.svg';
 import openSideBar from '@assets/icon/openSideBar.svg';
 import iconFilter from '@assets/icon/iconFilter.svg';
 import closeIcon3 from '@assets/icon/closeIcon3.svg';
+import closeIconBlack from '@assets/icon/closeIconB.svg';
 import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
 import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
@@ -416,6 +417,7 @@ import attach from '@assets/icon/attach.svg';
 
 
 const icons = {
+    closeIconBlack,
     searchIcon2,
     permisionLogin,
     whiteTrash,

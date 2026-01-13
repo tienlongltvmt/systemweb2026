@@ -94,9 +94,13 @@ const KPITable = ({
                           >
                               {evaluatedValue !== '' ? evaluatedValue : ''}
                           </span>
-                          <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
-                              <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
-                          </CustomTooltip>
+                          {
+                            item[`phase${phaseIndex}Note`]?.length > 0 ? 
+                            <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
+                                <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
+                            </CustomTooltip>
+                            : null
+                          }
                       </Box>
                   );
               });
@@ -322,7 +326,7 @@ const KPITable = ({
                         const contextPath = `${dept.id}.directItems.`;
                         return renderKPIRow(item, isLastRow, contextPath);
                     })}
-                    {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
+                    {expandedDeptItems[dept.id] && dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
                 </>
             </Box>
         );

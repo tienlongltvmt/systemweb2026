@@ -202,7 +202,6 @@ const UploadFileCustom = (props) => {
     }));
 
     const classes = style();
-    const acceptImage = ['.jpg', '.jpeg', '.png', '.pdf', '.ppt', '.doc', '.docx', '.xls'];
 
     const renderButtonUploadFile = () => {
         return (
@@ -216,7 +215,7 @@ const UploadFileCustom = (props) => {
 
                 <input
                     style={{ display: 'none' }}
-                    accept={acceptImage}
+                    accept='*'
                     type='file'
                     multiple
                     // onChange={handleChangeFile}
@@ -494,8 +493,6 @@ const UploadFileCustom = (props) => {
         if (files.length === 0) return;
 
         const file = files[0]; // chỉ 1 file
-        const validExt = acceptImage.some(ext => file.name.toLowerCase().endsWith(ext));
-        if (!validExt) return;
         
         handleChangeFilterProfile('files', [...dataCreateProfile.files, file]);
     };
@@ -520,7 +517,7 @@ const UploadFileCustom = (props) => {
                 <>
                     <input
                         style={{ display: 'none' }}
-                        accept={acceptImage}
+                        accept='*'
                         type='file'
                         multiple
                         onChange={handleChangeFile}
