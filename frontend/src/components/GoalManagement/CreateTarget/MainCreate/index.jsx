@@ -60,6 +60,7 @@ export default function MainCreate(props) {
         isLoadingSubmit,
         onSelectedTargetChange,
         initialSelectedTarget,
+        onUpdateExtraInfo,
     } = props;
 
     const {
@@ -91,6 +92,7 @@ export default function MainCreate(props) {
     const [filteredObjectiveData, setFilteredObjectiveData] = useState(objectiveData);
 
     const [selectedTarget, setSelectedTarget] = useState(null);
+    const [totalRatio, setTotalRatio] = useState(0);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
     const childData = useSelector((state) => state?.targetList?.childData);
@@ -486,7 +488,7 @@ export default function MainCreate(props) {
                             <InputSearchOutline
                                 value={searchValue}
                                 setValue={setSearchValue}
-                                placeholder='Chức năng - Nhiệm vụ'
+                                placeholder='Danh sách CNNV'
                                 handleSearch={handleSearch}
                             />
                         </Box>
@@ -502,7 +504,37 @@ export default function MainCreate(props) {
                                 parentRecordId={parentRecordId}
                                 objectiveData={objectiveData}
                                 undeclaredTypeIds={props.undeclaredTypeIds || []}
+                                onAddExtraInfo={onUpdateExtraInfo}
+                                selectedTarget={selectedTarget}
+                                onTotalRatioChange={setTotalRatio}
                             />
+                        </Box>
+                        
+                        {/* Tổng trọng số */}
+                        <Box style={{ 
+                            marginTop: 'auto',
+                            paddingTop: '16px',
+                            borderTop: '1px solid #E3E3E3',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexShrink: 0,
+                            padding: '16px 8px 0 8px'
+                        }}>
+                            <Typography style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '500', 
+                                color: '#151515'
+                            }}>
+                                Tổng trọng số
+                            </Typography>
+                            <Typography style={{ 
+                                fontSize: '14px', 
+                                fontWeight: '600', 
+                                color: totalRatio !== 100 ? '#E53935' : '#151515'
+                            }}>
+                                {totalRatio}%
+                            </Typography>
                         </Box>
                     </Box>
 
@@ -534,21 +566,6 @@ export default function MainCreate(props) {
                                 />
                             </Box>
 
-                            {/* Nếu là bản nháp sẽ ẩn đi, hiển thị lại  chỉnh sửa*/}
-                            {!isReadOnly &&
-                                <AddNewTarget
-                                    isReadOnly={isReadOnly}
-                                    isYearObjectiveDisabled={isYearObjectiveDisabled}
-                                    className={targetMonthList?.length > 0 ? 'with-monthly-goals' : ''}
-                                    selectedTarget={selectedTarget}
-                                    disabled={!selectedTaskItem}
-                                    getChildTarget={getChildTarget}
-                                    componentType={componentType}
-                                    idFromUrl={idFromUrl}
-                                    handleAddYearObjectiveToState={handleAddYearObjectiveToState}
-                                />
-                            }
-
                             <NewAdditionList
                                 recordId={parentRecordId}
                                 isReadOnly={isReadOnly}
@@ -566,6 +583,7 @@ export default function MainCreate(props) {
                                 handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
                                 handleEditYearObjectiveInState={handleEditYearObjectiveInState}
                                 handleAddMonthObjectiveToState={handleAddMonthObjectiveToState}
+                                handleAddYearObjectiveToState={handleAddYearObjectiveToState}
                                 targetMonthList={targetMonthList}
                                 targetYearly={targetYearly}
                             />

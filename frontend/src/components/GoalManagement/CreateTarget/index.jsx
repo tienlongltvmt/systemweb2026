@@ -74,6 +74,7 @@ export default function CreateTarget() {
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
+    const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
@@ -406,6 +407,8 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
+                    ratio: yearItem.ratio || null,
+                    expect_result: yearItem.expect_result || null,
                     applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
                 };
@@ -719,10 +722,9 @@ export default function CreateTarget() {
 
     // Handler thêm mục tiêu năm vào state
     const handleAddYearObjectiveToState = (yearObjective) => {
-        const tempId = Date.now(); // Tạo temp_id để track
+        const tempId = Date.now();
         
         const newYearObjective = (() => {
-            // Tính sequence number dựa trên tổng số mục tiêu năm hiện có
             const currentMaxSequence = objectiveData.objective_years.reduce((max, year) => {
                 const seq = extractSequenceNumber(year.code || year.objective_year_code);
                 return seq > max ? seq : max;
@@ -734,6 +736,8 @@ export default function CreateTarget() {
                 name: yearObjective.name,
                 code: autoCode,
                 type_id: yearObjective.type_id,
+                ratio: yearObjective.ratio || null,
+                expect_result: yearObjective.expect_result || null,
                 temp_id: tempId,
                 detail_data: []
             };
@@ -744,7 +748,6 @@ export default function CreateTarget() {
             objective_years: [...prev.objective_years, newYearObjective]
         }));
         
-        // Auto-select mục tiêu vừa thêm (set state để trigger auto-select trong NewAdditionList)
         setSelectedTargetId(tempId);
         
         return tempId;
@@ -877,8 +880,57 @@ export default function CreateTarget() {
         });
     };
 
+    // Handler để cập nhật extra_info trong detailData
+    const handleUpdateExtraInfo = (updatedInfo) => {
+        // updatedInfo là mảng chỉ chứa các items đã thay đổi hoặc mới thêm
+        setCurrentExtraInfo(updatedInfo);
+        
+        // Merge với extra_info hiện tại trong detailData để hiển thị đầy đủ
+        const originalExtraInfo = detailData?.extra_info || [];
+        const mergedExtraInfo = [...originalExtraInfo];
+        
+        updatedInfo.forEach(updatedItem => {
+            const index = mergedExtraInfo.findIndex(item => item.type_id === updatedItem.type_id);
+            if (index !== -1) {
+                mergedExtraInfo[index] = updatedItem;
+            } else {
+                mergedExtraInfo.push(updatedItem);
+            }
+        });
+        
+        dispatch({
+            type: 'GET_DETAIL_TARGET_SUCCESS',
+            payload: { 
+                params: { 
+                    DATA: {
+                        ...detailData,
+                        extra_info: mergedExtraInfo
+                    }
+                } 
+            }
+        });
+    };
+
     // Handler lưu dữ liệu - Call API create_objective hoặc update_objective
     const handleSaveObjective = () => {
+        // Validate tổng trọng số = 100% cho từng CNNV
+        // const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
+        //     const typeId = year.type_id;
+        //     if (!acc[typeId]) acc[typeId] = [];
+        //     acc[typeId].push(year);
+        //     return acc;
+        // }, {});
+
+        // for (const typeId in groupedByType) {
+        //     const yearsInGroup = groupedByType[typeId];
+        //     const totalRatio = yearsInGroup.reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
+            
+        //     if (totalRatio !== 100) {
+        //         toastFail('Tổng trọng số của tất cả Mục tiêu năm trong cùng 1 CNNV phải bằng 100%');
+        //         return;
+        //     }
+        // }
+
         const { department_name, department_code, ...dataToSend } = objectiveData;
         const isEditMode = id && id !== 'null';
         
@@ -900,10 +952,12 @@ export default function CreateTarget() {
                 });
                 
                 return {
-                    id: year.id || false, // Nếu có id thì giữ, không thì false (mục tiêu năm mới)
+                    id: year.id || false,
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    ratio: year.ratio || null,
+                    expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
@@ -920,7 +974,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: currentExtraInfo
                     }
                 }
             };
@@ -945,11 +1000,13 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
-                        // Loại bỏ temp_id trước khi gửi
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            ratio: year.ratio || null,
+                            expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
@@ -1101,6 +1158,8 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    ratio: year.ratio || null,
+                    expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
@@ -1117,7 +1176,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: currentExtraInfo
                     }
                 }
             };
@@ -1165,10 +1225,13 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            ratio: year.ratio || null,
+                            expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
@@ -1461,6 +1524,7 @@ export default function CreateTarget() {
                     isLoadingPreview={isLoadingPreview}
                     isLoadingSubmit={isLoadingCreateTarget}
                     undeclaredTypeIds={undeclaredTypeIds}
+                    onUpdateExtraInfo={handleUpdateExtraInfo}
                 />
             
             {/* Popup tổng quan */}

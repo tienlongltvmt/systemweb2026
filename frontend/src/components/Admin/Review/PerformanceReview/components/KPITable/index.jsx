@@ -94,9 +94,13 @@ const KPITable = ({
                           >
                               {evaluatedValue !== '' ? evaluatedValue : ''}
                           </span>
-                          <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
-                              <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
-                          </CustomTooltip>
+                          {
+                            item[`phase${phaseIndex}Note`]?.length > 0 ? 
+                            <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
+                                <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
+                            </CustomTooltip>
+                            : null
+                          }
                       </Box>
                   );
               });
