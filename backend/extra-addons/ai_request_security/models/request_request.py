@@ -1383,11 +1383,22 @@ class RequestRequest(models.Model):
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
                 'action_approved_request_request',  # Duyệt tờ trình
-                'action_refuse',  # Từ chối
             )
             
             if button_key in only_doing and self.status != 'doing':
                 continue
+
+            # Nút action_refuse CHỈ hiển thị ở trạng thái "Cần tiếp nhận" 
+            # (status=started + user=user_id + active_to_noti)
+            # KHÔNG hiển thị ở "Chờ tiếp nhận" (status=started nhưng user != user_id hoặc không active_to_noti)
+            if button_key == 'action_refuse':
+                is_need_receive = (
+                    self.status == 'started' and 
+                    self.env.user.id == self.user_id.id and 
+                    self.active_to_noti
+                )
+                if not is_need_receive:
+                    continue
 
             required = button_config.get('required', [])
             if button['key'] in ('action_done', 'action_wait_done') and self.status == 'started':
