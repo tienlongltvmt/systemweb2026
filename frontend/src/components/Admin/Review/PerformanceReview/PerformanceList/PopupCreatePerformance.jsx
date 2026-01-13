@@ -91,13 +91,17 @@ export default function PopupCreatePerformance(props) {
 
     // Ref và state cho việc set default năm hiện tại
     const hasSetDefaultYear = React.useRef(false);
+    const hasSetDefaultBlock = React.useRef(false);
     const [planKey, setPlanKey] = useState(0);
     const [reportKey, setReportKey] = useState(0);
+    const [defaultUnit, setDefaultUnit] = useState(null);
 
     // useEffect để reset hasSetDefaultYear khi đóng popup
     useEffect(() => {
         if (!open) {
             hasSetDefaultYear.current = false;
+            hasSetDefaultBlock.current = false;
+            setDefaultUnit(null);
         }
     }, [open]);
 
@@ -191,7 +195,7 @@ export default function PopupCreatePerformance(props) {
         // const nameEvaluation = `Đánh giá chỉ tiêu ${blockName}, từ ${formatDate(reportPeriod?.data?.start_date)} - ${formatDate(reportPeriod?.data?.to_date)}`;
         const planPeriodName = planPeriod?.data?.description || planPeriod?.label;
         const nameEvaluation = `Đánh giá chỉ tiêu ${blockName} ${planPeriodName}/${yearPeriod?.data?.description}`;
-        const departmentCode = block?.data?.department_code || block?.data?.code;
+        const departmentCode = block?.data?.department_code || block?.data?.code || defaultUnit?.code;
         const codeEvaluation = `DGCT.${departmentCode}.${yearPeriod?.data?.year}.${String(planPeriod?.data?.code).slice(-2).padStart(2, '0')}.${String(reportPeriod?.data?.sequence+1).slice(-2).padStart(2, '0')}`;
         try {
             // Gọi API kiểm tra trạng thái báo cáo của các đơn vị
@@ -293,7 +297,7 @@ export default function PopupCreatePerformance(props) {
                     report_period_name: reportPeriod.label || reportPeriod.data?.name,
                     block_id: Number(block.id),
                     block_name: blockName,
-                    block_code: block.data?.code || block.code,
+                    block_code: block.data?.code || block.code || defaultUnit?.code,
                 };
                 onSubmit && onSubmit(submitData);
             }
@@ -340,7 +344,13 @@ export default function PopupCreatePerformance(props) {
                         method: 'get_list',
                         transformData: (response) => {
                             const records = response?.data?.result?.DATA.records || [];
+                            const defaults = response?.data?.result?.DATA?.defaults;
                             const convertedData = convertDataListDescriptionYear(records);
+                            
+                            // Lưu default_unit để sử dụng cho dropdown khối
+                            if (defaults?.default_unit) {
+                                setDefaultUnit(defaults.default_unit);
+                            }
                             
                             if (!hasSetDefaultYear.current && convertedData.length > 0) {
                                 const currentYear = new Date().getFullYear();
@@ -434,13 +444,25 @@ export default function PopupCreatePerformance(props) {
                         transformData: (response) => {
                             const { data = {} } = response;
                             const dataDepartment = data?.result?.DATA?.records || [];
-                            // Hiển thị [code] - name
-                            return dataDepartment.map((item) => ({
+                            const convertedData = dataDepartment.map((item) => ({
                                 id: item.id,
                                 value: item.id,
                                 label: `[${item.code}] - ${item.name}`,
                                 data: item,
                             }));
+                            
+                            // Set giá trị mặc định nếu có default_unit và chưa set
+                            if (!hasSetDefaultBlock.current && defaultUnit && convertedData.length > 0 && userInfo?.department_org_level !== 3) {
+                                const defaultBlock = convertedData.find(item => item.id === defaultUnit.id);
+                                if (defaultBlock) {
+                                    setTimeout(() => {
+                                        setValue('block', defaultBlock);
+                                        hasSetDefaultBlock.current = true;
+                                    }, 0);
+                                }
+                            }
+                            
+                            return convertedData;
                         },
                         buildParams: (page, limit, search) => ({
                             limit,
