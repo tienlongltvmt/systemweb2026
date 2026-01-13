@@ -259,6 +259,8 @@ export default function ObjectiveDetailView() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
+                    expect_result: yearItem.expect_result || '',
+                    ratio: yearItem.ratio || '',
                     detail_data: detail_data
                 };
             });
