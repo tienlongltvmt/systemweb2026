@@ -27,22 +27,45 @@ const decodeHtmlEntities = (html) => {
 const cleanContent = (html) => {
     if (!html) return '';
     
-    const decoded = decodeHtmlEntities(html);
-    
-    // Remove excessive styles from img tags
-    let cleaned = decoded.replace(/<img([^>]*?)style="[^"]*"([^>]*?)>/gi, (match, before, after) => {
-        return `<img${before}${after}>`;
-    });
-    
-    // Add simple responsive style to img
-    cleaned = cleaned.replace(/<img([^>]*?)>/gi, (match, attrs) => {
-        const srcMatch = attrs.match(/src="([^"]*)"/);
-        const src = srcMatch ? srcMatch[1] : '';
-        if (!src) return '';
-        return `<img${attrs} style="max-width:100%; height:auto;" />`;
-    });
-    
-    return cleaned;
+    try {
+        const decoded = decodeHtmlEntities(html);
+        
+        // Preserve more HTML structure - only clean dangerous/excessive styles
+        let cleaned = decoded;
+        
+        // Process img tags: preserve src and important attributes
+        cleaned = cleaned.replace(/<img([^>]*?)>/gi, (match, attrs) => {
+            // Check if img has src attribute
+            const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
+            if (!srcMatch) return match; // No src, keep original
+            
+            const src = srcMatch[1];
+            
+            // Extract other important attributes
+            const altMatch = attrs.match(/alt=["']([^"']*)["']/i);
+            const widthMatch = attrs.match(/(?:width=["']([^"']+)["']|width:\s*([^;"']+))/i);
+            const heightMatch = attrs.match(/(?:height=["']([^"']+)["']|height:\s*([^;"']+))/i);
+            
+            // Build new img tag with preserved attributes
+            let newAttrs = `src="${src}"`;
+            if (altMatch) newAttrs += ` alt="${altMatch[1]}"`;
+            
+            // Build style attribute
+            let styles = 'max-width:100%; height:auto;';
+            if (widthMatch) {
+                const w = widthMatch[1] || widthMatch[2];
+                styles = `max-width:${w}; height:auto;`;
+            }
+            
+            return `<img ${newAttrs} style="${styles}">`;
+        });
+        
+        return cleaned;
+    } catch (error) {
+        console.error('Clean content error:', error);
+        // Return original content if cleaning fails
+        return html;
+    }
 };
 
 const RichTextEditor = React.memo((props) => {
@@ -243,17 +266,28 @@ const RichTextEditor = React.memo((props) => {
     attributesWhitelist: {
         img: 'src|alt|width|height|style',
         a: 'href|target|rel',
-        '*': 'style',
+        '*': 'style|class',
+        table: 'border|cellpadding|cellspacing|style',
+        td: 'colspan|rowspan|style',
+        th: 'colspan|rowspan|style',
+        span: 'style',
+        div: 'style',
+        p: 'style',
     },
     cleanHTML: false,
-    pasteTagsWhitelist: 'p,br,b,strong,i,u,ul,ol,li,a,img,span',
+    pasteTagsWhitelist: 'p,br,b,strong,i,u,ul,ol,li,a,img,span,div,table,tbody,tr,td,th,thead',
     keepFormat: true,
     pasteKeepAttributes: true,
     autoFormat: false,
     removeFormatTags: '',
     zIndex: 200000,
     charCounter: maxLength ? true : false,
-    ...(maxLength ? { maxCharCount: maxLength } : {}),
+    // Only enforce character limit if specified, but don't truncate paste
+    ...(maxLength ? { 
+        maxCharCount: maxLength,
+        charCounterType: 'char',
+        charCounterLabel: 'Characters:',
+    } : {}),
     ...(autoHeight ? { minHeight: `${minHeight}px`, height: 'auto' } : {}),
     buttonList: [
         [
@@ -284,15 +318,49 @@ const RichTextEditor = React.memo((props) => {
   }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
 
   const handlePaste = (event) => {
-    event.preventDefault();
-
     const html = event.clipboardData.getData('text/html') || '';
     const text = event.clipboardData.getData('text/plain') || '';
-    const cleanHtml = cleanContent(html || text);
+    
+    // Nếu không có gì để paste thì return
+    if (!html && !text) {
+        event.preventDefault();
+        return;
+    }
 
     const editor = editorRef.current?.editor;
-    if (editor) {
-        editor.insertHTML(cleanHtml);
+    if (!editor) return;
+
+    // Prevent default để tự xử lý paste
+    event.preventDefault();
+
+    try {
+        let contentToInsert = '';
+        
+        // Ưu tiên HTML nếu có
+        if (html) {
+            const cleanHtml = cleanContent(html);
+            contentToInsert = cleanHtml || html; // Nếu clean fail, dùng html gốc
+        } 
+        // Fallback sang plain text
+        else if (text) {
+            // Convert line breaks sang <br> cho plain text
+            contentToInsert = text.replace(/\r?\n/g, '<br>');
+        }
+
+        // Insert content vào editor
+        if (contentToInsert && editor.insertHTML) {
+            editor.insertHTML(contentToInsert);
+        }
+    } catch (error) {
+        console.error('Paste error:', error);
+        // Last resort: insert plain text
+        if (text && editor.insertHTML) {
+            try {
+                editor.insertHTML(text.replace(/\r?\n/g, '<br>'));
+            } catch (e) {
+                console.error('Fallback paste error:', e);
+            }
+        }
     }
   };
 
