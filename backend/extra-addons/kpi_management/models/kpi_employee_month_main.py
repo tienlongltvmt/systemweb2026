@@ -283,18 +283,18 @@ class KPIAssignEmployeeMonthMain(models.Model):
         Cập nhật kpi_assign_id của bản draft sang bảng giao chỉ tiêu mới nhất.
         Xóa các items không còn tồn tại trong bảng giao đơn vị mới.
         """
-        lastest_kpi_assign = self.env['kpi.assign.month.main'].browse(lastest_kpi_assign_id)
-        if not lastest_kpi_assign.exists():
-            raise ValidationError('Bảng giao chỉ tiêu đơn vị không tồn tại!')
-        if lastest_kpi_assign.state != 'active':
-            raise ValidationError('Bảng giao chỉ tiêu đơn vị không ở trạng thái hiệu lực!')
-        
         # Cập nhật kpi_assign_id
         self.kpi_assign_id = lastest_kpi_assign_id
         
+        # Validate bảng giao mới
+        if not self.kpi_assign_id.exists():
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị không tồn tại!')
+        if self.kpi_assign_id.state != 'active':
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị không ở trạng thái hiệu lực!')
+        
         # Build map items từ bảng giao mới: (kpi_id, objective_id) -> True
         new_items_keys = set()
-        for item in lastest_kpi_assign.item_ids:
+        for item in self.kpi_assign_id.item_ids:
             key = (item.kpi_id.id, item.objective_month_item_id.id)
             new_items_keys.add(key)
         
@@ -315,7 +315,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 item.unlink()
         
         # Lấy danh sách KPI từ bảng giao mới
-        kpi_list = self.get_kpi_list({'kpi_assign_id': lastest_kpi_assign_id})
+        kpi_list = self.kpi_assign_id.group_by_assign_items(self.kpi_assign_id.item_ids)
         
         return {
             'record': self.get_detail(),
