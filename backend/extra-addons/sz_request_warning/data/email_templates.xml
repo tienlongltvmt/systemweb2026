@@ -7,76 +7,94 @@
         <field name="bas_type">warning_request_before_deadline</field>
         <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] Công việc sắp đến hạn</field>
         <field name="body_html" type="html">
-            <div>
-                <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
-                    THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}
-                </p>
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
-                    ${object.root_request_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
-                    <a href="${object.root_request_id.get_request_detail_url()}">
-                        ${object.root_request_id.name_request or ''}
-                    </a>
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
-                    ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
-                    ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Nhóm chức năng:</strong>
-                    ${object.root_request_id.service_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Chủ đề:</strong>
-                    ${object.root_request_id.type_id.name or ''}
-                </p>
-                % for attr in object.root_request_id.get_attributes_list():
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>${attr[0].name}:</strong>
-                    ${attr[1].name}
-                </p>
-                % endfor
-                % if not object.child_ids:
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Deadline: </strong>
-                    % if object.deadline_date:
-                        ${object.get_deadline_date_email()}
-                    % endif
-                    <br/>
-                </p>
-                % endif
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Nội dung thông báo:</strong>
-                    Anh/ chị có một công việc sắp đến hạn.
-                    <br/>
-                    <br/>
-                    Để xem chi tiết click vào đường link sau:
-                    <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
-                </p>
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Trân trọng,</strong>
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>SystemZ Team</strong>
-                </p>
-                <br/>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
-                    </i>
-                </p>
+            <div style="margin: 0; padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+                    <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width: 600px; margin: 20px auto; background-color: #ffffff; border: 1px solid #e1e1e1; border-radius: 4px; overflow: hidden;">
+                        <thead>
+                            <tr>
+                                <td align="center" style="padding: 20px 0; border-bottom: 4px solid #0056b3;">
+                                    <!-- Header: Chỉ để Logo -->
+                                    <img src="${(object.env['ir.config_parameter'].sudo().get_param('web.base.url'))}/sz_request_warning/static/images/logo_ewh.jpg" alt="Eurowindow Holding" style="height: 35px; display: inline-block; vertical-align: middle;"/>
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td style="padding:30px 25px;">
+                                <p style="margin:0 0 15px 0;font-size: 16px; font-weight: bold; color: #333;">Kính gửi Anh/Chị,</p>
+                                <p style="margin:0 0 20px 0;font-size: 14px; color: #555; line-height: 1.5;">Hệ thống MyEWG gửi đến Anh/Chị thông báo công việc sắp đến hạn với nội dung chi tiết dưới đây:</p>
+
+                                <div style="background-color:#f0f7ff;border-left: 5px solid #0056b3; padding: 20px; margin-bottom: 25px;">
+                                    <p style="margin:0;font-size: 14px; color: #333; line-height: 1.6;">
+                                        Anh/ chị có một ${object.root_request_id.get_request_type_value_add_string().lower() or ''} sắp đến hạn cần thực hiện.
+                                    </p>
+                                </div>
+
+                                <h4 style="color:#0056b3;font-size: 14px; margin: 0 0 15px 0; text-transform: uppercase; border-bottom: 1px solid #eeeeee; padding-bottom: 5px;">THÔNG TIN THAM CHIẾU</h4>
+
+                                <table width="100%" style="font-size:13px;color: #333; border-collapse: collapse;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.name_request or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Nhóm chức năng:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.service_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Chủ đề:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.type_id.name or ''}</td>
+                                        </tr>
+                                        % if not object.child_ids and object.deadline_date:
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666; border-top: 1px dashed #eee;">Deadline:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold; border-top: 1px dashed #eee; color: #d9534f;">${object.get_deadline_date_email()}</td>
+                                        </tr>
+                                        % endif
+                                    </tbody>
+                                </table>
+
+                                % for attr in object.root_request_id.get_attributes_list():
+                                <table width="100%" style="font-size:13px;color: #333; border-collapse: collapse; margin-top: 5px;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding:6px 0;color: #666; width: 40%;">${attr[0].name}:</td>
+                                            <td align="right" style="padding:6px 0;font-weight: bold; width: 60%;">${attr[1].name}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                % endfor
+
+                                <div style="text-align:center;margin-top: 35px;">
+                                    <a href="${object.get_request_detail_url()}" style="background-color:#0056b3;color: #ffffff; padding: 12px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; display: inline-block;">
+                                        TRUY CẬP HỆ THỐNG
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td align="center" style="padding:20px;background-color: #f9f9f9; border-top: 1px solid #eeeeee; font-size: 12px; color: #888; line-height: 1.6;">
+                                Email này được gửi tự động từ hệ thống MyEWG. Vui lòng không trả lời email này.<br/>
+                                © 2025 Eurowindow Holding. All rights reserved.<br/>
+                                <a href="https://itservices.eurowindow-holding.com/" style="color:#0056b3;text-decoration: none; font-weight: bold;">Liên hệ hỗ trợ</a>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
         </field>
         <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
@@ -89,76 +107,94 @@
         <field name="bas_type">warning_request_over_deadline</field>
         <field name="subject">${object.root_request_id.get_status_str()}-[${object.root_request_id.name or ''}] Công việc đã quá hạn</field>
         <field name="body_html" type="html">
-            <div>
-                <p style="margin-top:10px;font-size:18px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;color:red;text-align: center;">
-                    THÔNG TIN XỬ LÝ ${object.root_request_id.get_request_type_value_add_string().upper() or ''}
-                </p>
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
-                    ${object.root_request_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</strong>
-                    <a href="${object.root_request_id.get_request_detail_url()}">
-                        ${object.root_request_id.name_request or ''}
-                    </a>
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
-                    ${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</strong>
-                    ${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Nhóm chức năng:</strong>
-                    ${object.root_request_id.service_id.name or ''}
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Chủ đề:</strong>
-                    ${object.root_request_id.type_id.name or ''}
-                </p>
-                % for attr in object.root_request_id.get_attributes_list():
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>${attr[0].name}:</strong>
-                    ${attr[1].name}
-                </p>
-                % endfor
-                % if not object.child_ids:
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Deadline: </strong>
-                    % if object.deadline_date:
-                        ${object.get_deadline_date_email()}
-                    % endif
-                    <br/>
-                </p>
-                % endif
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Nội dung thông báo:</strong>
-                    Anh/ chị có một công việc đã quá hạn.
-                    <br/>
-                    <br/>
-                    Để xem chi tiết click vào đường link sau:
-                    <a href="${object.get_request_detail_url()}">${object.get_request_detail_url()}</a>
-                </p>
-            </div>
-            <div>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>Trân trọng,</strong>
-                </p>
-                <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <strong>SystemZ Team</strong>
-                </p>
-                <br/>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">
-                    <i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.
-                    </i>
-                </p>
+            <div style="margin:0;padding: 0; font-family: Arial, sans-serif; background-color: #f4f4f4;">
+                <table border="0" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin: 20px auto; background-color: #ffffff; border: 1px solid #e1e1e1; border-radius: 4px; overflow: hidden;">
+                    <thead>
+                        <tr>
+                            <td align="center" style="padding:20px 0;border-bottom: 4px solid #0056b3;">
+                                <!-- Thay bằng logo.png theo yêu cầu -->
+                                <img src="${(object.env['ir.config_parameter'].sudo().get_param('web.base.url'))}/sz_request_warning/static/images/logo_ewh.jpg" alt="Eurowindow Holding" style="height:35px;display: inline-block; vertical-align: middle;"/>
+                            </td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="padding:30px 25px;">
+                                <p style="margin:0 0 15px 0;font-size: 16px; font-weight: bold; color: #333;">Kính gửi Anh/Chị,</p>
+                                <p style="margin:0 0 20px 0;font-size: 14px; color: #555; line-height: 1.5;">Hệ thống MyEWG gửi đến Anh/Chị thông báo công việc quá hạn với nội dung chi tiết dưới đây:</p>
+
+                                <div style="background-color:#f0f7ff;border-left: 5px solid #0056b3; padding: 20px; margin-bottom: 25px;">
+                                    <p style="margin:0;font-size: 14px; color: #333; line-height: 1.6;">
+                                        Anh/ chị có một ${object.root_request_id.get_request_type_value_add_string().lower() or ''} đã quá hạn cần thực hiện.
+                                    </p>
+                                </div>
+
+                                <h4 style="color:#0056b3;font-size: 14px; margin: 0 0 15px 0; text-transform: uppercase; border-bottom: 1px solid #eeeeee; padding-bottom: 5px;">THÔNG TIN THAM CHIẾU</h4>
+
+                                <table width="100%" style="font-size:13px;color: #333; border-collapse: collapse;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Mã ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Tên ${object.root_request_id.get_request_type_value_add_string().lower() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.name_request or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Đơn vị ${object.root_request_id.get_special_string_by_request_type() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${(object.root_request_id.partner_department_id or object.root_request_id.author_department_id).get_name_above_tow_levels() or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Người ${object.root_request_id.get_special_string_by_request_type() or ''}:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.s_user_id.name or object.root_request_id.created_by_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Nhóm chức năng:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.service_id.name or ''}</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666;">Chủ đề:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold;">${object.root_request_id.type_id.name or ''}</td>
+                                        </tr>
+                                        % if not object.child_ids and object.deadline_date:
+                                        <tr>
+                                            <td style="padding:8px 0;color: #666; border-top: 1px dashed #eee;">Deadline:</td>
+                                            <td align="right" style="padding:8px 0;font-weight: bold; border-top: 1px dashed #eee; color: #d9534f;">${object.get_deadline_date_email()}</td>
+                                        </tr>
+                                        % endif
+                                    </tbody>
+                                </table>
+
+                                % for attr in object.root_request_id.get_attributes_list():
+                                <table width="100%" style="font-size:13px;color: #333; border-collapse: collapse; margin-top: 5px;">
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding:6px 0;color: #666; width: 40%;">${attr[0].name}:</td>
+                                            <td align="right" style="padding:6px 0;font-weight: bold; width: 60%;">${attr[1].name}</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                % endfor
+
+                                <div style="text-align:center;margin-top: 35px;">
+                                    <a href="${object.get_request_detail_url()}" style="background-color:#0056b3;color: #ffffff; padding: 12px 35px; text-decoration: none; border-radius: 30px; font-weight: bold; display: inline-block;">
+                                        TRUY CẬP HỆ THỐNG
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td align="center" style="padding:20px;background-color: #f9f9f9; border-top: 1px solid #eeeeee; font-size: 12px; color: #888; line-height: 1.6;">
+                                Email này được gửi tự động từ hệ thống MyEWG. Vui lòng không trả lời email này.<br/>
+                                © 2025 Eurowindow Holding. All rights reserved.<br/>
+                                <a href="https://itservices.eurowindow-holding.com/" style="color:#0056b3;text-decoration: none; font-weight: bold;">Liên hệ hỗ trợ</a>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
         </field>
         <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
