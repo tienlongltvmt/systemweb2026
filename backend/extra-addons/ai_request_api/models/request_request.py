@@ -1540,6 +1540,7 @@ class RequestRequest(models.Model):
             'request_active': request_active,
             'is_private': rec.is_private,
             'is_priority': is_priority,
+            'workflow_step': rec.tag_id.step or '',
             'assign_department': {
                 'id': rec.assign_department.id or 0,
                 'name': rec.assign_department.name or '',

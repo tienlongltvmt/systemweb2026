@@ -682,10 +682,15 @@ const CreateWorkFlowComponent = (props) => {
 
     const styleCustom = {
         button: {
-            background: 'rgb(255, 194, 14)',
+            background: '#005FAF',
+            borderRadius: 10,
+            width: 131,
+            height: 36
         },
         title: {
             color: '#ffffff',
+            fontSize: '14px',
+            fontWeight: 500,
         },
     };
     const styleCustomOutline = {
@@ -708,7 +713,8 @@ const CreateWorkFlowComponent = (props) => {
                         })
                     }
                 />
-                <ButtonOutLine className={classes.btnSave} style={{  background: '#005FAF'}} title='Lưu'  title={'Lưu'}  />
+                <ButtonAccept title='Lưu' styleCustom={styleCustom} type='submit' />
+                {/* <ButtonOutLine className={classes.btnSave} style={{  background: '#005FAF'}} title='Lưu'  title={'Lưu'}  /> */}
             </>
         );
     };
