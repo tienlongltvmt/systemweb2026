@@ -534,7 +534,7 @@ const TaskList = ({
                 contentPadding='16px 24px'
                 actionsPadding='0 24px 20px 24px'
                 primaryButton={{
-                    text: 'Cập nhật',
+                    text: 'Thêm',
                     variant: 'contained',
                     onClick: handleSubmit(handleAddInfo),
                     width: '128px',
