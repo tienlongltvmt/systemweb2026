@@ -154,17 +154,15 @@ class KPIAssignEmployeeMonthMain(models.Model):
             }
         else:
             if exist_record.state == 'draft':
-                # Kiểm tra xem bản draft có đang tham chiếu đến version cũ của bảng giao chỉ tiêu không
-                if exist_record.kpi_assign_id and exist_record.kpi_assign_id.id != active_assign_record.id:
-                    # Bảng giao chỉ tiêu đã được nâng cấp, cần thông báo người dùng
-                    data = {
-                        'case': 2,
-                        'kpi_assign_id': active_assign_record.id or 0,
-                        'current_version_data': exist_record.get_detail()
-                    }
-                else:
-                    # Bản draft vẫn đang tham chiếu đến version hiện tại
-                    data = {'case': 1, 'record_id': exist_record.get_detail()}
+                data = {'case': 1, 'record_id': exist_record.get_detail()}
+                # Kiểm tra xem bản draft có cần cập nhật phiên bản bảng giao chỉ tiêu không
+                try:
+                    before_confirm_result = exist_record.check_before_confirm()
+                    if not before_confirm_result.get('success', True):
+                        # Merge thông tin warning vào response
+                        data.update(before_confirm_result)
+                except ValidationError:
+                    pass
             else:
                 data = {
                     'case': 2,
@@ -316,6 +314,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'warning_code': 'CONFIRM_VERSION_UPGRADED',
                     'action_required': 'upgrade_version',
                     'newer_kpi_assign_id': newer_dept_kpi.id,
+                    'newer_kpi_assign_data': {
+                        'id': newer_dept_kpi.id,
+                        'name': newer_dept_kpi.name or '',
+                        'code': newer_dept_kpi.code or '',
+                        'version': newer_dept_kpi.version or '',
+                        'state': newer_dept_kpi.state or '',
+                    },
                     'current_kpi_assign_id': self.kpi_assign_id.id,
                 }
 
