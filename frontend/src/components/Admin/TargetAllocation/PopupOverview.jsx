@@ -40,29 +40,40 @@ export default function PopupOverview({ isOpen, onClose, data }) {
         return sum;
     };
 
-    // Trả về message warning dựa trên tổng đã loại trừ manager
-    const getWarningMessage = (targetValue, row, kpiType) => {
-        const targetValueNum = parseValue(targetValue);
-        const totalValueNum = calcTotalExcludeManager(row);
+    // Hàm helper để kiểm tra và trả về message warning
+    const getWarningMessage = (targetValue, totalValue, kpiType) => {
+      const parseValue = (val) => {
+          if (!val || val === '') return 0;
+          const cleanVal = String(val).replace(/%/g, '').trim();
+          const num = parseFloat(cleanVal);
+          return Number.isNaN(num) ? 0 : num;
+      };
 
-        if (targetValueNum > 0 && totalValueNum >= 0) {
-            if (kpiType === 'positive') {
-                if (totalValueNum < targetValueNum) {
-                    return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
-                }
-            } else if (kpiType === 'negative') {
-                if (totalValueNum > targetValueNum) {
-                    return 'Giá trị hiện tại đang cao hơn Giá trị giao';
-                }
-            }
-        }
-        return null;
-    };
+      const targetValueNum = parseValue(targetValue);
+      const totalValueNum = parseValue(totalValue);
+
+      if (targetValueNum > 0 && totalValueNum >= 0) {
+          // KPI thuận (positive): giá trị càng cao càng tốt
+          if (kpiType === 'positive') {
+              if (totalValueNum < targetValueNum) {
+                  return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
+              }
+          }
+          // KPI nghịch (negative): giá trị càng thấp càng tốt
+          else if (kpiType === 'negative') {
+              if (totalValueNum > targetValueNum) {
+                  return 'Giá trị hiện tại đang cao hơn Giá trị giao';
+              }
+          }
+      }
+
+      return null;
+  };
 
     // Hàm helper để kiểm tra nếu có warning
-    const shouldShowWarning = (targetValue, row, kpiType) => {
-        return getWarningMessage(targetValue, row, kpiType) !== null;
-    };
+    const shouldShowWarning = (targetValue, totalValue, kpiType) => {
+      return getWarningMessage(targetValue, totalValue, kpiType) !== null;
+  };
     
     // Gắn thông tin employee vào columns (nếu có)
     const fixedColumns = [
@@ -80,7 +91,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
             return { ...col, employeeData: emp };
         })
     ];
-    
+
     const employeeColumnsCount = fixedColumns.length - 2;
     const gridStyle = {
         gridTemplateColumns: `minmax(300px, 25%) 130px repeat(${employeeColumnsCount}, 0.8fr)`,
@@ -157,13 +168,12 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') cellClass += ' kpi-name';
                                 if (col.key === 'total') cellClass += ' total-value';
                                 if (col.key !== 'kpiName') cellClass += ' text-center';
-
                                 // Kiểm tra warning cho cột "Tổng giá trị" (chỉ cho KPI rows, không phải special rows)
                                 const showWarning = col.key === 'total' && 
                                     row.targetValue && 
                                     row.id && 
                                     row.id.startsWith('kpi_') &&
-                                    shouldShowWarning(row.targetValue, row, row.kpiType);
+                                    shouldShowWarning(row.amount, row.total, row.kpiType);
 
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
@@ -176,16 +186,16 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     gap: '6px',
                                                     cursor: 'pointer',
                                                 }}
-                                                title={getWarningMessage(row.targetValue, row, row.kpiType)}
+                                                title={getWarningMessage(row.amount, row.total, row.kpiType)}
                                             >
                                                 <span>{displayValue}</span>
                                                 <Box
-                                                    title={getWarningMessage(row.targetValue, row, row.kpiType)}
+                                                    title={getWarningMessage(row.amount, row.total, row.kpiType)}
                                                     style={{ 
                                                         transform: 'translateY(3px)',
                                                         cursor: 'pointer',
                                                     }}
-                                                >
+                                                > 
                                                     <svg
                                                         width='18'
                                                         height='18'
