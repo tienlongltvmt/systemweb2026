@@ -502,8 +502,40 @@ const KPIReview = () => {
         };
     }, [dispatch, caseType]);
 
-    const toggleDeptItems = (deptId) =>
-        setExpandedDeptItems((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
+    const toggleDeptItems = (deptId) => {
+        setExpandedDeptItems((prev) => {
+            const isCurrentlyExpanded = prev[deptId] === true;
+            const newState = { ...prev, [deptId]: !isCurrentlyExpanded };
+            
+            // Nếu đang collapse department (từ expanded -> collapsed), cũng collapse tất cả members và groups bên trong
+            if (isCurrentlyExpanded && data?.departments) {
+                const dept = data.departments.find(d => d.id === deptId);
+                if (dept) {
+                    // Collapse tất cả members của department này
+                    setExpandedMembers((prevMembers) => {
+                        const newMembers = { ...prevMembers };
+                        dept.members?.forEach(member => {
+                            newMembers[member.id] = false;
+                        });
+                        return newMembers;
+                    });
+                    
+                    // Collapse tất cả groups của tất cả members trong department này
+                    setExpandedGroups((prevGroups) => {
+                        const newGroups = { ...prevGroups };
+                        dept.members?.forEach(member => {
+                            member.groups?.forEach(group => {
+                                newGroups[group.id] = false;
+                            });
+                        });
+                        return newGroups;
+                    });
+                }
+            }
+            
+            return newState;
+        });
+    };
     const toggleMember = (memberId) =>
         setExpandedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
     const toggleGroup = (groupId) =>
