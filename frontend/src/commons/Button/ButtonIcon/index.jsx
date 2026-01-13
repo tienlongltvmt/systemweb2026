@@ -100,7 +100,7 @@ const ButtonIcon = (props) => {
                         fontSize: 14,
                         fontWeight: 500,
                         lineHeight: 1.2,
-                        zIndex: 99999,
+                        zIndex: 1,
                         pointerEvents: 'none',
                         whiteSpace: 'nowrap',
                         boxShadow: '0 6px 16px rgba(0,0,0,0.12)',

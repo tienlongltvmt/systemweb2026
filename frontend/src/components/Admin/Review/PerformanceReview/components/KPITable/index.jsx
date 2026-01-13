@@ -322,7 +322,7 @@ const KPITable = ({
                         const contextPath = `${dept.id}.directItems.`;
                         return renderKPIRow(item, isLastRow, contextPath);
                     })}
-                    {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
+                    {expandedDeptItems[dept.id] && dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
                 </>
             </Box>
         );
