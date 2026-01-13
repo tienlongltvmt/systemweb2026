@@ -247,6 +247,8 @@ class RequestRequest(models.Model):
             # chỉ người thực hiện hoặc quản lý của đơn vị thực hiện mới được update
             if self.env.user != self.user_id and self.assign_department.manager_id.user_id != self.env.user:
                 raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
+            if self.status == 'started':
+                raise ValidationError('Không thể cập nhật tiến độ ở trạng thái này!')
             update_val['request_progress'] = data['request_progress']
         if 'performance_standard' in data:
             update_val['performance_standard'] = data['performance_standard']
