@@ -369,7 +369,6 @@ export default function TargetAllocation() {
 
     // Xác định title cho Header
     const headerTitle = useMemo(() => {
-        console.log(employeeAssignDetail, 'employeeAssignDetail');
         // Nếu là tạo mới (không có id): hiển thị "Phân bổ chỉ tiêu cá nhân"
         if (!id) {
             // Nếu có upgradeData (case tạo phiên bản mới), lấy từ current_version_data
