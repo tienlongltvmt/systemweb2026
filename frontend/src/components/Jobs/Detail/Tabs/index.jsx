@@ -84,11 +84,11 @@ const Tabs = (props, ref) => {
 
     const handleActionsWork = () => {};
 
-    const { root_request_id = {}, fund = {}, request_text = '' } = dataSource;
+    const { root_request_id = {}, fund = {}, request_text = '' } = dataSource || {};
 
     const requestText = useMemo(() => {
         return { text: request_text };
-    }, [dataSource]);
+    }, [request_text]);
 
     const handleClickFile = (item) => {
         handleDownloadFile(item.id);

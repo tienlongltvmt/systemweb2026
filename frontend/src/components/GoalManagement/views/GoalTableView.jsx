@@ -111,6 +111,20 @@ const useStyles = makeStyles(() => ({
         background: '#fff',
         zIndex: 9,
         borderRight: 'none',
+    },
+    stickyLeftThird: {
+        position: 'sticky',
+        left: 380, // 180 + 200
+        background: '#fff',
+        zIndex: 8,
+        borderRight: 'none',
+    },
+    stickyLeftFourth: {
+        position: 'sticky',
+        left: 580, // 180 + 200 + 200
+        background: '#fff',
+        zIndex: 7,
+        borderRight: 'none',
         // Ensure both left and right separators persist above scrolled content
         '&::before': {
             content: '""',
@@ -133,7 +147,6 @@ const useStyles = makeStyles(() => ({
             width: 1,
             height: '100%',
             background: '#e3e3e3',
-            // transform: 'scaleX(0.5)',
             transformOrigin: 'right',
             willChange: 'transform',
             pointerEvents: 'none',
@@ -145,9 +158,19 @@ const useStyles = makeStyles(() => ({
         maxWidth: 180,
     },
     colWidth2: {
-        width: 300,
-        minWidth: 300,
-        maxWidth: 300,
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
+    },
+    colWidth3: {
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
+    },
+    colWidth4: {
+        width: 100,
+        minWidth: 100,
+        maxWidth: 100,
     },
     headerSticky: {
         position: 'sticky',
@@ -269,8 +292,8 @@ export default function GoalTableView(props) {
     // Tính toán có nên expand table width hay không dựa trên số cột
     const shouldExpandTable = React.useMemo(() => {
         if (!showMonths) return true; // ✅ Khi collapse, expand để fill container
-        // Nếu số cột <= 4 (2 cố định + <= 2 cột tháng), expand table để fill container
-        return months.length <= 4;
+        // Nếu số cột < 4 (2 cố định + <= 2 cột tháng), expand table để fill container
+        return months.length < 4;
     }, [showMonths, months.length]);
     
     // Transform objectiveData sang format view cần
@@ -321,6 +344,10 @@ export default function GoalTableView(props) {
         const transformYearGoals = (task) => {
             const yearGoals = groupedByType[task.id] || [];
             return yearGoals.map(yearObj => {
+                // Debug: Log để kiểm tra dữ liệu
+                if (!yearObj.expect_result && !yearObj.ratio) {
+                    console.log('Missing expect_result/ratio for:', yearObj.name, yearObj);
+                }
                 // Transform month data
                 const monthsData = {};
                 (yearObj.detail_data || []).forEach(monthPeriod => {
@@ -335,11 +362,13 @@ export default function GoalTableView(props) {
                     }));
                 });
                 
-                // Mục tiêu năm: API trả về {code, name} riêng biệt
+                // Mục tiêu năm: API trả về {code, name, expect_result, ratio} riêng biệt
                 return {
                     title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
                     code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
                     tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
+                    expect_result: yearObj.expect_result || '', // Kết quả cần đạt được
+                    ratio: yearObj.ratio || '', // Trọng số
                     months: monthsData
                 };
             });
@@ -548,7 +577,10 @@ export default function GoalTableView(props) {
                                 CNNV
                             </TableCell>
                             <TableCell
-                                className={`${classes.headerCell} ${classes.colWidth2} goal-table-header-sticky-col-2`}
+                                className={`${classes.headerCell} ${classes.headerSticky}`}
+                                align='center'
+                                colSpan={3}
+                                style={{ left: 180, zIndex: 11, position: 'sticky' }}
                             >
                                 Mục tiêu năm
                             </TableCell>
@@ -604,26 +636,36 @@ export default function GoalTableView(props) {
                             ) : null}
                         </TableRow>
 
-                        {/* --- Hàng 2: Tháng 1 - 12 --- */}
-                        {showMonths ? (
-                            <TableRow>
-                                <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-3`}
-                                />
-                                <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-4`}
-                                />
-                                {months.map((m) => (
-                                    <TableCell 
-                                        key={m.number} 
-                                        className={`${classes.top50} ${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
-                                        style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
-                                    >
-                                        {m.label}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ) : null}
+                        {/* --- Hàng 2: 3 cột con của Mục tiêu năm + Tháng 1 - 12 --- */}
+                        <TableRow>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-3`}
+                            />
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth2} goal-table-header-sticky-col-4`}
+                            >
+                                Mục tiêu
+                            </TableCell>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth3} goal-table-header-sticky-col-5`}
+                            >
+                                Kết quả cần đạt được
+                            </TableCell>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth4} goal-table-header-sticky-col-6`}
+                            >
+                                Trọng số
+                            </TableCell>
+                            {showMonths && months.map((m) => (
+                                <TableCell 
+                                    key={m.number} 
+                                    className={`${classes.top50} ${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                    style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
+                                >
+                                    {m.label}
+                                </TableCell>
+                            ))}
+                        </TableRow>
                     </TableHead>
 
                     <TableBody>
@@ -631,7 +673,7 @@ export default function GoalTableView(props) {
                             // LUÔN hiển thị tất cả tasks, kể cả khi không có year goals
                             const goals = Array.isArray(row.yearGoal) && row.yearGoal.length > 0
                                 ? row.yearGoal
-                                : [{ title: '', code: '', months: {} }];
+                                : [{ title: '', code: '', expect_result: '', ratio: '', months: {} }];
                             
                             // Tính rowSpan cho CNNV (tổng số mục tiêu năm)
                             const cnnvRowSpan = goals.length;
@@ -704,14 +746,15 @@ export default function GoalTableView(props) {
                                             </TableCell>
                                         ) : null}
 
-                                        {/* Mục tiêu năm - mỗi mục tiêu năm = 1 row */}
+                                        {/* Mục tiêu năm - chia thành 3 cột */}
+                                        {/* Cột 1: Mục tiêu (name) */}
                                         <TableCell
                                             className={showMonths ? 'goal-table-sticky-col-2' : ''}
                                             style={{
                                                 fontFamily: 'Inter',
-                                                width: showMonths ? '300px' : '50%',
-                                                minWidth: showMonths ? '300px' : '50%',
-                                                maxWidth: showMonths ? '300px' : '50%',
+                                                width: showMonths ? '200px' : 'auto',
+                                                minWidth: showMonths ? '200px' : 'auto',
+                                                maxWidth: showMonths ? '200px' : 'none',
                                                 borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
                                                 borderRight: '1px solid #e3e3e3',
                                                 verticalAlign: 'top',
@@ -746,6 +789,75 @@ export default function GoalTableView(props) {
                                                     </Typography>
                                                 </Box>
                                             ) : null}
+                                        </TableCell>
+
+                                        {/* Cột 2: Kết quả cần đạt được (expect_result) */}
+                                        <TableCell
+                                            className={showMonths ? 'goal-table-sticky-col-3' : ''}
+                                            style={{
+                                                fontFamily: 'Inter',
+                                                width: showMonths ? '200px' : 'auto',
+                                                minWidth: showMonths ? '200px' : 'auto',
+                                                maxWidth: showMonths ? '200px' : 'none',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
+                                                borderRight: '1px solid #e3e3e3',
+                                                verticalAlign: 'top',
+                                                padding: '12px',
+                                                fontSize: '14px',
+                                                fontWeight: 400,
+                                                color: '#000000',
+                                                lineHeight: '150%',
+                                            }}
+                                        >
+                                            {goal.expect_result ? (
+                                                <Typography 
+                                                    variant='body2'
+                                                    style={{
+                                                        fontFamily: 'Inter',
+                                                        fontSize: '14px',
+                                                        fontWeight: 400,
+                                                        color: '#000000',
+                                                        lineHeight: '150%',
+                                                        letterSpacing: '0px',
+                                                    }}
+                                                >
+                                                    {goal.expect_result}
+                                                </Typography>
+                                            ) : null}
+                                        </TableCell>
+
+                                        {/* Cột 3: Trọng số (ratio) */}
+                                        <TableCell
+                                            className={showMonths ? 'goal-table-sticky-col-4' : ''}
+                                            style={{
+                                                fontFamily: 'Inter',
+                                                width: showMonths ? '100px' : 'auto',
+                                                minWidth: showMonths ? '100px' : 'auto',
+                                                maxWidth: showMonths ? '100px' : 'none',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
+                                                borderRight: '1px solid #e3e3e3',
+                                                verticalAlign: 'top',
+                                                padding: '12px',
+                                                fontSize: '14px',
+                                                fontWeight: 400,
+                                                color: '#000000',
+                                                lineHeight: '150%',
+                                                textAlign: 'center',
+                                            }}
+                                        >
+                                            <Typography 
+                                                variant='body2'
+                                                style={{
+                                                    fontFamily: 'Inter',
+                                                    fontSize: '14px',
+                                                    fontWeight: 400,
+                                                    color: '#000000',
+                                                    lineHeight: '150%',
+                                                    letterSpacing: '0px',
+                                                }}
+                                            >
+                                                {goal.ratio || 0}%
+                                            </Typography>
                                         </TableCell>
 
                                         {/* Các tháng - tất cả các tháng hiển thị trên cùng 1 row */}

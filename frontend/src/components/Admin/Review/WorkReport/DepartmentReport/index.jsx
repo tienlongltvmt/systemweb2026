@@ -432,11 +432,12 @@ export default function DepartmentReport() {
         let isNewVersion = location.state?.isNewVersion;
         let reportId = location.state?.reportId;
 
-        // Kiểm tra URL query params để lấy reportId khi refresh (F5)
+        // Kiểm tra URL query params để lấy reportId khi refresh (F5) hoặc sau history.replace
         const urlParams = new URLSearchParams(window.location.search);
         const reportIdFromUrl = urlParams.get('reportId');
         
-        if (reportIdFromUrl && !reportId) {
+        // Nếu có reportId trong URL, ưu tiên dùng nó và set isFromDetail = true
+        if (reportIdFromUrl) {
             reportId = reportIdFromUrl;
             isFromDetail = true;
         }
@@ -473,7 +474,7 @@ export default function DepartmentReport() {
             dispatch(settingCommonAction.clearBreadcrumb());
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [location.search]);
 
     const processReportData = (stateData, isFromEdit, isFromDetail, isNewVersion) => {
         // Giữ lại sourceRowData nếu có từ location.state
@@ -1461,7 +1462,8 @@ export default function DepartmentReport() {
             },
         });
     };
-
+    console.log('location.state?.isFromDetail', location.state?.isFromDetail);
+    console.log('reportState', reportState);
     return (
         <MainLayout showFooter={false}>
             <LoadingHelper openDialog={loading} />
