@@ -164,7 +164,24 @@ const KPITable = ({
             <Box key={item.id} className='kpi-row' style={{ ...(minWidth ? { minWidth } : { width: '100%', minWidth: 0 }) }}>
                 {cells.map((value, idx) => {
                     const column = baseColumns[idx];
+                    console.log(column, 'column');
                     const isBoldColumn = ['system', 'actual', 'completion'].includes(column.key);
+                    console.log(item, 'item');
+                    // Ẩn cột "Giá trị" (value) và "ĐVT" (unit) nếu kpiType là qualitative
+                    if ((column.key === 'value' || column.key === 'unit') && item.kpiType === 'qualitative') {
+                        return (
+                            <Box
+                                key={column.key}
+                                style={{
+                                    width: column.width,
+                                    flex: column.flex,
+                                    minWidth: column.minWidth,
+                                    maxWidth: column.maxWidth,
+                                }}
+                            />
+                        );
+                    }
+                    
                     return (
                         <Box
                             key={column.key}

@@ -59,6 +59,7 @@ const transformKPIData = (apiData) => {
             return {
                 id: kpi.kpi_id.id,
                 kpiName: kpi.kpi_id.name || '',
+                kpiType: kpi.kpi_id.kpi_type || '',
                 weight: kpi.assign_ratio,
                 targetValue: kpi.target_amount,
                 value: kpi.assign_amount,
