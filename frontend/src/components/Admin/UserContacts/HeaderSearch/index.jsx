@@ -404,9 +404,18 @@ const HeaderSearch = (props) => {
                 <Box display="flex">
                     <ButtonIcon
                         buttonStyles={{ marginRight: 8 }}
-                        iconSvg={showFilter ? icons.closeIcon3 : icons.iconFilter}
+                        iconSvg={showFilter ? icons.closeIconBlack : icons.searchIcon2}
                         titleTooltip={showFilter ? 'Đóng bộ lọc' : 'Bộ lọc'}
                         onClick={toggleFilter}
+                        boxIconStyles={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: 40,
+                            height: 40,
+                            borderRadius: '50%',
+                            background: '#f6f6f6'
+                        }}
                     />
                 </Box>
             </Box>

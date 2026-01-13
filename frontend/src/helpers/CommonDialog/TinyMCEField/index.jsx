@@ -6,117 +6,43 @@ import SunEditor from 'suneditor-react';
 import './suneditor.min.css';
 import clsx from 'clsx';
 import useStyles from './styles';
-import DOMPurify from 'dompurify';
 
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap';
 const INTER_FALLBACK = 'Inter, Arial, sans-serif';
 const DEFAULT_SIZE = '14px';
 
-const cleanHtmlContent = (html) => {
+const decodeHtmlEntities = (html) => {
+    if (!html) return '';
+    const map = {
+        '&quot;': '"',
+        '&#39;': "'",
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&'
+    };
+    return String(html).replace(/&quot;|&#39;|&lt;|&gt;|&amp;/g, m => map[m]);
+};
+
+const cleanContent = (html) => {
     if (!html) return '';
     
-    // Helper: Sanitize style content to prevent XSS attacks
-    const sanitizeStyle = (styleContent) => {
-        if (!styleContent) return '';
-        
-        // Remove dangerous patterns that could execute JavaScript
-        return styleContent
-            .replace(/javascript\s*:/gi, '')           // Remove javascript:
-            .replace(/expression\s*\(/gi, '')          // Remove expression( (IE)
-            .replace(/behavior\s*:/gi, '')             // Remove behavior: (IE)
-            .replace(/vbscript\s*:/gi, '')             // Remove vbscript:
-            .replace(/-moz-binding\s*:/gi, '')         // Remove -moz-binding:
-            .replace(/import\s+/gi, '')                // Remove @import
-            .replace(/@import/gi, '');                 // Remove @import
-    };
+    const decoded = decodeHtmlEntities(html);
     
-    // Tạm thời lưu lại các style attributes trước khi sanitize
-    const styleMatches = [];
-    let styleIndex = 0;
-    const htmlWithPlaceholders = html.replace(/style="([^"]*)"/gi, (match, styleContent) => {
-        const placeholder = `__STYLE_PLACEHOLDER_${styleIndex}__`;
-        // Sanitize style content before storing to prevent XSS
-        styleMatches[styleIndex] = sanitizeStyle(styleContent);
-        styleIndex++;
-        return `style="${placeholder}"`;
+    // Remove excessive styles from img tags
+    let cleaned = decoded.replace(/<img([^>]*?)style="[^"]*"([^>]*?)>/gi, (match, before, after) => {
+        return `<img${before}${after}>`;
     });
     
-    let cleanHtml = DOMPurify.sanitize(htmlWithPlaceholders, {
-        ALLOWED_TAGS: [
-            'p',
-            'em',
-            'h1',
-            'h2',
-            'h3',
-            'h4',
-            'h5',
-            'br',
-            'b',
-            'strong',
-            'i',
-            'u',
-            'a',
-            'img',
-            'ul',
-            'ol',
-            'li',
-            'span',
-            'table',
-            'tbody',
-            'tr',
-            'td'
-        ],
-        ALLOWED_ATTR: {
-            a: ['href', 'target', 'rel'],
-            img: ['src', 'alt', 'width', 'height', 'style'],
-            '*': ['style']
-        },
-        ALLOWED_STYLES: {
-            '*': {
-                'font-family': true,
-                'font-size': true,
-                'font-weight': true,
-                'font-style': true,
-                'color': true,
-                'background-color': true,
-                'text-align': true,
-                'line-height': true,
-                'text-decoration': true,
-                'max-width': true,
-                'height': true,
-                'width': true
-            }
-        },
-        KEEP_CONTENT: true,
-        RETURN_TRUSTED_TYPE: false,
-        FORBID_ATTR: [],
-        // Cho phép style với bất kỳ giá trị nào
-        ADD_ATTR: ['style'],
-    });
-    
-    // Khôi phục lại style attributes từ placeholder
-    cleanHtml = cleanHtml.replace(/style="__STYLE_PLACEHOLDER_(\d+)__"/gi, (match, index) => {
-        const styleContent = styleMatches[parseInt(index)];
-        if (styleContent) {
-            return `style="${styleContent}"`;
-        }
-        return '';
-    });
-
-    cleanHtml = cleanHtml
-        .replace(/contenteditable="false"/gi, '')
-        .replace(/<figure[^>]*>/gi, '')
-        .replace(/<\/figure>/gi, '')
-        .replace(/<div[^>]*>/gi, '<p>')
-        .replace(/<\/div>/gi, '</p>');
-
-    cleanHtml = cleanHtml.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, (match, src) => {
+    // Add simple responsive style to img
+    cleaned = cleaned.replace(/<img([^>]*?)>/gi, (match, attrs) => {
+        const srcMatch = attrs.match(/src="([^"]*)"/);
+        const src = srcMatch ? srcMatch[1] : '';
         if (!src) return '';
-        return `<img src="${src}" style="max-width:100%; height:auto;" />`;
+        return `<img${attrs} style="max-width:100%; height:auto;" />`;
     });
-
-    return cleanHtml;
+    
+    return cleaned;
 };
 
 const RichTextEditor = React.memo((props) => {
@@ -178,43 +104,28 @@ const RichTextEditor = React.memo((props) => {
   // Hàm set content vào editor
   const setEditorContent = useCallback((content) => {
     const ed = editorRef.current?.editor;
-    if (!ed) {
-      return;
-    }
-
-    if (content === undefined || content === null || content === '') {
-      return;
-    }
+    if (!ed || !content) return;
 
     try {
-      // Sanitize content before setting to prevent XSS
-      // Note: cleanHtmlContent already includes style sanitization
-      const sanitizedContent = cleanHtmlContent(String(content));
-      
-      const core = ed.core;
-      if (core && core.getEditor) {
-        const editorElement = core.getEditor();
-        if (editorElement) {
-          // Content is now sanitized, safe to use innerHTML
-          editorElement.innerHTML = sanitizedContent;
-          const inputEvent = new Event('input', { bubbles: true });
-          editorElement.dispatchEvent(inputEvent);
-        } else {
-          ed.setContents(sanitizedContent, true);
+        const cleanedContent = cleanContent(String(content));
+        
+        if (ed.setContents) {
+            ed.setContents(cleanedContent);
+        } else if (ed.core?.getEditor) {
+            const editorElement = ed.core.getEditor();
+            if (editorElement) {
+                editorElement.innerHTML = cleanedContent;
+            }
         }
-      } else {
-        ed.setContents(sanitizedContent, true);
-      }
     } catch (error) {
-      console.error('❌ Editor setContent error:', error);
+        console.error('Editor setContent error:', error);
     }
   }, []);
 
-  // set defaultValue vào editor
   useEffect(() => {
     const ed = editorRef.current?.editor;
     if (ed && defaultValue !== undefined && !isFocusedRef.current) {
-      setEditorContent(defaultValue);
+        setEditorContent(defaultValue);
     }
   }, [defaultValue, setEditorContent]);
 
@@ -281,54 +192,47 @@ const RichTextEditor = React.memo((props) => {
     }
 
     if (event.key === 'Enter') {
-      event.preventDefault();
-      
-      try {
-        const editor = editorRef.current?.editor;
-        if (editor) {
-          if (editor.insertHTML) {
-            // Insert br và một ký tự tạm để cursor có vị trí đứng
-            editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
-            
-            // Di chuyển cursor đến vị trí placeholder
-            const cursorTimeoutId = setTimeout(() => {
-              const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
-              if (placeholder) {
-                const range = document.createRange();
-                const sel = window.getSelection();
-                
-                range.setStartAfter(placeholder);
-                range.collapse(true);
-                
-                sel.removeAllRanges();
-                sel.addRange(range);
-                
-                // Xóa placeholder sau khi đã set cursor
-                placeholder.remove();
-              }
-              
-              // Đảm bảo editor vẫn được focus
-              if (editor.focus) {
-                editor.focus();
-              }
-            }, 0);
-            
-            // Note: This timeout cannot be easily cleaned up in onKeyDown
-            // but it's very short (0ms) and executes immediately after current event loop
-            
-            return false;
-          } else if (editor.insertText) {
-            editor.insertText('\n');
-            return false;
-          } else {
+        event.preventDefault();
+
+        try {
+            const editor = editorRef.current?.editor;
+            if (editor) {
+                if (editor.insertHTML) {
+                    editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
+
+                    setTimeout(() => {
+                        const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
+                        if (placeholder) {
+                            const range = document.createRange();
+                            const sel = window.getSelection();
+
+                            range.setStartAfter(placeholder);
+                            range.collapse(true);
+
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+
+                            placeholder.remove();
+                        }
+
+                        if (editor.focus) {
+                            editor.focus();
+                        }
+                    }, 0);
+
+                    return false;
+                } else if (editor.insertText) {
+                    editor.insertText('\n');
+                    return false;
+                } else {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        } catch (error) {
             return true;
-          }
-        } else {
-          return true;
         }
-      } catch (error) {
-        return true;
-      }
     }
     return true;
   }, []);
@@ -337,7 +241,7 @@ const RichTextEditor = React.memo((props) => {
     mode: 'classic',
     tagsBlacklist: 'script|style',
     attributesWhitelist: {
-        img: 'src|alt|style|width|height',
+        img: 'src|alt|width|height|style',
         a: 'href|target|rel',
         '*': 'style',
     },
@@ -345,34 +249,32 @@ const RichTextEditor = React.memo((props) => {
     pasteTagsWhitelist: 'p,br,b,strong,i,u,ul,ol,li,a,img,span',
     keepFormat: true,
     pasteKeepAttributes: true,
-    // Tắt các tính năng tự động clean HTML
     autoFormat: false,
-    // Không tự động format lại HTML khi set content
     removeFormatTags: '',
     zIndex: 200000,
     charCounter: maxLength ? true : false,
     ...(maxLength ? { maxCharCount: maxLength } : {}),
     ...(autoHeight ? { minHeight: `${minHeight}px`, height: 'auto' } : {}),
     buttonList: [
-      [
-        'undo', 'redo', 'removeFormat',
-        'font', 'fontSize', 'formatBlock',
-        'bold', 'underline', 'italic', 'strike',
-        'fontColor','align', 'lineHeight', 'list', 'link', 'table',
-        ...(showImageUpdate === true ? ['image'] : []),
-        'codeView'
-      ]
+        [
+            'undo', 'redo', 'removeFormat',
+            'font', 'fontSize', 'formatBlock',
+            'bold', 'underline', 'italic', 'strike',
+            'fontColor','align', 'lineHeight', 'list', 'link', 'table',
+            ...(showImageUpdate === true ? ['image'] : []),
+            'codeView'
+        ]
     ],
     font: [
-      'Inter',
-      'Arial',
-      'Times New Roman',
+        'Inter',
+        'Arial',
+        'Times New Roman',
     ],
     fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
     lineHeights: [
-      { text: '1.0', value: 1.0 },
-      { text: '1.5', value: 1.5 },
-      { text: '2.0', value: 2.0 },
+        { text: '1.0', value: 1.0 },
+        { text: '1.5', value: 1.5 },
+        { text: '2.0', value: 2.0 },
     ],
     defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; line-height:1.5;`,
     defaultTag: 'div',
@@ -381,20 +283,20 @@ const RichTextEditor = React.memo((props) => {
     ...initMCE,
   }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
 
-    const handlePaste = (event) => {
-        event.preventDefault();
+  const handlePaste = (event) => {
+    event.preventDefault();
 
-        const html = event.clipboardData.getData('text/html') || '';
-        const text = event.clipboardData.getData('text/plain') || '';
-        const cleanHtml = cleanHtmlContent(html || text);
+    const html = event.clipboardData.getData('text/html') || '';
+    const text = event.clipboardData.getData('text/plain') || '';
+    const cleanHtml = cleanContent(html || text);
 
-        const editor = editorRef.current?.editor;
-        if (editor) {
-            editor.insertHTML(cleanHtml);
-        }
-    };
+    const editor = editorRef.current?.editor;
+    if (editor) {
+        editor.insertHTML(cleanHtml);
+    }
+  };
 
-    return (
+  return (
     <Box
       className={clsx(classes.formContainer, {
         [classes.editorShellError]: isError,
@@ -438,14 +340,10 @@ const RichTextEditor = React.memo((props) => {
             enableToolbar={!disabled}
             setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
             onLoad={() => {
-              // Set content sau khi editor ready
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
-                const timeoutId = setTimeout(() => {
+                setTimeout(() => {
                   setEditorContent(defaultValue);
                 }, 100);
-                
-                // Cleanup timeout on unmount to prevent memory leaks
-                return () => clearTimeout(timeoutId);
               }
             }}
             onImageUploadBefore={onImageUploadBefore}

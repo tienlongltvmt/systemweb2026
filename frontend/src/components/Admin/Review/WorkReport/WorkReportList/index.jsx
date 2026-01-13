@@ -661,6 +661,7 @@ export default function WorkReportList() {
                                 report_period_id: reportPeriodObj || { id: targetReportPeriodId, description: reportPeriodDesc },
                                 monthly_period_id: monthlyPeriodObj || { description: monthlyPeriodDesc },
                                 yearly_period_id: yearlyPeriodObj || { description: yearlyPeriodDesc },
+                                department_name: row?.department_id.name,
                             }
                         };
 

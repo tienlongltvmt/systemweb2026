@@ -683,13 +683,14 @@ const CreateWorkFlowComponent = (props) => {
     const styleCustom = {
         button: {
             background: '#005FAF',
-            width: '131px',
-            height: '36px',
-            fontSize: '16px',
-            borderRadius: '10px',
+            borderRadius: 10,
+            width: 131,
+            height: 36
         },
         title: {
             color: '#ffffff',
+            fontSize: '14px',
+            fontWeight: 500,
         },
     };
     const styleCustomOutline = {

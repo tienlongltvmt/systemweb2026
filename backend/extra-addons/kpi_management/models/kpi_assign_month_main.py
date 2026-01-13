@@ -133,18 +133,23 @@ class KPIAssignMonthMain(models.Model):
                     # Use group_by_assign_items for consistency with get_detail
                     # Pass empty items recordset since no assigns exist yet
                     objectives_data = self.group_by_assign_items(
-                        items=self.env['kpi.assign.month.item'],
-                        objective_year_items=department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
+                        items=self.env['kpi.assign.month.item'],  # Empty recordset vì chưa có assign
+                        objective_year_items=department_plan.item_ids.mapped('objective_year_item_id'),
                         monthly_period_id=monthly_period_id,
-                        objective_month_items=department_plan.kpi_objective_month_main_id.item_ids.ids,
-                        show_all_objectives=True
+                        objective_month_items=department_plan.item_ids.mapped('objective_month_item_id').ids
                     )
             else:  # 3.1
                 active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, objective_month_main_id = self.get_lastest_child_assigns(child_departments, monthly_period_id)
                 if active_assign_count != len(child_departments):  # 3.1.1
                     case_type = 'error'
                 else:  # 3.1.2
-                    objectives_data = self.group_by_assign_items(child_department_assign_items, objective_year_item_list, monthly_period_id, objective_month_main_ids)
+                    # Don't pass objective_month_main_ids to get ALL month items from objective main
+                    # not just those that exist in child department assigns
+                    objectives_data = self.group_by_assign_items(
+                        child_department_assign_items, 
+                        objective_year_item_list, 
+                        monthly_period_id
+                    )
             data = {
                 'case': case,
                 'case_type': case_type,
@@ -355,7 +360,8 @@ class KPIAssignMonthMain(models.Model):
             }
             for objective_month_item in objective_year_item.objective_month_item_ids:
                 # Chỉ filter khi show_all_objectives=False (để maintain backward compatibility)
-                if not show_all_objectives and objective_month_items and objective_month_item.id not in objective_month_items:
+                # if not show_all_objectives and objective_month_items and objective_month_item.id not in objective_month_items:
+                if objective_month_items and objective_month_item.id not in objective_month_items:
                     continue
                 if objective_month_item.kpi_objective_year_month_main_id.monthly_period_id.id == monthly_period_id:
                     objective_month_item_val = {
@@ -500,7 +506,8 @@ class KPIAssignMonthMain(models.Model):
 
     def get_detail(self):
         data = self.get_assign_data()
-        data['items'] = self.group_by_assign_items(items=self.item_ids, show_all_objectives=True)
+        # data['items'] = self.group_by_assign_items(items=self.item_ids, show_all_objectives=True)
+        data['items'] = self.group_by_assign_items(items=self.item_ids)
         child_department_assign_summary = {}
         if self.department_id.child_ids:
             active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id = self.get_lastest_child_assigns(

@@ -6,6 +6,7 @@ import Tab from '@material-ui/core/Tab';
 const StyledTabs = withStyles({
     root: {
         minHeight: 'unset',
+        overflow: 'unset',
     },
     indicator: {
         display: 'none',
@@ -17,6 +18,9 @@ const StyledTabs = withStyles({
             padding: 0,
             margin: 0,
         },
+    },
+    scroller: {
+        overflow: 'unset !important',
     },
 })(Tabs);
 
@@ -64,8 +68,6 @@ export default function CustomizedTabs({ valueTab = 0, setValueTab, tabs = [] })
         <StyledTabs
             value={valueTab}
             onChange={handleChangeTab}
-            variant="scrollable"
-            scrollButtons="auto"
         >
             {tabs.map((tab, index) => (
                 <StyledTab key={index} label={tab.label} />
