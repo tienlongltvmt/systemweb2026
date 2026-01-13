@@ -298,9 +298,9 @@ const KPITable = ({
                                 flex: 1,
                                 minWidth: 0
                             }}
-                            title={dept.name}
+                            title={dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         >
-                            {dept.name}
+                            {dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         </Typography>
                     </Box>
                     <Box className='department-stats'>

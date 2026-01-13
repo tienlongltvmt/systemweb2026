@@ -210,6 +210,7 @@ export default function PerformanceList() {
         const monthly_period_id = row.monthly_period_id?.id;
         const monthly_period_code = row.monthly_period_id?.code;
         const yearly_period_id = row.yearly_period_id?.id;
+        const yearly_period_year = row.yearly_period_id?.year;
         const yearly_period_year_description = row.yearly_period_id?.description;
         const monthly_period_description = row.monthly_period_id?.description;
 
@@ -487,7 +488,7 @@ export default function PerformanceList() {
         const yearPeriod = data.yearly_period_year; // năm
         // const reportPeriod = data.report_period_name; // kỳ báo cáo
 
-        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitCode} - ${unitName} kỳ ${planPeriod}/${yearPeriod}`;
+        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của [${unitCode}] - ${unitName} kỳ ${planPeriod}/${yearPeriod}`;
         setMessageCase2(message);
         setOpenConfirmCase2();
         // TODO: Navigate to create/edit page with params
