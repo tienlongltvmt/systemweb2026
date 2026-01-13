@@ -1019,7 +1019,11 @@ export default function PersonalReport() {
         if (location.state?.isFromCreateNewPeriod) {
             // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            employeeName = sourceData?.employee_name || '';
+            const departmentName = sourceData?.department_name || '';
+            const reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            const monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            const yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
+            employeeName = `${sourceData?.employee_name || ''}-${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
         } else {
             const form = reportData?.formData;
             // const detail = reportData?.detailData;
@@ -1338,9 +1342,9 @@ export default function PersonalReport() {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
             departmentName = sourceData?.department_name || '';
-            reportPeriodDesc = sourceData?.report_period_description || '';
-            monthlyPeriodDesc = sourceData?.monthly_period_description || '';
-            yearlyPeriodDesc = sourceData?.yearly_period_description || '';
+            reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
         } else {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
@@ -1358,7 +1362,7 @@ export default function PersonalReport() {
                 // Ưu tiên lấy description, nếu không có thì lấy name
                 reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_description || '';
                 monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
-                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_year || '';
+                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_description || '';
             }
         }
         
