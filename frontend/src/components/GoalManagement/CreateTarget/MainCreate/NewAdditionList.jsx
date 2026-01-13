@@ -39,6 +39,7 @@ export default function NewAdditionList(props) {
         handleEditYearObjectiveInState,
         handleAddMonthObjectiveToState,
         targetMonthList = [],
+        targetYearly,
     } = props;
 
     const schema = Yup.object().shape({
@@ -98,8 +99,11 @@ export default function NewAdditionList(props) {
                 ...year
             }));
         
-        if (isEditMode && objectiveDataFormatted.length === 0) {
-            // EDIT mode VÀ objectiveData rỗng (search không có kết quả HOẶC chưa có data)
+        // Kiểm tra xem có đang search không (targetYearly có giá trị)
+        const isSearching = targetYearly && targetYearly.trim() !== '';
+        
+        if (isEditMode && objectiveDataFormatted.length === 0 && !isSearching) {
+            // EDIT mode VÀ objectiveData rỗng VÀ KHÔNG đang search
             // → Fallback: Dùng childData từ API
             data = childData
                 .filter(item => !selectedTarget?.id || (item.type_id?.id || item.type_id) === selectedTarget.id)
@@ -113,8 +117,9 @@ export default function NewAdditionList(props) {
             source = 'childData (fallback)';
         } else {
             // Dùng objectiveData (ưu tiên, đã filter theo search)
+            // Nếu đang search và không có kết quả, data sẽ là mảng rỗng []
             data = objectiveDataFormatted;
-            source = 'objectiveData';
+            source = isSearching ? 'objectiveData (filtered)' : 'objectiveData';
         }
         
         console.log('[NewAdditionList] displayData computed:', {
@@ -129,7 +134,7 @@ export default function NewAdditionList(props) {
         });
         
         return data;
-    }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId]);
+        }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly]);
 
     const year_props = detailData?.year || '2025';
     
