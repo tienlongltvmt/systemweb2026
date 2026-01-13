@@ -16,8 +16,8 @@ const validate = Yup.object().shape({
     .when('isNotRequireAvatar', {
         is: false,
         then: Yup.string()
-        .typeError('Vui lòng chọn avatar')
-        .required('Vui lòng chọn avatar')
+        .typeError('Vui lòng chọn hình ảnh')
+        .required('Vui lòng chọn hình ảnh')
     }),
     video_link: Yup.string()
         .when('video_news', {
