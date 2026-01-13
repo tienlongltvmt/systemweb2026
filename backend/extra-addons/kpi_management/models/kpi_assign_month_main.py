@@ -390,6 +390,11 @@ class KPIAssignMonthMain(models.Model):
                                     'id': assign_item.create_uid.id,
                                     'name': assign_item.create_uid.name,
                                 },
+                                'item_department_id': {
+                                    'id': assign_item.kpi_assign_id.department_id.id or 0,
+                                    'name': assign_item.kpi_assign_id.department_id.name or '',
+                                    'code': assign_item.kpi_assign_id.department_id.code or '',
+                                },
                                 'assign_ratio': assign_item.assign_ratio,
                                 'assign_amount': assign_item.assign_amount,
                                 'amount': assign_item.amount,
