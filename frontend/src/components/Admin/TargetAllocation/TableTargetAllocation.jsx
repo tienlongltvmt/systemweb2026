@@ -563,6 +563,7 @@ const TableTargetAllocation = forwardRef(
                 rowData.targetValue = targetValue;
                 // Lưu kpi_type để xác định logic warning
                 rowData.kpiType = item?.kpi_id?.kpi_type;
+                rowData.amount = item?.kpi_id?.amount;
 
                 rows.push(rowData);
             });

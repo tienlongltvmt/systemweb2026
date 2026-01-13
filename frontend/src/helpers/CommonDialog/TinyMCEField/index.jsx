@@ -210,11 +210,15 @@ const RichTextEditor = React.memo((props) => {
     }
   }, []);
 
+  // Track if editor has been initialized
+  const isInitializedRef = useRef(false);
+
   // set defaultValue vào editor
   useEffect(() => {
     const ed = editorRef.current?.editor;
-    if (ed && defaultValue !== undefined && !isFocusedRef.current) {
+    if (ed && defaultValue !== undefined && !isFocusedRef.current && !isInitializedRef.current) {
       setEditorContent(defaultValue);
+      isInitializedRef.current = true;
     }
   }, [defaultValue, setEditorContent]);
 
@@ -358,7 +362,7 @@ const RichTextEditor = React.memo((props) => {
         'undo', 'redo', 'removeFormat',
         'font', 'fontSize', 'formatBlock',
         'bold', 'underline', 'italic', 'strike',
-        'fontColor','align', 'lineHeight', 'list', 'link',
+        'fontColor','align', 'lineHeight', 'list', 'link', 'table',
         ...(showImageUpdate === true ? ['image'] : []),
         'codeView'
       ]
@@ -438,14 +442,12 @@ const RichTextEditor = React.memo((props) => {
             enableToolbar={!disabled}
             setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
             onLoad={() => {
-              // Set content sau khi editor ready
-              if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
-                const timeoutId = setTimeout(() => {
+              // Set content sau khi editor ready - chỉ chạy 1 lần
+              if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current && !isInitializedRef.current) {
+                setTimeout(() => {
                   setEditorContent(defaultValue);
+                  isInitializedRef.current = true;
                 }, 100);
-                
-                // Cleanup timeout on unmount to prevent memory leaks
-                return () => clearTimeout(timeoutId);
               }
             }}
             onImageUploadBefore={onImageUploadBefore}

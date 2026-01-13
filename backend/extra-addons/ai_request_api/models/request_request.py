@@ -198,7 +198,7 @@ class RequestRequest(models.Model):
         return common_domain
 
     def _add_public_rule(self, request_domain):
-        domain = [('public', '=', True), ('active_to_noti', '=', True)]
+        domain = [('active_to_noti', '=', True), '|', ('public', '=', True), ('user_id', '=', False)]
 
         user = self.env.user
         department_ids = [user.current_department_id.id]
@@ -1540,6 +1540,7 @@ class RequestRequest(models.Model):
             'request_active': request_active,
             'is_private': rec.is_private,
             'is_priority': is_priority,
+            'workflow_step': rec.tag_id.step or '',
             'assign_department': {
                 'id': rec.assign_department.id or 0,
                 'name': rec.assign_department.name or '',
