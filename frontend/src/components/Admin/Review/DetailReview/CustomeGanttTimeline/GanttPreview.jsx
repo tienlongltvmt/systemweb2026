@@ -228,7 +228,16 @@ const GanttPreview = ({
 }) => {
     // Transform treeData sang format Gantt
     const tree = useMemo(() => {
-        return transformToGanttFormat(treeData, planPeriod, expandedState || {});
+        const result = transformToGanttFormat(treeData, planPeriod, expandedState || {});
+        console.log('GanttPreview - expandedState:', expandedState);
+        console.log('GanttPreview - tree nodes:', result.map(n => ({
+            id: n.id,
+            title: n.title,
+            isExpanded: n.isExpanded,
+            childrenCount: n.children?.length || 0,
+            children: n.children?.map(c => ({ id: c.id, title: c.title, isExpanded: c.isExpanded })) || []
+        })));
+        return result;
     }, [treeData, planPeriod, expandedState]);
     
     const [searchTerm, setSearchTerm] = useState('');
