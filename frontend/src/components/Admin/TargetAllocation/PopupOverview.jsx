@@ -176,12 +176,17 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') cellClass += ' kpi-name';
                                 if (col.key === 'total') cellClass += ' total-value';
                                 if (col.key !== 'kpiName') cellClass += ' text-center';
+                                
+                                // Tính giá trị để check warning
+                                const hasNonManager = hasNonManagerEmployee();
+                                const totalForWarning = !hasNonManager ? calcTotalManager(row) : row.total;
+                                
                                 // Kiểm tra warning cho cột "Tổng giá trị" (chỉ cho KPI rows, không phải special rows)
                                 const showWarning = col.key === 'total' && 
                                     row.targetValue && 
                                     row.id && 
                                     row.id.startsWith('kpi_') &&
-                                    shouldShowWarning(row.amount, row.total, row.kpiType);
+                                    shouldShowWarning(row.amount, totalForWarning, row.kpiType);
 
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
@@ -194,11 +199,11 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     gap: '6px',
                                                     cursor: 'pointer',
                                                 }}
-                                                title={getWarningMessage(row.amount, row.total, row.kpiType)}
+                                                title={getWarningMessage(row.amount, totalForWarning, row.kpiType)}
                                             >
                                                 <span>{displayValue}</span>
                                                 <Box
-                                                    title={getWarningMessage(row.amount, row.total, row.kpiType)}
+                                                    title={getWarningMessage(row.amount, totalForWarning, row.kpiType)}
                                                     style={{ 
                                                         transform: 'translateY(3px)',
                                                         cursor: 'pointer',
