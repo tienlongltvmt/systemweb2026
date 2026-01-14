@@ -6,101 +6,66 @@ import SunEditor from 'suneditor-react';
 import './suneditor.min.css';
 import clsx from 'clsx';
 import useStyles from './styles';
-import DOMPurify from 'dompurify';
 
 const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap';
 const INTER_FALLBACK = 'Inter, Arial, sans-serif';
 const DEFAULT_SIZE = '14px';
 
-const cleanHtmlContent = (html) => {
+const decodeHtmlEntities = (html) => {
+    if (!html) return '';
+    const map = {
+        '&quot;': '"',
+        '&#39;': "'",
+        '&lt;': '<',
+        '&gt;': '>',
+        '&amp;': '&'
+    };
+    return String(html).replace(/&quot;|&#39;|&lt;|&gt;|&amp;/g, m => map[m]);
+};
+
+const cleanContent = (html) => {
     if (!html) return '';
     
-    // Tạm thời lưu lại các style attributes trước khi sanitize
-    const styleMatches = [];
-    let styleIndex = 0;
-    const htmlWithPlaceholders = html.replace(/style="([^"]*)"/gi, (match, styleContent) => {
-        const placeholder = `__STYLE_PLACEHOLDER_${styleIndex}__`;
-        styleMatches[styleIndex] = styleContent;
-        styleIndex++;
-        return `style="${placeholder}"`;
-    });
-    
-    let cleanHtml = DOMPurify.sanitize(htmlWithPlaceholders, {
-        ALLOWED_TAGS: [
-            'p',
-            'em',
-            'h1',
-            'h2',
-            'h3',
-            'h4',
-            'h5',
-            'br',
-            'b',
-            'strong',
-            'i',
-            'u',
-            'a',
-            'img',
-            'ul',
-            'ol',
-            'li',
-            'span',
-            'table',
-            'tbody',
-            'tr',
-            'td'
-        ],
-        ALLOWED_ATTR: {
-            a: ['href', 'target', 'rel'],
-            img: ['src', 'alt', 'width', 'height', 'style'],
-            '*': ['style']
-        },
-        ALLOWED_STYLES: {
-            '*': {
-                'font-family': true,
-                'font-size': true,
-                'font-weight': true,
-                'font-style': true,
-                'color': true,
-                'background-color': true,
-                'text-align': true,
-                'line-height': true,
-                'text-decoration': true,
-                'max-width': true,
-                'height': true,
-                'width': true
+    try {
+        const decoded = decodeHtmlEntities(html);
+        
+        // Preserve more HTML structure - only clean dangerous/excessive styles
+        let cleaned = decoded;
+        
+        // Process img tags: preserve src and important attributes
+        cleaned = cleaned.replace(/<img([^>]*?)>/gi, (match, attrs) => {
+            // Check if img has src attribute
+            const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
+            if (!srcMatch) return match; // No src, keep original
+            
+            const src = srcMatch[1];
+            
+            // Extract other important attributes
+            const altMatch = attrs.match(/alt=["']([^"']*)["']/i);
+            const widthMatch = attrs.match(/(?:width=["']([^"']+)["']|width:\s*([^;"']+))/i);
+            const heightMatch = attrs.match(/(?:height=["']([^"']+)["']|height:\s*([^;"']+))/i);
+            
+            // Build new img tag with preserved attributes
+            let newAttrs = `src="${src}"`;
+            if (altMatch) newAttrs += ` alt="${altMatch[1]}"`;
+            
+            // Build style attribute
+            let styles = 'max-width:100%; height:auto;';
+            if (widthMatch) {
+                const w = widthMatch[1] || widthMatch[2];
+                styles = `max-width:${w}; height:auto;`;
             }
-        },
-        KEEP_CONTENT: true,
-        RETURN_TRUSTED_TYPE: false,
-        FORBID_ATTR: [],
-        // Cho phép style với bất kỳ giá trị nào
-        ADD_ATTR: ['style'],
-    });
-    
-    // Khôi phục lại style attributes từ placeholder
-    cleanHtml = cleanHtml.replace(/style="__STYLE_PLACEHOLDER_(\d+)__"/gi, (match, index) => {
-        const styleContent = styleMatches[parseInt(index)];
-        if (styleContent) {
-            return `style="${styleContent}"`;
-        }
-        return '';
-    });
-
-    cleanHtml = cleanHtml
-        .replace(/contenteditable="false"/gi, '')
-        .replace(/<figure[^>]*>/gi, '')
-        .replace(/<\/figure>/gi, '')
-        .replace(/<div[^>]*>/gi, '<p>')
-        .replace(/<\/div>/gi, '</p>');
-
-    cleanHtml = cleanHtml.replace(/<img[^>]*src="([^"]*)"[^>]*>/gi, (match, src) => {
-        if (!src) return '';
-        return `<img src="${src}" style="max-width:100%; height:auto;" />`;
-    });
-
-    return cleanHtml;
+            
+            return `<img ${newAttrs} style="${styles}">`;
+        });
+        
+        return cleaned;
+    } catch (error) {
+        console.error('Clean content error:', error);
+        // Return original content if cleaning fails
+        return html;
+    }
 };
 
 const RichTextEditor = React.memo((props) => {
@@ -120,6 +85,7 @@ const RichTextEditor = React.memo((props) => {
     require,
     requireSignal,
     disabled,
+    disableToolbarOnly = false,
     minHeight = 300,
     maxLength,
     placeholder,
@@ -162,39 +128,28 @@ const RichTextEditor = React.memo((props) => {
   // Hàm set content vào editor
   const setEditorContent = useCallback((content) => {
     const ed = editorRef.current?.editor;
-    if (!ed) {
-      return;
-    }
-
-    if (content === undefined || content === null || content === '') {
-      return;
-    }
+    if (!ed || !content) return;
 
     try {
-      // Set trực tiếp content mà không sanitize để giữ nguyên ảnh và các element
-      const core = ed.core;
-      if (core && core.getEditor) {
-        const editorElement = core.getEditor();
-        if (editorElement) {
-          editorElement.innerHTML = String(content);
-          const inputEvent = new Event('input', { bubbles: true });
-          editorElement.dispatchEvent(inputEvent);
-        } else {
-          ed.setContents(String(content), true);
+        const cleanedContent = cleanContent(String(content));
+        
+        if (ed.setContents) {
+            ed.setContents(cleanedContent);
+        } else if (ed.core?.getEditor) {
+            const editorElement = ed.core.getEditor();
+            if (editorElement) {
+                editorElement.innerHTML = cleanedContent;
+            }
         }
-      } else {
-        ed.setContents(String(content), true);
-      }
     } catch (error) {
-      console.error('❌ Editor setContent error:', error);
+        console.error('Editor setContent error:', error);
     }
   }, []);
 
-  // set defaultValue vào editor
   useEffect(() => {
     const ed = editorRef.current?.editor;
     if (ed && defaultValue !== undefined && !isFocusedRef.current) {
-      setEditorContent(defaultValue);
+        setEditorContent(defaultValue);
     }
   }, [defaultValue, setEditorContent]);
 
@@ -261,51 +216,47 @@ const RichTextEditor = React.memo((props) => {
     }
 
     if (event.key === 'Enter') {
-      event.preventDefault();
-      
-      try {
-        const editor = editorRef.current?.editor;
-        if (editor) {
-          if (editor.insertHTML) {
-            // Insert br và một ký tự tạm để cursor có vị trí đứng
-            editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
-            
-            // Di chuyển cursor đến vị trí placeholder
-            setTimeout(() => {
-              const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
-              if (placeholder) {
-                const range = document.createRange();
-                const sel = window.getSelection();
-                
-                range.setStartAfter(placeholder);
-                range.collapse(true);
-                
-                sel.removeAllRanges();
-                sel.addRange(range);
-                
-                // Xóa placeholder sau khi đã set cursor
-                placeholder.remove();
-              }
-              
-              // Đảm bảo editor vẫn được focus
-              if (editor.focus) {
-                editor.focus();
-              }
-            }, 0);
-            
-            return false;
-          } else if (editor.insertText) {
-            editor.insertText('\n');
-            return false;
-          } else {
+        event.preventDefault();
+
+        try {
+            const editor = editorRef.current?.editor;
+            if (editor) {
+                if (editor.insertHTML) {
+                    editor.insertHTML('<br><span id="cursor-placeholder">&nbsp;</span>');
+
+                    setTimeout(() => {
+                        const placeholder = editor.core?.getEditor?.()?.querySelector('#cursor-placeholder');
+                        if (placeholder) {
+                            const range = document.createRange();
+                            const sel = window.getSelection();
+
+                            range.setStartAfter(placeholder);
+                            range.collapse(true);
+
+                            sel.removeAllRanges();
+                            sel.addRange(range);
+
+                            placeholder.remove();
+                        }
+
+                        if (editor.focus) {
+                            editor.focus();
+                        }
+                    }, 0);
+
+                    return false;
+                } else if (editor.insertText) {
+                    editor.insertText('\n');
+                    return false;
+                } else {
+                    return true;
+                }
+            } else {
+                return true;
+            }
+        } catch (error) {
             return true;
-          }
-        } else {
-          return true;
         }
-      } catch (error) {
-        return true;
-      }
     }
     return true;
   }, []);
@@ -314,64 +265,107 @@ const RichTextEditor = React.memo((props) => {
     mode: 'classic',
     tagsBlacklist: 'script|style',
     attributesWhitelist: {
-        img: 'src|alt|style|width|height',
+        img: 'src|alt|width|height|style',
         a: 'href|target|rel',
-        '*': 'style',
+        '*': 'style|class',
+        table: 'border|cellpadding|cellspacing|style',
+        td: 'colspan|rowspan|style',
+        th: 'colspan|rowspan|style',
+        span: 'style',
+        div: 'style',
+        p: 'style',
     },
     cleanHTML: false,
-    pasteTagsWhitelist: 'p,br,b,strong,i,u,ul,ol,li,a,img,span',
+    pasteTagsWhitelist: 'p,br,b,strong,i,u,ul,ol,li,a,img,span,div,table,tbody,tr,td,th,thead',
     keepFormat: true,
     pasteKeepAttributes: true,
-    // Tắt các tính năng tự động clean HTML
     autoFormat: false,
-    // Không tự động format lại HTML khi set content
     removeFormatTags: '',
     zIndex: 200000,
     charCounter: maxLength ? true : false,
-    ...(maxLength ? { maxCharCount: maxLength } : {}),
+    // Only enforce character limit if specified, but don't truncate paste
+    ...(maxLength ? { 
+        maxCharCount: maxLength,
+        charCounterType: 'char',
+        charCounterLabel: 'Characters:',
+    } : {}),
     ...(autoHeight ? { minHeight: `${minHeight}px`, height: 'auto' } : {}),
     buttonList: [
-      [
-        'undo', 'redo', 'removeFormat',
-        'font', 'fontSize', 'formatBlock',
-        'bold', 'underline', 'italic', 'strike',
-        'fontColor','align', 'lineHeight', 'list', 'link',
-        ...(showImageUpdate === true ? ['image'] : []),
-        'codeView'
-      ]
+        [
+            'undo', 'redo', 'removeFormat',
+            'font', 'fontSize', 'formatBlock',
+            'bold', 'underline', 'italic', 'strike',
+            'fontColor','align', 'lineHeight', 'list', 'link', 'table',
+            ...(showImageUpdate === true ? ['image'] : []),
+            'codeView'
+        ]
     ],
     font: [
-      'Inter',
-      'Arial',
-      'Times New Roman',
+        'Inter',
+        'Arial',
+        'Times New Roman',
     ],
     fontSize: [8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36],
     lineHeights: [
-      { text: '1.0', value: 1.0 },
-      { text: '1.5', value: 1.5 },
-      { text: '2.0', value: 2.0 },
+        { text: '1.0', value: 1.0 },
+        { text: '1.5', value: 1.5 },
+        { text: '2.0', value: 2.0 },
     ],
     defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; line-height:1.5;`,
     defaultTag: 'div',
-    resizingBar: true,
-    enableToolbar: !disabled,
+    resizingBar: !disabled,
+    enableToolbar: true,
     ...initMCE,
-  }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
+  }), [maxLength, showImageUpdate, disabled, disableToolbarOnly, initMCE, minHeight, autoHeight]);
 
-    const handlePaste = (event) => {
+  const handlePaste = (event) => {
+    const html = event.clipboardData.getData('text/html') || '';
+    const text = event.clipboardData.getData('text/plain') || '';
+    
+    // Nếu không có gì để paste thì return
+    if (!html && !text) {
         event.preventDefault();
+        return;
+    }
 
-        const html = event.clipboardData.getData('text/html') || '';
-        const text = event.clipboardData.getData('text/plain') || '';
-        const cleanHtml = cleanHtmlContent(html || text);
+    const editor = editorRef.current?.editor;
+    if (!editor) return;
 
-        const editor = editorRef.current?.editor;
-        if (editor) {
-            editor.insertHTML(cleanHtml);
+    // Prevent default để tự xử lý paste
+    event.preventDefault();
+
+    try {
+        let contentToInsert = '';
+        
+        // Ưu tiên HTML nếu có
+        if (html) {
+            const cleanHtml = cleanContent(html);
+            contentToInsert = cleanHtml || html; // Nếu clean fail, dùng html gốc
+        } 
+        // Fallback sang plain text
+        else if (text) {
+            // Convert line breaks sang <br> cho plain text
+            contentToInsert = text.replace(/\r?\n/g, '<br>');
         }
-    };
 
-    return (
+        // Insert content vào editor
+        if (contentToInsert && editor.insertHTML) {
+            editor.insertHTML(contentToInsert);
+        }
+    } catch (error) {
+        console.error('Paste error:', error);
+        // Last resort: insert plain text
+        if (text && editor.insertHTML) {
+            try {
+                editor.insertHTML(text.replace(/\r?\n/g, '<br>'));
+            } catch (e) {
+                console.error('Fallback paste error:', e);
+            }
+        }
+    }
+  };
+
+  return (
     <Box
       className={clsx(classes.formContainer, {
         [classes.editorShellError]: isError,
@@ -394,7 +388,7 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ''} readOnly />
 
       <div style={{ position: 'relative', overflow: 'visible' }}>
-        <div className={classes.editorShell}>
+        <div className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''}`}>
           <SunEditor
             ref={editorRef}
             disable={disabled}
@@ -412,10 +406,9 @@ const RichTextEditor = React.memo((props) => {
               onFocus?.(e);
             }}
             onPaste={handlePaste}
-            enableToolbar={!disabled}
+            enableToolbar={true}
             setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
             onLoad={() => {
-              // Set content sau khi editor ready
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
                 setTimeout(() => {
                   setEditorContent(defaultValue);

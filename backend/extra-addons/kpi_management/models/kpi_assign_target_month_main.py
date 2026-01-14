@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from odoo.osv import expression
+import pytz
 
 
 class KPIAssignTargetMonthMain(models.Model):
@@ -104,6 +105,18 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
+
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
+    def validate_editable(self, monthly_period):
+        local_date = self.get_local_date()
+        if monthly_period and monthly_period.to_date and local_date > monthly_period.to_date:
+            raise ValidationError(f'Đã quá hạn giao chỉ tiêu cá nhân!')
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
@@ -267,6 +280,22 @@ class KPIAssignTargetMonthMain(models.Model):
                                                keyword)]])
         if user_id:
             domain = expression.AND([domain, [('user_id', '=', user_id)]])
+
+        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
+        # Những bản ghi này khi người tạo xem sẽ có state.code='draft'
+        domain = expression.AND([
+            domain,
+            ['|', ('status', '!=', 'started'),
+             '|', ('parent_id', '!=', False),
+             ('type', '!=', 'cms')]
+        ])
+
+        # Loại bỏ các công việc đã kết thúc
+        domain = expression.AND([
+            domain,
+            [('status', 'not in', ['closed', 'flag_cancel', 'cancelled', 'flag_reject', 'rejected'])]
+        ])
+
         request_records = self.env['request.request'].search(domain)
         parent_request_data_cache = {}
         request_records.mapped('user_id')
@@ -493,6 +522,13 @@ class KPIAssignTargetMonthMain(models.Model):
     def action_create(self, data, submit=False, upgrade=False):
         monthly_period_id = data.get('monthly_period_id', False)
         department_id = data.get('department_id', False)
+        
+        # Validate deadline
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period:
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        self.validate_editable(monthly_period)
+        
         action_case = self.check_create(department_id, monthly_period_id)
         if not upgrade and action_case.get('case', 0) != 3:
             raise ValidationError('Không thể tạo mới Bảng giao việc chi tiết!')
@@ -533,6 +569,10 @@ class KPIAssignTargetMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể chỉnh sửa bản ghi ở trạng thái đang soạn thảo!')
+        
+        # Validate deadline
+        self.validate_editable(self.monthly_period_id)
+        
         items_vals = data.get('items', [])
 
         existing_items = {item.id: item for item in self.item_ids}

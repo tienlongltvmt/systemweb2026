@@ -59,6 +59,7 @@ const transformKPIData = (apiData) => {
             return {
                 id: kpi.kpi_id.id,
                 kpiName: kpi.kpi_id.name || '',
+                kpiType: kpi.kpi_id.kpi_type || '',
                 weight: kpi.assign_ratio,
                 targetValue: kpi.target_amount,
                 value: kpi.assign_amount,
@@ -130,6 +131,7 @@ const transformKPIData = (apiData) => {
         return {
             id: dept.department_id.id,
             name: dept.department_id.name || '',
+            code: dept.department_id.code || '',
             type: 'department',
             directItems: transformKPIItems(allKPIs),
             members,
@@ -244,6 +246,7 @@ const KPIReview = () => {
         return { columns, rows };
     }, [data]);
     const [expandedDepts, setExpandedDepts] = useState({});
+    const [expandedDeptItems, setExpandedDeptItems] = useState({});
     const [expandedMembers, setExpandedMembers] = useState({});
     const [expandedGroups, setExpandedGroups] = useState({});
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
@@ -259,11 +262,13 @@ const KPIReview = () => {
     useEffect(() => {
         if (data?.departments) {
             const depts = {};
+            const deptItems = {};
             const members = {};
             const groups = {};
 
             data.departments.forEach(dept => {
                 depts[dept.id] = true;
+                deptItems[dept.id] = true;
                 
                 dept.members?.forEach(member => {
                     members[member.id] = true;
@@ -275,6 +280,7 @@ const KPIReview = () => {
             });
 
             setExpandedDepts(depts);
+            setExpandedDeptItems(deptItems);
             setExpandedMembers(members);
             setExpandedGroups(groups);
         }
@@ -497,8 +503,40 @@ const KPIReview = () => {
         };
     }, [dispatch, caseType]);
 
-    const toggleDept = (deptId) =>
-        setExpandedDepts((prev) => ({ ...prev, [deptId]: !prev[deptId] }));
+    const toggleDeptItems = (deptId) => {
+        setExpandedDeptItems((prev) => {
+            const isCurrentlyExpanded = prev[deptId] === true;
+            const newState = { ...prev, [deptId]: !isCurrentlyExpanded };
+            
+            // Nếu đang collapse department (từ expanded -> collapsed), cũng collapse tất cả members và groups bên trong
+            if (isCurrentlyExpanded && data?.departments) {
+                const dept = data.departments.find(d => d.id === deptId);
+                if (dept) {
+                    // Collapse tất cả members của department này
+                    setExpandedMembers((prevMembers) => {
+                        const newMembers = { ...prevMembers };
+                        dept.members?.forEach(member => {
+                            newMembers[member.id] = false;
+                        });
+                        return newMembers;
+                    });
+                    
+                    // Collapse tất cả groups của tất cả members trong department này
+                    setExpandedGroups((prevGroups) => {
+                        const newGroups = { ...prevGroups };
+                        dept.members?.forEach(member => {
+                            member.groups?.forEach(group => {
+                                newGroups[group.id] = false;
+                            });
+                        });
+                        return newGroups;
+                    });
+                }
+            }
+            
+            return newState;
+        });
+    };
     const toggleMember = (memberId) =>
         setExpandedMembers((prev) => ({ ...prev, [memberId]: !prev[memberId] }));
     const toggleGroup = (groupId) =>
@@ -547,16 +585,17 @@ const KPIReview = () => {
     const onChangeUnit = async (selectedOption) => {
         const departmentId = selectedOption?.value;
         const recordId = assignId || kpiReviewData?.id;
-        if (!departmentId || !recordId) {
+        if (!recordId) {
             return;
         }
+
         setIsLoading(true);
         try {
             const payload = {
                 login: userInfo?.login,
-                params: {
+                params: departmentId ? {
                     department_id: departmentId,
-                },
+                } : {},
                 id: Number(recordId),
             };
             const res = await getDetailApi(payload);
@@ -1107,10 +1146,10 @@ const KPIReview = () => {
                         canEditEvaluation={canEditEvaluation}
                         evaluationColumnsCount={evaluationColumns.length}
                         baseColumnsCount={baseColumns.length}
-                        expandedDepts={expandedDepts}
+                        expandedDeptItems={expandedDeptItems}
                         expandedMembers={expandedMembers}
                         expandedGroups={expandedGroups}
-                        toggleDept={toggleDept}
+                        toggleDeptItems={toggleDeptItems}
                         toggleMember={toggleMember}
                         toggleGroup={toggleGroup}
                         handleInputChange={handleInputChange}

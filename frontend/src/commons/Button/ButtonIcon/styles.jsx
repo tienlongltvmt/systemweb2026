@@ -28,5 +28,5 @@ export default makeStyles((theme) => ({
         fontSize: 12,
         fontWeight: 500,
         color: colors.white
-    }
+    },
 }));

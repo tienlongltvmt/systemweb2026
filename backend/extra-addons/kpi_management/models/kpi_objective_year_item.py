@@ -16,6 +16,8 @@ class KpiObjectiveYearItem(models.Model):
         'request.type', 'Chức năng nhiệm vụ')
     year_objective_code = fields.Char('Mã', required=True)
     year_objective_name = fields.Char('Tên', required=True)
+    expect_result = fields.Char('Kết quả cần đạt được')
+    ratio = fields.Float('Tỷ trọng')
     applied_for_months = fields.Boolean(string='Đã áp dụng cho mục tiêu tháng',
                                         default=False)
     objective_month_item_ids = fields.One2many('kpi.objective.year.month.item',

@@ -145,7 +145,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
@@ -505,7 +505,7 @@ non_workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
@@ -946,7 +946,7 @@ task_or_service_desk_root_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
             'add_request': {
@@ -1361,12 +1361,9 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Cần tiếp nhận/Đang thực hiện/Thực hiện lại
+            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Đang thực hiện/Thực hiện lại
             if button_key == 'update_progress':
-                if self.status == 'started':
-                    if not (self.env.user.id == self.user_id.id and self.active_to_noti):
-                        continue
-                elif self.status not in ('doing', 'refuse_done'):
+                if self.status not in ('doing', 'refuse_done'):
                     continue
             # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
@@ -1378,14 +1375,17 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            only_doing = (
-                'action_refuse_request_request',  # Từ chối duyệt
-                'action_approved_request_request',  # Duyệt tờ trình
-                'action_wait_done',  # Đồng ý
-                'action_refuse',  # Từ chối
-            )
+            # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
+            if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
+                continue
 
             # CHỈ hiển thị ở trạng thái Đang thực hiện
+            only_doing = (
+                'action_refuse_request_request',  # Từ chối duyệt
+                'action_approved_request_request', # Duyệt tờ trình
+                'action_refuse',  # Từ chối
+            )
+            
             if button_key in only_doing and self.status != 'doing':
                 continue
 

@@ -249,5 +249,15 @@ export default makeStyles((theme) => ({
     "& .MuiOutlinedInput-notchedOutline":{
       border:'1px solid #F64E60',
     }
+  },
+  btnSave: {
+    '& .MuiTypography-root': {
+      color: 'white !important'
+    }
+  },
+  btnCancel: {
+    '& .MuiTypography-root': {
+      color: '#005FAF !important'
+    }
   }
 }));

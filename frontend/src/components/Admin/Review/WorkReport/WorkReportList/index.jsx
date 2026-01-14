@@ -277,7 +277,6 @@ export default function WorkReportList() {
                         toastFail(message);
                         return;
                     }
-
                     const formData = {
                         report_type: reportType,
                         report_period_id: row.report_period_id?.id,
@@ -286,7 +285,10 @@ export default function WorkReportList() {
                         employee_name: row.employee_id?.name,
                         department_name: row.department_id?.name,
                         report_period_start_date: row.report_period_id?.start_date,
-                        report_period_to_date: row.report_period_id?.to_date
+                        report_period_to_date: row.report_period_id?.to_date,
+                        report_period_description: row?.report_period_id?.description,
+                        monthly_period_name: row?.monthly_period_id?.description,
+                        yearly_period_description: row?.yearly_period_id?.description,
                     };
 
                     const reportData = {
@@ -659,6 +661,7 @@ export default function WorkReportList() {
                                 report_period_id: reportPeriodObj || { id: targetReportPeriodId, description: reportPeriodDesc },
                                 monthly_period_id: monthlyPeriodObj || { description: monthlyPeriodDesc },
                                 yearly_period_id: yearlyPeriodObj || { description: yearlyPeriodDesc },
+                                department_name: row?.department_id.name,
                             }
                         };
 
@@ -947,6 +950,7 @@ export default function WorkReportList() {
                         return;
                     }
                 } else if (caseValue === 3) {
+                    const lastTwoDigitMonthlyCode = data?.monthly_period_code?.code ? data?.monthly_period_code?.code.slice(-2).padStart(2, '0') : '00';
                     // Kiểm tra employee_reports_summary / child_department_report_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
                         const rawEmployeeSummary = responseData?.employee_reports_summary;
@@ -978,7 +982,10 @@ export default function WorkReportList() {
                             handleCloseCreateModal();
 
                             const reportData = {
-                                formData: data,
+                                formData: {
+                                    ...data,
+                                    code: `BCDV.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`
+                                },
                                 checkResponseData: responseData,
                                 workData: {
                                     prev_period: responseData?.requests_data?.prev_period || [],
@@ -1089,7 +1096,10 @@ export default function WorkReportList() {
 
                     // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
                     const reportData = {
-                        formData: data,
+                        formData: {
+                            ...data,
+                            code: `${data.report_type === 'department' ? 'BCDV' : 'BCCN'}.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`,
+                        },
                         checkResponseData: responseData,
                         workData: {
                             prev_period: responseData?.requests_data?.prev_period || [],

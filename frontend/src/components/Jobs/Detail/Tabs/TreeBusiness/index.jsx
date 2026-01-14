@@ -274,113 +274,108 @@ const TreeBusiness = (props) => {
                                 >
                                     {Array.isArray(children) &&
                                         children?.length > 0 &&
-                                        children?.map((item, index) => {
-                                            return (
-                                                <Box className={`style-trees ${classes.styleTrees}`}>
-                                                    {/* <StyledTreeItem
-                                                        nodeId={index}
-                                                        label={item?.department?.name || ''}
-                                                        key={index}
-                                                    > */}
-                                                      <CollapseDetail defaultShow={true} key={index} title={item?.department?.name || ''}>
-                                                        {Array.isArray(item.subtask) &&
-                                                            item?.subtask.length > 0 &&
-                                                            item.subtask.map((child, index) => {
-                                                                return (
-                                                                    <StyledTreeItem
-                                                                        nodeId={child.key}
-                                                                        key={child.key}
-                                                                        content={
-                                                                            <>
-                                                                                <ItemTreeBusiness
-                                                                                    item={{
-                                                                                        ...child,
-                                                                                        number_of_artifacts: item.number_of_artifacts
-                                                                                    }}
-                                                                                    changePageSubTask={
-                                                                                        changePageSubTask
+                                        children
+                                            .flatMap((item) => 
+                                                (item.subtask || []).map(subtask => ({
+                                                    ...subtask,
+                                                    department: item.department,
+                                                    number_of_artifacts: item.number_of_artifacts
+                                                }))
+                                            )
+                                            .sort((a, b) => (a.workflow_step || 0) - (b.workflow_step || 0))
+                                            .map((child, index) => {
+                                                return (
+                                                    <Box className={`style-trees ${classes.styleTrees}`} key={child.key}>
+                                                        <CollapseDetail defaultShow={true}
+                                                                        title={`Bước ${child?.workflow_step || index+1}`}>
+                                                            <StyledTreeItem
+                                                                nodeId={child.key}
+                                                                key={child.key}
+                                                                content={
+                                                                    <>
+                                                                        <ItemTreeBusiness
+                                                                            item={child}
+                                                                            changePageSubTask={
+                                                                                changePageSubTask
+                                                                            }
+                                                                            showListUser={
+                                                                                showListUser
+                                                                            }
+                                                                            handleLoadMore={
+                                                                                handleLoadMore
+                                                                            }
+                                                                            ids={ids}
+                                                                            onClickShowListFile={
+                                                                                onClickShowListFile
+                                                                            }
+                                                                            handleSelectedFileExport={
+                                                                                handleSelectedFileExport
+                                                                            }
+                                                                            handleShowPopupAction={
+                                                                                handleShowPopupAction
+                                                                            }
+                                                                            loadingDetail={
+                                                                                loadingSubTaskDetail
+                                                                            }
+                                                                            checkedType={
+                                                                                checkedType
+                                                                            }
+                                                                            dataSource={dataSource}
+                                                                        />
+                                                                    </>
+                                                                }
+                                                            >
+                                                                {child?.children &&
+                                                                    child?.children.length > 0 &&
+                                                                    child?.children.map(
+                                                                        (item) => {
+                                                                            return (
+                                                                                <StyledTreeItem
+                                                                                    nodeId={
+                                                                                        item.id
                                                                                     }
-                                                                                    showListUser={
-                                                                                        showListUser
+                                                                                    key={
+                                                                                        item.id
                                                                                     }
-                                                                                    handleLoadMore={
-                                                                                        handleLoadMore
-                                                                                    }
-                                                                                    ids={ids}
-                                                                                    onClickShowListFile={
-                                                                                        onClickShowListFile
-                                                                                    }
-                                                                                    handleSelectedFileExport={
-                                                                                        handleSelectedFileExport
-                                                                                    }
-                                                                                    handleShowPopupAction={
-                                                                                        handleShowPopupAction
-                                                                                    }
-                                                                                    loadingDetail={
-                                                                                        loadingSubTaskDetail
-                                                                                    }
-                                                                                    checkedType={
-                                                                                        checkedType
-                                                                                    }
-                                                                                    dataSource={dataSource}
-                                                                                />
-                                                                            </>
-                                                                        }
-                                                                    >
-                                                                        {child?.children &&
-                                                                            child?.children.length >
-                                                                                0 &&
-                                                                            child?.children.map(
-                                                                                (item, key) => {
-                                                                                    return (
-                                                                                        <StyledTreeItem
-                                                                                            nodeId={
-                                                                                                item.id
+                                                                                    content={
+                                                                                        <ItemTreeBusiness
+                                                                                            item={{
+                                                                                                ...item,
+                                                                                                number_of_artifacts: child.number_of_artifacts
+                                                                                            }}
+                                                                                            changePageSubTask={
+                                                                                                changePageSubTask
                                                                                             }
-                                                                                            key={
-                                                                                                item.id
+                                                                                            showListUser={
+                                                                                                showListUser
                                                                                             }
-                                                                                            content={
-                                                                                                <ItemTreeBusiness
-                                                                                                    item={{
-                                                                                                        ...item,
-                                                                                                        number_of_artifacts: child.number_of_artifacts
-                                                                                                    }}
-                                                                                                    changePageSubTask={
-                                                                                                        changePageSubTask
-                                                                                                    }
-                                                                                                    showListUser={
-                                                                                                        showListUser
-                                                                                                    }
-                                                                                                    handleLoadMore={
-                                                                                                        handleLoadMore
-                                                                                                    }
-                                                                                                    ids={
-                                                                                                        ids
-                                                                                                    }
-                                                                                                    checkedType={
-                                                                                                        checkedType
-                                                                                                    }
-                                                                                                    onClickShowListFile={
-                                                                                                        onClickShowListFile
-                                                                                                    }
-                                                                                                    handleShowPopupAction={
-                                                                                                        handleShowPopupAction
-                                                                                                    }
-                                                                                                    dataSource={dataSource}
-                                                                                                />
+                                                                                            handleLoadMore={
+                                                                                                handleLoadMore
                                                                                             }
+                                                                                            ids={
+                                                                                                ids
+                                                                                            }
+                                                                                            checkedType={
+                                                                                                checkedType
+                                                                                            }
+                                                                                            onClickShowListFile={
+                                                                                                onClickShowListFile
+                                                                                            }
+                                                                                            handleShowPopupAction={
+                                                                                                handleShowPopupAction
+                                                                                            }
+                                                                                            dataSource={dataSource}
                                                                                         />
-                                                                                    );
-                                                                                }
-                                                                            )}
-                                                                    </StyledTreeItem>
-                                                                );
-                                                            })}
-                                                    </CollapseDetail>
-                                                </Box>
-                                            );
-                                        })}
+                                                                                    }
+                                                                                />
+                                                                            );
+                                                                        }
+                                                                    )}
+                                                            </StyledTreeItem>
+                                                        </CollapseDetail>
+                                                    </Box>
+                                                );
+                                            })}
                                 </TreeView>
                             ) : (
                                 <div className={classes.styleNoTree}>

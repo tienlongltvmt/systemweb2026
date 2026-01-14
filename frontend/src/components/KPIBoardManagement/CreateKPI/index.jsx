@@ -48,6 +48,7 @@ export default function CreateKPI() {
     const [departmentId, setDepartmentId] = useState();
     const [departmentName, setDepartmentName] = useState(''); // Tên đơn vị dùng để sinh mã
     const [departmentCode, setDepartmentCode] = useState(''); // Mã đơn vị dùng để sinh mã bảng giao
+    const [departmentInfo, setDepartmentInfo] = useState(null); // Thông tin đơn vị (id, name, code)
     const [monthlyPeriodId, setMonthlyPeriodId] = useState();
     const [termData, setTermData] = useState(null); // Thông tin kỳ năm
     const [planningPeriodData, setPlanningPeriodData] = useState(null); // Thông tin kỳ kế hoạch
@@ -218,17 +219,21 @@ export default function CreateKPI() {
                         setRequestId(data.request_id.id);
                         setRequestName(data.request_id.name || '');
                     }
-                    // Lấy tên đơn vị từ API response
-                    const deptName = data?.department_id?.name;
-                    if (deptName) {
-                        setDepartmentName(deptName);
+                    // Lấy thông tin đơn vị từ API response, nếu không có thì dùng từ location.state
+                    const deptInfo = data?.department_id;
+                    if (deptInfo) {
+                        setDepartmentInfo(deptInfo);
+                        setDepartmentName(deptInfo.name);
+                        setDepartmentCode(deptInfo.code || '');
+                    } else {
+                        const stateFromLocation = location.state || {};
+                        const stateDepartmentInfo = stateFromLocation?.departmentInfo;
+                        if (stateDepartmentInfo) {
+                            setDepartmentInfo(stateDepartmentInfo);
+                            setDepartmentName(stateDepartmentInfo.name);
+                            setDepartmentCode(stateDepartmentInfo.code || '');
+                        }
                     }
-                    // Lấy mã đơn vị từ API response
-                    const deptCode = data?.department_id?.code || '';
-                    if (deptCode) {
-                        setDepartmentCode(deptCode);
-                    }
-                    // Chỉ set componentType = 'EDIT' nếu chưa có componentType từ location.state
                     // Kiểm tra location.state trước để tránh override componentType đã được truyền từ bên ngoài
                     const stateFromLocation = location.state || {};
                     const componentTypeFromLocation = stateFromLocation?.componentType;
@@ -308,6 +313,25 @@ export default function CreateKPI() {
         }
         if (stateDepartmentCode) {
             setDepartmentCode(stateDepartmentCode);
+        }
+        if (stateDepartmentId) {
+            setDepartmentInfo({
+                id: stateDepartmentId,
+                name: stateDepartmentName,
+                code: stateDepartmentCode
+            });
+        }
+        // Set departmentInfo directly if provided
+        const stateDepartmentInfo = state?.departmentInfo;
+        if (stateDepartmentInfo) {
+            setDepartmentInfo(stateDepartmentInfo);
+        }
+        if (stateDepartmentId) {
+            setDepartmentInfo({
+                id: stateDepartmentId,
+                name: stateDepartmentName,
+                code: stateDepartmentCode
+            });
         }
         if (stateTermData) {
             setTermData(stateTermData);
@@ -425,7 +449,7 @@ export default function CreateKPI() {
     const generateName = () => {
         if (componentType === 'CREATE' && departmentName && termData && monthlyPeriodDescription) {
             // Lấy tên kỳ năm từ data
-            const termName = termData?.name || termData?.year || '';
+            const termName = termData?.description || termData?.name || termData?.year || '';
             // Lấy kỳ kế hoạch từ 2 ký tự cuối cùng của ID Kỳ kế hoạch
             const planningPeriodDes = monthlyPeriodDescription || '';
             
@@ -1038,6 +1062,7 @@ export default function CreateKPI() {
                             objectivesData={objectivesData}
                             componentType={componentType}
                             stateAssign={stateAssign}
+                            departmentInfo={departmentInfo}
                             onDropToMonthItem={handleDropToMonthItem}
                             containerStyle={
                                 componentType === COMPONENT_TYPE.VIEW_DETAIL

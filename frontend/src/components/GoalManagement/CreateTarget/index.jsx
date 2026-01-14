@@ -74,6 +74,8 @@ export default function CreateTarget() {
     const [isLoadingPreview, setIsLoadingPreview] = useState(false);
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
+    const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
+    const [mergedExtraInfo, setMergedExtraInfo] = useState(null);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
@@ -160,7 +162,7 @@ export default function CreateTarget() {
     };
 
     // Handler để set department info và auto-generate code, name, version
-    const handleSetDepartment = (departmentId, departmentName, departmentCode, yearlyPeriodDescription) => {
+    const handleSetDepartment = (departmentId, departmentName, departmentNameShort, departmentCode, yearlyPeriodDescription) => {
         const year = new Date().getFullYear();
         
         setObjectiveData(prev => ({
@@ -168,7 +170,7 @@ export default function CreateTarget() {
             department_id: departmentId,
             department_name: departmentName,
             department_code: departmentCode,
-            code: generateObjectiveCode(departmentCode, year),
+            code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode, year),
             name: generateObjectiveName(departmentName, yearlyPeriodDescription || ''),
             version: generateVersionCode(year, 1)
         }));
@@ -379,8 +381,8 @@ export default function CreateTarget() {
         
         if (detailData && id && id !== 'null' && !shouldSkipMapping) {
             
-            // Map detailData vào objectiveData
-            const mappedObjectiveYears = (detailData.objective_year_item || []).map(yearItem => {
+            // Map detailData vào objectiveData từ API
+            const mappedObjectiveYearsFromAPI = (detailData.objective_year_item || []).map(yearItem => {
                 // Group month_items theo monthly_period_id
                 const monthItemsGrouped = {};
                 (yearItem.month_items || []).forEach(monthItem => {
@@ -406,41 +408,68 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
+                    ratio: yearItem.ratio || null,
+                    expect_result: yearItem.expect_result || null,
                     applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
                 };
             });
+
+            // Merge với state hiện tại để giữ lại các mục tiêu năm mới đã thêm và đã chỉnh sửa
+            setObjectiveData(prevData => {
+                const existingObjectiveYears = prevData?.objective_years || [];
+                
+                // Tạo Set để kiểm tra nhanh các ID đã có trong local
+                const localYearIds = new Set();
+                existingObjectiveYears.forEach(year => {
+                    const yearId = year.temp_id || year.id;
+                    if (yearId) localYearIds.add(yearId);
+                });
+
+                // Bắt đầu với dữ liệu local (ưu tiên dữ liệu đã chỉnh sửa)
+                const mergedObjectiveYears = [...existingObjectiveYears];
+                
+                // Chỉ thêm các mục tiêu năm từ API nếu chưa có trong local
+                mappedObjectiveYearsFromAPI.forEach(apiYear => {
+                    const apiYearId = apiYear.temp_id || apiYear.id;
+                    // Chỉ thêm nếu chưa có trong local data
+                    if (!localYearIds.has(apiYearId)) {
+                        mergedObjectiveYears.push(apiYear);
+                    }
+                });
+
+                const mappedObjectiveYears = mergedObjectiveYears;
             
-            // Helper function để extract ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
-            const extractServiceIds = (serviceIds) => {
-                if (!serviceIds) return [];
-                if (!Array.isArray(serviceIds)) {
-                    // Nếu là object đơn lẻ
-                    return serviceIds.id ? [serviceIds.id] : [];
-                }
-                // Nếu là mảng, extract ID từ mỗi phần tử
-                return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
-            };
+                // Helper function để extract ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
+                const extractServiceIds = (serviceIds) => {
+                    if (!serviceIds) return [];
+                    if (!Array.isArray(serviceIds)) {
+                        // Nếu là object đơn lẻ
+                        return serviceIds.id ? [serviceIds.id] : [];
+                    }
+                    // Nếu là mảng, extract ID từ mỗi phần tử
+                    return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
+                };
 
-            const mappedData = {
-                code: detailData.code || '',
-                name: detailData.name || '',
-                version: detailData.version || '',
-                service_ids: extractServiceIds(detailData.service_ids) || 
-                    extractServiceIds(detailData.service_id) || 
-                    [],
-                yearly_period_id: detailData.yearly_period_id?.id || null,
-                yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || '',
-                department_id: detailData.department_id?.id || null,
-                department_name: detailData.department_id?.name || '',
-                department_code: detailData.department_id?.code || '',
-                edit_type: detailData.edit_type || 'year',
-                objective_years: mappedObjectiveYears
-            };
-
-            setObjectiveData(mappedData);
-            // Lưu dữ liệu ban đầu để so sánh sau này
-            initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
+                const mappedData = {
+                    code: detailData.code || '',
+                    name: detailData.name || '',
+                    version: detailData.version || '',
+                    service_ids: extractServiceIds(detailData.service_ids) || 
+                        extractServiceIds(detailData.service_id) || 
+                        [],
+                    yearly_period_id: detailData.yearly_period_id?.id || null,
+                    yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || '',
+                    department_id: detailData.department_id?.id || null,
+                    department_name: detailData.department_id?.name || '',
+                    department_code: detailData.department_id?.code || '',
+                    edit_type: detailData.edit_type || 'year',
+                    objective_years: mappedObjectiveYears
+                };
+                // Lưu dữ liệu ban đầu để so sánh sau này
+                initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
+                return mappedData;
+            });
         }
     }, [detailData, id, location?.state?.fromView, location?.state?.preserveData]);
 
@@ -528,6 +557,7 @@ export default function CreateTarget() {
             let year = new Date().getFullYear();
             let departmentId = null;
             let departmentName = '';
+            let departmentNameShort = '';
             let departmentCode = '';
             let yearlyPeriodDescription = '';
 
@@ -535,26 +565,28 @@ export default function CreateTarget() {
             if (departmentInfo) {
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
+                departmentNameShort = departmentInfo.department_name_short || '';
                 departmentCode = departmentInfo.department_code || defaultDepartmentCode;
-                year = departmentInfo.yearly_period_year || year;
+                year = departmentInfo.yearly_period_description || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name;
+                departmentNameShort = userInfo.name_short;
                 departmentCode = defaultDepartmentCode;
                 yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
             // Generate code, name, version nếu có thông tin department
-            if (departmentCode && departmentName) {
+            if ((departmentCode && departmentName) || (departmentNameShort && departmentCode)) {
                 setObjectiveData(prev => ({
                     ...prev,
                     department_id: departmentId,
                     department_name: departmentName,
                     department_code: departmentCode,
-                    code: generateObjectiveCode(departmentCode, year),
+                    code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode,  year),
                     name: generateObjectiveName(departmentName, year),
                     version: generateVersionCode(year, 1)
                 }));
@@ -719,10 +751,9 @@ export default function CreateTarget() {
 
     // Handler thêm mục tiêu năm vào state
     const handleAddYearObjectiveToState = (yearObjective) => {
-        const tempId = Date.now(); // Tạo temp_id để track
+        const tempId = Date.now();
         
         const newYearObjective = (() => {
-            // Tính sequence number dựa trên tổng số mục tiêu năm hiện có
             const currentMaxSequence = objectiveData.objective_years.reduce((max, year) => {
                 const seq = extractSequenceNumber(year.code || year.objective_year_code);
                 return seq > max ? seq : max;
@@ -734,6 +765,8 @@ export default function CreateTarget() {
                 name: yearObjective.name,
                 code: autoCode,
                 type_id: yearObjective.type_id,
+                ratio: yearObjective.ratio || null,
+                expect_result: yearObjective.expect_result || null,
                 temp_id: tempId,
                 detail_data: []
             };
@@ -744,7 +777,6 @@ export default function CreateTarget() {
             objective_years: [...prev.objective_years, newYearObjective]
         }));
         
-        // Auto-select mục tiêu vừa thêm (set state để trigger auto-select trong NewAdditionList)
         setSelectedTargetId(tempId);
         
         return tempId;
@@ -877,8 +909,57 @@ export default function CreateTarget() {
         });
     };
 
+    // Handler để cập nhật extra_info trong detailData
+    const handleUpdateExtraInfo = (updatedInfo) => {
+        // updatedInfo là mảng chỉ chứa các items đã thay đổi hoặc mới thêm
+        setCurrentExtraInfo(updatedInfo);
+        
+        // Merge với extra_info hiện tại trong detailData để hiển thị đầy đủ
+        const originalExtraInfo = detailData?.extra_info || [];
+        const mergedExtraInfo = [...originalExtraInfo];
+        updatedInfo.forEach(updatedItem => {
+            const index = mergedExtraInfo.findIndex(item => item.type_id === updatedItem.type_id);
+            if (index !== -1) {
+                mergedExtraInfo[index] = updatedItem;
+            } else {
+                mergedExtraInfo.push(updatedItem);
+            }
+        });
+        setMergedExtraInfo(mergedExtraInfo);
+        
+        dispatch({
+            type: 'GET_DETAIL_TARGET_SUCCESS',
+            payload: { 
+                params: { 
+                    DATA: {
+                        ...detailData,
+                        extra_info: mergedExtraInfo
+                    }
+                } 
+            }
+        });
+    };
+
     // Handler lưu dữ liệu - Call API create_objective hoặc update_objective
     const handleSaveObjective = () => {
+        // Validate tổng trọng số = 100% cho từng CNNV
+        // const groupedByType = objectiveData.objective_years.reduce((acc, year) => {
+        //     const typeId = year.type_id;
+        //     if (!acc[typeId]) acc[typeId] = [];
+        //     acc[typeId].push(year);
+        //     return acc;
+        // }, {});
+
+        // for (const typeId in groupedByType) {
+        //     const yearsInGroup = groupedByType[typeId];
+        //     const totalRatio = yearsInGroup.reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
+            
+        //     if (totalRatio !== 100) {
+        //         toastFail('Tổng trọng số của tất cả Mục tiêu năm trong cùng 1 CNNV phải bằng 100%');
+        //         return;
+        //     }
+        // }
+
         const { department_name, department_code, ...dataToSend } = objectiveData;
         const isEditMode = id && id !== 'null';
         
@@ -900,10 +981,12 @@ export default function CreateTarget() {
                 });
                 
                 return {
-                    id: year.id || false, // Nếu có id thì giữ, không thì false (mục tiêu năm mới)
+                    id: year.id || false,
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    ratio: year.ratio || null,
+                    expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
@@ -920,7 +1003,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
@@ -945,11 +1029,13 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
-                        // Loại bỏ temp_id trước khi gửi
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            ratio: year.ratio || null,
+                            expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
@@ -1101,6 +1187,8 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
+                    ratio: year.ratio || null,
+                    expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
                 };
@@ -1117,7 +1205,8 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
-                        objective_year_item: objective_year_item
+                        objective_year_item: objective_year_item,
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
@@ -1165,10 +1254,13 @@ export default function CreateTarget() {
                 params: {
                     data: {
                         ...dataToSend,
+                        extra_info: currentExtraInfo,
                         objective_years: objectiveData.objective_years.map(year => ({
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
+                            ratio: year.ratio || null,
+                            expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
                                 monthly_period_id: month.monthly_period_id,
@@ -1361,7 +1453,14 @@ export default function CreateTarget() {
             return `${name ? `${name}` : ''}`;
         }
 
-        return `Mục tiêu kế hoạch năm ${departmentInfo?.department_name} ${departmentInfo?.yearly_period_year}`;
+        const deptName = departmentInfo?.department_name || detailData?.department_id?.name || '';
+        const yearDesc = departmentInfo?.yearly_period_description || detailData?.yearly_period_id?.description || '';
+        
+        if (!deptName && !yearDesc) {
+            return 'Mục tiêu kế hoạch năm';
+        }
+        
+        return `Mục tiêu kế hoạch năm ${deptName} ${yearDesc}`.trim();
     };
 
     const findBoxId = () => {
@@ -1454,6 +1553,7 @@ export default function CreateTarget() {
                     isLoadingPreview={isLoadingPreview}
                     isLoadingSubmit={isLoadingCreateTarget}
                     undeclaredTypeIds={undeclaredTypeIds}
+                    onUpdateExtraInfo={handleUpdateExtraInfo}
                 />
             
             {/* Popup tổng quan */}

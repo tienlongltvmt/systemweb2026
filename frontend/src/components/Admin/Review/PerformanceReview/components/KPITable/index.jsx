@@ -39,10 +39,10 @@ const KPITable = ({
     canEditEvaluation = true,
     baseColumnsCount = 9,
     evaluationColumnsCount = 0,
-    expandedDepts,
+    expandedDeptItems,
     expandedMembers,
     expandedGroups,
-    toggleDept,
+    toggleDeptItems,
     toggleMember,
     toggleGroup,
     handleInputChange,
@@ -94,9 +94,13 @@ const KPITable = ({
                           >
                               {evaluatedValue !== '' ? evaluatedValue : ''}
                           </span>
-                          <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
-                              <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
-                          </CustomTooltip>
+                          {
+                            item[`phase${phaseIndex}Note`]?.length > 0 ? 
+                            <CustomTooltip title={item[`phase${phaseIndex}Note`] || ''} placement='top' arrow>
+                                <InfoOutlinedIcon style={{ fontSize: 16, color: '#005FAF', cursor: 'pointer' }} />
+                            </CustomTooltip>
+                            : null
+                          }
                       </Box>
                   );
               });
@@ -165,6 +169,21 @@ const KPITable = ({
                 {cells.map((value, idx) => {
                     const column = baseColumns[idx];
                     const isBoldColumn = ['system', 'actual', 'completion'].includes(column.key);
+                    // Ẩn cột "Giá trị" (value) và "ĐVT" (unit) nếu kpiType là qualitative
+                    if ((column.key === 'value' || column.key === 'unit') && item.kpiType === 'qualitative') {
+                        return (
+                            <Box
+                                key={column.key}
+                                style={{
+                                    width: column.width,
+                                    flex: column.flex,
+                                    minWidth: column.minWidth,
+                                    maxWidth: column.maxWidth,
+                                }}
+                            />
+                        );
+                    }
+                    
                     return (
                         <Box
                             key={column.key}
@@ -202,7 +221,7 @@ const KPITable = ({
                     <IconButton size='small'>{expandedGroups[group.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
                     <Typography 
                         style={{ 
-                            marginLeft: 9,
+                            // marginLeft: 9,
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -226,18 +245,18 @@ const KPITable = ({
     const getAllRows = () => {
         const allRows = [];
         data.departments.forEach((dept) => {
-            if (expandedDepts[dept.id]) {
+            if (expandedDeptItems[dept.id]) {
                 dept.directItems.forEach((item) => allRows.push({ item, deptId: dept.id }));
-                dept.members.forEach((member) => {
-                    if (expandedMembers[member.id]) {
-                        member.groups.forEach((group) => {
-                            if (expandedGroups[group.id]) {
-                                group.items.forEach((item) => allRows.push({ item, deptId: dept.id, memberId: member.id, groupId: group.id }));
-                            }
-                        });
-                    }
-                });
             }
+            dept.members.forEach((member) => {
+                if (expandedMembers[member.id]) {
+                    member.groups.forEach((group) => {
+                        if (expandedGroups[group.id]) {
+                            group.items.forEach((item) => allRows.push({ item, deptId: dept.id, memberId: member.id, groupId: group.id }));
+                        }
+                    });
+                }
+            });
         });
         return allRows;
     };
@@ -287,9 +306,9 @@ const KPITable = ({
         const isLastDept = deptIdx === data.departments.length - 1;
         return (
             <Box key={dept.id}>
-                <Box className='department-header' onClick={() => toggleDept(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
+                <Box className='department-header' onClick={() => toggleDeptItems(dept.id)} style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     <Box className='department-title'>
-                        <IconButton size='small'>{expandedDepts[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
+                        <IconButton size='small'>{expandedDeptItems[dept.id] ? <ExpandMore /> : <ChevronRight />}</IconButton>
                         <Typography 
                             style={{
                                 whiteSpace: 'nowrap',
@@ -298,9 +317,9 @@ const KPITable = ({
                                 flex: 1,
                                 minWidth: 0
                             }}
-                            title={dept.name}
+                            title={dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         >
-                            {dept.name}
+                            {dept.code ? `[${dept.code}] - ${dept.name}` : dept.name}
                         </Typography>
                     </Box>
                     <Box className='department-stats'>
@@ -314,18 +333,16 @@ const KPITable = ({
                         )}
                     </Box>
                 </Box>
-                {expandedDepts[dept.id] && (
-                    <>
-                        {dept.directItems.map((item, idx) => {
-                            const isLastDirectItem = idx === dept.directItems.length - 1;
-                            const hasMembers = dept.members && dept.members.length > 0;
-                            const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
-                            const contextPath = `${dept.id}.directItems.`;
-                            return renderKPIRow(item, isLastRow, contextPath);
-                        })}
-                        {dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
-                    </>
-                )}
+                <>
+                    {expandedDeptItems[dept.id] && dept.directItems && dept.directItems.length > 0 && dept.directItems.map((item, idx) => {
+                        const isLastDirectItem = idx === dept.directItems.length - 1;
+                        const hasMembers = dept.members && dept.members.length > 0;
+                        const isLastRow = isLastDirectItem && !hasMembers && isLastDept && item.id === lastRowId;
+                        const contextPath = `${dept.id}.directItems.`;
+                        return renderKPIRow(item, isLastRow, contextPath);
+                    })}
+                    {expandedDeptItems[dept.id] && dept.members.map((member, memberIdx) => renderMemberSection(member, isLastDept && memberIdx === dept.members.length - 1, dept.id))}
+                </>
             </Box>
         );
     };

@@ -166,6 +166,29 @@ export default makeStyles((theme) => ({
     },
     contentPreview: {
         fontSize: 16,
+        '& .__se__float-left': {
+            float: 'left',
+        },
+        '& .__se__float-right': {
+            float: 'right',
+        },
+        '& .__se__float-center': {
+            display: 'block',
+            margin: 'auto'
+        },
+        '& table': {
+            borderCollapse: 'collapse',
+            width: '100%',
+            margin: '16px 0',
+        },
+        '& table td, & table th': {
+            border: '1px solid #ddd',
+            padding: '8px',
+        },
+        '& table th': {
+            backgroundColor: '#f2f2f2',
+            fontWeight: 'bold',
+        },
     },
     contentContainer: {
       display: 'flex',

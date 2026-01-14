@@ -49,6 +49,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_delete',
             'action_confirm',
             'check_before_confirm',
+            'update_lastest_kpi_assign',
             'get_kpi_list',
             'get_detail',
             'get_list',
@@ -71,6 +72,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'action_confirm': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'check_before_confirm': [
+                'kpi_management.res_permissions_kpi_employee_setting'],
+            'update_lastest_kpi_assign': [
                 'kpi_management.res_permissions_kpi_employee_setting'],
             'get_kpi_list': [
                 'kpi_management.res_permissions_kpi_employee_user',
@@ -154,7 +157,20 @@ class KPIAssignEmployeeMonthMain(models.Model):
             }
         else:
             if exist_record.state == 'draft':
-                data = {'case': 1, 'record_id': exist_record.get_detail()}
+                # Kiểm tra xem có cần nâng cấp không
+                upgrade_available = exist_record.kpi_assign_id.state == 'inactive'
+                data = {
+                    'case': 1,
+                    'upgrade_available': upgrade_available,
+                    'lastest_kpi_assign': {
+                        'id': active_assign_record.id,
+                        'name': active_assign_record.name or '',
+                        'code': active_assign_record.code or '',
+                        'version': active_assign_record.version or '',
+                        'state': active_assign_record.state or '',
+                    },
+                    'record_id': exist_record.get_detail()
+                }
             else:
                 data = {
                     'case': 2,
@@ -265,6 +281,50 @@ class KPIAssignEmployeeMonthMain(models.Model):
             'record': self.get_detail()
         }
 
+    def update_lastest_kpi_assign(self, lastest_kpi_assign_id):
+        """
+        Cập nhật kpi_assign_id của bản draft sang bảng giao chỉ tiêu mới nhất.
+        Xóa các items không còn tồn tại trong bảng giao đơn vị mới.
+        """
+        # Cập nhật kpi_assign_id
+        self.kpi_assign_id = lastest_kpi_assign_id
+        
+        # Validate bảng giao mới
+        if not self.kpi_assign_id.exists():
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị không tồn tại!')
+        if self.kpi_assign_id.state != 'active':
+            raise ValidationError('Bảng giao chỉ tiêu đơn vị không ở trạng thái hiệu lực!')
+        
+        # Build map items từ bảng giao mới: (kpi_id, objective_id) -> True
+        new_items_keys = set()
+        for item in self.kpi_assign_id.item_ids:
+            key = (item.kpi_id.id, item.objective_month_item_id.id)
+            new_items_keys.add(key)
+        
+        # Build map items hiện tại: (kpi_id, objective_id) -> item
+        current_items_map = {}
+        for item in self.item_ids:
+            key = (item.kpi_id.id, item.objective_month_item_id.id)
+            current_items_map[key] = item
+        
+        # Xóa items không còn trong bảng giao mới
+        items_to_delete = []
+        for key, item in current_items_map.items():
+            if key not in new_items_keys:
+                items_to_delete.append(item)
+        
+        if items_to_delete:
+            for item in items_to_delete:
+                item.unlink()
+        
+        # Lấy danh sách KPI từ bảng giao mới
+        kpi_list = self.kpi_assign_id.group_by_assign_items(self.kpi_assign_id.item_ids)
+        
+        return {
+            'record': self.get_detail(),
+            'kpi_list': kpi_list
+        }
+
     def check_before_confirm(self):
         """
         Check validations before confirming.
@@ -306,6 +366,13 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'warning_code': 'CONFIRM_VERSION_UPGRADED',
                     'action_required': 'upgrade_version',
                     'newer_kpi_assign_id': newer_dept_kpi.id,
+                    'newer_kpi_assign_data': {
+                        'id': newer_dept_kpi.id,
+                        'name': newer_dept_kpi.name or '',
+                        'code': newer_dept_kpi.code or '',
+                        'version': newer_dept_kpi.version or '',
+                        'state': newer_dept_kpi.state or '',
+                    },
                     'current_kpi_assign_id': self.kpi_assign_id.id,
                 }
 

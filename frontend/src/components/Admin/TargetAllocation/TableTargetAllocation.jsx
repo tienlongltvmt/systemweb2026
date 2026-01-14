@@ -123,6 +123,16 @@ const TableTargetAllocation = forwardRef(
         });
     }, [filteredListKPI]);
 
+    // Kiểm tra xem có KPI nào không phải qualitative không (để hiển thị cột "Giá trị" và "ĐVT")
+    const shouldShowValueAndUnitColumns = React.useMemo(() => {
+        return filteredListKPI?.some((group) => {
+            const kpiAssignData = Array.isArray(group?.kpi_assign_data) ? group.kpi_assign_data : [];
+            return kpiAssignData.some(
+                (item) => item?.kpi_id?.kpi_type !== 'qualitative'
+            );
+        });
+    }, [filteredListKPI]);
+
     // Filter employees dựa trên search term
     const filteredEmployees = React.useMemo(() => {
         if (!searchEmployee || searchEmployee.trim() === '') {
@@ -263,17 +273,25 @@ const TableTargetAllocation = forwardRef(
                         }
                     }
 
-                    // Nếu is_kpi_assigned = true thì truyền lên
-                    if (isKpiAssigned) {
-                        itemData.is_kpi_assigned = true;
-                    }
-
                     // Thêm thông tin role của employee (job_standard, is_manager_kpi, is_employee_kpi)
                     const employeeRole = employeeRoleMap.get(empId);
                     if (employeeRole) {
                         itemData.job_standard = employeeRole.job_standard;
                         itemData.is_manager_kpi = employeeRole.is_manager_kpi;
                         itemData.is_employee_kpi = employeeRole.is_employee_kpi;
+                        
+                        // Logic truyền is_kpi_assigned:
+                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
+                        // - Nếu is_manager_kpi = false (nhân viên) → truyền theo checkbox "Giao chỉ tiêu"
+                        if (employeeRole.is_manager_kpi === true) {
+                            itemData.is_kpi_assigned = true;
+                        } else {
+                            // Nhân viên: truyền theo checkbox (luôn truyền true hoặc false)
+                            itemData.is_kpi_assigned = isKpiAssigned;
+                        }
+                    } else {
+                        // Fallback: nếu không có role info, dùng logic cũ
+                        itemData.is_kpi_assigned = isKpiAssigned;
                     }
 
                     items.push(itemData);
@@ -314,6 +332,16 @@ const TableTargetAllocation = forwardRef(
                         unchangedItem.job_standard = employeeRole.job_standard;
                         unchangedItem.is_manager_kpi = employeeRole.is_manager_kpi;
                         unchangedItem.is_employee_kpi = employeeRole.is_employee_kpi;
+                        
+                        // Logic truyền is_kpi_assigned:
+                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
+                        // - Nếu is_manager_kpi = false (nhân viên) → giữ nguyên giá trị hiện tại hoặc theo checkbox
+                        if (employeeRole.is_manager_kpi === true) {
+                            unchangedItem.is_kpi_assigned = true;
+                        } else {
+                            // Nhân viên: giữ nguyên giá trị hiện tại từ existingItem
+                            // (không cần thay đổi vì đây là item không thay đổi)
+                        }
                     }
 
                     items.push(unchangedItem);
@@ -563,6 +591,7 @@ const TableTargetAllocation = forwardRef(
                 rowData.targetValue = targetValue;
                 // Lưu kpi_type để xác định logic warning
                 rowData.kpiType = item?.kpi_id?.kpi_type;
+                rowData.amount = item?.kpi_id?.amount;
 
                 rows.push(rowData);
             });
@@ -618,6 +647,7 @@ const TableTargetAllocation = forwardRef(
         return {
             columns: employeeColumns,
             rows: rows,
+            employees: employees,
         };
     };
 
@@ -969,6 +999,7 @@ const TableTargetAllocation = forwardRef(
                                         Chỉ tiêu
                                     </TypographySystem>
                                 </TableCell> */}
+                                {shouldShowValueAndUnitColumns && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -978,6 +1009,8 @@ const TableTargetAllocation = forwardRef(
                                         Giá trị
                                     </TypographySystem>
                                 </TableCell>
+                                )}
+                                {shouldShowValueAndUnitColumns && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 80 }}>
                                     <TypographySystem
                                         variant='contentMedium'
@@ -987,6 +1020,7 @@ const TableTargetAllocation = forwardRef(
                                         ĐVT
                                     </TypographySystem>
                                 </TableCell>
+                                )}
                                 {shouldShowTotalValueColumn && (
                                 <TableCell className='ta-thead-cell ta-sticky-header' style={{ width: 100 }}>
                                     <TypographySystem
@@ -1055,23 +1089,47 @@ const TableTargetAllocation = forwardRef(
                                         {isExpanded &&
                                             items?.map((item, itemIndex) => {
                                                 const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                const totalFromEmployees =
+                                                
+                                                // Tính tổng từ nhân viên thường (không phải trưởng phòng)
+                                                const totalFromNonManagers =
                                                     employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        const isDisabledField = Boolean(emp?.is_manager_role);
+                                                        const isManager = Boolean(emp?.is_manager_role);
+                                                        if (isManager) return sum;
                                                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                                                         const raw = formValues?.[fieldName] ?? 0;
                                                         const numeric =
                                                             raw === '' || raw === null || raw === undefined
                                                                 ? 0
                                                                 : Number(raw);
-                                                        // Skip disabled fields in total calculation
-                                                        if (isDisabledField) return sum;
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
+                                                
+                                                // Kiểm tra có nhân viên thường không
+                                                const hasNonManagers = employees?.some(emp => !Boolean(emp?.is_manager_role));
+                                                
+                                                // Nếu không có nhân viên thường, tính tổng từ trưởng phòng
+                                                const totalFromManagers = !hasNonManagers
+                                                    ? employees?.reduce((sum, emp, empIndex) => {
+                                                        const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                        const raw = formValues?.[fieldName] ?? 0;
+                                                        const numeric =
+                                                            raw === '' || raw === null || raw === undefined
+                                                                ? 0
+                                                                : Number(raw);
+                                                        return sum + (Number.isFinite(numeric) ? numeric : 0);
+                                                    }, 0) ?? 0
+                                                    : 0;
+                                                
+                                                // Tổng giá trị hiển thị: dùng từ nhân viên thường, nếu không có thì dùng từ trưởng phòng
+                                                const totalFromEmployees = hasNonManagers ? totalFromNonManagers : totalFromManagers;
+                                                
+                                                // Giá trị cảnh báo: dùng tổng tương ứng với loại nhân viên
+                                                const totalForWarning = hasNonManagers ? totalFromNonManagers : totalFromManagers;
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
-                                                    <TableRow key={itemKey}>
+                                                    <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
                                                         {/* Tên KPI */}
                                                         <TableCell
                                                             className='ta-td-cell'
@@ -1130,24 +1188,28 @@ const TableTargetAllocation = forwardRef(
 
                                                         {/* Giá trị */}
                                                         <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                {item?.kpi_id?.amount ?? item?.amount}
-                                                            </TypographySystem>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {item?.kpi_id?.amount ?? item?.amount}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
 
                                                         {/* ĐVT */}
                                                         <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                {item?.kpi_id?.kpi_unit?.name}
-                                                            </TypographySystem>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {item?.kpi_id?.kpi_unit?.name}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
 
                                                         {/* Tổng giá trị + cảnh báo */}
@@ -1160,7 +1222,7 @@ const TableTargetAllocation = forwardRef(
                                                                 style={{ gap: 6, cursor: 'pointer' }}
                                                                 title={getWarningMessage(
                                                                     warningValue,
-                                                                    totalFromEmployees,
+                                                                    totalFromNonManagers,
                                                                     item?.kpi_id?.kpi_type
                                                                 )}
                                                             >
@@ -1174,13 +1236,13 @@ const TableTargetAllocation = forwardRef(
 
                                                                 {shouldShowWarning(
                                                                     warningValue,
-                                                                    totalFromEmployees,
+                                                                    totalForWarning,
                                                                     item?.kpi_id?.kpi_type
                                                                 ) && (
                                                                     <Box
                                                                         title={getWarningMessage(
                                                                             warningValue,
-                                                                            totalFromEmployees,
+                                                                            totalForWarning,
                                                                             item?.kpi_id?.kpi_type
                                                                         )}
                                                                         style={{ 
@@ -1535,7 +1597,10 @@ const TableTargetAllocation = forwardRef(
                                                                                         color: '#677383',
                                                                                     }}
                                                                                 >
-                                                                                    {hasValue ? currentValue : (targetValue || 0)}
+                                                                                    {(() => {
+                                                                                        const displayValue = hasValue ? currentValue : (targetValue || 0);
+                                                                                        return displayValue === 0 ? '' : displayValue;
+                                                                                    })()}
                                                                                 </TypographySystem>
                                                                             ) : (
                                                                                 <NumberField
@@ -1544,6 +1609,7 @@ const TableTargetAllocation = forwardRef(
                                                                                     center
                                                                                     placeholder='Nhập giá trị giao'
                                                                                     disabled={isKpiInputDisabled}
+                                                                                    hideIfViewModeAndZero={isViewMode}
                                                                                 />
                                                                             )
                                                                         )}

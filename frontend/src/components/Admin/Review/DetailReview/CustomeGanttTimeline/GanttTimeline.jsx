@@ -204,9 +204,16 @@ export const GanttTimeline = ({
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
     const flattenTree = (nodes, level = 0) => {
         return nodes.reduce((acc, node) => {
-            acc.push({ ...node, level });
             const hasChildren = node.children && node.children.length > 0;
-            const isExpanded = node.isExpanded !== false;
+            const isExpanded = node.isExpanded === true;
+            
+            // Luôn thêm node vào flatNodes (để hiển thị node, giống như left panel)
+            // Left panel: month item luôn hiển thị, request luôn hiển thị (khi parent expanded)
+            acc.push({ ...node, level });
+            
+            // Chỉ flatten children khi node thực sự được expanded (isExpanded === true)
+            // Điều này đảm bảo children chỉ hiển thị khi parent expanded (giống như left panel)
+            // Left panel: month item expanded → hiển thị requests, request expanded → hiển thị children
             if (hasChildren && isExpanded) {
                 acc.push(...flattenTree(node.children, level + 1));
             }
@@ -221,7 +228,13 @@ export const GanttTimeline = ({
 
     const flatNodes = useMemo(() => {
         const result = flattenTree(filteredTasks);
-        console.log('Total flatNodes:', result.length);
+        console.log('GanttTimeline - flatNodes:', result.map(n => ({
+            id: n.id,
+            title: n.title,
+            level: n.level,
+            isExpanded: n.isExpanded,
+            hasChildren: !!(n.children && n.children.length > 0)
+        })));
         return result;
     }, [filteredTasks]);
 
@@ -267,21 +280,29 @@ export const GanttTimeline = ({
                 }
             }
             
-            // Kiểm tra xem có children nào có chart không (bằng cách kiểm tra đệ quy)
-            const hasVisibleChildren = childrenInFlat.some(child => {
-                if (child.type === 'group') {
-                    // Nếu child cũng là group, kiểm tra xem nó có descendants không
-                    const childIndex = allFlatNodes.indexOf(child);
-                    const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
-                    return childChunks && childChunks.length > 0;
-                } else {
-                    // Nếu là task node, kiểm tra xem nó có chart không
-                    return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
-                }
-            });
-            
-            // Nếu không có children nào có chart, không hiển thị chart cover
-            if (!hasVisibleChildren) return [];
+            // Nếu node collapsed (isExpanded: false), vẫn hiển thị line của chính nó (nếu có task data)
+            // Chỉ ẩn line cover khi node expanded và không có children visible
+            const isExpanded = node.isExpanded === true;
+            if (!isExpanded) {
+                // Node collapsed: hiển thị line của chính nó (nếu có task data)
+                // Logic tiếp tục để tính chunks cho chính node này
+            } else {
+                // Node expanded: chỉ hiển thị line cover nếu có children visible
+                const hasVisibleChildren = childrenInFlat.some(child => {
+                    if (child.type === 'group') {
+                        // Nếu child cũng là group, kiểm tra xem nó có descendants không
+                        const childIndex = allFlatNodes.indexOf(child);
+                        const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
+                        return childChunks && childChunks.length > 0;
+                    } else {
+                        // Nếu là task node, kiểm tra xem nó có chart không
+                        return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
+                    }
+                });
+                
+                // Nếu không có children nào có chart, không hiển thị chart cover
+                if (!hasVisibleChildren) return [];
+            }
         }
 
         const effectiveStart = taskStart < start ? start : taskStart;
@@ -840,7 +861,7 @@ export const GanttTimeline = ({
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
-                                    const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
+                                    const progressColor = isCompleted ? '#00CD6656' : '#7FB3E0';
 
                                     return (
                                         <div

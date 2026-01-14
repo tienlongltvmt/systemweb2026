@@ -1109,7 +1109,27 @@ class KpiPlanMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         plan_request_ids = self.env['kpi.plan.month.item'].search(
             [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
+        # Loại bỏ: Hủy, Từ chối
         domain = [('id', 'not in', plan_request_ids), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
+
+        # Loại bỏ: Bản nháp / Đang soạn thảo
+        # Logic: Loại request có status='started' VÀ là CMS gốc (không có parent) VÀ do user hiện tại tạo
+        domain.extend([
+            '|',  # OR 1
+            ('status', '!=', 'started'),
+            '|',  # OR 2 (nested)
+            ('type', '!=', 'cms'),
+            ('parent_id', '!=', False),
+        ])
+
+        # Loại bỏ: Không duyệt
+        # Logic: Loại request có status='closed' VÀ flag_closed_change_status='refuse_request_request'
+        domain.extend([
+            '|',
+            ('status', '!=', 'closed'),  # Giữ lại nếu không phải 'closed'
+            ('flag_closed_change_status', '!=', 'refuse_request_request'),  # Hoặc không phải 'Không duyệt'
+        ])
+
         additional_domain = ['|', '&', ('create_uid', '=', self.env.user.id),
                              ('assign_department', '=', False),
                              ('assign_department', '=', department_id)]
