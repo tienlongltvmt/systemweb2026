@@ -286,7 +286,8 @@ const TreeBusiness = (props) => {
                                             .map((child, index) => {
                                                 return (
                                                     <Box className={`style-trees ${classes.styleTrees}`} key={child.key}>
-                                                        <CollapseDetail defaultShow={true} title={child?.department?.name || ''}>
+                                                        <CollapseDetail defaultShow={true}
+                                                                        title={`Bước ${child?.workflow_step || index+1}`}>
                                                             <StyledTreeItem
                                                                 nodeId={child.key}
                                                                 key={child.key}
