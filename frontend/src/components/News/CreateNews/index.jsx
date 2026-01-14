@@ -1117,7 +1117,7 @@ const CreateNewsComponent = (props) => {
                                 </div>
                             </div>
                             {id && (
-                                <div className={classes.commentSection}>
+                                <div className={`comment-section ${classes.commentSection}`}>
                                         <CommentAndAttachComponent
                                             stateComment={dataComment}
                                             isReload={isLoadingComment}
@@ -1132,6 +1132,7 @@ const CreateNewsComponent = (props) => {
                                             control={control}
                                             setValue={setValue}
                                             getValues={getValues}
+                                            disabled={isView}
                                         />
                                     </div>
                                 )}

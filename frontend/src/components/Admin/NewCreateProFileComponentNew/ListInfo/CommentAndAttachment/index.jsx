@@ -33,7 +33,8 @@ const CommentAndAttachComponent = (props) => {
         handleDataComment, onClickUploadComment,handleChangefileRejections,
         handleDownloadFile, txtMaxFile, handleCheckTypeSupported, handleCheckFileMax,
         control,setValue,getValues,
-        messages
+        messages,
+        disabled = false
     } = props;
     const dropRef = useRef();
     const classes = useStyles();
@@ -179,6 +180,8 @@ const CommentAndAttachComponent = (props) => {
                     name='comment'
                     minHeight={200}
                     defaultValue=""
+                    disabled={false}
+                    disableToolbarOnly={disabled}
                 />
                 {/* sử dụng drop zone file xử lí thao tác kéo thả file đăng bình luận */}
             </Box>
