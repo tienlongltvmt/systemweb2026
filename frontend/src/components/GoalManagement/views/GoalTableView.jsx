@@ -476,7 +476,7 @@ export default function GoalTableView(props) {
                         const adjustedMaxHeight = calculatedMaxHeight / ratio;
                         setMaxHeight(`${adjustedMaxHeight}px`);
                     }
-                }, 50);
+                }, 1000);
             } else {
                 setMaxHeight(`${calculatedMaxHeight}px`);
             }

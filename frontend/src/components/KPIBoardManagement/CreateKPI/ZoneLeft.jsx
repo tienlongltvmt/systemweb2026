@@ -122,7 +122,7 @@ const createValidationSchema = (objectivesData) => {
 const getCategoryId = (category) => category?.obj_year_item_id || category?.id;
 
 const ZoneLeft = forwardRef((props, ref) => {
-    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign } = props;
+    const { objectivesData = [], onDropToMonthItem, componentType, containerStyle, stateAssign, departmentInfo } = props;
     const isViewDetail = componentType === COMPONENT_TYPE.VIEW_DETAIL;
     const isDraftState = stateAssign === 'draft';
     const [expandedCategories, setExpandedCategories] = useState([]);
@@ -130,6 +130,7 @@ const ZoneLeft = forwardRef((props, ref) => {
     const [, forceUpdate] = useState({});
     const [searchKeyword, setSearchKeyword] = useState('');
     const userInfo = getUserInfoAruze();
+    console.log(props, 'props');
 
     // Tạo defaultValues từ objectivesData
     const getDefaultValues = () => {
@@ -791,9 +792,9 @@ const ZoneLeft = forwardRef((props, ref) => {
                                                                 const kpiId = kpi?.id ?? kpi?.kpi_id?.id;
                                                                 const uniqueKey = `${child.id}_${kpiId}`;
                                                                 // Kiểm tra quyền kéo thả: 
-                                                                // - Nếu không có item_create_uid (item mới drop từ ZoneRight): cho phép kéo
-                                                                // - Nếu có item_create_uid: chỉ cho phép nếu là owner
-                                                                const isOwner = !kpi?.item_create_uid || kpi?.item_create_uid?.id === userInfo?.uid;
+                                                                // - Nếu không có item_department_id (item mới drop từ ZoneRight): cho phép kéo
+                                                                // - Nếu có item_department_id: chỉ cho phép nếu là owner
+                                                                const isOwner = !kpi?.item_department_id || kpi?.item_department_id?.id === props?.departmentInfo?.id;
                                                                 const canDrag = !isViewDetail && isDraftState && isOwner;
                                                                 const showDragIcon = !isViewDetail && isDraftState;
 

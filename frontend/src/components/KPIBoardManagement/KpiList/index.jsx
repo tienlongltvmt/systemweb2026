@@ -462,6 +462,12 @@ export default function KpiList() {
         const termData = data?.term?.data || {};
         const planningPeriodData = data?.planning_period?.data || {};
         const { description: monthlyPeriodDescription } = data.planning_period.data;
+        // Lấy thông tin đơn vị (id, name, code)
+        const departmentInfo = {
+            id: data.unit.data.department_id || data.unit.data.id,
+            name: departmentName,
+            code: departmentCode
+        };
 
         history.push({
             pathname: PATH_ROUTE.createKPI,
@@ -473,6 +479,7 @@ export default function KpiList() {
                 departmentId: data.unit.data.department_id || data.unit.data.id,
                 departmentName,
                 departmentCode,
+                departmentInfo,
                 monthlyPeriodId: data.planning_period.data.id,
                 termData, // Thông tin kỳ năm
                 planningPeriodData, // Thông tin kỳ kế hoạch
