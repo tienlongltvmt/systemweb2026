@@ -1960,8 +1960,6 @@ class RequestRequest(models.Model):
             raise ValidationError(_('You have to configure 1 Stage Reject'))
 
         self.stage_id = reject_stage_id
-        # Reset tiến độ về 0% khi từ chối công việc
-        self.request_progress = 0
 
         if self.child_ids.ids:
             self.child_ids.action_reject(reason)
