@@ -533,7 +533,7 @@ export default function MainCreate(props) {
                                 fontWeight: '600', 
                                 color: totalRatio !== 100 ? '#E53935' : '#151515'
                             }}>
-                                {totalRatio}%
+                                {Math.round(totalRatio * 100) / 100}%
                             </Typography>
                         </Box>
                     </Box>

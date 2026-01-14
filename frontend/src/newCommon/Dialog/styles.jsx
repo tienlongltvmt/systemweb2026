@@ -73,7 +73,7 @@ export default makeStyles((theme) => ({
   dialogContent: {
   },
   dialogActions: {
-    padding: '16px 0 28px 0 !important',
+    padding: '16px 0 28px 0',
     gap: '12px',
     justifyContent: 'center !important'
   },

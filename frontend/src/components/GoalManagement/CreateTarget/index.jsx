@@ -75,6 +75,7 @@ export default function CreateTarget() {
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
     const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
+    const [mergedExtraInfo, setMergedExtraInfo] = useState(null);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
@@ -900,6 +901,7 @@ export default function CreateTarget() {
                 mergedExtraInfo.push(updatedItem);
             }
         });
+        setMergedExtraInfo(mergedExtraInfo);
         
         dispatch({
             type: 'GET_DETAIL_TARGET_SUCCESS',
@@ -978,7 +980,7 @@ export default function CreateTarget() {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item,
-                        updated_extra_info: currentExtraInfo
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
@@ -1180,7 +1182,7 @@ export default function CreateTarget() {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item,
-                        updated_extra_info: currentExtraInfo
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
