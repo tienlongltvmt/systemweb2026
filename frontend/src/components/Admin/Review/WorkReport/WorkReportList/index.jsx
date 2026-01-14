@@ -950,6 +950,7 @@ export default function WorkReportList() {
                         return;
                     }
                 } else if (caseValue === 3) {
+                    const lastTwoDigitMonthlyCode = data?.monthly_period_code?.code ? data?.monthly_period_code?.code.slice(-2).padStart(2, '0') : '00';
                     // Kiểm tra employee_reports_summary / child_department_report_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
                         const rawEmployeeSummary = responseData?.employee_reports_summary;
@@ -981,7 +982,10 @@ export default function WorkReportList() {
                             handleCloseCreateModal();
 
                             const reportData = {
-                                formData: data,
+                                formData: {
+                                    ...data,
+                                    code: `BCDV.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`
+                                },
                                 checkResponseData: responseData,
                                 workData: {
                                     prev_period: responseData?.requests_data?.prev_period || [],
@@ -1092,7 +1096,10 @@ export default function WorkReportList() {
 
                     // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
                     const reportData = {
-                        formData: data,
+                        formData: {
+                            ...data,
+                            code: `${data.report_type === 'department' ? 'BCDV' : 'BCCN'}.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`,
+                        },
                         checkResponseData: responseData,
                         workData: {
                             prev_period: responseData?.requests_data?.prev_period || [],
