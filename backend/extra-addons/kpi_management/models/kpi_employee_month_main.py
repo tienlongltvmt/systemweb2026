@@ -157,8 +157,11 @@ class KPIAssignEmployeeMonthMain(models.Model):
             }
         else:
             if exist_record.state == 'draft':
+                # Kiểm tra xem có cần nâng cấp không
+                upgrade_available = exist_record.kpi_assign_id.state == 'inactive'
                 data = {
                     'case': 1,
+                    'upgrade_available': upgrade_available,
                     'lastest_kpi_assign': {
                         'id': active_assign_record.id,
                         'name': active_assign_record.name or '',
