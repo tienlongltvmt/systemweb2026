@@ -1107,7 +1107,8 @@ const TableTargetAllocation = forwardRef(
                                                 // Tổng giá trị hiển thị: dùng từ nhân viên thường, nếu không có thì dùng từ trưởng phòng
                                                 const totalFromEmployees = hasNonManagers ? totalFromNonManagers : totalFromManagers;
                                                 
-                                                // Giá trị cảnh báo: luôn dùng từ nhân viên thường (không bao gồm trưởng phòng)
+                                                // Giá trị cảnh báo: dùng tổng tương ứng với loại nhân viên
+                                                const totalForWarning = hasNonManagers ? totalFromNonManagers : totalFromManagers;
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
@@ -1217,13 +1218,13 @@ const TableTargetAllocation = forwardRef(
 
                                                                 {shouldShowWarning(
                                                                     warningValue,
-                                                                    totalFromNonManagers,
+                                                                    totalForWarning,
                                                                     item?.kpi_id?.kpi_type
                                                                 ) && (
                                                                     <Box
                                                                         title={getWarningMessage(
                                                                             warningValue,
-                                                                            totalFromNonManagers,
+                                                                            totalForWarning,
                                                                             item?.kpi_id?.kpi_type
                                                                         )}
                                                                         style={{ 
