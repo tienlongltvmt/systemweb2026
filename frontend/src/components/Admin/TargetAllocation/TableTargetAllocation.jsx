@@ -629,6 +629,7 @@ const TableTargetAllocation = forwardRef(
         return {
             columns: employeeColumns,
             rows: rows,
+            employees: employees,
         };
     };
 
@@ -1070,10 +1071,13 @@ const TableTargetAllocation = forwardRef(
                                         {isExpanded &&
                                             items?.map((item, itemIndex) => {
                                                 const itemKey = item?.kpi_id?.id ?? `${groupKey}-${itemIndex}`;
-                                                const totalFromEmployees =
+                                                
+                                                // Tính tổng từ nhân viên thường (không phải trưởng phòng)
+                                                const totalFromNonManagers =
                                                     employees?.reduce((sum, emp, empIndex) => {
                                                         const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        const isDisabledField = Boolean(emp?.is_manager_role);
+                                                        const isManager = Boolean(emp?.is_manager_role);
+                                                        if (isManager) return sum;
                                                         const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                                                         const raw = formValues?.[fieldName] ?? 0;
                                                         const numeric =
@@ -1084,6 +1088,28 @@ const TableTargetAllocation = forwardRef(
                                                         if (isDisabledField) return sum;
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
+                                                
+                                                // Kiểm tra có nhân viên thường không
+                                                const hasNonManagers = employees?.some(emp => !Boolean(emp?.is_manager_role));
+                                                
+                                                // Nếu không có nhân viên thường, tính tổng từ trưởng phòng
+                                                const totalFromManagers = !hasNonManagers
+                                                    ? employees?.reduce((sum, emp, empIndex) => {
+                                                        const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                        const raw = formValues?.[fieldName] ?? 0;
+                                                        const numeric =
+                                                            raw === '' || raw === null || raw === undefined
+                                                                ? 0
+                                                                : Number(raw);
+                                                        return sum + (Number.isFinite(numeric) ? numeric : 0);
+                                                    }, 0) ?? 0
+                                                    : 0;
+                                                
+                                                // Tổng giá trị hiển thị: dùng từ nhân viên thường, nếu không có thì dùng từ trưởng phòng
+                                                const totalFromEmployees = hasNonManagers ? totalFromNonManagers : totalFromManagers;
+                                                
+                                                // Giá trị cảnh báo: luôn dùng từ nhân viên thường (không bao gồm trưởng phòng)
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
@@ -1179,7 +1205,7 @@ const TableTargetAllocation = forwardRef(
                                                                 style={{ gap: 6, cursor: 'pointer' }}
                                                                 title={getWarningMessage(
                                                                     warningValue,
-                                                                    totalFromEmployees,
+                                                                    totalFromNonManagers,
                                                                     item?.kpi_id?.kpi_type
                                                                 )}
                                                             >
@@ -1193,13 +1219,13 @@ const TableTargetAllocation = forwardRef(
 
                                                                 {shouldShowWarning(
                                                                     warningValue,
-                                                                    totalFromEmployees,
+                                                                    totalFromNonManagers,
                                                                     item?.kpi_id?.kpi_type
                                                                 ) && (
                                                                     <Box
                                                                         title={getWarningMessage(
                                                                             warningValue,
-                                                                            totalFromEmployees,
+                                                                            totalFromNonManagers,
                                                                             item?.kpi_id?.kpi_type
                                                                         )}
                                                                         style={{ 
