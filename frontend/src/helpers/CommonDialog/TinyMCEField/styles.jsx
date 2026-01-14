@@ -44,6 +44,15 @@ export default makeStyles(() => ({
       fontFamily: "Inter, sans-serif",
       fontSize: 14,
     },
+    // Disable toolbar buttons when toolbar is disabled
+    "&.toolbar-disabled .se-toolbar": {
+      pointerEvents: "none",
+      opacity: 0.5,
+      "& button, & .se-btn": {
+        cursor: "not-allowed",
+        pointerEvents: "none",
+      },
+    },
 
     // Content area
     "& .se-wrapper": {

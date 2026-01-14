@@ -85,6 +85,7 @@ const RichTextEditor = React.memo((props) => {
     require,
     requireSignal,
     disabled,
+    disableToolbarOnly = false,
     minHeight = 300,
     maxLength,
     placeholder,
@@ -312,10 +313,10 @@ const RichTextEditor = React.memo((props) => {
     ],
     defaultStyle: `font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; line-height:1.5;`,
     defaultTag: 'div',
-    resizingBar: true,
-    enableToolbar: !disabled,
+    resizingBar: !disabled,
+    enableToolbar: true,
     ...initMCE,
-  }), [maxLength, showImageUpdate, disabled, initMCE, minHeight, autoHeight]);
+  }), [maxLength, showImageUpdate, disabled, disableToolbarOnly, initMCE, minHeight, autoHeight]);
 
   const handlePaste = (event) => {
     const html = event.clipboardData.getData('text/html') || '';
@@ -387,7 +388,7 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ''} readOnly />
 
       <div style={{ position: 'relative', overflow: 'visible' }}>
-        <div className={classes.editorShell}>
+        <div className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''}`}>
           <SunEditor
             ref={editorRef}
             disable={disabled}
@@ -405,7 +406,7 @@ const RichTextEditor = React.memo((props) => {
               onFocus?.(e);
             }}
             onPaste={handlePaste}
-            enableToolbar={!disabled}
+            enableToolbar={true}
             setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
             onLoad={() => {
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {

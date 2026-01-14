@@ -223,9 +223,9 @@ const FormCommentComponent = forwardRef((props, ref) => {
                     rows={2}
                 />
                 <div className='action-row'>
-                    <IconButton className='icon-attach'>
+                    {/* <IconButton className='icon-attach'>
                         <img style={{ width: '24px', height: '24px' }} src={icons?.attach}/>
-                    </IconButton>
+                    </IconButton> */}
                     <Button
                         width='96px'
                         disabled={!inputCmt?.trim()}
