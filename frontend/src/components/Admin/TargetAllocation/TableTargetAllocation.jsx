@@ -1084,8 +1084,6 @@ const TableTargetAllocation = forwardRef(
                                                             raw === '' || raw === null || raw === undefined
                                                                 ? 0
                                                                 : Number(raw);
-                                                        // Skip disabled fields in total calculation
-                                                        if (isDisabledField) return sum;
                                                         return sum + (Number.isFinite(numeric) ? numeric : 0);
                                                     }, 0) ?? 0;
                                                 
