@@ -242,14 +242,6 @@ workflow_request = {
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
-            'action_wait_done': {
-                'key': 'action_wait_done',
-                'label': 'Đồng ý',
-                'required': [
-                    'self.env.user.id == request.user_id.id',
-                    'request.active_to_noti'
-                ]
-            },
             'action_done': {
                 'key': 'action_done',
                 'label': 'Phe Duyet',
@@ -1383,7 +1375,7 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            # Button Đồng ý: hiển thị ở Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done), KHÔNG hiển thị ở Cần tiếp nhận (started)
+            # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
             if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
                 continue
 
