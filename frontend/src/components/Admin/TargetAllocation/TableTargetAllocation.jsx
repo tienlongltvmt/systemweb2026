@@ -273,17 +273,25 @@ const TableTargetAllocation = forwardRef(
                         }
                     }
 
-                    // Nếu is_kpi_assigned = true thì truyền lên
-                    if (isKpiAssigned) {
-                        itemData.is_kpi_assigned = true;
-                    }
-
                     // Thêm thông tin role của employee (job_standard, is_manager_kpi, is_employee_kpi)
                     const employeeRole = employeeRoleMap.get(empId);
                     if (employeeRole) {
                         itemData.job_standard = employeeRole.job_standard;
                         itemData.is_manager_kpi = employeeRole.is_manager_kpi;
                         itemData.is_employee_kpi = employeeRole.is_employee_kpi;
+                        
+                        // Logic truyền is_kpi_assigned:
+                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
+                        // - Nếu is_manager_kpi = false (nhân viên) → truyền theo checkbox "Giao chỉ tiêu"
+                        if (employeeRole.is_manager_kpi === true) {
+                            itemData.is_kpi_assigned = true;
+                        } else {
+                            // Nhân viên: truyền theo checkbox (luôn truyền true hoặc false)
+                            itemData.is_kpi_assigned = isKpiAssigned;
+                        }
+                    } else {
+                        // Fallback: nếu không có role info, dùng logic cũ
+                        itemData.is_kpi_assigned = isKpiAssigned;
                     }
 
                     items.push(itemData);
@@ -324,6 +332,16 @@ const TableTargetAllocation = forwardRef(
                         unchangedItem.job_standard = employeeRole.job_standard;
                         unchangedItem.is_manager_kpi = employeeRole.is_manager_kpi;
                         unchangedItem.is_employee_kpi = employeeRole.is_employee_kpi;
+                        
+                        // Logic truyền is_kpi_assigned:
+                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
+                        // - Nếu is_manager_kpi = false (nhân viên) → giữ nguyên giá trị hiện tại hoặc theo checkbox
+                        if (employeeRole.is_manager_kpi === true) {
+                            unchangedItem.is_kpi_assigned = true;
+                        } else {
+                            // Nhân viên: giữ nguyên giá trị hiện tại từ existingItem
+                            // (không cần thay đổi vì đây là item không thay đổi)
+                        }
                     }
 
                     items.push(unchangedItem);
@@ -1168,30 +1186,30 @@ const TableTargetAllocation = forwardRef(
                                                         </TableCell> */}
 
                                                         {/* Giá trị */}
-                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && (
                                                         <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                {item?.kpi_id?.amount ?? item?.amount}
-                                                            </TypographySystem>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {item?.kpi_id?.amount ?? item?.amount}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
-                                                        )}
 
                                                         {/* ĐVT */}
-                                                        {item?.kpi_id?.kpi_type !== 'qualitative' && (
                                                         <TableCell className='ta-td-cell'>
-                                                            <TypographySystem
-                                                                variant='label'
-                                                                tag='p'
-                                                                style={{ textAlign: 'center' }}
-                                                            >
-                                                                {item?.kpi_id?.kpi_unit?.name}
-                                                            </TypographySystem>
+                                                            {item?.kpi_id?.kpi_type !== 'qualitative' && (
+                                                                <TypographySystem
+                                                                    variant='label'
+                                                                    tag='p'
+                                                                    style={{ textAlign: 'center' }}
+                                                                >
+                                                                    {item?.kpi_id?.kpi_unit?.name}
+                                                                </TypographySystem>
+                                                            )}
                                                         </TableCell>
-                                                        )}
 
                                                         {/* Tổng giá trị + cảnh báo */}
                                                         <TableCell className='ta-td-cell'>
