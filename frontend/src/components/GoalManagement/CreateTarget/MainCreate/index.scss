@@ -247,6 +247,21 @@
     }
 }
 
+// Hover effect for table rows
+.hover-row:hover {
+    background-color: #E6F2FF !important;
+    .hover-overlay-button {
+        visibility: visible !important;
+        pointer-events: auto !important;
+        .btn-applicable-month:hover {
+          opacity: 1 !important;
+        }
+    }
+    .ratio-text {
+        visibility: hidden !important;
+    }
+}
+
 // Responsive layout for wrap-goal and yearly-goal
 .yearly-goal {
     display: flex;
