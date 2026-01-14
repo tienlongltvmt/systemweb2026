@@ -565,6 +565,8 @@ export default function NewAdditionList(props) {
                                                 placeholder='Tên mục tiêu năm'
                                                 control={control}
                                                 name='name'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 maxLength={255}
                                                 customTitleStyle={{
@@ -587,7 +589,10 @@ export default function NewAdditionList(props) {
                                                 title='Trọng số %'
                                                 placeholder='Nhập trọng số'
                                                 control={control}
+                                                type='number'
                                                 name='ratio'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 customTitleStyle={{
                                                     fontWeight: 500,
@@ -603,6 +608,7 @@ export default function NewAdditionList(props) {
                                                 inputProps={{
                                                     style: { textAlign: 'center' }
                                                 }}
+                                                maxDecimalPlaces={2}
                                                 titleWrapperStyle={{ marginBottom: 8 }}
                                                 error={_.get(errors, 'ratio', '')}
                                                 value={getValues('ratio')}
@@ -616,9 +622,11 @@ export default function NewAdditionList(props) {
                                             control={control}
                                             name='expect_result'
                                             multiline
+                                            require
+                                            requireSignal
                                             rows={3}
                                             labelMarginBottom={8}
-                                            maxLength={500}
+                                            maxLength={250}
                                             customTitleStyle={{
                                                 fontWeight: 500,
                                                 color: '#151515',
