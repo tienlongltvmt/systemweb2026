@@ -38,6 +38,9 @@ class RequestRequest(models.Model):
             #Đóng hoặc duyệt -> 100%
             elif self.status == 'closed' or self.flag_closed_change_status == 'approved_request_request':
                 request_progress = 100
+            # Khi click "Đồng ý" (action_waiting_done) -> status = 'waiting_done' -> hiển thị 100%
+            elif self.status == 'waiting_done':
+                request_progress = 100
             # Hủy -> 0%
             elif self.status == 'flag_cancel':
                 request_progress = 0
