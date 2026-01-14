@@ -810,7 +810,7 @@ export default function GoalTableView(props) {
                                             }}
                                         >
                                             {goal.expect_result ? (
-                                                <Typography 
+                                                <Typography
                                                     variant='body2'
                                                     style={{
                                                         fontFamily: 'Inter',
@@ -819,6 +819,10 @@ export default function GoalTableView(props) {
                                                         color: '#000000',
                                                         lineHeight: '150%',
                                                         letterSpacing: '0px',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
                                                     }}
                                                 >
                                                     {goal.expect_result}
@@ -856,7 +860,7 @@ export default function GoalTableView(props) {
                                                     letterSpacing: '0px',
                                                 }}
                                             >
-                                                {goal.ratio || 0}%
+                                                {Math.round((goal.ratio || 0) * 100) / 100}%
                                             </Typography>
                                         </TableCell>
 
