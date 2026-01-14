@@ -1376,7 +1376,7 @@ class RequestRequest(models.Model):
                 continue
 
             # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
-            if button_key == 'action_wait_done' and self.status not in ('started', 'doing', 'refuse_done'):
+            if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
                 continue
 
             # CHỈ hiển thị ở trạng thái Đang thực hiện

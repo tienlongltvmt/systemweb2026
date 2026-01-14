@@ -722,13 +722,14 @@ export default function NewAdditionList(props) {
                                                 borderBottom: '1px solid #F6F6F6',
                                                 position: 'relative'
                                             }}
+                                            className="hover-row"
                                         >
                                             <td style={{ padding: '12px 8px' }} title={displayName}>
-                                                <Typography
+                                                <p
                                                     style={{
                                                         fontSize: '14px',
-                                                        fontWeight: isActive ? '500' : '400',
-                                                        color: `${isActive ? '#005FAF' : '#151515'} !important`,
+                                                        fontWeight: '500' ,
+                                                        color: 'black',
                                                         display: '-webkit-box',
                                                         WebkitLineClamp: 2,
                                                         WebkitBoxOrient: 'vertical',
@@ -738,14 +739,19 @@ export default function NewAdditionList(props) {
                                                     }}
                                                 >
                                                     {truncateText(displayName)}
-                                                </Typography>
+                                                </p>
                                             </td>
-                                            <td style={{ padding: '12px 8px' }} title={expectResult !== '-' ? expectResult : ''}>
-                                                <Typography
+                                            <td style={{ 
+                                              padding: '12px 8px',
+                                               display:'flex',
+                                               alignItems: 'center',
+                                               gap: 16
+                                              }} title={expectResult !== '-' ? expectResult : ''}>
+                                                <p
                                                     style={{
                                                         fontSize: '14px',
                                                         fontWeight: '400',
-                                                        color: '#677383',
+                                                        color: '#151515',
                                                         display: '-webkit-box',
                                                         WebkitLineClamp: 2,
                                                         WebkitBoxOrient: 'vertical',
@@ -755,82 +761,123 @@ export default function NewAdditionList(props) {
                                                     }}
                                                 >
                                                     {truncateText(expectResult)}
-                                                </Typography>
+                                                </p>
                                             </td>
                                             <td style={{ padding: '12px 8px', textAlign: 'center' }} onClick={(e) => isActive && e.stopPropagation()}>
-                                                {!isActive ? (
-                                                    <Typography
-                                                        style={{
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
-                                                            color: '#151515'
-                                                        }}
-                                                    >
-                                                        {ratio !== '-' ? `${ratio}%` : '0%'}
-                                                    </Typography>
-                                                ) : (
-                                                    !isReadOnly && !isYearObjectiveDisabled && (
-                                                        <Box style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
-                                                            <img
-                                                                ref={(el) => (triggerRefs.current[item.id] = el)}
-                                                                onClick={() => toggleActions(item.id)}
-                                                                src={icons?.iconMenuDots}
-                                                                alt='menu'
-                                                                style={{ cursor: 'pointer', filter: 'brightness(0) saturate(100%) invert(28%) sepia(93%) saturate(1234%) hue-rotate(182deg) brightness(95%) contrast(101%)' }}
-                                                            />
-                                                            <DropdownMenu isOpen={openDropdown === item.id}>
-                                                                <Box
-                                                                    style={{
-                                                                        display: 'flex',
-                                                                        flexDirection: 'column',
-                                                                        gap: '16px',
-                                                                        backgroundColor: '#fff',
-                                                                        borderRadius: '8px',
-                                                                        boxShadow: '0px 12px 40px 0px #0000001A',
-                                                                        padding: '16px',
-                                                                        minWidth: '120px'
-                                                                    }}
-                                                                >
-                                                                    <ButtonIconText
-                                                                        onClick={() => handleEditTarget(item.id)}
-                                                                        iconSvg={icons?.pen2}
-                                                                        style={{
-                                                                            width: 'unset',
-                                                                            height: 'unset',
-                                                                            padding: '0',
-                                                                            background: 'transparent',
-                                                                        }}
-                                                                        styleTitle={{
-                                                                            color: '#151515',
-                                                                            fontSize: '12px',
-                                                                            fontWeight: '400',
-                                                                        }}
-                                                                        title='Sửa'
-                                                                        className='btn-in-dropdown'
-                                                                    />
-                                                                    <ButtonIconText
-                                                                        onClick={() => handleDeleteTarget(item.id)}
-                                                                        iconSvg={icons?.trashBinMini}
-                                                                        style={{
-                                                                            width: 'unset',
-                                                                            height: 'unset',
-                                                                            padding: '0',
-                                                                            background: 'transparent',
-                                                                        }}
-                                                                        styleTitle={{
-                                                                            color: '#151515',
-                                                                            fontSize: '12px',
-                                                                            fontWeight: '400',
-                                                                        }}
-                                                                        title='Xóa'
-                                                                        className='btn-in-dropdown'
-                                                                    />
-                                                                </Box>
-                                                            </DropdownMenu>
-                                                        </Box>
-                                                    )
-                                                )}
+                                              <Typography
+                                                className="ratio-text"
+                                                style={{
+                                                  fontSize: '14px',
+                                                  fontWeight: '500',
+                                                  color: '#151515'
+                                                }}
+                                              >
+                                                {ratio !== '-' ? `${Math.round(ratio * 100) / 100}%` : '0%'}
+                                              </Typography>
                                             </td>
+                                            {/* Hover overlay button */}
+                                                <div
+                                                    className="hover-overlay-button"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '50%',
+                                                        right: '20px',
+                                                        transform: 'translateY(-50%)',
+                                                        visibility: 'hidden',
+                                                        pointerEvents: 'none',
+                                                        zIndex: 10,
+                                                        display: 'flex',
+                                                        gap: 10
+                                                    }}
+                                                >
+                                            {!item.applied_for_months && !isReadOnly && (
+                                                    <ButtonIconText
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleApplicableMonth(item.id);
+                                                        }}
+                                                        style={{
+                                                            alignItems: 'center',
+                                                            width: '134px',
+                                                            minWidth: '134px',
+                                                            height: 'unset',
+                                                            padding: '5px 14px',
+                                                            background: 'rgb(230, 242, 255)',
+                                                            borderRadius: '50px',
+                                                            border: '1px solid #005FAF',
+                                                            whiteSpace: 'nowrap',
+                                                            pointerEvents: 'auto',
+                                                        }}
+                                                        styleTitle={{
+                                                            color: '#005FAF',
+                                                            fontSize: '12px',
+                                                            fontWeight: '500',
+                                                        }}
+                                                        title='Áp dụng kế hoạch'
+                                                        className='btn-applicable-month'
+                                                    />
+                                                  )}
+                                                    <Box style={{ display: 'flex', alignItems: 'center', position: 'relative', baclground: 'rgb(230, 242, 255)' }}>
+                                                      <img
+                                                        ref={(el) => (triggerRefs.current[item.id] = el)}
+                                                        onClick={() => toggleActions(item.id)}
+                                                        src={icons?.iconMenuDots}
+                                                        alt='menu'
+                                                        width={20}
+                                                        height={20}
+                                                        style={{ cursor: 'pointer', filter: 'brightness(0) saturate(100%) invert(28%) sepia(93%) saturate(1234%) hue-rotate(182deg) brightness(95%) contrast(101%)' }}
+                                                      />
+                                                      <DropdownMenu isOpen={openDropdown === item.id}>
+                                                        <Box
+                                                          style={{
+                                                            display: 'flex',
+                                                            flexDirection: 'column',
+                                                            gap: '16px',
+                                                            backgroundColor: '#fff',
+                                                            borderRadius: '8px',
+                                                            boxShadow: '0px 12px 40px 0px #0000001A',
+                                                            padding: '16px',
+                                                            minWidth: '120px'
+                                                          }}
+                                                        >
+                                                          <ButtonIconText
+                                                            onClick={() => handleEditTarget(item.id)}
+                                                            iconSvg={icons?.pen2}
+                                                            style={{
+                                                                width: 'unset',
+                                                                height: 'unset',
+                                                                padding: '0',
+                                                                background: 'transparent',
+                                                            }}
+                                                            styleTitle={{
+                                                                color: '#151515',
+                                                                fontSize: '12px',
+                                                                fontWeight: '400',
+                                                            }}
+                                                            title='Sửa'
+                                                            className='btn-in-dropdown'
+                                                          />
+                                                          <ButtonIconText
+                                                              onClick={() => handleDeleteTarget(item.id)}
+                                                              iconSvg={icons?.trashBinMini}
+                                                              style={{
+                                                                  width: 'unset',
+                                                                  height: 'unset',
+                                                                  padding: '0',
+                                                                  background: 'transparent',
+                                                              }}
+                                                              styleTitle={{
+                                                                  color: '#151515',
+                                                                  fontSize: '12px',
+                                                                  fontWeight: '400',
+                                                              }}
+                                                              title='Xóa'
+                                                              className='btn-in-dropdown'
+                                                          />
+                                                      </Box>
+                                                  </DropdownMenu>
+                                              </Box>
+                                          </div>
                                         </tr>
                                     );
                                 })}
@@ -863,7 +910,7 @@ export default function NewAdditionList(props) {
                                 return total !== 100 ? '#E53935' : '#151515';
                             })()
                         }}>
-                            {displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0)}%
+                            {Math.round(displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0) * 100) / 100}%
                         </Typography>
                     </Box>
                 </Box>  
