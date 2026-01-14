@@ -804,10 +804,13 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                            cursor: !hasChildren ? 'pointer' : 'default',
+                            cursor: 'pointer',
                         }}
                         title={request.name_request || request.name}
-                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            navigateToTaskDetail(request.id);
+                        }}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
