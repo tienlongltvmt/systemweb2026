@@ -161,7 +161,7 @@ export default function CreateTarget() {
     };
 
     // Handler để set department info và auto-generate code, name, version
-    const handleSetDepartment = (departmentId, departmentName, departmentCode, yearlyPeriodDescription) => {
+    const handleSetDepartment = (departmentId, departmentName, departmentNameShort, departmentCode, yearlyPeriodDescription) => {
         const year = new Date().getFullYear();
         
         setObjectiveData(prev => ({
@@ -169,7 +169,7 @@ export default function CreateTarget() {
             department_id: departmentId,
             department_name: departmentName,
             department_code: departmentCode,
-            code: generateObjectiveCode(departmentCode, year),
+            code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode, year),
             name: generateObjectiveName(departmentName, yearlyPeriodDescription || ''),
             version: generateVersionCode(year, 1)
         }));
@@ -531,33 +531,38 @@ export default function CreateTarget() {
             let year = new Date().getFullYear();
             let departmentId = null;
             let departmentName = '';
+            let departmentNameShort = '';
             let departmentCode = '';
             let yearlyPeriodDescription = '';
 
             // Ưu tiên 1: Lấy từ departmentInfo (từ popup chọn kỳ năm)
             if (departmentInfo) {
+                console.log('departmentInfo', departmentInfo)
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
+                departmentNameShort = departmentInfo.department_name_short || '';
                 departmentCode = departmentInfo.department_code || defaultDepartmentCode;
                 year = departmentInfo.yearly_period_description || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
+                console.log('userInfo', userInfo)
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name;
+                departmentNameShort = userInfo.name_short;
                 departmentCode = defaultDepartmentCode;
                 yearlyPeriodDescription = String(year); // Fallback: dùng năm nếu không có description
             }
             
             // Generate code, name, version nếu có thông tin department
-            if (departmentCode && departmentName) {
+            if ((departmentCode && departmentName) || (departmentNameShort && departmentCode)) {
                 setObjectiveData(prev => ({
                     ...prev,
                     department_id: departmentId,
                     department_name: departmentName,
                     department_code: departmentCode,
-                    code: generateObjectiveCode(departmentCode, year),
+                    code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode,  year),
                     name: generateObjectiveName(departmentName, year),
                     version: generateVersionCode(year, 1)
                 }));

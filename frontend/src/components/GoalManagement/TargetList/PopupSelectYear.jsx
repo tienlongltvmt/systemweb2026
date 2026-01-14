@@ -117,6 +117,7 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
+        console.log('dataF:', data)
         const { term, unit, service_id } = data;
 
         let serviceIds = [];
@@ -132,6 +133,7 @@ export default function PopupSelectYear(props) {
         onSubmit && onSubmit({
             department_id: Number(unit.id),
             department_name: unit.name || unit.data?.name,
+            department_name_short: unit.data?.name_short,
             department_code: unit.data?.code || unit.code || defaultDepartmentCode,
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),
