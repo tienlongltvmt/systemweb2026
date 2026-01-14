@@ -293,6 +293,7 @@ export default function Footer({
 
     // Function chung để xử lý collect data và call API
     const handleSubmit = () => {
+        console.log('run 1')
         // Collect data từ form
         if (!tableRef?.current?.collectFormData) {
             return;
@@ -316,6 +317,7 @@ export default function Footer({
             }
         });
         const employee_roles = Array.from(employeeRoleMap.values());
+        console.log('run 2', employee_roles)
 
         // Loại bỏ các field role khỏi items (kpi_id vẫn giữ nguyên)
         const items = rawItems.map(({ job_standard, is_manager_kpi, is_employee_kpi, ...rest }) => rest);
@@ -323,6 +325,7 @@ export default function Footer({
 
         // Nếu ở edit mode (có id và isEditMode), call API update
         if (id && isEditMode) {
+            console.log('run 3', mergedItems)
             dispatch(updateEmployeeAssignAction({
                 login: userInfo?.login,
                 id: Number(id),
@@ -445,6 +448,7 @@ export default function Footer({
             department_id: Number(departmentId),
             items: mergedItems,
         };
+        console.log('createData', createData)
 
         // Nếu là case upgrade/copy, thêm old_version_id
         // old_version_id luôn dùng id của phân bổ hiện tại
