@@ -466,7 +466,6 @@ export default function CreateTarget() {
                     edit_type: detailData.edit_type || 'year',
                     objective_years: mappedObjectiveYears
                 };
-                console.log('mappedData', mappedData);
                 // Lưu dữ liệu ban đầu để so sánh sau này
                 initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
                 return mappedData;
@@ -918,8 +917,6 @@ export default function CreateTarget() {
         // Merge với extra_info hiện tại trong detailData để hiển thị đầy đủ
         const originalExtraInfo = detailData?.extra_info || [];
         const mergedExtraInfo = [...originalExtraInfo];
-        console.log('updatedInfo', updatedInfo)
-        console.log('mergedExtraInfo', mergedExtraInfo)
         updatedInfo.forEach(updatedItem => {
             const index = mergedExtraInfo.findIndex(item => item.type_id === updatedItem.type_id);
             if (index !== -1) {
@@ -928,7 +925,6 @@ export default function CreateTarget() {
                 mergedExtraInfo.push(updatedItem);
             }
         });
-        console.log('mergedExtraInfo 22222', mergedExtraInfo)
         setMergedExtraInfo(mergedExtraInfo);
         
         dispatch({
