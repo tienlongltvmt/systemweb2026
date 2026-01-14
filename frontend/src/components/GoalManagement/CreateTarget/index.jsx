@@ -537,7 +537,6 @@ export default function CreateTarget() {
 
             // Ưu tiên 1: Lấy từ departmentInfo (từ popup chọn kỳ năm)
             if (departmentInfo) {
-                // console.log('departmentInfo', departmentInfo)
                 departmentId = departmentInfo.department_id;
                 departmentName = departmentInfo.department_name || '';
                 departmentNameShort = departmentInfo.department_name_short || '';
@@ -547,7 +546,6 @@ export default function CreateTarget() {
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
             else if (userInfo) {
-                // console.log('userInfo', userInfo)
                 departmentId = userInfo.department_id;
                 departmentName = userInfo.department_name;
                 departmentNameShort = userInfo.name_short;

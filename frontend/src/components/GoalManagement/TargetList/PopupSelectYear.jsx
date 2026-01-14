@@ -117,7 +117,6 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo" - với validation
     const handleCreate = async (data) => {
-        // console.log('dataF:', data)
         const { term, unit, service_id } = data;
 
         let serviceIds = [];
