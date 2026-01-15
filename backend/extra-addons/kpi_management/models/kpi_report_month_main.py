@@ -374,6 +374,8 @@ class KPIReportMonthMain(models.Model):
 
     def _get_request_general_data(self, request):
         job_standard, actual_standard = request.get_job_standard_data()
+        if request.child_ids:
+            actual_standard = 0
         return {
             'id': request.id,
             'name': request.name or '',
