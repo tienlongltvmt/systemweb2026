@@ -867,6 +867,7 @@ export default function GoalTableView(props) {
                                             {goal.expect_result ? (
                                                 <Typography
                                                     variant='body2'
+                                                    title={goal.expect_result}
                                                     style={{
                                                         fontFamily: 'Inter',
                                                         fontSize: '14px',
