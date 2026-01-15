@@ -622,6 +622,7 @@ export default function ObjectiveDetailView() {
                             objectiveData={objectiveData}
                             listMissionFunction={listMissionFunction}
                             targetMonthList={targetMonthList}
+                            extraInfo={detailData?.extra_info}
                         />
                     </Box>
 
