@@ -67,7 +67,7 @@ const TextFieldCustom = (props) => {
     setText(textDefault);
   }, [textDefault]);
   useEffect(() => {
-    setText(inputProps.value || '');
+    setText(inputProps.value == 0 ? inputProps.value : (inputProps.value || ''));
   }, [inputProps.value]);
 
   // chỉ trim 2 đầu chuỗi (không đụng khoảng trắng giữa các từ)

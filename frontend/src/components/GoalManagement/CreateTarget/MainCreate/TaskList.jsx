@@ -299,8 +299,8 @@ const TaskList = ({
         const extraInfo = getExtraInfo(typeId);
         if (extraInfo) {
             reset({ 
-                ratio: extraInfo.ratio || '', 
-                expect_result: extraInfo.expect_result || '' 
+                ratio: extraInfo.ratio, 
+                expect_result: extraInfo.expect_result 
             });
         }
         setOpenEditDialog(true);
@@ -540,7 +540,7 @@ const TaskList = ({
                     height: '36px'
                 }}
                 secondaryButton={{
-                    text: 'Đóng',
+                    text: 'Hủy',
                     variant: 'outlined',
                     onClick: () => setOpenAddDialog(false),
                     width: '46%',
