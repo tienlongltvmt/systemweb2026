@@ -321,6 +321,7 @@ export default function PopupCreateWorkReport(props) {
             maxWidth='xs'
             paddingTitle='20px'
             contentPadding='0px 20px 20px 20px'
+            actionsPadding='0px 24px 20px'
             secondaryButton={{
                 text: 'Đóng',
                 variant: 'outlined',
