@@ -27,6 +27,7 @@ export default function PopupConfirm1(props) {
             maxWidth='sm'
             paddingTitle='18px 20px 0px 20px'
             contentPadding='0px 20px 20px 20px'
+            actionsPadding='0px 24px 20px'
             secondaryButton={{
                 text: 'Không',
                 variant: 'outlined',
