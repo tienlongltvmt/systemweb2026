@@ -408,7 +408,7 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
-                    ratio: yearItem.ratio || null,
+                    ratio: yearItem.ratio,
                     expect_result: yearItem.expect_result || null,
                     applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
@@ -765,8 +765,8 @@ export default function CreateTarget() {
                 name: yearObjective.name,
                 code: autoCode,
                 type_id: yearObjective.type_id,
-                ratio: yearObjective.ratio || null,
-                expect_result: yearObjective.expect_result || null,
+                ratio: yearObjective.ratio,
+                expect_result: yearObjective.expect_result,
                 temp_id: tempId,
                 detail_data: []
             };
@@ -985,7 +985,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -1034,7 +1034,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
@@ -1187,7 +1187,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year?.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -1259,7 +1259,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
