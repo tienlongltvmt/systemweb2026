@@ -22,8 +22,10 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
-import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
-import { toastFail } from '@commons/utils';
+import { checkCreateEmployeeAssignApi, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
+import { toastFail, toastSuccess } from '@commons/utils';
+import ConfirmUpdateDialog from './ConfirmUpdateDialog';
+
 import ConfirmEditDraft from './ConfirmEditDraft';
 
 export default function EmployeeAssignConfigList() {
@@ -157,6 +159,7 @@ export default function EmployeeAssignConfigList() {
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
+    const [openConfirmUpdate, setOpenConfirmUpdate] = useToggle();
     const [savedUpgradeData, setSavedUpgradeData] = useState(null);
 
     const handleConfirmDelete = () => {
@@ -202,6 +205,18 @@ export default function EmployeeAssignConfigList() {
 
             const result = response?.data?.result;
             const apiData = result?.DATA;
+
+            // Xử lý upgrade_available = true
+            if (apiData?.case === 1 && apiData?.record_id && apiData?.upgrade_available === true) {
+                const versionCode = apiData?.lastest_kpi_assign?.version || '';
+                setSavedUpgradeData({
+                    recordId: apiData.record_id.id,
+                    versionCode,
+                    apiData
+                });
+                setOpenConfirmUpdate();
+                return;
+            }
 
             // Xử lý case 1: Đã có record_id với state 'draft'
             if (apiData?.case === 1 && apiData?.record_id) {
@@ -554,6 +569,46 @@ export default function EmployeeAssignConfigList() {
                         history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${savedUpgradeData.recordId}?edit=true`);
                     }
                     setSavedUpgradeData(null);
+                }}
+            />
+            <ConfirmUpdateDialog
+                open={openConfirmUpdate}
+                versionCode={savedUpgradeData?.versionCode || ''}
+                onClose={() => {
+                    setOpenConfirmUpdate();
+                    setSavedUpgradeData(null);
+                }}
+                onConfirm={async () => {
+                    setOpenConfirmUpdate();
+                    
+                    try {
+                        const recordId = savedUpgradeData?.recordId;
+                        if (!recordId) {
+                            toastFail('Không tìm thấy thông tin bản ghi');
+                            return;
+                        }
+
+                        const updateParams = {
+                            login: userInfo.login,
+                            id: recordId,
+                            params: {
+                                lastest_kpi_assign_id: savedUpgradeData?.apiData?.lastest_kpi_assign?.id,
+                            }
+                        };
+
+                        const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+                        if (updateRes?.data?.result?.RESULT === 'SUCCESS') {
+                            toastSuccess('Cập nhật thành công');
+                            history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${recordId}?edit=true`);
+                        } else {
+                            toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật thất bại');
+                        }
+                    } catch (error) {
+                        toastFail('Đã có lỗi xảy ra');
+                    } finally {
+                        setSavedUpgradeData(null);
+                    }
                 }}
             />
         </MainLayout>
