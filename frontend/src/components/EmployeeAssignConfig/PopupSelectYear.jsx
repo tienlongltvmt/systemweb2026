@@ -669,7 +669,6 @@ export default function PopupSelectYear(props) {
                             login: userInfo.login,
                             id: recordId,
                             params: {
-                                record_id: recordId,
                                 lastest_kpi_assign_id: savedApiData?.lastest_kpi_assign?.id,
                             }
                         };

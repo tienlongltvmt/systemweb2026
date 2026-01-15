@@ -592,7 +592,6 @@ export default function EmployeeAssignConfigList() {
                             login: userInfo.login,
                             id: recordId,
                             params: {
-                                record_id: recordId,
                                 lastest_kpi_assign_id: savedUpgradeData?.apiData?.lastest_kpi_assign?.id,
                             }
                         };

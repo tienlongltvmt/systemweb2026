@@ -40,7 +40,7 @@ export default function ConfirmUpdateDialog({ open, onClose, onConfirm, versionC
                         marginBottom: '16px',
                     }}
                 >
-                    Bảng giao chỉ tiêu đơn vị đã được cập nhật với phiên bản mới nhất {versionCode && `${versionCode}`} ở trạng thái Đang soạn thảo, bạn có muốn cập nhật không?
+                    Bảng giao chỉ tiêu đơn vị đã được cập nhật với phiên bản mới nhất <strong>{versionCode && `${versionCode}`}</strong> ở trạng thái <strong>Đang soạn thảo</strong>, bạn có muốn cập nhật không?
                 </Typography>
             </Box>
         </CommonDialog>
