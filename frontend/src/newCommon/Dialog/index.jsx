@@ -48,7 +48,7 @@ const CommonDialog = ({
   iconColor = '#ffa726',
   maxWidth,
   contentPadding = '10px 24px 16px 24px',
-  actionsPadding = '0',
+  actionsPadding = '16px 0 28px 0',
   nameDialog = '',
   paddingTitle = '',
   titleStyle = {},
