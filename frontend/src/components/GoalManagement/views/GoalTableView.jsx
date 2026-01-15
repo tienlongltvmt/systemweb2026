@@ -10,7 +10,7 @@ import {
     Paper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
-import CnnvResultDialog from './CnnvResultDialog';
+import TaskResultDialog from './TaskResultDialog';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -775,13 +775,13 @@ export default function GoalTableView(props) {
                                                             })()}
                                                         </Typography>
                                                     </Box>
+                                                    {(() => {
+                                                        const filteredExtraInfo = (extraInfo || []).filter(item =>
+                                                            item.type_id === row.taskId && item.expect_result && item.expect_result.trim() !== ''
+                                                        );
+                                                    return filteredExtraInfo.length > 0 ? (
                                                     <Typography
                                                         onClick={() => {
-                                                            // Lọc extraInfo theo row.taskId
-                                                            const filteredExtraInfo = (extraInfo || []).filter(item =>
-                                                                item.type_id === row.taskId
-                                                            );
-
                                                             setSelectedExtraInfo(filteredExtraInfo);
                                                             setOpenPopup(true);
                                                         }}
@@ -795,6 +795,8 @@ export default function GoalTableView(props) {
                                                     >
                                                         Xem kết quả cần đạt được
                                                     </Typography>
+                                                        ) : null;
+                                                    })()}
                                                 </Box>
                                             </TableCell>
                                         ) : null}
@@ -974,7 +976,7 @@ export default function GoalTableView(props) {
             </Box>
         </Paper>
         
-        <CnnvResultDialog
+        <TaskResultDialog
             open={openPopup}
             onClose={() => setOpenPopup(false)}
             goals={selectedExtraInfo}

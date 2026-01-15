@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Button, Dialog, IconButton, Typography } from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 
-export default function CnnvResultDialog({ open, onClose, goals }) {
+export default function TaskResultDialog({ open, onClose, goals }) {
     return (
         <Dialog
             open={open}
