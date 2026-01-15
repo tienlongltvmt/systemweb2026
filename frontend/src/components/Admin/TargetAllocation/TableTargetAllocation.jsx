@@ -240,6 +240,7 @@ const TableTargetAllocation = forwardRef(
                     const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
                     const isKpiAssignedFieldName = `is_kpi_assigned_${groupKey}_${itemKey}_${empId}`;
                     const isManager = Boolean(emp?.is_manager_role);
+                    const isManagerFromStart = Boolean(emp?.is_manager); // Manager từ đầu (từ API)
 
                     const assignAmount = allFormValues[fieldName];
                     const isKpiAssigned = allFormValues[isKpiAssignedFieldName] || false;
@@ -281,12 +282,14 @@ const TableTargetAllocation = forwardRef(
                         itemData.is_employee_kpi = employeeRole.is_employee_kpi;
                         
                         // Logic truyền is_kpi_assigned:
-                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
-                        // - Nếu is_manager_kpi = false (nhân viên) → truyền theo checkbox "Giao chỉ tiêu"
-                        if (employeeRole.is_manager_kpi === true) {
+                        // - Nếu là manager từ đầu (emp?.is_manager = true) → luôn truyền is_kpi_assigned = true
+                        // - Nếu đổi từ "Nhân viên" sang "Quản lý" → chỉ truyền true nếu checkbox được check
+                        // - Nếu là nhân viên → truyền theo checkbox "Giao chỉ tiêu"
+                        if (isManagerFromStart) {
+                            // Manager từ đầu: luôn truyền true
                             itemData.is_kpi_assigned = true;
                         } else {
-                            // Nhân viên: truyền theo checkbox (luôn truyền true hoặc false)
+                            // Nhân viên hoặc đổi từ nhân viên lên quản lý: truyền theo checkbox
                             itemData.is_kpi_assigned = isKpiAssigned;
                         }
                     } else {
@@ -333,15 +336,17 @@ const TableTargetAllocation = forwardRef(
                         unchangedItem.is_manager_kpi = employeeRole.is_manager_kpi;
                         unchangedItem.is_employee_kpi = employeeRole.is_employee_kpi;
                         
+                        // Tìm employee để kiểm tra is_manager từ đầu
+                        const emp = employees?.find(e => (e?.id ?? e?.code) === existingItem.employee_id);
+                        const isManagerFromStart = Boolean(emp?.is_manager);
+                        
                         // Logic truyền is_kpi_assigned:
-                        // - Nếu is_manager_kpi = true (quản lý) → luôn truyền is_kpi_assigned = true
-                        // - Nếu is_manager_kpi = false (nhân viên) → giữ nguyên giá trị hiện tại hoặc theo checkbox
-                        if (employeeRole.is_manager_kpi === true) {
+                        // - Nếu là manager từ đầu (emp?.is_manager = true) → luôn truyền is_kpi_assigned = true
+                        // - Nếu không → giữ nguyên giá trị hiện tại từ existingItem
+                        if (isManagerFromStart) {
                             unchangedItem.is_kpi_assigned = true;
-                        } else {
-                            // Nhân viên: giữ nguyên giá trị hiện tại từ existingItem
-                            // (không cần thay đổi vì đây là item không thay đổi)
                         }
+                        // Nếu không phải manager từ đầu, giữ nguyên giá trị từ existingItem
                     }
 
                     items.push(unchangedItem);
@@ -1485,6 +1490,7 @@ const TableTargetAllocation = forwardRef(
                                                                 const isKpiAssignedValue = 
                                                                     formValues[isKpiAssignedFieldName] || false;
                                                                 const isManager = Boolean(emp?.is_manager_role);
+                                                                const isManagerFromStart = Boolean(emp?.is_manager); // Manager từ đầu (từ API)
                                                                 const isKpiInputDisabled = isDisabled || isManager;
                                                                 
                                                                 // Lấy giá trị đã nhập
@@ -1503,7 +1509,8 @@ const TableTargetAllocation = forwardRef(
                                                                         {isZeroValue ? (
                                                                             // View mode: hiển thị icon nếu true
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue || isManager ? (
+                                                                                // Chỉ hiển thị icon nếu là manager từ đầu HOẶC checkbox được check
+                                                                                (isManagerFromStart || isKpiAssignedValue) ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1526,27 +1533,32 @@ const TableTargetAllocation = forwardRef(
                                                                                     name={isKpiAssignedFieldName}
                                                                                     control={control}
                                                                                     defaultValue={false}
-                                                                                    render={({ field }) => (
-                                                                                        <Checkbox
-                                                                                            label='Giao chỉ tiêu'
-                                                                                            showLabel
-                                                                                            justifyContent='center'
-                                                                                            disabled={isKpiInputDisabled}
-                                                                                            restStyle={{padding: 0}}
-                                                                                            checked={isManager ? true : field.value || false}
-                                                                                            onChange={(e) => {
-                                                                                                field.onChange(
-                                                                                                    e.target.checked
-                                                                                                );
-                                                                                            }}
-                                                                                        />
-                                                                                    )}
+                                                                                    render={({ field }) => {
+                                                                                        // Nếu là manager từ đầu, luôn checked và disabled
+                                                                                        const checkedValue = isManagerFromStart ? true : (field.value || false);
+                                                                                        return (
+                                                                                            <Checkbox
+                                                                                                label='Giao chỉ tiêu'
+                                                                                                showLabel
+                                                                                                justifyContent='center'
+                                                                                                disabled={isKpiInputDisabled}
+                                                                                                restStyle={{padding: 0}}
+                                                                                                checked={checkedValue}
+                                                                                                onChange={(e) => {
+                                                                                                    field.onChange(
+                                                                                                        e.target.checked
+                                                                                                    );
+                                                                                                }}
+                                                                                            />
+                                                                                        );
+                                                                                    }}
                                                                                 />
                                                                             )
                                                                         ) : item?.kpi_id?.kpi_type === 'qualitative' ? (
                                                                             // Qualitative: hiển thị checkbox giống như isZeroValue
                                                                             isViewMode ? (
-                                                                                isKpiAssignedValue || isManager ? (
+                                                                                // Chỉ hiển thị icon nếu là manager từ đầu HOẶC checkbox được check
+                                                                                (isManagerFromStart || isKpiAssignedValue) ? (
                                                                                     <Box
                                                                                         style={{
                                                                                             display: 'flex',
@@ -1569,21 +1581,25 @@ const TableTargetAllocation = forwardRef(
                                                                                     name={isKpiAssignedFieldName}
                                                                                     control={control}
                                                                                     defaultValue={false}
-                                                                                    render={({ field }) => (
-                                                                                        <Checkbox
-                                                                                            label='Giao chỉ tiêu'
-                                                                                            showLabel
-                                                                                            justifyContent='center'
-                                                                                            disabled={isKpiInputDisabled}
-                                                                                            restStyle={{padding: 0}}
-                                                                                            checked={isManager ? true : field.value || false}
-                                                                                            onChange={(e) => {
-                                                                                                field.onChange(
-                                                                                                    e.target.checked
-                                                                                                );
-                                                                                            }}
-                                                                                        />
-                                                                                    )}
+                                                                                    render={({ field }) => {
+                                                                                        // Nếu là manager từ đầu, luôn checked và disabled
+                                                                                        const checkedValue = isManagerFromStart ? true : (field.value || false);
+                                                                                        return (
+                                                                                            <Checkbox
+                                                                                                label='Giao chỉ tiêu'
+                                                                                                showLabel
+                                                                                                justifyContent='center'
+                                                                                                disabled={isKpiInputDisabled}
+                                                                                                restStyle={{padding: 0}}
+                                                                                                checked={checkedValue}
+                                                                                                onChange={(e) => {
+                                                                                                    field.onChange(
+                                                                                                        e.target.checked
+                                                                                                    );
+                                                                                                }}
+                                                                                            />
+                                                                                        );
+                                                                                    }}
                                                                                 />
                                                                             )
                                                                         ) : (
