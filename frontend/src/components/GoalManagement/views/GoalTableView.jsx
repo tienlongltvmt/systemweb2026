@@ -10,6 +10,7 @@ import {
     Paper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
+import CnnvResultDialog from './CnnvResultDialog';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -263,10 +264,12 @@ const data = [
 ];
 
 export default function GoalTableView(props) {
-    const { objectiveData, listMissionFunction, targetMonthList } = props;
+    const { objectiveData, listMissionFunction, targetMonthList, extraInfo } = props;
     const classes = useStyles();
     const [showMonths, setShowMonths] = React.useState(true);
     const scrollContainerRef = React.useRef(null);
+    const [openPopup, setOpenPopup] = React.useState(false);
+    const [selectedExtraInfo, setSelectedExtraInfo] = React.useState([]);
     
     // Tạo danh sách tháng động từ targetMonthList
     const months = React.useMemo(() => {
@@ -515,6 +518,7 @@ export default function GoalTableView(props) {
     }, []);
 
     return (
+        <>
         <Paper className={classes.root}>
             <Box
                 ref={scrollContainerRef}
@@ -714,8 +718,9 @@ export default function GoalTableView(props) {
                                                     lineHeight: '150%',
                                                 }}
                                             >
+                                                <Box display="flex" flexDirection="column" style={{gap: '12px'}}>
                                                 <Box display="flex" alignItems="start" justifyContent="space-between" style={{gap: '8px'}}>
-                                                    <Typography 
+                                                    <Typography
                                                         variant="body2"
                                                         style={{
                                                             fontFamily: 'Inter',
@@ -742,6 +747,54 @@ export default function GoalTableView(props) {
                                                     >
                                                         {row.yearGoalCount || 0}
                                                     </Box>
+                                                    </Box>
+                                                    <Box display="flex" alignItems="center" justifyContent="space-between" style={{gap: '8px'}}>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 400,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            Trọng số
+                                                        </Typography>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 500,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            {(() => {
+                                                                const extraInfoItem = (extraInfo || []).find(item => item.type_id === row.taskId);
+                                                                return extraInfoItem ? `${extraInfoItem.ratio}%` : '0%';
+                                                            })()}
+                                                        </Typography>
+                                                    </Box>
+                                                    <Typography
+                                                        onClick={() => {
+                                                            // Lọc extraInfo theo row.taskId
+                                                            const filteredExtraInfo = (extraInfo || []).filter(item =>
+                                                                item.type_id === row.taskId
+                                                            );
+
+                                                            setSelectedExtraInfo(filteredExtraInfo);
+                                                            setOpenPopup(true);
+                                                        }}
+                                                        style={{
+                                                            cursor: 'pointer',
+                                                            fontWeight: 400,
+                                                            fontSize: '12px',
+                                                            lineHeight: '150%',
+                                                            color: '#005FAF',
+                                                        }}
+                                                    >
+                                                        Xem kết quả cần đạt được
+                                                    </Typography>
                                                 </Box>
                                             </TableCell>
                                         ) : null}
@@ -920,6 +973,13 @@ export default function GoalTableView(props) {
                 </Table>
             </Box>
         </Paper>
+        
+        <CnnvResultDialog
+            open={openPopup}
+            onClose={() => setOpenPopup(false)}
+            goals={selectedExtraInfo}
+        />
+        </>
     );
 }
 
