@@ -155,7 +155,6 @@
                         margin-left: 5px;
                         font-size: 11pt !important;
                     }
-                    /* Header table styles */
                     table.header-table {
                         margin-bottom: 20pt;
                     }
@@ -208,22 +207,18 @@
                     .msgr-session.force-page-break {
                         page-break-before: always;
                     }
-                    /* CSS này chỉ nhắm vào các thẻ bảng bên trong vùng Nội dung gốc */
                     .original-content-html table {
-                        border-collapse: collapse; /* Gộp các đường kẻ lại cho đẹp */
+                        border-collapse: collapse;
                         width: 100% !important;
                         margin-top: 5pt;
                         margin-bottom: 5pt;
                     }
-
                     .original-content-html table td,
                     .original-content-html table th {
-                        border: 1px solid black !important; /* Chỉ kẻ bảng nếu nội dung có thẻ table/td */
+                        border: 1px solid black !important;
                         padding: 5px !important;
                         vertical-align: middle;
                     }
-
-                    /* Đảm bảo nếu là text thuần (thẻ p, span) thì không bị kẻ khung */
                     .original-content-html p,
                     .original-content-html span {
                         border: none !important;

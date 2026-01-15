@@ -555,6 +555,7 @@ const TaskList = ({
                             control={control}
                             require
                             type='number'
+                            maxDecimalPlaces={2}
                             requireSignal
                             name='ratio'
                             labelMarginBottom={8}
@@ -632,6 +633,7 @@ const TaskList = ({
                             placeholder='Nhập trọng số'
                             control={control}
                             type='number'
+                            maxDecimalPlaces={2}
                             name='ratio'
                             require
                             requireSignal
