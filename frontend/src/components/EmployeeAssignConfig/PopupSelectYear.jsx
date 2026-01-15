@@ -101,7 +101,6 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
-        console.log('formData', formData);
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -670,7 +669,8 @@ export default function PopupSelectYear(props) {
                             login: userInfo.login,
                             id: recordId,
                             params: {
-                                record_id: recordId
+                                record_id: recordId,
+                                lastest_kpi_assign_id: savedApiData?.lastest_kpi_assign?.id,
                             }
                         };
 

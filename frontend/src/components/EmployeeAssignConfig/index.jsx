@@ -22,7 +22,7 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
-import { checkCreateEmployeeAssignApi, updateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
+import { checkCreateEmployeeAssignApi, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
 import { toastFail, toastSuccess } from '@commons/utils';
 import ConfirmUpdateDialog from './ConfirmUpdateDialog';
 
@@ -592,11 +592,12 @@ export default function EmployeeAssignConfigList() {
                             login: userInfo.login,
                             id: recordId,
                             params: {
-                                record_id: recordId
+                                record_id: recordId,
+                                lastest_kpi_assign_id: savedUpgradeData?.apiData?.lastest_kpi_assign?.id,
                             }
                         };
 
-                        const updateRes = await updateEmployeeAssignApi(updateParams);
+                        const updateRes = await updateLatestEmployeeReportApi(updateParams);
 
                         if (updateRes?.data?.result?.RESULT === 'SUCCESS') {
                             toastSuccess('Cập nhật thành công');
