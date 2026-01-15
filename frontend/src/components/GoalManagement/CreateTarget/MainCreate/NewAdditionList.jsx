@@ -135,17 +135,6 @@ export default function NewAdditionList(props) {
             source = isSearching ? 'objectiveData (filtered)' : 'objectiveData';
         }
         
-        console.log('[NewAdditionList] displayData computed:', {
-            selectedTargetId: selectedTarget?.id,
-            dataLength: data?.length,
-            source,
-            isEditMode,
-            recordId,
-            objectiveYearsLength: objectiveData?.objective_years?.length,
-            childDataLength: childData?.length,
-            objectiveDataFormattedLength: objectiveDataFormatted.length
-        });
-        
         return data;
         }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly]);
 
@@ -155,7 +144,6 @@ export default function NewAdditionList(props) {
     const previousRecordIdRef = useRef(recordId);
     useEffect(() => {
         if (previousRecordIdRef.current !== recordId && previousRecordIdRef.current !== undefined) {
-            console.log('[NewAdditionList] Record changed, clearing auto-select flags');
             hasAutoSelectedRef.current = {}; // Clear all flags
             previousSelectedTargetRef.current = null;
         }
@@ -191,7 +179,6 @@ export default function NewAdditionList(props) {
         
         // Nếu chuyển sang chức năng nhiệm vụ KHÁC → Clear flag của target cũ
         if (previousTargetId && previousTargetId !== targetId) {
-            console.log('[NewAdditionList] Switched target, clearing old flag:', previousTargetId);
             delete hasAutoSelectedRef.current[previousTargetId];
         }
         previousSelectedTargetRef.current = targetId;
@@ -200,7 +187,6 @@ export default function NewAdditionList(props) {
         
         // Nếu đã auto-select cho targetId này rồi → skip
         if (alreadyAutoSelected) {
-            console.log('[NewAdditionList] Already auto-selected for:', targetId);
             return;
         }
         
@@ -211,7 +197,6 @@ export default function NewAdditionList(props) {
         
         if (displayData.length > 0) {
             // Có mục tiêu năm → Auto-select item đầu tiên NGAY
-            console.log('[NewAdditionList] Auto-selecting first yearly objective:', displayData[0]);
             handleTargetClick(displayData[0]);
             // Đánh dấu đã auto-select
             hasAutoSelectedRef.current[targetId] = true;
@@ -219,7 +204,6 @@ export default function NewAdditionList(props) {
             // Array rỗng → Đợi 1000ms để chắc chắn API đã trả về
             const timer = setTimeout(() => {
                 // Sau 1000ms, nếu vẫn không có data → Chắc chắn không có mục tiêu năm
-                console.log('[NewAdditionList] No yearly objectives after waiting 1000ms, clearing selectedTargetYearId');
                 onTargetClick?.(null);
                 // Đánh dấu đã xử lý
                 hasAutoSelectedRef.current[targetId] = true;
@@ -234,15 +218,9 @@ export default function NewAdditionList(props) {
 
     const handleTargetClick = (target) => {
         if (!target) return;
-        console.log('[NewAdditionList] handleTargetClick called:', {
-            target,
-            targetId: target.id,
-            currentSelectedTargetYearId: selectedTargetYearId
-        });
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         onTargetClick?.(target);
-        console.log('[NewAdditionList] After callbacks, new selectedTargetYearId should be:', target.id);
     };
 
     const toggleActions = (itemId) => {
@@ -274,7 +252,6 @@ export default function NewAdditionList(props) {
     };
 
     const handleAddTarget = (values) => {
-        console.log('[NewAdditionList] handleAddTarget called:', values);
         const { name, ratio, expect_result } = values;
         if (!name || !name.trim()) return;
         if (!selectedTarget?.id) return;
@@ -284,18 +261,18 @@ export default function NewAdditionList(props) {
             .filter(year => year.type_id === selectedTarget.id)
             .reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
         
-        const newTotal = currentTotal + (Number(ratio) || 0);
+        // const newTotal = currentTotal + (Number(ratio) || 0);
         
-        if (newTotal > 100) {
-            toastFail('Tổng trọng số vượt quá 100%');
-            return;
-        }
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
         
         if (props.handleAddYearObjectiveToState) {
             const newYearObjective = {
                 name: name,
-                ratio: ratio || null,
-                expect_result: expect_result || null,
+                ratio: ratio,
+                expect_result: expect_result,
                 type_id: selectedTarget.id,
             };
             props.handleAddYearObjectiveToState(newYearObjective);
@@ -312,8 +289,8 @@ export default function NewAdditionList(props) {
 
         const { year_objective_name, name, ratio, expect_result } = dataEdit;
         setValue('name', year_objective_name || name);
-        setValue('ratio', ratio || '');
-        setValue('expect_result', expect_result || '');
+        setValue('ratio', ratio);
+        setValue('expect_result', expect_result);
         setValue('targetId', itemId);
 
         //show popup
@@ -454,10 +431,10 @@ export default function NewAdditionList(props) {
         
         const newTotal = currentTotal + (Number(ratio) || 0);
         
-        if (newTotal > 100) {
-            toastFail('Tổng trọng số vượt quá 100%');
-            return;
-        }
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
         
         // Update vào state thay vì call API
         if (handleEditYearObjectiveInState) {
@@ -969,6 +946,8 @@ export default function NewAdditionList(props) {
                                                 placeholder='Tên mục tiêu năm'
                                                 control={control}
                                                 name='name'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 maxLength={255}
                                                 customTitleStyle={{
@@ -992,6 +971,10 @@ export default function NewAdditionList(props) {
                                                 placeholder='Nhập trọng số'
                                                 control={control}
                                                 name='ratio'
+                                                type='number'
+                                                require
+                                                requireSignal
+                                                maxDecimalPlaces={2}
                                                 labelMarginBottom={8}
                                                 customTitleStyle={{
                                                     fontWeight: 500,
@@ -1021,6 +1004,8 @@ export default function NewAdditionList(props) {
                                             name='expect_result'
                                             multiline
                                             rows={3}
+                                            require
+                                            requireSignal
                                             labelMarginBottom={8}
                                             maxLength={500}
                                             customTitleStyle={{
@@ -1129,6 +1114,8 @@ export default function NewAdditionList(props) {
                                 placeholder='Tên mục tiêu năm'
                                 control={control}
                                 name='name'
+                                require
+                                requireSignal
                                 labelMarginBottom={8}
                                 maxLength={255}
                                 customTitleStyle={{
@@ -1152,6 +1139,10 @@ export default function NewAdditionList(props) {
                                 placeholder='Nhập trọng số'
                                 control={control}
                                 name='ratio'
+                                require
+                                requireSignal
+                                type='number'
+                                maxDecimalPlaces={2}
                                 labelMarginBottom={8}
                                 customTitleStyle={{
                                     fontWeight: 500,
@@ -1178,6 +1169,8 @@ export default function NewAdditionList(props) {
                             title='Kết quả cần đạt được'
                             placeholder='Nhập kết quả cần đạt được'
                             control={control}
+                            require
+                            requireSignal
                             name='expect_result'
                             multiline
                             rows={3}

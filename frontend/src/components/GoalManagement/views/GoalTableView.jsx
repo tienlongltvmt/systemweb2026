@@ -370,8 +370,8 @@ export default function GoalTableView(props) {
                     title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
                     code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
                     tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
-                    expect_result: yearObj.expect_result || '', // Kết quả cần đạt được
-                    ratio: yearObj.ratio || '', // Trọng số
+                    expect_result: yearObj.expect_result, // Kết quả cần đạt được
+                    ratio: yearObj.ratio, // Trọng số
                     months: monthsData
                 };
             });
