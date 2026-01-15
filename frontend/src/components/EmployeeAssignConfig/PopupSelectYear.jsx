@@ -8,7 +8,7 @@ import * as yup from 'yup';
 
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastFail } from '@commons/utils';
+import { toastFail, toastSuccess } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     convertDataListDescription,
@@ -17,12 +17,14 @@ import {
 } from '@constants/shared';
 import CommonDialog from '@newCommon/Dialog';
 import { LoadingHelper } from '@helpers/index';
-import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
+import { checkCreateEmployeeAssignApi, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
 import useToggle from '@newCommon/useToggle';
 import OvertimeModify from './OvertimeModify';
 import ConfirmEditDraft from './ConfirmEditDraft';
 import ConfirmCreateNewVersion from './ConfirmCreateNewVersion';
 import ConfirmInProgressAssign from './ConfirmInProgressAssign';
+import ConfirmUpdateDialog from './ConfirmUpdateDialog';
+
 import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
@@ -41,6 +43,7 @@ export default function PopupSelectYear(props) {
     const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
     const [openConfirmNewVersion, setOpenConfirmNewVersion] = useToggle();
     const [openConfirmInProgressAssign, setOpenConfirmInProgressAssign] = useToggle();
+    const [openConfirmUpdate, setOpenConfirmUpdate] = useToggle();
     const [savedApiData, setSavedApiData] = useState(null);
     const [savedFormData, setSavedFormData] = useState(null);
 
@@ -98,7 +101,6 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
-        console.log('formData', formData);
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -159,7 +161,15 @@ export default function PopupSelectYear(props) {
                         setOpenOvertimeModify(); // Mở popup thông báo quá hạn
                         return; // Không cho phép tạo mới/chỉnh sửa
                     }
-                    
+
+                    if (apiData?.upgrade_available === true) {
+                        setIsLoading(false);
+                        const versionCode = apiData?.lastest_kpi_assign?.version || '';
+                        setSavedApiData(apiData);
+                        setSavedFormData({ unit, plan, versionCode });
+                        setOpenConfirmUpdate();
+                        return;
+                    }
                     // Nếu ngày hiện tại < deadlineDate (còn hạn chỉnh sửa)
                     // Kiểm tra trạng thái "Đang soạn thảo" (TH1.2.1)
                     const recordState = apiData?.record_id?.state || apiData?.record_id?.state_code;
@@ -631,6 +641,54 @@ export default function PopupSelectYear(props) {
                     // Clear saved data
                     setSavedApiData(null);
                     setSavedFormData(null);
+                }}
+            />
+
+            {/* Popup xác nhận cập nhật khi upgrade_available = true */}
+            <ConfirmUpdateDialog
+                open={openConfirmUpdate}
+                versionCode={savedFormData?.versionCode || ''}
+                onClose={() => {
+                    setOpenConfirmUpdate();
+                    setSavedApiData(null);
+                    setSavedFormData(null);
+                }}
+                onConfirm={async () => {
+                    setOpenConfirmUpdate();
+                    setIsLoading(true);
+                    
+                    try {
+                        const recordId = savedApiData?.record_id?.id;
+                        if (!recordId) {
+                            toastFail('Không tìm thấy thông tin bản ghi');
+                            setIsLoading(false);
+                            return;
+                        }
+
+                        const updateParams = {
+                            login: userInfo.login,
+                            id: recordId,
+                            params: {
+                                lastest_kpi_assign_id: savedApiData?.lastest_kpi_assign?.id,
+                            }
+                        };
+
+                        const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+                        if (updateRes?.data?.result?.RESULT === 'SUCCESS') {
+                            toastSuccess('Cập nhật thành công');
+                            history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${recordId}?edit=true`);
+                        } else {
+                            toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật thất bại');
+                        }
+                    } catch (error) {
+                        toastFail('Đã có lỗi xảy ra');
+                    } finally {
+                        setIsLoading(false);
+                        setSavedApiData(null);
+                        setSavedFormData(null);
+                        handleCloseDialog();
+                    }
                 }}
             />
         </>

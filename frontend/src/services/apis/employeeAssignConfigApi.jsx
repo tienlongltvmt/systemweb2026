@@ -11,7 +11,7 @@ import {
     API_CHECK_CREATE_EMPLOYEE_ASSIGN,
     API_CONFIRM_EMPLOYEE_ASSIGN,
     API_GET_MONTHLY_PERIOD_LIST,
-    API_GET_YEARLY_PERIOD_LIST
+    API_GET_YEARLY_PERIOD_LIST, API_UPDATE_LATEST_EMPLOYEE_MONTH_MAIN,
 } from '@services/types/apiEndPoint';
 
 export const getEmployeeAssignListApi = (data) => {
@@ -61,4 +61,8 @@ export const getYearlyPeriodListApi = (data) => {
 
 export const getMonthlyPeriodListApi = (data) => {
     return axiosBodyToAPI('POST', API_GET_MONTHLY_PERIOD_LIST, data);
+};
+
+export const updateLatestEmployeeReportApi = (data) => {
+    return axiosBodyToAPI('POST', API_UPDATE_LATEST_EMPLOYEE_MONTH_MAIN, data);
 };
