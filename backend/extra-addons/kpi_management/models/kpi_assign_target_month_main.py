@@ -352,6 +352,11 @@ class KPIAssignTargetMonthMain(models.Model):
                     'code': request.user_id.employee_id.barcode or '',
                 },
             },
+            'manager_assign_department': {
+                'user_id': request.assign_department.manager_id.user_id.id or 0,
+                'name': request.assign_department.manager_id.name or '',
+            },
+            'has_child': len(request.child_ids) > 0,
             'display_type': request.display_type or '',
         }
 
