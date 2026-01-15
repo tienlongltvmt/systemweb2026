@@ -849,6 +849,19 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_id': data.get('kpi_id', False),
                 'report_period_id': data.get('report_period_id', False),
             })
+        # cập nhật dữ liệu kỳ KH, kỳ báo cáo bảng công việc
+        request_vals = {}
+        if data.get('kpi_id', False):
+            request_vals['kpi_id'] = data.get('kpi_id', False)
+        report_period_id = data.get('report_period_id', False)
+        if report_period_id:
+            report_period = self.env['kpi.masterdata.report.period'].browse(report_period_id)
+            if report_period.exists():
+                request_vals['report_period_id'] = report_period_id
+                request_vals['monthly_period_id'] = report_period.monthly_period_id.id
+                request_vals['yearly_period_id'] = report_period.monthly_period_id.yearly_period_id.id
+        if len(request_vals) > 0 and item.request_id:
+            item.request_id.write(request_vals)
         return item.id
 
     # Lấy bản ghi Bảng giao chỉ tiêu cá nhân hiệu lực mới nhất
