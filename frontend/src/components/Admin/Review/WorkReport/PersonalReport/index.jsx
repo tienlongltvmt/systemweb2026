@@ -222,7 +222,8 @@ export default function PersonalReport() {
                     objectiveId: objective?.id || null,
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
-                    requestId: request?.id
+                    requestId: request?.id,
+                    kpi_id: request?.kpi_id?.id !== undefined ? request.kpi_id.id : null
                 };
             });
         };
@@ -294,7 +295,8 @@ export default function PersonalReport() {
                     objectiveCode: objective?.code || '',
                     objectiveName: objective?.name || '',
                     item_id: item.item_id || null,
-                    requestId: request?.id || request
+                    requestId: request?.id || request,
+                    kpi_id: request?.kpi_id?.id !== undefined ? request.kpi_id.id : null
                 };
             });
         };
