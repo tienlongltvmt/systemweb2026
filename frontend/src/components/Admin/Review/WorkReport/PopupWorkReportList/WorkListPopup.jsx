@@ -56,7 +56,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                                 <Box className="table-cell name-cell" title={item.request_name}>{item.request_name}</Box>
                                 <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
                                 {!hideAssigneeColumn && <Box className="table-cell assignee-cell" title={item.assignee}>{item.assignee}</Box>}
-                                <Box className="table-cell progress-cell progress-text" title={item.progress}>{item.progress}</Box>
+                                <Box className="table-cell progress-cell" title={item.progress}>{item.progress}</Box>
                                 <Box className="table-cell deadline-cell" title={item.deadline}>{item.deadline}</Box>
                             </Box>
                         ))}
