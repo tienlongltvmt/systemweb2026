@@ -904,14 +904,16 @@ class KPIReportMonthMain(models.Model):
                     data['total_job_standard'] = 0
                     data['total_actual_standard'] = 0
         elif self.report_type == 'department' and employee_reports_summary:
-            # Báo cáo đơn vị: Tổng hợp từ các báo cáo cá nhân
+            # Báo cáo đơn vị: Trung bình cộng từ các báo cáo cá nhân
             total_job_standard = 0
             total_actual_standard = 0
             for emp_report in employee_reports_summary:
                 total_job_standard += emp_report.get('total_job_standard', 0)
                 total_actual_standard += emp_report.get('total_actual_standard', 0)
-            data['total_job_standard'] = total_job_standard
-            data['total_actual_standard'] = total_actual_standard
+            # Chia trung bình theo số nhân viên
+            employee_count = len(employee_reports_summary)
+            data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
+            data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
         else:
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
@@ -1039,6 +1041,8 @@ class KPIReportMonthMain(models.Model):
                         'employee_name': report.employee_id.name or '',
                         'employee_code': report.employee_id.barcode or '',
                         'report_state': report.state,
+                        'total_job_standard': report.saved_job_standard or 0,
+                        'total_actual_standard': report.saved_actual_standard or 0,
                     })
                     has_report = True
                     report_records = report_records | report
@@ -1052,6 +1056,8 @@ class KPIReportMonthMain(models.Model):
                     'employee_name': member.name or '',
                     'employee_code': member.barcode or '',
                     'report_state': '',
+                    'total_job_standard': 0,
+                    'total_actual_standard': 0,
                 })
         return employee_reports_summary, employee_approve_report_count, report_records
 
