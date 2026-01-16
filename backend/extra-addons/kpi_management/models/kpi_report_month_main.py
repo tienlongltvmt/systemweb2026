@@ -56,6 +56,31 @@ class KPIReportMonthMain(models.Model):
                                    'kpi_report_id',
                                    string="Chi tiết chỉ tiêu")
 
+    # Lưu định mức tại thời điểm tạo/duyệt báo cáo (do định mức có thể biến thiên)
+    saved_job_standard = fields.Float(string="Tổng định mức giao đã lưu", default=0)
+    saved_actual_standard = fields.Float(string="Tổng định mức thực tế đã lưu", default=0)
+
+    def get_employee_work_standard(self, employee_id, kpi_assign_target_id):
+        """
+        Lấy định mức của nhân viên từ Bảng giao việc chi tiết.
+        Trả về total_job_standard và total_actual_standard.
+        """
+        kpi_assign_target = self.env['kpi.assign.target.month.main'].browse(kpi_assign_target_id)
+        if not kpi_assign_target.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        
+        employee = self.env['hr.employee'].browse(employee_id)
+        if not employee.exists():
+            raise ValidationError('Không tồn tại bản ghi Nhân viên!')
+            
+        work_detail = kpi_assign_target.get_employee_work_detail(employee_id)
+        employee_data = work_detail.get('employee', {})
+        
+        return {
+            'total_job_standard': employee_data.get('total_job_standard', 0),
+            'total_actual_standard': employee_data.get('total_actual_standard', 0),
+        }
+
     def _get_published_model_action(self):
         published_model_action = super(KPIReportMonthMain,
                                        self)._get_published_model_action()
@@ -883,6 +908,37 @@ class KPIReportMonthMain(models.Model):
             employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
                 self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
+
+        # Map dữ liệu từ màn Kiểm soát khối lượng công việc
+        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
+            # Báo cáo cá nhân: Ưu tiên lấy từ DB nếu đã lưu
+            if self.saved_job_standard > 0 or self.saved_actual_standard > 0:
+                data['total_job_standard'] = self.saved_job_standard
+                data['total_actual_standard'] = self.saved_actual_standard
+            else:
+                # Nếu chưa lưu, tính động từ API
+                try:
+                    work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
+                    data['total_job_standard'] = work_standard.get('total_job_standard', 0)
+                    data['total_actual_standard'] = work_standard.get('total_actual_standard', 0)
+                except:
+                    data['total_job_standard'] = 0
+                    data['total_actual_standard'] = 0
+        elif self.report_type == 'department' and employee_reports_summary:
+            # Báo cáo đơn vị: Trung bình cộng từ các báo cáo cá nhân
+            total_job_standard = 0
+            total_actual_standard = 0
+            for emp_report in employee_reports_summary:
+                total_job_standard += emp_report.get('total_job_standard', 0)
+                total_actual_standard += emp_report.get('total_actual_standard', 0)
+            # Chia trung bình theo số nhân viên
+            employee_count = len(employee_reports_summary)
+            data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
+            data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
+        else:
+            data['total_job_standard'] = 0
+            data['total_actual_standard'] = 0
+
         return data
 
     def action_delete(self, record_id):
@@ -945,6 +1001,15 @@ class KPIReportMonthMain(models.Model):
             progress = kpi_request_progress.get('progress', 0)
             if kpi_id in existing_kpi_items:
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
+        
+        # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
+        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
+            work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
+            self.write({
+                'saved_job_standard': work_standard.get('total_job_standard', 0),
+                'saved_actual_standard': work_standard.get('total_actual_standard', 0),
+            })
+        
         return self.id
 
     def action_cancel(self):
@@ -997,6 +1062,8 @@ class KPIReportMonthMain(models.Model):
                         'employee_name': report.employee_id.name or '',
                         'employee_code': report.employee_id.barcode or '',
                         'report_state': report.state,
+                        'total_job_standard': report.saved_job_standard or 0,
+                        'total_actual_standard': report.saved_actual_standard or 0,
                     })
                     has_report = True
                     report_records = report_records | report
@@ -1010,6 +1077,8 @@ class KPIReportMonthMain(models.Model):
                     'employee_name': member.name or '',
                     'employee_code': member.barcode or '',
                     'report_state': '',
+                    'total_job_standard': 0,
+                    'total_actual_standard': 0,
                 })
         return employee_reports_summary, employee_approve_report_count, report_records
 

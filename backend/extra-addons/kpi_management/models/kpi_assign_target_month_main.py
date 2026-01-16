@@ -496,6 +496,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'standard_percent': standard_percent, # Tỷ lệ % giao định mức
         }
 
+
     def get_current_period_requests(self):
         request_ids = []
         for item in self.item_ids:
