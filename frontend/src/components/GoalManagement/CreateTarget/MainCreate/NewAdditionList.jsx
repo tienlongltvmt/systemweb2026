@@ -814,6 +814,9 @@ export default function NewAdditionList(props) {
                                                         className='btn-applicable-month'
                                                     />
                                                   )}
+                                                  {
+                                                    isYearObjectiveDisabled ?
+                                                    null :
                                                     <Box style={{ display: 'flex', alignItems: 'center', position: 'relative', baclground: 'rgb(230, 242, 255)' }}>
                                                       <img
                                                         ref={(el) => (triggerRefs.current[item.id] = el)}
@@ -873,7 +876,8 @@ export default function NewAdditionList(props) {
                                                           />
                                                       </Box>
                                                   </DropdownMenu>
-                                              </Box>
+                                                    </Box>
+                                                  }
                                           </div>
                                         </tr>
                                     );
