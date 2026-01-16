@@ -290,10 +290,12 @@ class KPIAssignTargetMonthMain(models.Model):
              ('type', '!=', 'cms')]
         ])
 
-        # Loại bỏ các công việc đã kết thúc
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
         domain = expression.AND([
             domain,
-            [('status', 'not in', ['closed', 'flag_cancel', 'cancelled', 'flag_reject', 'rejected'])]
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
         ])
 
         request_records = self.env['request.request'].search(domain)
@@ -352,6 +354,11 @@ class KPIAssignTargetMonthMain(models.Model):
                     'code': request.user_id.employee_id.barcode or '',
                 },
             },
+            'manager_assign_department': {
+                'user_id': request.assign_department.manager_id.user_id.id or 0,
+                'name': request.assign_department.manager_id.name or '',
+            },
+            'has_child': len(request.child_ids) > 0,
             'display_type': request.display_type or '',
         }
 
