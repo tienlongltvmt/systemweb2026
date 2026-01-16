@@ -41,6 +41,7 @@ export default function NewAdditionList(props) {
         handleAddMonthObjectiveToState,
         targetMonthList = [],
         targetYearly,
+        deletedYearIds = [],
     } = props;
 
     const schema = Yup.object().shape({
@@ -89,7 +90,13 @@ export default function NewAdditionList(props) {
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const [yearObjectiveIdForApply, setYearObjectiveIdForApply] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const childData = useSelector((state) => state?.targetList?.childData);
+    const childDataRaw = useSelector((state) => state?.targetList?.childData);
+    
+    // Filter childData để loại bỏ các ID đã bị xóa
+    const childData = React.useMemo(() => {
+        if (!childDataRaw || !Array.isArray(childDataRaw)) return [];
+        return childDataRaw.filter(item => !deletedYearIds.includes(item.id));
+    }, [childDataRaw, deletedYearIds]);
     
 
     // Hiển thị data từ objectiveData (đã filter theo search) - ưu tiên objectiveData
@@ -104,6 +111,12 @@ export default function NewAdditionList(props) {
         // LUÔN LUÔN ưu tiên objectiveData (đã filter theo search)
         const objectiveDataFormatted = (objectiveData?.objective_years || [])
             .filter(year => !selectedTarget?.id || year.type_id === selectedTarget.id)
+            .filter(year => {
+                // Filter các ID đã bị xóa (chỉ check ID thực, không phải temp_id)
+                const yearId = year.temp_id || year.id;
+                const realId = typeof yearId === 'number' ? yearId : null;
+                return !realId || !deletedYearIds.includes(realId);
+            })
             .map(year => ({
                 id: year.temp_id || year.id,
                 year_objective_name: year.name,
@@ -117,7 +130,7 @@ export default function NewAdditionList(props) {
         
         if (isEditMode && objectiveDataFormatted.length === 0 && !isSearching) {
             // EDIT mode VÀ objectiveData rỗng VÀ KHÔNG đang search
-            // → Fallback: Dùng childData từ API
+            // → Fallback: Dùng childData từ API (đã được filter deletedYearIds)
             data = childData
                 .filter(item => !selectedTarget?.id || (item.type_id?.id || item.type_id) === selectedTarget.id)
                 .map(item => ({
@@ -129,14 +142,14 @@ export default function NewAdditionList(props) {
                 }));
             source = 'childData (fallback)';
         } else {
-            // Dùng objectiveData (ưu tiên, đã filter theo search)
+            // Dùng objectiveData (ưu tiên, đã filter theo search và deletedYearIds)
             // Nếu đang search và không có kết quả, data sẽ là mảng rỗng []
             data = objectiveDataFormatted;
             source = isSearching ? 'objectiveData (filtered)' : 'objectiveData';
         }
         
         return data;
-        }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly]);
+        }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly, deletedYearIds]);
 
     const year_props = detailData?.year || '2025';
     
@@ -160,7 +173,6 @@ export default function NewAdditionList(props) {
             }
         }
     }, [selectedTargetYearId]);
-    
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
@@ -272,7 +284,7 @@ export default function NewAdditionList(props) {
             const newYearObjective = {
                 name: name,
                 ratio: ratio,
-                expect_result: expect_result,
+                expect_result: expect_result || '',
                 type_id: selectedTarget.id,
             };
             props.handleAddYearObjectiveToState(newYearObjective);
@@ -290,7 +302,7 @@ export default function NewAdditionList(props) {
         const { year_objective_name, name, ratio, expect_result } = dataEdit;
         setValue('name', year_objective_name || name);
         setValue('ratio', ratio);
-        setValue('expect_result', expect_result);
+        setValue('expect_result', expect_result || '');
         setValue('targetId', itemId);
 
         //show popup

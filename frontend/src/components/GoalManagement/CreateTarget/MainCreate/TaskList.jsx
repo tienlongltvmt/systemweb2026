@@ -24,6 +24,7 @@ const TaskList = ({
     onAddExtraInfo,
     selectedTarget,
     onTotalRatioChange,
+    deletedYearIds = [],
 }) => {
     const [expandedCategories, setExpandedCategories] = useState([]);
     const [activeSubItem, setActiveSubItem] = useState(null);
@@ -106,10 +107,25 @@ const TaskList = ({
         return null;
     }
     
-    // Tính số lượng mục tiêu năm cho mỗi task
+    // Tính số lượng mục tiêu năm cho mỗi task (đã filter các ID đã bị xóa)
     const calculateObjectiveCount = (taskId) => {
         if (!objectiveData?.objective_years) return 0;
-        return objectiveData.objective_years.filter(year => year.type_id === taskId).length;
+        return objectiveData.objective_years
+            .filter(year => {
+                // Filter theo type_id
+                if (year.type_id !== taskId) return false;
+                // Filter các ID đã bị xóa
+                // Check cả id và temp_id để đảm bảo filter đúng
+                const yearId = year.id;
+                const tempId = year.temp_id;
+                // Nếu có ID thực và ID đó đã bị xóa, thì loại bỏ
+                if (yearId && deletedYearIds.includes(yearId)) {
+                    return false;
+                }
+                // Nếu chỉ có temp_id, giữ lại (vì temp_id không được track trong deletedYearIds)
+                return true;
+            })
+            .length;
     };
     
     // Tính tổng số lượng cho CHA (sum các CON)
@@ -300,7 +316,7 @@ const TaskList = ({
         if (extraInfo) {
             reset({ 
                 ratio: extraInfo.ratio, 
-                expect_result: extraInfo.expect_result 
+                expect_result: extraInfo.expect_result || ''
             });
         }
         setOpenEditDialog(true);
