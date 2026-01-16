@@ -181,7 +181,7 @@ const CommentAndAttachComponent = (props) => {
                     minHeight={200}
                     defaultValue=""
                     disabled={false}
-                    disableToolbarOnly={disabled}
+                    hideToolbar={disabled}
                 />
                 {/* sử dụng drop zone file xử lí thao tác kéo thả file đăng bình luận */}
             </Box>

@@ -86,6 +86,7 @@ const RichTextEditor = React.memo((props) => {
     requireSignal,
     disabled,
     disableToolbarOnly = false,
+    hideToolbar = false,
     minHeight = 300,
     maxLength,
     placeholder,
@@ -388,7 +389,7 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ''} readOnly />
 
       <div style={{ position: 'relative', overflow: 'visible' }}>
-        <div className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''}`}>
+        <div className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''} ${hideToolbar ? 'toolbar-hidden' : ''}`}>
           <SunEditor
             ref={editorRef}
             disable={disabled}
