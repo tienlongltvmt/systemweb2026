@@ -45,8 +45,8 @@ const useStyles = makeStyles(() => ({
     headerCell: {
         fontFamily: 'Inter',
         background: '#F6F8FA',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         fontWeight: 600,
         fontSize: '14px',
         color: '#000000',
@@ -58,8 +58,8 @@ const useStyles = makeStyles(() => ({
     },
     cell: {
         fontFamily: 'Inter',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         verticalAlign: 'top',
         padding: '12px',
         fontSize: '14px',
@@ -69,7 +69,7 @@ const useStyles = makeStyles(() => ({
     },
     goalBox: {
         background: '#F2F6FA',
-        border: '1px solid #e3e3e3',
+        border: '1px solid #ccc',
         borderRadius: 8,
         padding: '8px 10px',
         marginBottom: 6,
@@ -187,8 +187,8 @@ const useStyles = makeStyles(() => ({
     },
     monthCell: {
         background: '#fff',
-        borderRight: '1px solid #e3e3e3',
-        borderBottom: '1px solid #e3e3e3',
+        borderRight: '1px solid #ccc',
+        borderBottom: '1px solid #ccc',
     },
     monthCol: {
         width: 200,
@@ -196,7 +196,7 @@ const useStyles = makeStyles(() => ({
         maxWidth: 200,
     },
     monthBorderBottom: {
-        borderBottom: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
     },
     leftHeaderSpacer: {
         background: '#fff',
@@ -708,8 +708,8 @@ export default function GoalTableView(props) {
                                                     width: showMonths ? '180px' : '50%',
                                                     minWidth: showMonths ? '180px' : '50%',
                                                     maxWidth: showMonths ? '180px' : '50%',
-                                                    borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                    borderRight: '1px solid #e3e3e3',
+                                                    borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                    borderRight: '1px solid #ccc',
                                                     verticalAlign: 'top',
                                                     padding: '12px',
                                                     fontSize: '14px',
@@ -810,8 +810,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '200px' : 'auto',
                                                 minWidth: showMonths ? '200px' : 'auto',
                                                 maxWidth: showMonths ? '200px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -854,8 +854,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '200px' : 'auto',
                                                 minWidth: showMonths ? '200px' : 'auto',
                                                 maxWidth: showMonths ? '200px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -894,8 +894,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '100px' : 'auto',
                                                 minWidth: showMonths ? '100px' : 'auto',
                                                 maxWidth: showMonths ? '100px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -930,8 +930,8 @@ export default function GoalTableView(props) {
                                                     key={month.number}
                                                     className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
                                                     style={{ 
-                                                        borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                        borderRight: '1px dashed #e3e3e3',
+                                                        borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                        borderRight: '1px dashed #ccc',
                                                         ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
                                                     }}
                                                 >
