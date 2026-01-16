@@ -128,7 +128,7 @@ class KPIReportMonthMain(models.Model):
             kpi_assign_domain, limit=1,
             order='create_date DESC')
         if not assign_target:
-            raise ValidationError('Chưa có Bảng giao việc hiệu lực của đơn vị!')
+            raise ValidationError('Chưa tồn tại bảng giao việc Hiệu lực của đơn vị tại kỳ kế hoạch!')
         assign_employee = self.env['kpi.assign.employee.month.main'].search(
             kpi_assign_domain, limit=1,
             order='create_date DESC')
@@ -282,7 +282,6 @@ class KPIReportMonthMain(models.Model):
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
-            kpi_ids = []
             # trọng số, chỉ tiêu, giá trị lấy từ bảng giao đơn vị hiệu lực mới nhất
             kpi_metrics_data = {}
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
@@ -293,6 +292,7 @@ class KPIReportMonthMain(models.Model):
                         'assign_amount': assign_item.assign_amount,
                         'target_amount': assign_item.amount,
                     }
+            kpi_ids = report_kpi_items.kpi_id.ids
             kpi_progress_detail = self.get_kpi_request_progress(
                 kpi_ids, False, department_id, request_ids,
                 report_period_id)
@@ -378,6 +378,8 @@ class KPIReportMonthMain(models.Model):
 
     def _get_request_general_data(self, request):
         job_standard, actual_standard = request.get_job_standard_data()
+        if request.child_ids:
+            actual_standard = 0
         return {
             'id': request.id,
             'name': request.name or '',
@@ -396,6 +398,11 @@ class KPIReportMonthMain(models.Model):
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
             'job_standard': job_standard,
+            'kpi_id': {
+                'id': request.kpi_id.id or 0,
+                'name': request.kpi_id.kpi_name or '',
+                'code': request.kpi_id.kpi_code or '',
+            },
             'actual_standard': actual_standard,
             'display_type': request.display_type or ''
         }
@@ -674,7 +681,7 @@ class KPIReportMonthMain(models.Model):
             'employee_id': employee_id,
             'department_id': department_id,
         }
-        
+
         # Lưu định mức tại thời điểm tạo báo cáo (cho báo cáo cá nhân)
         if report_type == 'employee' and employee_id and data.get('kpi_assign_target_id'):
             try:

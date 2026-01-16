@@ -155,7 +155,6 @@
                         margin-left: 5px;
                         font-size: 11pt !important;
                     }
-                    /* Header table styles */
                     table.header-table {
                         margin-bottom: 20pt;
                     }
@@ -207,6 +206,22 @@
                     }
                     .msgr-session.force-page-break {
                         page-break-before: always;
+                    }
+                    .original-content-html table {
+                        border-collapse: collapse;
+                        width: 100% !important;
+                        margin-top: 5pt;
+                        margin-bottom: 5pt;
+                    }
+                    .original-content-html table td,
+                    .original-content-html table th {
+                        border: 1px solid black !important;
+                        padding: 5px !important;
+                        vertical-align: middle;
+                    }
+                    .original-content-html p,
+                    .original-content-html span {
+                        border: none !important;
                     }
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
@@ -317,7 +332,7 @@
                                         </tr>
                                         <tr>
                                             <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
-                                            <td class="text-bold">: <span t-esc="o.type_id.name"/></td>
+                                            <td>: <span t-esc="o.type_id.name"/></td>
                                         </tr>
                                     </table>
                                 </td>
@@ -358,7 +373,8 @@
 
                     <div class="border-full msgr-session force-page-break">
                         <div class="text-bold session-title-2">I. NỘI DUNG GỐC:</div>
-                        <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>
+<!--                        <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>-->
+                        <div class="original-content-html" t-field="o.request_text" widget="html"/>
                     </div>
 
                     <div class="msgr-session" t-if="include_history">

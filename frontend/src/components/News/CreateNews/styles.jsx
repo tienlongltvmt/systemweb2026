@@ -166,14 +166,55 @@ export default makeStyles((theme) => ({
     },
     contentPreview: {
         fontSize: 16,
+        '& .__se__float-left': {
+            float: 'left',
+        },
+        '& .__se__float-right': {
+            float: 'right',
+        },
+        '& .__se__float-center': {
+            display: 'block',
+            margin: 'auto'
+        },
+        '& table': {
+            borderCollapse: 'collapse',
+            width: '100%',
+            margin: '16px 0',
+        },
+        '& table td, & table th': {
+            border: '1px solid #ddd',
+            padding: '8px',
+        },
+        '& table th': {
+            backgroundColor: '#f2f2f2',
+            fontWeight: 'bold',
+        },
     },
     contentContainer: {
+      display: 'flex',
+      gap: 24,
+      marginBottom: 24,
       '@media ( max-width: 1280px)': {
         flexDirection: 'column',
-        '& > .MuiGrid-item': {
-          maxWidth: '100% !important',
-        }
       },
+    },
+    leftSection: {
+      flex: '1 1 66.66%',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 24,
+      '@media ( max-width: 1280px)': {
+        flex: '1 1 100%',
+      },
+    },
+    rightSection: {
+      flex: '1 1 33.33%',
+      '@media ( max-width: 1280px)': {
+        flex: '1 1 100%',
+      },
+    },
+    commentSection: {
+      width: '100%',
     },
     labelStatusDraft: {
       fontWeight: 400,
@@ -256,5 +297,10 @@ export default makeStyles((theme) => ({
       top: '50%',
       left: '50%',
       transform: 'translate(-50%, -50%)',
+    },
+    disabledWhiteText: {
+      '&:disabled': {
+        color: '#fff !important',
+      }
     }
 }));

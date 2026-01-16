@@ -44,6 +44,19 @@ export default makeStyles(() => ({
       fontFamily: "Inter, sans-serif",
       fontSize: 14,
     },
+    // Disable toolbar buttons when toolbar is disabled
+    "&.toolbar-disabled .se-toolbar": {
+      pointerEvents: "none",
+      opacity: 0.5,
+      "& button, & .se-btn": {
+        cursor: "not-allowed",
+        pointerEvents: "none",
+      },
+    },
+    // Hide toolbar when hideToolbar prop is true
+    "&.toolbar-hidden .se-toolbar": {
+      display: "none !important",
+    },
 
     // Content area
     "& .se-wrapper": {
@@ -56,6 +69,7 @@ export default makeStyles(() => ({
       fontFamily: "Inter, sans-serif",
       fontSize: 14,
       color: "#151515",
+      overflow: "auto !important",
       // SunEditor uses .se-wrapper-inner for the editable area
       "& .se-wrapper-inner": {
         fontFamily: "Inter, sans-serif",
@@ -106,6 +120,10 @@ export default makeStyles(() => ({
       boxShadow: "0 2px 8px rgba(0,0,0,0.15)",
       maxHeight: "60vh",
       overflow: "auto",
+    },
+    // Align dropdown xổ lên trên
+    "& .se-resizing-align-list": {
+      transform: "translateY(-100%) !important",
     },
     '& .se-dialog-content.se-dialog-image': {
       marginTop: '120px !important'

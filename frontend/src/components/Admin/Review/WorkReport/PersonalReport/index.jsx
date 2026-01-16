@@ -440,11 +440,15 @@ export default function PersonalReport() {
             return;
         }
 
+        // Xác định label breadcrumb dựa trên chế độ
+        const isViewOnly = isFromDetail && !isFromEdit;
+        const breadcrumbLabel = isViewOnly ? 'Xem chi tiết' : 'Khai báo';
+        
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Báo cáo công việc', path: PATH_ROUTE.workReportList },
-                { label: 'Báo cáo công việc cá nhân' },
+                { label: breadcrumbLabel },
             ])
         );
 
@@ -999,13 +1003,15 @@ export default function PersonalReport() {
         const reportPeriod = reportData?.checkResponseData?.report_period_id || reportData?.formData?.report_period_id;
         // Ưu tiên lấy từ detailData (edit/detail), sau đó từ checkResponseData (create), cuối cùng là object rỗng
         const reportPeriodInfo = reportData?.checkResponseData?.report_period_id 
-            || reportData?.formData?.report_period_id 
+            || reportData?.formData?.report_period_sequence
+            || reportData?.checkResponseData?.current_version_data?.report_period_id
             || {};
         const yearlyPeriod = reportData?.checkResponseData?.yearly_period_id 
             || reportData?.formData?.yearly_period_id 
             || {};
         const monthlyPeriod = reportData?.checkResponseData?.monthly_period_id 
-            || reportData?.formData?.monthly_period_id 
+            || reportData?.formData?.monthly_period_code
+            || reportData?.checkResponseData?.current_version_data?.monthly_period_id
             || {};
 
         // Lấy thông tin nhân viên
@@ -1013,13 +1019,18 @@ export default function PersonalReport() {
         if (location.state?.isFromCreateNewPeriod) {
             // Lấy từ sourceRowData khi là flow "Tạo mới kỳ sau"
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            employeeName = sourceData?.employee_name || '';
+            const departmentName = sourceData?.department_name || '';
+            const reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            const monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            const yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
+            employeeName = `${sourceData?.employee_name || ''}-${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
         } else {
             const form = reportData?.formData;
-            const detail = reportData?.detailData;
-            const case1 = `${form?.employee_name} từ ${form?.report_period_start_date ? moment(form.report_period_start_date).format('DD/MM/YYYY') : ''} - ${form?.report_period_to_date ? moment(form.report_period_to_date).format('DD/MM/YYYY') : ''}`
-            const case2 = `${detail?.employee_id?.name} từ ${detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : ''} - ${detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : ''}`
-            employeeName = case1 || case2;
+            // const detail = reportData?.detailData;
+            // const case1 = `${form?.employee_name} ${form?.monthly_period_name}/${form?.yearly_period_year}`
+            // [Báo cáo cá nhân ]  [Họ tên Cá nhân]-[Tên đơn vị]  [Diễn giải kỳ báo cáo][Diễn giải kỳ kế hoạch tương ứng]/[Diễn giải kỳ năm tương ứng]
+            const case2 = `${form?.employee_name}-${form?.department_name} ${form?.report_period_description}-${form?.monthly_period_name}/${form?.yearly_period_description}`;
+            employeeName = case2;
         }
         // Lấy caseValue từ reportData
         const caseValue = reportData?.checkResponseData?.case;
@@ -1049,11 +1060,11 @@ export default function PersonalReport() {
         || new Date().getFullYear().toString();
 
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}.01
-        // Lấy monthlyPeriod code: ưu tiên từ checkResponseData, sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
+        // Lấy monthlyPeriod code: ưu tiên từ formData (popup), sau đó từ sourceRowData, cuối cùng từ monthlyPeriod object
         let monthlyPeriodCode = '';
-        // Ưu tiên 1: Từ checkResponseData (từ API response)
-        if (reportData?.checkResponseData?.monthly_period_id?.code) {
-            monthlyPeriodCode = reportData.checkResponseData.monthly_period_id.code;
+        // Ưu tiên 1: Từ monthly_period_code.code (từ popup)
+        if (reportData?.formData?.monthly_period_code?.code) {
+            monthlyPeriodCode = reportData.formData.monthly_period_code.code;
         }
         // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
         if (!monthlyPeriodCode && location.state?.isFromCreateNewPeriod) {
@@ -1074,9 +1085,9 @@ export default function PersonalReport() {
         
         // Lấy reportPeriod code tương tự
         let reportPeriodCode = '';
-        // Ưu tiên 1: Từ checkResponseData (từ API response)
-        if (reportData?.checkResponseData?.report_period_id?.code) {
-            reportPeriodCode = reportData.checkResponseData.report_period_id.code;
+        // Ưu tiên 1: Từ report_period_sequence.sequence (từ popup)
+        if (reportData?.formData?.report_period_sequence?.sequence) {
+            reportPeriodCode = reportData.formData.report_period_sequence.sequence;
         }
         // Ưu tiên 2: Từ sourceRowData khi là flow "Tạo mới kỳ sau"
         if (!reportPeriodCode && location.state?.isFromCreateNewPeriod) {
@@ -1089,11 +1100,12 @@ export default function PersonalReport() {
             }
         }
         // Ưu tiên 3: Từ reportPeriodInfo object
-        if (!reportPeriodCode && reportPeriodInfo?.code) {
-            reportPeriodCode = reportPeriodInfo.code;
+        if (!reportPeriodCode && reportPeriodInfo?.sequence !== null) {
+            reportPeriodCode = reportPeriodInfo?.sequence;
         }
-        const lastTwoDigitReportCode = reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00';
-        
+        const lastTwoDigitReportCode = location.state?.isFromCreateNewPeriod
+            ? (reportPeriodCode ? reportPeriodCode.slice(-2).padStart(2, '0') : '00')
+            : reportPeriodCode;
         const reportCode = `BCCN.${yearCode}.${lastTwoDigitMonthlyCode}.${lastTwoDigitReportCode}`;
         // Tạo mã báo cáo theo quy tắc mới: BCCN.{năm}.{2 ký tự kỳ kế hoạch}.{sequence kỳ báo cáo}
 
@@ -1320,60 +1332,42 @@ export default function PersonalReport() {
 
     // Lấy thông tin để hiển thị trong tiêu đề
     const getReportTitle = () => {
-        // Luôn tạo tên từ employee_id.name với format: Báo cáo công việc cá nhân [Họ và tên], từ [Ngày bắt đầu] - [Ngày kết thúc]
         let employeeName = '';
+        let departmentName = '';
+        let reportPeriodDesc = '';
+        let monthlyPeriodDesc = '';
+        let yearlyPeriodDesc = '';
 
         if (location.state?.isFromCreateNewPeriod) {
-            const sourceData =
-                location.state?.sourceRowData ||
-                location.state?.reportData?.sourceRowData;
-
+            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             employeeName = sourceData?.employee_name || '';
+            departmentName = sourceData?.department_name || '';
+            reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
         } else {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
-            if (detail?.employee_id?.name) {
-                const startDate = detail?.report_period_id?.start_date ? moment(detail?.report_period_id?.start_date).format('DD/MM/YYYY') : '';
-                const endDate = detail?.report_period_id?.to_date ? moment(detail?.report_period_id?.to_date).format('DD/MM/YYYY') : '';
-                employeeName = `${detail.employee_id.name} từ ${startDate} - ${endDate}`;
-            } else if (form?.employee_name) {
-                const startDate = form?.report_period_start_date ? moment(form?.report_period_start_date).format('DD/MM/YYYY') : '';
-                const endDate = form?.report_period_to_date ? moment(form?.report_period_to_date).format('DD/MM/YYYY') : '';
-                employeeName = `${form.employee_name} từ ${startDate} - ${endDate}`;
+            const checkData = reportData?.checkResponseData;
+            
+            if (detail) {
+                employeeName = detail?.employee_id?.name || '';
+                departmentName = detail?.department_id?.name || '';
+                reportPeriodDesc = detail?.report_period_id?.description || '';
+                monthlyPeriodDesc = detail?.monthly_period_id?.description || '';
+                yearlyPeriodDesc = detail?.yearly_period_id?.description || '';
+            } else if (form) {
+                employeeName = form?.employee_name || '';
+                departmentName = form?.department_name || '';
+                // Ưu tiên lấy description, nếu không có thì lấy name
+                reportPeriodDesc = checkData?.report_period_id?.description || checkData?.report_period_id?.name || form?.report_period_description || '';
+                monthlyPeriodDesc = checkData?.monthly_period_id?.description || checkData?.monthly_period_id?.name || form?.monthly_period_name || '';
+                yearlyPeriodDesc = checkData?.yearly_period_id?.description || checkData?.yearly_period_id?.year || form?.yearly_period_description || '';
             }
         }
         
-        let reportName = `Báo cáo cá nhân ${employeeName}`;
-
-        let startDateStr = null;
-        let endDateStr = null;
-        
-        if (location.state?.isFromCreateNewPeriod) {
-            // Lấy trực tiếp từ location.state thay vì từ reportData state
-            const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            startDateStr = sourceData?.start_date;
-            endDateStr = sourceData?.end_date;
-        } else {
-            startDateStr = reportData?.detailData?.report_period_id?.start_date
-                || reportData?.checkResponseData?.report_period_id?.start_date
-                || reportData?.formData?.report_period_start_date
-                || null;
-            endDateStr = reportData?.detailData?.report_period_id?.to_date
-                || reportData?.checkResponseData?.report_period_id?.to_date
-                || reportData?.formData?.report_period_to_date
-                || null;
-        }
-        
-        // const startDate = startDateStr ? new Date(startDateStr) : null;
-        // const endDate = endDateStr ? new Date(endDateStr) : null;
-        
-        // if (startDate && endDate) {
-        //     const formattedStartDate = `${String(startDate.getDate()).padStart(2, '0')}/${String(startDate.getMonth() + 1).padStart(2, '0')}/${startDate.getFullYear()}`;
-        //     const formattedEndDate = `${String(endDate.getDate()).padStart(2, '0')}/${String(endDate.getMonth() + 1).padStart(2, '0')}/${endDate.getFullYear()}`;
-        //     reportName += `, từ ${formattedStartDate} - ${formattedEndDate}`;
-        // }
-        
-        return reportName;
+        // Format: [Báo cáo cá nhân ]  [Họ tên Cá nhân]-[Tên đơn vị]  [Diễn giải kỳ báo cáo][Diễn giải kỳ kế hoạch tương ứng]/[Diễn giải kỳ năm tương ứng]
+        return `Báo cáo cá nhân ${employeeName}-${departmentName} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
     };
 
     return (

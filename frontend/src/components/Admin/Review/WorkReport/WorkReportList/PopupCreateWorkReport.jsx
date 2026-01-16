@@ -96,6 +96,7 @@ export default function PopupCreateWorkReport(props) {
     // Ref cho SelectWithPagination của Kỳ năm
     const yearPeriodRef = React.useRef(null);
     const [yearPeriodOptions, setYearPeriodOptions] = React.useState([]);
+    const [planPeriodKey, setPlanPeriodKey] = React.useState(0);
     const hasSetDefaultYear = React.useRef(false);
     const hasSetDefaultPlan = React.useRef(false);
     const hasSetDefaultReport = React.useRef(false);
@@ -141,11 +142,13 @@ export default function PopupCreateWorkReport(props) {
 
     // useEffect để reset các field khi kỳ năm thay đổi
     useEffect(() => {
+        if (!selectedYearPeriod?.id) return;
         // Reset kỳ kế hoạch và kỳ báo cáo khi thay đổi kỳ năm
         setValue('planPeriod', null);
         setValue('reportPeriod', null);
         hasSetDefaultPlan.current = false;
         hasSetDefaultReport.current = false;
+        setPlanPeriodKey(prev => prev + 1);
     }, [selectedYearPeriod?.id, setValue]);
 
     useEffect(() => {
@@ -209,11 +212,6 @@ export default function PopupCreateWorkReport(props) {
         }
     }, [selectedReportType?.code, setValue, userInfo]);
 
-    // useEffect để reset kỳ báo cáo khi thay đổi kỳ kế hoạch
-    useEffect(() => {
-        setValue('reportPeriod', null);
-    }, [selectedPlanPeriod?.id, setValue]);
-
     // Build params cho Kỳ kế hoạch (monthly period) - theo format FilterKpi.jsx
     const buildPlanParams = useMemo(() => {
         const yearlyPeriodId = selectedYearPeriod?.value || selectedYearPeriod?.id;
@@ -264,7 +262,6 @@ export default function PopupCreateWorkReport(props) {
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (data) => {
         const { reportType, reportPeriod, yearPeriod, planPeriod, unit, employee } = data;
-
         // Truyền đầy đủ thông tin về component cha
         const submitData = {
             report_type: reportType.code,
@@ -277,6 +274,14 @@ export default function PopupCreateWorkReport(props) {
             yearly_period_year: yearPeriod.data?.year,
             monthly_period_id: Number(planPeriod.id),
             monthly_period_name: planPeriod.data?.description || planPeriod.label || planPeriod.data?.name,
+            monthly_period_code: {
+                code: planPeriod?.data?.code
+            },
+            report_period_description: reportPeriod?.data?.description,
+            yearly_period_description: yearPeriod?.data?.description,
+            report_period_sequence: {
+                sequence: reportPeriod?.data?.sequence,
+            }
         };
 
         // Thêm thông tin đơn vị nếu loại báo cáo là "Đơn vị"
@@ -296,6 +301,14 @@ export default function PopupCreateWorkReport(props) {
             submitData.department_name =  employee.data?.department_id?.name ?? userInfo.department_name;
         }
 
+        // Thêm 2 trường mới
+        submitData.monthly_period_code = {
+            code: planPeriod?.data?.code
+        };
+        submitData.report_period_sequence = {
+            sequence: reportPeriod?.data?.sequence,
+        };
+
         onSubmit && onSubmit(submitData);
     };
 
@@ -308,6 +321,7 @@ export default function PopupCreateWorkReport(props) {
             maxWidth='xs'
             paddingTitle='20px'
             contentPadding='0px 20px 20px 20px'
+            actionsPadding='0px 24px 20px'
             secondaryButton={{
                 text: 'Đóng',
                 variant: 'outlined',
@@ -369,7 +383,7 @@ export default function PopupCreateWorkReport(props) {
                                     }, 0);
                                 }
                             }
-                            
+
                             return convertedData;
                         },
                         buildParams: (page, limit, search) => ({
@@ -386,7 +400,7 @@ export default function PopupCreateWorkReport(props) {
 
                 {/* Kỳ kế hoạch */}
                 <SelectWithPagination
-                    key={selectedYearPeriod?.value || selectedYearPeriod?.id || 'no-year-selected'}
+                    key={`plan-${planPeriodKey}`}
                     name='planPeriod'
                     error={errors?.planPeriod || ''}
                     control={control}
@@ -526,7 +540,8 @@ export default function PopupCreateWorkReport(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    user_id: userInfo?.uid
+                                    user_id: userInfo?.uid,
+                                    from_kpi_report: true
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách cá nhân',

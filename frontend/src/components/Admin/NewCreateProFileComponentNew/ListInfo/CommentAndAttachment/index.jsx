@@ -33,7 +33,8 @@ const CommentAndAttachComponent = (props) => {
         handleDataComment, onClickUploadComment,handleChangefileRejections,
         handleDownloadFile, txtMaxFile, handleCheckTypeSupported, handleCheckFileMax,
         control,setValue,getValues,
-        messages
+        messages,
+        disabled = false
     } = props;
     const dropRef = useRef();
     const classes = useStyles();
@@ -81,8 +82,6 @@ const CommentAndAttachComponent = (props) => {
 
     // Sửa lại handleChange: chỉ cập nhật nội dung bình luận, không reset file
     const handleChange = (fielName, content, contentLengt) => {
-        console.log('66666666666', fielName, content, contentLengt);
-        
         handleDataComment('comment', content);
         setDisable(Boolean(content));
     };
@@ -152,15 +151,15 @@ const CommentAndAttachComponent = (props) => {
             }
             return;
         }
-        console.log("stateComment",stateComment);
-        
         onClickUploadComment();
-        setResetEditor(true);
+        setDisable(false);
+        setResetEditor(prev => !prev);
     }
 
     useEffect(() => {
         if (resetEditor) {
-            setResetEditor(false);
+            handleDataComment('comment', '');
+            setValue('comment', '');
         }
     }, [resetEditor]);
 
@@ -168,6 +167,7 @@ const CommentAndAttachComponent = (props) => {
         <React.Fragment>
             <Box style={{position:'relative'}}>
                 <TinyMCEFieldCustom 
+                    key={resetEditor}
                     isHighLight={isDrag}
                     require={false}
                     requireSignal={false}
@@ -179,7 +179,9 @@ const CommentAndAttachComponent = (props) => {
                     rows={4}
                     name='comment'
                     minHeight={200}
-                    defaultValue={resetEditor ? "" : undefined}
+                    defaultValue=""
+                    disabled={false}
+                    hideToolbar={disabled}
                 />
                 {/* sử dụng drop zone file xử lí thao tác kéo thả file đăng bình luận */}
             </Box>

@@ -7,11 +7,12 @@ import { Typography } from '@material-ui/core';
 const ButtonOutLine = (props) => {
     const {
         type, title, onClick,
-        style // style lại nếu cần
+        style, // style lại nếu cần
+        className // thêm className prop
     } = props;
     const classes = useStyles();
     return (
-        <Button className={classes.container}
+        <Button className={`${classes.container} ${className || ''}`}
             onClick={onClick} style={style}
             variant="outlined"
             disableElevation>

@@ -216,14 +216,14 @@ const TreeCommentComponent = (props) => {
                                             />
                                         ) : null}
                                         {isShowReply && dataChild?.data?.length <= 0 && (
-                                            <div style={{ marginRight: 12 }}>
+                                            <div>
                                                 <FormCommentComponent
                                                     parent_id={id}
                                                     avatar={avatarUser}
                                                     id={newsId}
                                                     idFocus={`parent-${item?.id}`}
                                                     style={{
-                                                        padding: '24px 0',
+                                                        padding: '24px 0 0 0',
                                                     }}
                                                     handleReload={() =>
                                                         handleLoadComment(dataChild.limit + 1, id)

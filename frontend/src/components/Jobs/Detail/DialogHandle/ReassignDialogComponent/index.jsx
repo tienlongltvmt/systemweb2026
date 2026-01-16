@@ -433,12 +433,17 @@ const ReassignDialogComponent = (props) => {
         if (getValues()?.assign_department?.id && getValues()?.user_id?.id) return;
         setSearchKey('');
     }, [getValues()?.assign_department?.id, getValues()?.user_id?.id]);
+    // Xác định title: Nếu ở trạng thái "Chờ tiếp nhận" (started) và không có user_id thì hiển thị "Phân công"
+    const dialogTitle = dataNew?.state?.code === 'started' && !dataNew?.user_id?.id
+        ? 'Phân công' 
+        : 'Phân công lại';
+    
     return (
         <DialogActionComponent
             typeDialog={typeDialog}
             openDialog={openDialog}
             closeDialog={closeDialog}
-            title='Phân công lại'
+            title={dialogTitle}
             handleAction={handleReassignWork}
             showUpload={false}
             ref={ref}

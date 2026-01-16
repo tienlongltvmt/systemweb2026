@@ -21,66 +21,80 @@ export default function PopupOverview({ isOpen, onClose, data }) {
         return Number.isNaN(num) ? 0 : num;
     };
 
-    // Tính lại tổng giá trị thực tế (loại bỏ trưởng phòng)
-    const calcTotalExcludeManager = (row) => {
+    // Gắn thông tin employee vào columns
+    const fixedColumns = [
+        { key: 'kpiName', label: 'Chỉ tiêu' },
+        { key: 'total', label: 'Tổng giá trị' },
+        ...columns.map(col => {
+            if (col.key === 'kpiName' || col.key === 'total') return null;
+            if (col.key.startsWith('emp_') && Array.isArray(data.employees)) {
+                const empId = col.key.replace('emp_', '');
+                const emp = data.employees.find(e => String(e.id) === empId || String(e.code) === empId);
+                return { ...col, employeeData: emp };
+            }
+            return col;
+        }).filter(Boolean)
+    ];
+
+    // Kiểm tra có nhân viên không phải trưởng phòng
+    const hasNonManagerEmployee = () => {
+        if (!Array.isArray(data.employees)) return false;
+        const result = data.employees.some(emp => emp.is_manager_role !== true);
+        return result;
+    };
+
+    // Tính tổng của trưởng phòng
+    const calcTotalManager = (row) => {
         let sum = 0;
-        columns.forEach(col => {
+        fixedColumns.forEach(col => {
             if (col.key.startsWith('emp_')) {
                 // Tìm thông tin employee từ col
                 const emp = col.employeeData || {};
-                // Nếu là trưởng phòng thì bỏ qua
-                if (emp.is_manager === true || emp.is_manager_role === true) return;
-                // Giá trị cell
-                const v = row[col.key];
-                if (typeof v === 'number' && !isNaN(v)) sum += v;
-                // Nếu là checkbox (true/false) thì cộng 1 nếu true
-                if (v === true) sum += 1;
+                if (emp.is_manager_role === true) {
+                    const v = row[col.key];
+                    if (typeof v === 'number' && !isNaN(v)) sum += v;
+                    if (v === true) sum += 1;
+                }
             }
         });
         return sum;
     };
 
-    // Trả về message warning dựa trên tổng đã loại trừ manager
-    const getWarningMessage = (targetValue, row, kpiType) => {
-        const targetValueNum = parseValue(targetValue);
-        const totalValueNum = calcTotalExcludeManager(row);
+    // Hàm helper để kiểm tra và trả về message warning
+    const getWarningMessage = (targetValue, totalValue, kpiType) => {
+      const parseValue = (val) => {
+          if (!val || val === '') return 0;
+          const cleanVal = String(val).replace(/%/g, '').trim();
+          const num = parseFloat(cleanVal);
+          return Number.isNaN(num) ? 0 : num;
+      };
 
-        if (targetValueNum > 0 && totalValueNum >= 0) {
-            if (kpiType === 'positive') {
-                if (totalValueNum < targetValueNum) {
-                    return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
-                }
-            } else if (kpiType === 'negative') {
-                if (totalValueNum > targetValueNum) {
-                    return 'Giá trị hiện tại đang cao hơn Giá trị giao';
-                }
-            }
-        }
-        return null;
-    };
+      const targetValueNum = parseValue(targetValue);
+      const totalValueNum = parseValue(totalValue);
+
+      if (targetValueNum > 0 && totalValueNum >= 0) {
+          // KPI thuận (positive): giá trị càng cao càng tốt
+          if (kpiType === 'positive') {
+              if (totalValueNum < targetValueNum) {
+                  return 'Giá trị hiện tại đang thấp hơn Giá trị giao';
+              }
+          }
+          // KPI nghịch (negative): giá trị càng thấp càng tốt
+          else if (kpiType === 'negative') {
+              if (totalValueNum > targetValueNum) {
+                  return 'Giá trị hiện tại đang cao hơn Giá trị giao';
+              }
+          }
+      }
+
+      return null;
+  };
 
     // Hàm helper để kiểm tra nếu có warning
-    const shouldShowWarning = (targetValue, row, kpiType) => {
-        return getWarningMessage(targetValue, row, kpiType) !== null;
-    };
-    
-    // Gắn thông tin employee vào columns (nếu có)
-    const fixedColumns = [
-        { key: 'kpiName', label: 'Chỉ tiêu' },
-        { key: 'total', label: 'Tổng giá trị' },
-        ...columns.filter(col => col.key !== 'kpiName' && col.key !== 'total').map(col => {
-            // Nếu có employeeData thì giữ lại, nếu không thì cố gắng lấy từ col
-            if (col.employeeData) return col;
-            // Tìm employee info từ col.key
-            let emp = undefined;
-            if (col.key.startsWith('emp_') && Array.isArray(data.employees)) {
-                const empId = col.key.replace('emp_', '');
-                emp = data.employees.find(e => String(e.id) === empId || String(e.code) === empId);
-            }
-            return { ...col, employeeData: emp };
-        })
-    ];
-    
+    const shouldShowWarning = (targetValue, totalValue, kpiType) => {
+      return getWarningMessage(targetValue, totalValue, kpiType) !== null;
+  };
+
     const employeeColumnsCount = fixedColumns.length - 2;
     const gridStyle = {
         gridTemplateColumns: `minmax(300px, 25%) 130px repeat(${employeeColumnsCount}, 0.8fr)`,
@@ -129,12 +143,18 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') {
                                     displayValue = cellValue || '';
                                 } else if (col.key === 'total') {
-                                    // Hiển thị tổng giá trị, nếu rỗng thì để trống
-                                    // (cho row "Định mức công việc chuyên môn")
-                                    if (cellValue === '' || cellValue === null || cellValue === undefined) {
+                                    // Không hiển thị giá trị nếu là KPI định tính
+                                    if (row.kpiType === 'qualitative') {
                                         displayValue = '';
                                     } else {
-                                        displayValue = String(cellValue);
+                                        const hasNonManager = hasNonManagerEmployee();
+                                        // Nếu không có nhân viên thường thì dùng data trưởng phòng
+                                        if (!hasNonManager) {
+                                            const managerTotal = calcTotalManager(row);
+                                            displayValue = managerTotal > 0 ? String(managerTotal) : (cellValue ? String(cellValue) : '');
+                                        } else {
+                                            displayValue = (cellValue !== '' && cellValue !== null && cellValue !== undefined) ? String(cellValue) : '';
+                                        }
                                     }
                                 } else {
                                     // Employee columns
@@ -156,13 +176,17 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key === 'kpiName') cellClass += ' kpi-name';
                                 if (col.key === 'total') cellClass += ' total-value';
                                 if (col.key !== 'kpiName') cellClass += ' text-center';
-
+                                
+                                // Tính giá trị để check warning
+                                const hasNonManager = hasNonManagerEmployee();
+                                const totalForWarning = !hasNonManager ? calcTotalManager(row) : row.total;
+                                
                                 // Kiểm tra warning cho cột "Tổng giá trị" (chỉ cho KPI rows, không phải special rows)
                                 const showWarning = col.key === 'total' && 
                                     row.targetValue && 
                                     row.id && 
                                     row.id.startsWith('kpi_') &&
-                                    shouldShowWarning(row.targetValue, row, row.kpiType);
+                                    shouldShowWarning(row.amount, totalForWarning, row.kpiType);
 
                                 return (
                                     <div key={`${row.id}-${col.key}`} className={cellClass}>
@@ -175,16 +199,16 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                                     gap: '6px',
                                                     cursor: 'pointer',
                                                 }}
-                                                title={getWarningMessage(row.targetValue, row, row.kpiType)}
+                                                title={getWarningMessage(row.amount, totalForWarning, row.kpiType)}
                                             >
                                                 <span>{displayValue}</span>
                                                 <Box
-                                                    title={getWarningMessage(row.targetValue, row, row.kpiType)}
+                                                    title={getWarningMessage(row.amount, totalForWarning, row.kpiType)}
                                                     style={{ 
                                                         transform: 'translateY(3px)',
                                                         cursor: 'pointer',
                                                     }}
-                                                >
+                                                > 
                                                     <svg
                                                         width='18'
                                                         height='18'

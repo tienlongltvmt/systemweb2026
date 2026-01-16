@@ -106,7 +106,8 @@ class BasPushNoti(models.Model):
                         'reassign', 'cancel', 'wait_done', 'refuse_done', 'done', 'done_root_request',
                         'confirm_done', 'invitation', 'invitation_rating', 'request_rating', 'rated', 'change_sla',
                         'confirm_sla', 'refuse_sla', 'noti_old_assignee', 'change_deadline', 'inactive_employee_assigned', 'manager_request',
-                        'reminder_person', 'reminder_group', 'add_follower', 'remove_follower', 'rating_noti', 'request_rating_noti', 'hashtag_user'],
+                        'reminder_person', 'reminder_group', 'add_follower', 'remove_follower', 'rating_noti', 'request_rating_noti', 'hashtag_user',
+                        'approved_request_request', 'refuse_request_request', 'save_request_request', 'refuse_after_approved_request_request', 'add_action_reason'],
             'news': ['request_approval_post', 'approved_post', 'refuse_post'],
             'voc': ['new_assessment'],
             'configmasterdata': []

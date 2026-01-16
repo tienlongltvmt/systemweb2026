@@ -400,7 +400,14 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.unit || ''}</Typography>;
+                if (isParent) return null;
+                
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+                if (kpiType === QUALITATIVE) {
+                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                }
+                
+                return <Typography style={{ fontSize: 14 }}>{row.unit || ''}</Typography>;
             }
         },
         {

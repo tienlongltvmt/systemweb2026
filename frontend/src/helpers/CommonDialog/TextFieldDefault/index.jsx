@@ -44,6 +44,7 @@ const TextFieldCustom = (props) => {
     customTitleStyle,
     titleWrapperStyle,
     rules,
+    maxDecimalPlaces,
   } = props;
 
   const classes = useStyles();
@@ -66,7 +67,7 @@ const TextFieldCustom = (props) => {
     setText(textDefault);
   }, [textDefault]);
   useEffect(() => {
-    setText(inputProps.value || '');
+    setText(inputProps.value == 0 ? inputProps.value : (inputProps.value || ''));
   }, [inputProps.value]);
 
   // chỉ trim 2 đầu chuỗi (không đụng khoảng trắng giữa các từ)
@@ -75,7 +76,16 @@ const TextFieldCustom = (props) => {
   // KHÔNG trim khi gõ — giữ nguyên người dùng nhập
   const onChangeInput = (event) => {
     let raw = event?.target?.value ?? '';
-    
+
+    // Validate số thập phân nếu có maxDecimalPlaces
+    if (type === 'number' && maxDecimalPlaces !== undefined && raw !== '') {
+      const decimalPart = raw.toString().split('.')[1];
+      if (decimalPart && decimalPart.length > maxDecimalPlaces) {
+        // Giữ nguyên giá trị cũ nếu vượt quá số thập phân cho phép
+        raw = text;
+      }
+    }
+
     // Nếu là type number và có rules validate, kiểm tra real-time
     if (type === 'number' && rules?.validate && raw !== '') {
       const numValue = Number(raw);

@@ -10,6 +10,7 @@ import {
     Paper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
+import TaskResultDialog from './TaskResultDialog';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -44,8 +45,8 @@ const useStyles = makeStyles(() => ({
     headerCell: {
         fontFamily: 'Inter',
         background: '#F6F8FA',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         fontWeight: 600,
         fontSize: '14px',
         color: '#000000',
@@ -57,8 +58,8 @@ const useStyles = makeStyles(() => ({
     },
     cell: {
         fontFamily: 'Inter',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         verticalAlign: 'top',
         padding: '12px',
         fontSize: '14px',
@@ -68,7 +69,7 @@ const useStyles = makeStyles(() => ({
     },
     goalBox: {
         background: '#F2F6FA',
-        border: '1px solid #e3e3e3',
+        border: '1px solid #ccc',
         borderRadius: 8,
         padding: '8px 10px',
         marginBottom: 6,
@@ -111,6 +112,20 @@ const useStyles = makeStyles(() => ({
         background: '#fff',
         zIndex: 9,
         borderRight: 'none',
+    },
+    stickyLeftThird: {
+        position: 'sticky',
+        left: 380, // 180 + 200
+        background: '#fff',
+        zIndex: 8,
+        borderRight: 'none',
+    },
+    stickyLeftFourth: {
+        position: 'sticky',
+        left: 580, // 180 + 200 + 200
+        background: '#fff',
+        zIndex: 7,
+        borderRight: 'none',
         // Ensure both left and right separators persist above scrolled content
         '&::before': {
             content: '""',
@@ -133,7 +148,6 @@ const useStyles = makeStyles(() => ({
             width: 1,
             height: '100%',
             background: '#e3e3e3',
-            // transform: 'scaleX(0.5)',
             transformOrigin: 'right',
             willChange: 'transform',
             pointerEvents: 'none',
@@ -145,9 +159,19 @@ const useStyles = makeStyles(() => ({
         maxWidth: 180,
     },
     colWidth2: {
-        width: 300,
-        minWidth: 300,
-        maxWidth: 300,
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
+    },
+    colWidth3: {
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
+    },
+    colWidth4: {
+        width: 100,
+        minWidth: 100,
+        maxWidth: 100,
     },
     headerSticky: {
         position: 'sticky',
@@ -163,16 +187,16 @@ const useStyles = makeStyles(() => ({
     },
     monthCell: {
         background: '#fff',
-        borderRight: '1px solid #e3e3e3',
-        borderBottom: '1px solid #e3e3e3',
+        borderRight: '1px solid #ccc',
+        borderBottom: '1px solid #ccc',
     },
     monthCol: {
-        width: 350,
-        minWidth: 350,
-        maxWidth: 350,
+        width: 200,
+        minWidth: 200,
+        maxWidth: 200,
     },
     monthBorderBottom: {
-        borderBottom: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
     },
     leftHeaderSpacer: {
         background: '#fff',
@@ -185,6 +209,9 @@ const useStyles = makeStyles(() => ({
         cursor: 'pointer',
         userSelect: 'none',
     },
+    top50: {
+      top: '50px !important',
+    }
 }));
 
 // months sẽ được tạo động từ targetMonthList prop
@@ -237,9 +264,12 @@ const data = [
 ];
 
 export default function GoalTableView(props) {
-    const { objectiveData, listMissionFunction, targetMonthList } = props;
+    const { objectiveData, listMissionFunction, targetMonthList, extraInfo } = props;
     const classes = useStyles();
     const [showMonths, setShowMonths] = React.useState(true);
+    const scrollContainerRef = React.useRef(null);
+    const [openPopup, setOpenPopup] = React.useState(false);
+    const [selectedExtraInfo, setSelectedExtraInfo] = React.useState([]);
     
     // Tạo danh sách tháng động từ targetMonthList
     const months = React.useMemo(() => {
@@ -265,8 +295,8 @@ export default function GoalTableView(props) {
     // Tính toán có nên expand table width hay không dựa trên số cột
     const shouldExpandTable = React.useMemo(() => {
         if (!showMonths) return true; // ✅ Khi collapse, expand để fill container
-        // Nếu số cột <= 4 (2 cố định + <= 2 cột tháng), expand table để fill container
-        return months.length <= 4;
+        // Nếu số cột < 4 (2 cố định + <= 2 cột tháng), expand table để fill container
+        return months.length < 4;
     }, [showMonths, months.length]);
     
     // Transform objectiveData sang format view cần
@@ -317,6 +347,10 @@ export default function GoalTableView(props) {
         const transformYearGoals = (task) => {
             const yearGoals = groupedByType[task.id] || [];
             return yearGoals.map(yearObj => {
+                // Debug: Log để kiểm tra dữ liệu
+                if (!yearObj.expect_result && !yearObj.ratio) {
+                    console.log('Missing expect_result/ratio for:', yearObj.name, yearObj);
+                }
                 // Transform month data
                 const monthsData = {};
                 (yearObj.detail_data || []).forEach(monthPeriod => {
@@ -331,11 +365,13 @@ export default function GoalTableView(props) {
                     }));
                 });
                 
-                // Mục tiêu năm: API trả về {code, name} riêng biệt
+                // Mục tiêu năm: API trả về {code, name, expect_result, ratio} riêng biệt
                 return {
                     title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
                     code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
                     tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
+                    expect_result: yearObj.expect_result, // Kết quả cần đạt được
+                    ratio: yearObj.ratio, // Trọng số
                     months: monthsData
                 };
             });
@@ -392,12 +428,104 @@ export default function GoalTableView(props) {
         return result.length > 0 ? result : data; // Fallback về data tĩnh nếu không có
     }, [objectiveData, listMissionFunction, targetMonthList]);
 
+    // Tính maxHeight động: window.innerHeight - header-page height - header-section-objective-detail height
+    const [maxHeight, setMaxHeight] = React.useState(() => {
+        if (typeof window === 'undefined') {
+            return 'calc(100vh - 350px)';
+        }
+        return 'calc(100vh - 350px)'; // Giá trị mặc định, sẽ được tính lại trong useEffect
+    });
+    
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const viewportHeight = window.innerHeight;
+            
+            // Lấy chiều cao của header-page - dùng getBoundingClientRect để lấy height chính xác
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            // Lấy chiều cao của header-section-objective-detail - dùng getBoundingClientRect
+            const headerSectionEl = document.querySelector('.header-section-objective-detail');
+            const headerSectionHeight = headerSectionEl 
+                ? (headerSectionEl.getBoundingClientRect().height - 5) 
+                : 0;
+
+            // Lấy chiều cao của footer-section-objective-detail để chừa chỗ cho button dưới
+            const footerSectionEl = document.querySelector('.footer-section-objective-detail');
+            const footerSectionHeight = footerSectionEl
+                ? footerSectionEl.getBoundingClientRect().height
+                : 0;
+            
+            // Tính maxHeight ban đầu
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerSectionHeight + footerSectionHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            // Kiểm tra scale: đo chiều cao thực tế và tính tỉ lệ để bù
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                // Set giá trị ban đầu
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                // Đợi DOM render rồi đo và điều chỉnh
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    // Nếu ratio < 1 (bị scale nhỏ), nhân ngược lại để bù
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 1000);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+
+        // Tính toán lần đầu sau khi DOM đã render
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        // Lắng nghe sự kiện resize
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        // Sử dụng ResizeObserver để theo dõi thay đổi chiều cao của các header/footer
+        const headerPageEl = document.querySelector('.header-page');
+        const headerSectionEl = document.querySelector('.header-section-objective-detail');
+        const footerSectionEl = document.querySelector('.footer-section-objective-detail');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (headerSectionEl) {
+            resizeObserver.observe(headerSectionEl);
+        }
+        if (footerSectionEl) {
+            resizeObserver.observe(footerSectionEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     return (
+        <>
         <Paper className={classes.root}>
             <Box
+                ref={scrollContainerRef}
                 className={classes.scrollContainer}
                 style={{ 
                     overflowX: showMonths ? 'auto' : 'hidden',
+                    maxHeight: maxHeight,
                 }}
             >
                 {!showMonths && (
@@ -453,7 +581,10 @@ export default function GoalTableView(props) {
                                 CNNV
                             </TableCell>
                             <TableCell
-                                className={`${classes.headerCell} ${classes.colWidth2} goal-table-header-sticky-col-2`}
+                                className={`${classes.headerCell} ${classes.headerSticky}`}
+                                align='center'
+                                colSpan={3}
+                                style={{ left: 180, zIndex: 11, position: 'sticky' }}
                             >
                                 Mục tiêu năm
                             </TableCell>
@@ -509,26 +640,36 @@ export default function GoalTableView(props) {
                             ) : null}
                         </TableRow>
 
-                        {/* --- Hàng 2: Tháng 1 - 12 --- */}
-                        {showMonths ? (
-                            <TableRow>
-                                <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-1`}
-                                />
-                                <TableCell
-                                    className={`${classes.headerCell} ${classes.colWidth2} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-2`}
-                                />
-                                {months.map((m) => (
-                                    <TableCell 
-                                        key={m.number} 
-                                        className={`${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
-                                        style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
-                                    >
-                                        {m.label}
-                                    </TableCell>
-                                ))}
-                            </TableRow>
-                        ) : null}
+                        {/* --- Hàng 2: 3 cột con của Mục tiêu năm + Tháng 1 - 12 --- */}
+                        <TableRow>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth1} ${classes.leftHeaderSpacer} goal-table-header-sticky-col-3`}
+                            />
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth2} goal-table-header-sticky-col-4`}
+                            >
+                                Mục tiêu
+                            </TableCell>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth3} goal-table-header-sticky-col-5`}
+                            >
+                                Kết quả cần đạt được
+                            </TableCell>
+                            <TableCell
+                                className={`${classes.headerCell} ${classes.colWidth4} goal-table-header-sticky-col-6`}
+                            >
+                                Trọng số
+                            </TableCell>
+                            {showMonths && months.map((m) => (
+                                <TableCell 
+                                    key={m.number} 
+                                    className={`${classes.top50} ${classes.headerCell} ${classes.headerSticky} ${classes.monthCell} ${classes.monthBorderBottom} ${shouldExpandTable ? '' : classes.monthCol}`}
+                                    style={shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {}}
+                                >
+                                    {m.label}
+                                </TableCell>
+                            ))}
+                        </TableRow>
                     </TableHead>
 
                     <TableBody>
@@ -536,7 +677,7 @@ export default function GoalTableView(props) {
                             // LUÔN hiển thị tất cả tasks, kể cả khi không có year goals
                             const goals = Array.isArray(row.yearGoal) && row.yearGoal.length > 0
                                 ? row.yearGoal
-                                : [{ title: '', code: '', months: {} }];
+                                : [{ title: '', code: '', expect_result: '', ratio: '', months: {} }];
                             
                             // Tính rowSpan cho CNNV (tổng số mục tiêu năm)
                             const cnnvRowSpan = goals.length;
@@ -567,8 +708,8 @@ export default function GoalTableView(props) {
                                                     width: showMonths ? '180px' : '50%',
                                                     minWidth: showMonths ? '180px' : '50%',
                                                     maxWidth: showMonths ? '180px' : '50%',
-                                                    borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                    borderRight: '1px solid #e3e3e3',
+                                                    borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                    borderRight: '1px solid #ccc',
                                                     verticalAlign: 'top',
                                                     padding: '12px',
                                                     fontSize: '14px',
@@ -577,8 +718,9 @@ export default function GoalTableView(props) {
                                                     lineHeight: '150%',
                                                 }}
                                             >
+                                                <Box display="flex" flexDirection="column" style={{gap: '12px'}}>
                                                 <Box display="flex" alignItems="start" justifyContent="space-between" style={{gap: '8px'}}>
-                                                    <Typography 
+                                                    <Typography
                                                         variant="body2"
                                                         style={{
                                                             fontFamily: 'Inter',
@@ -605,20 +747,71 @@ export default function GoalTableView(props) {
                                                     >
                                                         {row.yearGoalCount || 0}
                                                     </Box>
+                                                    </Box>
+                                                    <Box display="flex" alignItems="center" justifyContent="space-between" style={{gap: '8px'}}>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 400,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            Trọng số
+                                                        </Typography>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 500,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            {(() => {
+                                                                const extraInfoItem = (extraInfo || []).find(item => item.type_id === row.taskId);
+                                                                return extraInfoItem ? `${extraInfoItem.ratio}%` : '0%';
+                                                            })()}
+                                                        </Typography>
+                                                    </Box>
+                                                    {(() => {
+                                                        const filteredExtraInfo = (extraInfo || []).filter(item =>
+                                                            item.type_id === row.taskId && item.expect_result && item.expect_result.trim() !== ''
+                                                        );
+                                                    return filteredExtraInfo.length > 0 ? (
+                                                    <Typography
+                                                        onClick={() => {
+                                                            setSelectedExtraInfo(filteredExtraInfo);
+                                                            setOpenPopup(true);
+                                                        }}
+                                                        style={{
+                                                            cursor: 'pointer',
+                                                            fontWeight: 400,
+                                                            fontSize: '12px',
+                                                            lineHeight: '150%',
+                                                            color: '#005FAF',
+                                                        }}
+                                                    >
+                                                        Xem kết quả cần đạt được
+                                                    </Typography>
+                                                        ) : null;
+                                                    })()}
                                                 </Box>
                                             </TableCell>
                                         ) : null}
 
-                                        {/* Mục tiêu năm - mỗi mục tiêu năm = 1 row */}
+                                        {/* Mục tiêu năm - chia thành 3 cột */}
+                                        {/* Cột 1: Mục tiêu (name) */}
                                         <TableCell
                                             className={showMonths ? 'goal-table-sticky-col-2' : ''}
                                             style={{
                                                 fontFamily: 'Inter',
-                                                width: showMonths ? '300px' : '50%',
-                                                minWidth: showMonths ? '300px' : '50%',
-                                                maxWidth: showMonths ? '300px' : '50%',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                width: showMonths ? '200px' : 'auto',
+                                                minWidth: showMonths ? '200px' : 'auto',
+                                                maxWidth: showMonths ? '200px' : 'none',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -653,6 +846,80 @@ export default function GoalTableView(props) {
                                             ) : null}
                                         </TableCell>
 
+                                        {/* Cột 2: Kết quả cần đạt được (expect_result) */}
+                                        <TableCell
+                                            className={showMonths ? 'goal-table-sticky-col-3' : ''}
+                                            style={{
+                                                fontFamily: 'Inter',
+                                                width: showMonths ? '200px' : 'auto',
+                                                minWidth: showMonths ? '200px' : 'auto',
+                                                maxWidth: showMonths ? '200px' : 'none',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
+                                                verticalAlign: 'top',
+                                                padding: '12px',
+                                                fontSize: '14px',
+                                                fontWeight: 400,
+                                                color: '#000000',
+                                                lineHeight: '150%',
+                                            }}
+                                        >
+                                            {goal.expect_result ? (
+                                                <Typography
+                                                    variant='body2'
+                                                    title={goal.expect_result}
+                                                    style={{
+                                                        fontFamily: 'Inter',
+                                                        fontSize: '14px',
+                                                        fontWeight: 400,
+                                                        color: '#000000',
+                                                        lineHeight: '150%',
+                                                        letterSpacing: '0px',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                    }}
+                                                >
+                                                    {goal.expect_result}
+                                                </Typography>
+                                            ) : null}
+                                        </TableCell>
+
+                                        {/* Cột 3: Trọng số (ratio) */}
+                                        <TableCell
+                                            className={showMonths ? 'goal-table-sticky-col-4' : ''}
+                                            style={{
+                                                fontFamily: 'Inter',
+                                                width: showMonths ? '100px' : 'auto',
+                                                minWidth: showMonths ? '100px' : 'auto',
+                                                maxWidth: showMonths ? '100px' : 'none',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
+                                                verticalAlign: 'top',
+                                                padding: '12px',
+                                                fontSize: '14px',
+                                                fontWeight: 400,
+                                                color: '#000000',
+                                                lineHeight: '150%',
+                                                textAlign: 'center',
+                                            }}
+                                        >
+                                            <Typography 
+                                                variant='body2'
+                                                style={{
+                                                    fontFamily: 'Inter',
+                                                    fontSize: '14px',
+                                                    fontWeight: 400,
+                                                    color: '#000000',
+                                                    lineHeight: '150%',
+                                                    letterSpacing: '0px',
+                                                }}
+                                            >
+                                                {Math.round((goal.ratio || 0) * 100) / 100}%
+                                            </Typography>
+                                        </TableCell>
+
                                         {/* Các tháng - tất cả các tháng hiển thị trên cùng 1 row */}
                                         {showMonths && months.map((month) => {
                                             // Lấy tất cả mục tiêu tháng của tháng này (có thể có nhiều)
@@ -663,8 +930,8 @@ export default function GoalTableView(props) {
                                                     key={month.number}
                                                     className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
                                                     style={{ 
-                                                        borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                        borderRight: '1px dashed #e3e3e3',
+                                                        borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                        borderRight: '1px dashed #ccc',
                                                         ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
                                                     }}
                                                 >
@@ -709,6 +976,13 @@ export default function GoalTableView(props) {
                 </Table>
             </Box>
         </Paper>
+        
+        <TaskResultDialog
+            open={openPopup}
+            onClose={() => setOpenPopup(false)}
+            goals={selectedExtraInfo}
+        />
+        </>
     );
 }
 

@@ -8,7 +8,7 @@ import * as yup from 'yup';
 
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastFail } from '@commons/utils';
+import { toastFail, toastSuccess } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import {
     convertDataListDescription,
@@ -17,12 +17,14 @@ import {
 } from '@constants/shared';
 import CommonDialog from '@newCommon/Dialog';
 import { LoadingHelper } from '@helpers/index';
-import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
+import { checkCreateEmployeeAssignApi, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
 import useToggle from '@newCommon/useToggle';
 import OvertimeModify from './OvertimeModify';
 import ConfirmEditDraft from './ConfirmEditDraft';
 import ConfirmCreateNewVersion from './ConfirmCreateNewVersion';
 import ConfirmInProgressAssign from './ConfirmInProgressAssign';
+import ConfirmUpdateDialog from './ConfirmUpdateDialog';
+
 import DialogRequestAssign from '@newCommon/DialogRequestAssign';
 
 // Schema validation
@@ -41,6 +43,7 @@ export default function PopupSelectYear(props) {
     const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
     const [openConfirmNewVersion, setOpenConfirmNewVersion] = useToggle();
     const [openConfirmInProgressAssign, setOpenConfirmInProgressAssign] = useToggle();
+    const [openConfirmUpdate, setOpenConfirmUpdate] = useToggle();
     const [savedApiData, setSavedApiData] = useState(null);
     const [savedFormData, setSavedFormData] = useState(null);
 
@@ -98,7 +101,6 @@ export default function PopupSelectYear(props) {
 
     // Hàm xử lý khi click button "Tạo"
     const handleCreate = async (formData) => {
-        console.log('formData', formData);
         const { term, unit, plan } = formData;
 
         // Check modify_deadline trước khi tạo
@@ -159,7 +161,15 @@ export default function PopupSelectYear(props) {
                         setOpenOvertimeModify(); // Mở popup thông báo quá hạn
                         return; // Không cho phép tạo mới/chỉnh sửa
                     }
-                    
+
+                    if (apiData?.upgrade_available === true) {
+                        setIsLoading(false);
+                        const versionCode = apiData?.lastest_kpi_assign?.version || '';
+                        setSavedApiData(apiData);
+                        setSavedFormData({ unit, plan, versionCode });
+                        setOpenConfirmUpdate();
+                        return;
+                    }
                     // Nếu ngày hiện tại < deadlineDate (còn hạn chỉnh sửa)
                     // Kiểm tra trạng thái "Đang soạn thảo" (TH1.2.1)
                     const recordState = apiData?.record_id?.state || apiData?.record_id?.state_code;
@@ -228,6 +238,8 @@ export default function PopupSelectYear(props) {
                 const monthlyPeriodCode = plan?.data?.code || '';
                 const periodName = plan?.label || plan?.name || plan?.description || '';
                 const departmentName = unit?.name || unit?.data?.department_name || unit?.label;
+                const monthlyPeriodDescription = plan?.data?.description || '';
+                const yearlyPeriodDescription = term?.data?.description || '';
                 
                 // Lấy thông tin kỳ năm từ form
                 // label thường là code (ví dụ: "2025.01")
@@ -248,6 +260,13 @@ export default function PopupSelectYear(props) {
                 }
                 if (departmentName) {
                     queryParams.append('department_name', departmentName);
+                }
+
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 // Thêm tên kỳ năm và id kỳ năm nếu có (cho case tạo mới)
@@ -476,6 +495,8 @@ export default function PopupSelectYear(props) {
                         const departmentName = savedFormData.departmentName || '';
                         const yearlyPeriodName = savedFormData.yearlyPeriodName || '';
                         const yearlyPeriodId = savedFormData.yearlyPeriodId || '';
+                        const monthlyPeriodDescription = savedFormData?.plan?.data?.description || '';
+                        const yearlyPeriodDescription = savedFormData?.term?.data?.description || '';
                         
                         // Lấy kpi_assign_id từ API response
                         // Ưu tiên từ DATA.kpi_assign_id, sau đó từ current_version_data.kpi_assign_id
@@ -502,7 +523,13 @@ export default function PopupSelectYear(props) {
                         if (departmentName) {
                             queryParams.append('department_name', departmentName);
                         }
-                        
+                        if (monthlyPeriodDescription) {
+                            queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                        }
+                        if (yearlyPeriodDescription) {
+                            queryParams.append('yearly_period_description', yearlyPeriodDescription);
+                        }
+
                         // Thêm tên kỳ năm và id kỳ năm nếu có (cho case nâng version)
                         if (yearlyPeriodName) {
                             queryParams.append('yearly_period_name', yearlyPeriodName);
@@ -559,7 +586,8 @@ export default function PopupSelectYear(props) {
                         const yearlyPeriodName = 
                             savedFormData.term?.data?.code || savedFormData.term?.code || savedFormData.term?.label || savedFormData.term?.name || savedFormData.term?.description || '';
                         const yearlyPeriodId = savedFormData.term?.id || savedFormData.term?.value || savedFormData.term?.data?.id || '';
-                        
+                        const monthlyPeriodDescription = savedFormData?.plan?.data?.description || '';
+                        const yearlyPeriodDescription = savedFormData?.term?.data?.description || '';
                         // Tạo query params
                         const queryParams = new URLSearchParams({
                             kpi_assign_id: savedApiData.kpi_assign_id,
@@ -581,6 +609,13 @@ export default function PopupSelectYear(props) {
                         }
                         if (yearlyPeriodId) {
                             queryParams.append('yearly_period_id', String(yearlyPeriodId));
+                        }
+
+                        if (monthlyPeriodDescription) {
+                            queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                        }
+                        if (yearlyPeriodDescription) {
+                            queryParams.append('yearly_period_description', yearlyPeriodDescription);
                         }
 
                         const planCode = savedFormData.plan?.data?.code || '';
@@ -606,6 +641,54 @@ export default function PopupSelectYear(props) {
                     // Clear saved data
                     setSavedApiData(null);
                     setSavedFormData(null);
+                }}
+            />
+
+            {/* Popup xác nhận cập nhật khi upgrade_available = true */}
+            <ConfirmUpdateDialog
+                open={openConfirmUpdate}
+                versionCode={savedFormData?.versionCode || ''}
+                onClose={() => {
+                    setOpenConfirmUpdate();
+                    setSavedApiData(null);
+                    setSavedFormData(null);
+                }}
+                onConfirm={async () => {
+                    setOpenConfirmUpdate();
+                    setIsLoading(true);
+                    
+                    try {
+                        const recordId = savedApiData?.record_id?.id;
+                        if (!recordId) {
+                            toastFail('Không tìm thấy thông tin bản ghi');
+                            setIsLoading(false);
+                            return;
+                        }
+
+                        const updateParams = {
+                            login: userInfo.login,
+                            id: recordId,
+                            params: {
+                                lastest_kpi_assign_id: savedApiData?.lastest_kpi_assign?.id,
+                            }
+                        };
+
+                        const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+                        if (updateRes?.data?.result?.RESULT === 'SUCCESS') {
+                            toastSuccess('Cập nhật thành công');
+                            history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${recordId}?edit=true`);
+                        } else {
+                            toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật thất bại');
+                        }
+                    } catch (error) {
+                        toastFail('Đã có lỗi xảy ra');
+                    } finally {
+                        setIsLoading(false);
+                        setSavedApiData(null);
+                        setSavedFormData(null);
+                        handleCloseDialog();
+                    }
                 }}
             />
         </>

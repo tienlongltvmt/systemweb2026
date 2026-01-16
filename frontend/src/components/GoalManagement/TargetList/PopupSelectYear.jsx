@@ -132,6 +132,7 @@ export default function PopupSelectYear(props) {
         onSubmit && onSubmit({
             department_id: Number(unit.id),
             department_name: unit.name || unit.data?.name,
+            department_name_short: unit.data?.name_short,
             department_code: unit.data?.code || unit.code || defaultDepartmentCode,
             yearly_period_id: Number(term.id),
             yearly_period_year: term.data?.year || new Date().getFullYear(),

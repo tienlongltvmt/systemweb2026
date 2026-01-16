@@ -1,23 +1,24 @@
 import React, { useEffect, useState } from 'react';
-import { Tabs, Tab, Box, useMediaQuery, useTheme } from '@mui/material';
+import { Box } from '@mui/material';
 import { getUserInfoAruze } from '@commons/storage';
 import Button from '@newCommon/Button';
 import { commonApi } from '@services/apis/common';
 import { useGetWindowSize } from '@hook/useGetWindowSize';
 import ContentCardHorizontal from '@newCommon/CardContentHorizontal';
+import CustomizedTabs from './CustomizedTabs';
 
 export default function TabSection({ tabInfo = [] }) {
     const userInfo = getUserInfoAruze();
     const { isTablet } = useGetWindowSize();
 
-    const [activeTabId, setActiveTabId] = useState(tabInfo[0]?.id || 1);
+    const [valueTab, setValueTab] = useState(0);
+    const activeTabId = tabInfo[valueTab]?.id;
 
     const [listDataSection, setListDataSection] = useState([]);
     const [totalRecord, setTotal] = useState(0);
     const [page, setPage] = useState(1);
 
-    const theme = useTheme();
-    const isTabletOrMobile = useMediaQuery(theme.breakpoints.down('md'));
+
 
     const configNormalSz = {
         componentSz: {
@@ -85,18 +86,17 @@ export default function TabSection({ tabInfo = [] }) {
         }
     };
 
-    const handleTabClick = (tabId) => {
-        setActiveTabId(tabId);
-        setPage(1);
-        fetSectionList(1, false, tabId);
-    };
+    useEffect(() => {
+        if (activeTabId) {
+            setPage(1);
+            fetSectionList(1, false, activeTabId);
+        }
+    }, [valueTab]);
 
     const handleClickLoadMore = () => {
         setPage(page + 1);
         fetSectionList(page + 1, true);
     };
-    const isScrollable = tabInfo.length > 3 || isTabletOrMobile;
-
     return (
         <Box
             sx={{
@@ -106,27 +106,9 @@ export default function TabSection({ tabInfo = [] }) {
                 pb: 4,
             }}
         >
-            <Tabs
-                value={activeTabId}
-                onChange={(e, newValue) => handleTabClick(newValue)}
-                variant={isScrollable ? 'scrollable' : 'standard'}
-                scrollButtons={isScrollable ? 'auto' : false}
-                allowScrollButtonsMobile
-                textColor='primary'
-                indicatorColor='primary'
-                sx={{ mb: 2 }}
-            >
-                {tabInfo.map((tab) => (
-                    <Tab
-                        key={tab.id}
-                        label={tab.name}
-                        value={tab.id}
-                        sx={{
-                            flex: tabInfo.length > 3 ? '0 0 auto' : '1 1 auto',
-                        }}
-                    />
-                ))}
-            </Tabs>
+            <Box sx={{ borderBottom: '1px solid #E3E3E3', mb: 2 }}>
+                <CustomizedTabs valueTab={valueTab} setValueTab={setValueTab} tabs={tabInfo} />
+            </Box>
 
             <Box>
                 {listDataSection.map((item, index) => (

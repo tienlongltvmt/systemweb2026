@@ -2,6 +2,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
+import ButtonContainer from '@commons/Button/ButtonContainer';
 import CommonDialog from '@newCommon/Dialog';
 import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
@@ -18,7 +19,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE } from '@components/GoalManagement/constant';
-import { toastSuccess } from '@commons/utils';
+import { toastSuccess, toastFail } from '@commons/utils';
 import PopupApplicableMonth from './PopupApplicableMonth';
 
 export default function NewAdditionList(props) {
@@ -39,12 +40,25 @@ export default function NewAdditionList(props) {
         handleEditYearObjectiveInState,
         handleAddMonthObjectiveToState,
         targetMonthList = [],
+        targetYearly,
+        deletedYearIds = [],
     } = props;
 
     const schema = Yup.object().shape({
-        targetName: Yup.string()
-                        .required('Tên mục tiêu là bắt buộc')
-                        .max(255, 'Tên mục tiêu không được vượt quá 255 ký tự'),
+        name: Yup.string()
+                        .required('Mục tiêu là bắt buộc')
+                        .max(255, 'Mục tiêu không được vượt quá 255 ký tự'),
+        ratio: Yup.number()
+                        .transform((value, originalValue) => {
+                            return originalValue === '' ? undefined : value;
+                        })
+                        .typeError('Trọng số bắt buộc có giá trị là số')
+                        .required('Trọng số là bắt buộc')
+                        .min(0, 'Trọng số phải lớn hơn hoặc bằng 0')
+                        .max(100, 'Trọng số không được vượt quá 100'),
+        expect_result: Yup.string()
+                        .required('Kết quả đạt được là bắt buộc')
+                        .max(250, 'Kết quả đạt được không được vượt quá 250 ký tự'),
     });
 
     const {
@@ -56,7 +70,7 @@ export default function NewAdditionList(props) {
         clearErrors,
     } = useForm({
         resolver: yupResolver(schema),
-        defaultValues: { targetName: '' },
+        defaultValues: { name: '', ratio: '', expect_result: '' },
     });
     const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
@@ -69,13 +83,20 @@ export default function NewAdditionList(props) {
     const hasAutoSelectedRef = useRef({}); // Track đã auto-select cho selectedTarget.id nào chưa
     const dropdownMenuRef = useRef(null);
 
+    const [isShowAddForm, setShowAddForm] = useState(false);
     const [isOpenEditTargetPopup, setOpenEditTargetPopup] = useToggle();
     const [isOpenDeleteTargetPopup, setOpenDeleteTargetPopup] = useToggle();
     const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const [yearObjectiveIdForApply, setYearObjectiveIdForApply] = useState(null);
     const detailData = useSelector((state) => state?.targetList?.detailData);
-    const childData = useSelector((state) => state?.targetList?.childData);
+    const childDataRaw = useSelector((state) => state?.targetList?.childData);
+    
+    // Filter childData để loại bỏ các ID đã bị xóa
+    const childData = React.useMemo(() => {
+        if (!childDataRaw || !Array.isArray(childDataRaw)) return [];
+        return childDataRaw.filter(item => !deletedYearIds.includes(item.id));
+    }, [childDataRaw, deletedYearIds]);
     
 
     // Hiển thị data từ objectiveData (đã filter theo search) - ưu tiên objectiveData
@@ -90,6 +111,12 @@ export default function NewAdditionList(props) {
         // LUÔN LUÔN ưu tiên objectiveData (đã filter theo search)
         const objectiveDataFormatted = (objectiveData?.objective_years || [])
             .filter(year => !selectedTarget?.id || year.type_id === selectedTarget.id)
+            .filter(year => {
+                // Filter các ID đã bị xóa (chỉ check ID thực, không phải temp_id)
+                const yearId = year.temp_id || year.id;
+                const realId = typeof yearId === 'number' ? yearId : null;
+                return !realId || !deletedYearIds.includes(realId);
+            })
             .map(year => ({
                 id: year.temp_id || year.id,
                 year_objective_name: year.name,
@@ -98,9 +125,12 @@ export default function NewAdditionList(props) {
                 ...year
             }));
         
-        if (isEditMode && objectiveDataFormatted.length === 0) {
-            // EDIT mode VÀ objectiveData rỗng (search không có kết quả HOẶC chưa có data)
-            // → Fallback: Dùng childData từ API
+        // Kiểm tra xem có đang search không (targetYearly có giá trị)
+        const isSearching = targetYearly && targetYearly.trim() !== '';
+        
+        if (isEditMode && objectiveDataFormatted.length === 0 && !isSearching) {
+            // EDIT mode VÀ objectiveData rỗng VÀ KHÔNG đang search
+            // → Fallback: Dùng childData từ API (đã được filter deletedYearIds)
             data = childData
                 .filter(item => !selectedTarget?.id || (item.type_id?.id || item.type_id) === selectedTarget.id)
                 .map(item => ({
@@ -112,24 +142,14 @@ export default function NewAdditionList(props) {
                 }));
             source = 'childData (fallback)';
         } else {
-            // Dùng objectiveData (ưu tiên, đã filter theo search)
+            // Dùng objectiveData (ưu tiên, đã filter theo search và deletedYearIds)
+            // Nếu đang search và không có kết quả, data sẽ là mảng rỗng []
             data = objectiveDataFormatted;
-            source = 'objectiveData';
+            source = isSearching ? 'objectiveData (filtered)' : 'objectiveData';
         }
         
-        console.log('[NewAdditionList] displayData computed:', {
-            selectedTargetId: selectedTarget?.id,
-            dataLength: data?.length,
-            source,
-            isEditMode,
-            recordId,
-            objectiveYearsLength: objectiveData?.objective_years?.length,
-            childDataLength: childData?.length,
-            objectiveDataFormattedLength: objectiveDataFormatted.length
-        });
-        
         return data;
-    }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId]);
+        }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly, deletedYearIds]);
 
     const year_props = detailData?.year || '2025';
     
@@ -137,7 +157,6 @@ export default function NewAdditionList(props) {
     const previousRecordIdRef = useRef(recordId);
     useEffect(() => {
         if (previousRecordIdRef.current !== recordId && previousRecordIdRef.current !== undefined) {
-            console.log('[NewAdditionList] Record changed, clearing auto-select flags');
             hasAutoSelectedRef.current = {}; // Clear all flags
             previousSelectedTargetRef.current = null;
         }
@@ -154,7 +173,6 @@ export default function NewAdditionList(props) {
             }
         }
     }, [selectedTargetYearId]);
-    
     useEffect(() => {
         if (componentType === COMPONENT_TYPE.TARGET_SUBMENU && dataTargetSubmenu?.id) {
             handleTargetClick(dataTargetSubmenu);
@@ -173,7 +191,6 @@ export default function NewAdditionList(props) {
         
         // Nếu chuyển sang chức năng nhiệm vụ KHÁC → Clear flag của target cũ
         if (previousTargetId && previousTargetId !== targetId) {
-            console.log('[NewAdditionList] Switched target, clearing old flag:', previousTargetId);
             delete hasAutoSelectedRef.current[previousTargetId];
         }
         previousSelectedTargetRef.current = targetId;
@@ -182,7 +199,6 @@ export default function NewAdditionList(props) {
         
         // Nếu đã auto-select cho targetId này rồi → skip
         if (alreadyAutoSelected) {
-            console.log('[NewAdditionList] Already auto-selected for:', targetId);
             return;
         }
         
@@ -193,7 +209,6 @@ export default function NewAdditionList(props) {
         
         if (displayData.length > 0) {
             // Có mục tiêu năm → Auto-select item đầu tiên NGAY
-            console.log('[NewAdditionList] Auto-selecting first yearly objective:', displayData[0]);
             handleTargetClick(displayData[0]);
             // Đánh dấu đã auto-select
             hasAutoSelectedRef.current[targetId] = true;
@@ -201,7 +216,6 @@ export default function NewAdditionList(props) {
             // Array rỗng → Đợi 1000ms để chắc chắn API đã trả về
             const timer = setTimeout(() => {
                 // Sau 1000ms, nếu vẫn không có data → Chắc chắn không có mục tiêu năm
-                console.log('[NewAdditionList] No yearly objectives after waiting 1000ms, clearing selectedTargetYearId');
                 onTargetClick?.(null);
                 // Đánh dấu đã xử lý
                 hasAutoSelectedRef.current[targetId] = true;
@@ -216,15 +230,9 @@ export default function NewAdditionList(props) {
 
     const handleTargetClick = (target) => {
         if (!target) return;
-        console.log('[NewAdditionList] handleTargetClick called:', {
-            target,
-            targetId: target.id,
-            currentSelectedTargetYearId: selectedTargetYearId
-        });
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         onTargetClick?.(target);
-        console.log('[NewAdditionList] After callbacks, new selectedTargetYearId should be:', target.id);
     };
 
     const toggleActions = (itemId) => {
@@ -247,11 +255,54 @@ export default function NewAdditionList(props) {
         }
     }, [openDropdown]);
 
+    const handleOpenAddDialog = () => {
+        setValue('name', '');
+        setValue('ratio', '');
+        setValue('expect_result', '');
+        clearErrors();
+        setShowAddForm(!isShowAddForm);
+    };
+
+    const handleAddTarget = (values) => {
+        const { name, ratio, expect_result } = values;
+        if (!name || !name.trim()) return;
+        if (!selectedTarget?.id) return;
+        
+        // Validate tổng trọng số không vượt quá 100%
+        const currentTotal = (objectiveData?.objective_years || [])
+            .filter(year => year.type_id === selectedTarget.id)
+            .reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
+        
+        // const newTotal = currentTotal + (Number(ratio) || 0);
+        
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
+        
+        if (props.handleAddYearObjectiveToState) {
+            const newYearObjective = {
+                name: name,
+                ratio: ratio,
+                expect_result: expect_result || '',
+                type_id: selectedTarget.id,
+            };
+            props.handleAddYearObjectiveToState(newYearObjective);
+            setShowAddForm(false);
+            setValue('name', '');
+            setValue('ratio', '');
+            setValue('expect_result', '');
+            clearErrors();
+        }
+    };
+
     const handleEditTarget = (itemId) => {
         const dataEdit = displayData.find((item) => item.id === itemId);
 
-        const { year_objective_code, year_objective_name } = dataEdit;
-        setValue('targetName', year_objective_name);
+        const { year_objective_name, name, ratio, expect_result } = dataEdit;
+        setValue('name', year_objective_name || name);
+        setValue('ratio', ratio);
+        setValue('expect_result', expect_result || '');
         setValue('targetId', itemId);
 
         //show popup
@@ -382,14 +433,28 @@ export default function NewAdditionList(props) {
     };
 
     const onSubmitEdit = (values) => {
-        const { targetName } = values;
+        const { name, ratio, expect_result } = values;
         if (!isSelectedTargetYear) return;
+        
+        // Validate tổng trọng số không vượt quá 100%
+        const currentTotal = (objectiveData?.objective_years || [])
+            .filter(year => year.type_id === selectedTarget.id && (year.temp_id || year.id) !== isSelectedTargetYear.id)
+            .reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
+        
+        const newTotal = currentTotal + (Number(ratio) || 0);
+        
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
         
         // Update vào state thay vì call API
         if (handleEditYearObjectiveInState) {
             handleEditYearObjectiveInState(isSelectedTargetYear.id, {
-                name: targetName,
-                year_objective_name: targetName
+                name: name,
+                year_objective_name: name,
+                ratio: ratio,
+                expect_result: expect_result
             });
             toastSuccess('Sửa mục tiêu năm thành công!');
             setOpenEditTargetPopup();
@@ -399,7 +464,9 @@ export default function NewAdditionList(props) {
                 params: {
                     objective_year_id: isSelectedTargetYear?.id,
                     data: {
-                        year_objective_name: targetName,
+                        year_objective_name: name,
+                        ratio: ratio,
+                        expect_result: expect_result
                     },
                 },
             };
@@ -441,17 +508,160 @@ export default function NewAdditionList(props) {
     return (
         <>
             {displayData?.length > 0 ? (
-                <Box className='list-target'>
-                    <Typography
-                        component='h2'
-                        style={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            marginBottom: '11px',
-                        }}
-                    >
-                        Danh sách
-                    </Typography>
+                <Box className='list-target' style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                    {!isReadOnly && !isYearObjectiveDisabled && (
+                        <>
+                            <ButtonIconText
+                                onClick={handleOpenAddDialog}
+                                iconSvg={icons?.iconPlusBlue}
+                                style={{
+                                    alignItems: 'center',
+                                    width: '100%',
+                                    height: 'unset',
+                                    padding: '8px 16px',
+                                    background: '#E6F2FF',
+                                    borderRadius: '50px',
+                                    border: 'none',
+                                    whiteSpace: 'nowrap',
+                                    justifyContent: 'center',
+                                    marginBottom: '16px',
+                                    gap: '8px',
+                                }}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                }}
+                                title='Thêm mục tiêu'
+                            />
+                            {isShowAddForm && (
+                                <Box style={{
+                                    position: 'absolute',
+                                    top: '48px',
+                                    left: 0,
+                                    right: 0,
+                                    backgroundColor: '#fff',
+                                    padding: '16px',
+                                    borderRadius: '8px',
+                                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)',
+                                    zIndex: 1000,
+                                }}>
+                                    <Typography style={{ fontWeight: 500, fontSize: '14px', marginBottom: '12px' }}>Thêm mục tiêu</Typography>
+                                    <Box style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
+                                        <Box style={{ flex: 1 }}>
+                                            <TextFieldDefault
+                                                title='Mục tiêu'
+                                                placeholder='Tên mục tiêu năm'
+                                                control={control}
+                                                name='name'
+                                                require
+                                                requireSignal
+                                                labelMarginBottom={8}
+                                                maxLength={255}
+                                                customTitleStyle={{
+                                                    fontWeight: 500,
+                                                    color: '#151515',
+                                                    fontSize: 14,
+                                                }}
+                                                textFieldStyle={{
+                                                    border: '1px solid #E3E3E3',
+                                                    borderRadius: 8,
+                                                    padding: '1px 12px',
+                                                }}
+                                                titleWrapperStyle={{ marginBottom: 8 }}
+                                                error={_.get(errors, 'name', '')}
+                                                value={getValues('name')}
+                                            />
+                                        </Box>
+                                        <Box style={{ width: '150px' }}>
+                                            <TextFieldDefault
+                                                title='Trọng số %'
+                                                placeholder='Nhập trọng số'
+                                                control={control}
+                                                type='number'
+                                                name='ratio'
+                                                require
+                                                requireSignal
+                                                labelMarginBottom={8}
+                                                customTitleStyle={{
+                                                    fontWeight: 500,
+                                                    color: '#151515',
+                                                    fontSize: 14,
+                                                }}
+                                                textFieldStyle={{
+                                                    border: '1px solid #E3E3E3',
+                                                    borderRadius: 8,
+                                                    padding: '1px 12px',
+                                                    textAlign: 'center',
+                                                }}
+                                                inputProps={{
+                                                    style: { textAlign: 'center' }
+                                                }}
+                                                maxDecimalPlaces={2}
+                                                titleWrapperStyle={{ marginBottom: 8 }}
+                                                error={_.get(errors, 'ratio', '')}
+                                                value={getValues('ratio')}
+                                            />
+                                        </Box>
+                                    </Box>
+                                    <Box style={{ marginBottom: '16px' }}>
+                                        <TextFieldDefault
+                                            title='Kết quả cần đạt được'
+                                            placeholder='Nhập kết quả cần đạt được'
+                                            control={control}
+                                            name='expect_result'
+                                            multiline
+                                            require
+                                            requireSignal
+                                            rows={3}
+                                            labelMarginBottom={8}
+                                            maxLength={250}
+                                            customTitleStyle={{
+                                                fontWeight: 500,
+                                                color: '#151515',
+                                                fontSize: 14,
+                                            }}
+                                            textFieldStyle={{
+                                                border: '1px solid #E3E3E3',
+                                                borderRadius: 8,
+                                                padding: '1px 12px',
+                                            }}
+                                            titleWrapperStyle={{ marginBottom: 8 }}
+                                            error={_.get(errors, 'expect_result', '')}
+                                            value={getValues('expect_result')}
+                                        />
+                                    </Box>
+                                    <Box style={{ display: 'flex', gap: '12px' }}>
+                                        <ButtonContainer
+                                            onClick={() => setShowAddForm(false)}
+                                            styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#005FAF' }}
+                                            style={{
+                                                backgroundColor: '#fff',
+                                                borderRadius: '50px',
+                                                padding: '10px 24px',
+                                                height: 'auto',
+                                                border: '1px solid #005FAF',
+                                                flex: 1,
+                                            }}
+                                            title='Hủy'
+                                        />
+                                        <ButtonContainer
+                                            onClick={handleSubmit(handleAddTarget)}
+                                            styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                                            style={{
+                                                backgroundColor: '#005FAF',
+                                                borderRadius: '50px',
+                                                padding: '10px 24px',
+                                                height: 'auto',
+                                                flex: 1,
+                                            }}
+                                            title='Thêm'
+                                        />
+                                    </Box>
+                                </Box>
+                            )}
+                        </>
+                    )}
                     
                     {/* Thông báo khi disabled */}
                     {isYearObjectiveDisabled && (
@@ -476,141 +686,418 @@ export default function NewAdditionList(props) {
                         </Box>
                     )}
 
-                    <Box style={{
+                    {/* Bảng hiển thị mục tiêu năm */}
+                    <Box style={{ width: '100%', flex: 1, overflow: 'auto' }}>
+                        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                            <thead>
+                                <tr style={{ borderBottom: '1px solid #E3E3E3' }}>
+                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515' }}>Mục tiêu năm</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', width: '200px' }}>Kết quả</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'center', fontSize: '14px', fontWeight: '500', color: '#151515', width: '80px' }}>Trọng số</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {displayData.map((item) => {
+                                    const displayName = item.year_objective_name || item.name;
+                                    const expectResult = item.expect_result || '-';
+                                    const ratio = item.ratio || '-';
+                                    const isActive = selectedTargetYearId === item.id;
+                                    
+                                    const truncateText = (text, maxLength = 50) => {
+                                        if (!text || text === '-') return text;
+                                        return text.length > maxLength ? text.substring(0, maxLength) + '...' : text;
+                                    };
+                                    
+                                    return (
+                                        <tr
+                                            key={item.id}
+                                            onClick={() => handleTargetClick(item)}
+                                            data-selected={isActive ? 'true' : 'false'}
+                                            style={{
+                                                cursor: 'pointer',
+                                                backgroundColor: isActive ? '#E6F2FF' : 'transparent',
+                                                borderBottom: '1px solid #F6F6F6',
+                                                position: 'relative'
+                                            }}
+                                            className="hover-row"
+                                        >
+                                            <td style={{ padding: '12px 8px' }} title={displayName}>
+                                                <p
+                                                    style={{
+                                                        fontSize: '14px',
+                                                        fontWeight: '500' ,
+                                                        color: 'black',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 2,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        wordBreak: 'break-word'
+                                                    }}
+                                                >
+                                                    {truncateText(displayName)}
+                                                </p>
+                                            </td>
+                                            <td style={{ 
+                                              padding: '12px 8px',
+                                               display:'flex',
+                                               alignItems: 'center',
+                                               gap: 16
+                                              }} title={expectResult !== '-' ? expectResult : ''}>
+                                                <p
+                                                    style={{
+                                                        fontSize: '14px',
+                                                        fontWeight: '400',
+                                                        color: '#151515',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 2,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
+                                                        textOverflow: 'ellipsis',
+                                                        wordBreak: 'break-word'
+                                                    }}
+                                                >
+                                                    {truncateText(expectResult)}
+                                                </p>
+                                            </td>
+                                            <td style={{ padding: '12px 8px', textAlign: 'center' }} onClick={(e) => isActive && e.stopPropagation()}>
+                                              <Typography
+                                                className="ratio-text"
+                                                style={{
+                                                  fontSize: '14px',
+                                                  fontWeight: '500',
+                                                  color: '#151515'
+                                                }}
+                                              >
+                                                {ratio !== '-' ? `${Math.round(ratio * 100) / 100}%` : '0%'}
+                                              </Typography>
+                                            </td>
+                                            {/* Hover overlay button */}
+                                                <div
+                                                    className="hover-overlay-button"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '50%',
+                                                        right: '20px',
+                                                        transform: 'translateY(-50%)',
+                                                        visibility: 'hidden',
+                                                        pointerEvents: 'none',
+                                                        zIndex: 10,
+                                                        display: 'flex',
+                                                        gap: 10
+                                                    }}
+                                                >
+                                            {!item.applied_for_months && !isReadOnly && (
+                                                    <ButtonIconText
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleApplicableMonth(item.id);
+                                                        }}
+                                                        style={{
+                                                            alignItems: 'center',
+                                                            width: '134px',
+                                                            minWidth: '134px',
+                                                            height: 'unset',
+                                                            padding: '5px 14px',
+                                                            background: 'rgb(230, 242, 255)',
+                                                            borderRadius: '50px',
+                                                            border: '1px solid #005FAF',
+                                                            whiteSpace: 'nowrap',
+                                                            pointerEvents: 'auto',
+                                                        }}
+                                                        styleTitle={{
+                                                            color: '#005FAF',
+                                                            fontSize: '12px',
+                                                            fontWeight: '500',
+                                                        }}
+                                                        title='Áp dụng kế hoạch'
+                                                        className='btn-applicable-month'
+                                                    />
+                                                  )}
+                                                  {
+                                                    isYearObjectiveDisabled ?
+                                                    null :
+                                                    <Box style={{ display: 'flex', alignItems: 'center', position: 'relative', baclground: 'rgb(230, 242, 255)' }}>
+                                                      <img
+                                                        ref={(el) => (triggerRefs.current[item.id] = el)}
+                                                        onClick={() => toggleActions(item.id)}
+                                                        src={icons?.iconMenuDots}
+                                                        alt='menu'
+                                                        width={20}
+                                                        height={20}
+                                                        style={{ cursor: 'pointer', filter: 'brightness(0) saturate(100%) invert(28%) sepia(93%) saturate(1234%) hue-rotate(182deg) brightness(95%) contrast(101%)' }}
+                                                      />
+                                                      <DropdownMenu isOpen={openDropdown === item.id}>
+                                                        <Box
+                                                          style={{
+                                                            display: 'flex',
+                                                            flexDirection: 'column',
+                                                            gap: '16px',
+                                                            backgroundColor: '#fff',
+                                                            borderRadius: '8px',
+                                                            boxShadow: '0px 12px 40px 0px #0000001A',
+                                                            padding: '16px',
+                                                            minWidth: '120px'
+                                                          }}
+                                                        >
+                                                          <ButtonIconText
+                                                            onClick={() => handleEditTarget(item.id)}
+                                                            iconSvg={icons?.pen2}
+                                                            style={{
+                                                                width: 'unset',
+                                                                height: 'unset',
+                                                                padding: '0',
+                                                                background: 'transparent',
+                                                            }}
+                                                            styleTitle={{
+                                                                color: '#151515',
+                                                                fontSize: '12px',
+                                                                fontWeight: '400',
+                                                            }}
+                                                            title='Sửa'
+                                                            className='btn-in-dropdown'
+                                                          />
+                                                          <ButtonIconText
+                                                              onClick={() => handleDeleteTarget(item.id)}
+                                                              iconSvg={icons?.trashBinMini}
+                                                              style={{
+                                                                  width: 'unset',
+                                                                  height: 'unset',
+                                                                  padding: '0',
+                                                                  background: 'transparent',
+                                                              }}
+                                                              styleTitle={{
+                                                                  color: '#151515',
+                                                                  fontSize: '12px',
+                                                                  fontWeight: '400',
+                                                              }}
+                                                              title='Xóa'
+                                                              className='btn-in-dropdown'
+                                                          />
+                                                      </Box>
+                                                  </DropdownMenu>
+                                                    </Box>
+                                                  }
+                                          </div>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </Box>
+                    
+                    {/* Tổng trọng số */}
+                    <Box style={{ 
+                        marginTop: 'auto',
+                        paddingTop: '16px',
+                        borderTop: '1px solid #E3E3E3',
                         display: 'flex',
-                        flexDirection: 'column',
-                        gap: 8
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexShrink: 0
                     }}>
-                        {displayData.map((item) => {
-                            const displayName = item.year_objective_name || item.name;
-                            const displayCode = item.year_objective_code || item.code;
-                            const tooltipText = displayCode ? `${displayName} - ${displayCode}` : displayName;
-                            
-                            return (
-                                <Box
-                                    key={item.id}
-                                    className={`target-item ${selectedTargetYearId === item.id ? 'active' : ''}`}
-                                    onClick={() => handleTargetClick(item)}
-                                    data-selected={selectedTargetYearId === item.id ? 'true' : 'false'}
-                                    title={tooltipText}
-                                    style={{ position: 'relative' }}
-                                >
-                                    {/* Wrapper cho text để handle flex */}
-                                    <Box style={{ flex: 1, minWidth: 0 }}>
-                                        <Typography
-                                            style={{
-                                                color: `${selectedTargetYearId === item.id ? '#1976d2' : '#000'}`,
-                                                display: '-webkit-box',
-                                                WebkitLineClamp: 3,
-                                                WebkitBoxOrient: 'vertical',
-                                                overflow: 'hidden',
-                                                textOverflow: 'ellipsis',
-                                                wordBreak: 'break-word'
-                                            }}
-                                        >
-                                            {displayName}
-                                        </Typography>
-                                    </Box>
-
-                                    {/* Icon action */}
-                                    <Box className='g-action' onClick={(e) => e.stopPropagation()}>
-                                        {/* Button Áp dụng kế hoạch - chỉ hiện nếu chưa áp dụng */}
-                                        {!item.applied_for_months && !isReadOnly && (
-                                            <ButtonIconText
-                                                onClick={() => handleApplicableMonth(item.id)}
-                                                style={{
-                                                    alignItems: 'center',
-                                                    width: '165px',
-                                                    height: 'unset',
-                                                    padding: '5px 14px',
-                                                    background: 'transparent',
-                                                    borderRadius: '50px',
-                                                    border: '1px solid #005FAF',
-                                                    whiteSpace: 'nowrap',
-                                                }}
-                                                styleTitle={{
-                                                    color: '#005FAF',
-                                                    fontSize: '12px',
-                                                    fontWeight: '500',
-                                                }}
-                                                title='Áp dụng kế hoạch'
-                                                className='btn-applicable-month'
-                                            />
-                                        )}
-                                        {!isReadOnly && !isYearObjectiveDisabled &&
-                                            <img
-                                                ref={(el) => (triggerRefs.current[item.id] = el)}
-                                                onClick={() => toggleActions(item.id)}
-                                                src={icons?.iconMenuDots}
-                                                alt='menu'
-                                                style={{ cursor: 'pointer' }}
-                                            />
-                                        }
-                                    </Box>
-                                    <DropdownMenu isOpen={openDropdown === item.id}>
-                                        <Box
-                                            style={{
-                                                display: 'flex',
-                                                flexDirection: 'column',
-                                                gap: '16px',
-                                                backgroundColor: '#fff',
-                                                borderRadius: '8px',
-                                                boxShadow: '0px 12px 40px 0px #0000001A',
-                                                padding: '16px',
-                                                minWidth: '160px',
-                                            }}
-                                        >
-                                            <ButtonIconText
-                                                onClick={() => handleEditTarget(item.id)}
-                                                iconSvg={icons?.pen2}
-                                                disabled={isReadOnly}
-                                                style={{
-                                                    width: 'unset',
-                                                    height: 'unset',
-                                                    padding: '0',
-                                                    background: 'transparent',
-                                                }}
-                                                styleTitle={{
+                        <Typography style={{ 
+                            fontSize: '14px', 
+                            fontWeight: '500', 
+                            color: '#151515'
+                        }}>
+                            Tổng trọng số
+                        </Typography>
+                        <Typography style={{ 
+                            fontSize: '14px', 
+                            fontWeight: '600', 
+                            color: (() => {
+                                const total = displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0);
+                                return total !== 100 ? '#E53935' : '#151515';
+                            })()
+                        }}>
+                            {Math.round(displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0) * 100) / 100}%
+                        </Typography>
+                    </Box>
+                </Box>  
+            ) : (
+                <Box style={{ position: 'relative', display: 'flex', flexDirection: 'column', height: '100%' }}>
+                    {!isReadOnly && !isYearObjectiveDisabled && selectedTarget?.id && (
+                        <>
+                            <ButtonIconText
+                                onClick={handleOpenAddDialog}
+                                iconSvg={icons?.iconPlusBlue}
+                                style={{
+                                    alignItems: 'center',
+                                    width: '100%',
+                                    height: 'unset',
+                                    padding: '8px 16px',
+                                    background: '#E6F2FF',
+                                    borderRadius: '50px',
+                                    border: 'none',
+                                    whiteSpace: 'nowrap',
+                                    justifyContent: 'center',
+                                    marginBottom: '16px',
+                                    gap: '8px',
+                                }}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                    fontSize: '14px',
+                                    fontWeight: '500',
+                                }}
+                                title='Thêm mục tiêu'
+                            />
+                            {isShowAddForm && (
+                                <Box style={{
+                                    position: 'absolute',
+                                    top: '48px',
+                                    left: 0,
+                                    right: 0,
+                                    backgroundColor: '#fff',
+                                    padding: '16px',
+                                    borderRadius: '8px',
+                                    boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.1)',
+                                    zIndex: 1000,
+                                }}>
+                                    <Typography style={{ fontWeight: 500, fontSize: '14px', marginBottom: '12px' }}>Thêm mục tiêu</Typography>
+                                    <Box style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
+                                        <Box style={{ flex: 1 }}>
+                                            <TextFieldDefault
+                                                title='Mục tiêu'
+                                                placeholder='Tên mục tiêu năm'
+                                                control={control}
+                                                name='name'
+                                                require
+                                                requireSignal
+                                                labelMarginBottom={8}
+                                                maxLength={255}
+                                                customTitleStyle={{
+                                                    fontWeight: 500,
                                                     color: '#151515',
-                                                    fontSize: '12px',
-                                                    fontWeight: '400',
+                                                    fontSize: 14,
                                                 }}
-                                                title='Sửa mục tiêu'
-                                                className='btn-in-dropdown'
-                                            />
-
-                                            <ButtonIconText
-                                                onClick={() => handleDeleteTarget(item.id)}
-                                                iconSvg={icons?.trashBinMini}
-                                                disabled={isReadOnly}
-                                                style={{
-                                                    width: 'unset',
-                                                    height: 'unset',
-                                                    padding: '0',
-                                                    background: 'transparent',
+                                                textFieldStyle={{
+                                                    border: '1px solid #E3E3E3',
+                                                    borderRadius: 8,
+                                                    padding: '1px 12px',
                                                 }}
-                                                styleTitle={{
-                                                    color: '#151515',
-                                                    fontSize: '12px',
-                                                    fontWeight: '400',
-                                                }}
-                                                title='Xoá'
-                                                className='btn-in-dropdown'
+                                                titleWrapperStyle={{ marginBottom: 8 }}
+                                                error={_.get(errors, 'name', '')}
+                                                value={getValues('name')}
                                             />
                                         </Box>
-                                    </DropdownMenu>
+                                        <Box style={{ width: '150px' }}>
+                                            <TextFieldDefault
+                                                title='Trọng số %'
+                                                placeholder='Nhập trọng số'
+                                                control={control}
+                                                name='ratio'
+                                                type='number'
+                                                require
+                                                requireSignal
+                                                maxDecimalPlaces={2}
+                                                labelMarginBottom={8}
+                                                customTitleStyle={{
+                                                    fontWeight: 500,
+                                                    color: '#151515',
+                                                    fontSize: 14,
+                                                }}
+                                                textFieldStyle={{
+                                                    border: '1px solid #E3E3E3',
+                                                    borderRadius: 8,
+                                                    padding: '1px 12px',
+                                                    textAlign: 'center',
+                                                }}
+                                                inputProps={{
+                                                    style: { textAlign: 'center' }
+                                                }}
+                                                titleWrapperStyle={{ marginBottom: 8 }}
+                                                error={_.get(errors, 'ratio', '')}
+                                                value={getValues('ratio')}
+                                            />
+                                        </Box>
+                                    </Box>
+                                    <Box style={{ marginBottom: '16px' }}>
+                                        <TextFieldDefault
+                                            title='Kết quả cần đạt được'
+                                            placeholder='Nhập kết quả cần đạt được'
+                                            control={control}
+                                            name='expect_result'
+                                            multiline
+                                            rows={3}
+                                            require
+                                            requireSignal
+                                            labelMarginBottom={8}
+                                            maxLength={500}
+                                            customTitleStyle={{
+                                                fontWeight: 500,
+                                                color: '#151515',
+                                                fontSize: 14,
+                                            }}
+                                            textFieldStyle={{
+                                                border: '1px solid #E3E3E3',
+                                                borderRadius: 8,
+                                                padding: '1px 12px',
+                                            }}
+                                            titleWrapperStyle={{ marginBottom: 8 }}
+                                            error={_.get(errors, 'expect_result', '')}
+                                            value={getValues('expect_result')}
+                                        />
+                                    </Box>
+                                    <Box style={{ display: 'flex', gap: '12px' }}>
+                                        <ButtonContainer
+                                            onClick={() => setShowAddForm(false)}
+                                            styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#005FAF' }}
+                                            style={{
+                                                backgroundColor: '#fff',
+                                                borderRadius: '50px',
+                                                padding: '10px 24px',
+                                                height: 'auto',
+                                                border: '1px solid #005FAF',
+                                                flex: 1,
+                                            }}
+                                            title='Hủy'
+                                        />
+                                        <ButtonContainer
+                                            onClick={handleSubmit(handleAddTarget)}
+                                            styleTitle={{ fontWeight: 500, fontSize: '14px', color: '#fff' }}
+                                            style={{
+                                                backgroundColor: '#005FAF',
+                                                borderRadius: '50px',
+                                                padding: '10px 24px',
+                                                height: 'auto',
+                                                flex: 1,
+                                            }}
+                                            title='Thêm'
+                                        />
+                                    </Box>
                                 </Box>
-                            );
-                        })}
+                            )}
+                        </>
+                    )}
+                    
+                    <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '100px', flex: 1 }}>
+                        <img
+                            src={icons?.NullData}
+                            alt='#'
+                        />
+                        <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới Mục tiêu để tiếp tục</Typography>
+                    </Box>
+                    
+                    {/* Tổng trọng số */}
+                    <Box style={{ 
+                        marginTop: 'auto',
+                        paddingTop: '16px',
+                        borderTop: '1px solid #E3E3E3',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexShrink: 0
+                    }}>
+                        <Typography style={{ fontSize: '14px', fontWeight: '500', color: '#151515' }}>
+                            Tổng trọng số
+                        </Typography>
+                        <Typography style={{ fontSize: '14px', fontWeight: '600', color: '#E53935' }}>
+                            0%
+                        </Typography>
                     </Box>
                 </Box>
-            ) : <Box style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '100px' }}>
-                <img
-                    src={icons?.NullData}
-                    alt='#'
-                />
-                <Typography style={{ marginTop: '18px', color: '#A8AFB8' }}>Chưa có dữ liệu, Vui lòng thêm mới Mục tiêu để tiếp tục</Typography>
-            </Box>}
+            )}
 
             {/* Popup sửa mục tiêu năm */}
             <CommonDialog
@@ -636,27 +1123,90 @@ export default function NewAdditionList(props) {
                 }}
             >
                 <Box flex={1}>
-                    <TextFieldDefault
-                        title='Tên mục tiêu'
-                        placeholder='Tên mục tiêu'
-                        control={control}
-                        name='targetName'
-                        labelMarginBottom={8}
-                        maxLength={255}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                        error={_.get(errors, 'targetName', '')}
-                        value={getValues('targetName')}
-                    />
+                    <Box style={{ display: 'flex', gap: '16px', marginBottom: '16px' }}>
+                        <Box style={{ flex: 1 }}>
+                            <TextFieldDefault
+                                title='Mục tiêu'
+                                placeholder='Tên mục tiêu năm'
+                                control={control}
+                                name='name'
+                                require
+                                requireSignal
+                                labelMarginBottom={8}
+                                maxLength={255}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                                textFieldStyle={{
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: 8,
+                                    padding: '1px 12px',
+                                }}
+                                titleWrapperStyle={{ marginBottom: 8 }}
+                                error={_.get(errors, 'name', '')}
+                                value={getValues('name')}
+                            />
+                        </Box>
+                        <Box style={{ width: '150px' }}>
+                            <TextFieldDefault
+                                title='Trọng số %'
+                                placeholder='Nhập trọng số'
+                                control={control}
+                                name='ratio'
+                                require
+                                requireSignal
+                                type='number'
+                                maxDecimalPlaces={2}
+                                labelMarginBottom={8}
+                                customTitleStyle={{
+                                    fontWeight: 500,
+                                    color: '#151515',
+                                    fontSize: 14,
+                                }}
+                                textFieldStyle={{
+                                    border: '1px solid #E3E3E3',
+                                    borderRadius: 8,
+                                    padding: '1px 12px',
+                                    textAlign: 'center',
+                                }}
+                                inputProps={{
+                                    style: { textAlign: 'center' }
+                                }}
+                                titleWrapperStyle={{ marginBottom: 8 }}
+                                error={_.get(errors, 'ratio', '')}
+                                value={getValues('ratio')}
+                            />
+                        </Box>
+                    </Box>
+                    <Box>
+                        <TextFieldDefault
+                            title='Kết quả cần đạt được'
+                            placeholder='Nhập kết quả cần đạt được'
+                            control={control}
+                            require
+                            requireSignal
+                            name='expect_result'
+                            multiline
+                            rows={3}
+                            labelMarginBottom={8}
+                            maxLength={500}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            error={_.get(errors, 'expect_result', '')}
+                            value={getValues('expect_result')}
+                        />
+                    </Box>
                 </Box>
             </CommonDialog>
 

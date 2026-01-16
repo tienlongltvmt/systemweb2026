@@ -43,6 +43,17 @@
                                     <field name="year_objective_code"/>
                                     <field name="type_id"/>
                                     <field name="service_id"/>
+                                    <field name="expect_result"/>
+                                    <field name="ratio"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page name="extra_ids" string="Thông tin thêm">
+                            <field name="extra_ids">
+                                <tree>
+                                    <field name="type_id"/>
+                                    <field name="expect_result"/>
+                                    <field name="ratio"/>
                                 </tree>
                             </field>
                         </page>

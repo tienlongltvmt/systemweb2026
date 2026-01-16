@@ -7,7 +7,7 @@ import { toastFail } from '@commons/utils';
 import * as workFlowAction from '@actions/workflow';
 import * as assginCodeAction from '@actions/assignCode';
 
-import { Box, Grid, Tabs, Tab, Typography, Divider } from '@material-ui/core';
+import { Box, Grid, Typography, Divider } from '@material-ui/core';
 import { PageComponent, SelectFieldDefault, LoadingHelper } from '@helpers/index';
 import { useForm } from 'react-hook-form';
 import { convertObjectValue, getModelName } from '@constants/shared';
@@ -27,6 +27,8 @@ import { TextFieldDefault } from '@helpers/index';
 import TableHistory from './TableHistory';
 import { commonApi } from '@services/apis/common';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import CustomizedTabs from './CustomizedTabs';
+import ButtonOutLine from '@commons/Button/ButtomOutline';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -69,7 +71,7 @@ const CreateWorkFlowComponent = (props) => {
     statusConfigTopic;
 
     var selectedAttributes = [];
-    const { ButtonOutLine, ButtonAccept } = GroupButton;
+    const { ButtonAccept } = GroupButton;
     const itemRef = useRef();
     const location = useLocation();
     const { state } = location;
@@ -680,10 +682,15 @@ const CreateWorkFlowComponent = (props) => {
 
     const styleCustom = {
         button: {
-            background: 'rgb(255, 194, 14)',
+            background: '#005FAF',
+            borderRadius: 10,
+            width: 131,
+            height: 36
         },
         title: {
             color: '#ffffff',
+            fontSize: '14px',
+            fontWeight: 500,
         },
     };
     const styleCustomOutline = {
@@ -696,7 +703,9 @@ const CreateWorkFlowComponent = (props) => {
             <>
                 <ButtonOutLine
                     title='Hủy bỏ'
-                    styleCustom={styleCustomOutline}
+                    style={{ border: "1px solid #005FAF",
+                        background: "white" }}
+                    className={classes.btnCancel}
                     onClick={() =>
                         history.push({
                             pathname: PATH_ROUTE.workFlowDeclaration,
@@ -845,30 +854,15 @@ const CreateWorkFlowComponent = (props) => {
                 <Typography className={classes.headerSearchTitle}>Khai báo luồng quy trình</Typography>
                 <div style={{ marginBottom: 23 }}>
                     <div className={classes.tabStyles}>
-                        <Tabs
-                            value={tab}
-                            onChange={handleChangeTab}
-                            indicatorColor='primary'
-                            textColor='primary'
-                            variant='scrollable'
-                            scrollButtons='auto'
-                            aria-label='scrollable auto tabs example'
-                            className={classes.TabsStyles}
-                        >
-                            <Tab
-                                label='Thông tin chung'
-                                keyTab={0}
-                                className={classes.buttonTabStyles}
-                            />
-                            <Tab label='Giai đoạn' keyTab={1} className={classes.buttonTabStyles} />
-                            {state?.type === 'edit' && (
-                                <Tab
-                                    label='Lịch sử'
-                                    keyTab={2}
-                                    className={classes.buttonTabStyles}
-                                />
-                            )}
-                        </Tabs>
+                        <CustomizedTabs
+                            valueTab={tab}
+                            setValueTab={setTab}
+                            tabs={[
+                                { label: 'Thông tin chung' },
+                                { label: 'Giai đoạn' },
+                                ...(state?.type === 'edit' ? [{ label: 'Lịch sử' }] : []),
+                            ]}
+                        />
                     </div>
                     <Divider />
                 </div>

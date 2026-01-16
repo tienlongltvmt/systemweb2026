@@ -34,7 +34,7 @@ const RelatedPost = ({ relatedPost }) => {
 
     return (
         <div className='related-container'>
-            <span className=''>Bài viết liên quan</span>
+            <span className='related-container__title'>Bài viết liên quan</span>
             {relatedPost.map((item) => (
                 <ContentCardHorizontal
                     data={item}

@@ -21,6 +21,11 @@ import { LoadingHelper } from '@helpers/index';
 import Header from './Header';
 import useToggle from '@newCommon/useToggle';
 import PopupConfirmInactive from '@components/Admin/Review/RequestAssignList/PopupConfirmInactive';
+import CommonDialog from '@newCommon/Dialog';
+import { icons } from '@assets/index';
+import { Typography } from '@material-ui/core';
+import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import TypographySystem from '@newCommon/Typography';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -46,6 +51,7 @@ export default function DetailReview() {
     const dispatch = useDispatch();
     const location = useLocation();
     const [expandedItems, setExpandedItems] = useState({});
+    const [isAllExpanded, setIsAllExpanded] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [requestList, setRequestList] = useState([]);
     const [fullRequestList, setFullRequestList] = useState([]);
@@ -71,6 +77,10 @@ export default function DetailReview() {
     const [totalJobStandard, setTotalJobStandard] = useState(0);
     const [standardPercent, setStandardPercent] = useState(0);
     const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
+    const [openDeleteModal, setOpenDeleteModal] = useToggle();
+    const [open, setOpen] = useToggle(false);
+    const [messageTxt, setMessageTxt] = useState('');
+
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -561,8 +571,8 @@ export default function DetailReview() {
         dispatch(
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
-                { label: 'Bảng giao chỉ tiêu', path: PATH_ROUTE.requestAssignConfig },
-                { label: 'Giao việc chi tiết' },
+                { label: 'Giao việc chi tiết', path: PATH_ROUTE.requestAssignConfig },
+                { label: mode === 'detail' ? 'Xem chi tiết' : 'Khai báo' },
             ]),
         );
         return () => {
@@ -592,6 +602,42 @@ export default function DetailReview() {
 
     const toggleExpand = (id) => {
         setExpandedItems((prev) => ({ ...prev, [id]: !prev[id] }));
+    };
+
+    const toggleExpandAll = () => {
+        if (isAllExpanded) {
+            // Collapse all
+            setExpandedItems({});
+            setIsAllExpanded(false);
+        } else {
+            // Expand all month items and requests with children
+            const newExpandedItems = {};
+
+            // Expand all month items that have requests
+            requestList.forEach(monthItem => {
+                if (monthItem.requests && monthItem.requests.length > 0) {
+                    newExpandedItems[monthItem.obj_month_item_id] = true;
+                }
+            });
+
+            // Expand all requests that have children
+            const expandRequestsWithChildren = (requests) => {
+                requests?.forEach(request => {
+                    if (request.children && request.children.length > 0) {
+                        newExpandedItems[request.id] = true;
+                        // Recursively expand children
+                        expandRequestsWithChildren(request.children);
+                    }
+                });
+            };
+
+            requestList.forEach(monthItem => {
+                expandRequestsWithChildren(monthItem.requests);
+            });
+
+            setExpandedItems(newExpandedItems);
+            setIsAllExpanded(true);
+        }
     };
 
     const handleAddTask = (e, request) => {
@@ -762,10 +808,13 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                            cursor: !hasChildren ? 'pointer' : 'default',
+                            cursor: 'pointer',
                         }}
                         title={request.name_request || request.name}
-                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            navigateToTaskDetail(request.id);
+                        }}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -777,7 +826,9 @@ export default function DetailReview() {
                             width: columnWidths.standard,
                             color: '#151515',
                             fontSize: generateClamp(14),
+                            cursor: (request.job_standard && !hasChildren) ? 'pointer' : 'default',
                         }}
+                        title={(request.job_standard && !hasChildren) ? formatJobStandard(request.job_standard) : ''}
                     >
                         { (request.job_standard && !hasChildren) ? `${request.job_standard}h` : ''}
                     </Box>
@@ -816,7 +867,12 @@ export default function DetailReview() {
                         >
                             {!hasChildren && request.expect_work_result}
                         </Box>
-                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value && (
+                        {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value &&
+                            request.state?.code !== 'closed' &&
+                            request.state?.code !== 'approved_request_request' &&
+                            request.state?.code !== 'refuse_request_request' &&
+                            request.state?.code !== 'save_request_request' &&
+                            request.state?.code !== 'refuse_after_approved_request_request' && (
                             <Box
                                 onClick={(e) => handleAddTask(e, request)}
                                 style={{
@@ -954,6 +1010,7 @@ export default function DetailReview() {
 
     const handelConfirm = () => {
         if (id) {
+            setOpen(false);
             const confirmCallback = () => {
                 if (history && id) {
                     // Sau khi xác nhận thành công, redirect về màn xem chi tiết
@@ -986,7 +1043,56 @@ export default function DetailReview() {
         }
     };
 
-    const handleDelete = () => {
+    const onConfirm = () => {
+        handelConfirm();
+    };
+
+    const handleClickDelete = () => {
+        setOpenDeleteModal();
+    };
+
+    const handleUnassignedTasks = async () => {
+        // Duyệt qua requestList để kiểm tra user_id.id === 0
+        let hasUnassignedJob = false;
+        
+        requestList.forEach((monthItem) => {
+            if (hasUnassignedJob) return; // Đã tìm thấy, không cần duyệt tiếp
+            
+            monthItem.requests?.forEach((request) => {
+                if (hasUnassignedJob) return;
+                
+                // Kiểm tra request chính
+                if (request.user_id?.id === 0) {
+                    hasUnassignedJob = true;
+                    return;
+                }
+                
+                // Kiểm tra children nếu có
+                if (request.children && Array.isArray(request.children)) {
+                    request.children.forEach((child) => {
+                        if (child.user_id?.id === 0) {
+                            hasUnassignedJob = true;
+                        }
+                    });
+                }
+            });
+        });
+        
+        if (hasUnassignedJob) {
+            setMessageTxt('Còn một vài công việc chưa được phân công, bạn có muốn xác nhận bảng giao việc này không?');
+            setOpen(true);
+        } else {
+            // Không có công việc chưa phân công, gọi handelConfirm trực tiếp
+            handelConfirm();
+            setOpen(false);
+        }
+    };
+
+    const handleCloseDialog = () => {
+        setOpen(false);
+    };
+
+    const handleConfirmDelete = () => {
         if (id) {
             const params = {
                 login: userInfo.login,
@@ -1000,6 +1106,7 @@ export default function DetailReview() {
             };
             dispatch(deleteRequestAssign(params, callback));
         }
+        setOpenDeleteModal();
     };
 
     const navigateToEdit = () => {
@@ -1024,6 +1131,14 @@ export default function DetailReview() {
 
     const navigateToTaskDetail = (taskId) => {
         window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${taskId}`, '_blank');
+    };
+
+    const formatJobStandard = (hours) => {
+        if (!hours) return '';
+        const totalMinutes = Math.round(hours * 60);
+        const h = Math.floor(hours);
+        const m = Math.round((hours - h) * 60);
+        return `${h} giờ ${m} phút (${totalMinutes} phút)`;
     };
 
     return (
@@ -1084,48 +1199,69 @@ export default function DetailReview() {
                             >
                                 Mục tiêu/Công việc
                             </Box>
-                            <Box
-                                style={{
-                                    padding: `${generateClamp(8)} ${generateClamp(12)}`,
-                                    background: 'white',
-                                    border: '1px solid #E3E3E3',
-                                    borderRadius: '8px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: generateClamp(12),
-                                    width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
-                                    minWidth: 200,
-                                }}
-                            >
-                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                                    <circle
-                                        cx="11"
-                                        cy="11"
-                                        r="7"
-                                        stroke="#7C8694"
-                                        strokeWidth="1.5"
-                                    />
-                                    <path
-                                        d="M20 20L17 17"
-                                        stroke="#7C8694"
-                                        strokeWidth="1.5"
-                                        strokeLinecap="round"
-                                    />
-                                </svg>
-                                <input
-                                    type="text"
-                                    placeholder="Từ khoá tìm kiếm"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    onKeyDown={handleSearchKeyDown}
+                            <Box display='flex' alignItems='center' gap={generateClamp(12)}>
+                              <Box
+                                  style={{
+                                      padding: `${generateClamp(8)} ${generateClamp(12)}`,
+                                      background: 'white',
+                                      border: '1px solid #E3E3E3',
+                                      borderRadius: '8px',
+                                      display: 'flex',
+                                      alignItems: 'center',
+                                      gap: generateClamp(12),
+                                      width: Math.min(generateClamp(291), (leftPanelWidth || 500) * 0.4),
+                                      minWidth: 200,
+                                  }}
+                              >
+                                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                      <circle
+                                          cx="11"
+                                          cy="11"
+                                          r="7"
+                                          stroke="#7C8694"
+                                          strokeWidth="1.5"
+                                      />
+                                      <path
+                                          d="M20 20L17 17"
+                                          stroke="#7C8694"
+                                          strokeWidth="1.5"
+                                          strokeLinecap="round"
+                                      />
+                                  </svg>
+                                  <input
+                                      type="text"
+                                      placeholder="Từ khoá tìm kiếm"
+                                      value={searchTerm}
+                                      onChange={(e) => setSearchTerm(e.target.value)}
+                                      onKeyDown={handleSearchKeyDown}
+                                      style={{
+                                          flex: 1,
+                                          border: 'none',
+                                          outline: 'none',
+                                          fontSize: generateClamp(14),
+                                          color: '#151515',
+                                      }}
+                                  />
+                              </Box>
+                                <Box
+                                    onClick={toggleExpandAll}
                                     style={{
-                                        flex: 1,
-                                        border: 'none',
-                                        outline: 'none',
-                                        fontSize: generateClamp(14),
-                                        color: '#151515',
+                                        cursor: 'pointer',
+                                        padding: '6px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        flexShrink: 0
                                     }}
-                                />
+                                    title={isAllExpanded ? 'Đóng tất cả' : 'Mở tất cả'}
+                                >
+                                    {isAllExpanded ? (
+                                        <MdUnfoldLess size={24} color='#005FAF' />
+                                    ) : (
+                                        <MdUnfoldMore size={24} color='#005FAF' />
+                                    )}
+                                </Box>
+
                             </Box>
                         </Box>
 
@@ -1547,7 +1683,7 @@ export default function DetailReview() {
                         {(mode === 'edit' && requestAssignDetail?.state === 'draft') ? (
                             <>
                                 <Box
-                                    onClick={() => handelConfirm()}
+                                    onClick={() => handleUnassignedTasks()}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
                                         borderRadius: '50px',
@@ -1563,7 +1699,7 @@ export default function DetailReview() {
 
                                 <Box
                                     onClick={() => {
-                                        handleDelete();
+                                        handleClickDelete();
                                     }}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1598,7 +1734,7 @@ export default function DetailReview() {
                                         Chỉnh sửa
                                     </Box>
                                     <Box
-                                        onClick={() => handelConfirm()}
+                                        onClick={() => handleUnassignedTasks()}
                                         style={{
                                             padding: `${generateClamp(8)} ${generateClamp(16)}`,
                                             borderRadius: '50px',
@@ -1614,7 +1750,7 @@ export default function DetailReview() {
 
                                     <Box
                                         onClick={() => {
-                                            handleDelete();
+                                            handleClickDelete();
                                         }}
                                         style={{
                                             padding: `${generateClamp(8)} ${generateClamp(16)}`,
@@ -1640,6 +1776,76 @@ export default function DetailReview() {
                 onClose={handleCloseModalInactive}
                 onOpenConfirm={handleConfirmModalInactive}
             />
+
+            <CommonDialog
+                open={openDeleteModal}
+                onClose={setOpenDeleteModal}
+                nameDialog=""
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth="xs"
+                paddingTitle="16px 16px 0 16px"
+                contentPadding="0"
+                actionsPadding="0 24px 20px 24px"
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Xoá',
+                    variant: 'contained',
+                    onClick: handleConfirmDelete,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: setOpenDeleteModal,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Bạn có chắc chắn muốn xóa bảng giao việc này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Dialog xác nhận */}
+
+            <CommonDialog
+                open={open}
+                onClose={handleCloseDialog}
+                nameDialog=''
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth='sm'
+                paddingTitle='18px 20px 0px 20px'
+                contentPadding='0px 20px 20px 20px'
+                actionsPadding="0 24px 20px 24px"
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCloseDialog,
+                    width: '160px',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: onConfirm,
+                    width: '160px',
+                }}
+            >
+                <TypographySystem variant='h3' tag='p' style={{fontWeight: 400, textAlign: 'center'}}>
+                    {messageTxt}
+                </TypographySystem>   
+            </CommonDialog>
         </MainLayout>
     );
 }

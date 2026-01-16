@@ -737,8 +737,8 @@ class RequestRequest(models.Model):
             self.type_undefined = True
 
         if self.deadline_date:
-            if self.type == 'task' and not self.sla_tag_id:
-                self._check_deadline_date_coincide_holiday_public(self.deadline_date)
+            # if self.type == 'task' and not self.sla_tag_id:
+            #     self._check_deadline_date_coincide_holiday_public(self.deadline_date)
             if self.sla_tag_id.id:
                 if self.bas_limit_time < self.sla_tag_id.limit_time * 60:
                     diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
@@ -2037,6 +2037,8 @@ class RequestRequest(models.Model):
             raise ValidationError(_('Bạn phải cấu hình stage từ chối hoàn thành.'))
         self.stage_id = refuse_done.id
         self.refuse_done_reason = comment
+        # Reset tiến độ về 0 khi từ chối xác nhận hoàn thành
+        self.request_progress = 0
 
     def action_rate_invitation_task(self):
         self.ensure_one()

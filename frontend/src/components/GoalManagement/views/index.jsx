@@ -259,6 +259,8 @@ export default function ObjectiveDetailView() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
+                    expect_result: yearItem.expect_result,
+                    ratio: yearItem.ratio,
                     detail_data: detail_data
                 };
             });
@@ -481,7 +483,7 @@ export default function ObjectiveDetailView() {
                 minHeight: '100%',
             }}>
                 {/* Header Section - Fixed */}
-                <Box style={{ marginBottom: '16px', flexShrink: 0 }}>
+                <Box className='header-section-objective-detail' style={{ marginBottom: '16px', flexShrink: 0 }}>
                     <Box style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
                         <Typography
                             style={{
@@ -606,7 +608,7 @@ export default function ObjectiveDetailView() {
                     minHeight: 0,
                     overflow: 'hidden',
                 }}>
-                    <Box style={{
+                    <Box className='box-container-table-goal' style={{
                         background: '#f6f6f6',
                         padding: '12px',
                         borderRadius: '16px 16px 0 0',
@@ -620,11 +622,13 @@ export default function ObjectiveDetailView() {
                             objectiveData={objectiveData}
                             listMissionFunction={listMissionFunction}
                             targetMonthList={targetMonthList}
+                            extraInfo={detailData?.extra_info}
                         />
                     </Box>
 
                     {/* Footer - Always visible in viewport */}
                     <Box
+                        className='footer-section-objective-detail'
                         style={{
                             display: 'flex',
                             justifyContent: 'flex-end',

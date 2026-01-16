@@ -204,9 +204,16 @@ export const GanttTimeline = ({
     // --- Flatten cây (giữ lại level) - chỉ lấy node visible ---
     const flattenTree = (nodes, level = 0) => {
         return nodes.reduce((acc, node) => {
-            acc.push({ ...node, level });
             const hasChildren = node.children && node.children.length > 0;
-            const isExpanded = node.isExpanded !== false;
+            const isExpanded = node.isExpanded === true;
+            
+            // Luôn thêm node vào flatNodes (để hiển thị node, giống như left panel)
+            // Left panel: month item luôn hiển thị, request luôn hiển thị (khi parent expanded)
+            acc.push({ ...node, level });
+            
+            // Chỉ flatten children khi node thực sự được expanded (isExpanded === true)
+            // Điều này đảm bảo children chỉ hiển thị khi parent expanded (giống như left panel)
+            // Left panel: month item expanded → hiển thị requests, request expanded → hiển thị children
             if (hasChildren && isExpanded) {
                 acc.push(...flattenTree(node.children, level + 1));
             }
@@ -221,7 +228,13 @@ export const GanttTimeline = ({
 
     const flatNodes = useMemo(() => {
         const result = flattenTree(filteredTasks);
-        console.log('Total flatNodes:', result.length);
+        console.log('GanttTimeline - flatNodes:', result.map(n => ({
+            id: n.id,
+            title: n.title,
+            level: n.level,
+            isExpanded: n.isExpanded,
+            hasChildren: !!(n.children && n.children.length > 0)
+        })));
         return result;
     }, [filteredTasks]);
 
@@ -267,21 +280,29 @@ export const GanttTimeline = ({
                 }
             }
             
-            // Kiểm tra xem có children nào có chart không (bằng cách kiểm tra đệ quy)
-            const hasVisibleChildren = childrenInFlat.some(child => {
-                if (child.type === 'group') {
-                    // Nếu child cũng là group, kiểm tra xem nó có descendants không
-                    const childIndex = allFlatNodes.indexOf(child);
-                    const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
-                    return childChunks && childChunks.length > 0;
-                } else {
-                    // Nếu là task node, kiểm tra xem nó có chart không
-                    return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
-                }
-            });
-            
-            // Nếu không có children nào có chart, không hiển thị chart cover
-            if (!hasVisibleChildren) return [];
+            // Nếu node collapsed (isExpanded: false), vẫn hiển thị line của chính nó (nếu có task data)
+            // Chỉ ẩn line cover khi node expanded và không có children visible
+            const isExpanded = node.isExpanded === true;
+            if (!isExpanded) {
+                // Node collapsed: hiển thị line của chính nó (nếu có task data)
+                // Logic tiếp tục để tính chunks cho chính node này
+            } else {
+                // Node expanded: chỉ hiển thị line cover nếu có children visible
+                const hasVisibleChildren = childrenInFlat.some(child => {
+                    if (child.type === 'group') {
+                        // Nếu child cũng là group, kiểm tra xem nó có descendants không
+                        const childIndex = allFlatNodes.indexOf(child);
+                        const childChunks = getTaskChunks(child, childIndex, allFlatNodes);
+                        return childChunks && childChunks.length > 0;
+                    } else {
+                        // Nếu là task node, kiểm tra xem nó có chart không
+                        return child.task && child.task.startDate && child.task.endDate && !child.task.isOutsidePeriod;
+                    }
+                });
+                
+                // Nếu không có children nào có chart, không hiển thị chart cover
+                if (!hasVisibleChildren) return [];
+            }
         }
 
         const effectiveStart = taskStart < start ? start : taskStart;
@@ -443,10 +464,10 @@ export const GanttTimeline = ({
 
     // Level 0: Category (đậm hơn), Level 1+: Month item, Request, Children
     const levelStyles = [
-        { background: '#005FAF', color: '#FFFFFF' }, // Level 0
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 1
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 2
-        { background: '#80AFD7', color: '#FFFFFF' }, // Level 3+
+        { background: '#66A9F5', color: '#515E71' }, // Level 0
+        { background: '#A5C6E2', color: '#515E71' }, // Level 1
+        { background: '#E6EFF7', color: '#515E71' }, // Level 2
+        { background: '#CFE1F0', color: '#515E71' }, // Level 3+
     ];
 
     const getBackgroundColor = (node) => {
@@ -465,6 +486,14 @@ export const GanttTimeline = ({
         // Level 0: #005FAF
         if (node.level === 0) {
             return levelStyles[0].background;
+        }
+        
+        // Kiểm tra nếu không có người thực hiện
+        const userId = node.task?.user_id?.id || node.task?.assigneeId;
+        const hasAssignee = userId && userId !== 0;
+        
+        if (!hasAssignee) {
+            return '#f3f3f3';
         }
         
         // Level 1, 2, 3+: #80AFD7
@@ -626,6 +655,7 @@ export const GanttTimeline = ({
                                                 return {
                                                     value: item.employee_user_id.toString(),
                                                     label: item.name,
+                                                    description: item?.email,
                                                     position: item?.position?.name,
                                                     proWorkStandard:
                                                     item?.professional_work_standard,
@@ -650,6 +680,7 @@ export const GanttTimeline = ({
                                         customApi: getEmployeeListApi,
                                         errorMessage: 'Đã có lỗi khi lấy danh sách nhân viên',
                                     }}
+                                    hideDescription={true}
                                 />
                             </div>
                         </div>
@@ -804,7 +835,9 @@ export const GanttTimeline = ({
                                     
                                     // Giữ nguyên cách hiển thị text như cũ
                                     const showDates = node.level >= 2 || hasFullInfo;
-                                    const displayText = node.task.assignee || '';
+                                    const userId = node.task?.user_id?.id || node.task?.assigneeId;
+                                    const hasAssignee = userId && userId !== 0;
+                                    const displayText = hasAssignee && node.task.assignee && String(node.task.assignee) !== '0' ? node.task.assignee : '';
                                     
                                     // Lấy màu text
                                     const taskColor = getTextColor(node);
@@ -821,13 +854,14 @@ export const GanttTimeline = ({
                                         }
                                     };
 
-                                    const showProgressBar = (node?.level > 1 || hasFullInfo) &&
-                                        node?.task?.stateCode !== 'started' &&
-                                        node?.task?.stateCode !== 'closed' &&
-                                        node?.task?.requestProgress !== undefined;
+                                    const isCompleted = node.task?.requestProgress === 100 || node.task?.stateCode === 'closed';
+                                    const hasProgress = node.task?.requestProgress !== undefined && node.task?.requestProgress > 0;
+                                    
+                                    const showProgressBar = hasAssignee && hasProgress;
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
+                                    const progressColor = isCompleted ? '#00CD6656' : '#7FB3E0';
 
                                     return (
                                         <div
@@ -865,24 +899,28 @@ export const GanttTimeline = ({
                                             title={tooltipText}
                                         >
                                             {/* Progress bar background */}
-                                            {showProgressBar && (
-                                                <div
-                                                    style={{
-                                                        position: 'absolute',
-                                                        left: 0,
-                                                        top: 0,
-                                                        bottom: 0,
-                                                        width: progressWidth,
-                                                        background: 'rgba(0, 95, 175, 0.1)',
-                                                        zIndex: 0,
-                                                        borderRadius: '6px',
-                                                    }}
-                                                />
-                                            )}
+                                            <div
+                                                style={{
+                                                    position: 'absolute',
+                                                    left: 0,
+                                                    top: 0,
+                                                    bottom: 0,
+                                                    width: progressWidth,
+                                                    background: progressColor,
+                                                    zIndex: 0,
+                                                    borderRadius: '6px',
+                                                }}
+                                            />
                                             
                                             {/* Icon cho task bắt đầu trước kỳ */}
                                             {node.task.isStartedBeforePeriod && (
-                                                <svg 
+                                                <div style={{
+                                                    zIndex: 2,
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center',
+                                                }}>
+                                                    <svg 
                                                     width="14" 
                                                     height="14" 
                                                     viewBox="0 0 14 14" 
@@ -900,6 +938,7 @@ export const GanttTimeline = ({
                                                         strokeLinejoin="round"
                                                     />
                                                 </svg>
+                                                </div>
                                             )}
                                             
                                             {/* Avatar icon trước công việc */}
@@ -926,7 +965,8 @@ export const GanttTimeline = ({
                                                                     display: 'block',
                                                                     visibility: 'visible',
                                                                     opacity: 1,
-                                                                    marginLeft: '8px'
+                                                                    marginLeft: '8px',
+                                                                    zIndex: 2
                                                                 }}
                                                             />
                                                         );
@@ -944,7 +984,8 @@ export const GanttTimeline = ({
                                                                 fontSize: '10px',
                                                                 fontWeight: 500,
                                                                 flexShrink: 0,
-                                                                marginLeft: '8px'
+                                                                marginLeft: '8px',
+                                                                zIndex: 2
                                                             }}>
                                                                 {userName.charAt(0).toUpperCase()}
                                                             </div>

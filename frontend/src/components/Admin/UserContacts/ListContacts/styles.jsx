@@ -26,8 +26,7 @@ export default makeStyles((theme) => ({
         cursor: 'pointer',
         transition: 'all 0.2s ease',
         '&:hover': {
-            border: '1px solid #9C5EFF',
-            boxShadow: '0 2px 8px rgba(0,0,0,0.08)',
+            boxShadow: '0px 12px 60px 0px #0000001A'
         },
     },
     avatarWrapper: {

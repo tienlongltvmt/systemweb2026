@@ -130,12 +130,28 @@ class RequestRequest(models.Model):
 
         now = datetime.datetime.now()
         if config.warning_before_deadline != 0 and \
-                self.get_warning_before_deadline_job().state not in ('pending', 'enqueued') and self.deadline_date > now:
-            warning_time_before_deadline = calendar_obj.compute_working_day(
-                self.deadline_date, config.warning_before_deadline * -1,
-                compute_time=self.compute_time or 'calendar',
-                tz_offset_hours=tz_offset_hour
-            )
+                self.get_warning_before_deadline_job().state not in ('pending',
+                                                                     'enqueued') and self.deadline_date > now:
+            
+            # FIX: Đối với warning time ngắn (< 1 ngày), dùng timedelta đơn giản
+            # Vì compute_working_day() tính theo working hours sẽ lùi về ngày làm việc trước đó
+            if config.warning_before_deadline < 1440:  # < 1 ngày (1440 phút)
+                warning_time_before_deadline = self.deadline_date - datetime.timedelta(
+                    minutes=config.warning_before_deadline
+                )
+            else:
+                # Đối với warning time dài (>= 1 ngày), vẫn dùng compute_working_day
+                warning_time_before_deadline = calendar_obj.compute_working_day(
+                    self.deadline_date, config.warning_before_deadline * -1,
+                    compute_time=self.compute_time or 'calendar',
+                    tz_offset_hours=tz_offset_hour
+                )
+
+            # Fix: Nếu warning time đã qua (do tính theo working hours với deadline gần),
+            # đặt ETA = bây giờ + 1 phút để job chạy ngay
+            if warning_time_before_deadline <= now:
+                warning_time_before_deadline = now + datetime.timedelta(minutes=1)
+
             wbd_job = self.with_delay(
                 eta=warning_time_before_deadline,
                 description=f'Warning before deadline job for {self.name}'
@@ -146,11 +162,18 @@ class RequestRequest(models.Model):
             })
 
         if self.get_warning_over_deadline_job().state not in ('pending', 'enqueued'):
-            warning_time_over_deadline = calendar_obj.compute_working_day(
-                self.deadline_date, config.warning_over_deadline,
-                compute_time=self.compute_time or 'calendar',
-                tz_offset_hours=tz_offset_hour
-            )
+            # FIX: Tương tự before deadline, dùng timedelta cho warning ngắn
+            if config.warning_over_deadline < 1440:  # < 1 ngày
+                warning_time_over_deadline = self.deadline_date + datetime.timedelta(
+                    minutes=config.warning_over_deadline
+                )
+            else:
+                # Đối với warning dài, vẫn dùng compute_working_day
+                warning_time_over_deadline = calendar_obj.compute_working_day(
+                    self.deadline_date, config.warning_over_deadline,
+                    compute_time=self.compute_time or 'calendar',
+                    tz_offset_hours=tz_offset_hour
+                )
 
             wod_job = self.with_delay(
                 eta=warning_time_over_deadline,

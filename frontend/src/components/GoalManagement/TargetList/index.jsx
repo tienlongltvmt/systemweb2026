@@ -137,7 +137,7 @@ export default function TargetList() {
 
     // Hàm xử lý khi submit từ PopupSelectYear
     const handleSubmitPopupSelectYear = (data) => {
-        const { department_id, department_name, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_ids } = data;
+        const { department_id, department_name, department_name_short, department_code, yearly_period_id, yearly_period_year, yearly_period_description, service_ids } = data;
         
         // Tạo params để gọi API với yearly_period_id fix cứng là 1
         const params = {
@@ -165,6 +165,7 @@ export default function TargetList() {
                         yearly_period_id,
                         department_id,
                         department_name,
+                        department_name_short,
                         department_code,
                         yearly_period_year,
                         yearly_period_description,
@@ -192,6 +193,7 @@ export default function TargetList() {
                             departmentInfo: {
                                 department_id,
                                 department_name,
+                                department_name_short,
                                 department_code,
                                 yearly_period_year,
                                 yearly_period_description, // Thêm description
@@ -279,6 +281,7 @@ export default function TargetList() {
                     department_name: event.department_id.name,
                     department_code: event.department_id.code,
                     yearly_period_year: event.yearly_period_id.year,
+                    yearly_period_description: event.yearly_period_id.description,
                 },
             },
         });
@@ -342,6 +345,7 @@ export default function TargetList() {
                         department_name: responseData.record.department_id.name,
                         department_code: responseData.record.department_id.code,
                         yearly_period_year: responseData.record.yearly_period_id.year,
+                        yearly_period_description: responseData.record.yearly_period_id.description,
                     },
                 },
             });
@@ -696,7 +700,6 @@ export default function TargetList() {
     );
 
     const handleClickRow = (id, request_id, row) => {
-        console.log('[TargetList] handleClickRow - row:', row);
         const serviceIdStr = convertServiceIdsToString(row.service_ids);
         
         // Navigate đến màn preview

@@ -71,6 +71,7 @@ import icWord from '@assets/icon/ic_word.svg';
 import icExcel from '@assets/icon/ic_excel.svg';
 import closeIcon from '@assets/icon/closeIcon.svg';
 import inputSearch from '@assets/icon/inputSearch.svg';
+import searchIcon2 from '@assets/icon/searchIcon2.svg';
 import closeIcon2 from '@assets/icon/closeIcon2.svg';
 import iconExcelActive from '@assets/icon/iconExcelActive.svg';
 import iconWordActive from '@assets/icon/iconWordActive.svg';
@@ -285,6 +286,7 @@ import closeSideBar from '@assets/icon/closeSideBar.svg';
 import openSideBar from '@assets/icon/openSideBar.svg';
 import iconFilter from '@assets/icon/iconFilter.svg';
 import closeIcon3 from '@assets/icon/closeIcon3.svg';
+import closeIconBlack from '@assets/icon/closeIconB.svg';
 import mail2 from '@assets/icon/mail2.svg';
 import emptyData from '@assets/icon/emptyData.svg';
 import altArrowUp from '@assets/icon/arrow/alt-arrow-up.svg';
@@ -411,8 +413,12 @@ import whiteTrash from '@assets/icon/white-trash.svg';
 import permisionLogin from '@assets/icon/permision-login.svg';
 import clockCircle from '@assets/icon/clockCircle.svg';
 import iconDuplicateDisabled from '@assets/icon/iconDuplicateDisabled.svg';
+import attach from '@assets/icon/attach.svg';
+
 
 const icons = {
+    closeIconBlack,
+    searchIcon2,
     permisionLogin,
     whiteTrash,
     NullData,
@@ -814,7 +820,8 @@ const icons = {
   errorImport,
   likeHeart,
   clockCircle,
-  iconDuplicateDisabled
+  iconDuplicateDisabled,
+  attach
 };
 
 export default icons;

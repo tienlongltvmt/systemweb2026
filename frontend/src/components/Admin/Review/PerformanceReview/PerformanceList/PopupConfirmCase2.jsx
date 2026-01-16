@@ -23,6 +23,7 @@ export default function PopupConfirmCase2(props) {
             maxWidth='sm'
             paddingTitle='18px 20px 0px 20px'
             contentPadding='0px 20px 20px 20px'
+            actionsPadding='0px 24px 20px'
             primaryButton={primaryButton}
             secondaryButton={secondaryButton || {
                 text: 'Đóng',

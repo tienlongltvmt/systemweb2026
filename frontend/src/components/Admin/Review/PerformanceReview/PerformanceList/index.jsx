@@ -49,7 +49,6 @@ export default function PerformanceList() {
             settingCommonAction.setBreadcrumb([
                 { label: 'EWG', path: '/home-page' },
                 { label: 'Đánh giá chỉ tiêu', path: PATH_ROUTE.performanceList },
-                { label: 'Danh sách bảng đánh giá chỉ tiêu' },
             ])
         );
         return () => {
@@ -112,10 +111,10 @@ export default function PerformanceList() {
                 filter_conditions.report_period_ids = [Number(searchParams.reportPeriod.id)];
             }
             if (searchParams.yearPeriod?.id) {
-                filter_conditions.yearly_period_ids = [Number(searchParams.yearPeriod.id)];
+                filter_conditions.yearly_period_id = Number(searchParams.yearPeriod.id);
             }
             if (searchParams.planPeriod?.id) {
-                filter_conditions.monthly_period_ids = [Number(searchParams.planPeriod.id)];
+                filter_conditions.monthly_period_id = [Number(searchParams.planPeriod.id)];
             }
             if (searchParams.unit?.id) {
                 filter_conditions.department_ids = [Number(searchParams.unit.id)];
@@ -161,7 +160,6 @@ export default function PerformanceList() {
     };
 
     const handleEditReport = async (event) => {
-        console.log('handleEditReport called with event:', event);
         const recordId = event?.id;
         if (!recordId) {
             console.error('No record ID found');
@@ -180,7 +178,8 @@ export default function PerformanceList() {
             
             if (detailData) {
                 history.push('/request/kpi-review', {
-                    kpiReviewData: detailData
+                    kpiReviewData: detailData,
+                    caseType: COMPONENT_TYPE.EDIT
                 });
             } else {
                 console.error('No detail data found in response');
@@ -212,6 +211,7 @@ export default function PerformanceList() {
         const monthly_period_code = row.monthly_period_id?.code;
         const yearly_period_id = row.yearly_period_id?.id;
         const yearly_period_year = row.yearly_period_id?.year;
+        const yearly_period_year_description = row.yearly_period_id?.description;
         const monthly_period_description = row.monthly_period_id?.description;
 
         dispatch(
@@ -341,7 +341,7 @@ export default function PerformanceList() {
                 setLoading(true);
                 
                 const formatDate = (date) => date?.replace(/-/g, '/');
-                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name}, từ ${formatDate(reportPeriodData?.start_date)} - ${formatDate(reportPeriodData?.to_date)}`;
+                const nameEvaluation = `Đánh giá chỉ tiêu ${department_name} ${monthly_period_description}/${yearly_period_year_description}`;
                 const codeEvaluation = `DGCT.${department_code}.${yearValue}.${String(monthlyCode).slice(-2).padStart(2, '0')}.${String(reportPeriodData?.sequence+1).slice(-2).padStart(2, '0')}`;
                 
                 const payload = {
@@ -371,7 +371,7 @@ export default function PerformanceList() {
                             reportedUnits.push({
                                 name: dept.department_name,
                                 status: 'pending',
-                                statusLabel: 'Chờ duyệt'
+                                statusLabel: 'Chờ phê duyệt'
                             });
                         } else if (dept.report_state === 'approve') {
                             reportedUnits.push({
@@ -482,13 +482,13 @@ export default function PerformanceList() {
     };
 
     const handleSubmitCreate = (data) => {
-        //const unitCode = data.block_code; // mã đơn vị
-        const unitName = data.block_name; // tên đơn vị
+        const unitCode = data.block_code; // mã đơn vị
+        const unitName = data.block_name; // tên đơn vị
         const planPeriod = data.monthly_period_name; // kỳ kế hoạch
         const yearPeriod = data.yearly_period_year; // năm
         // const reportPeriod = data.report_period_name; // kỳ báo cáo
 
-        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của ${unitName} ${planPeriod}/${yearPeriod}`;
+        const message = `Đã tồn tại bảng Đánh giá chỉ tiêu của [${unitCode}] - ${unitName} kỳ ${planPeriod}/${yearPeriod}`;
         setMessageCase2(message);
         setOpenConfirmCase2();
         // TODO: Navigate to create/edit page with params

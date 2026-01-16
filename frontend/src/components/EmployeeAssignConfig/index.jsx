@@ -22,8 +22,10 @@ import useToggle from '@newCommon/useToggle';
 import { icons } from '@assets/index';
 import CommonDialog from '@newCommon/Dialog';
 import { Box, Typography } from '@material-ui/core';
-import { checkCreateEmployeeAssignApi } from '@services/apis/employeeAssignConfigApi';
-import { toastFail } from '@commons/utils';
+import { checkCreateEmployeeAssignApi, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
+import { toastFail, toastSuccess } from '@commons/utils';
+import ConfirmUpdateDialog from './ConfirmUpdateDialog';
+
 import ConfirmEditDraft from './ConfirmEditDraft';
 
 export default function EmployeeAssignConfigList() {
@@ -157,6 +159,7 @@ export default function EmployeeAssignConfigList() {
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [openConfirmEditDraft, setOpenConfirmEditDraft] = useToggle();
+    const [openConfirmUpdate, setOpenConfirmUpdate] = useToggle();
     const [savedUpgradeData, setSavedUpgradeData] = useState(null);
 
     const handleConfirmDelete = () => {
@@ -188,6 +191,8 @@ export default function EmployeeAssignConfigList() {
         const yearlyPeriodId = event.yearly_period_id?.id || '';
         const planCode = event.monthly_period_id?.code || '';
         const termCode = event.yearly_period_id?.code || '';
+        const monthlyPeriodDescription = event.monthly_period_id?.description || '';
+        const yearlyPeriodDescription = event.yearly_period_id?.description || '';
 
         try {
             const response = await checkCreateEmployeeAssignApi({
@@ -200,6 +205,18 @@ export default function EmployeeAssignConfigList() {
 
             const result = response?.data?.result;
             const apiData = result?.DATA;
+
+            // Xử lý upgrade_available = true
+            if (apiData?.case === 1 && apiData?.record_id && apiData?.upgrade_available === true) {
+                const versionCode = apiData?.lastest_kpi_assign?.version || '';
+                setSavedUpgradeData({
+                    recordId: apiData.record_id.id,
+                    versionCode,
+                    apiData
+                });
+                setOpenConfirmUpdate();
+                return;
+            }
 
             // Xử lý case 1: Đã có record_id với state 'draft'
             if (apiData?.case === 1 && apiData?.record_id) {
@@ -244,6 +261,12 @@ export default function EmployeeAssignConfigList() {
                 }
                 if (termCode) {
                     queryParams.append('term_code', termCode);
+                }
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 history.push({
@@ -321,20 +344,20 @@ export default function EmployeeAssignConfigList() {
                                     }
 
                                     nextMonthlyPeriod = nextMonthlyPeriods[0];
-                                    checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
+                                    checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod, nextMonthlyPeriod.description, nextYearlyPeriod.description);
                                 }
                             ));
                             return;
                         }
 
-                        checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod);
+                        checkAndNavigate(departmentId, nextMonthlyPeriod, departmentName, nextYearlyPeriod, nextMonthlyPeriod.description, nextYearlyPeriod.description);
                     }
                 ));
             }
         ));
     };
 
-    const checkAndNavigate = async (departmentId, monthlyPeriod, departmentName, yearlyPeriod) => {
+    const checkAndNavigate = async (departmentId, monthlyPeriod, departmentName, yearlyPeriod, monthlyPeriodDescription, yearlyPeriodDescription) => {
         try {
             const response = await checkCreateEmployeeAssignApi({
                 login: userInfo?.login,
@@ -371,6 +394,12 @@ export default function EmployeeAssignConfigList() {
                 }
                 if (yearlyPeriod?.code) {
                     queryParams.append('term_code', yearlyPeriod.code);
+                }
+                if (monthlyPeriodDescription) {
+                    queryParams.append('monthly_period_description', monthlyPeriodDescription);
+                }
+                if (yearlyPeriodDescription) {
+                    queryParams.append('yearly_period_description', yearlyPeriodDescription);
                 }
                 
                 history.push({
@@ -540,6 +569,46 @@ export default function EmployeeAssignConfigList() {
                         history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${savedUpgradeData.recordId}?edit=true`);
                     }
                     setSavedUpgradeData(null);
+                }}
+            />
+            <ConfirmUpdateDialog
+                open={openConfirmUpdate}
+                versionCode={savedUpgradeData?.versionCode || ''}
+                onClose={() => {
+                    setOpenConfirmUpdate();
+                    setSavedUpgradeData(null);
+                }}
+                onConfirm={async () => {
+                    setOpenConfirmUpdate();
+                    
+                    try {
+                        const recordId = savedUpgradeData?.recordId;
+                        if (!recordId) {
+                            toastFail('Không tìm thấy thông tin bản ghi');
+                            return;
+                        }
+
+                        const updateParams = {
+                            login: userInfo.login,
+                            id: recordId,
+                            params: {
+                                lastest_kpi_assign_id: savedUpgradeData?.apiData?.lastest_kpi_assign?.id,
+                            }
+                        };
+
+                        const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+                        if (updateRes?.data?.result?.RESULT === 'SUCCESS') {
+                            toastSuccess('Cập nhật thành công');
+                            history.push(`${PATH_ROUTE.createEmployeeAssignConfig}/${recordId}?edit=true`);
+                        } else {
+                            toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật thất bại');
+                        }
+                    } catch (error) {
+                        toastFail('Đã có lỗi xảy ra');
+                    } finally {
+                        setSavedUpgradeData(null);
+                    }
                 }}
             />
         </MainLayout>
