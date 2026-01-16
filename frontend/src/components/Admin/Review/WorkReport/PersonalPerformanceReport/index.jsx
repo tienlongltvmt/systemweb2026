@@ -332,11 +332,13 @@ const PersonalPerformanceReport = ({
             width: generateClamp(400),
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
+                const hasWork = !isParent && hasWorkForKpi(row.id);
                 return (
                     <Typography style={{ 
                         fontSize: 14, 
                         fontWeight: 600, 
-                        color: isParent ? '#151515' : '#005FAF'
+                        color: isParent ? '#151515' : (hasWork ? '#005FAF' : '#151515'),
+                        cursor: hasWork ? 'pointer' : 'default'
                     }}>
                         {row.kpiName}
                     </Typography>
@@ -581,14 +583,27 @@ const PersonalPerformanceReport = ({
         children: group.items
     }));
 
+    const hasWorkForKpi = (kpiId) => {
+        if (!reportWorkData) return false;
+        return Object.values(reportWorkData).some(section => 
+            Array.isArray(section) && section.some(milestone => 
+                milestone.tasks && Array.isArray(milestone.tasks) && 
+                milestone.tasks.some(task => task.kpi_id === kpiId)
+            )
+        );
+    };
+
     const handleRowClick = (row) => {
-        if (reportWorkData) {
-            const workData = [];
-            Object.values(reportWorkData).forEach(section => {
-                if (Array.isArray(section)) {
-                    section.forEach(milestone => {
-                        if (milestone.tasks && Array.isArray(milestone.tasks)) {
-                            milestone.tasks.forEach(task => {
+        const isParent = data.groups.some(g => g.id === row);
+        if (isParent || !reportWorkData) return;
+
+        const workData = [];
+        Object.values(reportWorkData).forEach(section => {
+            if (Array.isArray(section)) {
+                section.forEach(milestone => {
+                    if (milestone.tasks && Array.isArray(milestone.tasks)) {
+                        milestone.tasks.forEach(task => {
+                            if (task.kpi_id === row) {
                                 workData.push({
                                     name: task.code,
                                     assignee: task.assignee,
@@ -597,15 +612,17 @@ const PersonalPerformanceReport = ({
                                     request_name: task.name,
                                     requestId: task.requestId || task.id
                                 });
-                            });
-                        }
-                    });
-                }
-            });
-            
-            setPopupWorkData(workData);
-            setPopupOpen(true);
-        }
+                            }
+                        });
+                    }
+                });
+            }
+        });
+
+        if (workData.length === 0) return;
+
+        setPopupWorkData(workData);
+        setPopupOpen(true);
     };
 
     const content = (
