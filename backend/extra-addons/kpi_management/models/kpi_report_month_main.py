@@ -278,7 +278,6 @@ class KPIReportMonthMain(models.Model):
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
-            kpi_ids = []
             # trọng số, chỉ tiêu, giá trị lấy từ bảng giao đơn vị hiệu lực mới nhất
             kpi_metrics_data = {}
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
@@ -289,6 +288,7 @@ class KPIReportMonthMain(models.Model):
                         'assign_amount': assign_item.assign_amount,
                         'target_amount': assign_item.amount,
                     }
+            kpi_ids = report_kpi_items.kpi_id.ids
             kpi_progress_detail = self.get_kpi_request_progress(
                 kpi_ids, False, department_id, request_ids,
                 report_period_id)
