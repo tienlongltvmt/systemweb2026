@@ -60,6 +60,27 @@ class KPIReportMonthMain(models.Model):
     saved_job_standard = fields.Float(string="Tổng định mức giao đã lưu", default=0)
     saved_actual_standard = fields.Float(string="Tổng định mức thực tế đã lưu", default=0)
 
+    def get_employee_work_standard(self, employee_id, kpi_assign_target_id):
+        """
+        Lấy định mức của nhân viên từ Bảng giao việc chi tiết.
+        Trả về total_job_standard và total_actual_standard.
+        """
+        kpi_assign_target = self.env['kpi.assign.target.month.main'].browse(kpi_assign_target_id)
+        if not kpi_assign_target.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+        
+        employee = self.env['hr.employee'].browse(employee_id)
+        if not employee.exists():
+            raise ValidationError('Không tồn tại bản ghi Nhân viên!')
+            
+        work_detail = kpi_assign_target.get_employee_work_detail(employee_id)
+        employee_data = work_detail.get('employee', {})
+        
+        return {
+            'total_job_standard': employee_data.get('total_job_standard', 0),
+            'total_actual_standard': employee_data.get('total_actual_standard', 0),
+        }
+
     def _get_published_model_action(self):
         published_model_action = super(KPIReportMonthMain,
                                        self)._get_published_model_action()
@@ -897,7 +918,7 @@ class KPIReportMonthMain(models.Model):
             else:
                 # Nếu chưa lưu, tính động từ API
                 try:
-                    work_standard = self.kpi_assign_target_id.get_employee_work_standard(self.employee_id.id)
+                    work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
                     data['total_job_standard'] = work_standard.get('total_job_standard', 0)
                     data['total_actual_standard'] = work_standard.get('total_actual_standard', 0)
                 except:
@@ -983,7 +1004,7 @@ class KPIReportMonthMain(models.Model):
         
         # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
         if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
-            work_standard = self.kpi_assign_target_id.get_employee_work_standard(self.employee_id.id)
+            work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
             self.write({
                 'saved_job_standard': work_standard.get('total_job_standard', 0),
                 'saved_actual_standard': work_standard.get('total_actual_standard', 0),

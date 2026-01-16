@@ -64,7 +64,6 @@ class KPIAssignTargetMonthMain(models.Model):
             'force_update_lastest_kpi_employee',
             'get_employee_work_detail',
             'get_work_detail',
-            'get_employee_work_standard',
         ])
         return published_model_action
 
@@ -103,8 +102,6 @@ class KPIAssignTargetMonthMain(models.Model):
             'get_employee_work_detail': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
             'get_work_detail': [
-                'kpi_management.res_permissions_kpi_assign_target_setting'],
-            'get_employee_work_standard': [
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
@@ -499,26 +496,6 @@ class KPIAssignTargetMonthMain(models.Model):
             'standard_percent': standard_percent, # Tỷ lệ % giao định mức
         }
 
-    def get_employee_work_standard(self, employee_id):
-        """
-        lấy định mức của nhân viên.
-        Chỉ trả về total_job_standard và total_actual_standard.
-        """
-        if not self.exists():
-            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
-        
-        employee = self.env['hr.employee'].browse(employee_id)
-        if not employee.exists():
-            raise ValidationError('Không tồn tại bản ghi Nhân viên!')
-            
-        work_detail = self.get_employee_work_detail(employee_id)
-        employee_data = work_detail.get('employee', {})
-        
-        # Map đúng với màn Kiểm soát khối lượng công việc (không swap)
-        return {
-            'total_job_standard': employee_data.get('total_job_standard', 0),
-            'total_actual_standard': employee_data.get('total_actual_standard', 0),
-        }
 
     def get_current_period_requests(self):
         request_ids = []
