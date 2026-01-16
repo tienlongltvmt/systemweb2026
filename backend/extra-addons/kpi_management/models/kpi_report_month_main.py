@@ -903,6 +903,87 @@ class KPIReportMonthMain(models.Model):
         record.unlink()
         return record_id
 
+    def _get_notification_body_content(self, action_type):
+        self.ensure_one()
+        start_date = self.report_period_id.start_date.strftime('%d/%m/%Y') if self.report_period_id.start_date else ''
+        end_date = self.report_period_id.to_date.strftime('%d/%m/%Y') if self.report_period_id.to_date else ''
+        date_range = f"{start_date} - {end_date}"
+        
+        prefix = ""
+        name = ""
+        if self.report_type == 'employee':
+            prefix = "Báo cáo cá nhân"
+            name = self.employee_id.name
+        else:
+            prefix = "Báo cáo đơn vị"
+            name = self.department_id.name
+            
+        suffix = ""
+        if action_type == 'start_cms':
+            suffix = "chờ phê duyệt"
+        elif action_type == 'approved':
+            suffix = "đã được phê duyệt"
+        elif action_type == 'refuse':
+            suffix = "bị từ chối"
+            
+        return f"{prefix} {name} từ {date_range} {suffix}"
+
+    def get_receivers_submit(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Gửi duyệt"""
+        receiver_ids = []
+        if self.report_type == 'employee':
+            # Trưởng đơn vị của cá nhân
+            if self.department_id and self.department_id.manager_id:
+                receiver_ids.append(self.department_id.manager_id.user_id.id)
+        elif self.report_type == 'department':
+            # Quản lý trực tiếp của trưởng đơn vị
+            if self.department_id and self.department_id.manager_id and self.department_id.manager_id.parent_id:
+                receiver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+        
+        valid_ids = list(set([str(uid) for uid in receiver_ids if uid]))
+        return ','.join(valid_ids)
+
+    def get_receivers_approve(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Duyệt"""
+        receiver_ids = []
+        if self.report_type == 'employee':
+            # Đối tượng trong báo cáo (Employee)
+            if self.employee_id:
+                receiver_ids.append(self.employee_id.user_id.id)
+        elif self.report_type == 'department':
+            # Trưởng đơn vị báo cáo
+            if self.department_id and self.department_id.manager_id:
+                receiver_ids.append(self.department_id.manager_id.user_id.id)
+        
+        valid_ids = list(set([str(uid) for uid in receiver_ids if uid]))
+        return ','.join(valid_ids)
+
+    def get_receivers_refuse(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Từ chối"""
+        # Logic giống phê duyệt
+        return self.get_receivers_approve()
+
+    def _send_kpi_notification(self, action_type):
+        """
+        Gửi thông báo sử dụng bas.push.noti
+        action_type: 'start_cms' (Gửi duyệt), 'approved' (Duyệt), 'refuse' (Từ chối)
+        """
+        self.ensure_one()
+        
+        # Không cần tính toán user_ids ở đây nữa, template sẽ tự gọi các hàm get_receivers_*
+        try:
+            self.env['bas.push.noti'].action_push_noti(
+                action_type=action_type,
+                res_id=self.id,
+                user_ids=None, # Để template tự tính toán dựa trên partner_to
+                model=self._name
+            )
+        except Exception as e:
+            import logging
+            _logger = logging.getLogger(__name__)
+            _logger.error(
+                f'Failed to send notification {action_type} for report {self.id}: {str(e)}')
+
     def action_submit(self):
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
@@ -914,6 +995,10 @@ class KPIReportMonthMain(models.Model):
         self.write({
             'state': 'sent',
         })
+        
+        # Gửi thông báo gửi duyệt
+        self._send_kpi_notification('start_cms')
+        
         return self.id
 
     def action_approve(self, progress_data={}):
@@ -945,6 +1030,10 @@ class KPIReportMonthMain(models.Model):
             progress = kpi_request_progress.get('progress', 0)
             if kpi_id in existing_kpi_items:
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
+        
+        # Gửi thông báo phê duyệt thành công
+        self._send_kpi_notification('approved')
+        
         return self.id
 
     def action_cancel(self):
@@ -971,6 +1060,10 @@ class KPIReportMonthMain(models.Model):
         self.write({
             'state': 'reject',
         })
+        
+        # Gửi thông báo từ chối
+        self._send_kpi_notification('refuse')
+        
         return self.id
 
     def get_employee_reports(self, report_period_id, members,
