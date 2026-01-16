@@ -56,6 +56,10 @@ class KPIReportMonthMain(models.Model):
                                    'kpi_report_id',
                                    string="Chi tiết chỉ tiêu")
 
+    # Lưu định mức tại thời điểm tạo/duyệt báo cáo (do định mức có thể biến thiên)
+    saved_job_standard = fields.Float(string="Tổng định mức giao đã lưu", default=0)
+    saved_actual_standard = fields.Float(string="Tổng định mức thực tế đã lưu", default=0)
+
     def _get_published_model_action(self):
         published_model_action = super(KPIReportMonthMain,
                                        self)._get_published_model_action()
@@ -670,6 +674,17 @@ class KPIReportMonthMain(models.Model):
             'employee_id': employee_id,
             'department_id': department_id,
         }
+        
+        # Lưu định mức tại thời điểm tạo báo cáo (cho báo cáo cá nhân)
+        if report_type == 'employee' and employee_id and data.get('kpi_assign_target_id'):
+            try:
+                kpi_assign_target = self.env['kpi.assign.target.month.main'].browse(data.get('kpi_assign_target_id'))
+                if kpi_assign_target.exists():
+                    work_standard = kpi_assign_target.get_employee_work_standard(employee_id)
+                    create_val['saved_job_standard'] = work_standard.get('total_job_standard', 0)
+                    create_val['saved_actual_standard'] = work_standard.get('total_actual_standard', 0)
+            except:
+                pass
         request_vals = []
         kpi_vals = []
         requests_data = data.get('requests_data', [])
@@ -877,16 +892,30 @@ class KPIReportMonthMain(models.Model):
                 self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
 
-        # Map dữ liệu từ màn Kiểm soát khối lượng công việc cho báo cáo cá nhân
+        # Map dữ liệu từ màn Kiểm soát khối lượng công việc
         if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
-            try:
-                work_detail = self.kpi_assign_target_id.get_employee_work_detail(self.employee_id.id)
-                employee_work_data = work_detail.get('employee', {})
-                data['total_job_standard'] = employee_work_data.get('total_job_standard', 0)
-                data['total_actual_standard'] = employee_work_data.get('total_actual_standard', 0)
-            except:
-                data['total_job_standard'] = 0
-                data['total_actual_standard'] = 0
+            # Báo cáo cá nhân: Ưu tiên lấy từ DB nếu đã lưu
+            if self.saved_job_standard > 0 or self.saved_actual_standard > 0:
+                data['total_job_standard'] = self.saved_job_standard
+                data['total_actual_standard'] = self.saved_actual_standard
+            else:
+                # Nếu chưa lưu, tính động từ API
+                try:
+                    work_standard = self.kpi_assign_target_id.get_employee_work_standard(self.employee_id.id)
+                    data['total_job_standard'] = work_standard.get('total_job_standard', 0)
+                    data['total_actual_standard'] = work_standard.get('total_actual_standard', 0)
+                except:
+                    data['total_job_standard'] = 0
+                    data['total_actual_standard'] = 0
+        elif self.report_type == 'department' and employee_reports_summary:
+            # Báo cáo đơn vị: Tổng hợp từ các báo cáo cá nhân
+            total_job_standard = 0
+            total_actual_standard = 0
+            for emp_report in employee_reports_summary:
+                total_job_standard += emp_report.get('total_job_standard', 0)
+                total_actual_standard += emp_report.get('total_actual_standard', 0)
+            data['total_job_standard'] = total_job_standard
+            data['total_actual_standard'] = total_actual_standard
         else:
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
