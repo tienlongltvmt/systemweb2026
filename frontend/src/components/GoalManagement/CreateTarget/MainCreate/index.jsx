@@ -61,6 +61,7 @@ export default function MainCreate(props) {
         onSelectedTargetChange,
         initialSelectedTarget,
         onUpdateExtraInfo,
+        deletedYearIds = [],
     } = props;
 
     const {
@@ -95,8 +96,14 @@ export default function MainCreate(props) {
     const [totalRatio, setTotalRatio] = useState(0);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const isLoadingChild = useSelector((state) => state?.targetList?.status.isLoadingChild);
-    const childData = useSelector((state) => state?.targetList?.childData);
+    const childDataRaw = useSelector((state) => state?.targetList?.childData);
     const baseTargetMonthList = useSelector((state) => state?.targetList?.targetMonthList);
+    
+    // Filter childData để loại bỏ các ID đã bị xóa
+    const childData = React.useMemo(() => {
+        if (!childDataRaw || !Array.isArray(childDataRaw)) return [];
+        return childDataRaw.filter(item => !deletedYearIds.includes(item.id));
+    }, [childDataRaw, deletedYearIds]);
 
     // Reset selectedTarget khi chuyển bản ghi (parentRecordId thay đổi)
     const previousRecordIdRef = useRef(parentRecordId);
@@ -507,6 +514,7 @@ export default function MainCreate(props) {
                                 onAddExtraInfo={onUpdateExtraInfo}
                                 selectedTarget={selectedTarget}
                                 onTotalRatioChange={setTotalRatio}
+                                deletedYearIds={deletedYearIds}
                             />
                         </Box>
                         
@@ -578,6 +586,7 @@ export default function MainCreate(props) {
                                 yearlyPeriodId={yearlyPeriodId}
                                 onTargetClick={handleTargetClick}
                                 getChildTarget={getChildTarget}
+                                deletedYearIds={deletedYearIds}
                                 dataTargetSubmenu={dataTargetSubmenu}
                                 objectiveData={filteredObjectiveData}
                                 handleDeleteYearObjectiveFromState={handleDeleteYearObjectiveFromState}
