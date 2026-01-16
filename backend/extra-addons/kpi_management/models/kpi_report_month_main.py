@@ -681,17 +681,6 @@ class KPIReportMonthMain(models.Model):
             'employee_id': employee_id,
             'department_id': department_id,
         }
-
-        # Lưu định mức tại thời điểm tạo báo cáo (cho báo cáo cá nhân)
-        if report_type == 'employee' and employee_id and data.get('kpi_assign_target_id'):
-            try:
-                kpi_assign_target = self.env['kpi.assign.target.month.main'].browse(data.get('kpi_assign_target_id'))
-                if kpi_assign_target.exists():
-                    work_standard = kpi_assign_target.get_employee_work_standard(employee_id)
-                    create_val['saved_job_standard'] = work_standard.get('total_job_standard', 0)
-                    create_val['saved_actual_standard'] = work_standard.get('total_actual_standard', 0)
-            except:
-                pass
         request_vals = []
         kpi_vals = []
         requests_data = data.get('requests_data', [])
@@ -989,6 +978,15 @@ class KPIReportMonthMain(models.Model):
             progress = kpi_request_progress.get('progress', 0)
             if kpi_id in existing_kpi_items:
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
+        
+        # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
+        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
+            work_standard = self.kpi_assign_target_id.get_employee_work_standard(self.employee_id.id)
+            self.write({
+                'saved_job_standard': work_standard.get('total_job_standard', 0),
+                'saved_actual_standard': work_standard.get('total_actual_standard', 0),
+            })
+        
         return self.id
 
     def action_cancel(self):
