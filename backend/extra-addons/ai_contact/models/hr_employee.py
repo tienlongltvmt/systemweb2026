@@ -325,10 +325,17 @@ class HrEmployee(models.Model):
         domain = []
         keyword = filter_conditions.get('keyword')
         user_id = filter_conditions.get('user_id', False)
+        from_kpi_report = filter_conditions.get('from_kpi_report', False)
         if keyword is not None:
             domain.extend(['|', ('name', 'ilike', keyword), ('work_email', 'ilike', keyword)])
         if user_id:
-            domain.extend(['|', ('user_id', '=', user_id), ('parent_id.user_id', '=', user_id)])
+            user = self.env['res.users'].browse(user_id)
+            # Nếu là lọc cho droplist cá nhân ở báo cáo cá nhân thì:
+            # - Nếu là trưởng đơn vị thì ẩn employee hiện tại
+            if from_kpi_report and user.current_department_id.manager_id == user.employee_id:
+                domain.extend([('parent_id.user_id', '=', user_id)])
+            else:
+                domain.extend(['|', ('user_id', '=', user_id), ('parent_id.user_id', '=', user_id)])
         return domain
 
     def get_list(self, filter_conditions=None, limit=20, page=1, sort='name asc'):
