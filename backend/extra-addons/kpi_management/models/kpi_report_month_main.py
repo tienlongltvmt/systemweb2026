@@ -394,6 +394,11 @@ class KPIReportMonthMain(models.Model):
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
             'job_standard': job_standard,
+            'kpi_id': {
+                'id': request.kpi_id.id or 0,
+                'name': request.kpi_id.kpi_name or '',
+                'code': request.kpi_id.kpi_code or '',
+            },
             'actual_standard': actual_standard,
             'display_type': request.display_type or ''
         }
