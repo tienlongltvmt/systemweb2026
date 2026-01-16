@@ -124,7 +124,7 @@ class KPIReportMonthMain(models.Model):
             kpi_assign_domain, limit=1,
             order='create_date DESC')
         if not assign_target:
-            raise ValidationError('Chưa có Bảng giao việc hiệu lực của đơn vị!')
+            raise ValidationError('Chưa tồn tại bảng giao việc Hiệu lực của đơn vị tại kỳ kế hoạch!')
         assign_employee = self.env['kpi.assign.employee.month.main'].search(
             kpi_assign_domain, limit=1,
             order='create_date DESC')
@@ -374,6 +374,8 @@ class KPIReportMonthMain(models.Model):
 
     def _get_request_general_data(self, request):
         job_standard, actual_standard = request.get_job_standard_data()
+        if request.child_ids:
+            actual_standard = 0
         return {
             'id': request.id,
             'name': request.name or '',

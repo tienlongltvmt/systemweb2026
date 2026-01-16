@@ -10,6 +10,7 @@ import {
     Paper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
+import TaskResultDialog from './TaskResultDialog';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -263,10 +264,12 @@ const data = [
 ];
 
 export default function GoalTableView(props) {
-    const { objectiveData, listMissionFunction, targetMonthList } = props;
+    const { objectiveData, listMissionFunction, targetMonthList, extraInfo } = props;
     const classes = useStyles();
     const [showMonths, setShowMonths] = React.useState(true);
     const scrollContainerRef = React.useRef(null);
+    const [openPopup, setOpenPopup] = React.useState(false);
+    const [selectedExtraInfo, setSelectedExtraInfo] = React.useState([]);
     
     // Tạo danh sách tháng động từ targetMonthList
     const months = React.useMemo(() => {
@@ -367,8 +370,8 @@ export default function GoalTableView(props) {
                     title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
                     code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
                     tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
-                    expect_result: yearObj.expect_result || '', // Kết quả cần đạt được
-                    ratio: yearObj.ratio || '', // Trọng số
+                    expect_result: yearObj.expect_result, // Kết quả cần đạt được
+                    ratio: yearObj.ratio, // Trọng số
                     months: monthsData
                 };
             });
@@ -515,6 +518,7 @@ export default function GoalTableView(props) {
     }, []);
 
     return (
+        <>
         <Paper className={classes.root}>
             <Box
                 ref={scrollContainerRef}
@@ -714,8 +718,9 @@ export default function GoalTableView(props) {
                                                     lineHeight: '150%',
                                                 }}
                                             >
+                                                <Box display="flex" flexDirection="column" style={{gap: '12px'}}>
                                                 <Box display="flex" alignItems="start" justifyContent="space-between" style={{gap: '8px'}}>
-                                                    <Typography 
+                                                    <Typography
                                                         variant="body2"
                                                         style={{
                                                             fontFamily: 'Inter',
@@ -742,6 +747,56 @@ export default function GoalTableView(props) {
                                                     >
                                                         {row.yearGoalCount || 0}
                                                     </Box>
+                                                    </Box>
+                                                    <Box display="flex" alignItems="center" justifyContent="space-between" style={{gap: '8px'}}>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 400,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            Trọng số
+                                                        </Typography>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 500,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            {(() => {
+                                                                const extraInfoItem = (extraInfo || []).find(item => item.type_id === row.taskId);
+                                                                return extraInfoItem ? `${extraInfoItem.ratio}%` : '0%';
+                                                            })()}
+                                                        </Typography>
+                                                    </Box>
+                                                    {(() => {
+                                                        const filteredExtraInfo = (extraInfo || []).filter(item =>
+                                                            item.type_id === row.taskId && item.expect_result && item.expect_result.trim() !== ''
+                                                        );
+                                                    return filteredExtraInfo.length > 0 ? (
+                                                    <Typography
+                                                        onClick={() => {
+                                                            setSelectedExtraInfo(filteredExtraInfo);
+                                                            setOpenPopup(true);
+                                                        }}
+                                                        style={{
+                                                            cursor: 'pointer',
+                                                            fontWeight: 400,
+                                                            fontSize: '12px',
+                                                            lineHeight: '150%',
+                                                            color: '#005FAF',
+                                                        }}
+                                                    >
+                                                        Xem kết quả cần đạt được
+                                                    </Typography>
+                                                        ) : null;
+                                                    })()}
                                                 </Box>
                                             </TableCell>
                                         ) : null}
@@ -810,8 +865,9 @@ export default function GoalTableView(props) {
                                             }}
                                         >
                                             {goal.expect_result ? (
-                                                <Typography 
+                                                <Typography
                                                     variant='body2'
+                                                    title={goal.expect_result}
                                                     style={{
                                                         fontFamily: 'Inter',
                                                         fontSize: '14px',
@@ -819,6 +875,10 @@ export default function GoalTableView(props) {
                                                         color: '#000000',
                                                         lineHeight: '150%',
                                                         letterSpacing: '0px',
+                                                        display: '-webkit-box',
+                                                        WebkitLineClamp: 3,
+                                                        WebkitBoxOrient: 'vertical',
+                                                        overflow: 'hidden',
                                                     }}
                                                 >
                                                     {goal.expect_result}
@@ -856,7 +916,7 @@ export default function GoalTableView(props) {
                                                     letterSpacing: '0px',
                                                 }}
                                             >
-                                                {goal.ratio || 0}%
+                                                {Math.round((goal.ratio || 0) * 100) / 100}%
                                             </Typography>
                                         </TableCell>
 
@@ -916,6 +976,13 @@ export default function GoalTableView(props) {
                 </Table>
             </Box>
         </Paper>
+        
+        <TaskResultDialog
+            open={openPopup}
+            onClose={() => setOpenPopup(false)}
+            goals={selectedExtraInfo}
+        />
+        </>
     );
 }
 

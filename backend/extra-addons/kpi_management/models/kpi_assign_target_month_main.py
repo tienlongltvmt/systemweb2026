@@ -5,6 +5,7 @@ from odoo.exceptions import ValidationError
 from datetime import datetime, timedelta
 from dateutil.relativedelta import relativedelta
 from odoo.osv import expression
+import pytz
 
 
 class KPIAssignTargetMonthMain(models.Model):
@@ -104,6 +105,18 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_assign_target_setting'],
         })
         return published_action_permissions
+
+    def get_local_date(self):
+        user_tz = self.env.user.tz or 'UTC'
+        tz = pytz.timezone(user_tz)
+        now_utc = datetime.utcnow()
+        local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
+        return local_date
+
+    def validate_editable(self, monthly_period):
+        local_date = self.get_local_date()
+        if monthly_period and monthly_period.to_date and local_date > monthly_period.to_date:
+            raise ValidationError(f'Đã quá hạn giao chỉ tiêu cá nhân!')
 
     def check_create(self, department_id=False, monthly_period_id=False):
         """
@@ -277,10 +290,12 @@ class KPIAssignTargetMonthMain(models.Model):
              ('type', '!=', 'cms')]
         ])
 
-        # Loại bỏ các công việc đã kết thúc
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
         domain = expression.AND([
             domain,
-            [('status', 'not in', ['closed', 'flag_cancel', 'cancelled', 'flag_reject', 'rejected'])]
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
         ])
 
         request_records = self.env['request.request'].search(domain)
@@ -339,6 +354,11 @@ class KPIAssignTargetMonthMain(models.Model):
                     'code': request.user_id.employee_id.barcode or '',
                 },
             },
+            'manager_assign_department': {
+                'user_id': request.assign_department.manager_id.user_id.id or 0,
+                'name': request.assign_department.manager_id.name or '',
+            },
+            'has_child': len(request.child_ids) > 0,
             'display_type': request.display_type or '',
         }
 
@@ -509,6 +529,13 @@ class KPIAssignTargetMonthMain(models.Model):
     def action_create(self, data, submit=False, upgrade=False):
         monthly_period_id = data.get('monthly_period_id', False)
         department_id = data.get('department_id', False)
+        
+        # Validate deadline
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period:
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        self.validate_editable(monthly_period)
+        
         action_case = self.check_create(department_id, monthly_period_id)
         if not upgrade and action_case.get('case', 0) != 3:
             raise ValidationError('Không thể tạo mới Bảng giao việc chi tiết!')
@@ -549,6 +576,10 @@ class KPIAssignTargetMonthMain(models.Model):
         if self.state != 'draft':
             raise ValidationError(
                 'Chỉ có thể chỉnh sửa bản ghi ở trạng thái đang soạn thảo!')
+        
+        # Validate deadline
+        self.validate_editable(self.monthly_period_id)
+        
         items_vals = data.get('items', [])
 
         existing_items = {item.id: item for item in self.item_ids}
@@ -825,6 +856,19 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_id': data.get('kpi_id', False),
                 'report_period_id': data.get('report_period_id', False),
             })
+        # cập nhật dữ liệu kỳ KH, kỳ báo cáo bảng công việc
+        request_vals = {}
+        if data.get('kpi_id', False):
+            request_vals['kpi_id'] = data.get('kpi_id', False)
+        report_period_id = data.get('report_period_id', False)
+        if report_period_id:
+            report_period = self.env['kpi.masterdata.report.period'].browse(report_period_id)
+            if report_period.exists():
+                request_vals['report_period_id'] = report_period_id
+                request_vals['monthly_period_id'] = report_period.monthly_period_id.id
+                request_vals['yearly_period_id'] = report_period.monthly_period_id.yearly_period_id.id
+        if len(request_vals) > 0 and item.request_id:
+            item.request_id.write(request_vals)
         return item.id
 
     # Lấy bản ghi Bảng giao chỉ tiêu cá nhân hiệu lực mới nhất

@@ -135,17 +135,6 @@ export default function NewAdditionList(props) {
             source = isSearching ? 'objectiveData (filtered)' : 'objectiveData';
         }
         
-        console.log('[NewAdditionList] displayData computed:', {
-            selectedTargetId: selectedTarget?.id,
-            dataLength: data?.length,
-            source,
-            isEditMode,
-            recordId,
-            objectiveYearsLength: objectiveData?.objective_years?.length,
-            childDataLength: childData?.length,
-            objectiveDataFormattedLength: objectiveDataFormatted.length
-        });
-        
         return data;
         }, [objectiveData?.objective_years, childData, selectedTarget?.id, recordId, targetYearly]);
 
@@ -155,7 +144,6 @@ export default function NewAdditionList(props) {
     const previousRecordIdRef = useRef(recordId);
     useEffect(() => {
         if (previousRecordIdRef.current !== recordId && previousRecordIdRef.current !== undefined) {
-            console.log('[NewAdditionList] Record changed, clearing auto-select flags');
             hasAutoSelectedRef.current = {}; // Clear all flags
             previousSelectedTargetRef.current = null;
         }
@@ -191,7 +179,6 @@ export default function NewAdditionList(props) {
         
         // Nếu chuyển sang chức năng nhiệm vụ KHÁC → Clear flag của target cũ
         if (previousTargetId && previousTargetId !== targetId) {
-            console.log('[NewAdditionList] Switched target, clearing old flag:', previousTargetId);
             delete hasAutoSelectedRef.current[previousTargetId];
         }
         previousSelectedTargetRef.current = targetId;
@@ -200,7 +187,6 @@ export default function NewAdditionList(props) {
         
         // Nếu đã auto-select cho targetId này rồi → skip
         if (alreadyAutoSelected) {
-            console.log('[NewAdditionList] Already auto-selected for:', targetId);
             return;
         }
         
@@ -211,7 +197,6 @@ export default function NewAdditionList(props) {
         
         if (displayData.length > 0) {
             // Có mục tiêu năm → Auto-select item đầu tiên NGAY
-            console.log('[NewAdditionList] Auto-selecting first yearly objective:', displayData[0]);
             handleTargetClick(displayData[0]);
             // Đánh dấu đã auto-select
             hasAutoSelectedRef.current[targetId] = true;
@@ -219,7 +204,6 @@ export default function NewAdditionList(props) {
             // Array rỗng → Đợi 1000ms để chắc chắn API đã trả về
             const timer = setTimeout(() => {
                 // Sau 1000ms, nếu vẫn không có data → Chắc chắn không có mục tiêu năm
-                console.log('[NewAdditionList] No yearly objectives after waiting 1000ms, clearing selectedTargetYearId');
                 onTargetClick?.(null);
                 // Đánh dấu đã xử lý
                 hasAutoSelectedRef.current[targetId] = true;
@@ -234,15 +218,9 @@ export default function NewAdditionList(props) {
 
     const handleTargetClick = (target) => {
         if (!target) return;
-        console.log('[NewAdditionList] handleTargetClick called:', {
-            target,
-            targetId: target.id,
-            currentSelectedTargetYearId: selectedTargetYearId
-        });
         setSelectedTargetYear(target);
         // Thêm thông tin để phân biệt target mới/cũ
         onTargetClick?.(target);
-        console.log('[NewAdditionList] After callbacks, new selectedTargetYearId should be:', target.id);
     };
 
     const toggleActions = (itemId) => {
@@ -274,7 +252,6 @@ export default function NewAdditionList(props) {
     };
 
     const handleAddTarget = (values) => {
-        console.log('[NewAdditionList] handleAddTarget called:', values);
         const { name, ratio, expect_result } = values;
         if (!name || !name.trim()) return;
         if (!selectedTarget?.id) return;
@@ -284,18 +261,18 @@ export default function NewAdditionList(props) {
             .filter(year => year.type_id === selectedTarget.id)
             .reduce((sum, year) => sum + (Number(year.ratio) || 0), 0);
         
-        const newTotal = currentTotal + (Number(ratio) || 0);
+        // const newTotal = currentTotal + (Number(ratio) || 0);
         
-        if (newTotal > 100) {
-            toastFail('Tổng trọng số vượt quá 100%');
-            return;
-        }
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
         
         if (props.handleAddYearObjectiveToState) {
             const newYearObjective = {
                 name: name,
-                ratio: ratio || null,
-                expect_result: expect_result || null,
+                ratio: ratio,
+                expect_result: expect_result,
                 type_id: selectedTarget.id,
             };
             props.handleAddYearObjectiveToState(newYearObjective);
@@ -312,8 +289,8 @@ export default function NewAdditionList(props) {
 
         const { year_objective_name, name, ratio, expect_result } = dataEdit;
         setValue('name', year_objective_name || name);
-        setValue('ratio', ratio || '');
-        setValue('expect_result', expect_result || '');
+        setValue('ratio', ratio);
+        setValue('expect_result', expect_result);
         setValue('targetId', itemId);
 
         //show popup
@@ -454,10 +431,10 @@ export default function NewAdditionList(props) {
         
         const newTotal = currentTotal + (Number(ratio) || 0);
         
-        if (newTotal > 100) {
-            toastFail('Tổng trọng số vượt quá 100%');
-            return;
-        }
+        // if (newTotal > 100) {
+        //     toastFail('Tổng trọng số vượt quá 100%');
+        //     return;
+        // }
         
         // Update vào state thay vì call API
         if (handleEditYearObjectiveInState) {
@@ -565,6 +542,8 @@ export default function NewAdditionList(props) {
                                                 placeholder='Tên mục tiêu năm'
                                                 control={control}
                                                 name='name'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 maxLength={255}
                                                 customTitleStyle={{
@@ -587,7 +566,10 @@ export default function NewAdditionList(props) {
                                                 title='Trọng số %'
                                                 placeholder='Nhập trọng số'
                                                 control={control}
+                                                type='number'
                                                 name='ratio'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 customTitleStyle={{
                                                     fontWeight: 500,
@@ -603,6 +585,7 @@ export default function NewAdditionList(props) {
                                                 inputProps={{
                                                     style: { textAlign: 'center' }
                                                 }}
+                                                maxDecimalPlaces={2}
                                                 titleWrapperStyle={{ marginBottom: 8 }}
                                                 error={_.get(errors, 'ratio', '')}
                                                 value={getValues('ratio')}
@@ -616,9 +599,11 @@ export default function NewAdditionList(props) {
                                             control={control}
                                             name='expect_result'
                                             multiline
+                                            require
+                                            requireSignal
                                             rows={3}
                                             labelMarginBottom={8}
-                                            maxLength={500}
+                                            maxLength={250}
                                             customTitleStyle={{
                                                 fontWeight: 500,
                                                 color: '#151515',
@@ -722,13 +707,14 @@ export default function NewAdditionList(props) {
                                                 borderBottom: '1px solid #F6F6F6',
                                                 position: 'relative'
                                             }}
+                                            className="hover-row"
                                         >
                                             <td style={{ padding: '12px 8px' }} title={displayName}>
-                                                <Typography
+                                                <p
                                                     style={{
                                                         fontSize: '14px',
-                                                        fontWeight: isActive ? '500' : '400',
-                                                        color: `${isActive ? '#005FAF' : '#151515'} !important`,
+                                                        fontWeight: '500' ,
+                                                        color: 'black',
                                                         display: '-webkit-box',
                                                         WebkitLineClamp: 2,
                                                         WebkitBoxOrient: 'vertical',
@@ -738,14 +724,19 @@ export default function NewAdditionList(props) {
                                                     }}
                                                 >
                                                     {truncateText(displayName)}
-                                                </Typography>
+                                                </p>
                                             </td>
-                                            <td style={{ padding: '12px 8px' }} title={expectResult !== '-' ? expectResult : ''}>
-                                                <Typography
+                                            <td style={{ 
+                                              padding: '12px 8px',
+                                               display:'flex',
+                                               alignItems: 'center',
+                                               gap: 16
+                                              }} title={expectResult !== '-' ? expectResult : ''}>
+                                                <p
                                                     style={{
                                                         fontSize: '14px',
                                                         fontWeight: '400',
-                                                        color: '#677383',
+                                                        color: '#151515',
                                                         display: '-webkit-box',
                                                         WebkitLineClamp: 2,
                                                         WebkitBoxOrient: 'vertical',
@@ -755,82 +746,123 @@ export default function NewAdditionList(props) {
                                                     }}
                                                 >
                                                     {truncateText(expectResult)}
-                                                </Typography>
+                                                </p>
                                             </td>
                                             <td style={{ padding: '12px 8px', textAlign: 'center' }} onClick={(e) => isActive && e.stopPropagation()}>
-                                                {!isActive ? (
-                                                    <Typography
-                                                        style={{
-                                                            fontSize: '14px',
-                                                            fontWeight: '500',
-                                                            color: '#151515'
-                                                        }}
-                                                    >
-                                                        {ratio !== '-' ? `${ratio}%` : '0%'}
-                                                    </Typography>
-                                                ) : (
-                                                    !isReadOnly && !isYearObjectiveDisabled && (
-                                                        <Box style={{ display: 'flex', justifyContent: 'center', position: 'relative' }}>
-                                                            <img
-                                                                ref={(el) => (triggerRefs.current[item.id] = el)}
-                                                                onClick={() => toggleActions(item.id)}
-                                                                src={icons?.iconMenuDots}
-                                                                alt='menu'
-                                                                style={{ cursor: 'pointer', filter: 'brightness(0) saturate(100%) invert(28%) sepia(93%) saturate(1234%) hue-rotate(182deg) brightness(95%) contrast(101%)' }}
-                                                            />
-                                                            <DropdownMenu isOpen={openDropdown === item.id}>
-                                                                <Box
-                                                                    style={{
-                                                                        display: 'flex',
-                                                                        flexDirection: 'column',
-                                                                        gap: '16px',
-                                                                        backgroundColor: '#fff',
-                                                                        borderRadius: '8px',
-                                                                        boxShadow: '0px 12px 40px 0px #0000001A',
-                                                                        padding: '16px',
-                                                                        minWidth: '120px'
-                                                                    }}
-                                                                >
-                                                                    <ButtonIconText
-                                                                        onClick={() => handleEditTarget(item.id)}
-                                                                        iconSvg={icons?.pen2}
-                                                                        style={{
-                                                                            width: 'unset',
-                                                                            height: 'unset',
-                                                                            padding: '0',
-                                                                            background: 'transparent',
-                                                                        }}
-                                                                        styleTitle={{
-                                                                            color: '#151515',
-                                                                            fontSize: '12px',
-                                                                            fontWeight: '400',
-                                                                        }}
-                                                                        title='Sửa'
-                                                                        className='btn-in-dropdown'
-                                                                    />
-                                                                    <ButtonIconText
-                                                                        onClick={() => handleDeleteTarget(item.id)}
-                                                                        iconSvg={icons?.trashBinMini}
-                                                                        style={{
-                                                                            width: 'unset',
-                                                                            height: 'unset',
-                                                                            padding: '0',
-                                                                            background: 'transparent',
-                                                                        }}
-                                                                        styleTitle={{
-                                                                            color: '#151515',
-                                                                            fontSize: '12px',
-                                                                            fontWeight: '400',
-                                                                        }}
-                                                                        title='Xóa'
-                                                                        className='btn-in-dropdown'
-                                                                    />
-                                                                </Box>
-                                                            </DropdownMenu>
-                                                        </Box>
-                                                    )
-                                                )}
+                                              <Typography
+                                                className="ratio-text"
+                                                style={{
+                                                  fontSize: '14px',
+                                                  fontWeight: '500',
+                                                  color: '#151515'
+                                                }}
+                                              >
+                                                {ratio !== '-' ? `${Math.round(ratio * 100) / 100}%` : '0%'}
+                                              </Typography>
                                             </td>
+                                            {/* Hover overlay button */}
+                                                <div
+                                                    className="hover-overlay-button"
+                                                    style={{
+                                                        position: 'absolute',
+                                                        top: '50%',
+                                                        right: '20px',
+                                                        transform: 'translateY(-50%)',
+                                                        visibility: 'hidden',
+                                                        pointerEvents: 'none',
+                                                        zIndex: 10,
+                                                        display: 'flex',
+                                                        gap: 10
+                                                    }}
+                                                >
+                                            {!item.applied_for_months && !isReadOnly && (
+                                                    <ButtonIconText
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            handleApplicableMonth(item.id);
+                                                        }}
+                                                        style={{
+                                                            alignItems: 'center',
+                                                            width: '134px',
+                                                            minWidth: '134px',
+                                                            height: 'unset',
+                                                            padding: '5px 14px',
+                                                            background: 'rgb(230, 242, 255)',
+                                                            borderRadius: '50px',
+                                                            border: '1px solid #005FAF',
+                                                            whiteSpace: 'nowrap',
+                                                            pointerEvents: 'auto',
+                                                        }}
+                                                        styleTitle={{
+                                                            color: '#005FAF',
+                                                            fontSize: '12px',
+                                                            fontWeight: '500',
+                                                        }}
+                                                        title='Áp dụng kế hoạch'
+                                                        className='btn-applicable-month'
+                                                    />
+                                                  )}
+                                                    <Box style={{ display: 'flex', alignItems: 'center', position: 'relative', baclground: 'rgb(230, 242, 255)' }}>
+                                                      <img
+                                                        ref={(el) => (triggerRefs.current[item.id] = el)}
+                                                        onClick={() => toggleActions(item.id)}
+                                                        src={icons?.iconMenuDots}
+                                                        alt='menu'
+                                                        width={20}
+                                                        height={20}
+                                                        style={{ cursor: 'pointer', filter: 'brightness(0) saturate(100%) invert(28%) sepia(93%) saturate(1234%) hue-rotate(182deg) brightness(95%) contrast(101%)' }}
+                                                      />
+                                                      <DropdownMenu isOpen={openDropdown === item.id}>
+                                                        <Box
+                                                          style={{
+                                                            display: 'flex',
+                                                            flexDirection: 'column',
+                                                            gap: '16px',
+                                                            backgroundColor: '#fff',
+                                                            borderRadius: '8px',
+                                                            boxShadow: '0px 12px 40px 0px #0000001A',
+                                                            padding: '16px',
+                                                            minWidth: '120px'
+                                                          }}
+                                                        >
+                                                          <ButtonIconText
+                                                            onClick={() => handleEditTarget(item.id)}
+                                                            iconSvg={icons?.pen2}
+                                                            style={{
+                                                                width: 'unset',
+                                                                height: 'unset',
+                                                                padding: '0',
+                                                                background: 'transparent',
+                                                            }}
+                                                            styleTitle={{
+                                                                color: '#151515',
+                                                                fontSize: '12px',
+                                                                fontWeight: '400',
+                                                            }}
+                                                            title='Sửa'
+                                                            className='btn-in-dropdown'
+                                                          />
+                                                          <ButtonIconText
+                                                              onClick={() => handleDeleteTarget(item.id)}
+                                                              iconSvg={icons?.trashBinMini}
+                                                              style={{
+                                                                  width: 'unset',
+                                                                  height: 'unset',
+                                                                  padding: '0',
+                                                                  background: 'transparent',
+                                                              }}
+                                                              styleTitle={{
+                                                                  color: '#151515',
+                                                                  fontSize: '12px',
+                                                                  fontWeight: '400',
+                                                              }}
+                                                              title='Xóa'
+                                                              className='btn-in-dropdown'
+                                                          />
+                                                      </Box>
+                                                  </DropdownMenu>
+                                              </Box>
+                                          </div>
                                         </tr>
                                     );
                                 })}
@@ -863,7 +895,7 @@ export default function NewAdditionList(props) {
                                 return total !== 100 ? '#E53935' : '#151515';
                             })()
                         }}>
-                            {displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0)}%
+                            {Math.round(displayData.reduce((sum, item) => sum + (Number(item.ratio) || 0), 0) * 100) / 100}%
                         </Typography>
                     </Box>
                 </Box>  
@@ -914,6 +946,8 @@ export default function NewAdditionList(props) {
                                                 placeholder='Tên mục tiêu năm'
                                                 control={control}
                                                 name='name'
+                                                require
+                                                requireSignal
                                                 labelMarginBottom={8}
                                                 maxLength={255}
                                                 customTitleStyle={{
@@ -937,6 +971,10 @@ export default function NewAdditionList(props) {
                                                 placeholder='Nhập trọng số'
                                                 control={control}
                                                 name='ratio'
+                                                type='number'
+                                                require
+                                                requireSignal
+                                                maxDecimalPlaces={2}
                                                 labelMarginBottom={8}
                                                 customTitleStyle={{
                                                     fontWeight: 500,
@@ -966,6 +1004,8 @@ export default function NewAdditionList(props) {
                                             name='expect_result'
                                             multiline
                                             rows={3}
+                                            require
+                                            requireSignal
                                             labelMarginBottom={8}
                                             maxLength={500}
                                             customTitleStyle={{
@@ -1074,6 +1114,8 @@ export default function NewAdditionList(props) {
                                 placeholder='Tên mục tiêu năm'
                                 control={control}
                                 name='name'
+                                require
+                                requireSignal
                                 labelMarginBottom={8}
                                 maxLength={255}
                                 customTitleStyle={{
@@ -1097,6 +1139,10 @@ export default function NewAdditionList(props) {
                                 placeholder='Nhập trọng số'
                                 control={control}
                                 name='ratio'
+                                require
+                                requireSignal
+                                type='number'
+                                maxDecimalPlaces={2}
                                 labelMarginBottom={8}
                                 customTitleStyle={{
                                     fontWeight: 500,
@@ -1123,6 +1169,8 @@ export default function NewAdditionList(props) {
                             title='Kết quả cần đạt được'
                             placeholder='Nhập kết quả cần đạt được'
                             control={control}
+                            require
+                            requireSignal
                             name='expect_result'
                             multiline
                             rows={3}

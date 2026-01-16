@@ -25,6 +25,7 @@ import CommonDialog from '@newCommon/Dialog';
 import { icons } from '@assets/index';
 import { Typography } from '@material-ui/core';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import TypographySystem from '@newCommon/Typography';
 
 const ROW_HEIGHT = 36; // Shared row height in pixels
 
@@ -77,6 +78,9 @@ export default function DetailReview() {
     const [standardPercent, setStandardPercent] = useState(0);
     const [openConfirmModalInactive, setOpenConfirmModalInactive] = useToggle(false);
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
+    const [open, setOpen] = useToggle(false);
+    const [messageTxt, setMessageTxt] = useState('');
+
 
     const getRequestAssignDetail = () => {
         dispatch(
@@ -804,10 +808,13 @@ export default function DetailReview() {
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
                             whiteSpace: 'nowrap',
-                            cursor: !hasChildren ? 'pointer' : 'default',
+                            cursor: 'pointer',
                         }}
                         title={request.name_request || request.name}
-                        onClick={() => !hasChildren && navigateToTaskDetail(request.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            navigateToTaskDetail(request.id);
+                        }}
                     >
                         {isOverdue && !hasChildren && (
                             <span style={{ color: '#EE0000' }}>[Quá hạn] </span>
@@ -1035,8 +1042,53 @@ export default function DetailReview() {
         }
     };
 
+    const onConfirm = () => {
+        handelConfirm();
+    };
+
     const handleClickDelete = () => {
         setOpenDeleteModal();
+    };
+
+    const handleUnassignedTasks = async () => {
+        // Duyệt qua requestList để kiểm tra user_id.id === 0
+        let hasUnassignedJob = false;
+        
+        requestList.forEach((monthItem) => {
+            if (hasUnassignedJob) return; // Đã tìm thấy, không cần duyệt tiếp
+            
+            monthItem.requests?.forEach((request) => {
+                if (hasUnassignedJob) return;
+                
+                // Kiểm tra request chính
+                if (request.user_id?.id === 0) {
+                    hasUnassignedJob = true;
+                    return;
+                }
+                
+                // Kiểm tra children nếu có
+                if (request.children && Array.isArray(request.children)) {
+                    request.children.forEach((child) => {
+                        if (child.user_id?.id === 0) {
+                            hasUnassignedJob = true;
+                        }
+                    });
+                }
+            });
+        });
+        
+        if (hasUnassignedJob) {
+            setMessageTxt('Còn một vài công việc chưa được phân công, bạn có muốn xác nhận bảng giao việc này không?');
+            setOpen(true);
+        } else {
+            // Không có công việc chưa phân công, gọi handelConfirm trực tiếp
+            handelConfirm();
+            setOpen(false);
+        }
+    };
+
+    const handleCloseDialog = () => {
+        setOpen(false);
     };
 
     const handleConfirmDelete = () => {
@@ -1630,7 +1682,7 @@ export default function DetailReview() {
                         {(mode === 'edit' && requestAssignDetail?.state === 'draft') ? (
                             <>
                                 <Box
-                                    onClick={() => handelConfirm()}
+                                    onClick={() => handleUnassignedTasks()}
                                     style={{
                                         padding: `${generateClamp(8)} ${generateClamp(16)}`,
                                         borderRadius: '50px',
@@ -1681,7 +1733,7 @@ export default function DetailReview() {
                                         Chỉnh sửa
                                     </Box>
                                     <Box
-                                        onClick={() => handelConfirm()}
+                                        onClick={() => handleUnassignedTasks()}
                                         style={{
                                             padding: `${generateClamp(8)} ${generateClamp(16)}`,
                                             borderRadius: '50px',
@@ -1762,6 +1814,36 @@ export default function DetailReview() {
                         Bạn có chắc chắn muốn xóa bảng giao việc này không?
                     </Typography>
                 </Box>
+            </CommonDialog>
+
+            {/* Dialog xác nhận */}
+
+            <CommonDialog
+                open={open}
+                onClose={handleCloseDialog}
+                nameDialog=''
+                title="Thông báo"
+                icon={icons?.bigNoti}
+                maxWidth='sm'
+                paddingTitle='18px 20px 0px 20px'
+                contentPadding='0px 20px 20px 20px'
+                actionsPadding="0 24px 20px 24px"
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCloseDialog,
+                    width: '160px',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: onConfirm,
+                    width: '160px',
+                }}
+            >
+                <TypographySystem variant='h3' tag='p' style={{fontWeight: 400, textAlign: 'center'}}>
+                    {messageTxt}
+                </TypographySystem>   
             </CommonDialog>
         </MainLayout>
     );

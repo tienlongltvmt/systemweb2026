@@ -257,7 +257,37 @@ export default function WorkReportList() {
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
 
-                if (caseValue === 2) {
+                if (caseValue === 1) {
+                    // Kiểm tra state của lastest_kpi_assign_target
+                    if (reportType === 'personal') {
+                        if (responseData?.record_id?.kpi_assign_target_data?.state === 'inactive'
+                            && responseData?.lastest_kpi_assign_target.id !== 0) {
+                            setUpdateDataInfo({
+                                targetReportPeriodId: row.report_period_id?.id,
+                                reportPeriodDesc: row.report_period_id?.description,
+                                monthlyPeriodDesc: row.monthly_period_id?.description,
+                                yearlyPeriodDesc: row.yearly_period_id?.description,
+                                startDate: row.report_period_id?.start_date,
+                                endDate: row.report_period_id?.to_date,
+                                responseData: responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
+                    }
+                    // Tạo message dựa trên loại báo cáo
+                    const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                    const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
+
+                    // Lưu data để sử dụng khi user confirm edit
+                    setEditConfirmData({
+                        recordId: responseData?.record_id?.id,
+                        reportType: reportType,
+                        confirmMessage: confirmMessage
+                    });
+                    // Hiển thị modal xác nhận edit
+                    setOpenConfirmEditModal(true);
+                } else if (caseValue === 2) {
                     const currentVersionData = responseData?.current_version_data;
                     const reportState = currentVersionData?.state;
 
@@ -950,6 +980,7 @@ export default function WorkReportList() {
                         return;
                     }
                 } else if (caseValue === 3) {
+                    const lastTwoDigitMonthlyCode = data?.monthly_period_code?.code ? data?.monthly_period_code?.code.slice(-2).padStart(2, '0') : '00';
                     // Kiểm tra employee_reports_summary / child_department_report_summary cho báo cáo đơn vị
                     if (data.report_type === 'department') {
                         const rawEmployeeSummary = responseData?.employee_reports_summary;
@@ -981,7 +1012,10 @@ export default function WorkReportList() {
                             handleCloseCreateModal();
 
                             const reportData = {
-                                formData: data,
+                                formData: {
+                                    ...data,
+                                    code: `BCDV.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`
+                                },
                                 checkResponseData: responseData,
                                 workData: {
                                     prev_period: responseData?.requests_data?.prev_period || [],
@@ -1092,7 +1126,10 @@ export default function WorkReportList() {
 
                     // Chuẩn bị dữ liệu để truyền sang màn hình báo cáo
                     const reportData = {
-                        formData: data,
+                        formData: {
+                            ...data,
+                            code: `${data.report_type === 'department' ? 'BCDV' : 'BCCN'}.${data?.yearly_period_year}.${lastTwoDigitMonthlyCode}.${data?.report_period_sequence?.sequence}`,
+                        },
                         checkResponseData: responseData,
                         workData: {
                             prev_period: responseData?.requests_data?.prev_period || [],

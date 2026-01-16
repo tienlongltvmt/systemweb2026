@@ -519,7 +519,7 @@ const CustomizedGroupTable = (props) => {
                                                                                             minWidth: i.minWidth,
                                                                                             maxWidth: i.maxWidth || i.minWidth,
                                                                                             width: i.width || i.minWidth,
-                                                                                            whiteSpace: 'nowrap',
+                                                                                            // whiteSpace: 'nowrap',
                                                                                             overflow: 'hidden',
                                                                                             textOverflow: 'ellipsis',
                                                                                         }}

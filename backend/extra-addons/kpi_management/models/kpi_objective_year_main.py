@@ -332,7 +332,7 @@ class KpiObjectiveYearMain(models.Model):
             'department_id': department_id,
         }
         extra_info = data.get('extra_info', [])
-        if len(extra_info) > 0:
+        if extra_info is not None and len(extra_info) > 0:
             extra_info_vals = []
             for info in extra_info:
                 extra_info_vals.append((0, 0, {
@@ -542,7 +542,7 @@ class KpiObjectiveYearMain(models.Model):
                                             break
                             break
         updated_extra_info = data.get('updated_extra_info', [])
-        if len(updated_extra_info) > 0:
+        if updated_extra_info is not None and len(updated_extra_info) > 0:
             extra_items_to_create = []
             existing_extra_items = {extra.type_id.id: extra for extra in self.extra_ids}
             for updated_info in updated_extra_info:

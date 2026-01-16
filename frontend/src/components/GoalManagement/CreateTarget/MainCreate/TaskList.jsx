@@ -51,7 +51,6 @@ const TaskList = ({
             .min(0, 'Trọng số phải lớn hơn hoặc bằng 0')
             .max(100, 'Trọng số không được vượt quá 100'),
         expect_result: Yup.string()
-            .required('Kết quả cần đạt được là bắt buộc')
             .max(250, 'Kết quả cần đạt được không được vượt quá 250 ký tự'),
     });
     
@@ -300,8 +299,8 @@ const TaskList = ({
         const extraInfo = getExtraInfo(typeId);
         if (extraInfo) {
             reset({ 
-                ratio: extraInfo.ratio || '', 
-                expect_result: extraInfo.expect_result || '' 
+                ratio: extraInfo.ratio, 
+                expect_result: extraInfo.expect_result 
             });
         }
         setOpenEditDialog(true);
@@ -537,13 +536,15 @@ const TaskList = ({
                     text: 'Thêm',
                     variant: 'contained',
                     onClick: handleSubmit(handleAddInfo),
-                    width: '128px',
+                    width: '46%',
+                    height: '36px'
                 }}
                 secondaryButton={{
-                    text: 'Đóng',
+                    text: 'Hủy',
                     variant: 'outlined',
                     onClick: () => setOpenAddDialog(false),
-                    width: '128px',
+                    width: '46%',
+                    height: '36px'
                 }}
             >
                 <Box>
@@ -552,6 +553,10 @@ const TaskList = ({
                             title='Trọng số %'
                             placeholder='Nhập trọng số'
                             control={control}
+                            require
+                            type='number'
+                            maxDecimalPlaces={2}
+                            requireSignal
                             name='ratio'
                             labelMarginBottom={8}
                             customTitleStyle={{
@@ -610,13 +615,15 @@ const TaskList = ({
                     text: 'Cập nhật',
                     variant: 'contained',
                     onClick: handleSubmit(handleUpdateInfo),
-                    width: '128px',
+                    width: '46%',
+                    height: '36px'
                 }}
                 secondaryButton={{
                     text: 'Đóng',
                     variant: 'outlined',
                     onClick: () => setOpenEditDialog(false),
-                    width: '128px',
+                    width: '46%',
+                    height: '36px'
                 }}
             >
                 <Box>
@@ -625,7 +632,11 @@ const TaskList = ({
                             title='Trọng số %'
                             placeholder='Nhập trọng số'
                             control={control}
+                            type='number'
+                            maxDecimalPlaces={2}
                             name='ratio'
+                            require
+                            requireSignal
                             labelMarginBottom={8}
                             customTitleStyle={{
                                 fontWeight: 500,

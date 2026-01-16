@@ -75,6 +75,7 @@ export default function CreateTarget() {
     const [selectedTarget, setSelectedTarget] = useState(null);
     const initialObjectiveDataRef = useRef(null); // Lưu dữ liệu ban đầu để so sánh
     const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
+    const [mergedExtraInfo, setMergedExtraInfo] = useState(null);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
@@ -380,8 +381,8 @@ export default function CreateTarget() {
         
         if (detailData && id && id !== 'null' && !shouldSkipMapping) {
             
-            // Map detailData vào objectiveData
-            const mappedObjectiveYears = (detailData.objective_year_item || []).map(yearItem => {
+            // Map detailData vào objectiveData từ API
+            const mappedObjectiveYearsFromAPI = (detailData.objective_year_item || []).map(yearItem => {
                 // Group month_items theo monthly_period_id
                 const monthItemsGrouped = {};
                 (yearItem.month_items || []).forEach(monthItem => {
@@ -407,43 +408,68 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
-                    ratio: yearItem.ratio || null,
+                    ratio: yearItem.ratio,
                     expect_result: yearItem.expect_result || null,
                     applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
                 };
             });
+
+            // Merge với state hiện tại để giữ lại các mục tiêu năm mới đã thêm và đã chỉnh sửa
+            setObjectiveData(prevData => {
+                const existingObjectiveYears = prevData?.objective_years || [];
+                
+                // Tạo Set để kiểm tra nhanh các ID đã có trong local
+                const localYearIds = new Set();
+                existingObjectiveYears.forEach(year => {
+                    const yearId = year.temp_id || year.id;
+                    if (yearId) localYearIds.add(yearId);
+                });
+
+                // Bắt đầu với dữ liệu local (ưu tiên dữ liệu đã chỉnh sửa)
+                const mergedObjectiveYears = [...existingObjectiveYears];
+                
+                // Chỉ thêm các mục tiêu năm từ API nếu chưa có trong local
+                mappedObjectiveYearsFromAPI.forEach(apiYear => {
+                    const apiYearId = apiYear.temp_id || apiYear.id;
+                    // Chỉ thêm nếu chưa có trong local data
+                    if (!localYearIds.has(apiYearId)) {
+                        mergedObjectiveYears.push(apiYear);
+                    }
+                });
+
+                const mappedObjectiveYears = mergedObjectiveYears;
             
-            // Helper function để extract ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
-            const extractServiceIds = (serviceIds) => {
-                if (!serviceIds) return [];
-                if (!Array.isArray(serviceIds)) {
-                    // Nếu là object đơn lẻ
-                    return serviceIds.id ? [serviceIds.id] : [];
-                }
-                // Nếu là mảng, extract ID từ mỗi phần tử
-                return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
-            };
+                // Helper function để extract ID từ service_ids (hỗ trợ cả mảng ID và mảng object)
+                const extractServiceIds = (serviceIds) => {
+                    if (!serviceIds) return [];
+                    if (!Array.isArray(serviceIds)) {
+                        // Nếu là object đơn lẻ
+                        return serviceIds.id ? [serviceIds.id] : [];
+                    }
+                    // Nếu là mảng, extract ID từ mỗi phần tử
+                    return serviceIds.map(item => typeof item === 'object' && item !== null ? (item.id || item) : item).filter(Boolean);
+                };
 
-            const mappedData = {
-                code: detailData.code || '',
-                name: detailData.name || '',
-                version: detailData.version || '',
-                service_ids: extractServiceIds(detailData.service_ids) || 
-                    extractServiceIds(detailData.service_id) || 
-                    [],
-                yearly_period_id: detailData.yearly_period_id?.id || null,
-                yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || '',
-                department_id: detailData.department_id?.id || null,
-                department_name: detailData.department_id?.name || '',
-                department_code: detailData.department_id?.code || '',
-                edit_type: detailData.edit_type || 'year',
-                objective_years: mappedObjectiveYears
-            };
-
-            setObjectiveData(mappedData);
-            // Lưu dữ liệu ban đầu để so sánh sau này
-            initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
+                const mappedData = {
+                    code: detailData.code || '',
+                    name: detailData.name || '',
+                    version: detailData.version || '',
+                    service_ids: extractServiceIds(detailData.service_ids) || 
+                        extractServiceIds(detailData.service_id) || 
+                        [],
+                    yearly_period_id: detailData.yearly_period_id?.id || null,
+                    yearly_period_name: detailData.yearly_period_id?.description || detailData.yearly_period_id?.code || '',
+                    department_id: detailData.department_id?.id || null,
+                    department_name: detailData.department_id?.name || '',
+                    department_code: detailData.department_id?.code || '',
+                    edit_type: detailData.edit_type || 'year',
+                    objective_years: mappedObjectiveYears
+                };
+                // Lưu dữ liệu ban đầu để so sánh sau này
+                initialObjectiveDataRef.current = JSON.parse(JSON.stringify(mappedData));
+                return mappedData;
+            });
         }
     }, [detailData, id, location?.state?.fromView, location?.state?.preserveData]);
 
@@ -739,8 +765,8 @@ export default function CreateTarget() {
                 name: yearObjective.name,
                 code: autoCode,
                 type_id: yearObjective.type_id,
-                ratio: yearObjective.ratio || null,
-                expect_result: yearObjective.expect_result || null,
+                ratio: yearObjective.ratio,
+                expect_result: yearObjective.expect_result,
                 temp_id: tempId,
                 detail_data: []
             };
@@ -891,7 +917,6 @@ export default function CreateTarget() {
         // Merge với extra_info hiện tại trong detailData để hiển thị đầy đủ
         const originalExtraInfo = detailData?.extra_info || [];
         const mergedExtraInfo = [...originalExtraInfo];
-        
         updatedInfo.forEach(updatedItem => {
             const index = mergedExtraInfo.findIndex(item => item.type_id === updatedItem.type_id);
             if (index !== -1) {
@@ -900,6 +925,7 @@ export default function CreateTarget() {
                 mergedExtraInfo.push(updatedItem);
             }
         });
+        setMergedExtraInfo(mergedExtraInfo);
         
         dispatch({
             type: 'GET_DETAIL_TARGET_SUCCESS',
@@ -959,7 +985,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -978,7 +1004,7 @@ export default function CreateTarget() {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item,
-                        updated_extra_info: currentExtraInfo
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
@@ -1008,7 +1034,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
@@ -1161,7 +1187,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year?.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -1180,7 +1206,7 @@ export default function CreateTarget() {
                     data: {
                         service_ids: serviceIdsToSend, // Gửi mảng ID đơn giản
                         objective_year_item: objective_year_item,
-                        updated_extra_info: currentExtraInfo
+                        updated_extra_info: mergedExtraInfo
                     }
                 }
             };
@@ -1233,7 +1259,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({

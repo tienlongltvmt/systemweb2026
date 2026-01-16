@@ -195,7 +195,7 @@ class KpiPlanMonthMain(models.Model):
 
     def validate_editable(self, monthly_period):
         local_date = self.get_local_date()
-        if monthly_period and monthly_period.to_date and local_date > monthly_period.to_date:
+        if monthly_period and monthly_period.modify_deadline and local_date > monthly_period.modify_deadline:
             raise ValidationError(f'Đã quá hạn chỉnh sửa kỳ kế hoạch!')
 
     def get_lastest_child_plans(self, departments, monthly_period_id):
