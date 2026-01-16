@@ -1010,6 +1010,7 @@ export default function DetailReview() {
 
     const handelConfirm = () => {
         if (id) {
+            setOpen(false);
             const confirmCallback = () => {
                 if (history && id) {
                     // Sau khi xác nhận thành công, redirect về màn xem chi tiết

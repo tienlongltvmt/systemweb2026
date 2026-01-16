@@ -278,7 +278,6 @@ class KPIReportMonthMain(models.Model):
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
-            kpi_ids = []
             # trọng số, chỉ tiêu, giá trị lấy từ bảng giao đơn vị hiệu lực mới nhất
             kpi_metrics_data = {}
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
@@ -289,6 +288,7 @@ class KPIReportMonthMain(models.Model):
                         'assign_amount': assign_item.assign_amount,
                         'target_amount': assign_item.amount,
                     }
+            kpi_ids = report_kpi_items.kpi_id.ids
             kpi_progress_detail = self.get_kpi_request_progress(
                 kpi_ids, False, department_id, request_ids,
                 report_period_id)
@@ -394,6 +394,11 @@ class KPIReportMonthMain(models.Model):
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
             'job_standard': job_standard,
+            'kpi_id': {
+                'id': request.kpi_id.id or 0,
+                'name': request.kpi_id.kpi_name or '',
+                'code': request.kpi_id.kpi_code or '',
+            },
             'actual_standard': actual_standard,
             'display_type': request.display_type or ''
         }
