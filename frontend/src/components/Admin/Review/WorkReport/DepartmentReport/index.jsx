@@ -543,8 +543,8 @@ export default function DepartmentReport() {
 
             // Kiểm tra nếu state = "sent" và user có trong approver_ids
             // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
-            // const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo.id);
-            const userCanApprove = currentReportState === 'sent';
+            const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo?.uid);
+            // const userCanApprove = currentReportState === 'sent';
             setCanApprove(userCanApprove);
         } else {
             setCanApprove(false);
