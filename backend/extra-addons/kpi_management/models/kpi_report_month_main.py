@@ -959,7 +959,7 @@ class KPIReportMonthMain(models.Model):
         record.unlink()
         return record_id
 
-    def _get_notification_body_content(self, action_type):
+    def get_notification_body_content(self, action_type):
         self.ensure_one()
         start_date = self.report_period_id.start_date.strftime('%d/%m/%Y') if self.report_period_id.start_date else ''
         end_date = self.report_period_id.to_date.strftime('%d/%m/%Y') if self.report_period_id.to_date else ''

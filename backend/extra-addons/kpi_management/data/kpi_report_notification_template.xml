@@ -8,7 +8,7 @@
             <field name="is_noti" eval="True"/>
             <field name="bas_type">start_cms</field>
             <field name="subject">${object.name} chờ phê duyệt</field>
-            <field name="body_html" type="html"><p>${object._get_notification_body_content('start_cms')}</p></field>
+            <field name="body_html" type="html"><p>${object.get_notification_body_content('start_cms')}</p></field>
             <field name="partner_to">${object.get_receivers_submit()}</field>
         </record>
 
@@ -19,7 +19,7 @@
             <field name="is_noti" eval="True"/>
             <field name="bas_type">approved</field>
             <field name="subject">${object.name} đã được phê duyệt</field>
-            <field name="body_html" type="html"><p>${object._get_notification_body_content('approved')}</p></field>
+            <field name="body_html" type="html"><p>${object.get_notification_body_content('approved')}</p></field>
             <field name="partner_to">${object.get_receivers_approve()}</field>
         </record>
 
@@ -30,7 +30,7 @@
             <field name="is_noti" eval="True"/>
             <field name="bas_type">refuse</field>
             <field name="subject">${object.name} bị từ chối</field>
-            <field name="body_html" type="html"><p>${object._get_notification_body_content('refuse')}</p></field>
+            <field name="body_html" type="html"><p>${object.get_notification_body_content('refuse')}</p></field>
             <field name="partner_to">${object.get_receivers_refuse()}</field>
         </record>
     </data>
