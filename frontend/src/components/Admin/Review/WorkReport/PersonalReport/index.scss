@@ -112,6 +112,7 @@
           border: none;
           cursor: pointer;
           transition: all 0.3s ease;
+          font-size: 16px;
 
           &:hover:not(.disabled) {
               background: #004080;
@@ -138,6 +139,7 @@
           border: 1px solid #EE0000;
           cursor: pointer;
           transition: all 0.3s ease;
+          font-size: 16px;
 
           &:hover:not(.disabled) {
               background: transparent;
