@@ -124,6 +124,7 @@ export default function PersonalReport() {
     const [kpiFormData, setKpiFormData] = useState([]);
     const [loading, setLoading] = useState(false);
     const [canApprove, setCanApprove] = useState(false);
+    const [canCancel, setCanCancel] = useState(false);
     const [reportState, setReportState] = useState(null);
 
     // State cho modal xác nhận
@@ -508,12 +509,14 @@ export default function PersonalReport() {
         if (isFromDetail) {
             const userInfo = getUserInfoAruze();
             const approverIds = stateData?.detailData?.approver_ids || [];
+            const employeeId = stateData?.detailData?.employee_id?.id || '';
 
             // Kiểm tra nếu state = "sent" và user có trong approver_ids
-            // mock luôn hiển thị button Duyệt và từ chối sau này sẽ udpate sau chờ BE
             const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo?.uid);
+            const userCanCancel = currentReportState === 'sent' && employeeId.includes(userInfo?.uid);
             // const userCanApprove = currentReportState === 'sent';
             setCanApprove(userCanApprove);
+            setCanCancel(userCanCancel);
         } else {
             setCanApprove(false);
         }
@@ -1484,7 +1487,7 @@ export default function PersonalReport() {
                                     </Box>
                                 </>
                             )}
-                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
+                            {location.state?.isFromDetail && canCancel && reportState !== 'draft' && (
                                 <>
                                     <Box
                                         className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
@@ -1523,7 +1526,7 @@ export default function PersonalReport() {
                                 onSubmit={(!location.state?.isFromDetail || reportState === 'draft') ? handleSubmitWithConfirm : null}
                                 onApprove={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleApproveWithConfirm : null}
                                 onDeny={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleDenyWithConfirm : null}
-                                onCancelReport={location.state?.isFromDetail && canApprove && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
+                                onCancelReport={location.state?.isFromDetail && canCancel && reportState !== 'draft' ? handleCancelReportWithConfirm : null}
                                 onDelete={(location.state?.isFromDetail && reportState === 'draft') ? handleDeleteWithConfirm : null}
                                 loading={loading}
                                 isFromDetail={location.state?.isFromDetail || false}
