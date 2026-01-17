@@ -466,11 +466,23 @@ class KPIAssignTargetMonthMain(models.Model):
         else:
             # Đếm số công việc được GIAO cho nhân viên này trong "Giao việc chi tiết"
             # Lấy từ bảng kpi.assign.target.month.item (self.item_ids)
-            # Thêm kiểm tra an toàn: request_id và user_id phải tồn tại
+            # Áp dụng các bộ lọc giống get_request_list để đảm bảo nhất quán
             assigned_items = self.item_ids.filtered(
-                lambda item: (item.request_id and 
-                              item.request_id.user_id and
-                              item.request_id.user_id.id == employee.user_id.id)
+                lambda item: (
+                    # Kiểm tra request_id và user_id tồn tại
+                    item.request_id and 
+                    item.request_id.user_id and
+                    item.request_id.user_id.id == employee.user_id.id and
+                    # Loại bỏ DRAFT: status='started' AND no parent AND type='cms'
+                    not (item.request_id.status == 'started' and 
+                         not item.request_id.parent_id and 
+                         item.request_id.type == 'cms') and
+                    # Loại bỏ HỦY, TỪ CHỐI
+                    item.request_id.status not in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'] and
+                    # Loại bỏ KHÔNG DUYỆT
+                    (not item.request_id.flag_closed_change_status or 
+                     item.request_id.flag_closed_change_status != 'refuse_request_request')
+                )
             )
             total_request = len(assigned_items)
             
