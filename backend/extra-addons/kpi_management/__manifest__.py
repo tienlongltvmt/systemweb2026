@@ -20,6 +20,7 @@
         'data/res_roles.xml',
         'data/ir_cron.xml',
         'data/menus.xml',
+        'data/kpi_report_notification_template.xml',
         'views/kpi_masterdata.xml',
         'views/kpi_objective.xml',
         'views/kpi_plan.xml',
