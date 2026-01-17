@@ -458,16 +458,31 @@ class KPIAssignTargetMonthMain(models.Model):
         if assign_employee_item:
             professional_work_standard = assign_employee_item.job_standard
 
-        # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
-        current_period_requests = self.get_current_period_requests()
-        total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
-        total_actual_standard = 0  # Tổng định mức thực tế
-        for request in employee_requests:
-            request_performance_standard = request.get_performance_standard()
-            job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
-            total_job_standard += job_standard
-            total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
-            total_request += 1
+        # Kiểm tra employee có user_id không
+        if not employee.user_id:
+            total_request = 0
+            total_job_standard = 0
+            total_actual_standard = 0
+        else:
+            # Đếm số công việc được GIAO cho nhân viên này trong "Giao việc chi tiết"
+            # Lấy từ bảng kpi.assign.target.month.item (self.item_ids)
+            # Thêm kiểm tra an toàn: request_id và user_id phải tồn tại
+            assigned_items = self.item_ids.filtered(
+                lambda item: (item.request_id and 
+                              item.request_id.user_id and
+                              item.request_id.user_id.id == employee.user_id.id)
+            )
+            total_request = len(assigned_items)
+            
+            # Tính định mức cho các công việc được giao
+            total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
+            total_actual_standard = 0  # Tổng định mức thực tế
+            for item in assigned_items:
+                request = item.request_id
+                request_performance_standard = request.get_performance_standard()
+                job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
+                total_job_standard += job_standard
+                total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
