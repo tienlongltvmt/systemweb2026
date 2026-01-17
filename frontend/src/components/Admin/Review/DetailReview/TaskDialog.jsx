@@ -255,8 +255,8 @@ export default function TaskDialog({
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(50),
-                                    height: generateClamp(50),
+                                    width: '50px',
+                                    height: '50px',
                                     borderRadius: '50%',
                                     border: '1px solid #EAEBEE',
                                     position: 'relative',
@@ -289,7 +289,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(14),
+                                        fontSize: '11px',
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
@@ -454,8 +454,8 @@ export default function TaskDialog({
                             </Box>
                             <Box
                                 style={{
-                                    width: generateClamp(50),
-                                    height: generateClamp(50),
+                                    width: '50px',
+                                    height: '50px',
                                     borderRadius: '50%',
                                     border: '1px solid #EAEBEE',
                                     position: 'relative',
@@ -488,7 +488,7 @@ export default function TaskDialog({
                                 <Box
                                     style={{
                                         color: '#005FAF',
-                                        fontSize: generateClamp(14),
+                                        fontSize: '11px',
                                         fontWeight: '400',
                                         zIndex: 1,
                                     }}
