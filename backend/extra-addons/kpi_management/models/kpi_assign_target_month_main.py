@@ -429,6 +429,24 @@ class KPIAssignTargetMonthMain(models.Model):
         domain = [('user_id', '=', employee.user_id.id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
+        
+        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
+        # Những bản ghi này khi người tạo xem sẽ có state.code='draft'
+        domain = expression.AND([
+            domain,
+            ['|', ('status', '!=', 'started'),
+             '|', ('parent_id', '!=', False),
+             ('type', '!=', 'cms')]
+        ])
+        
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
+        domain = expression.AND([
+            domain,
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
+        ])
+        
         employee_requests = self.env['request.request'].search(domain)
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
