@@ -509,7 +509,7 @@ export default function PersonalReport() {
         if (isFromDetail) {
             const userInfo = getUserInfoAruze();
             const approverIds = stateData?.detailData?.approver_ids || [];
-            const employeeId = stateData?.detailData?.employee_id?.id || '';
+            const employeeId = stateData?.detailData?.create_uid?.id || '';
 
             // Kiểm tra nếu state = "sent" và user có trong approver_ids
             const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo?.uid);
