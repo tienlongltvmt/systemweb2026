@@ -463,13 +463,10 @@ class KPIAssignTargetMonthMain(models.Model):
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
         for request in employee_requests:
-            if request.child_ids: # không tính định mức công việc cha
-                continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
             total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
-            # Tổng số công việc không tính công việc cha
             total_request += 1
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
