@@ -447,7 +447,7 @@ class KPIAssignTargetMonthMain(models.Model):
         for request in employee_requests:
             if request.child_ids: # không tính định mức công việc cha
                 continue
-            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
+            if request.id not in plan_request_ids and request.monthly_period_id != self.monthly_period_id:
                 continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
@@ -495,6 +495,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'total_job_standard': total_job_standard, # Tổng định mức công việc (Tổng định mức giao)
             'standard_percent': standard_percent, # Tỷ lệ % giao định mức
         }
+
 
     def get_current_period_requests(self):
         request_ids = []
