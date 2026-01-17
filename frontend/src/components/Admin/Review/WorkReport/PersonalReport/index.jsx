@@ -513,7 +513,7 @@ export default function PersonalReport() {
 
             // Kiểm tra nếu state = "sent" và user có trong approver_ids
             const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo?.uid);
-            const userCanCancel = currentReportState === 'sent' && employeeId == userInfo?.uid;
+            const userCanCancel = currentReportState === 'sent' && [...approverIds, employeeId].includes(userInfo?.uid);
             // const userCanApprove = currentReportState === 'sent';
             setCanApprove(userCanApprove);
             setCanCancel(userCanCancel);
