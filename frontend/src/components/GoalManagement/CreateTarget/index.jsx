@@ -25,6 +25,7 @@ import {
     updateObjective,
     submitObjectiveRequest,
     clearTargetDetailData,
+    getChildTargetActionSuccess,
 } from '@services/actions/targetList';
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
@@ -77,6 +78,7 @@ export default function CreateTarget() {
     const [currentExtraInfo, setCurrentExtraInfo] = useState([]);
     const [mergedExtraInfo, setMergedExtraInfo] = useState(null);
     const [defaultDepartmentCode, setDefaultDepartmentCode] = useState('CNTT');
+    const [deletedYearIds, setDeletedYearIds] = useState([]); // Danh sách các ID đã bị xóa
 
     // Reset selectedTarget khi id thay đổi (chuyển bản ghi)
     const previousIdRef = useRef(id);
@@ -88,6 +90,8 @@ export default function CreateTarget() {
             hasRestoredMonthListRef.current = false; // Reset flag khi chuyển record
             hasRestoredDetailDataRef.current = false; // Reset flag khi chuyển record
             setSelectedTarget(null);
+            // Clear danh sách ID đã xóa khi chuyển record
+            setDeletedYearIds([]);
         }
         previousIdRef.current = id;
     }, [id]);
@@ -193,6 +197,7 @@ export default function CreateTarget() {
     const isLoadingMission = useSelector((state) => state.targetList?.status?.isLoadingMission);
     const isLoadingCreateTarget = useSelector((state) => state?.targetList?.status?.isLoadingCreateTarget);
     const detailData = useSelector((state) => state?.targetList?.detailData);
+    const childDataRaw = useSelector((state) => state?.targetList?.childData);
 
     // Ref để đo chiều cao FilterVersions thực tế
     const filterVersionsRef = useRef(null);
@@ -408,7 +413,7 @@ export default function CreateTarget() {
                     name: yearItem.name,
                     code: yearItem.code,
                     type_id: yearItem.type_id?.id,
-                    ratio: yearItem.ratio || null,
+                    ratio: yearItem.ratio,
                     expect_result: yearItem.expect_result || null,
                     applied_for_months: yearItem.applied_for_months || false,
                     detail_data: detail_data
@@ -429,12 +434,16 @@ export default function CreateTarget() {
                 // Bắt đầu với dữ liệu local (ưu tiên dữ liệu đã chỉnh sửa)
                 const mergedObjectiveYears = [...existingObjectiveYears];
                 
-                // Chỉ thêm các mục tiêu năm từ API nếu chưa có trong local
+                // Chỉ thêm các mục tiêu năm từ API nếu chưa có trong local VÀ chưa bị xóa
                 mappedObjectiveYearsFromAPI.forEach(apiYear => {
                     const apiYearId = apiYear.temp_id || apiYear.id;
-                    // Chỉ thêm nếu chưa có trong local data
+                    // Chỉ thêm nếu chưa có trong local data VÀ không bị xóa
                     if (!localYearIds.has(apiYearId)) {
-                        mergedObjectiveYears.push(apiYear);
+                        // Filter các ID đã bị xóa (chỉ check ID thực)
+                        const realId = apiYear.id && typeof apiYear.id === 'number' ? apiYear.id : null;
+                        if (!realId || !deletedYearIds.includes(realId)) {
+                            mergedObjectiveYears.push(apiYear);
+                        }
                     }
                 });
 
@@ -471,7 +480,7 @@ export default function CreateTarget() {
                 return mappedData;
             });
         }
-    }, [detailData, id, location?.state?.fromView, location?.state?.preserveData]);
+    }, [detailData, id, location?.state?.fromView, location?.state?.preserveData, deletedYearIds]);
 
     // Check initial loading - khi nào call hết API xong thì set isInitialLoading = false
     useEffect(() => {
@@ -765,8 +774,8 @@ export default function CreateTarget() {
                 name: yearObjective.name,
                 code: autoCode,
                 type_id: yearObjective.type_id,
-                ratio: yearObjective.ratio || null,
-                expect_result: yearObjective.expect_result || null,
+                ratio: yearObjective.ratio,
+                expect_result: yearObjective.expect_result || '',
                 temp_id: tempId,
                 detail_data: []
             };
@@ -784,12 +793,34 @@ export default function CreateTarget() {
 
     // Handler xóa mục tiêu năm khỏi state
     const handleDeleteYearObjectiveFromState = (yearId) => {
+        // Chỉ track ID thực (không phải temp_id) để filter khi API trả về
+        const realId = typeof yearId === 'number' ? yearId : null;
+        
+        // Xóa khỏi objectiveData
         setObjectiveData(prev => ({
             ...prev,
             objective_years: prev.objective_years.filter(
                 year => (year.temp_id || year.id) !== yearId
             )
         }));
+        
+        // Xóa khỏi childData trong Redux nếu có
+        if (childDataRaw && Array.isArray(childDataRaw) && childDataRaw.length > 0) {
+            const updatedChildData = childDataRaw.filter(
+                item => (item.id || item.temp_id) !== yearId
+            );
+            // Dispatch action để cập nhật childData trong Redux
+            dispatch(getChildTargetActionSuccess({
+                DATA: {
+                    records: updatedChildData
+                }
+            }));
+        }
+        
+        // Thêm ID vào danh sách đã xóa để filter khi API trả về (chỉ với ID thực)
+        if (realId && !deletedYearIds.includes(realId)) {
+            setDeletedYearIds(prev => [...prev, realId]);
+        }
     };
 
     // Handler sửa mục tiêu năm trong state
@@ -985,7 +1016,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -1034,7 +1065,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
@@ -1187,7 +1218,7 @@ export default function CreateTarget() {
                     type_id: year.type_id,
                     code: year.code,
                     name: year.name,
-                    ratio: year.ratio || null,
+                    ratio: year?.ratio,
                     expect_result: year.expect_result || null,
                     applied_for_months: year.applied_for_months || false,
                     month_items: month_items
@@ -1259,7 +1290,7 @@ export default function CreateTarget() {
                             name: year.name,
                             code: year.code,
                             type_id: year.type_id,
-                            ratio: year.ratio || null,
+                            ratio: year?.ratio,
                             expect_result: year.expect_result || null,
                             applied_for_months: year.applied_for_months || false,
                             detail_data: year.detail_data.map(month => ({
@@ -1554,6 +1585,7 @@ export default function CreateTarget() {
                     isLoadingSubmit={isLoadingCreateTarget}
                     undeclaredTypeIds={undeclaredTypeIds}
                     onUpdateExtraInfo={handleUpdateExtraInfo}
+                    deletedYearIds={deletedYearIds}
                 />
             
             {/* Popup tổng quan */}

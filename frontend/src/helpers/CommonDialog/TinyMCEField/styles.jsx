@@ -53,6 +53,10 @@ export default makeStyles(() => ({
         pointerEvents: "none",
       },
     },
+    // Hide toolbar when hideToolbar prop is true
+    "&.toolbar-hidden .se-toolbar": {
+      display: "none !important",
+    },
 
     // Content area
     "& .se-wrapper": {

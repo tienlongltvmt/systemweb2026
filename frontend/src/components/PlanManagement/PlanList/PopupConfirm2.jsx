@@ -56,6 +56,7 @@ export default function PopupConfirm2(props) {
                 onClick: handleAgree,
                 width: '160px',
             }}
+            actionsPadding='0px 24px 20px'
         >
             <Typography style={{
                 fontSize: '16px',

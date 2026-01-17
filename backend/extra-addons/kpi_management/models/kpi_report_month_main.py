@@ -56,6 +56,31 @@ class KPIReportMonthMain(models.Model):
                                    'kpi_report_id',
                                    string="Chi tiết chỉ tiêu")
 
+    # Lưu định mức tại thời điểm tạo/duyệt báo cáo (do định mức có thể biến thiên)
+    saved_job_standard = fields.Float(string="Tổng định mức giao đã lưu", default=0)
+    saved_actual_standard = fields.Float(string="Tổng định mức thực tế đã lưu", default=0)
+
+    def get_employee_work_standard(self, employee_id, kpi_assign_target_id):
+        """
+        Lấy định mức của nhân viên từ Bảng giao việc chi tiết.
+        Trả về total_job_standard và total_actual_standard.
+        """
+        kpi_assign_target = self.env['kpi.assign.target.month.main'].browse(kpi_assign_target_id)
+        if not kpi_assign_target.exists():
+            raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
+
+        employee = self.env['hr.employee'].browse(employee_id)
+        if not employee.exists():
+            raise ValidationError('Không tồn tại bản ghi Nhân viên!')
+
+        work_detail = kpi_assign_target.get_employee_work_detail(employee_id)
+        employee_data = work_detail.get('employee', {})
+
+        return {
+            'total_job_standard': employee_data.get('total_job_standard', 0),
+            'total_actual_standard': employee_data.get('total_actual_standard', 0),
+        }
+
     def _get_published_model_action(self):
         published_model_action = super(KPIReportMonthMain,
                                        self)._get_published_model_action()
@@ -124,7 +149,7 @@ class KPIReportMonthMain(models.Model):
             kpi_assign_domain, limit=1,
             order='create_date DESC')
         if not assign_target:
-            raise ValidationError('Chưa có Bảng giao việc hiệu lực của đơn vị!')
+            raise ValidationError('Chưa tồn tại bảng giao việc Hiệu lực của đơn vị tại kỳ kế hoạch!')
         assign_employee = self.env['kpi.assign.employee.month.main'].search(
             kpi_assign_domain, limit=1,
             order='create_date DESC')
@@ -278,7 +303,6 @@ class KPIReportMonthMain(models.Model):
             kpi_unit_data = {}  # cache kpi uom data
             professional_kpi_data = []
             management_kpi_data = []
-            kpi_ids = []
             # trọng số, chỉ tiêu, giá trị lấy từ bảng giao đơn vị hiệu lực mới nhất
             kpi_metrics_data = {}
             kpi_assign_record = self.get_lastest_kpi_assign_record(department_id, current_period.monthly_period_id.id)
@@ -289,6 +313,7 @@ class KPIReportMonthMain(models.Model):
                         'assign_amount': assign_item.assign_amount,
                         'target_amount': assign_item.amount,
                     }
+            kpi_ids = report_kpi_items.kpi_id.ids
             kpi_progress_detail = self.get_kpi_request_progress(
                 kpi_ids, False, department_id, request_ids,
                 report_period_id)
@@ -374,6 +399,8 @@ class KPIReportMonthMain(models.Model):
 
     def _get_request_general_data(self, request):
         job_standard, actual_standard = request.get_job_standard_data()
+        if request.child_ids:
+            actual_standard = 0
         return {
             'id': request.id,
             'name': request.name or '',
@@ -392,6 +419,11 @@ class KPIReportMonthMain(models.Model):
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
             'job_standard': job_standard,
+            'kpi_id': {
+                'id': request.kpi_id.id or 0,
+                'name': request.kpi_id.kpi_name or '',
+                'code': request.kpi_id.kpi_code or '',
+            },
             'actual_standard': actual_standard,
             'display_type': request.display_type or ''
         }
@@ -876,6 +908,37 @@ class KPIReportMonthMain(models.Model):
             employee_reports_summary, employee_approve_report_count, employee_reports = self.get_employee_reports(
                 self.report_period_id.id, members, True)
         data['employee_reports_summary'] = employee_reports_summary
+
+        # Map dữ liệu từ màn Kiểm soát khối lượng công việc
+        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
+            # Báo cáo cá nhân: Ưu tiên lấy từ DB nếu đã lưu
+            if self.saved_job_standard > 0 or self.saved_actual_standard > 0:
+                data['total_job_standard'] = self.saved_job_standard
+                data['total_actual_standard'] = self.saved_actual_standard
+            else:
+                # Nếu chưa lưu, tính động từ API
+                try:
+                    work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
+                    data['total_job_standard'] = work_standard.get('total_job_standard', 0)
+                    data['total_actual_standard'] = work_standard.get('total_actual_standard', 0)
+                except:
+                    data['total_job_standard'] = 0
+                    data['total_actual_standard'] = 0
+        elif self.report_type == 'department' and employee_reports_summary:
+            # Báo cáo đơn vị: Trung bình cộng từ các báo cáo cá nhân
+            total_job_standard = 0
+            total_actual_standard = 0
+            for emp_report in employee_reports_summary:
+                total_job_standard += emp_report.get('total_job_standard', 0)
+                total_actual_standard += emp_report.get('total_actual_standard', 0)
+            # Chia trung bình theo số nhân viên
+            employee_count = len(employee_reports_summary)
+            data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
+            data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
+        else:
+            data['total_job_standard'] = 0
+            data['total_actual_standard'] = 0
+
         return data
 
     def action_delete(self, record_id):
@@ -896,6 +959,87 @@ class KPIReportMonthMain(models.Model):
         record.unlink()
         return record_id
 
+    def get_notification_body_content(self, action_type):
+        self.ensure_one()
+        start_date = self.report_period_id.start_date.strftime('%d/%m/%Y') if self.report_period_id.start_date else ''
+        end_date = self.report_period_id.to_date.strftime('%d/%m/%Y') if self.report_period_id.to_date else ''
+        date_range = f"{start_date} - {end_date}"
+
+        prefix = ""
+        name = ""
+        if self.report_type == 'employee':
+            prefix = "Báo cáo cá nhân"
+            name = self.employee_id.name
+        else:
+            prefix = "Báo cáo đơn vị"
+            name = self.department_id.name
+
+        suffix = ""
+        if action_type == 'start_cms':
+            suffix = "chờ phê duyệt"
+        elif action_type == 'approved':
+            suffix = "đã được phê duyệt"
+        elif action_type == 'refuse':
+            suffix = "bị từ chối"
+
+        return f"{prefix} {name} từ {date_range} {suffix}"
+
+    def get_receivers_submit(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Gửi duyệt"""
+        receiver_ids = []
+        if self.report_type == 'employee':
+            # Trưởng đơn vị của cá nhân
+            if self.department_id and self.department_id.manager_id:
+                receiver_ids.append(self.department_id.manager_id.user_id.id)
+        elif self.report_type == 'department':
+            # Quản lý trực tiếp của trưởng đơn vị
+            if self.department_id and self.department_id.manager_id and self.department_id.manager_id.parent_id:
+                receiver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+
+        valid_ids = list(set([str(uid) for uid in receiver_ids if uid]))
+        return ','.join(valid_ids)
+
+    def get_receivers_approve(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Duyệt"""
+        receiver_ids = []
+        if self.report_type == 'employee':
+            # Đối tượng trong báo cáo (Employee)
+            if self.employee_id:
+                receiver_ids.append(self.employee_id.user_id.id)
+        elif self.report_type == 'department':
+            # Trưởng đơn vị báo cáo
+            if self.department_id and self.department_id.manager_id:
+                receiver_ids.append(self.department_id.manager_id.user_id.id)
+
+        valid_ids = list(set([str(uid) for uid in receiver_ids if uid]))
+        return ','.join(valid_ids)
+
+    def get_receivers_refuse(self):
+        """Trả về danh sách ID người nhận (string) cho hành động Từ chối"""
+        # Logic giống phê duyệt
+        return self.get_receivers_approve()
+
+    def _send_kpi_notification(self, action_type):
+        """
+        Gửi thông báo sử dụng bas.push.noti
+        action_type: 'start_cms' (Gửi duyệt), 'approved' (Duyệt), 'refuse' (Từ chối)
+        """
+        self.ensure_one()
+
+        # Không cần tính toán user_ids ở đây nữa, template sẽ tự gọi các hàm get_receivers_*
+        try:
+            self.env['bas.push.noti'].action_push_noti(
+                action_type=action_type,
+                res_id=self.id,
+                user_ids=None, # Để template tự tính toán dựa trên partner_to
+                model=self._name
+            )
+        except Exception as e:
+            import logging
+            _logger = logging.getLogger(__name__)
+            _logger.error(
+                f'Failed to send notification {action_type} for report {self.id}: {str(e)}')
+
     def action_submit(self):
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
@@ -907,6 +1051,10 @@ class KPIReportMonthMain(models.Model):
         self.write({
             'state': 'sent',
         })
+
+        # Gửi thông báo gửi duyệt
+        self._send_kpi_notification('start_cms')
+
         return self.id
 
     def action_approve(self, progress_data={}):
@@ -938,6 +1086,19 @@ class KPIReportMonthMain(models.Model):
             progress = kpi_request_progress.get('progress', 0)
             if kpi_id in existing_kpi_items:
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
+
+        # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
+        if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
+            work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
+            self.write({
+                'saved_job_standard': work_standard.get('total_job_standard', 0),
+                'saved_actual_standard': work_standard.get('total_actual_standard', 0),
+            })
+
+
+        # Gửi thông báo phê duyệt thành công
+        self._send_kpi_notification('approved')
+
         return self.id
 
     def action_cancel(self):
@@ -964,6 +1125,10 @@ class KPIReportMonthMain(models.Model):
         self.write({
             'state': 'reject',
         })
+
+        # Gửi thông báo từ chối
+        self._send_kpi_notification('refuse')
+
         return self.id
 
     def get_employee_reports(self, report_period_id, members,
@@ -990,6 +1155,8 @@ class KPIReportMonthMain(models.Model):
                         'employee_name': report.employee_id.name or '',
                         'employee_code': report.employee_id.barcode or '',
                         'report_state': report.state,
+                        'total_job_standard': report.saved_job_standard or 0,
+                        'total_actual_standard': report.saved_actual_standard or 0,
                     })
                     has_report = True
                     report_records = report_records | report
@@ -1003,6 +1170,8 @@ class KPIReportMonthMain(models.Model):
                     'employee_name': member.name or '',
                     'employee_code': member.barcode or '',
                     'report_state': '',
+                    'total_job_standard': 0,
+                    'total_actual_standard': 0,
                 })
         return employee_reports_summary, employee_approve_report_count, report_records
 

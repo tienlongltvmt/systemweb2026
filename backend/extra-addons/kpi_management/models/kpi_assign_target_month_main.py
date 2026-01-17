@@ -290,10 +290,12 @@ class KPIAssignTargetMonthMain(models.Model):
              ('type', '!=', 'cms')]
         ])
 
-        # Loại bỏ các công việc đã kết thúc
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
         domain = expression.AND([
             domain,
-            [('status', 'not in', ['closed', 'flag_cancel', 'cancelled', 'flag_reject', 'rejected'])]
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
         ])
 
         request_records = self.env['request.request'].search(domain)
@@ -352,6 +354,11 @@ class KPIAssignTargetMonthMain(models.Model):
                     'code': request.user_id.employee_id.barcode or '',
                 },
             },
+            'manager_assign_department': {
+                'user_id': request.assign_department.manager_id.user_id.id or 0,
+                'name': request.assign_department.manager_id.name or '',
+            },
+            'has_child': len(request.child_ids) > 0,
             'display_type': request.display_type or '',
         }
 
@@ -422,6 +429,24 @@ class KPIAssignTargetMonthMain(models.Model):
         domain = [('user_id', '=', employee.user_id.id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
+        
+        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
+        # Những bản ghi này khi người tạo xem sẽ có state.code='draft'
+        domain = expression.AND([
+            domain,
+            ['|', ('status', '!=', 'started'),
+             '|', ('parent_id', '!=', False),
+             ('type', '!=', 'cms')]
+        ])
+        
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
+        domain = expression.AND([
+            domain,
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
+        ])
+        
         employee_requests = self.env['request.request'].search(domain)
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
@@ -433,21 +458,43 @@ class KPIAssignTargetMonthMain(models.Model):
         if assign_employee_item:
             professional_work_standard = assign_employee_item.job_standard
 
-        # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
-        current_period_requests = self.get_current_period_requests()
-        total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
-        total_actual_standard = 0  # Tổng định mức thực tế
-        for request in employee_requests:
-            if request.child_ids: # không tính định mức công việc cha
-                continue
-            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
-                continue
-            request_performance_standard = request.get_performance_standard()
-            job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
-            total_job_standard += job_standard
-            total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
-            # Tổng số công việc không tính công việc cha
-            total_request += 1
+        # Kiểm tra employee có user_id không
+        if not employee.user_id:
+            total_request = 0
+            total_job_standard = 0
+            total_actual_standard = 0
+        else:
+            # Đếm số công việc được GIAO cho nhân viên này trong "Giao việc chi tiết"
+            # Lấy từ bảng kpi.assign.target.month.item (self.item_ids)
+            # Áp dụng các bộ lọc giống get_request_list để đảm bảo nhất quán
+            assigned_items = self.item_ids.filtered(
+                lambda item: (
+                    # Kiểm tra request_id và user_id tồn tại
+                    item.request_id and 
+                    item.request_id.user_id and
+                    item.request_id.user_id.id == employee.user_id.id and
+                    # Loại bỏ DRAFT: status='started' AND no parent AND type='cms'
+                    not (item.request_id.status == 'started' and 
+                         not item.request_id.parent_id and 
+                         item.request_id.type == 'cms') and
+                    # Loại bỏ HỦY, TỪ CHỐI
+                    item.request_id.status not in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'] and
+                    # Loại bỏ KHÔNG DUYỆT
+                    (not item.request_id.flag_closed_change_status or 
+                     item.request_id.flag_closed_change_status != 'refuse_request_request')
+                )
+            )
+            total_request = len(assigned_items)
+            
+            # Tính định mức cho các công việc được giao
+            total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
+            total_actual_standard = 0  # Tổng định mức thực tế
+            for item in assigned_items:
+                request = item.request_id
+                request_performance_standard = request.get_performance_standard()
+                job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
+                total_job_standard += job_standard
+                total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
@@ -488,6 +535,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'total_job_standard': total_job_standard, # Tổng định mức công việc (Tổng định mức giao)
             'standard_percent': standard_percent, # Tỷ lệ % giao định mức
         }
+
 
     def get_current_period_requests(self):
         request_ids = []
@@ -849,6 +897,19 @@ class KPIAssignTargetMonthMain(models.Model):
                 'kpi_id': data.get('kpi_id', False),
                 'report_period_id': data.get('report_period_id', False),
             })
+        # cập nhật dữ liệu kỳ KH, kỳ báo cáo bảng công việc
+        request_vals = {}
+        if data.get('kpi_id', False):
+            request_vals['kpi_id'] = data.get('kpi_id', False)
+        report_period_id = data.get('report_period_id', False)
+        if report_period_id:
+            report_period = self.env['kpi.masterdata.report.period'].browse(report_period_id)
+            if report_period.exists():
+                request_vals['report_period_id'] = report_period_id
+                request_vals['monthly_period_id'] = report_period.monthly_period_id.id
+                request_vals['yearly_period_id'] = report_period.monthly_period_id.yearly_period_id.id
+        if len(request_vals) > 0 and item.request_id:
+            item.request_id.write(request_vals)
         return item.id
 
     # Lấy bản ghi Bảng giao chỉ tiêu cá nhân hiệu lực mới nhất

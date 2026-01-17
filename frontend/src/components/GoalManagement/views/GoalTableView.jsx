@@ -10,6 +10,7 @@ import {
     Paper,
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
+import TaskResultDialog from './TaskResultDialog';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -44,8 +45,8 @@ const useStyles = makeStyles(() => ({
     headerCell: {
         fontFamily: 'Inter',
         background: '#F6F8FA',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         fontWeight: 600,
         fontSize: '14px',
         color: '#000000',
@@ -57,8 +58,8 @@ const useStyles = makeStyles(() => ({
     },
     cell: {
         fontFamily: 'Inter',
-        borderBottom: '1px solid #e3e3e3',
-        borderRight: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
+        borderRight: '1px solid #ccc',
         verticalAlign: 'top',
         padding: '12px',
         fontSize: '14px',
@@ -68,7 +69,7 @@ const useStyles = makeStyles(() => ({
     },
     goalBox: {
         background: '#F2F6FA',
-        border: '1px solid #e3e3e3',
+        border: '1px solid #ccc',
         borderRadius: 8,
         padding: '8px 10px',
         marginBottom: 6,
@@ -186,8 +187,8 @@ const useStyles = makeStyles(() => ({
     },
     monthCell: {
         background: '#fff',
-        borderRight: '1px solid #e3e3e3',
-        borderBottom: '1px solid #e3e3e3',
+        borderRight: '1px solid #ccc',
+        borderBottom: '1px solid #ccc',
     },
     monthCol: {
         width: 200,
@@ -195,7 +196,7 @@ const useStyles = makeStyles(() => ({
         maxWidth: 200,
     },
     monthBorderBottom: {
-        borderBottom: '1px solid #e3e3e3',
+        borderBottom: '1px solid #ccc',
     },
     leftHeaderSpacer: {
         background: '#fff',
@@ -263,10 +264,12 @@ const data = [
 ];
 
 export default function GoalTableView(props) {
-    const { objectiveData, listMissionFunction, targetMonthList } = props;
+    const { objectiveData, listMissionFunction, targetMonthList, extraInfo } = props;
     const classes = useStyles();
     const [showMonths, setShowMonths] = React.useState(true);
     const scrollContainerRef = React.useRef(null);
+    const [openPopup, setOpenPopup] = React.useState(false);
+    const [selectedExtraInfo, setSelectedExtraInfo] = React.useState([]);
     
     // Tạo danh sách tháng động từ targetMonthList
     const months = React.useMemo(() => {
@@ -367,8 +370,8 @@ export default function GoalTableView(props) {
                     title: yearObj.name, // Chỉ hiển thị tên (ví dụ: "sfsdfsd")
                     code: yearObj.code, // Mã riêng (ví dụ: "MT.30000002.2026.00.01")
                     tooltip: yearObj.code ? `${yearObj.name} - ${yearObj.code}` : yearObj.name, // Tooltip: "Tên - Mã"
-                    expect_result: yearObj.expect_result || '', // Kết quả cần đạt được
-                    ratio: yearObj.ratio || '', // Trọng số
+                    expect_result: yearObj.expect_result, // Kết quả cần đạt được
+                    ratio: yearObj.ratio, // Trọng số
                     months: monthsData
                 };
             });
@@ -515,6 +518,7 @@ export default function GoalTableView(props) {
     }, []);
 
     return (
+        <>
         <Paper className={classes.root}>
             <Box
                 ref={scrollContainerRef}
@@ -704,8 +708,8 @@ export default function GoalTableView(props) {
                                                     width: showMonths ? '180px' : '50%',
                                                     minWidth: showMonths ? '180px' : '50%',
                                                     maxWidth: showMonths ? '180px' : '50%',
-                                                    borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                    borderRight: '1px solid #e3e3e3',
+                                                    borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                    borderRight: '1px solid #ccc',
                                                     verticalAlign: 'top',
                                                     padding: '12px',
                                                     fontSize: '14px',
@@ -714,8 +718,9 @@ export default function GoalTableView(props) {
                                                     lineHeight: '150%',
                                                 }}
                                             >
+                                                <Box display="flex" flexDirection="column" style={{gap: '12px'}}>
                                                 <Box display="flex" alignItems="start" justifyContent="space-between" style={{gap: '8px'}}>
-                                                    <Typography 
+                                                    <Typography
                                                         variant="body2"
                                                         style={{
                                                             fontFamily: 'Inter',
@@ -742,6 +747,56 @@ export default function GoalTableView(props) {
                                                     >
                                                         {row.yearGoalCount || 0}
                                                     </Box>
+                                                    </Box>
+                                                    <Box display="flex" alignItems="center" justifyContent="space-between" style={{gap: '8px'}}>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 400,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            Trọng số
+                                                        </Typography>
+                                                        <Typography
+                                                            style={{
+                                                                fontFamily: 'Inter',
+                                                                fontWeight: 500,
+                                                                fontSize: '12px',
+                                                                lineHeight: '150%',
+                                                                color: '#000000',
+                                                            }}
+                                                        >
+                                                            {(() => {
+                                                                const extraInfoItem = (extraInfo || []).find(item => item.type_id === row.taskId);
+                                                                return extraInfoItem ? `${extraInfoItem.ratio}%` : '0%';
+                                                            })()}
+                                                        </Typography>
+                                                    </Box>
+                                                    {(() => {
+                                                        const filteredExtraInfo = (extraInfo || []).filter(item =>
+                                                            item.type_id === row.taskId && item.expect_result && item.expect_result.trim() !== ''
+                                                        );
+                                                    return filteredExtraInfo.length > 0 ? (
+                                                    <Typography
+                                                        onClick={() => {
+                                                            setSelectedExtraInfo(filteredExtraInfo);
+                                                            setOpenPopup(true);
+                                                        }}
+                                                        style={{
+                                                            cursor: 'pointer',
+                                                            fontWeight: 400,
+                                                            fontSize: '12px',
+                                                            lineHeight: '150%',
+                                                            color: '#005FAF',
+                                                        }}
+                                                    >
+                                                        Xem kết quả cần đạt được
+                                                    </Typography>
+                                                        ) : null;
+                                                    })()}
                                                 </Box>
                                             </TableCell>
                                         ) : null}
@@ -755,8 +810,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '200px' : 'auto',
                                                 minWidth: showMonths ? '200px' : 'auto',
                                                 maxWidth: showMonths ? '200px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -799,8 +854,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '200px' : 'auto',
                                                 minWidth: showMonths ? '200px' : 'auto',
                                                 maxWidth: showMonths ? '200px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -812,6 +867,7 @@ export default function GoalTableView(props) {
                                             {goal.expect_result ? (
                                                 <Typography
                                                     variant='body2'
+                                                    title={goal.expect_result}
                                                     style={{
                                                         fontFamily: 'Inter',
                                                         fontSize: '14px',
@@ -838,8 +894,8 @@ export default function GoalTableView(props) {
                                                 width: showMonths ? '100px' : 'auto',
                                                 minWidth: showMonths ? '100px' : 'auto',
                                                 maxWidth: showMonths ? '100px' : 'none',
-                                                borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                borderRight: '1px solid #e3e3e3',
+                                                borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                borderRight: '1px solid #ccc',
                                                 verticalAlign: 'top',
                                                 padding: '12px',
                                                 fontSize: '14px',
@@ -874,8 +930,8 @@ export default function GoalTableView(props) {
                                                     key={month.number}
                                                     className={`${classes.cell} ${classes.monthCell} ${shouldExpandTable ? '' : classes.monthCol}`}
                                                     style={{ 
-                                                        borderBottom: isLastRowOfCnnv ? '1px solid #e3e3e3' : '1px dashed #e3e3e3',
-                                                        borderRight: '1px dashed #e3e3e3',
+                                                        borderBottom: isLastRowOfCnnv ? '1px solid #ccc' : '1px dashed #ccc',
+                                                        borderRight: '1px dashed #ccc',
                                                         ...(shouldExpandTable ? { width: 'auto', minWidth: 'auto', maxWidth: 'none' } : {})
                                                     }}
                                                 >
@@ -920,6 +976,13 @@ export default function GoalTableView(props) {
                 </Table>
             </Box>
         </Paper>
+        
+        <TaskResultDialog
+            open={openPopup}
+            onClose={() => setOpenPopup(false)}
+            goals={selectedExtraInfo}
+        />
+        </>
     );
 }
 

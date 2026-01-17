@@ -321,6 +321,7 @@ export default function PopupCreateWorkReport(props) {
             maxWidth='xs'
             paddingTitle='20px'
             contentPadding='0px 20px 20px 20px'
+            actionsPadding='0px 24px 20px'
             secondaryButton={{
                 text: 'Đóng',
                 variant: 'outlined',
@@ -539,7 +540,8 @@ export default function PopupCreateWorkReport(props) {
                                 page,
                                 filter_conditions: {
                                     keyword: search ? search : '',
-                                    user_id: userInfo?.uid
+                                    user_id: userInfo?.uid,
+                                    from_kpi_report: true
                                 },
                             }),
                             errorMessage: 'Đã có lỗi khi lấy danh sách cá nhân',
