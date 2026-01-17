@@ -513,7 +513,7 @@ export default function PersonalReport() {
 
             // Kiểm tra nếu state = "sent" và user có trong approver_ids
             const userCanApprove = currentReportState === 'sent' && approverIds.includes(userInfo?.uid);
-            const userCanCancel = currentReportState === 'sent' && employeeId.includes(userInfo?.uid);
+            const userCanCancel = currentReportState === 'sent' && employeeId == userInfo?.uid;
             // const userCanApprove = currentReportState === 'sent';
             setCanApprove(userCanApprove);
             setCanCancel(userCanCancel);
@@ -1488,26 +1488,28 @@ export default function PersonalReport() {
                                 </>
                             )}
                             {location.state?.isFromDetail && canCancel && reportState !== 'draft' && (
-                                <>
-                                    <Box
-                                        className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleCancelReportWithConfirm}
-                                    >
-                                        Hủy
-                                    </Box>
-                                    <Box
-                                        className={`btn-deny ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleDenyWithConfirm}
-                                    >
-                                        {loading ? 'Đang xử lý...' : 'Từ chối'}
-                                    </Box>
-                                    <Box
-                                        className={`btn-approve ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleApproveWithConfirm}
-                                    >
-                                        {loading ? 'Đang duyệt...' : 'Duyệt'}
-                                    </Box>
-                                </>
+                                <Box
+                                    className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
+                                    onClick={loading ? null : handleCancelReportWithConfirm}
+                                >
+                                    Hủy
+                                </Box>
+                            )}
+                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
+                                <Box
+                                    className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                    onClick={loading ? null : handleDenyWithConfirm}
+                                >
+                                    {loading ? 'Đang xử lý...' : 'Từ chối'}
+                                </Box>
+                            )}
+                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
+                                <Box
+                                    className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                    onClick={loading ? null : handleApproveWithConfirm}
+                                >
+                                    {loading ? 'Đang duyệt...' : 'Duyệt'}
+                                </Box>
                             )}
                         </Box>
                     </>
