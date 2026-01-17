@@ -465,8 +465,6 @@ class KPIAssignTargetMonthMain(models.Model):
         for request in employee_requests:
             if request.child_ids: # không tính định mức công việc cha
                 continue
-            if request.id not in plan_request_ids and request.monthly_period_id != self.monthly_period_id:
-                continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
