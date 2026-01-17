@@ -405,6 +405,7 @@ class KPIAssignTargetMonthMain(models.Model):
         }
 
     def get_employee_work_detail(self, employee_id):
+        self.ensure_one()
         employee = self.env['hr.employee'].browse(employee_id)
         if not self.exists():
             raise ValidationError('Không tồn tại bản ghi Giao việc chi tiết!')
@@ -421,80 +422,54 @@ class KPIAssignTargetMonthMain(models.Model):
              ('working_hours_type', '=', employee.working_hours_type)], limit=1)
         if emp_workhours_standard_config:
             emp_workhours_standard = emp_workhours_standard_config.working_standard
-        plan_request_ids = []
-        for plan_request in self.kpi_plan_id.item_ids.request_id:
-            plan_request_ids.append(plan_request.id)
-            if plan_request.parent_id:
-                plan_request_ids.append(plan_request.parent_id.id)
-        domain = [('user_id', '=', employee.user_id.id), '|',
-                  ('id', 'in', plan_request_ids),
-                  ('parent_id', 'in', plan_request_ids)]
-        
-        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
-        # Những bản ghi này khi người tạo xem sẽ có state.code='draft'
-        domain = expression.AND([
-            domain,
-            ['|', ('status', '!=', 'started'),
-             '|', ('parent_id', '!=', False),
-             ('type', '!=', 'cms')]
-        ])
-        
-        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
-        domain = expression.AND([
-            domain,
-            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
-            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
-             ('flag_closed_change_status', '=', False)]
-        ])
-        
-        employee_requests = self.env['request.request'].search(domain)
+
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
              ('kpi_employee_id', '=', self.kpi_employee_id.id)], limit=1)
-        total_request = 0  # Tổng số công việc
 
         professional_work_standard = 0  # Chỉ tiêu định mức công việc chuyên môn => lấy từ bảng phân bổ chỉ tiêu cá nhân
         if assign_employee_item:
             professional_work_standard = assign_employee_item.job_standard
 
-        # Kiểm tra employee có user_id không
-        if not employee.user_id:
-            total_request = 0
-            total_job_standard = 0
-            total_actual_standard = 0
-        else:
-            # Đếm số công việc được GIAO cho nhân viên này trong "Giao việc chi tiết"
-            # Lấy từ bảng kpi.assign.target.month.item (self.item_ids)
-            # Áp dụng các bộ lọc giống get_request_list để đảm bảo nhất quán
-            assigned_items = self.item_ids.filtered(
-                lambda item: (
-                    # Kiểm tra request_id và user_id tồn tại
-                    item.request_id and 
-                    item.request_id.user_id and
-                    item.request_id.user_id.id == employee.user_id.id and
-                    # Loại bỏ DRAFT: status='started' AND no parent AND type='cms'
-                    not (item.request_id.status == 'started' and 
-                         not item.request_id.parent_id and 
-                         item.request_id.type == 'cms') and
-                    # Loại bỏ HỦY, TỪ CHỐI
-                    item.request_id.status not in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'] and
-                    # Loại bỏ KHÔNG DUYỆT
-                    (not item.request_id.flag_closed_change_status or 
-                     item.request_id.flag_closed_change_status != 'refuse_request_request')
-                )
-            )
-            total_request = len(assigned_items)
-            
-            # Tính định mức cho các công việc được giao
-            total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
-            total_actual_standard = 0  # Tổng định mức thực tế
-            for item in assigned_items:
-                request = item.request_id
-                request_performance_standard = request.get_performance_standard()
-                job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
-                total_job_standard += job_standard
-                total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
+        assigned_items = self.item_ids.filtered(
+            lambda x: x.request_id and x.request_id.user_id.id == employee.user_id.id)
+
+        total_request = 0
+        total_job_standard = 0
+        total_actual_standard = 0
+
+        processed_request_ids = []
+
+        for item in assigned_items:
+            request = item.request_id
+            if request.id in processed_request_ids:
+                continue
+
+            # Loại bỏ bản ghi Draft CMS: status='started' AND no parent AND type='cms'
+            if request.status == 'started' and not request.parent_id and request.type == 'cms':
+                continue
+
+            # Loại bỏ công việc Hủy, Từ chối, Không duyệt
+            if request.status in ['flag_cancel', 'cancelled', 'flag_reject', 'rejected']:
+                continue
+            if request.flag_closed_change_status == 'refuse_request_request':
+                continue
+
+            # Logic cũ: Không tính định mức cho công việc cha (có con) để tránh trùng lặp số liệu
+            if request.child_ids:
+                continue
+
+            # Nếu thỏa mãn mọi điều kiện -> Tiến hành tính toán
+            processed_request_ids.append(request.id)
+            total_request += 1
+
+            # Tính định mức
+            request_performance_standard = request.get_performance_standard()
+            job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
+
+            total_job_standard += job_standard
+            total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
