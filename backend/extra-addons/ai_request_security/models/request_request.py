@@ -27,6 +27,27 @@ cms_root_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'add_file_attachments': {
+                'key': 'add_file_attachments',
+                'label': 'Bổ sung File đính kèm',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            }
         },
         'doing': {
             'action_cancel': {
@@ -116,41 +137,9 @@ workflow_request = {
                     'request.active_to_noti'
                 ]
             },
-            'action_wait_done': {
-                'key': 'action_wait_done',
-                'label': 'Đồng ý',
-                'required': [
-                    'request._check_need_receive()',
-                    'self.env.user.id == request.user_id.id',
-                    'request.active_to_noti',
-                    'not request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
-            'action_done': {
-                'key': 'action_done',
-                'label': 'Phe duyet',
-                'required': [
-                    # 'request._check_need_receive()',
-                    # 'self.env.user.id == request.user_id.id',
-                    # 'request.active_to_noti',
-                    # 'not request._is_last_approval_request_in_workflow_request()'
 
-                    'request.active_to_noti',
-                    'self.env.user.id == request.user_id.id',
-                    'not request.check_create_bid_cms()',
-                    'not request.is_bid_forwarding',
-                    'not request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
-            'action_refuse': {
-                'key': 'action_refuse',
-                'label': 'Tu choi',
-                'required': [
-                    'self.env.user.id == request.user_id.id',
-                    'request.active_to_noti',
-                    'not request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
+
+
             'action_cancel': {
                 'key': 'action_cancel',
                 'label': 'Hủy',
@@ -163,6 +152,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
+                    'request.active_to_noti',
                     'not request.user_id or (self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
                 ]
             },
@@ -170,13 +160,14 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                    'request._is_create_uid() or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti)'
                 ]
             },
             'adjust_sla': {
                 'key': 'adjust_sla',
                 'label': 'Điều chỉnh SLA',
                 'required': [
+                    'request.active_to_noti',
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
                     'request._is_allow_adjust()'
                 ]
@@ -252,6 +243,14 @@ workflow_request = {
             }
         },
         'doing': {
+            'action_cancel': {
+                'key': 'action_cancel',
+                'label': 'Hủy',
+                'required': [
+                    'request._is_create_uid()',
+                    'request.check_cancellable()'
+                ]
+            },
             'action_execute_done': {
                 'key': 'action_execute_done',
                 'label': 'Thuc hien',
@@ -447,6 +446,14 @@ workflow_request = {
                 'label': 'Thêm công việc',
                 'required': [
                     'request._is_create_uid()'
+                ]
+            },
+            'adjust_sla': {
+                'key': 'adjust_sla',
+                'label': 'Điều chỉnh SLA',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
+                    'request._is_allow_adjust()'
                 ]
             },
             'invite_rating': {
