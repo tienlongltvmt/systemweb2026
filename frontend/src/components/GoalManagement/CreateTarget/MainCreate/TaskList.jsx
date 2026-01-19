@@ -463,6 +463,12 @@ const TaskList = ({
                         <Box 
                             className={`category-item ${activeParentItem === category.id ? 'active' : ''}`} 
                             onClick={() => toggleCategory(category.id)}
+                            style={{
+                                ...(shouldHighlight ? {
+                                    border: '2px solid #FFC107',
+                                    backgroundColor: '#FFF3CD'
+                                } : {})
+                            }}
                         >
                             <Box display='flex' alignItems='center' justifyContent='space-between' flex={1}>
                                 <Typography className='category-title'>
