@@ -87,7 +87,7 @@ export const columns = (
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
-            const isUpgradeDisabled = row.state === 'wait' || row.state === 'draft' ? true : false;
+            const isUpgradeDisabled = row.state === 'draft' ? true : false;
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>
                     <ButtonIcon
