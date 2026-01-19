@@ -1194,21 +1194,25 @@ function CreateBusiness(props) {
 
     // Thêm useEffect để gọi getDeadLine khi các state liên quan thay đổi
     useEffect(() => {
-        const shouldCallDeadline =
-            (listAttribute?.length > 0 && attrId.length >= listAttribute.length) ||
-            (listAttribute?.length === 0 && statusConfigGruation.isGetListAttribute);
-
-        if (shouldCallDeadline && assignDepartmentId && categoryId && typeId) {
-            getDeadLine({
-                urgency: urgency || '1',
-                assignDepartmentId,
-                attribute_ids: attrId,
-                attribute_value_ids: attrValueId,
-                date_created: currentDateCreate ? formatDateTimeToUTC(currentDateCreate) : false,
-                // Thêm number_of_artifacts nếu cần từ state khác
-            });
+        // Gọi API khi có đủ thông tin cơ bản: assignDepartmentId, categoryId, typeId
+        if (assignDepartmentId && categoryId && typeId) {
+            // Kiểm tra xem có cần chờ attributes không
+            const shouldWaitForAttributes = listAttribute?.length > 0 && attrId.length < listAttribute.length;
+            
+            // Chỉ gọi API khi:
+            // 1. Không có attributes (listAttribute.length === 0), HOẶC
+            // 2. Có attributes và đã chọn đủ attribute values
+            if (!shouldWaitForAttributes) {
+                getDeadLine({
+                    urgency: urgency || '1',
+                    assignDepartmentId,
+                    attribute_ids: attrId,
+                    attribute_value_ids: attrValueId,
+                    date_created: currentDateCreate ? formatDateTimeToUTC(currentDateCreate) : false,
+                });
+            }
         }
-    }, [assignDepartmentId, urgency, attrId, attrValueId, currentDateCreate, listAttribute, statusConfigGruation.isGetListAttribute, categoryId, typeId]);
+    }, [assignDepartmentId, urgency, attrId, attrValueId, currentDateCreate, listAttribute, categoryId, typeId]);
 
     return (
         <>
