@@ -33,6 +33,7 @@ import { useHistory } from 'react-router-dom';
 import moment from 'moment';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
+import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
 
 export default function ListWork(props) {
     const {
@@ -57,6 +58,7 @@ export default function ListWork(props) {
     const buttonContainerRef = useRef(null);
     const [searchText, setSearchText] = useState('');
     const [expandedItems, setExpandedItems] = useState({});
+    const [isAllExpanded, setIsAllExpanded] = useState(true); // Track trạng thái expand all
     const [openWarningDialog, setOpenWarningDialog] = useToggle(false);
     // Helper: Lấy tất cả IDs của items có children (đệ quy)
     const getAllItemIdsWithChildren = React.useCallback((items) => {
@@ -566,6 +568,40 @@ export default function ListWork(props) {
     };
 
     /**
+     * Mở tất cả các items có children
+     */
+    const expandAll = React.useCallback(() => {
+        if (!filteredWorkList || !Array.isArray(filteredWorkList)) return;
+        
+        // Lấy tất cả IDs của items có children
+        const allIds = getAllItemIdsWithChildren(filteredWorkList);
+        
+        if (Object.keys(allIds).length > 0) {
+            setExpandedItems(allIds);
+            setIsAllExpanded(true);
+        }
+    }, [filteredWorkList, getAllItemIdsWithChildren]);
+
+    /**
+     * Đóng tất cả các items
+     */
+    const collapseAll = React.useCallback(() => {
+        setExpandedItems({});
+        setIsAllExpanded(false);
+    }, []);
+
+    /**
+     * Toggle expand/collapse tất cả các cấp
+     */
+    const toggleExpandAll = () => {
+        if (isAllExpanded) {
+            collapseAll();
+        } else {
+            expandAll();
+        }
+    };
+
+    /**
      * Tạo tooltip text cho tên công việc
      * Format: Tên công việc - Mã công việc - Tên người thực hiện
      */
@@ -852,6 +888,7 @@ export default function ListWork(props) {
                         placeholder='Công việc'
                     />
 
+
                     <Box ref={buttonContainerRef} style={{ position: 'relative' }}>
                         <ButtonIconText
                             iconSvg={icons.iconPlusBlue}
@@ -957,6 +994,25 @@ export default function ListWork(props) {
                                 /> */}
                             </Box>
                         )}
+                    </Box>
+                    {/* Button Expand/Collapse All */}
+                    <Box
+                      onClick={toggleExpandAll}
+                      style={{
+                        cursor: 'pointer',
+                        padding: '6px',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0
+                      }}
+                      title={isAllExpanded ? 'Đóng tất cả' : 'Mở tất cả'}
+                    >
+                      {isAllExpanded ? (
+                        <MdUnfoldLess size={24} color='#005FAF' />
+                      ) : (
+                        <MdUnfoldMore size={24} color='#005FAF' />
+                      )}
                     </Box>
                 </Box>
 
