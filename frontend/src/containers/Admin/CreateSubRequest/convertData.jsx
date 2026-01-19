@@ -14,19 +14,35 @@ export const convertData = (data) => {
         service_id: _.get(data, 'service_id', false) ? ({
             id: _.get(data, 'service_id', false),
             value: _.get(data, 'service_id', false),
-            label:  _.get(data, 'service_name', ''),
+            label: _.get(data, 'service_code', false) && _.get(data, 'service_name', false)
+                ? `[${_.get(data, 'service_code', '')}] - ${_.get(data, 'service_name', '')}`
+                : _.get(data, 'service_name', ''),
+            data: {
+                code: _.get(data, 'service_code', ''),
+                id: _.get(data, 'service_id', false),
+                name: _.get(data, 'service_name', ''),
+            },
         }) : false, // nhom chuc nang
         type_id: _.get(data, 'type_id', false) ? ({
             id: _.get(data, 'type_id', false),
             value: _.get(data, 'type_id', false),
-            label:  _.get(data, 'type_name', ''),
+            label: _.get(data, 'type_code', false) && _.get(data, 'type_name', false)
+                ? `${_.get(data, 'type_code', '')} - ${_.get(data, 'type_name', '')}`
+                : _.get(data, 'type_name', ''),
+            data: {
+                code: _.get(data, 'type_code', ''),
+                id: _.get(data, 'type_id', false),
+                name: _.get(data, 'type_name', ''),
+            },
         }) : false, // chu de
         category_id:  _.get(data, 'category_id', false) ? ({
             id: _.get(data, 'category_id', false),
             value: _.get(data, 'category_id', false),
-            label:  _.get(data, 'category_name', ''),
+            label: _.get(data, 'category_code', false) && _.get(data, 'category_name', false)
+                ? `[${_.get(data, 'category_code', '')}] - ${_.get(data, 'category_name', '')}`
+                : _.get(data, 'category_name', ''),
             data: {
-                code: '',
+                code: _.get(data, 'category_code', ''),
                 id: _.get(data, 'category_id', false),
                 name:  _.get(data, 'category_name', ''),
             },
@@ -39,14 +55,26 @@ export const convertData = (data) => {
         s_user_id: _.get(data, 's_user_id', false) ? ({
             id: _.get(data, 's_user_id', false),
             value: _.get(data, 's_user_id', false),
-            label:  _.get(data, 's_user_name', ''),
+            label: _.get(data, 's_user_code', false) && _.get(data, 's_user_name', false)
+                ? `[${_.get(data, 's_user_code', '')}] - ${_.get(data, 's_user_name', '')}`
+                : _.get(data, 's_user_name', ''),
+            data: {
+                code: _.get(data, 's_user_code', ''),
+                name: _.get(data, 's_user_name', ''),
+            },
         }) : false,  // nguoi chu tri 
         date_assigned: '', // deadline
         deadline_date_parent: _.get(data, 'deadline_date', ''),
         partner_department_id: _.get(data, 'partner_department_id', false) ? ({
             id: _.get(data, 'partner_department_id', false),
             value: _.get(data, 'partner_department_id', false),
-            label:  _.get(data, 'partner_department_name', ''),
+            label: _.get(data, 'partner_department_code', false) && _.get(data, 'partner_department_name', false)
+                ? `[${_.get(data, 'partner_department_code', '')}] - ${_.get(data, 'partner_department_name', '')}`
+                : _.get(data, 'partner_department_name', ''),
+            data: {
+                code: _.get(data, 'partner_department_code', ''),
+                name: _.get(data, 'partner_department_name', ''),
+            },
         }) : false, // Phòng ban chủ trì
         project_id:  _.get(data, 'project_id', false) ? ({
             id: _.get(data, 'project_id', false),
@@ -56,24 +84,33 @@ export const convertData = (data) => {
         unit_code_id:  _.get(data, 'unit_code_id', false) ? ({
             id: _.get(data, 'unit_code_id', false),
             value: _.get(data, 'unit_code_id', false),
-            label:  _.get(data, 'unit_code_name', ''),
+            label: _.get(data, 'unit_code_code', false) && _.get(data, 'unit_code_name', false)
+                ? `[${_.get(data, 'unit_code_code', '')}] - ${_.get(data, 'unit_code_name', '')}`
+                : _.get(data, 'unit_code_name', ''),
+            data: {
+                code: _.get(data, 'unit_code_code', ''),
+                name: _.get(data, 'unit_code_name', ''),
+            },
         }) : false, // ma co so
         attributes:  !_.isEmpty(data?.list_attribute_id) 
         ? _.get(data, 'list_attribute_id', []).map((attr) => {
             const convertNewAttr = {
-                attribute_id: {id: attr.id, value: attr.id, label: attr.name },
+                attribute_id: {
+                    id: attr.id, 
+                    value: attr.id, 
+                    label: attr.code && attr.name ? `[${attr.code}] - ${attr.name}` : attr.name
+                },
                 attribute_value: _.isEmpty(attr?.attribute_value) 
                     ? [] 
                     : attr.attribute_value.map((attrValue) => {
                         const dataItem = {
                             attribute_value_id: attrValue.id,
-                            attribute_value: attrValue.name,
+                            attribute_value: attrValue.code && attrValue.name ? `[${attrValue.code}] - ${attrValue.name}` : attrValue.name,
                             attribute_id: attr.id,
                             select: attrValue.select
                         };
                         return dataItem;
                     })
-            // convertAttributeValue(attr.attribute_value, attr.id)
             };
             return convertNewAttr;
         }): [], // thuoc tinh
