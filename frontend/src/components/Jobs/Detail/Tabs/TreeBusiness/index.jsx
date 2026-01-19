@@ -103,6 +103,69 @@ const TreeBusiness = (props) => {
         setReload(true);
     };
 
+    // Hàm xây dựng cấu trúc tree từ workflow_step
+    const buildTreeFromWorkflowStep = (flatItems) => {
+        if (!Array.isArray(flatItems) || flatItems.length === 0) return [];
+
+        // Tìm các root nodes (workflow_step là số nguyên: "1", "2", "3", ...)
+        // workflow_step rỗng cũng được coi là root node
+        const rootNodes = flatItems.filter(item => {
+            const step = item.workflow_step || '';
+            // Root node: workflow_step là số nguyên hoặc rỗng
+            return step === '' || /^\d+$/.test(step);
+        });
+
+        // Hàm đệ quy để tìm children của một node
+        const findChildren = (parentStep) => {
+            return flatItems
+                .filter(item => {
+                    const step = item.workflow_step || '';
+                    
+                    // Nếu step rỗng, không thể là child của bất kỳ node nào
+                    if (!step) return false;
+                    
+                    // Nếu parentStep rỗng, children phải là số nguyên (root nodes khác)
+                    // Nhưng vì đã filter root nodes rồi, nên không có children cho root rỗng
+                    if (parentStep === '') {
+                        return false; // Node có workflow_step rỗng không có children
+                    }
+                    
+                    // Kiểm tra step có bắt đầu bằng parentStep + "." không
+                    // Ví dụ: "1.1" là con của "1", "1.1.1" là con của "1.1"
+                    const pattern = new RegExp(`^${parentStep.replace(/\./g, '\\.')}\\.`);
+                    return pattern.test(step);
+                })
+                .map(item => {
+                    const children = findChildren(item.workflow_step || '');
+                    return {
+                        ...item,
+                        children: children.length > 0 ? children : undefined
+                    };
+                });
+        };
+
+        // Xây dựng tree cho mỗi root node
+        return rootNodes
+            .sort((a, b) => {
+                const stepA = a.workflow_step || '';
+                const stepB = b.workflow_step || '';
+                // Sort root nodes: số nguyên nhỏ hơn trước, rỗng cuối cùng
+                if (stepA === '' && stepB !== '') return 1;
+                if (stepA !== '' && stepB === '') return -1;
+                if (stepA === '' && stepB === '') return 0;
+                return parseInt(stepA) - parseInt(stepB);
+            })
+            .map(root => {
+                const rootStep = root.workflow_step || '';
+                // Nếu root có workflow_step rỗng, không tìm children
+                const children = rootStep === '' ? [] : findChildren(rootStep);
+                return {
+                    ...root,
+                    children: children.length > 0 ? children : undefined
+                };
+            });
+    };
+
     useEffect(() => {
         let subTaskIds = [];
         if (children?.length > 0) {
@@ -274,108 +337,64 @@ const TreeBusiness = (props) => {
                                 >
                                     {Array.isArray(children) &&
                                         children?.length > 0 &&
-                                        children
-                                            .flatMap((item) => 
-                                                (item.subtask || []).map(subtask => ({
-                                                    ...subtask,
-                                                    department: item.department,
-                                                    number_of_artifacts: item.number_of_artifacts
-                                                }))
-                                            )
-                                            .sort((a, b) => (a.workflow_step || 0) - (b.workflow_step || 0))
-                                            .map((child, index) => {
+                                        (() => {
+                                            // Làm phẳng mảng và thêm thông tin từ parent
+                                            const flatItems = children
+                                                .flatMap((item) => 
+                                                    (item.subtask || []).map(subtask => ({
+                                                        ...subtask,
+                                                        department: item.department,
+                                                        number_of_artifacts: item.number_of_artifacts,
+                                                        key: subtask.id?.toString() || subtask.name
+                                                    }))
+                                                );
+
+                                            // Xây dựng cấu trúc tree từ workflow_step
+                                            const treeItems = buildTreeFromWorkflowStep(flatItems);
+
+                                            // Hàm render đệ quy
+                                            const renderTreeItem = (item, level = 0) => {
+                                                const hasChildren = item.children && item.children.length > 0;
+                                                
                                                 return (
-                                                    <Box className={`style-trees ${classes.styleTrees}`} key={child.key}>
-                                                        <CollapseDetail defaultShow={true}
-                                                                        title={`Bước ${child?.workflow_step || index+1}`}>
+                                                    <Box className={`style-trees ${classes.styleTrees}`} key={item.key || item.id}>
+                                                        <CollapseDetail 
+                                                            defaultShow={true}
+                                                            title={item?.department?.name}
+                                                        >
                                                             <StyledTreeItem
-                                                                nodeId={child.key}
-                                                                key={child.key}
+                                                                nodeId={item.key || item.id?.toString()}
+                                                                key={item.key || item.id}
                                                                 content={
-                                                                    <>
-                                                                        <ItemTreeBusiness
-                                                                            item={child}
-                                                                            changePageSubTask={
-                                                                                changePageSubTask
-                                                                            }
-                                                                            showListUser={
-                                                                                showListUser
-                                                                            }
-                                                                            handleLoadMore={
-                                                                                handleLoadMore
-                                                                            }
-                                                                            ids={ids}
-                                                                            onClickShowListFile={
-                                                                                onClickShowListFile
-                                                                            }
-                                                                            handleSelectedFileExport={
-                                                                                handleSelectedFileExport
-                                                                            }
-                                                                            handleShowPopupAction={
-                                                                                handleShowPopupAction
-                                                                            }
-                                                                            loadingDetail={
-                                                                                loadingSubTaskDetail
-                                                                            }
-                                                                            checkedType={
-                                                                                checkedType
-                                                                            }
-                                                                            dataSource={dataSource}
-                                                                        />
-                                                                    </>
+                                                                    <ItemTreeBusiness
+                                                                        item={item}
+                                                                        changePageSubTask={changePageSubTask}
+                                                                        showListUser={showListUser}
+                                                                        handleLoadMore={handleLoadMore}
+                                                                        ids={ids}
+                                                                        onClickShowListFile={onClickShowListFile}
+                                                                        handleSelectedFileExport={handleSelectedFileExport}
+                                                                        handleShowPopupAction={handleShowPopupAction}
+                                                                        loadingDetail={loadingSubTaskDetail}
+                                                                        checkedType={checkedType}
+                                                                        dataSource={dataSource}
+                                                                    />
                                                                 }
                                                             >
-                                                                {child?.children &&
-                                                                    child?.children.length > 0 &&
-                                                                    child?.children.map(
-                                                                        (item) => {
-                                                                            return (
-                                                                                <StyledTreeItem
-                                                                                    nodeId={
-                                                                                        item.id
-                                                                                    }
-                                                                                    key={
-                                                                                        item.id
-                                                                                    }
-                                                                                    content={
-                                                                                        <ItemTreeBusiness
-                                                                                            item={{
-                                                                                                ...item,
-                                                                                                number_of_artifacts: child.number_of_artifacts
-                                                                                            }}
-                                                                                            changePageSubTask={
-                                                                                                changePageSubTask
-                                                                                            }
-                                                                                            showListUser={
-                                                                                                showListUser
-                                                                                            }
-                                                                                            handleLoadMore={
-                                                                                                handleLoadMore
-                                                                                            }
-                                                                                            ids={
-                                                                                                ids
-                                                                                            }
-                                                                                            checkedType={
-                                                                                                checkedType
-                                                                                            }
-                                                                                            onClickShowListFile={
-                                                                                                onClickShowListFile
-                                                                                            }
-                                                                                            handleShowPopupAction={
-                                                                                                handleShowPopupAction
-                                                                                            }
-                                                                                            dataSource={dataSource}
-                                                                                        />
-                                                                                    }
-                                                                                />
-                                                                            );
-                                                                        }
-                                                                    )}
+                                                                {hasChildren && item.children.map((child) => 
+                                                                    renderTreeItem({
+                                                                        ...child,
+                                                                        number_of_artifacts: item.number_of_artifacts
+                                                                    }, level + 1)
+                                                                )}
                                                             </StyledTreeItem>
                                                         </CollapseDetail>
                                                     </Box>
                                                 );
-                                            })}
+                                            };
+
+                                            return treeItems.map((item) => renderTreeItem(item));
+                                        })()}
                                 </TreeView>
                             ) : (
                                 <div className={classes.styleNoTree}>
