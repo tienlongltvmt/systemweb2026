@@ -748,6 +748,21 @@ export default function WorkReportList() {
                                 confirmMessage: `Đã tồn tại bản báo cáo ${reportTypeText} trước đó bị từ chối, bạn có muốn tạo phiên bản mới không?`
                             });
                             setOpenConfirmEditModal(true);
+                        } else if (reportState === 'sent' || reportState === 'approve') {
+                            // Tạo message với thông tin nhân viên hoặc đơn vị
+                            let message = '';
+                            if (currentVersionData?.report_type === 'employee' || currentVersionData?.report_type === 'personal') {
+                                const employeeCode = currentVersionData?.employee_id?.code || '';
+                                const employeeName = currentVersionData?.employee_id?.name || '';
+                                const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
+                                message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
+                            } else if (currentVersionData?.report_type === 'department') {
+                                const departmentCode = currentVersionData?.department_id?.code || '';
+                                const departmentName = currentVersionData?.department_id?.name || '';
+                                const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
+                                message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
+                            }
+                            toastFail(message);
                         } else {
                             toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                         }
