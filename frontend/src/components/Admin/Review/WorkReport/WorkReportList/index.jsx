@@ -613,19 +613,23 @@ export default function WorkReportList() {
                                 const completedEmploy = reportsSummary
                                     .filter(item => item.report_id > 0)
                                     .map(item => {
+                                        const statusInfo = showPlanStatus(item.report_state);
+                                        const statusValue = statusInfo?.value || item.report_state;
+                                        const statusLabel = statusInfo?.label || '';
+
                                         if (item.employee_id) {
                                             return {
                                                 name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
                                                 id: item.employee_id,
-                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                                status: statusValue,
+                                                statusLabel: statusLabel
                                             };
                                         } else if (item.department_id) {
                                             return {
                                                 name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
                                                 id: item.department_id,
-                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                                status: statusValue,
+                                                statusLabel: statusLabel
                                             };
                                         }
                                         return null;
