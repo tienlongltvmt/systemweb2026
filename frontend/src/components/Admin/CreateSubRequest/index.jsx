@@ -567,6 +567,8 @@ const CreateSubRequestComponent = (props) => {
                     label: dataClone.user_name
                 } : false
             };
+
+            console.log('transformedData', transformedData);
             
             reset(transformedData);
             
@@ -635,15 +637,33 @@ const CreateSubRequestComponent = (props) => {
             
             // Cập nhật nếu được gọi từ handleChangeAttribute HOẶC giá trị hiện tại không có trong list mới
             if (shouldUpdateDepartment || !existsInNewList) {
-                setValue('assign_department_id', listConvertAssignDepartment[0]);
-                setValue('user_id', {
-                    id: dataUserAssign?.id,
-                    value: dataUserAssign?.id,
-                    label: dataUserAssign?.name,
-                });
-                handleChangeAssignDepartment(listConvertAssignDepartment[0]);
+                // Ưu tiên lấy từ listAssignDepartment (response API get_assign_department_info)
+                const deptToSet = listAssignDepartment?.assign_department?.id 
+                    ? {
+                        id: listAssignDepartment.assign_department.id,
+                        value: listAssignDepartment.assign_department.id,
+                        label: listAssignDepartment.assign_department.name
+                    }
+                    : listConvertAssignDepartment[0];
+                
+                const userToSet = listAssignDepartment?.user_id?.id
+                    ? {
+                        id: listAssignDepartment.user_id.id,
+                        value: listAssignDepartment.user_id.id,
+                        label: listAssignDepartment.user_id.name
+                    }
+                    : (dataUserAssign?.id ? {
+                        id: dataUserAssign.id,
+                        value: dataUserAssign.id,
+                        label: dataUserAssign.name
+                    } : null);
+                setValue('assign_department_id', deptToSet);
+                if (userToSet) {
+                    setValue('user_id', userToSet);
+                    clearErrors('user_id');
+                }
+                handleChangeAssignDepartment(deptToSet);
                 clearErrors('assign_department_id');
-                clearErrors('user_id');
                 
                 // Reset flag sau khi cập nhật
                 if (shouldUpdateDepartment && setShouldUpdateDepartment) {
@@ -1279,6 +1299,7 @@ const CreateSubRequestComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
+                                {console.log('getValues:', getValues(), getValues()?.assign_department_id)}
                                 <Box className={classes.boxFirst}>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
@@ -1303,6 +1324,7 @@ const CreateSubRequestComponent = (props) => {
                                             />
                                         </Grid>
                                         <Grid item xs={12} md={4}>
+                                            {console.log('watch user_id:', getValues()?.user_id, watch('user_id'))}
                                             <SelectUserAssignment
                                                 id='user_id'
                                                 className={classes.serviceId}
