@@ -807,12 +807,9 @@ export default function DepartmentReport() {
         let departmentName = '';
         if (location.state?.isFromCreateNewPeriod) {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
-            const reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description ||
-                sourceData?.report_period ||'';
-            const monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description ||
-                sourceData?.monthly_period ||'';
-            const yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description ||
-                sourceData?.yearly_period ||'';
+            const reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            const monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            const yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
             departmentName = `${sourceData?.department_name || ''} ${reportPeriodDesc}-${monthlyPeriodDesc}/${yearlyPeriodDesc}`;
         } else {
             const form = reportData?.formData;
@@ -1281,12 +1278,9 @@ export default function DepartmentReport() {
         if (location.state?.isFromCreateNewPeriod) {
             const sourceData = location.state?.sourceRowData || location.state?.reportData?.sourceRowData;
             departmentName = sourceData?.department_name || '';
-            reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description ||
-                sourceData?.report_period ||'';
-            monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description ||
-                sourceData?.monthly_period ||'';
-            yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description ||
-                sourceData?.yearly_period ||'';
+            reportPeriodDesc = sourceData?.report_period_id?.description || sourceData?.report_period_description || '';
+            monthlyPeriodDesc = sourceData?.monthly_period_id?.description || sourceData?.monthly_period_description || '';
+            yearlyPeriodDesc = sourceData?.yearly_period_id?.description || sourceData?.yearly_period_description || '';
         } else {
             const detail = reportData?.detailData;
             const form = reportData?.formData;
