@@ -11,6 +11,7 @@ import PrioritizedComponent from '@commons/PrioritzedComponent';
 import StateComponent from '../StateComponent';
 import { colors } from '@constants/colors';
 import Button from '@newCommon/Button';
+import { getDeadlineStatus } from '@commons/utils';
 
 const HeaderDetail = (props) => {
   const {
@@ -26,6 +27,7 @@ const HeaderDetail = (props) => {
     setTypeDialog,
     setVisibleDialog,
   } = props;
+  const deadlineText = getDeadlineStatus(dataSource?.deadline_date, false);
   const typeWorkEnum = {
     task: 'Mã công việc',
     cms: 'Mã tờ trình',
@@ -104,6 +106,11 @@ const HeaderDetail = (props) => {
                 }}
                 >
                 <p style={styleCustom.nameRequest}>
+                    {deadlineText && (
+                        <span style={{ color: '#EE0000' }}>
+                          {deadlineText}
+                        </span>
+                    )}
                     {dataSource && dataSource?.name_request ? `${dataSource.name_request} ` : ''}
                 </p>
                 {dataSource && <PrioritizedComponent {...dataSource} />}
@@ -118,6 +125,7 @@ const HeaderDetail = (props) => {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    marginRight: '24px'
                     }}>
                     <p style={{
                         fontSize: 14,
