@@ -205,7 +205,8 @@ workflow_request = {
                     'request.root_request_id.type == "cms"',
                     'request.root_request_id.flag_closed_change_status != "approved_request_request"',
                     'request.active_to_noti',
-                    'request._is_last_approval_request_in_workflow_request()'
+                    'request._is_last_approval_request_in_workflow_request()',
+                    'False'  # Ẩn ở state start
                 ]
             },
             'action_refuse_request_request': {
@@ -216,7 +217,8 @@ workflow_request = {
                     'request.root_request_id.type == "cms"',
                     'request.root_request_id.flag_closed_change_status != "refuse_request_request"',
                     'request.active_to_noti',
-                    'request._is_last_approval_request_in_workflow_request()'
+                    'request._is_last_approval_request_in_workflow_request()',
+                    'False'  # Ẩn ở state start
                 ]
             },
             'action_save_request_request': {
@@ -227,7 +229,8 @@ workflow_request = {
                     'request.root_request_id.type == "cms"',
                     'request.root_request_id.flag_closed_change_status != "save_request_request"',
                     'request.active_to_noti',
-                    'request._is_last_approval_request_in_workflow_request()'
+                    'request._is_last_approval_request_in_workflow_request()',
+                    'False'  # Ẩn ở state start
                 ]
             },
             'action_refuse_after_approved_request_request': {
@@ -238,7 +241,8 @@ workflow_request = {
                     'request.root_request_id.type == "cms"',
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
-                    'request._is_last_approval_request_in_workflow_request()'
+                    'request._is_last_approval_request_in_workflow_request()',
+                    'False'  # Ẩn ở state start
                 ]
             }
         },
@@ -248,7 +252,8 @@ workflow_request = {
                 'label': 'Hủy',
                 'required': [
                     'request._is_create_uid()',
-                    'request.check_cancellable()'
+                    'request.check_cancellable()',
+                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
                 ]
             },
             'action_execute_done': {
@@ -267,14 +272,16 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.active_to_noti',
-                    'not request._is_last_approval_request_in_workflow_request()'
+                    'not request._is_last_approval_request_in_workflow_request()',
+                    'request.root_request_id.type != "cms"'
                 ]
             },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
                 'required': [
-                    'request._is_create_uid()'
+                    'request._is_create_uid()',
+                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
                 ]
             },
             'action_done': {
@@ -284,7 +291,8 @@ workflow_request = {
                     'self.env.user.id == request.user_id.id',
                     'not request.check_create_bid_cms()',
                     'not request.is_bid_forwarding',
-                    'request._is_last_approval_request_in_workflow_request()'
+                    'request._is_last_approval_request_in_workflow_request()',
+                    'request.root_request_id.type != "cms"'
                 ]
             },
             'action_create_bid_cms': {
@@ -340,7 +348,9 @@ workflow_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
-                'required': []
+                'required': [
+                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
+                ]
             },
             'action_un_private': {
                 'key': 'action_un_private',
@@ -348,7 +358,8 @@ workflow_request = {
                 'required': [
                     'request.is_private',
                     'request.user_id.id == self.env.user.id',
-                    'request.parent_id.is_private_workflow'
+                    'request.parent_id.is_private_workflow',
+                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
                 ]
             },
             'action_make_private': {
@@ -357,7 +368,8 @@ workflow_request = {
                 'required': [
                     'not request.is_private',
                     'request.user_id.id == self.env.user.id',
-                    'request.parent_id.is_private_workflow'
+                    'request.parent_id.is_private_workflow',
+                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
                 ]
             },
             'action_approved_request_request': {
@@ -404,6 +416,7 @@ workflow_request = {
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
             }
+            }
         },
         'waiting_done': {
             'confirm_done': {
@@ -425,6 +438,13 @@ workflow_request = {
                 'label': 'Thêm công việc',
                 'required': [
                     'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
+            },
+            'personal_reviews': {
+                'key': 'personal_reviews',
+                'label': 'Đánh giá cá nhân',
+                'required': [
+                    'request.is_rating_personal()'
                 ]
             }
         },
@@ -492,7 +512,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status != "approved_request_request"',
+                    'request.root_request_id.flag_closed_change_status == "refuse_request_request"',  # STT 5: Không duyệt -> Hiển thị Duyệt
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -503,7 +523,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status != "refuse_request_request"',
+                    'request.root_request_id.flag_closed_change_status == "approved_request_request"',  # STT 7: Duyệt -> Hiển thị Từ chối
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -514,7 +534,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status != "save_request_request"',
+                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # Hiển thị cả 2 trạng thái
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -525,7 +545,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
+                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # Hiển thị cả 2 trạng thái
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -576,7 +596,6 @@ workflow_request = {
             }
         }
     },
-}
 
 non_workflow_request = {
     'filters': "not request.wkf_request and request.type != 'cms' and not request.child_ids.ids",
