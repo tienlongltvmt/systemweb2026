@@ -1540,7 +1540,7 @@ class RequestRequest(models.Model):
             'request_active': request_active,
             'is_private': rec.is_private,
             'is_priority': is_priority,
-            'workflow_step': rec.tag_id.step or '',
+            'workflow_step': rec._get_full_workflow_step(),
             'assign_department': {
                 'id': rec.assign_department.id or 0,
                 'name': rec.assign_department.name or '',
@@ -2445,6 +2445,44 @@ class RequestRequest(models.Model):
             return True
 
         return False
+
+    @ormcache('self.id')
+    def _get_full_workflow_step(self):
+        """
+        Calculate full workflow step path by recursively traversing parent chain
+        
+        Examples:
+        - Root workflow task (no parent): "1"
+        - First level child: "1.2"
+        - Second level child: "1.2.3"
+        - Additional request (no tag_id): ""
+        
+        @return: str - Full workflow step path (e.g., "1.2.3")
+        """
+        self.ensure_one()
+        
+        # Case 1: No tag_id → additional request (manual task)
+        if not self.tag_id:
+            return ''
+        
+        current_step = self.tag_id.step or '1'
+        
+        # Case 2: No parent → root level workflow task
+        if not self.parent_id:
+            return current_step
+        
+        # Case 3: Parent is not a workflow request → this is first level
+        if not self.parent_id.wkf_request:
+            return current_step
+        
+        # Case 4: Recursive - get parent's full step and append current step
+        parent_full_step = self.parent_id._get_full_workflow_step()
+        
+        # If parent has a workflow step, concatenate with dot notation
+        if parent_full_step:
+            return f"{parent_full_step}.{current_step}"
+        else:
+            return current_step
 
     def get_children_info_for_list(self, limit_recs=False, check_additional_request=False):
         self.ensure_one()
