@@ -116,6 +116,16 @@ workflow_request = {
                     'request.active_to_noti'
                 ]
             },
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Đồng ý',
+                'required': [
+                    'request._check_need_receive()',
+                    'self.env.user.id == request.user_id.id',
+                    'request.active_to_noti',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
             'action_done': {
                 'key': 'action_done',
                 'label': 'Phe duyet',
@@ -141,6 +151,14 @@ workflow_request = {
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
+            'action_cancel': {
+                'key': 'action_cancel',
+                'label': 'Hủy',
+                'required': [
+                    'request._is_create_uid()',
+                    'request.check_cancellable()'
+                ]
+            },
             'action_reassign': {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
@@ -151,7 +169,9 @@ workflow_request = {
             'add_request': {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
-                'required': []
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
             },
             'adjust_sla': {
                 'key': 'adjust_sla',
@@ -242,6 +262,22 @@ workflow_request = {
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Đồng ý',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'request.active_to_noti',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'add_file_attachments': {
+                'key': 'add_file_attachments',
+                'label': 'Bổ sung File đính kèm',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
             'action_done': {
                 'key': 'action_done',
                 'label': 'Phe Duyet',
@@ -282,7 +318,9 @@ workflow_request = {
             'add_request': {
                 'key': 'add_request',
                 'label': 'Them cong viec',
-                'required': []
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
             },
             'action_reassign': {
                 'key': 'action_reassign',
@@ -365,6 +403,29 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
+                ]
+            }
+        },
+        'waiting_done': {
+            'confirm_done': {
+                'key': 'confirm_done',
+                'label': 'Xác nhận hoàn thành',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'reject_done': {
+                'key': 'reject_done',
+                'label': 'Từ chối xác nhận',
+                'required': [
+                    'request._is_create_uid()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
                 ]
             }
         },
@@ -460,6 +521,50 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
+                ]
+            }
+        },
+        'refuse_done': {
+            'action_wait_done': {
+                'key': 'action_wait_done',
+                'label': 'Đồng ý',
+                'required': [
+                    'self.env.user.id == request.user_id.id'
+                ]
+            },
+            'action_reject': {
+                'key': 'action_reject',
+                'label': 'Không đồng ý',
+                'required': [
+                    'self.env.user.id == request.user_id.id',
+                    'not request._is_last_approval_request_in_workflow_request()'
+                ]
+            },
+            'add_request': {
+                'key': 'add_request',
+                'label': 'Thêm công việc',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
+            },
+            'update_progress': {
+                'key': 'update_progress',
+                'label': 'Cập nhật tiến độ',
+                'required': []
+            },
+            'action_reassign': {
+                'key': 'action_reassign',
+                'label': 'Phân công lại',
+                'required': [
+                    '(self.env.user.id == request.user_id.id or request._is_create_uid() or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                ]
+            },
+            'adjust_sla': {
+                'key': 'adjust_sla',
+                'label': 'Điều chỉnh SLA',
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
+                    'request._is_allow_adjust()'
                 ]
             }
         }
@@ -995,7 +1100,9 @@ task_or_service_desk_root_request = {
             'add_request': {
                 'key': 'add_request',
                 'label': 'Them cong viec',
-                'required': []
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
             },
             'adjust_sla': {
                 'key': 'adjust_sla',
@@ -1009,7 +1116,7 @@ task_or_service_desk_root_request = {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
                 'required': [
-                    'request._is_create_uid()'
+                    'request._is_create_uid() or request._is_assign_user()'
                 ]
             }
         },
@@ -1031,7 +1138,9 @@ task_or_service_desk_root_request = {
             'add_request': {
                 'key': 'add_request',
                 'label': 'Them cong viec',
-                'required': []
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
             }
         },
         'closed': {
@@ -1376,16 +1485,16 @@ class RequestRequest(models.Model):
                 continue
 
             # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
-            if button_key == 'action_wait_done' and self.status not in ('started','doing', 'refuse_done'):
+            if button_key == 'action_wait_done' and self.status not in ('started', 'doing', 'refuse_done'):
                 continue
 
             # CHỈ hiển thị ở trạng thái Đang thực hiện
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
-                'action_approved_request_request', # Duyệt tờ trình
+                'action_approved_request_request',  # Duyệt tờ trình
                 'action_refuse',  # Từ chối
             )
-            
+
             if button_key in only_doing and self.status != 'doing':
                 continue
 
