@@ -568,7 +568,6 @@ const CreateSubRequestComponent = (props) => {
                 } : false
             };
 
-            console.log('transformedData', transformedData);
             
             reset(transformedData);
             
@@ -1299,7 +1298,6 @@ const CreateSubRequestComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
-                                {console.log('getValues:', getValues(), getValues()?.assign_department_id)}
                                 <Box className={classes.boxFirst}>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
@@ -1324,7 +1322,6 @@ const CreateSubRequestComponent = (props) => {
                                             />
                                         </Grid>
                                         <Grid item xs={12} md={4}>
-                                            {console.log('watch user_id:', getValues()?.user_id, watch('user_id'))}
                                             <SelectUserAssignment
                                                 id='user_id'
                                                 className={classes.serviceId}
