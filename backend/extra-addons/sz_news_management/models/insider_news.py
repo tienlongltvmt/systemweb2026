@@ -17,6 +17,7 @@ from odoo.exceptions import ValidationError
 from odoo.tools.misc import get_lang
 from odoo.tools.mimetypes import guess_mimetype
 import time
+from odoo import tools
 
 _logger = logging.getLogger(__name__)
 
@@ -1839,7 +1840,9 @@ class InsiderNews(models.Model):
         if record.status != 'public' and record.create_uid.id != self.env.user.id:
             return []
         for mess in record.message_ids:
-            body = re.sub(text, '', mess.body)
+            # body = re.sub(text, '', mess.body)
+            body = tools.html2plaintext(mess.body or '')
+            body = body.strip()
 
             if not body and not mess.attachment_ids.ids:
                 tracking_fields = mess.sudo().tracking_value_ids
