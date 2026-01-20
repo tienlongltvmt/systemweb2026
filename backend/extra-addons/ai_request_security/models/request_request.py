@@ -310,7 +310,7 @@ workflow_request = {
             },
             'action_reject_approve': {
                 'key': 'action_reject_approve',
-                'label': 'Không đồng ý',
+                'label': 'Tu choi',
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.parent_stage_id.approved',
