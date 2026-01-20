@@ -138,8 +138,6 @@ workflow_request = {
                 ]
             },
 
-
-
             'action_cancel': {
                 'key': 'action_cancel',
                 'label': 'Hủy',
@@ -206,7 +204,7 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()',
-                    'False'  # Ẩn ở state start
+                    'False'  # Ẩn ở state start (STT 2)
                 ]
             },
             'action_refuse_request_request': {
@@ -218,7 +216,7 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()',
-                    'False'  # Ẩn ở state start
+                    'False'  # Ẩn ở state start (STT 2)
                 ]
             },
             'action_save_request_request': {
@@ -230,7 +228,7 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "save_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()',
-                    'False'  # Ẩn ở state start
+                    'False'  # Ẩn ở state start (STT 2)
                 ]
             },
             'action_refuse_after_approved_request_request': {
@@ -242,7 +240,7 @@ workflow_request = {
                     'request.root_request_id.flag_closed_change_status != "refuse_after_approved_request_request"',
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()',
-                    'False'  # Ẩn ở state start
+                    'False'  # Ẩn ở state start (STT 2)
                 ]
             }
         },
@@ -252,8 +250,7 @@ workflow_request = {
                 'label': 'Hủy',
                 'required': [
                     'request._is_create_uid()',
-                    'request.check_cancellable()',
-                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
+                    'request.check_cancellable()'
                 ]
             },
             'action_execute_done': {
@@ -272,16 +269,14 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.active_to_noti',
-                    'not request._is_last_approval_request_in_workflow_request()',
-                    'request.root_request_id.type != "cms"'
+                    'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
                 'required': [
-                    'request._is_create_uid()',
-                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
+                    'request._is_create_uid()'
                 ]
             },
             'action_done': {
@@ -291,8 +286,7 @@ workflow_request = {
                     'self.env.user.id == request.user_id.id',
                     'not request.check_create_bid_cms()',
                     'not request.is_bid_forwarding',
-                    'request._is_last_approval_request_in_workflow_request()',
-                    'request.root_request_id.type != "cms"'
+                    'request._is_last_approval_request_in_workflow_request()'
                 ]
             },
             'action_create_bid_cms': {
@@ -348,9 +342,7 @@ workflow_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
-                'required': [
-                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
-                ]
+                'required': []
             },
             'action_un_private': {
                 'key': 'action_un_private',
@@ -358,8 +350,7 @@ workflow_request = {
                 'required': [
                     'request.is_private',
                     'request.user_id.id == self.env.user.id',
-                    'request.parent_id.is_private_workflow',
-                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
+                    'request.parent_id.is_private_workflow'
                 ]
             },
             'action_make_private': {
@@ -368,8 +359,7 @@ workflow_request = {
                 'required': [
                     'not request.is_private',
                     'request.user_id.id == self.env.user.id',
-                    'request.parent_id.is_private_workflow',
-                    'not (request._is_last_approval_request_in_workflow_request() and request.root_request_id.type == "cms")'
+                    'request.parent_id.is_private_workflow'
                 ]
             },
             'action_approved_request_request': {
@@ -415,7 +405,6 @@ workflow_request = {
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
-            }
             }
         },
         'waiting_done': {
@@ -512,7 +501,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status == "refuse_request_request"',  # STT 5: Không duyệt -> Hiển thị Duyệt
+                    'request.root_request_id.flag_closed_change_status == "refuse_request_request"',  # STT 5: Không duyệt -> Hiển Duyệt
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -523,7 +512,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status == "approved_request_request"',  # STT 7: Duyệt -> Hiển thị Từ chối
+                    'request.root_request_id.flag_closed_change_status == "approved_request_request"',  # STT 7: Duyệt -> Hiển Từ chối
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -534,7 +523,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # Hiển thị cả 2 trạng thái
+                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # STT 5 & 7: Hiển cả 2
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -545,7 +534,7 @@ workflow_request = {
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.root_request_id.type == "cms"',
-                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # Hiển thị cả 2 trạng thái
+                    'request.root_request_id.flag_closed_change_status in ["refuse_request_request", "approved_request_request"]',  # STT 5 & 7: Hiển cả 2
                     'request.active_to_noti',
                     'request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -596,6 +585,7 @@ workflow_request = {
             }
         }
     },
+}
 
 non_workflow_request = {
     'filters': "not request.wkf_request and request.type != 'cms' and not request.child_ids.ids",
@@ -1496,11 +1486,119 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # Button Tiến độ công việc hiện tại CHỈ hiển thị ở các trạng thái Đang thực hiện/Thực hiện lại
+            # ===== HARDCODE STATE LOGIC CHO TẤT CẢ BUTTONS =====
+
+            # Button Cập nhật tiến độ
             if button_key == 'update_progress':
+                # ẨN hoàn toàn ở start
+                if self.status == 'start':
+                    continue
+                # HIỆN ở: doing, waiting_done, closed, refuse_done, rejected, cancelled
+                # (role check ở required, auto-update logic ở method)
+                if self.status not in ('doing', 'waiting_done', 'closed', 'refuse_done', 'rejected', 'cancelled'):
+                    continue
+
+            # Button Đồng ý (action_wait_done)
+            if button_key == 'action_wait_done':
+                # HIỆN ở: start, doing, refuse_done
+                if self.status not in ('start', 'doing', 'refuse_done'):
+                    continue
+
+            # Button Không đồng ý / Trả lại (action_reject)
+            if button_key == 'action_reject':
+                # HIỆN ở: doing, refuse_done
                 if self.status not in ('doing', 'refuse_done'):
                     continue
-            # Nếu là công việc cuối cùng  => không có button "Gửi kqua"
+
+            # Button Tiếp nhận (start_request_receipt)
+            if button_key == 'start_request_receipt':
+                # HIỆN ở: start
+                if self.status != 'start':
+                    continue
+
+            # Button Từ chối (action_refuse)
+            if button_key == 'action_refuse':
+                # HIỆN ở: start, doing
+                if self.status not in ('start', 'doing'):
+                    continue
+
+            # Button Xác nhận hoàn thành (confirm_done)
+            if button_key == 'confirm_done':
+                # HIỆN ở: waiting_done
+                if self.status != 'waiting_done':
+                    continue
+
+            # Button Từ chối xác nhận (reject_done)
+            if button_key == 'reject_done':
+                # HIỆN ở: waiting_done
+                if self.status != 'waiting_done':
+                    continue
+
+            # Button Hủy (action_cancel)
+            if button_key == 'action_cancel':
+                # HIỆN ở: start, doing
+                if self.status not in ('start', 'doing'):
+                    continue
+
+            # Button Phân công lại (action_reassign)
+            if button_key == 'action_reassign':
+                # HIỆN ở: start, doing, refuse_done
+                if self.status not in ('start', 'doing', 'refuse_done'):
+                    continue
+
+            # Button Điều chỉnh deadline (adjust_sla)
+            if button_key == 'adjust_sla':
+                # HIỆN ở: start, doing, refuse_done
+                if self.status not in ('start', 'doing', 'refuse_done'):
+                    continue
+
+            # Button Bổ sung file đính kèm (add_file_attachments)
+            if button_key == 'add_file_attachments':
+                # HIỆN ở: start, doing, closed
+                if self.status not in ('start', 'doing', 'closed'):
+                    continue
+
+            # Button Thêm công việc (add_request)
+            if button_key == 'add_request':
+                # ẨN ở closed (trừ khi save_request_request - đã check ở trên)
+                # HIỆN ở: start, doing, waiting_done, refuse_done
+                if self.status not in ('start', 'doing', 'waiting_done', 'refuse_done', 'closed'):
+                    continue
+
+            # Button Tải tờ trình (download_report)
+            if button_key == 'download_report':
+                # HIỆN ở: start, doing, closed, rejected
+                if self.status not in ('start', 'doing', 'closed', 'rejected'):
+                    continue
+
+            # Button Mời đánh giá (invite_rating)
+            if button_key == 'invite_rating':
+                # HIỆN ở: closed
+                if self.status != 'closed':
+                    continue
+
+            # Button Đánh giá cá nhân (personal_reviews)
+            if button_key == 'personal_reviews':
+                # HIỆN ở: closed
+                if self.status != 'closed':
+                    continue
+
+            # Button Đánh giá phòng ban (department_reviews)
+            if button_key == 'department_reviews':
+                # HIỆN ở: closed
+                if self.status != 'closed':
+                    continue
+
+            # Buttons phê duyệt - CHỈ hiển thị ở trạng thái Đang thực hiện
+            only_doing = (
+                'action_refuse_request_request',  # Từ chối duyệt
+                'action_approved_request_request',  # Duyệt tờ trình
+            )
+
+            if button_key in only_doing and self.status != 'doing':
+                continue
+
+            # Nếu là công việc cuối cùng => không có button "Gửi kqua"
             if is_last_request and button_key == 'action_done':
                 continue
 
@@ -1508,20 +1606,6 @@ class RequestRequest(models.Model):
 
             if not button_config:
                 # filter_buttons.append(button)
-                continue
-
-            # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
-            if button_key == 'action_wait_done' and self.status not in ('started', 'doing', 'refuse_done'):
-                continue
-
-            # CHỈ hiển thị ở trạng thái Đang thực hiện
-            only_doing = (
-                'action_refuse_request_request',  # Từ chối duyệt
-                'action_approved_request_request',  # Duyệt tờ trình
-                'action_refuse',  # Từ chối
-            )
-
-            if button_key in only_doing and self.status != 'doing':
                 continue
 
             required = button_config.get('required', [])
