@@ -61,12 +61,15 @@ const StyledTreeItem = withStyles((theme) => ({
     '& .MuiTreeItem-label': {
         marginLeft: 8,
     },
-}))((props) => (
-    <Box>
-        <TreeItem {...props} TransitionComponent={TransitionComponent} />
-        {props.content}
-    </Box>
-));
+}))((props) => {
+    const { content, ...treeItemProps } = props;
+    return (
+        <Box>
+            {content}
+            <TreeItem {...treeItemProps} TransitionComponent={TransitionComponent} />
+        </Box>
+    );
+});
 
 const TreeBusiness = (props) => {
     const {
@@ -107,63 +110,153 @@ const TreeBusiness = (props) => {
     const buildTreeFromWorkflowStep = (flatItems) => {
         if (!Array.isArray(flatItems) || flatItems.length === 0) return [];
 
-        // Tìm các root nodes (workflow_step là số nguyên: "1", "2", "3", ...)
-        // workflow_step rỗng cũng được coi là root node
-        const rootNodes = flatItems.filter(item => {
+        // Set để track các items đã được sử dụng (để tránh duplicate)
+        const usedItemIds = new Set();
+
+        // Hàm parse workflow_step thành mảng số để so sánh
+        const parseStep = (step) => {
+            if (!step) return [];
+            return step.split('.').map(Number);
+        };
+
+        // Hàm so sánh workflow_step
+        const compareSteps = (stepA, stepB) => {
+            const arrA = parseStep(stepA);
+            const arrB = parseStep(stepB);
+            const minLength = Math.min(arrA.length, arrB.length);
+            for (let i = 0; i < minLength; i++) {
+                if (arrA[i] !== arrB[i]) {
+                    return arrA[i] - arrB[i];
+                }
+            }
+            return arrA.length - arrB.length;
+        };
+
+        // Nhóm các items theo workflow_step để tránh duplicate root nodes
+        const itemsByStep = new Map();
+        flatItems.forEach(item => {
             const step = item.workflow_step || '';
-            // Root node: workflow_step là số nguyên hoặc rỗng
-            return step === '' || /^\d+$/.test(step);
+            if (!itemsByStep.has(step)) {
+                itemsByStep.set(step, []);
+            }
+            itemsByStep.get(step).push(item);
         });
 
-        // Hàm đệ quy để tìm children của một node
+        // Tìm các root step values (workflow_step là số nguyên: "1", "2", "3", ...)
+        // workflow_step rỗng cũng được coi là root
+        const rootSteps = Array.from(itemsByStep.keys())
+            .filter(step => {
+                // Root step: workflow_step là số nguyên hoặc rỗng
+                return step === '' || /^\d+$/.test(step);
+            })
+            .sort((a, b) => {
+                // Sort root steps: số nguyên nhỏ hơn trước, rỗng cuối cùng
+                // Đảm bảo "1" luôn ở đầu
+                if (a === '' && b !== '') return 1;
+                if (a !== '' && b === '') return -1;
+                if (a === '' && b === '') return 0;
+                // So sánh số nguyên: 1 < 2 < 3 ...
+                const numA = parseInt(a);
+                const numB = parseInt(b);
+                return numA - numB;
+            });
+
+        // Hàm đệ quy để tìm children của một step
         const findChildren = (parentStep) => {
-            return flatItems
-                .filter(item => {
-                    const step = item.workflow_step || '';
+            const childrenSteps = Array.from(itemsByStep.keys())
+                .filter(step => {
+                    // Bỏ qua các items đã được sử dụng
+                    const items = itemsByStep.get(step) || [];
+                    if (items.every(item => usedItemIds.has(item.id))) return false;
                     
                     // Nếu step rỗng, không thể là child của bất kỳ node nào
                     if (!step) return false;
                     
-                    // Nếu parentStep rỗng, children phải là số nguyên (root nodes khác)
-                    // Nhưng vì đã filter root nodes rồi, nên không có children cho root rỗng
+                    // Nếu parentStep rỗng, không có children
                     if (parentStep === '') {
-                        return false; // Node có workflow_step rỗng không có children
+                        return false;
                     }
                     
                     // Kiểm tra step có bắt đầu bằng parentStep + "." không
                     // Ví dụ: "1.1" là con của "1", "1.1.1" là con của "1.1"
+                    // Phải đảm bảo step là direct child (không phải grandchild)
+                    // Ví dụ: "1.1" là direct child của "1", nhưng "1.1.1" không phải direct child của "1"
                     const pattern = new RegExp(`^${parentStep.replace(/\./g, '\\.')}\\.`);
-                    return pattern.test(step);
+                    if (!pattern.test(step)) return false;
+                    
+                    // Kiểm tra xem step có phải là direct child không
+                    // Ví dụ: parentStep = "1", step = "1.1" -> true
+                    // parentStep = "1", step = "1.1.1" -> false (vì "1.1.1" là child của "1.1", không phải "1")
+                    const stepParts = step.split('.');
+                    const parentParts = parentStep.split('.');
+                    // Direct child phải có số phần tử nhiều hơn parent đúng 1
+                    if (stepParts.length !== parentParts.length + 1) return false;
+                    
+                    return true;
                 })
-                .map(item => {
-                    const children = findChildren(item.workflow_step || '');
-                    return {
+                .sort((a, b) => {
+                    // Sắp xếp children theo workflow_step
+                    return compareSteps(a, b);
+                });
+
+            const result = [];
+            childrenSteps.forEach(step => {
+                const items = itemsByStep.get(step) || [];
+                items.forEach(item => {
+                    // Bỏ qua items đã được sử dụng
+                    if (usedItemIds.has(item.id)) return;
+                    
+                    // Đánh dấu item đã được sử dụng
+                    usedItemIds.add(item.id);
+                    
+                    const children = findChildren(step);
+                    result.push({
                         ...item,
                         children: children.length > 0 ? children : undefined
-                    };
+                    });
                 });
+            });
+            
+            return result;
         };
 
-        // Xây dựng tree cho mỗi root node
-        return rootNodes
-            .sort((a, b) => {
-                const stepA = a.workflow_step || '';
-                const stepB = b.workflow_step || '';
-                // Sort root nodes: số nguyên nhỏ hơn trước, rỗng cuối cùng
-                if (stepA === '' && stepB !== '') return 1;
-                if (stepA !== '' && stepB === '') return -1;
-                if (stepA === '' && stepB === '') return 0;
-                return parseInt(stepA) - parseInt(stepB);
-            })
-            .map(root => {
-                const rootStep = root.workflow_step || '';
-                // Nếu root có workflow_step rỗng, không tìm children
-                const children = rootStep === '' ? [] : findChildren(rootStep);
-                return {
-                    ...root,
-                    children: children.length > 0 ? children : undefined
-                };
+        // Xây dựng tree cho mỗi root step
+        const result = [];
+        rootSteps.forEach(step => {
+            const items = itemsByStep.get(step) || [];
+            // Sắp xếp items trong cùng một workflow_step để đảm bảo thứ tự nhất quán
+            // Có thể sắp xếp theo id hoặc name để đảm bảo thứ tự ổn định
+            const sortedItems = items.sort((a, b) => {
+                // Ưu tiên sắp xếp theo id để đảm bảo thứ tự ổn định
+                if (a.id && b.id) {
+                    return a.id - b.id;
+                }
+                // Nếu không có id, sắp xếp theo name
+                if (a.name && b.name) {
+                    return a.name.localeCompare(b.name);
+                }
+                return 0;
             });
+            
+            sortedItems.forEach(item => {
+                // Bỏ qua items đã được sử dụng
+                if (usedItemIds.has(item.id)) return;
+                
+                // Đánh dấu item đã được sử dụng TRƯỚC KHI tìm children
+                // Điều này đảm bảo children không bị đánh dấu là đã sử dụng trước khi được thêm vào
+                usedItemIds.add(item.id);
+                
+                // Nếu root có workflow_step rỗng, không tìm children
+                const children = step === '' ? [] : findChildren(step);
+                
+                result.push({
+                    ...item,
+                    children: children.length > 0 ? children : undefined
+                });
+            });
+        });
+        
+        return result;
     };
 
     useEffect(() => {
@@ -320,24 +413,7 @@ const TreeBusiness = (props) => {
 
                         <Box style={{ paddingTop: '2px' }}>
                             {Array.isArray(children) && children?.length > 0 ? (
-                                <TreeView
-                                    className={classes.rootTrees}
-                                    defaultCollapseIcon={
-                                        <img
-                                            className={classes.collapseIcon}
-                                            src={icons?.arrowDown}
-                                        />
-                                    }
-                                    defaultExpandIcon={
-                                        <img
-                                            className={classes.expandIcon}
-                                            src={icons?.arrowDown}
-                                        />
-                                    }
-                                >
-                                    {Array.isArray(children) &&
-                                        children?.length > 0 &&
-                                        (() => {
+                                (() => {
                                             // Làm phẳng mảng và thêm thông tin từ parent
                                             const flatItems = children
                                                 .flatMap((item) => 
@@ -351,51 +427,193 @@ const TreeBusiness = (props) => {
 
                                             // Xây dựng cấu trúc tree từ workflow_step
                                             const treeItems = buildTreeFromWorkflowStep(flatItems);
+                                            
+                                            // Collect tất cả nodeIds để expand mặc định
+                                            const collectNodeIds = (items) => {
+                                                const nodeIds = [];
+                                                items.forEach(item => {
+                                                    nodeIds.push(item.key || item.id?.toString());
+                                                    if (item.children && item.children.length > 0) {
+                                                        nodeIds.push(...collectNodeIds(item.children));
+                                                    }
+                                                });
+                                                return nodeIds;
+                                            };
+                                            const allNodeIds = collectNodeIds(treeItems);
 
                                             // Hàm render đệ quy
-                                            const renderTreeItem = (item, level = 0) => {
+                                            const renderTreeItem = (item, level = 0, isRoot = false) => {
                                                 const hasChildren = item.children && item.children.length > 0;
                                                 
-                                                return (
-                                                    <Box className={`style-trees ${classes.styleTrees}`} key={item.key || item.id}>
-                                                        <CollapseDetail 
-                                                            defaultShow={true}
-                                                            title={item?.department?.name}
+                                                // Tính toán level dựa trên độ sâu của workflow_step
+                                                // workflow_step: "1" -> level 0, "1.1" -> level 1, "1.1.1" -> level 2
+                                                const workflowStep = item.workflow_step || '';
+                                                const calculatedLevel = workflowStep ? workflowStep.split('.').length - 1 : 0;
+                                                
+                                                // Sắp xếp children trước khi render để đảm bảo thứ tự đúng
+                                                const sortedChildren = hasChildren 
+                                                    ? [...item.children].sort((a, b) => {
+                                                        const stepA = a.workflow_step || '';
+                                                        const stepB = b.workflow_step || '';
+                                                        const parseStep = (step) => {
+                                                            if (!step) return [];
+                                                            return step.split('.').map(Number);
+                                                        };
+                                                        const arrA = parseStep(stepA);
+                                                        const arrB = parseStep(stepB);
+                                                        const minLength = Math.min(arrA.length, arrB.length);
+                                                        for (let i = 0; i < minLength; i++) {
+                                                            if (arrA[i] !== arrB[i]) {
+                                                                return arrA[i] - arrB[i];
+                                                            }
+                                                        }
+                                                        return arrA.length - arrB.length;
+                                                    })
+                                                    : [];
+                                                
+                                                // Render parent node trước, sau đó mới render children
+                                                // Tính toán indent dựa trên calculatedLevel (cấp càng sâu thì thụt lùi càng nhiều)
+                                                const indentSize = calculatedLevel * 46; // Mỗi cấp thụt lùi 46px
+                                                
+                                                const treeItemContent = (
+                                                    <Box 
+                                                        key={`tree-item-wrapper-${item.key || item.id}`}
+                                                        style={{
+                                                            paddingLeft: calculatedLevel > 0 ? `${indentSize}px` : '0px'
+                                                        }}
+                                                    >
+                                                        <StyledTreeItem
+                                                            nodeId={item.key || item.id?.toString()}
+                                                            key={item.key || item.id}
+                                                            content={
+                                                                <ItemTreeBusiness
+                                                                    item={item}
+                                                                    changePageSubTask={changePageSubTask}
+                                                                    showListUser={showListUser}
+                                                                    handleLoadMore={handleLoadMore}
+                                                                    ids={ids}
+                                                                    onClickShowListFile={onClickShowListFile}
+                                                                    handleSelectedFileExport={handleSelectedFileExport}
+                                                                    handleShowPopupAction={handleShowPopupAction}
+                                                                    loadingDetail={loadingSubTaskDetail}
+                                                                    checkedType={checkedType}
+                                                                    dataSource={dataSource}
+                                                                />
+                                                            }
                                                         >
-                                                            <StyledTreeItem
-                                                                nodeId={item.key || item.id?.toString()}
-                                                                key={item.key || item.id}
-                                                                content={
-                                                                    <ItemTreeBusiness
-                                                                        item={item}
-                                                                        changePageSubTask={changePageSubTask}
-                                                                        showListUser={showListUser}
-                                                                        handleLoadMore={handleLoadMore}
-                                                                        ids={ids}
-                                                                        onClickShowListFile={onClickShowListFile}
-                                                                        handleSelectedFileExport={handleSelectedFileExport}
-                                                                        handleShowPopupAction={handleShowPopupAction}
-                                                                        loadingDetail={loadingSubTaskDetail}
-                                                                        checkedType={checkedType}
-                                                                        dataSource={dataSource}
-                                                                    />
-                                                                }
-                                                            >
-                                                                {hasChildren && item.children.map((child) => 
-                                                                    renderTreeItem({
+                                                            {sortedChildren.map((child, childIndex) => (
+                                                                <React.Fragment key={`child-${child.id}-${childIndex}`}>
+                                                                    {renderTreeItem({
                                                                         ...child,
                                                                         number_of_artifacts: item.number_of_artifacts
-                                                                    }, level + 1)
-                                                                )}
-                                                            </StyledTreeItem>
-                                                        </CollapseDetail>
+                                                                    }, level + 1, false)}
+                                                                </React.Fragment>
+                                                            ))}
+                                                        </StyledTreeItem>
                                                     </Box>
                                                 );
+
+                                                // Chỉ root nodes mới có CollapseDetail
+                                                if (isRoot) {
+                                                    return (
+                                                        <Box className={`style-trees ${classes.styleTrees}`} key={item.key || item.id}>
+                                                            <CollapseDetail 
+                                                                defaultShow={true}
+                                                                title={item?.department?.name}
+                                                            >
+                                                                {treeItemContent}
+                                                            </CollapseDetail>
+                                                        </Box>
+                                                    );
+                                                }
+
+                                                // Children render trực tiếp
+                                                return treeItemContent;
                                             };
 
-                                            return treeItems.map((item) => renderTreeItem(item));
-                                        })()}
-                                </TreeView>
+                                            // Sắp xếp lại treeItems để đảm bảo workflow_step: "1" luôn ở đầu
+                                            // Ưu tiên sắp xếp theo workflow_step
+                                            const sortedTreeItems = [...treeItems].sort((a, b) => {
+                                                const stepA = a.workflow_step || '';
+                                                const stepB = b.workflow_step || '';
+                                                
+                                                // Hàm parse workflow_step thành mảng số
+                                                const parseStep = (step) => {
+                                                    if (!step) return [];
+                                                    return step.split('.').map(Number);
+                                                };
+                                                
+                                                const arrA = parseStep(stepA);
+                                                const arrB = parseStep(stepB);
+                                                
+                                                // Nếu một trong hai là rỗng, rỗng ở cuối
+                                                if (arrA.length === 0 && arrB.length > 0) return 1;
+                                                if (arrA.length > 0 && arrB.length === 0) return -1;
+                                                if (arrA.length === 0 && arrB.length === 0) return 0;
+                                                
+                                                // Nếu một trong hai là root step (mảng có 1 phần tử), ưu tiên root step
+                                                if (arrA.length === 1 && arrB.length > 1) {
+                                                    // a là root step, b là child step
+                                                    if (arrA[0] === arrB[0]) {
+                                                        // a là parent của b, a phải ở trước
+                                                        return -1;
+                                                    }
+                                                    // Khác parent, so sánh theo số đầu tiên
+                                                    return arrA[0] - arrB[0];
+                                                }
+                                                if (arrA.length > 1 && arrB.length === 1) {
+                                                    // a là child step, b là root step
+                                                    if (arrA[0] === arrB[0]) {
+                                                        // b là parent của a, b phải ở trước
+                                                        return 1;
+                                                    }
+                                                    // Khác parent, so sánh theo số đầu tiên
+                                                    return arrA[0] - arrB[0];
+                                                }
+                                                
+                                                // Nếu cả hai đều là root steps (mảng có 1 phần tử)
+                                                if (arrA.length === 1 && arrB.length === 1) {
+                                                    return arrA[0] - arrB[0];
+                                                }
+                                                
+                                                // Cả hai đều là child steps, so sánh bình thường
+                                                const minLength = Math.min(arrA.length, arrB.length);
+                                                for (let i = 0; i < minLength; i++) {
+                                                    if (arrA[i] !== arrB[i]) {
+                                                        return arrA[i] - arrB[i];
+                                                    }
+                                                }
+                                                return arrA.length - arrB.length;
+                                            });
+                                            
+                                            // Render các items theo thứ tự đã sắp xếp
+                                            return (
+                                                <TreeView
+                                                    className={classes.rootTrees}
+                                                    defaultExpanded={allNodeIds} // Expand tất cả TreeItem mặc định
+                                                    defaultCollapseIcon={
+                                                        <img
+                                                            className={classes.collapseIcon}
+                                                            src={icons?.arrowDown}
+                                                            style={{ display: 'none' }} // Ẩn collapseIcon nhưng vẫn giữ chức năng
+                                                        />
+                                                    }
+                                                    defaultExpandIcon={
+                                                        <img
+                                                            className={classes.expandIcon}
+                                                            src={icons?.arrowDown}
+                                                            style={{ display: 'none' }} // Ẩn expandIcon nhưng vẫn giữ chức năng
+                                                        />
+                                                    }
+                                                >
+                                                    {sortedTreeItems.map((item, index) => (
+                                                        <React.Fragment key={`root-item-${item.id}-${index}`}>
+                                                            {renderTreeItem(item, 0, true)}
+                                                        </React.Fragment>
+                                                    ))}
+                                                </TreeView>
+                                            );
+                                        })()
                             ) : (
                                 <div className={classes.styleNoTree}>
                                     {t('khong_co_ket_qua_xu_li')}
