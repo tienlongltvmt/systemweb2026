@@ -310,7 +310,7 @@ workflow_request = {
             },
             'action_reject_approve': {
                 'key': 'action_reject_approve',
-                'label': 'Tu choi',
+                'label': 'Không đồng ý',
                 'required': [
                     'self.env.user.id == request.user_id.id',
                     'request.parent_stage_id.approved',
@@ -1043,6 +1043,11 @@ task_or_service_desk_root_request = {
                 'label': 'Cập nhật tiến độ',
                 'required': []
             },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
@@ -1090,6 +1095,11 @@ task_or_service_desk_root_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
+                'required': []
+            },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
                 'required': []
             },
             'action_reject': {
@@ -1175,6 +1185,11 @@ task_or_service_desk_root_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
@@ -1226,6 +1241,11 @@ task_or_service_desk_root_request = {
         'cancelled': {
         },
         'rejected': {
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            }
         }
     },
 }
