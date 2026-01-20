@@ -47,6 +47,8 @@ class KPIAssessmentMonthMain(models.Model):
             'get_child_department',
             'get_employee_assessment',
             'check_create',
+            'get_department_report_summary',
+            'apply_department_reports',
             'get_list',
             'get_detail',
             'action_delete',
@@ -72,6 +74,10 @@ class KPIAssessmentMonthMain(models.Model):
             'action_submit': [
                 'kpi_management.res_permissions_kpi_assessment_setting'],
             'action_approve': [
+                'kpi_management.res_permissions_kpi_assessment_setting'],
+            'get_department_report_summary': [
+                'kpi_management.res_permissions_kpi_assessment_setting'],
+            'apply_department_reports': [
                 'kpi_management.res_permissions_kpi_assessment_setting'],
             'get_employee_assessment': [
                 'kpi_management.res_permissions_kpi_assessment_setting'],
@@ -227,6 +233,84 @@ class KPIAssessmentMonthMain(models.Model):
                 }
         return data
 
+    def _get_department_report_domain(self, report_period_id, department_ids):
+        domain = [
+            ('report_period_id', '=', report_period_id),
+            ('report_type', '=', 'department'),
+            ('department_id', 'in', department_ids),
+            ('state', 'in', ['approve', 'sent'])]
+        return domain
+
+    def get_department_report_summary(self, report_period_id, department_ids):
+        domain = self._get_department_report_domain(report_period_id, department_ids)
+        child_departments_reports = self.env['kpi.report.month.main'].search(
+            domain, order='create_date DESC')
+        departments_reports_summary = []
+        for department_id in department_ids:
+            department_data = {
+                'department_id': department_id,
+                'report_id': 0,
+                'report_state': '',
+            }
+            for department_report in child_departments_reports:
+                if department_id == department_report.department_id.id:
+                    department_data['report_id'] = department_report.id
+                    department_data[
+                        'report_state'] = department_report.state
+                    break
+            departments_reports_summary.append(department_data)
+        return departments_reports_summary
+
+    def apply_department_reports(self, department_ids):
+        if not self.exists():
+            raise ValidationError('Không tồn tại bản ghi!')
+        if not department_ids:
+            return self.get_detail()
+        else:
+            domain = self._get_department_report_domain(
+                self.report_period_id.id, department_ids)
+            department_reports = self.env[
+                'kpi.report.month.main'].search(
+                domain, order='create_date DESC')
+            department_report_data = {}
+            for department_id in department_ids:
+                department_report_data[department_id] = self.env['kpi.report.month.main']
+                # ưu tiên lấy BC hiệu lực, nếu ko có thì lấy BC đang chờ duyệt
+                for department_report in department_reports:
+                    if department_id == department_report.department_id.id:
+                        department_report_data[department_id] = department_report
+                        if department_report.state == 'approve':
+                            break
+            report_items = self.env['kpi.report.kpi.month.item']
+            for department_id in department_report_data:
+                report_items = report_items | department_report_data[department_id].kpi_item_ids
+            item_vals = []
+            for report_item in report_items:
+                item_val = {
+                    'department_id': report_item.kpi_report_id.department_id.id,
+                    'employee_id': report_item.kpi_report_id.employee_id.id,
+                    'kpi_id': report_item.kpi_id.id,
+                    'kpi_report_item_id': report_item.id,
+                }
+                item_round_data = []
+                for assessment_round in self.round_ids:
+                    item_round_val = {
+                        'kpi_round_id': assessment_round.id,
+                        'assessment_value': 0
+                    }
+                    item_round_data.append((0, 0, item_round_val))
+                if len(item_round_data) > 0:
+                    item_val['assessment_round_ids'] = item_round_data
+                item_vals.append((0, 0, item_val))
+            if len(item_vals) > 0:
+                # xóa các item cũ đã gán với department_ids
+                self.env['kpi.assessment.kpi.month.item'].search(
+                    [('kpi_assessment_id', '=', self.id), '|',
+                     ('department_id', 'in', department_ids),
+                     ('employee_id.department_id', 'in', department_ids)]).unlink()
+                self.item_ids = item_vals
+            return self.get_detail()
+
     def get_general_data(self):
         result = {
             'id': self.id,
@@ -342,6 +426,7 @@ class KPIAssessmentMonthMain(models.Model):
         for item in items:
             item_data = {
                 'report_id': item.kpi_report_item_id.kpi_report_id.id or '',
+                'report_state': item.kpi_report_item_id.kpi_report_id.state or '',
                 'assign_standard': 100,  # todo
                 'actual_standard': 100,  # todo
                 'kpi_data': {
