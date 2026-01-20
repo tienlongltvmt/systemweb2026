@@ -210,8 +210,7 @@ const Item = (props) => {
                                 </div>
                                 &nbsp;
                                 <Typography className={classes?.txtUsername}>
-                                    {' '}
-                                    - {item?.assign_department?.name}
+                                    {item?.assign_department?.name}
                                 </Typography>
                             </Box>
 
@@ -358,68 +357,76 @@ const Item = (props) => {
                                 // paddingTop: 4,
                                 gap: '16px'
                             }}
-                        >
-                            <Box className='reason-content' style={{wordBreak: 'break-word'}}>
-                                {loadingDetail ? (
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <CircularProgress size={24} />
-                                        <Typography
-                                            style={{ fontSize: 14, color: '#ccccb3', marginLeft: 8 }}
-                                        >
-                                            {`${t('dang_tai_du_lieu')}...`}
-                                        </Typography>
-                                    </div>
-                                ) : item?.protected_reason ? (
-                                    <div style={{ display: 'flex', alignItems: 'center' }}>
-                                        <LockIcon style={{ width: '18px' }}></LockIcon>
-                                        <Typography style={{ fontSize: 14, color: '#ccccb3' }}>
-                                            {t('noi_dung_bao_mat')}
-                                        </Typography>
-                                    </div>
-                                ) : (
-                                    <>
-                                        {String(reason) && reason?.length > 500 && !isLoadMore ? (
-                                            <>
-                                                <div
-                                                    className={classes?.richText}
-                                                    dangerouslySetInnerHTML={createMarkup(
-                                                        DOMPurify.sanitize(reason),
-                                                        500
-                                                    )}
-                                                />
-                                                <span
-                                                    className={classes.oneMore}
-                                                    onClick={() => handleLoadMore(id)}
-                                                >
-                                                    {t('xem_them')}
-                                                </span>
-                                            </>
-                                        ) : isLoadMore && reason?.length > 500 ? (
-                                            <Typography className={classes.subText}>
+                        >   
+                            <Box display={'flex'} style={{gap: 8}}>
+                                {String(reason) && reason !== '' && !item?.protected_reason && !loadingDetail && (
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{flexShrink: 0}}>
+                                        <path d="M10.8788 4.40445C7.92629 6.29495 6.45004 8.5717 6.45004 11.2347C6.45004 12.0632 6.59429 12.4775 6.88279 12.4775L7.17979 12.3972C7.41329 12.3072 7.60229 12.2622 7.74679 12.2622C8.59279 12.2622 9.29904 12.5697 9.86554 13.1847C10.432 13.7997 10.7155 14.5587 10.716 15.4617C10.7155 16.3297 10.4093 17.0665 9.79729 17.672C9.18529 18.277 8.44729 18.5795 7.58329 18.5795C6.37729 18.5795 5.38229 18.0837 4.59829 17.0922C3.81629 16.1022 3.42529 14.858 3.42529 13.3595C3.42479 11.6645 3.75729 10.1137 4.42279 8.7072C5.08979 7.3012 6.10679 6.02995 7.47379 4.89345C8.84179 3.75795 9.71479 3.18995 10.0928 3.18945C10.3448 3.18945 10.5518 3.31095 10.7138 3.55395C10.8758 3.79645 10.9568 4.0077 10.9568 4.1877L10.8765 4.4037L10.8788 4.40445ZM20.5988 4.40445C17.6463 6.29445 16.1703 8.57145 16.1708 11.2355C16.1708 12.064 16.315 12.4782 16.6035 12.4782L16.9005 12.398C17.134 12.308 17.323 12.263 17.4675 12.263C18.2955 12.263 18.9973 12.5705 19.5728 13.1855C20.1493 13.7995 20.4373 14.5585 20.4368 15.4625C20.4363 16.3305 20.13 17.0672 19.518 17.6727C18.906 18.2777 18.168 18.5802 17.304 18.5802C16.098 18.5802 15.103 18.0845 14.319 17.093C13.537 16.103 13.146 14.8587 13.146 13.3602C13.145 11.6472 13.4825 10.0832 14.1585 8.6682C14.8335 7.2527 15.8503 5.98595 17.2088 4.86795C18.5698 3.74945 19.4385 3.1902 19.815 3.1902C20.0675 3.1902 20.275 3.3117 20.4375 3.5547C20.599 3.7977 20.6798 4.0092 20.6798 4.1892L20.5988 4.40445Z" fill="#005FAF"/>
+                                    </svg>
+                                )}
+
+                                <Box className='reason-content' style={{wordBreak: 'break-word'}}>
+                                    {loadingDetail ? (
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <CircularProgress size={24} />
+                                            <Typography
+                                                style={{ fontSize: 14, color: '#ccccb3', marginLeft: 8 }}
+                                            >
+                                                {`${t('dang_tai_du_lieu')}...`}
+                                            </Typography>
+                                        </div>
+                                    ) : item?.protected_reason ? (
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <LockIcon style={{ width: '18px' }}></LockIcon>
+                                            <Typography style={{ fontSize: 14, color: '#ccccb3' }}>
+                                                {t('noi_dung_bao_mat')}
+                                            </Typography>
+                                        </div>
+                                    ) : (
+                                        <>
+                                            {String(reason) && reason?.length > 500 && !isLoadMore ? (
+                                                <>
+                                                    <div
+                                                        className={classes?.richText}
+                                                        dangerouslySetInnerHTML={createMarkup(
+                                                            DOMPurify.sanitize(reason),
+                                                            500
+                                                        )}
+                                                    />
+                                                    <span
+                                                        className={classes.oneMore}
+                                                        onClick={() => handleLoadMore(id)}
+                                                    >
+                                                        {t('xem_them')}
+                                                    </span>
+                                                </>
+                                            ) : isLoadMore && reason?.length > 500 ? (
+                                                <Typography className={classes.subText}>
+                                                    <div
+                                                        className={classes?.richText}
+                                                        dangerouslySetInnerHTML={{
+                                                            __html: DOMPurify.sanitize(reason),
+                                                        }}
+                                                        style={{ marginBottom: 10 }}
+                                                    ></div>
+                                                    <span
+                                                        className={classes.oneMore}
+                                                        onClick={() => handleLoadMore(id)}
+                                                    >
+                                                        {t('thu_gon')}
+                                                    </span>
+                                                </Typography>
+                                            ) : String(reason) !== '' ? (
                                                 <div
                                                     className={classes?.richText}
                                                     dangerouslySetInnerHTML={{
                                                         __html: DOMPurify.sanitize(reason),
                                                     }}
-                                                    style={{ marginBottom: 10 }}
-                                                ></div>
-                                                <span
-                                                    className={classes.oneMore}
-                                                    onClick={() => handleLoadMore(id)}
-                                                >
-                                                    {t('thu_gon')}
-                                                </span>
-                                            </Typography>
-                                        ) : String(reason) !== '' ? (
-                                            <div
-                                                className={classes?.richText}
-                                                dangerouslySetInnerHTML={{
-                                                    __html: DOMPurify.sanitize(reason),
-                                                }}
-                                            />
-                                        ) : null}
-                                    </>
-                                )}
+                                                />
+                                            ) : null}
+                                        </>
+                                    )}
+                                </Box>
                             </Box>
 
                             <Box
