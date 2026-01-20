@@ -1540,7 +1540,7 @@ class RequestRequest(models.Model):
             'request_active': request_active,
             'is_private': rec.is_private,
             'is_priority': is_priority,
-            'workflow_step': rec.tag_id.step or '',
+            'workflow_step': rec._get_full_workflow_step(),
             'assign_department': {
                 'id': rec.assign_department.id or 0,
                 'name': rec.assign_department.name or '',
@@ -2445,6 +2445,68 @@ class RequestRequest(models.Model):
             return True
 
         return False
+
+    @ormcache('self.id')
+    def _get_full_workflow_step(self):
+        """
+        Calculate full workflow step path by including stage order and step number.
+        
+        The workflow_step format is: stage_order.step[.child_stage_order.child_step]*
+        
+        Examples:
+        - Root workflow task: "1.2" (Stage 1, Step 2)
+        - First level child: "2.1.1.1" (Parent: Stage 2 Step 1, Child: Stage 1 Step 1)
+        - Second level child: "2.1.1.1.2.1" (adds another Stage 2 Step 1)
+        - Additional request (no tag_id): "" (empty string)
+        
+        Stage order is calculated by finding the position of the stage among all unique
+        stages in the workflow, sorted by their sequence field. This ensures consistent
+        numbering (1, 2, 3...) instead of using the sequence field values (5, 10, 15...).
+        
+        @return: str - Full workflow step path (e.g., "2.1.1.1")
+        """
+        self.ensure_one()
+        
+        # Case 1: No tag_id → additional request (manual task)
+        if not self.tag_id:
+            return ''
+        
+        # Get the stage order number (position in workflow, not sequence field)
+        workflow = self.tag_id.kind_line_id
+        if workflow and self.tag_id.stage_id:
+            # Get all unique stages in this workflow, ordered by sequence
+            all_stages = workflow.tag_ids.mapped('stage_id').sorted(key=lambda s: s.sequence)
+            # Find the position (1-indexed) of current stage
+            try:
+                stage_order = all_stages.ids.index(self.tag_id.stage_id.id) + 1
+            except ValueError:
+                # Fallback if stage not found in workflow
+                stage_order = 1
+        else:
+            stage_order = 1
+        
+        # Get step number from tag
+        current_step = str(self.tag_id.step) if self.tag_id.step else '1'
+        
+        # Build current level as "stage_order.step"
+        current_level = f"{stage_order}.{current_step}"
+        
+        # Case 2: No parent → root level workflow task
+        if not self.parent_id:
+            return current_level
+        
+        # Case 3: Parent is not a workflow request → this is first level
+        if not self.parent_id.wkf_request:
+            return current_level
+        
+        # Case 4: Has workflow parent - recursively build full path
+        parent_full_step = self.parent_id._get_full_workflow_step()
+        
+        # Append current level (stage.step) to parent's full step
+        if parent_full_step:
+            return f"{parent_full_step}.{current_level}"
+        else:
+            return current_level
 
     def get_children_info_for_list(self, limit_recs=False, check_additional_request=False):
         self.ensure_one()

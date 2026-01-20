@@ -78,6 +78,7 @@ const EditTopicComponent = (props) => {
     setSelectFields,
     selectFields,
     serviceId,
+    serviceIds,
     typeId,
     detailConfiguration,
     setSelectedCategory,
@@ -352,13 +353,13 @@ const EditTopicComponent = (props) => {
       };
       setParamsSearch({ ...filterSearch });
       if (params.fieldName === 'parent_code') {
-        if (serviceId !== '') {
+        if (serviceIds && serviceIds.length > 0) {
           const payload = {
             login: userInfoAruze?.login,
             type_menu: 'cms',
             limit: 100,
             page: 1,
-            service_ids: [serviceId],
+            service_ids: serviceIds,
             keyword: String(inputValue),
           };
           return setDataSearchType(payload);
