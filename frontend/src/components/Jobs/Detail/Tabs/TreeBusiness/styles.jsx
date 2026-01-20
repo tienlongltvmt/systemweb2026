@@ -68,7 +68,8 @@ export default makeStyles((theme) => ({
             marginTop: 0,
         },
         '& .MuiTreeItem-root': {
-            marginBottom: '16px',
+            // marginBottom: '16px',
+            marginTop: 16
         },
         '& .MuiTreeItem-label': {
             backgroundColor: 'unset !important',
