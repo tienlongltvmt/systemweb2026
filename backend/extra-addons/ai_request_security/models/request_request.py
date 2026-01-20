@@ -138,8 +138,6 @@ workflow_request = {
                 ]
             },
 
-
-
             'action_cancel': {
                 'key': 'action_cancel',
                 'label': 'Hủy',

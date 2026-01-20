@@ -344,13 +344,13 @@ msgstr ""
 #. module: sz_news_management
 #: model:ir.model,name:sz_news_management.model_insider_news
 msgid "Insider News"
-msgstr ""
+msgstr "Tin tức nội bộ"
 
 #. module: sz_news_management
 #: model:ir.actions.act_window,name:sz_news_management.action_insider_news
 #: model:ir.ui.menu,name:sz_news_management.menu_action_insider_news
 msgid "Insider news"
-msgstr ""
+msgstr "Tin tức nội bộ"
 
 #. module: sz_news_management
 #: model:ir.model,name:sz_news_management.model_insider_news_comment
@@ -641,12 +641,12 @@ msgstr ""
 #. module: sz_news_management
 #: model:ir.model.fields,field_description:sz_news_management.field_insider_news__state
 msgid "State"
-msgstr ""
+msgstr "Trạng thái"
 
 #. module: sz_news_management
 #: model:ir.model.fields,field_description:sz_news_management.field_insider_news__status
 msgid "Status"
-msgstr ""
+msgstr "Tình trạng"
 
 #. module: sz_news_management
 #: model:ir.model.fields,help:sz_news_management.field_insider_news__activity_state
