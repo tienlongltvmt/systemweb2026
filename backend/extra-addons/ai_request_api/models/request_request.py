@@ -3424,16 +3424,18 @@ class RequestRequest(models.Model):
 
         department = self.env['hr.department'].search([('id', '=', department_id)])
 
-        workflows = self.env['request.kind.line']._get_workflow(
-            request_type,
-            request_category,
-            department,
-            attributes,
-            attribute_values
-        )
-        workflow_lines = workflows.get_workflow_lines(request_category, attribute_values)
 
-        return bool(workflow_lines.ids)
+        # Check có workflow nào cho type+category+attributes không (BỎ QUA attribute_values)
+        # Đảm bảo: khi có workflow thì dù chọn value nào cũng ẨN phần duyệt
+        dept_id = department.id if department else False
+        
+        matched_workflows = request_type.kind_line_ids.filtered(
+            lambda kl: (request_category.id in kl.categ_line_ids.mapped('categ_ids').ids if request_category else not kl.categ_line_ids)
+                    and set(attributes.ids) == set(kl.attribute_ids.ids)
+                    and kl.department_id.id == dept_id
+        )
+        
+        return bool(matched_workflows)
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):
         """
