@@ -429,13 +429,6 @@ workflow_request = {
                     'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
                 ]
             },
-            'personal_reviews': {
-                'key': 'personal_reviews',
-                'label': 'Đánh giá cá nhân',
-                'required': [
-                    'request.is_rating_personal()'
-                ]
-            }
         },
         'closed': {
             'personal_reviews': {
@@ -1486,7 +1479,6 @@ class RequestRequest(models.Model):
                 continue
             if button_key == 'add_request' and self.status == 'closed' and self.flag_closed_change_status != "save_request_request":
                 continue
-            # ===== HARDCODE STATE LOGIC CHO TẤT CẢ BUTTONS =====
 
             # Button Cập nhật tiến độ
             if button_key == 'update_progress':
