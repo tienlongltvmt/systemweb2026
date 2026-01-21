@@ -480,6 +480,8 @@ export const API_CHECK_CREATE_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.asse
 export const API_GET_CHILD_DEPARTMENT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_child_department`;
 export const API_GET_DETAIL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
 export const API_GET_PERSONAL_PERFORMANCE = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_employee_assessment`;
+export const API_GET_DEPARTMENT_REPORT_SUMMARY = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_department_report_summary`;
+export const API_APPLY_DEPARTMENT_REPORTS = `${API_END_POINT}/v2/common/kpi.assessment.month.main/apply_department_reports`;
 
 export const API_ACTION_SUBMIT = `${API_END_POINT}/v2/common/kpi.assessment.month.main/action_submit`;
 export const API_GET_DETAIL = `${API_END_POINT}/v2/common/kpi.assessment.month.main/get_detail`;
