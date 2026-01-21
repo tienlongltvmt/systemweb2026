@@ -152,6 +152,7 @@ function EditTopicContainer(props) {
   const [dataSubTask, setDataSubTask] = React.useState([]);
   const [dataClone, setDataClone] = React.useState(null);
   const [serviceId, setServiceId] = React.useState('');
+  const [serviceIds, setServiceIds] = React.useState([]);
   const [categoryId, setCategoryId] = React.useState(null);
   const [typeId, setTypeIdId] = React.useState('');
   const [partnerDepartment, setPartnerDepartment] = useState(null);
@@ -220,7 +221,11 @@ function EditTopicContainer(props) {
     if (state && state?.item) {
       const data = state?.item;
       setCurrentDataUpdate(data);
-      setServiceId(data?.service_ids.id);
+      // Lấy tất cả service IDs từ array
+      const ids = data?.service_ids?.map(item => item.id) || [];
+      setServiceIds(ids);
+      // Giữ lại serviceId cho backward compatibility
+      setServiceId(ids[0] || '');
     }
   }, []);
   const onClickSave = (params) => {
@@ -668,6 +673,7 @@ function EditTopicContainer(props) {
       getTypeWorkFlow={getTypeWorkFlow}
       categoryId={categoryId}
       serviceId={serviceId}
+      serviceIds={serviceIds}
       typeId={typeId}
       //
       setSelectedCategory={setSelectedCategory}

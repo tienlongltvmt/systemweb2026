@@ -106,7 +106,8 @@ class BasPushNoti(models.Model):
                         'reassign', 'cancel', 'wait_done', 'refuse_done', 'done', 'done_root_request',
                         'confirm_done', 'invitation', 'invitation_rating', 'request_rating', 'rated', 'change_sla',
                         'confirm_sla', 'refuse_sla', 'noti_old_assignee', 'change_deadline', 'inactive_employee_assigned', 'manager_request',
-                        'reminder_person', 'reminder_group', 'add_follower', 'remove_follower', 'rating_noti', 'request_rating_noti', 'hashtag_user'],
+                        'reminder_person', 'reminder_group', 'add_follower', 'remove_follower', 'rating_noti', 'request_rating_noti', 'hashtag_user',
+                        'approved_request_request', 'refuse_request_request', 'save_request_request', 'refuse_after_approved_request_request', 'add_action_reason'],
             'news': ['request_approval_post', 'approved_post', 'refuse_post'],
             'voc': ['new_assessment'],
             'configmasterdata': []
@@ -160,7 +161,7 @@ class BasPushNoti(models.Model):
         
         return credentials.token
 
-    def action_push_noti_queue(self, action_type=False, res_id=False, option=False, rule_id=False, user_ids=None):
+    def action_push_noti_queue(self, action_type=False, res_id=False, option=False, rule_id=False, user_ids=None, model=False):
         if action_type and res_id:
             ICPSudo = self.env['ir.config_parameter'].sudo()
             mongo_user = ICPSudo.get_param('mongo_user')
@@ -193,6 +194,8 @@ class BasPushNoti(models.Model):
                 domain = [('is_noti', '=', True), ('bas_type', '=', action_type)]
                 if rule_id and action_type == 'reminder_group':
                     domain.extend([('rule_id', '=', rule_id), ('is_unactive', '=', False)])
+                if model:
+                    domain.append(('model_id.model', '=', model))
                 template_ids = self.env['mail.template'].sudo().search(domain)
                 try:
                     service_account_info = {
@@ -345,6 +348,8 @@ class BasPushNoti(models.Model):
                 mail_domain = [('is_noti', '=', False), ('bas_type', '=', action_type)]
                 if rule_id and action_type == 'reminder_group':
                     mail_domain.extend([('rule_id', '=', rule_id), ('is_unactive', '=', False)])
+                if model:
+                    mail_domain.append(('model_id.model', '=', model))
                 template_ids = self.env['mail.template'].search(mail_domain)
                 if template_ids:
                     ctx = self.env.context.copy()
@@ -424,7 +429,7 @@ class BasPushNoti(models.Model):
                                     }
                                     diary.create(vals)
 
-    def action_push_noti(self, action_type=False, res_id=False, option=False, rule_id=False, user_ids=None):
+    def action_push_noti(self, action_type=False, res_id=False, option=False, rule_id=False, user_ids=None, model=False):
         self.with_delay(channel='root.action_push_noti').action_push_noti_queue(action_type, res_id, option, rule_id,
-                                                                                user_ids)
+                                                                                user_ids, model)
         # self.action_push_noti_queue(action_type, res_id, option, rule_id, user_ids)

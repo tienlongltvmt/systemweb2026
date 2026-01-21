@@ -257,7 +257,37 @@ export default function WorkReportList() {
                 const responseData = res?.data?.result?.DATA;
                 const caseValue = responseData?.case;
 
-                if (caseValue === 2) {
+                if (caseValue === 1) {
+                    // Kiểm tra state của lastest_kpi_assign_target
+                    if (reportType === 'personal') {
+                        if (responseData?.record_id?.kpi_assign_target_data?.state === 'inactive'
+                            && responseData?.lastest_kpi_assign_target.id !== 0) {
+                            setUpdateDataInfo({
+                                targetReportPeriodId: row.report_period_id?.id,
+                                reportPeriodDesc: row.report_period_id?.description,
+                                monthlyPeriodDesc: row.monthly_period_id?.description,
+                                yearlyPeriodDesc: row.yearly_period_id?.description,
+                                startDate: row.report_period_id?.start_date,
+                                endDate: row.report_period_id?.to_date,
+                                responseData: responseData
+                            });
+                            setOpenUpdateDataModal(true);
+                            return;
+                        }
+                    }
+                    // Tạo message dựa trên loại báo cáo
+                    const reportTypeText = reportType === 'personal' ? 'cá nhân' : 'đơn vị';
+                    const confirmMessage = `Đang tồn tại bản báo cáo ${reportTypeText} đang soạn thảo, bạn có muốn sửa không?`;
+
+                    // Lưu data để sử dụng khi user confirm edit
+                    setEditConfirmData({
+                        recordId: responseData?.record_id?.id,
+                        reportType: reportType,
+                        confirmMessage: confirmMessage
+                    });
+                    // Hiển thị modal xác nhận edit
+                    setOpenConfirmEditModal(true);
+                } else if (caseValue === 2) {
                     const currentVersionData = responseData?.current_version_data;
                     const reportState = currentVersionData?.state;
 
@@ -583,19 +613,23 @@ export default function WorkReportList() {
                                 const completedEmploy = reportsSummary
                                     .filter(item => item.report_id > 0)
                                     .map(item => {
+                                        const statusInfo = showPlanStatus(item.report_state);
+                                        const statusValue = statusInfo?.value || item.report_state;
+                                        const statusLabel = statusInfo?.label || '';
+
                                         if (item.employee_id) {
                                             return {
                                                 name: `${item.employee_name} ${item.employee_code ? `(${item.employee_code})` : ''}`.trim(),
                                                 id: item.employee_id,
-                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                                status: statusValue,
+                                                statusLabel: statusLabel
                                             };
                                         } else if (item.department_id) {
                                             return {
                                                 name: `${item.department_name} ${item.department_code ? `(${item.department_code})` : ''}`.trim(),
                                                 id: item.department_id,
-                                                status: item.report_state === 'sent' ? 'pending' : 'approved',
-                                                statusLabel: item.report_state === 'sent' ? 'Chờ duyệt báo cáo' : 'Đã duyệt'
+                                                status: statusValue,
+                                                statusLabel: statusLabel
                                             };
                                         }
                                         return null;
@@ -718,6 +752,21 @@ export default function WorkReportList() {
                                 confirmMessage: `Đã tồn tại bản báo cáo ${reportTypeText} trước đó bị từ chối, bạn có muốn tạo phiên bản mới không?`
                             });
                             setOpenConfirmEditModal(true);
+                        } else if (reportState === 'sent' || reportState === 'approve') {
+                            // Tạo message với thông tin nhân viên hoặc đơn vị
+                            let message = '';
+                            if (currentVersionData?.report_type === 'employee' || currentVersionData?.report_type === 'personal') {
+                                const employeeCode = currentVersionData?.employee_id?.code || '';
+                                const employeeName = currentVersionData?.employee_id?.name || '';
+                                const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
+                                message = `Báo cáo cá nhân của [${employeeCode}] – ${employeeName} ${statusText}`;
+                            } else if (currentVersionData?.report_type === 'department') {
+                                const departmentCode = currentVersionData?.department_id?.code || '';
+                                const departmentName = currentVersionData?.department_id?.name || '';
+                                const statusText = reportState === 'sent' ? 'đang chờ phê duyệt' : 'đã có hiệu lực';
+                                message = `Báo cáo đơn vị của [${departmentCode}] – ${departmentName} ${statusText}`;
+                            }
+                            toastFail(message);
                         } else {
                             toastFail('Không đủ điều kiện tạo báo cáo kỳ sau');
                         }
