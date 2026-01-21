@@ -1563,6 +1563,7 @@ class RequestRequest(models.Model):
             'display_type': rec.display_type,
             'bas_from_date_for_sort': bas_from_date_for_sort,
             "children": children,
+            "parent_id": rec.parent_id.id or False,
             'additional_request': additional_request_list
         }
         return res
@@ -2666,24 +2667,21 @@ class RequestRequest(models.Model):
 
         dict_children = OrderedDict()
         list_subtasks = []
+        # subtasks = task.child_ids
+        # if self._is_single_request():
+        #     subtasks |= task.additional_request_ids
+        # 
+        # Using simplified logic to get direct children and let recursion handle the rest
+        subtasks = task.child_ids
         if self._is_single_request():
-            subtasks = self
-            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
-                subtasks |= task.additional_request_ids._get_leafs()
-            else:
-                subtasks |= task.additional_request_ids
-        else:
-            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
-                subtasks = task._get_leafs()
-            else:
-                subtasks = task.child_ids
-                
+            subtasks |= task.additional_request_ids
+
         for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
             if not subtask._is_additional_request():
                 if view_type == 'app':
-                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=True, get_attachment_list=True, verify_protected_reason=True)
+                    self._group_subtask_by_org_level_info_recursive(subtask, subtask.assign_department, org_level, dict_children, get_children=True, get_additional_request=True, get_attachment_list=True, verify_protected_reason=True)
                 else:
-                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=False, get_attachment_list=False, verify_protected_reason=False)
+                    self._group_subtask_by_org_level_info_recursive(subtask, subtask.assign_department, org_level, dict_children, get_children=True, get_additional_request=True, get_attachment_list=False, verify_protected_reason=False)
 
         for key in dict_children:
             list_subtasks.append(self._get_subtask_group_info(key, dict_children))
@@ -2972,6 +2970,28 @@ class RequestRequest(models.Model):
 
     def _check_group_department_info(self, department_id, dict_children, subtask, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
         subtask_info = subtask.get_child_request_detail_for_sublist(get_children=False, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
+
+        if subtask.is_fund_advance_approval:
+            if -2 in dict_children:
+                dict_children[-2].append(subtask_info)
+            else:
+                dict_children[-2] = [subtask_info]
+                dict_children.move_to_end(-2, False)  # move fund advance to first
+            return dict_children
+
+        if department_id in dict_children:
+            dict_children[department_id].append(subtask_info)
+        else:
+            dict_children[department_id] = [subtask_info]
+        return dict_children
+
+    def _group_subtask_by_org_level_info_recursive(self, task, assign_department, org_level, dict_children, get_children=False, get_additional_request=True,get_attachment_list=True,verify_protected_reason=True):
+        if assign_department.org_level <= org_level:
+            return self._check_group_department_info_recursive(assign_department.id, dict_children, task, get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
+        return self._group_subtask_by_org_level_info_recursive(task, assign_department.parent_id, org_level, dict_children, get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
+
+    def _check_group_department_info_recursive(self, department_id, dict_children, subtask, get_children=False, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
+        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
 
         if subtask.is_fund_advance_approval:
             if -2 in dict_children:
