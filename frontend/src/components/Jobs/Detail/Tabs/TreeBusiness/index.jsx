@@ -110,6 +110,14 @@ const TreeBusiness = (props) => {
     const buildTreeFromWorkflowStep = (flatItems) => {
         if (!Array.isArray(flatItems) || flatItems.length === 0) return [];
 
+        // Lọc bỏ các items có workflow_step rỗng
+        const validItems = flatItems.filter(item => {
+            const step = item.workflow_step || '';
+            return step !== ''; // Chỉ giữ lại items có workflow_step khác rỗng
+        });
+
+        if (validItems.length === 0) return [];
+
         // Set để track các items đã được sử dụng (để tránh duplicate)
         const usedItemIds = new Set();
 
@@ -132,9 +140,9 @@ const TreeBusiness = (props) => {
             return arrA.length - arrB.length;
         };
 
-        // Nhóm các items theo workflow_step để tránh duplicate root nodes
+        // Nhóm các items theo workflow_step
         const itemsByStep = new Map();
-        flatItems.forEach(item => {
+        validItems.forEach(item => {
             const step = item.workflow_step || '';
             if (!itemsByStep.has(step)) {
                 itemsByStep.set(step, []);
@@ -142,57 +150,82 @@ const TreeBusiness = (props) => {
             itemsByStep.get(step).push(item);
         });
 
-        // Tìm các root step values (workflow_step là số nguyên: "1", "2", "3", ...)
-        // workflow_step rỗng cũng được coi là root
-        const rootSteps = Array.from(itemsByStep.keys())
-            .filter(step => {
-                // Root step: workflow_step là số nguyên hoặc rỗng
-                return step === '' || /^\d+$/.test(step);
-            })
-            .sort((a, b) => {
-                // Sort root steps: số nguyên nhỏ hơn trước, rỗng cuối cùng
-                // Đảm bảo "1" luôn ở đầu
-                if (a === '' && b !== '') return 1;
-                if (a !== '' && b === '') return -1;
-                if (a === '' && b === '') return 0;
-                // So sánh số nguyên: 1 < 2 < 3 ...
-                const numA = parseInt(a);
-                const numB = parseInt(b);
-                return numA - numB;
-            });
+        // Tìm các root steps (steps có độ sâu nhỏ nhất - tức là có ít phần nhất)
+        // Ví dụ: "1.1" là root (độ sâu 2), "1.2" là child của "1.1", "1.1.1" là child của "1.1"
+        const allSteps = Array.from(itemsByStep.keys());
+        if (allSteps.length === 0) return [];
+
+        // Tìm độ sâu nhỏ nhất
+        const minDepth = Math.min(...allSteps.map(step => step.split('.').length));
+
+        // Nhóm các steps theo prefix đầu tiên (số đầu tiên)
+        // Ví dụ: "1.1", "1.2", "1.1.1" có cùng prefix "1"
+        const stepsByPrefix = new Map();
+        allSteps.forEach(step => {
+            const stepParts = parseStep(step);
+            if (stepParts.length > 0) {
+                const prefix = stepParts[0].toString();
+                if (!stepsByPrefix.has(prefix)) {
+                    stepsByPrefix.set(prefix, []);
+                }
+                stepsByPrefix.get(prefix).push(step);
+            }
+        });
+
+        // Tìm root steps: trong mỗi nhóm prefix, step nhỏ nhất có độ sâu minDepth là root
+        // Các step khác cùng độ sâu và cùng prefix sẽ là children của root step đó
+        const rootSteps = [];
+        stepsByPrefix.forEach((steps, prefix) => {
+            const stepsAtMinDepth = steps.filter(step => step.split('.').length === minDepth);
+            if (stepsAtMinDepth.length > 0) {
+                // Step nhỏ nhất là root
+                const rootStep = stepsAtMinDepth.sort((a, b) => compareSteps(a, b))[0];
+                rootSteps.push(rootStep);
+            }
+        });
+        rootSteps.sort((a, b) => compareSteps(a, b));
 
         // Hàm đệ quy để tìm children của một step
         const findChildren = (parentStep) => {
+            const parentParts = parseStep(parentStep);
+            const parentDepth = parentParts.length;
+            const parentPrefix = parentParts[0];
+            
             const childrenSteps = Array.from(itemsByStep.keys())
                 .filter(step => {
                     // Bỏ qua các items đã được sử dụng
                     const items = itemsByStep.get(step) || [];
                     if (items.every(item => usedItemIds.has(item.id))) return false;
                     
-                    // Nếu step rỗng, không thể là child của bất kỳ node nào
-                    if (!step) return false;
+                    const stepParts = parseStep(step);
+                    const stepDepth = stepParts.length;
+                    const stepPrefix = stepParts[0];
                     
-                    // Nếu parentStep rỗng, không có children
-                    if (parentStep === '') {
+                    // Child phải có cùng prefix đầu tiên với parent
+                    if (stepPrefix !== parentPrefix) return false;
+                    
+                    // Case 1: Direct child - step bắt đầu bằng parentStep + "."
+                    // Ví dụ: "1.1.1" là direct child của "1.1"
+                    if (step.startsWith(parentStep + '.')) {
+                        // Direct child phải có độ sâu lớn hơn parent đúng 1
+                        if (stepDepth === parentDepth + 1) {
+                            return true;
+                        }
                         return false;
                     }
                     
-                    // Kiểm tra step có bắt đầu bằng parentStep + "." không
-                    // Ví dụ: "1.1" là con của "1", "1.1.1" là con của "1.1"
-                    // Phải đảm bảo step là direct child (không phải grandchild)
-                    // Ví dụ: "1.1" là direct child của "1", nhưng "1.1.1" không phải direct child của "1"
-                    const pattern = new RegExp(`^${parentStep.replace(/\./g, '\\.')}\\.`);
-                    if (!pattern.test(step)) return false;
+                    // Case 2: Sibling trở thành child - step cùng độ sâu với parent
+                    // Ví dụ: "1.2" là child của "1.1" (cùng độ sâu 2, cùng prefix "1")
+                    // Nhưng chỉ khi step > parentStep (theo thứ tự so sánh)
+                    if (stepDepth === parentDepth) {
+                        // Chỉ các step lớn hơn parentStep mới là children
+                        if (compareSteps(step, parentStep) > 0) {
+                            return true;
+                        }
+                        return false;
+                    }
                     
-                    // Kiểm tra xem step có phải là direct child không
-                    // Ví dụ: parentStep = "1", step = "1.1" -> true
-                    // parentStep = "1", step = "1.1.1" -> false (vì "1.1.1" là child của "1.1", không phải "1")
-                    const stepParts = step.split('.');
-                    const parentParts = parentStep.split('.');
-                    // Direct child phải có số phần tử nhiều hơn parent đúng 1
-                    if (stepParts.length !== parentParts.length + 1) return false;
-                    
-                    return true;
+                    return false;
                 })
                 .sort((a, b) => {
                     // Sắp xếp children theo workflow_step
@@ -225,7 +258,6 @@ const TreeBusiness = (props) => {
         rootSteps.forEach(step => {
             const items = itemsByStep.get(step) || [];
             // Sắp xếp items trong cùng một workflow_step để đảm bảo thứ tự nhất quán
-            // Có thể sắp xếp theo id hoặc name để đảm bảo thứ tự ổn định
             const sortedItems = items.sort((a, b) => {
                 // Ưu tiên sắp xếp theo id để đảm bảo thứ tự ổn định
                 if (a.id && b.id) {
@@ -243,12 +275,9 @@ const TreeBusiness = (props) => {
                 if (usedItemIds.has(item.id)) return;
                 
                 // Đánh dấu item đã được sử dụng TRƯỚC KHI tìm children
-                // Điều này đảm bảo children không bị đánh dấu là đã sử dụng trước khi được thêm vào
                 usedItemIds.add(item.id);
                 
-                // Nếu root có workflow_step rỗng, không tìm children
-                const children = step === '' ? [] : findChildren(step);
-                
+                const children = findChildren(step);
                 result.push({
                     ...item,
                     children: children.length > 0 ? children : undefined
@@ -445,11 +474,6 @@ const TreeBusiness = (props) => {
                                             const renderTreeItem = (item, level = 0, isRoot = false) => {
                                                 const hasChildren = item.children && item.children.length > 0;
                                                 
-                                                // Tính toán level dựa trên độ sâu của workflow_step
-                                                // workflow_step: "1" -> level 0, "1.1" -> level 1, "1.1.1" -> level 2
-                                                const workflowStep = item.workflow_step || '';
-                                                const calculatedLevel = workflowStep ? workflowStep.split('.').length - 1 : 0;
-                                                
                                                 // Sắp xếp children trước khi render để đảm bảo thứ tự đúng
                                                 const sortedChildren = hasChildren 
                                                     ? [...item.children].sort((a, b) => {
@@ -472,14 +496,15 @@ const TreeBusiness = (props) => {
                                                     : [];
                                                 
                                                 // Render parent node trước, sau đó mới render children
-                                                // Tính toán indent dựa trên calculatedLevel (cấp càng sâu thì thụt lùi càng nhiều)
-                                                const indentSize = calculatedLevel * 46; // Mỗi cấp thụt lùi 46px
+                                                // Tính toán indent dựa trên level (cấp càng sâu thì thụt lùi càng nhiều)
+                                                // level 0 = root, level 1 = child của root, level 2 = child của child, ...
+                                                const indentSize = level * 46; // Mỗi cấp thụt lùi 46px
                                                 
                                                 const treeItemContent = (
                                                     <Box 
                                                         key={`tree-item-wrapper-${item.key || item.id}`}
                                                         style={{
-                                                            paddingLeft: calculatedLevel > 0 ? `${indentSize}px` : '0px'
+                                                            paddingLeft: level > 0 ? `${indentSize}px` : '0px'
                                                         }}
                                                     >
                                                         <StyledTreeItem
