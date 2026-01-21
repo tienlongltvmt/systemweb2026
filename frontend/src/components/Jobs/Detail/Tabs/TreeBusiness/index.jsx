@@ -110,7 +110,9 @@ const TreeBusiness = (props) => {
     const buildTreeFromWorkflowStep = (flatItems) => {
         if (!Array.isArray(flatItems) || flatItems.length === 0) return [];
 
-        // Lọc bỏ các items có workflow_step rỗng
+        // QUAN TRỌNG: Chỉ filter các items trực tiếp trong flatItems (subtask)
+        // KHÔNG filter children từ API vì chúng không có workflow_step và đã nằm trong parent rồi
+        // Children từ API sẽ được preserve và merge vào parent sau
         const validItems = flatItems.filter(item => {
             const step = item.workflow_step || '';
             return step !== ''; // Chỉ giữ lại items có workflow_step khác rỗng
@@ -151,39 +153,17 @@ const TreeBusiness = (props) => {
         });
 
         // Tìm các root steps (steps có độ sâu nhỏ nhất - tức là có ít phần nhất)
-        // Ví dụ: "1.1" là root (độ sâu 2), "1.2" là child của "1.1", "1.1.1" là child của "1.1"
+        // Ví dụ: "1.1" và "1.2" đều là root (cùng độ sâu 2), cùng cấp với nhau
         const allSteps = Array.from(itemsByStep.keys());
         if (allSteps.length === 0) return [];
 
         // Tìm độ sâu nhỏ nhất
         const minDepth = Math.min(...allSteps.map(step => step.split('.').length));
 
-        // Nhóm các steps theo prefix đầu tiên (số đầu tiên)
-        // Ví dụ: "1.1", "1.2", "1.1.1" có cùng prefix "1"
-        const stepsByPrefix = new Map();
-        allSteps.forEach(step => {
-            const stepParts = parseStep(step);
-            if (stepParts.length > 0) {
-                const prefix = stepParts[0].toString();
-                if (!stepsByPrefix.has(prefix)) {
-                    stepsByPrefix.set(prefix, []);
-                }
-                stepsByPrefix.get(prefix).push(step);
-            }
-        });
-
-        // Tìm root steps: trong mỗi nhóm prefix, step nhỏ nhất có độ sâu minDepth là root
-        // Các step khác cùng độ sâu và cùng prefix sẽ là children của root step đó
-        const rootSteps = [];
-        stepsByPrefix.forEach((steps, prefix) => {
-            const stepsAtMinDepth = steps.filter(step => step.split('.').length === minDepth);
-            if (stepsAtMinDepth.length > 0) {
-                // Step nhỏ nhất là root
-                const rootStep = stepsAtMinDepth.sort((a, b) => compareSteps(a, b))[0];
-                rootSteps.push(rootStep);
-            }
-        });
-        rootSteps.sort((a, b) => compareSteps(a, b));
+        // Root steps là TẤT CẢ các steps có độ sâu bằng minDepth (cùng cấp với nhau)
+        const rootSteps = allSteps
+            .filter(step => step.split('.').length === minDepth)
+            .sort((a, b) => compareSteps(a, b));
 
         // Hàm đệ quy để tìm children của một step
         const findChildren = (parentStep) => {
@@ -201,28 +181,14 @@ const TreeBusiness = (props) => {
                     const stepDepth = stepParts.length;
                     const stepPrefix = stepParts[0];
                     
-                    // Child phải có cùng prefix đầu tiên với parent
-                    if (stepPrefix !== parentPrefix) return false;
-                    
-                    // Case 1: Direct child - step bắt đầu bằng parentStep + "."
+                    // Chỉ tìm direct children - step bắt đầu bằng parentStep + "."
                     // Ví dụ: "1.1.1" là direct child của "1.1"
-                    if (step.startsWith(parentStep + '.')) {
-                        // Direct child phải có độ sâu lớn hơn parent đúng 1
-                        if (stepDepth === parentDepth + 1) {
-                            return true;
-                        }
-                        return false;
-                    }
+                    // "1.2" KHÔNG phải là child của "1.1" (chúng cùng cấp)
+                    if (!step.startsWith(parentStep + '.')) return false;
                     
-                    // Case 2: Sibling trở thành child - step cùng độ sâu với parent
-                    // Ví dụ: "1.2" là child của "1.1" (cùng độ sâu 2, cùng prefix "1")
-                    // Nhưng chỉ khi step > parentStep (theo thứ tự so sánh)
-                    if (stepDepth === parentDepth) {
-                        // Chỉ các step lớn hơn parentStep mới là children
-                        if (compareSteps(step, parentStep) > 0) {
-                            return true;
-                        }
-                        return false;
+                    // Direct child phải có độ sâu lớn hơn parent đúng 1
+                    if (stepDepth === parentDepth + 1) {
+                        return true;
                     }
                     
                     return false;
@@ -242,10 +208,30 @@ const TreeBusiness = (props) => {
                     // Đánh dấu item đã được sử dụng
                     usedItemIds.add(item.id);
                     
-                    const children = findChildren(step);
+                    // Tìm children từ workflow_step
+                    const workflowChildren = findChildren(step);
+                    
+                    // Merge children từ API (item.children)
+                    // Children từ API luôn được hiển thị như children của parent (level + 1)
+                    // QUAN TRỌNG: Children từ API không có workflow_step, không cần set workflow_step cho chúng
+                    // Chúng sẽ được render trực tiếp mà không cần check workflow_step
+                    const apiChildren = (item.children || []).map(child => ({
+                        ...child,
+                        key: child.id?.toString() || child.name || `api-child-${child.id}`,
+                        // Không set workflow_step vì children từ API không có workflow_step
+                        // Đảm bảo có đầy đủ thông tin từ parent
+                        department: child.department || item.department,
+                        number_of_artifacts: child.number_of_artifacts || item.number_of_artifacts,
+                        id: child.id || child.key
+                    }));
+                    
+                    // Merge workflow children và API children
+                    // Workflow children trước, sau đó là API children
+                    const allChildren = [...workflowChildren, ...apiChildren];
+                    
                     result.push({
                         ...item,
-                        children: children.length > 0 ? children : undefined
+                        children: allChildren.length > 0 ? allChildren : undefined
                     });
                 });
             });
@@ -277,10 +263,30 @@ const TreeBusiness = (props) => {
                 // Đánh dấu item đã được sử dụng TRƯỚC KHI tìm children
                 usedItemIds.add(item.id);
                 
-                const children = findChildren(step);
+                // Tìm children từ workflow_step
+                const workflowChildren = findChildren(step);
+                
+                // Merge children từ API (item.children)
+                // Children từ API luôn được hiển thị như children của parent (level + 1)
+                // QUAN TRỌNG: Children từ API không có workflow_step, không cần set workflow_step cho chúng
+                // Chúng sẽ được render trực tiếp mà không cần check workflow_step
+                const apiChildren = (item.children || []).map(child => ({
+                    ...child,
+                    key: child.id?.toString() || child.name || `api-child-${child.id}`,
+                    // Không set workflow_step vì children từ API không có workflow_step
+                    // Đảm bảo có đầy đủ thông tin từ parent
+                    department: child.department || item.department,
+                    number_of_artifacts: child.number_of_artifacts || item.number_of_artifacts,
+                    id: child.id || child.key
+                }));
+                
+                // Merge workflow children và API children
+                // Workflow children trước, sau đó là API children
+                const allChildren = [...workflowChildren, ...apiChildren];
+                
                 result.push({
                     ...item,
-                    children: children.length > 0 ? children : undefined
+                    children: allChildren.length > 0 ? allChildren : undefined
                 });
             });
         });
@@ -444,13 +450,18 @@ const TreeBusiness = (props) => {
                             {Array.isArray(children) && children?.length > 0 ? (
                                 (() => {
                                             // Làm phẳng mảng và thêm thông tin từ parent
+                                            // QUAN TRỌNG: Phải preserve children từ API khi map subtask
+                                            // Children từ API không có workflow_step và sẽ được merge vào parent sau
                                             const flatItems = children
                                                 .flatMap((item) => 
                                                     (item.subtask || []).map(subtask => ({
                                                         ...subtask,
                                                         department: item.department,
                                                         number_of_artifacts: item.number_of_artifacts,
-                                                        key: subtask.id?.toString() || subtask.name
+                                                        key: subtask.id?.toString() || subtask.name,
+                                                        // Preserve children từ API - QUAN TRỌNG!
+                                                        // Children này không có workflow_step và sẽ không bị filter
+                                                        children: subtask.children || []
                                                     }))
                                                 );
 

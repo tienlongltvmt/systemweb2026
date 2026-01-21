@@ -163,9 +163,26 @@ const Tabs = (props, ref) => {
             const updatedChildren = dataSource.children.map((child) => {
                 return {
                     ...child,
-                    subtask: child.subtask.map(
-                        (subtask) => subTaskNewData.find((elm) => elm.id === subtask.id) || subtask
-                    ),
+                    subtask: child.subtask.map((subtask) => {
+                        const newSubtaskData = subTaskNewData.find((elm) => elm.id === subtask.id);
+                        if (newSubtaskData) {
+                            // QUAN TRỌNG: Preserve children từ subtask gốc
+                            // API response có thể không có children hoặc có children khác
+                            // Nên ưu tiên giữ children từ subtask gốc (từ dataSource ban đầu)
+                            const originalChildren = subtask.children || [];
+                            const newChildren = newSubtaskData.children || [];
+                            
+                            // Merge children: ưu tiên children từ API mới (vì đầy đủ hơn), sau đó là children từ subtask gốc
+                            const mergedChildren = newChildren.length > 0 ? newChildren : originalChildren;
+                            
+                            return {
+                                ...newSubtaskData,
+                                // Preserve children từ subtask gốc hoặc từ API mới
+                                children: mergedChildren
+                            };
+                        }
+                        return subtask;
+                    }),
                     number_of_artifacts: dataSource?.number_of_artifacts,
                 };
             });
