@@ -312,6 +312,7 @@ workflow_request = {
                 'key': 'action_reject_approve',
                 'label': 'Tu choi',
                 'required': [
+                    'False',  # Ẩn button này
                     'self.env.user.id == request.user_id.id',
                     'request.parent_stage_id.approved',
                     'not request._is_last_approval_request_in_workflow_request()'
@@ -1030,6 +1031,14 @@ task_or_service_desk_root_request = {
                     'request._is_assign_user()'
                 ]
             },
+            'action_cancel': {
+                'key': 'action_cancel',
+                'label': 'Huy',
+                'required': [
+                    'request._is_create_uid()',
+                    'request.check_cancellable()'
+                ]
+            },
             'adjust_sla': {
                 'key': 'adjust_sla',
                 'label': 'Điều chỉnh SLA',
@@ -1075,7 +1084,7 @@ task_or_service_desk_root_request = {
                 'key': 'action_cancel',
                 'label': 'Huy',
                 'required': [
-                    'request._is_assign_user()',
+                    'request._is_create_uid() or request._is_assign_user()',
                     'request.check_cancellable()'
                 ]
 
