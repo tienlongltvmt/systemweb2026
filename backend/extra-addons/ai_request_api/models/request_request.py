@@ -2449,41 +2449,149 @@ class RequestRequest(models.Model):
     @ormcache('self.id')
     def _get_full_workflow_step(self):
         """
-        Calculate full workflow step path by recursively traversing parent chain
-        
-        Examples:
-        - Root workflow task (no parent): "1"
-        - First level child: "1.2"
-        - Second level child: "1.2.3"
-        - Additional request (no tag_id): ""
-        
-        @return: str - Full workflow step path (e.g., "1.2.3")
+        Calculate full workflow step path with safe tag_id inference.
+
+        Only infers tag_id when:
+        1. wkf_request = True (auto-generated workflow request)
+        2. tag_id is NULL (missing tag - potential bug)
+        3. Has sufficient info to infer (parent_stage_id, category_id, parent workflow)
+
+        Returns empty string ('') for:
+        - Additional requests (wkf_request=False)
+        - Manual tasks (wkf_request=False)
+        - Workflow requests without enough info to infer
         """
         self.ensure_one()
-        
-        # Case 1: No tag_id → additional request (manual task)
-        if not self.tag_id:
-            return ''
-        
-        current_step = self.tag_id.step or '1'
-        
-        # Case 2: No parent → root level workflow task
-        if not self.parent_id:
-            return current_step
-        
-        # Case 3: Parent is not a workflow request → this is first level
-        if not self.parent_id.wkf_request:
-            return current_step
-        
-        # Case 4: Recursive - get parent's full step and append current step
-        parent_full_step = self.parent_id._get_full_workflow_step()
-        
-        # If parent has a workflow step, concatenate with dot notation
-        if parent_full_step:
-            return f"{parent_full_step}.{current_step}"
-        else:
-            return current_step
 
+        # Case 1: No tag_id
+        if not self.tag_id:
+            # SAFETY CHECK: Only attempt inference for workflow requests
+            if self.wkf_request:
+                # This is a workflow request but missing tag_id - potential bug
+                _logger.warning(
+                    f"Request {self.id} ({self.name}) is workflow request but has no tag_id. "
+                    f"Attempting to infer..."
+                )
+
+                # Try to infer tag_id
+                inferred_tag_id = self._safe_infer_tag_id()
+
+                if inferred_tag_id:
+                    # Successfully inferred - use it
+                    _logger.info(
+                        f"Request {self.id}: Successfully inferred tag_id={inferred_tag_id}"
+                    )
+                    # Use inferred tag for calculation (don't modify DB)
+                    tag = self.env['request.kind.line.tag'].browse(inferred_tag_id)
+                else:
+                    # Cannot infer - log error and return empty
+                    _logger.error(
+                        f"Request {self.id} ({self.name}) is workflow request "
+                        f"but cannot infer tag_id - workflow_step will be empty"
+                    )
+                    return ''
+            else:
+                # Not a workflow request - empty workflow_step is expected
+                # No warning needed
+                return ''
+        else:
+            # Has tag_id - normal flow
+            tag = self.tag_id
+
+        # Continue with normal workflow_step calculation using 'tag'
+        workflow = tag.kind_line_id
+        if workflow and tag.stage_id:
+            all_stages = workflow.tag_ids.mapped('stage_id').sorted(key=lambda s: s.sequence)
+            try:
+                stage_order = all_stages.ids.index(tag.stage_id.id) + 1
+            except ValueError:
+                stage_order = 1
+        else:
+            stage_order = 1
+
+        current_step = str(tag.step) if tag.step else '1'
+        current_level = f"{stage_order}.{current_step}"
+
+        # Case 2: No parent → root level
+        if not self.parent_id:
+            return current_level
+
+        # Case 3: Parent is not workflow request
+        if not self.parent_id.wkf_request:
+            return current_level
+
+        # Case 4: Build full path recursively
+        parent_full_step = self.parent_id._get_full_workflow_step()
+
+        if parent_full_step:
+            return f"{parent_full_step}.{current_level}"
+        else:
+            return current_level
+
+    def _safe_infer_tag_id(self):
+        """
+        Safely infer tag_id from available information.
+
+        Only infers when:
+        - Has parent with workflow
+        - Has parent_stage_id (set by workflow creation)
+        - Has category_id
+
+        @return: int (tag_id) or False
+        """
+        self.ensure_one()
+
+        # Requirement 1: Must have parent_stage_id
+        # This field is set by _prepare_subrequest_vals (line 1073)
+        # If it's NULL, this was likely NOT created by workflow
+        if not self.parent_stage_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no parent_stage_id"
+            )
+            return False
+
+        # Requirement 2: Must have category_id
+        if not self.category_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no category_id"
+            )
+            return False
+
+        # Requirement 3: Must have parent with workflow
+        if not self.parent_id or not self.parent_id.tag_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no parent workflow"
+            )
+            return False
+
+        parent_workflow = self.parent_id.tag_id.kind_line_id
+        if not parent_workflow:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - parent has no workflow"
+            )
+            return False
+
+        # Find tag matching: workflow + stage + category
+        tag = self.env['request.kind.line.tag'].search([
+            ('kind_line_id', '=', parent_workflow.id),
+            ('stage_id', '=', self.parent_stage_id.id),
+            ('category_id', '=', self.category_id.id)
+        ], limit=1)
+
+        if tag:
+            _logger.info(
+                f"Request {self.id}: Found matching tag {tag.id} "
+                f"(workflow={parent_workflow.name}, stage={self.parent_stage_id.name}, "
+                f"category={self.category_id.name})"
+            )
+            return tag.id
+        else:
+            _logger.warning(
+                f"Request {self.id}: No matching tag found for "
+                f"workflow={parent_workflow.id}, stage={self.parent_stage_id.id}, "
+                f"category={self.category_id.id}"
+            )
+            return False
     def get_children_info_for_list(self, limit_recs=False, check_additional_request=False):
         self.ensure_one()
 

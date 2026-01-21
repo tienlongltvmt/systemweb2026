@@ -161,6 +161,11 @@ workflow_request = {
                     'request._is_create_uid() or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti)'
                 ]
             },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
             'adjust_sla': {
                 'key': 'adjust_sla',
                 'label': 'Điều chỉnh SLA',
@@ -259,15 +264,15 @@ workflow_request = {
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
-            'action_wait_done': {
-                'key': 'action_wait_done',
-                'label': 'Đồng ý',
-                'required': [
-                    'self.env.user.id == request.user_id.id',
-                    'request.active_to_noti',
-                    'not request._is_last_approval_request_in_workflow_request()'
-                ]
-            },
+            # 'action_wait_done': {
+            #     'key': 'action_wait_done',
+            #     'label': 'Đồng ý',
+            #     'required': [
+            #         'self.env.user.id == request.user_id.id',
+            #         'request.active_to_noti',
+            #         'not request._is_last_approval_request_in_workflow_request()'
+            #     ]
+            # },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
@@ -1038,6 +1043,11 @@ task_or_service_desk_root_request = {
                 'label': 'Cập nhật tiến độ',
                 'required': []
             },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
             'add_file_attachments': {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
@@ -1085,6 +1095,11 @@ task_or_service_desk_root_request = {
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
+                'required': []
+            },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
                 'required': []
             },
             'action_reject': {
@@ -1170,6 +1185,11 @@ task_or_service_desk_root_request = {
                     'request._is_create_uid()'
                 ]
             },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            },
             'update_progress': {
                 'key': 'update_progress',
                 'label': 'Cập nhật tiến độ',
@@ -1221,6 +1241,11 @@ task_or_service_desk_root_request = {
         'cancelled': {
         },
         'rejected': {
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
+            }
         }
     },
 }
@@ -1489,10 +1514,21 @@ class RequestRequest(models.Model):
                 # filter_buttons.append(button)
                 continue
 
-            # Button Đồng ý: hiển thị ở Cần tiếp nhận (started), Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
+            # Button Đồng ý: CHỈ hiển thị ở Đang thực hiện (doing) VÀ Thực hiện lại (refuse_done)
             if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
                 continue
 
+            # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Đang thực hiện
+            if button_key == 'action_cancel':
+                if not self.child_ids or self.status != 'doing':
+                    continue
+
+            # Button Bổ sung File đính kèm: ẨN khi người tạo xem task con (wkf_request)
+            if button_key == 'add_file_attachments':
+                # Nếu là workflow request (task con) và user là người tạo => ẩn button
+                if self.wkf_request and self._is_create_uid():
+                    continue
+                        
             # CHỈ hiển thị ở trạng thái Đang thực hiện
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
