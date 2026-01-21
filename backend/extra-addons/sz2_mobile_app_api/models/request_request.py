@@ -297,6 +297,7 @@ class RequestRequest(models.Model):
             'after_tax_value': api_vals.get('after_tax_value', ''),
             'po_code': api_vals.get('po_code', ''),
             'number_of_artifacts': api_vals.get('number_of_artifacts', 1),
+            'performance_standard': api_vals.get('performance_standard', 0),
         }
         if api_vals.get('type', False) == 'cms' and api_vals.get('document_type_id', False):
             vals['document_type_id'] = api_vals.get('document_type_id', False)
@@ -424,6 +425,8 @@ class RequestRequest(models.Model):
         update_vals = {}
         if 'document_type_id' in api_vals:
             update_vals['document_type_id'] = api_vals['document_type_id']
+        if 'performance_standard' in api_vals:
+            update_vals['performance_standard'] = api_vals['performance_standard']
         if 'project_id' in api_vals:
             update_vals['project_id'] = api_vals['project_id']
         if 'number_of_artifacts' in api_vals:
@@ -2721,6 +2724,7 @@ class RequestRequest(models.Model):
             'name': '',
             'code': '',
         }
+        assignment_rule_config_id = 0
         if sla_tag:
             if sla_tag.tag_line_id:
                 rule = self.env['generic.assign.policy.rule'].search(
@@ -2733,6 +2737,7 @@ class RequestRequest(models.Model):
                         'name': rule.counter_unit_id.name or '',
                         'code': rule.counter_unit_id.code or '',
                     }
+                    assignment_rule_config_id = rule.id
             diff_hour = self.env['kind.line.tag.line']._get_tz_hours_diff()
             from_date = date_created + timedelta(hours=diff_hour)
             deadline_date = (sla_tag._get_deadline_date(from_date, number_of_artifacts=number_of_artifacts) - timedelta(hours=diff_hour)).strftime('%Y-%m-%d %H:%M:%S')
@@ -2746,6 +2751,7 @@ class RequestRequest(models.Model):
             'performance_standard': performance_standard,
             'sla_normal': sla_normal,
             'counter_unit': counter_unit,
+            'assignment_rule_config_id': assignment_rule_config_id,
             'bas_from_date': date_created.strftime('%Y-%m-%d %H:%M:%S')
         }
 
