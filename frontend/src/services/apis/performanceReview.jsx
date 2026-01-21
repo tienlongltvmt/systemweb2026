@@ -5,7 +5,9 @@ import {
     API_CHECK_CREATE_PERFORMANCE,
     API_GET_CHILD_DEPARTMENT,
     API_GET_DETAIL_PERFORMANCE,
-    API_GET_PERSONAL_PERFORMANCE
+    API_GET_PERSONAL_PERFORMANCE,
+    API_GET_DEPARTMENT_REPORT_SUMMARY,
+    API_APPLY_DEPARTMENT_REPORTS
 } from '@services/types/apiEndPoint';
 
 const getPerformanceListApi = (params) => {
@@ -32,11 +34,21 @@ const getPersonalPerformanceApi = (params) => {
     return axiosBodyToAPI('POST', API_GET_PERSONAL_PERFORMANCE, params);
 }
 
+const getDepartmentReportSummaryApi = (params) => {
+    return axiosBodyToAPI('POST', API_GET_DEPARTMENT_REPORT_SUMMARY, params);
+}
+
+const applyDepartmentReportsApi = (params) => {
+    return axiosBodyToAPI('POST', API_APPLY_DEPARTMENT_REPORTS, params);
+}
+
 export {
     getPerformanceListApi,
     deletePerformanceApi,
     checkCreatePerformanceApi,
     getChildDepartmentApi,
     getDetailPerformanceApi,
-    getPersonalPerformanceApi
+    getPersonalPerformanceApi,
+    getDepartmentReportSummaryApi,
+    applyDepartmentReportsApi
 };
