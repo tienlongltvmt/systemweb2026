@@ -77,7 +77,7 @@ export const columns = (clickDeleteButton, handleEdit, handleClone, handleVersio
             };
 
             const isDisabled = row.state === 'draft' ? false : true;
-            const isUpgradeDisabled = row.state === 'draft' || row.state === 'wait';
+            const isUpgradeDisabled = row.state === 'draft';
 
             return (
                 <Box display={'flex'} alignItems={'center'} style={{ gap: '7px' }}>

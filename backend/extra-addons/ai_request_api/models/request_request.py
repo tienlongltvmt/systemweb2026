@@ -1563,6 +1563,7 @@ class RequestRequest(models.Model):
             'display_type': rec.display_type,
             'bas_from_date_for_sort': bas_from_date_for_sort,
             "children": children,
+            "parent_id": rec.parent_id.id or False,
             'additional_request': additional_request_list
         }
         return res
@@ -2446,6 +2447,152 @@ class RequestRequest(models.Model):
 
         return False
 
+    @ormcache('self.id')
+    def _get_full_workflow_step(self):
+        """
+        Calculate full workflow step path with safe tag_id inference.
+
+        Only infers tag_id when:
+        1. wkf_request = True (auto-generated workflow request)
+        2. tag_id is NULL (missing tag - potential bug)
+        3. Has sufficient info to infer (parent_stage_id, category_id, parent workflow)
+
+        Returns empty string ('') for:
+        - Additional requests (wkf_request=False)
+        - Manual tasks (wkf_request=False)
+        - Workflow requests without enough info to infer
+        """
+        self.ensure_one()
+
+        # Case 1: No tag_id
+        if not self.tag_id:
+            # SAFETY CHECK: Only attempt inference for workflow requests
+            if self.wkf_request:
+                # This is a workflow request but missing tag_id - potential bug
+                _logger.warning(
+                    f"Request {self.id} ({self.name}) is workflow request but has no tag_id. "
+                    f"Attempting to infer..."
+                )
+
+                # Try to infer tag_id
+                inferred_tag_id = self._safe_infer_tag_id()
+
+                if inferred_tag_id:
+                    # Successfully inferred - use it
+                    _logger.info(
+                        f"Request {self.id}: Successfully inferred tag_id={inferred_tag_id}"
+                    )
+                    # Use inferred tag for calculation (don't modify DB)
+                    tag = self.env['request.kind.line.tag'].browse(inferred_tag_id)
+                else:
+                    # Cannot infer - log error and return empty
+                    _logger.error(
+                        f"Request {self.id} ({self.name}) is workflow request "
+                        f"but cannot infer tag_id - workflow_step will be empty"
+                    )
+                    return ''
+            else:
+                # Not a workflow request - empty workflow_step is expected
+                # No warning needed
+                return ''
+        else:
+            # Has tag_id - normal flow
+            tag = self.tag_id
+
+        # Continue with normal workflow_step calculation using 'tag'
+        workflow = tag.kind_line_id
+        if workflow and tag.stage_id:
+            all_stages = workflow.tag_ids.mapped('stage_id').sorted(key=lambda s: s.sequence)
+            try:
+                stage_order = all_stages.ids.index(tag.stage_id.id) + 1
+            except ValueError:
+                stage_order = 1
+        else:
+            stage_order = 1
+
+        current_step = str(tag.step) if tag.step else '1'
+        current_level = f"{stage_order}.{current_step}"
+
+        # Case 2: No parent → root level
+        if not self.parent_id:
+            return current_level
+
+        # Case 3: Parent is not workflow request
+        if not self.parent_id.wkf_request:
+            return current_level
+
+        # Case 4: Build full path recursively
+        parent_full_step = self.parent_id._get_full_workflow_step()
+
+        if parent_full_step:
+            return f"{parent_full_step}.{current_level}"
+        else:
+            return current_level
+
+    def _safe_infer_tag_id(self):
+        """
+        Safely infer tag_id from available information.
+
+        Only infers when:
+        - Has parent with workflow
+        - Has parent_stage_id (set by workflow creation)
+        - Has category_id
+
+        @return: int (tag_id) or False
+        """
+        self.ensure_one()
+
+        # Requirement 1: Must have parent_stage_id
+        # This field is set by _prepare_subrequest_vals (line 1073)
+        # If it's NULL, this was likely NOT created by workflow
+        if not self.parent_stage_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no parent_stage_id"
+            )
+            return False
+
+        # Requirement 2: Must have category_id
+        if not self.category_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no category_id"
+            )
+            return False
+
+        # Requirement 3: Must have parent with workflow
+        if not self.parent_id or not self.parent_id.tag_id:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - no parent workflow"
+            )
+            return False
+
+        parent_workflow = self.parent_id.tag_id.kind_line_id
+        if not parent_workflow:
+            _logger.debug(
+                f"Request {self.id}: Cannot infer tag_id - parent has no workflow"
+            )
+            return False
+
+        # Find tag matching: workflow + stage + category
+        tag = self.env['request.kind.line.tag'].search([
+            ('kind_line_id', '=', parent_workflow.id),
+            ('stage_id', '=', self.parent_stage_id.id),
+            ('category_id', '=', self.category_id.id)
+        ], limit=1)
+
+        if tag:
+            _logger.info(
+                f"Request {self.id}: Found matching tag {tag.id} "
+                f"(workflow={parent_workflow.name}, stage={self.parent_stage_id.name}, "
+                f"category={self.category_id.name})"
+            )
+            return tag.id
+        else:
+            _logger.warning(
+                f"Request {self.id}: No matching tag found for "
+                f"workflow={parent_workflow.id}, stage={self.parent_stage_id.id}, "
+                f"category={self.category_id.id}"
+            )
+            return False
     def get_children_info_for_list(self, limit_recs=False, check_additional_request=False):
         self.ensure_one()
 
@@ -2531,13 +2678,17 @@ class RequestRequest(models.Model):
                 subtasks = task._get_leafs()
             else:
                 subtasks = task.child_ids
-                
+
         for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
             if not subtask._is_additional_request():
                 if view_type == 'app':
-                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=True, get_attachment_list=True, verify_protected_reason=True)
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
+                                                          get_additional_request=True, get_attachment_list=True,
+                                                          verify_protected_reason=True)
                 else:
-                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children, get_additional_request=False, get_attachment_list=False, verify_protected_reason=False)
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
+                                                          get_additional_request=False, get_attachment_list=False,
+                                                          verify_protected_reason=False)
 
         for key in dict_children:
             list_subtasks.append(self._get_subtask_group_info(key, dict_children))
@@ -2826,6 +2977,28 @@ class RequestRequest(models.Model):
 
     def _check_group_department_info(self, department_id, dict_children, subtask, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
         subtask_info = subtask.get_child_request_detail_for_sublist(get_children=False, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
+
+        if subtask.is_fund_advance_approval:
+            if -2 in dict_children:
+                dict_children[-2].append(subtask_info)
+            else:
+                dict_children[-2] = [subtask_info]
+                dict_children.move_to_end(-2, False)  # move fund advance to first
+            return dict_children
+
+        if department_id in dict_children:
+            dict_children[department_id].append(subtask_info)
+        else:
+            dict_children[department_id] = [subtask_info]
+        return dict_children
+
+    def _group_subtask_by_org_level_info_recursive(self, task, assign_department, org_level, dict_children, get_children=False, get_additional_request=True,get_attachment_list=True,verify_protected_reason=True):
+        if assign_department.org_level <= org_level:
+            return self._check_group_department_info_recursive(assign_department.id, dict_children, task, get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
+        return self._group_subtask_by_org_level_info_recursive(task, assign_department.parent_id, org_level, dict_children, get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
+
+    def _check_group_department_info_recursive(self, department_id, dict_children, subtask, get_children=False, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
+        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=get_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
 
         if subtask.is_fund_advance_approval:
             if -2 in dict_children:

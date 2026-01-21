@@ -64,10 +64,20 @@ function AppContent() {
                 document.body.style.zoom = String(scale);
                 document.body.style.transform = '';
                 document.body.style.transformOrigin = '';
+                document.body.style.width = '';
+                document.body.style.height = '';
             } else {
                 document.body.style.transform = `scale(${scale})`;
                 document.body.style.transformOrigin = 'top left';
-                document.body.style.zoom = ''; 
+                document.body.style.zoom = '';
+                // Adjust body dimensions to prevent scrollbars and layout issues
+                if (scale < 1) {
+                    document.body.style.width = `${100 / scale}%`;
+                    document.body.style.height = `${100 / scale}%`;
+                } else {
+                    document.body.style.width = '';
+                    document.body.style.height = '';
+                }
             }
         };
 
@@ -95,6 +105,8 @@ function AppContent() {
             document.body.style.zoom = '';
             document.body.style.transform = '';
             document.body.style.transformOrigin = '';
+            document.body.style.width = '';
+            document.body.style.height = '';
         };
     }, [location.pathname]); // Chạy lại mỗi khi pathname thay đổi
 
