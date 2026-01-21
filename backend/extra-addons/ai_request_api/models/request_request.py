@@ -1540,7 +1540,7 @@ class RequestRequest(models.Model):
             'request_active': request_active,
             'is_private': rec.is_private,
             'is_priority': is_priority,
-            'workflow_step': rec._get_full_workflow_step(),
+            'workflow_step': rec.tag_id.step or '',
             'assign_department': {
                 'id': rec.assign_department.id or 0,
                 'name': rec.assign_department.name or '',
@@ -2667,21 +2667,28 @@ class RequestRequest(models.Model):
 
         dict_children = OrderedDict()
         list_subtasks = []
-        # subtasks = task.child_ids
-        # if self._is_single_request():
-        #     subtasks |= task.additional_request_ids
-        # 
-        # Using simplified logic to get direct children and let recursion handle the rest
-        subtasks = task.child_ids
         if self._is_single_request():
-            subtasks |= task.additional_request_ids
+            subtasks = self
+            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
+                subtasks |= task.additional_request_ids._get_leafs()
+            else:
+                subtasks |= task.additional_request_ids
+        else:
+            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
+                subtasks = task._get_leafs()
+            else:
+                subtasks = task.child_ids
 
         for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
             if not subtask._is_additional_request():
                 if view_type == 'app':
-                    self._group_subtask_by_org_level_info_recursive(subtask, subtask.assign_department, org_level, dict_children, get_children=True, get_additional_request=True, get_attachment_list=True, verify_protected_reason=True)
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
+                                                          get_additional_request=True, get_attachment_list=True,
+                                                          verify_protected_reason=True)
                 else:
-                    self._group_subtask_by_org_level_info_recursive(subtask, subtask.assign_department, org_level, dict_children, get_children=True, get_additional_request=True, get_attachment_list=False, verify_protected_reason=False)
+                    self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
+                                                          get_additional_request=False, get_attachment_list=False,
+                                                          verify_protected_reason=False)
 
         for key in dict_children:
             list_subtasks.append(self._get_subtask_group_info(key, dict_children))
