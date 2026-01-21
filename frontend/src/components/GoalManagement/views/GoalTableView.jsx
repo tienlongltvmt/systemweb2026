@@ -528,40 +528,6 @@ export default function GoalTableView(props) {
                     maxHeight: maxHeight,
                 }}
             >
-                {!showMonths && (
-                    <Box
-                        className={classes.reopenBtn}
-                        onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            setShowMonths(true);
-                        }}
-                        title='Hiện mục tiêu tháng'
-                    >
-                        <svg
-                            width='19'
-                            height='19'
-                            viewBox='0 0 19 19'
-                            fill='none'
-                            xmlns='http://www.w3.org/2000/svg'
-                        >
-                            <path
-                                d='M9.63623 13.2499L6.02263 9.03398L9.63623 4.81812'
-                                stroke='#151515'
-                                stroke-width='1.5'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                            <path
-                                d='M12.0452 13.2499L8.43156 9.03398L12.0452 4.81812'
-                                stroke='#151515'
-                                stroke-width='1.5'
-                                stroke-linecap='round'
-                                stroke-linejoin='round'
-                            />
-                        </svg>
-                    </Box>
-                )}
                 <Table
                     className={classes.table}
                     size='small'
@@ -587,6 +553,40 @@ export default function GoalTableView(props) {
                                 style={{ left: 180, zIndex: 11, position: 'sticky' }}
                             >
                                 Mục tiêu năm
+                                {!showMonths && (
+                                  <Box
+                                      className={classes.reopenBtn}
+                                      onClick={(e) => {
+                                          e.preventDefault();
+                                          e.stopPropagation();
+                                          setShowMonths(true);
+                                      }}
+                                      title='Hiện mục tiêu tháng'
+                                  >
+                                      <svg
+                                          width='19'
+                                          height='19'
+                                          viewBox='0 0 19 19'
+                                          fill='none'
+                                          xmlns='http://www.w3.org/2000/svg'
+                                      >
+                                          <path
+                                              d='M9.63623 13.2499L6.02263 9.03398L9.63623 4.81812'
+                                              stroke='#151515'
+                                              stroke-width='1.5'
+                                              stroke-linecap='round'
+                                              stroke-linejoin='round'
+                                          />
+                                          <path
+                                              d='M12.0452 13.2499L8.43156 9.03398L12.0452 4.81812'
+                                              stroke='#151515'
+                                              stroke-width='1.5'
+                                              stroke-linecap='round'
+                                              stroke-linejoin='round'
+                                          />
+                                      </svg>
+                                  </Box>
+                              )}
                             </TableCell>
                             {showMonths ? (
                                 <TableCell
