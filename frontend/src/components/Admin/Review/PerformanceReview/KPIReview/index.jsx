@@ -16,7 +16,7 @@ import ButtonContainer from '@commons/Button/ButtonContainer';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import { getUserInfoAruze } from '@commons/storage';
 
-import { actionSubmitApi, getDetailApi, actionApproveApi } from "@services/apis/review";
+import { actionSubmitApi, getDetailApi, actionApproveApi, getDepartmentReportSummary, applyDepartmentReports } from "@services/apis/review";
 import { LoadingHelper } from '@helpers/index';
 import { toastFail, toastSuccess } from '@commons/utils';
 import { useParams } from 'react-router-dom';
@@ -252,6 +252,9 @@ const KPIReview = () => {
     const [isPopupOverviewOpen, setIsPopupOverviewOpen] = useState(false);
     const [selectedPerson, setSelectedPerson] = useState(null);
     const [openDeleteModal, setOpenDeleteModal] = useState(false);
+    const [openReportStatusDialog, setOpenReportStatusDialog] = useState(false);
+    const [openInvalidStatusDialog, setOpenInvalidStatusDialog] = useState(false);
+    const [rejectedDepartmentIds, setRejectedDepartmentIds] = useState([]);
     const userInfo = getUserInfoAruze();
     const [isLoading, setIsLoading] = useState(false);
     const uId = userInfo?.uid;
@@ -772,10 +775,98 @@ const KPIReview = () => {
         }
     }
     
+    const checkReportDataStatus = async (reportData) => {
+        const rejectedOrCancelledDepts = [];
+        reportData?.forEach((report) => {
+            if (report.report_state === 'reject' || report.report_state === 'cancel') {
+                rejectedOrCancelledDepts.push(report.department_id.id);
+            }
+        });
+        
+        if (rejectedOrCancelledDepts.length > 0) {
+            setRejectedDepartmentIds(rejectedOrCancelledDepts);
+            try {
+                const response = await getDepartmentReportSummary({
+                    login: userInfo?.login,
+                    params: {
+                        department_ids: rejectedOrCancelledDepts,
+                        report_period_id: kpiReviewData?.report_period_id?.id
+                    }
+                });
+                
+                if (response?.data?.result?.RESULT === 'SUCCESS') {
+                    const summaryData = response?.data?.result?.DATA || [];
+                    const hasInvalidStatus = summaryData.some(
+                        item => item.report_state !== 'sent' && item.report_state !== 'approve'
+                    );
+                    
+                    if (hasInvalidStatus) {
+                        setOpenInvalidStatusDialog(true);
+                    } else {
+                        setOpenReportStatusDialog(true);
+                    }
+                    return true; // Có dialog hiển thị, dừng lại
+                }
+            } catch (error) {
+                console.error('Error checking department report summary:', error);
+            }
+        }
+        return false; // Không có rejected/cancelled depts, tiếp tục
+    };
+    
+    const handleApplyDepartmentReports = async () => {
+        setOpenReportStatusDialog(false);
+        setIsLoading(true);
+        try {
+            const response = await applyDepartmentReports({
+                login: userInfo?.login,
+                id: Number(assignId || kpiReviewData?.id),
+                params: {
+                    department_ids: rejectedDepartmentIds
+                }
+            });
+            
+            if (response?.data?.result?.RESULT === 'SUCCESS') {
+                const detailRes = await getDetailApi({
+                    login: userInfo?.login,
+                    id: Number(assignId || kpiReviewData?.id)
+                });
+                
+                if (detailRes?.data?.result?.RESULT === 'SUCCESS') {
+                    setKpiReviewData(detailRes?.data?.result?.DATA);
+                    toastSuccess('Cập nhật dữ liệu thành công');
+                }
+            } else {
+                toastFail(response?.data?.result?.MESSAGE || 'Có lỗi xảy ra');
+            }
+        } catch (error) {
+            console.error('Error applying department reports:', error);
+            toastFail('Có lỗi xảy ra khi cập nhật dữ liệu');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    
     const handleInitialSubmit = async () => {
         if (shouldShowSubmitButton) {
             setIsLoading(true);
             try {
+                // Kiểm tra trạng thái report trước khi submit
+                const detailRes = await getDetailApi({
+                    login: userInfo?.login,
+                    id: Number(assignId || kpiReviewData?.id)
+                });
+                
+                if (detailRes?.data?.result?.RESULT === 'SUCCESS') {
+                    const detailData = detailRes?.data?.result?.DATA;
+                    const checkResult = await checkReportDataStatus(detailData?.report_data);
+                    // Nếu có rejected/cancelled depts (checkResult khác false), dừng lại
+                    if (checkResult !== false) {
+                        setIsLoading(false);
+                        return;
+                    }
+                }
+                
                 const res = await submitInitialApi();
                 if (res?.data?.RESULT === 'SUCCESS') {
                     setIdInitialSubmit(res?.data?.DATA);
@@ -1344,6 +1435,76 @@ const KPIReview = () => {
                         }}
                     >
                         Bạn có muốn xóa bảng đánh giá này không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal thông báo trạng thái report */}
+            <CommonDialog
+                open={openReportStatusDialog}
+                onClose={() => setOpenReportStatusDialog(false)}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='sm'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleApplyDepartmentReports,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center', padding: '0 24px' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Một số phiên bản báo cáo cấp dưới đã được cập nhật, bạn cần ấn nút Đồng ý để hệ thống cập nhật dữ liệu mới nhất vào bảng đánh giá chỉ tiêu đang chỉnh sửa
+                    </Typography>
+                </Box>
+            </CommonDialog>
+
+            {/* Modal thông báo trạng thái không hợp lệ */}
+            <CommonDialog
+                open={openInvalidStatusDialog}
+                onClose={() => setOpenInvalidStatusDialog(false)}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='sm'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{
+                    margin: '20px 0 10px 0',
+                }}
+                primaryButton={{
+                    text: 'Đóng',
+                    variant: 'contained',
+                    onClick: () => setOpenInvalidStatusDialog(false),
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center', padding: '0 24px' }}>
+                    <Typography
+                        style={{
+                            color: '#151515',
+                            fontSize: '16px',
+                            fontWeight: 400,
+                            marginBottom: '16px',
+                        }}
+                    >
+                        Một số phiên bản báo cáo cấp dưới đang ở trạng thái Hủy/Từ chối, bạn vui lòng xử lý các phiên bản báo cáo cấp dưới đạt điều kiện (Chờ phê duyệt/Hiệu lực) trước khi tiếp tục chỉnh sửa bảng đánh giá chỉ tiêu đơn vị
                     </Typography>
                 </Box>
             </CommonDialog>
