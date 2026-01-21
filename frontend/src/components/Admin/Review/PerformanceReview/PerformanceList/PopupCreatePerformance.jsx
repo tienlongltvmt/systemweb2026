@@ -9,7 +9,7 @@ import SelectWithPagination from '@commons/Pagination/components/SelectWithPagin
 import { getUserInfoAruze } from '@commons/storage';
 import { toastFail } from '@commons/utils';
 import { commonApi } from '@services/apis/common';
-import { checkCreatePerformanceApi } from '@services/apis/performanceReview';
+import { checkCreatePerformanceApi, getDepartmentReportSummaryApi, applyDepartmentReportsApi } from '@services/apis/performanceReview';
 import {
     convertDataListDescriptionYear,
     convertPlanningPeriod,
@@ -43,6 +43,15 @@ export default function PopupCreatePerformance(props) {
     // State cho popup confirm case 1
     const [openConfirmCase1, setOpenConfirmCase1] = useState(false);
     const [case1Data, setCase1Data] = useState(null);
+
+    // State cho popup xử lý department reports
+    const [openDepartmentReportsModal, setOpenDepartmentReportsModal] = useState(false);
+    const [departmentReportsMessage, setDepartmentReportsMessage] = useState('');
+    const [departmentReportsData, setDepartmentReportsData] = useState({
+        recordId: null,
+        departmentIds: [],
+        recordData: null
+    });
 
     // Validation schema
     const schema = yup.object().shape({
@@ -160,6 +169,44 @@ export default function PopupCreatePerformance(props) {
         setCase1Data(null);
     };
 
+    // Hàm xử lý khi đồng ý trong dialog department reports
+    const handleConfirmDepartmentReports = async () => {
+        const { recordId, departmentIds, recordData } = departmentReportsData;
+        
+        if (recordId && departmentIds.length > 0) {
+            try {
+                const applyPayload = {
+                    login: userInfo?.login,
+                    id: recordId,
+                    params: {
+                        department_ids: departmentIds
+                    }
+                };
+
+                await applyDepartmentReportsApi(applyPayload);
+                handleCloseDialog();
+                history.push(`/request/kpi-review/${recordData?.id}`);
+                
+            } catch (error) {
+                console.error('Error applying department reports:', error);
+                toastFail('Đã có lỗi khi cập nhật dữ liệu');
+            }
+        } else {
+            // Nếu không có recordId (trường hợp cảnh báo), chỉ đóng modal
+            setOpenDepartmentReportsModal(false);
+        }
+    };
+
+    // Hàm xử lý khi không đồng ý trong dialog department reports
+    const handleCancelDepartmentReports = () => {
+        setOpenDepartmentReportsModal(false);
+        setDepartmentReportsData({
+            recordId: null,
+            departmentIds: [],
+            recordData: null
+        });
+    };
+
     // Hàm đóng dialog
     const handleCloseDialog = () => {
         // Reset form về giá trị mặc định khi đóng
@@ -202,19 +249,10 @@ export default function PopupCreatePerformance(props) {
             const payload = {
                 params: {
                     department_id: Number(block.id),
-                    // department_id: 666,
                     name: nameEvaluation,
                     code: codeEvaluation,
-                    // code: 'DG001',
                     report_period_id: Number(reportPeriod.id)
                 }
-
-                // params: {
-                //     department_id: 666,
-                //     name: `Đánh gia 1`,
-                //     code: 'DG001',
-                //     report_period_id: 2
-                // }
             };
 
             const response = await checkCreatePerformanceApi(payload);
@@ -229,9 +267,81 @@ export default function PopupCreatePerformance(props) {
             // Kiểm tra case 1 - Hiển thị dialog xác nhận
             if (result?.DATA?.case === 1) {
                 const recordData = result?.DATA?.record_data;
-                setCase1Data(recordData);
-                setOpenConfirmCase1(true);
-                return;
+                const reportData = recordData?.report_data || [];
+
+                // Kiểm tra xem có phần tử nào có report_state là 'reject' hoặc 'cancel' không
+                const rejectedOrCancelledItems = reportData.filter(
+                    (item) => item?.report_state === 'reject' || item?.report_state === 'cancel'
+                );
+
+                // Nếu có phần tử có report_state là 'reject' hoặc 'cancel', gọi API get_department_report_summary
+                if (rejectedOrCancelledItems.length > 0) {
+                    // Lấy danh sách department_id từ các phần tử có report_state là 'reject' hoặc 'cancel'
+                    const departmentIds = rejectedOrCancelledItems
+                        .map((item) => item?.department_id?.id)
+                        .filter((id) => id !== undefined && id !== null);
+
+                    if (departmentIds.length > 0) {
+                        try {
+                            const summaryPayload = {
+                                login: userInfo?.login,
+                                params: {
+                                    department_ids: departmentIds,
+                                    report_period_id: Number(reportPeriod.id)
+                                }
+                            };
+
+                            const summaryResponse = await getDepartmentReportSummaryApi(summaryPayload);
+                            const summaryResult = summaryResponse?.data?.result;
+
+                            if (summaryResult?.RESULT === 'SUCCESS') {
+                                const summaryData = summaryResult?.DATA || [];
+                                
+                                // Kiểm tra xem có bất kỳ report_state khác "sent" hoặc "approve" không
+                                const hasInvalidState = summaryData.some(
+                                    (item) => item?.report_state !== 'sent' && item?.report_state !== 'approve'
+                                );
+
+                                if (hasInvalidState) {
+                                    // Show modal với text cảnh báo
+                                    setDepartmentReportsMessage('Một số phiên bản báo cáo cấp dưới đang ở trạng thái Hủy/Từ chối, bạn vui lòng xử lý các phiên bản báo cáo cấp dưới đạt điều kiện (Chờ phê duyệt/Hiệu lực) trước khi tiếp tục chỉnh sửa bảng đánh giá chỉ tiêu đơn vị');
+                                    setDepartmentReportsData({
+                                        recordId: null,
+                                        departmentIds: [],
+                                        recordData: null
+                                    });
+                                    setOpenDepartmentReportsModal(true);
+                                    return;
+                                } else {
+                                    // Show modal với text cập nhật
+                                    setDepartmentReportsMessage('Một số phiên bản báo cáo cấp dưới đã được cập nhật, bạn cần ấn nút <Đồng ý> để hệ thống cập nhật dữ liệu mới nhất vào bảng đánh giá chỉ tiêu đang chỉnh sửa');
+                                    setDepartmentReportsData({
+                                        recordId: recordData?.id,
+                                        departmentIds: departmentIds,
+                                        recordData: recordData
+                                    });
+                                    setOpenDepartmentReportsModal(true);
+                                    return;
+                                }
+                            }
+                        } catch (error) {
+                            console.error('Error case 2.1:', error);
+                        }
+                    }
+                } else {
+                    // Nếu tất cả report_state đều là 'approve' (không có 'reject' hoặc 'cancel')
+                    // Kiểm tra nếu report_data là mảng rỗng, điều hướng trực tiếp đến trang detail
+                    if (!reportData || reportData.length === 0) {
+                        handleCloseDialog();
+                        history.push(`/request/kpi-review/${recordData?.id}`);
+                        return;
+                    }
+                    
+                    // Nếu có report_data và tất cả đều là 'approve', chạy logic cũ
+                    setCase1Data(recordData);
+                    setOpenConfirmCase1(true);
+                    return;
+                }
             }
 
             // Kiểm tra case 3 và case_type error
@@ -499,6 +609,25 @@ export default function PopupCreatePerformance(props) {
                     text: 'Không',
                     variant: 'outlined',
                     onClick: handleCancelCase1,
+                    width: '160px',
+                }}
+            />
+
+            {/* Popup xử lý department reports */}
+            <PopupConfirmCase2
+                open={openDepartmentReportsModal}
+                onClose={handleCancelDepartmentReports}
+                messageCase2={departmentReportsMessage}
+                primaryButton={departmentReportsData.recordId ? {
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleConfirmDepartmentReports,
+                    width: '160px',
+                } : undefined}
+                secondaryButton={{
+                    text: 'Đóng',
+                    variant: 'outlined',
+                    onClick: handleCancelDepartmentReports,
                     width: '160px',
                 }}
             />
