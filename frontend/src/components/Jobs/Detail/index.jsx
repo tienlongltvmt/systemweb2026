@@ -23,7 +23,8 @@ import {
     apiGetRequestSubTask,
     apiGetViewDetail,
     downloadFileRequest,
-    apiUpdateKpiInfo
+    apiUpdateKpiInfo,
+    apiGetRequestGeneralInfo
     // updateProfileApi, // Đã thay bằng commonApi với endpoint mới
 } from '@services/apis/work';
 import moment from 'moment';
@@ -410,6 +411,19 @@ function Detail(props) {
             checkPermissions(res);
             setLoadingRequestMessages(false);
             setIsReloadFiles(false);
+        }
+    };
+
+    const getGeneralInfo = async () => {
+        const payload = {
+            login: userInfo?.login,
+            id: +id,
+            org_level: 4,
+            type: '',
+        };
+        const res = await apiGetRequestGeneralInfo(payload);
+        if (res?.data?.result?.RESULT === 'SUCCESS') {
+           setDataSource((pre) => ({ ...pre, ...res?.data?.result?.DATA }));
         }
     };
     //
@@ -910,6 +924,7 @@ function Detail(props) {
             newGetFileAttachments();
             setLoadingRequestMessages(true);
             newGetRequestMessages();
+            getGeneralInfo();
             setReload(false);
         }
     }, [reload]);

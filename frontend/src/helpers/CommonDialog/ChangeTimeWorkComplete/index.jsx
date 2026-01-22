@@ -114,7 +114,7 @@ function ChangeTimeWorkCompleteHelper (props) {
     React.useEffect(() => {
         if(isCreatSLA || isChangeDeadline) {
             reset({deadline_date: '', reason: ''});
-            onCloseDialog();
+            onCloseDialog(true);
         }
     }, [SLAStatus]);
     return (
