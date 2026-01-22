@@ -158,7 +158,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti)'
+                    'request._is_create_uid() or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti and not any([child.user_id.id == self.env.user.id for child in request.child_ids]))'
                 ]
             },
             'download_report': {
@@ -298,20 +298,32 @@ workflow_request = {
                     'self.env.user.id == request.user_id.id'
                 ]
             },
+
             'action_reject': {
                 'key': 'action_reject',
-                'label': 'Tra lai',
+                'label': 'Không đồng ý',
                 'required': [
-                    'self.env.user.id == request.user_id.id',
-                    'not request.parent_stage_id.approved',
-                    'not request.bid_request_ids.ids',
+                     'self.env.user.id == request.user_id.id',
+                    'request.parent_stage_id.approved',
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
+            # 'action_reject': {
+            #     'key': 'action_reject',
+            #     'label': 'Tra lai',
+            #     'required': [
+            #         'self.env.user.id == request.user_id.id',
+            #         'not request.parent_stage_id.approved',
+            #         'not request.bid_request_ids.ids',
+            #         'not request._is_last_approval_request_in_workflow_request()'
+            #     ]
+            # },
+
             'action_reject_approve': {
                 'key': 'action_reject_approve',
                 'label': 'Tu choi',
                 'required': [
+                    'False',  # Ẩn button này
                     'self.env.user.id == request.user_id.id',
                     'request.parent_stage_id.approved',
                     'not request._is_last_approval_request_in_workflow_request()'
@@ -321,14 +333,14 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Them cong viec',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager()) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             },
             'action_reassign': {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid() and request._is_last_approval_request_in_workflow_request())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids'
                 ]
             },
@@ -427,7 +439,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager()) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             }
         },
@@ -554,7 +566,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager()) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             },
             'update_progress': {
@@ -576,6 +588,29 @@ workflow_request = {
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
                     'request._is_allow_adjust()'
                 ]
+            },
+            'level_pass': {
+                'key': 'level_pass',
+                'label': 'Trình vượt cấp',
+                'required': [
+                    'request.parent_id and request.parent_id._is_create_uid()',
+                    'request.check_level_pass()'
+                ]
+            }
+        },
+        'rejected': {
+            'level_pass': {
+                'key': 'level_pass',
+                'label': 'Trình vượt cấp',
+                'required': [
+                    'request.parent_id and request.parent_id._is_create_uid()',
+                    'request.check_level_pass()'
+                ]
+            },
+            'download_report': {
+                'key': 'download_report',
+                'label': 'Tải tờ trình',
+                'required': []
             }
         }
     },
@@ -1030,6 +1065,14 @@ task_or_service_desk_root_request = {
                     'request._is_assign_user()'
                 ]
             },
+            'action_cancel': {
+                'key': 'action_cancel',
+                'label': 'Huy',
+                'required': [
+                    'request._is_create_uid()',
+                    'request.check_cancellable()'
+                ]
+            },
             'adjust_sla': {
                 'key': 'adjust_sla',
                 'label': 'Điều chỉnh SLA',
@@ -1080,7 +1123,7 @@ task_or_service_desk_root_request = {
                 'key': 'action_cancel',
                 'label': 'Huy',
                 'required': [
-                    'request._is_assign_user()',
+                    'request._is_create_uid() or request._is_assign_user()',
                     'request.check_cancellable()'
                 ]
 
