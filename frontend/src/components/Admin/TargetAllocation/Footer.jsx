@@ -161,7 +161,7 @@ export default function Footer({
                             monthly_period_description: monthlyPeriodDescription,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
-                            yearly_period_description: paramData.yearly_period_description,
+                            yearly_period_description: yearPeriodDescription,
                         },
                         false,
                         null
