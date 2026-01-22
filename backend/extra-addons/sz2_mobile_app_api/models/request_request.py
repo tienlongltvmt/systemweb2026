@@ -1183,6 +1183,9 @@ class RequestRequest(models.Model):
             for req in requests:
                 if req._check_notify_start():
                     req.action_push_notify('start')
+                #SUAP-2086: Ngày bắt đầu thực tế: lấy từ thời điểm người dùng ấn button <Tiếp nhận>
+                if not (not req.parent_id and req.type == 'cms'):
+                    req.write({'execution_start_date': datetime.utcnow()})
 
         return_data = {
             'RESULT': _('SUCCESS'),
