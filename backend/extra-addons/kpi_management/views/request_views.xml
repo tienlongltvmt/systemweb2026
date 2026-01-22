@@ -11,6 +11,7 @@
                 <field name="kpi_plan_id"/>
                 <field name="kpi_assign_id"/>
                 <field name="expect_work_result"/>
+                <field name="execution_start_date"/>
                 <field name="request_progress"/>
                 <field name="progress_note"/>
                 <field name="kpi_id"/>
