@@ -142,8 +142,9 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid()',
-                    'request.check_cancellable()'
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())',
+                    'request.check_cancellable()',
+                    'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
             },
             'action_reassign': {
@@ -172,7 +173,7 @@ workflow_request = {
                 'required': [
                     'request.active_to_noti',
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
-                    'request._is_allow_adjust()'
+                    'request._is_allow_adjust() or (request.parent_id and request.parent_id._is_create_uid())'
                 ]
             },
             'update_progress': {
@@ -250,8 +251,9 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid()',
-                    'request.check_cancellable()'
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())',
+                    'request.check_cancellable()',
+                    'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
             },
             'action_execute_done': {
@@ -340,7 +342,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid() and request._is_last_approval_request_in_workflow_request())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids'
                 ]
             },
