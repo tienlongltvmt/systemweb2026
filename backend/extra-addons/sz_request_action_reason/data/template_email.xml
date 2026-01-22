@@ -62,9 +62,7 @@
                 </div>
                 <div>
                     <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>Trân trọng,</strong></p>
-                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><strong>SystemZ Team</strong></p>
                     <br/>
-                    <p style="margin-top:10px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;"><i>Đây là email được tạo tự động từ hệ thống SystemZ, vui lòng không <strong>PHẢN HỒI</strong>.</i></p>
                 </div>
             </field>
             <field name="email_from">${object.get_email_from_for_notification_mail()|safe}</field>
