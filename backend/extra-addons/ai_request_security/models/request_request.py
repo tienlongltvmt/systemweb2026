@@ -142,7 +142,7 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned()',
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
@@ -153,14 +153,15 @@ workflow_request = {
                 'required': [
                     'request.active_to_noti',
                     'not request.user_id or (self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and self.env.user.id != request.user_id.id)'
+                    'not (request.parent_id and request.parent_id._is_create_uid() and self.env.user.id != request.user_id.id)',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request._is_last_approval_request_in_workflow_request())'
                 ]
             },
             'add_request': {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti and not request.child_ids.filtered(lambda c: c.user_id.id == self.env.user.id))'
+                    '(request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             },
             'download_report': {
@@ -172,7 +173,7 @@ workflow_request = {
                 'key': 'adjust_sla',
                 'label': 'Điều chỉnh SLA',
                 'required': [
-                    'request.active_to_noti or (request.parent_id and request.parent_id._is_create_uid() and request.status == "started")',
+                    '(request.parent_id and request.parent_id._is_create_uid() and request.status == "started") or request.active_to_noti',
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned() or (request.parent_id and request.parent_id._is_create_uid())',
                     'request._is_allow_adjust() or (request.parent_id and request.parent_id._is_create_uid() and request.status == "started")'
                 ]
@@ -252,7 +253,7 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned()',
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
