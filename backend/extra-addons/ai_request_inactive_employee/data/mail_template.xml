@@ -13,9 +13,7 @@
                 <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Có một công việc mang tên ${object.name_request} với mã [${object.name}] được giao cho nhân viên đã không còn làm việc trực thuộc phòng ban của anh/chị.</p>
                 <br/>
                 <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
                 <br/>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ.</p>
             </field>
             <field name="email_to">${(object.assign_department.manager_id.work_email or '')|safe}</field>
         </record>
@@ -51,9 +49,7 @@
                 </table>
                 <br/>
                 <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Trân trọng,</p>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">SystemZ Team</p>
                 <br/>
-                <p style="margin:0px;font-size:13px;font-family:&quot;Lucida Grande&quot;, Helvetica, Verdana, Arial, sans-serif;">Đây là email tự động từ hệ thống SystemZ.</p>
             </field>
             <field name="email_to">${(object.parent_id.work_email or '')|safe}</field>
         </record>
