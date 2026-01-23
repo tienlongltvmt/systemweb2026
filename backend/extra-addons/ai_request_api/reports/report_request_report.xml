@@ -447,7 +447,7 @@
                     </div>
 
                     <!-- Approval Content -->
-                    <div class="border-full msgr-session" style="height: 550pt;">
+                    <div class="border-full msgr-session force-page-break" style="height: 550pt;">
                         <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH/NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
                     </div>
 
