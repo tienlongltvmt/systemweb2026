@@ -182,10 +182,8 @@ export default function Footer({
     const handleCreateRequestAssign = (paramData, isUpgrade = false, versionData = null) => {
         const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
-        const monthlyPeriodName = paramData.monthly_period_description?.toLowerCase().includes('kỳ')
-            ? paramData.monthly_period_description 
-            : `${paramData.monthly_period_description}`;
-        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ` +
+        const monthlyPeriodName = paramData.monthly_period_description;
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/` +
             `${paramData?.yearly_period_description}`;
         let version = code;
         
