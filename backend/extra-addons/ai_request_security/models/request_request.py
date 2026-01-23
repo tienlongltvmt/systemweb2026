@@ -142,7 +142,7 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())',
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
@@ -159,7 +159,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti and not any([child.user_id.id == self.env.user.id for child in request.child_ids]))'
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or ((request._is_assign_user() or request._is_manager()) and request.active_to_noti and not request.child_ids.filtered(lambda c: c.user_id.id == self.env.user.id and c.stage_id.started))'
                 ]
             },
             'download_report': {
@@ -173,7 +173,7 @@ workflow_request = {
                 'required': [
                     'request.active_to_noti',
                     'request._is_create_uid() or request._is_assign_user() or request._is_assigned()',
-                    'request._is_allow_adjust() or (request.parent_id and request.parent_id._is_create_uid())'
+                    'request._is_allow_adjust() or (request.parent_id and request.parent_id._is_create_uid() and (not request.parent_id.child_ids or request.id == min(request.parent_id.child_ids.ids)))'
                 ]
             },
             'update_progress': {
@@ -251,7 +251,7 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())',
+                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
                 ]
@@ -305,7 +305,7 @@ workflow_request = {
                 'key': 'action_reject',
                 'label': 'Không đồng ý',
                 'required': [
-                     'self.env.user.id == request.user_id.id',
+                    'self.env.user.id == request.user_id.id',
                     'request.parent_stage_id.approved',
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
@@ -342,7 +342,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid() and request.id == max(request.parent_id.child_ids.ids))) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids'
                 ]
             },
@@ -1072,7 +1072,8 @@ task_or_service_desk_root_request = {
                 'label': 'Huy',
                 'required': [
                     'request._is_create_uid()',
-                    'request.check_cancellable()'
+                    'request.check_cancellable()',
+                    'request.status in ("started", "doing")'
                 ]
             },
             'adjust_sla': {
@@ -1563,9 +1564,9 @@ class RequestRequest(models.Model):
             if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
                 continue
 
-            # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Đang thực hiện
+            # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Chờ tiếp nhận, Cần tiếp nhận và Đang thực hiện
             if button_key == 'action_cancel':
-                if not self.child_ids or self.status != 'doing':
+                if not self.child_ids or self.status not in ('started', 'doing'):
                     continue
 
             # Button Bổ sung File đính kèm: ẨN khi người tạo xem task con (wkf_request)
@@ -1573,7 +1574,7 @@ class RequestRequest(models.Model):
                 # Nếu là workflow request (task con) và user là người tạo => ẩn button
                 if self.wkf_request and self._is_create_uid():
                     continue
-                        
+
             # CHỈ hiển thị ở trạng thái Đang thực hiện
             only_doing = (
                 'action_refuse_request_request',  # Từ chối duyệt
