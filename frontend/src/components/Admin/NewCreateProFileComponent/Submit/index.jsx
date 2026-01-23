@@ -11,7 +11,7 @@ import { PATH_ROUTE } from '@constants/pathRoute';
 import { useTranslation } from 'react-i18next';
 import TextFieldUrgencyReason from '../TextFieldUrgencyReason';
 import { commonApi, getRequestTypeCodeApi } from '@services/apis/common';
-import { useFieldArray } from 'react-hook-form';
+import { useFieldArray, Controller } from 'react-hook-form';
 import { getUserInfoAruze } from '@commons/storage';
 import AttributeValueSelect from '@commons/share/AttributeValueSelect';
 import Divider from '@newCommon/Divider';
@@ -244,7 +244,6 @@ const Submit = (props) => {
         if (item?.id === 2) {
             setValue('isShowReasonUrgency', true);
         }
-        // Fix bug #5984 Để trống dealine để user tự nhập
         getDeadLineRequest({
             default_urgency: item?.value,
             department_id: getValues()?.department_id?.id,
@@ -255,6 +254,23 @@ const Submit = (props) => {
         setActiveImpact(dataCreateProfile?.default_impact);
         hiddenVeryImportantImpact && setValue('default_impact', dataCreateProfile?.default_impact);
     }, [dataCreateProfile]);
+
+    // Xử lý deadline khi có response từ getDeadLineRequest
+    const deadlineData = useSelector((state) => state.config);
+    useEffect(() => {
+        if (deadlineData?.performance_standard !== undefined && deadlineData?.dataBasFromDate) {
+            const { performance_standard, dataBasFromDate } = deadlineData;
+            
+            if (performance_standard === 0) {
+                setValue('deadline_date', '');
+            } else {
+                const basDate = moment(dataBasFromDate);
+                const calculatedDeadline = basDate.add(performance_standard, 'hours');
+                setValue('deadline_date', calculatedDeadline.toDate());
+                setValue('calculated_deadline', calculatedDeadline.toDate());
+            }
+        }
+    }, [deadlineData?.performance_standard, deadlineData?.dataBasFromDate]);
 
     const handleImpact = (index, item) => {
         if (isNotReadyEdit) return;
@@ -690,7 +706,6 @@ const Submit = (props) => {
                                     />
                                 </Box>
                             </Grid>
-                            {!(checkTypeNotWF && !isTrueWL) && (
                                 <Grid md={12} style={{ marginTop: '25px' }} xs={12}>
                                     <Box className={classes.boxSelectDateLine}>
                                         <DatePickerHelper
@@ -702,7 +717,6 @@ const Submit = (props) => {
                                             isTitleNotMarginBot={true}
                                             title={t('dead_line_yeu_cau')}
                                             control={control}
-                                            // handleChangeDate={(e) =>handleChangeDeadline(e)}
                                             name='deadline_date'
                                             error={_.get(errors, 'deadline_date', '')}
                                             selectTimeStamp={true}
@@ -714,10 +728,10 @@ const Submit = (props) => {
                                                 minHeight: 40,
                                                 padding: '7px 0 7px 15px',
                                             }}
+                                            disabled={deadlineData?.performance_standard !== 0}
                                         />
                                     </Box>
                                 </Grid>
-                            )}
                         </>
                     )}
                     {isRequirePOCode && (

@@ -3592,7 +3592,7 @@ class RequestRequest(models.Model):
         attributes = self.env['bas.attribute'].search([('id', 'in', attribute_ids)])
 
         if not isinstance(attribute_value_ids, list):
-            attribute_value_ids = [attribute_ids]
+            attribute_value_ids = [attribute_value_ids]
         attribute_values = self.env['bas.attribute.value'].search([('id', 'in', attribute_value_ids)])
 
         department = self.env['hr.department'].search([('id', '=', department_id)])
