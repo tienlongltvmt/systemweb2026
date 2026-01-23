@@ -1083,8 +1083,8 @@ function NewCreateProFile(props) {
             values.deadline_date = calculatedDeadline.toDate();
         }
         
-        if (!values.deadline_date) {
-            setError('deadline_date', { type: 'manual', message: t('Nhập deadline') });
+        if ((values.isNotWorkflow || !isTrueWL) && !values.deadline_date) {
+            setError('deadline_date', { type: 'manual', message: 'Nhập deadline' });
             return;
         }
         
