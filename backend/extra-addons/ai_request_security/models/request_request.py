@@ -1564,9 +1564,9 @@ class RequestRequest(models.Model):
             if button_key == 'action_wait_done' and self.status not in ('doing', 'refuse_done'):
                 continue
 
-            # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Đang thực hiện
+            # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Chờ tiếp nhận, Cần tiếp nhận và Đang thực hiện
             if button_key == 'action_cancel':
-                if not self.child_ids or self.status != 'doing':
+                if not self.child_ids or self.status not in ('started', 'doing'):
                     continue
 
             # Button Bổ sung File đính kèm: ẨN khi người tạo xem task con (wkf_request)
