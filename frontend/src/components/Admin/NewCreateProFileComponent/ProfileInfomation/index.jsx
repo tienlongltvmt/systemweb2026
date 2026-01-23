@@ -94,6 +94,8 @@ const ProfileInfomation = (props) => {
     // params search user
     //
     const dataDeadline = useSelector((state) => state.config.dataDeadline);
+    const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
+    const performanceStandard = useSelector((state) => state.config.performance_standard);
     const statusConfig = useSelector((state) => state.config.status);
     const workStatus = useSelector((state) => state.work.status);
     const statusPerson = useSelector((state) => state.personnel.status);
@@ -676,15 +678,18 @@ const ProfileInfomation = (props) => {
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline) {
-            const date =
-                convertDateStringToLocal(dataDeadline) !== 'Invalid date'
-                    ? convertDateStringToLocal(dataDeadline)
-                    : null;
-            setValue('deadline_date', date);
+            if (performanceStandard === 0) {
+                setValue('deadline_date', '');
+            } else {
+                const basDate = moment(dataBasFromDate);
+                const calculatedDeadline = basDate.add(performanceStandard, 'hours').format('YYYY-MM-DD HH:mm:ss');
+                const formattedDeadline = convertDateStringToLocal(calculatedDeadline);
+                setValue('deadline_date', formattedDeadline);
+            }
             dispatch(actionResetDeadline());
             clearErrors('deadline_date');
         }
-    }, [statusConfig]);
+    }, [statusConfig, performanceStandard, dataBasFromDate]);
 
     useEffect(() => {
         if (dataCreateProfile) {
