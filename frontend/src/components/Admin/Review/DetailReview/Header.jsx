@@ -179,6 +179,31 @@ export default function Header(props) {
 
                     <Box style={{ width: '280px' }}>
                         <TextFieldDefault
+                            title='mã phiên bản phân bổ'
+                            control={control}
+                            name='employeeAssignVersion'
+                            defaultValue={getValues('employeeAssignVersion')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                                whiteSpace: 'normal',
+                                wordWrap: 'break-word',
+                                lineHeight: '1.4',
+                                paddingRight: '8px',
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
+                    <Box style={{ width: '280px' }}>
+                        <TextFieldDefault
                             title='Mã phiên bản kế hoạch'
                             control={control}
                             name='planConfigVersion'
