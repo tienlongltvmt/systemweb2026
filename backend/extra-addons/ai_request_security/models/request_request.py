@@ -144,7 +144,7 @@ workflow_request = {
                 'required': [
                     'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
-                    'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
+                    'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
                 ]
             },
             'action_reassign': {
@@ -161,7 +161,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    '(request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    '((request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])) or (request._is_assign_user() and not request._is_last_approval_request_in_workflow_request())'
                 ]
             },
             'download_report': {
@@ -255,7 +255,7 @@ workflow_request = {
                 'required': [
                     'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
-                    'not any([child.status not in ["started", "flag_reject"] for child in request.child_ids])'
+                    'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
                 ]
             },
             'action_execute_done': {
@@ -345,7 +345,8 @@ workflow_request = {
                 'label': 'Phan cong lai',
                 'required': [
                     '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
-                    'not request.bid_request_ids.ids'
+                    'not request.bid_request_ids.ids',
+                    'not (request.parent_id and request.parent_id._is_create_uid())'
                 ]
             },
             'adjust_sla': {
