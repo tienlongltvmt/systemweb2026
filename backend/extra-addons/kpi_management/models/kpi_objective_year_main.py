@@ -893,6 +893,13 @@ class KpiObjectiveYearMain(models.Model):
             'valign': 'vcenter',
         })
 
+        styles['sub_title'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+            'valign': 'vcenter',
+        })
+
+
         # Style cho header bảng
         styles['header'] = workbook.add_format({
             'bold': True,
@@ -968,8 +975,11 @@ class KpiObjectiveYearMain(models.Model):
 
         # Style cho footer
         styles['footer'] = workbook.add_format({
-            'bold': True,
             'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1
         })
 
         # Style cho tổng trọng số
@@ -1000,7 +1010,7 @@ class KpiObjectiveYearMain(models.Model):
         department_info = f"{dept_code} - {dept_name}" if dept_code else dept_name
         sheet.merge_range(2, 0, 2, 24,
                           f'ĐƠN VỊ THỰC HIỆN: {department_info}',
-                          styles['header'])
+                          styles['sub_title'])
 
     def _write_excel_column_headers(self, sheet, styles):
         """Viết header các cột"""
@@ -1305,19 +1315,28 @@ class KpiObjectiveYearMain(models.Model):
         """Viết phần footer - tổng trọng số và chữ ký"""
         row = last_row + 1
 
-        # Tổng trọng số
+        # Dòng tổng trọng số - chỉ ghi vào cột trọng số (cột 4)
         sheet.write(row, 4, '100%', styles['total'])
 
         row += 2
 
-        # Chữ ký người thực hiện
+        # Dòng 1: NGƯỜI THỰC HIỆN (Ký, ghi rõ họ tên) - merge từ cột A đến D (0-3)
         sheet.merge_range(row, 0, row, 3, 'NGƯỜI THỰC HIỆN (Ký, ghi rõ họ tên)', styles['footer'])
-        # Chữ ký cán bộ quản lý
-        sheet.merge_range(row, 14, row, 17, 'CÁN BỘ QUẢN LÝ (Ký, ghi rõ họ tên)', styles['footer'])
+
+        # Dòng 1: CÁN BỘ QUẢN LÝ (Ký, ghi rõ họ tên) - merge từ cột E đến H (4-7)
+        sheet.merge_range(row, 4, row, 7, 'CÁN BỘ QUẢN LÝ (Ký, ghi rõ họ tên)', styles['footer'])
 
         row += 1
-        sheet.merge_range(row, 0, row, 3, 'Ngày …………../……………/……………', styles['italic'])
-        sheet.merge_range(row, 14, row, 17, 'Ngày …………../……………/……………', styles['italic'])
+
+        # Merge 3 dòng trống cho chữ ký thành 1 ô lớn
+        sheet.merge_range(row, 0, row + 2, 3, '', styles['footer'])  # NGƯỜI THỰC HIỆN - merge 3 dòng
+        sheet.merge_range(row, 4, row + 2, 7, '', styles['footer'])  # CÁN BỘ QUẢN LÝ - merge 3 dòng
+
+        row += 3
+
+        # Dòng cuối: Ngày - 2 ô riêng biệt có border
+        sheet.merge_range(row, 0, row, 3, 'Ngày ………../…………/…………', styles['footer'])
+        sheet.merge_range(row, 4, row, 7, 'Ngày ………../…………/…………', styles['footer'])
 
     def _set_column_widths(self, sheet):
         """Thiết lập độ rộng các cột"""
