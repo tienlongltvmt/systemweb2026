@@ -51,7 +51,7 @@ class KpiObjectiveYearMain(models.Model):
                                             ('month', _('Kỳ kế hoạch'))],
                                  default='year',
                                  string='Loại chỉnh sửa')
-    inactive = fields.Boolean(string='Hết hiệu lực', default=False) # dành cho case đã đc duyệt nhưng sau đó có version mới nên cần bỏ hiệu lực version cũ
+    inactive = fields.Boolean(string='Hết hiệu lực', default=False)
 
     @api.depends('request_ids', 'request_ids.status',
                  'request_ids.flag_closed_change_status', 'inactive')
@@ -166,7 +166,6 @@ class KpiObjectiveYearMain(models.Model):
         local_date = self.get_local_date()
         if not yearly_period.exists():
             raise ValidationError('Không tồn tại bản ghi kỳ năm!')
-        # Nếu Quá hạn chỉnh sửa của kỳ kế hoạch cuối cùng, hiển thị thông báo lỗi
         last_monthly_period = self.env['kpi.masterdata.monthly.period'].search([
             ('yearly_period_id', '=', yearly_period_id)], limit=1, order='sequence DESC')
         if last_monthly_period and last_monthly_period.modify_deadline and local_date > last_monthly_period.modify_deadline:
@@ -175,7 +174,6 @@ class KpiObjectiveYearMain(models.Model):
                                     ('yearly_period_id', '=',
                                      yearly_period_id)], limit=1, order='create_date DESC')
         if not exist_record:
-            # Nếu đã Quá hạn chỉnh sửa của kỳ năm => hiển thị thông báo lỗi
             if yearly_period.modify_deadline and local_date > yearly_period.modify_deadline:
                 raise ValidationError('Đã quá hạn chỉnh sửa mục tiêu kỳ năm!')
             data = {'case': 3}
@@ -189,11 +187,10 @@ class KpiObjectiveYearMain(models.Model):
                 }
         return data
 
-    # danh sách CNNV
     def get_request_types_for_objective(self, filter_conditions,
                                         objective_id=False,
                                         order='code asc',):
-        domain = [('active', '=', True), ('parent_id', '=', False)] # chỉ lấy level 1
+        domain = [('active', '=', True), ('parent_id', '=', False)]
         keyword = filter_conditions.get('keyword', False)
         service_ids = filter_conditions.get('service_ids', [])
         if keyword:
@@ -233,7 +230,6 @@ class KpiObjectiveYearMain(models.Model):
             data.append(service_data)
         return data
 
-    # lấy dữ liệu mục tiêu năm theo chức năng nhiệm vụ
     def get_objective_year_by_request_type(self, type_id, objective_id,
                                            sort='create_date desc'):
         if not type_id or not objective_id:
@@ -257,7 +253,6 @@ class KpiObjectiveYearMain(models.Model):
             'records': data,
         }
 
-    # lấy số lượng mục tiêu năm theo chức năng nhiệm vụ
     def get_count_objective_year_group_by_request_type(self, objective_id):
         if objective_id:
             query = f"""
@@ -272,7 +267,6 @@ class KpiObjectiveYearMain(models.Model):
         else:
             return []
 
-    # Tạo/ cập nhật Mục tiêu năm
     def create_update_objective_year_item(self, objective_year_id, data):
         if objective_year_id:
             objective_year_item = self.env[
@@ -312,7 +306,6 @@ class KpiObjectiveYearMain(models.Model):
         local_date = pytz.utc.localize(now_utc).astimezone(tz).date()
         return local_date
 
-    # Tạo mục tiêu
     def create_objective(self, data, submit=False, upgrade=False):
         yearly_period_id = data.get('yearly_period_id', False)
         department_id = data.get('department_id', False)
@@ -450,16 +443,14 @@ class KpiObjectiveYearMain(models.Model):
                 data[month_item.kpi_objective_year_month_main_id.monthly_period_id.id].append(month_item_data)
         return data
 
-
     def update_objective(self, data, submit=False):
         local_date = self.get_local_date()
         if self.yearly_period_id and self.yearly_period_id.modify_deadline and local_date > self.yearly_period_id.modify_deadline:
             raise ValidationError(f'Không thể chỉnh sửa Mục tiêu đã qua hạn chỉnh sửa Kỳ năm!')
-        # data: dữ liệu của Mục tiêu sau khi cập nhật
-        objective_year_item_ids = []  # danh sách mục tiêu kỳ năm còn tồn tại sau cập nhập
-        objective_month_item_ids = []  # danh sách mục tiêu kỳ kế hoạch còn tồn tại sau cập nhập
-        objective_year_item_need_to_delete = []  # các bản ghi kỳ năm cần xóa
-        objective_month_item_need_to_delete = []  # các bản ghi kỳ kế hoạch cần xóa
+        objective_year_item_ids = []
+        objective_month_item_ids = []
+        objective_year_item_need_to_delete = []
+        objective_month_item_need_to_delete = []
         objective_year_item_env = self.env['kpi.objective.year.item']
         objective_month_item_env = self.env['kpi.objective.year.month.item']
         if self.state != 'draft':
@@ -468,7 +459,6 @@ class KpiObjectiveYearMain(models.Model):
             service_ids = data.get('service_ids', [])
             self.service_ids = [(6, 0, service_ids)]
         objective_year_item = data.get('objective_year_item', [])
-        # Xử lý xóa Mục tiêu năm/ Mục tiêu cụ thể trong kỳ
         for obj_year_item in objective_year_item:
             obj_year_item_id = obj_year_item.get('id', False)
             if obj_year_item_id:
@@ -478,7 +468,6 @@ class KpiObjectiveYearMain(models.Model):
                     obj_month_item_id = obj_month_item.get('id', False)
                     if obj_month_item_id:
                         objective_month_item_ids.append(obj_month_item_id)
-        # xóa các record thừa
         for item in self.item_ids:
             if item.id not in objective_year_item_ids:
                 objective_year_item_need_to_delete.append(item.id)
@@ -491,12 +480,11 @@ class KpiObjectiveYearMain(models.Model):
         objective_year_item_env.search([('id', 'in', objective_year_item_need_to_delete)]).unlink()
         objective_month_item_env.search([('id', 'in', objective_month_item_need_to_delete)]).unlink()
         if len(objective_year_item) == 0:
-            self.item_ids.unlink()  # Xóa toàn bộ mục tiêu năm
+            self.item_ids.unlink()
         else:
             for objective_year in objective_year_item:
                 objective_year_id = objective_year.get('id', False)
                 month_items = objective_year.get('month_items', [])
-                # id = false thì là tạo mới, khác false thì cập nhật
                 if not objective_year_id:
                     objective_year_val = {
                         'kpi_objective_year_main_id': self.id,
@@ -608,11 +596,9 @@ class KpiObjectiveYearMain(models.Model):
                 obj_month_main_records = self.env[
                     'kpi.objective.year.month.main'].create(obj_month_main_vals)
                 for record in obj_month_main_records:
-                    # key: ID Kỳ kế hoạch, value: ID cột kỳ kế hoạch /kỳ tháng của Mục tiêu
                     data[record.monthly_period_id.id] = record.id
         return data
 
-    # Áp dụng mục tiêu năm cho mục tiêu tháng
     def apply_objective_year_for_month(self, objective_year_id, months):
         if not objective_year_id or not months:
             raise ValidationError('Dữ liệu không hợp lệ!')
@@ -635,7 +621,6 @@ class KpiObjectiveYearMain(models.Model):
                 raise ValidationError('Dữ liệu tháng không hợp lệ!')
             else:
                 self._validate_record_by_time(objective_year_main.year, month)
-                # tìm xem đã có mục tiêu tháng chưa, nếu chưa thì tạo mới
                 objective_month_main = self._get_objective_month_main_by_month(
                     objective_year_main, month)
                 current_objective_month_detail_sequence = 0
@@ -646,7 +631,6 @@ class KpiObjectiveYearMain(models.Model):
                     current_objective_month_detail_sequence = int(
                         last_objective_month_detail_record.month_objective_code.split(
                             '.')[-1])
-                # tạo mục tiêu cụ thể cho tháng
                 objective_month_item_vals.append({
                     'month_objective_code': self._generate_objective_month_item_code(
                         objective_year_main.year, month,
@@ -668,7 +652,6 @@ class KpiObjectiveYearMain(models.Model):
             }
         }
 
-    # danh sách mục tiêu tháng của mục tiêu năm
     def get_objective_month_by_objective_year(self, objective_year_id):
         if not objective_year_id:
             raise ValidationError('Thiếu dữ liệu ID mục tiêu năm!')
@@ -692,7 +675,6 @@ class KpiObjectiveYearMain(models.Model):
             'objective_months': data,
         }
 
-    # Tìm mục tiêu tháng trong mục tiêu
     def _get_objective_month_main_by_month(self, objective_year_main, month):
         objective_month_main = objective_year_main.objective_month_ids.filtered(
             lambda o: o.month == month)
@@ -706,7 +688,6 @@ class KpiObjectiveYearMain(models.Model):
             objective_month_main = objective_month_main[0]
         return objective_month_main
 
-    # Tạo/ cập nhật Mục tiêu tháng
     def create_update_objective_month_item(self, item_id, data):
         objective_month_item = self.env['kpi.objective.year.month.item']
         if item_id:
@@ -738,7 +719,6 @@ class KpiObjectiveYearMain(models.Model):
             if not objective_year_main.check_editable():
                 raise ValidationError('Không thể chỉnh sửa bản ghi này!')
             self._validate_record_by_time(objective_year_main.year, month)
-            # tìm mục tiêu tháng tương ứng với tháng truyền lên, nếu chưa có thì tạo
             objective_month_main = self._get_objective_month_main_by_month(
                 objective_year_main, month)
             item_vals = []
@@ -764,7 +744,6 @@ class KpiObjectiveYearMain(models.Model):
             item_records = objective_month_item.create(item_vals)
             return item_records.ids
 
-    # Xóa Mục tiêu
     def delete_objective(self, ids, model_env):
         if model_env not in ['kpi.objective.year.main',
                              'kpi.objective.year.item',
@@ -785,7 +764,6 @@ class KpiObjectiveYearMain(models.Model):
                 record.unlink()
         return ids
 
-    # Chi tiết mục tiêu
     def get_detail(self):
         objective_data = self.get_objective_data()
         objective_year_item = []
@@ -821,7 +799,6 @@ class KpiObjectiveYearMain(models.Model):
         objective_data['objective_year_item'] = objective_year_item
         return objective_data
 
-    # Clone/copy/duplicate Mục tiêu
     def clone_objective(self, year=None, department_id=None):
         detail_data = self.get_detail()
         record_year = self.year
@@ -829,7 +806,6 @@ class KpiObjectiveYearMain(models.Model):
         if year is not None and department_id is not None:
             record_year = year
             record_department_id = department_id
-        # tạo mục tiêu
         objective_year_main_vals = {
             'department_id': record_department_id,
             'old_version_id': self.id,
@@ -838,8 +814,7 @@ class KpiObjectiveYearMain(models.Model):
                                                      record_year)
         }
         objective_year_main = self.create(objective_year_main_vals)
-        # tạo mục tiêu tháng
-        objective_month_mains_dict = {}  # key là tháng, value là ID
+        objective_month_mains_dict = {}
         if len(detail_data.get('months', [])) > 0:
             objective_month_main_vals = [
                 {'kpi_objective_year_main_id': objective_year_main.id,
@@ -849,7 +824,6 @@ class KpiObjectiveYearMain(models.Model):
                 objective_month_main_vals)
             for month_main in objective_month_mains:
                 objective_month_mains_dict[month_main.month] = month_main.id
-        # tạo mục tiêu năm và mục tiêu cụ thể trong tháng
         objective_year_item = []
         for year_item_data in detail_data['objective_year_item']:
             year_item_vals = {
@@ -878,86 +852,509 @@ class KpiObjectiveYearMain(models.Model):
             objective_year_main.item_ids = objective_year_item
         return objective_year_main.get_data_for_list()
 
+    # ==================== EXPORT EXCEL - BẮT ĐẦU ====================
+
     def export_objective(self):
+        """API export file Excel mục tiêu kế hoạch"""
         file = self._create_export_excel_file()
         return {
             "file": base64.b64encode(file.read())
         }
 
     def _create_export_excel_file(self):
+        """Tạo file Excel"""
         file = BytesIO()
         workbook = xlsxwriter.Workbook(file)
-        sheet = workbook.add_worksheet()
-        style_dict = self.env['request.utils'].get_cell_format(workbook)
-        self.create_objective_data_file(sheet, style_dict)
+        sheet = workbook.add_worksheet('Sheet1')
+
+        # Định nghĩa styles
+        styles = self._get_excel_styles(workbook)
+
+        # Tạo nội dung file
+        self._write_excel_header(sheet, styles)
+        self._write_excel_column_headers(sheet, styles)
+        last_row = self._write_excel_data(sheet, styles)
+        self._write_excel_footer(sheet, styles, last_row)
+        self._set_column_widths(sheet)
+
         workbook.close()
         file.seek(0)
         return file
 
-    def create_objective_data_file(self, sheet, style_dict):
-        monthly_periods = self.objective_month_ids.monthly_period_id
-        sheet.merge_range(2, 1, 2, 5 + len(monthly_periods), 'MỤC TIÊU THEO CHỨC NĂNG NHIỆM VỤ',
-                          style_dict['eighteen_normal_header_center'])
-        center_col = round((5 + len(monthly_periods))/2)
-        sheet.write(3, center_col - 2, 'Đơn vị')
-        sheet.write(3, center_col - 1, self.department_id.name)
-        sheet.write(3, center_col + 1, 'Kỳ năm')
-        sheet.write(3, center_col + 2, self.yearly_period_id.year)
-        sheet.write(4, center_col - 1, 'Version')
-        sheet.write(4, center_col - 2, self.version)
-        sheet.write(4, center_col + 1, 'Version sao chép:')
-        sheet.write(4, center_col + 2, self.old_version_id.version or '')
-        sheet.merge_range(6, 1, 7, 1, 'Mã Nhóm CNNV',
-                          style_dict['table_header_center'])
-        sheet.merge_range(6, 2, 7, 2, 'Tên Nhóm CNNV',
-                          style_dict['table_header_center'])
-        sheet.merge_range(6, 3, 7, 3, 'Mã CNNV',
-                          style_dict['table_header_center'])
-        sheet.merge_range(6, 4, 7, 4, 'Tên CNNV',
-                          style_dict['table_header_center'])
-        sheet.merge_range(6, 5, 7, 5, 'Mục tiêu kỳ năm',
-                          style_dict['table_header_center'])
-        if len(monthly_periods) > 1:
-            sheet.merge_range(6, 6, 6, 5 + len(monthly_periods), 'Mục tiêu kỳ kế hoạch',
-                              style_dict['table_header_center'])
-        elif len(monthly_periods) == 1:
-            sheet.write(6, 6, 'Mục tiêu kỳ kế hoạch', style_dict['table_header_center'])
-        # các cột kỳ kế hoạch
+    def _get_excel_styles(self, workbook):
+        """Định nghĩa các style cho Excel"""
+        styles = {}
 
-        period_col_index = 6
-        for period in monthly_periods:
-            sheet.write(7, period_col_index, period.description, style_dict['table_header_center'])
-            period_col_index += 1
-        data_row = 8
-        for line in self.item_ids.objective_month_item_ids:
-            sheet.write(data_row, 1,
-                        line.kpi_objective_year_item_id.service_id.code or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 2,
-                        line.kpi_objective_year_item_id.service_id.name or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 3,
-                        line.kpi_objective_year_item_id.type_id.code or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 4,
-                        line.kpi_objective_year_item_id.type_id.name or '',
-                        style_dict['table_normal_left'])
-            sheet.write(data_row, 5,
-                        f"[{line.kpi_objective_year_item_id.year_objective_code}]{line.kpi_objective_year_item_id.year_objective_name}",
-                        style_dict['table_normal_left'])
-            period_col_index = 6
-            for period in monthly_periods:
-                cell_data = ''
-                if line.kpi_objective_year_month_main_id.monthly_period_id == period:
-                    cell_data = f"[{line.month_objective_code}]{line.month_objective_name}"
-                sheet.write(data_row, period_col_index, cell_data, style_dict['table_normal_left'])
-                period_col_index += 1
-            data_row += 1
+        # Style cho tiêu đề chính
+        styles['title'] = workbook.add_format({
+            'bold': True,
+            'font_size': 14,
+            'align': 'center',
+            'valign': 'vcenter',
+        })
+
+        # Style cho header bảng
+        styles['header'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+            'bg_color': '#DAEEF3',
+        })
+
+        # Style cho dòng CNNV (level 1) - màu cam nhạt
+        styles['cnnv'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+            'bg_color': '#FDE9D9',
+        })
+
+        styles['cnnv_center'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+            'bg_color': '#FDE9D9',
+        })
+
+        # Style cho dòng Mục tiêu năm (level 2) - màu xanh lá nhạt
+        styles['mt_nam'] = workbook.add_format({
+            'font_size': 11,
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+            'bg_color': '#EBF1DE',
+        })
+
+        styles['mt_nam_center'] = workbook.add_format({
+            'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+            'bg_color': '#EBF1DE',
+        })
+
+        # Style cho dòng Mục tiêu kỳ kế hoạch (level 3) - không màu
+        styles['mt_ky'] = workbook.add_format({
+            'font_size': 11,
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+        })
+
+        styles['mt_ky_center'] = workbook.add_format({
+            'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'text_wrap': True,
+            'border': 1,
+        })
+
+        # Style italic cho mẫu
+        styles['italic'] = workbook.add_format({
+            'italic': True,
+            'font_size': 10,
+            'align': 'center',
+            'valign': 'vcenter',
+        })
+
+        # Style cho footer
+        styles['footer'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+        })
+
+        # Style cho tổng trọng số
+        styles['total'] = workbook.add_format({
+            'bold': True,
+            'font_size': 11,
+            'align': 'center',
+            'valign': 'vcenter',
+            'border': 1,
+        })
+
+        return styles
+
+    def _write_excel_header(self, sheet, styles):
+        """Viết phần header của file Excel"""
+        # Row 0: Mẫu biểu - căn giữa giống tiêu đề
+        sheet.merge_range(0, 0, 0, 24, 'Mẫu BM01.QC11-EWH', styles['italic'])
+
+        # Row 1: Tiêu đề chính
+        yearly_desc = self.yearly_period_id.description if self.yearly_period_id else ''
+        sheet.merge_range(1, 0, 1, 24,
+                          f'MỤC TIÊU KẾ HOẠCH CÔNG VIỆC {yearly_desc}',
+                          styles['title'])
+
+        # Row 2: Đơn vị thực hiện
+        dept_code = self.department_id.code or ''
+        dept_name = self.department_id.name or ''
+        department_info = f"{dept_code} - {dept_name}" if dept_code else dept_name
+        sheet.merge_range(2, 0, 2, 24,
+                          f'ĐƠN VỊ THỰC HIỆN: {department_info}',
+                          styles['header'])
+
+    def _write_excel_column_headers(self, sheet, styles):
+        """Viết header các cột"""
+        # Row 3: Phần KẾ HOẠCH CÔNG VIỆC và KẾT QUẢ THỰC HIỆN
+        sheet.merge_range(3, 0, 3, 20, 'KẾ HOẠCH CÔNG VIỆC', styles['header'])
+        sheet.merge_range(3, 21, 3, 24, 'KẾT QUẢ THỰC HIỆN', styles['header'])
+
+        # Row 4-5: Headers chi tiết (merge 2 rows)
+        single_headers = [
+            (0, 'STT'),
+            (1, 'HẠNG MỤC CÔNG VIỆC/\nNHIỆM VỤ'),
+            (2, 'NỘI DUNG CÔNG VIỆC\nTRIỂN KHAI'),
+            (3, 'KẾT QUẢ CẦN ĐẠT ĐƯỢC'),
+            (4, 'Trọng số'),
+            (5, 'ĐVT'),
+            (8, 'MÃ'),
+            (21, 'NHÂN SỰ\nTHỰC HIỆN'),
+            (22, 'KẾT QUẢ'),
+            (23, '% HT'),
+            (24, 'DIỄN GIẢI VÀ KIẾN NGHỊ\nCÁC VẤN ĐỀ VƯỚNG MẮC'),
+        ]
+
+        for col, text in single_headers:
+            sheet.merge_range(4, col, 5, col, text, styles['header'])
+
+        # THỜI GIAN THỰC HIỆN (merge col 6-7, row 4)
+        sheet.merge_range(4, 6, 4, 7, 'THỜI GIAN THỰC HIỆN', styles['header'])
+        sheet.write(5, 6, 'BẮT ĐẦU', styles['header'])
+        sheet.write(5, 7, 'KẾT THÚC', styles['header'])
+
+        # PHÂN BỔ THEO THÁNG (merge col 9-20, row 4)
+        sheet.merge_range(4, 9, 4, 20, 'PHÂN BỔ THEO THÁNG', styles['header'])
+
+        # T1 - T12 (row 5)
+        for i in range(12):
+            sheet.write(5, 9 + i, f'T{i + 1}', styles['header'])
+
+    def _write_excel_data(self, sheet, styles):
+        """Viết dữ liệu chính - động theo cấu trúc phân cấp"""
+        row = 6  # Bắt đầu từ row 6
+
+        # Lấy danh sách các kỳ kế hoạch (monthly periods)
+        monthly_periods = []
+        if self.yearly_period_id and self.yearly_period_id.monthly_period_ids:
+            monthly_periods = self.yearly_period_id.monthly_period_ids.sorted(
+                key=lambda x: x.sequence)
+
+        # Tạo dict để tra cứu nhanh period theo id
+        monthly_period_dict = {mp.id: mp for mp in monthly_periods}
+
+        # Nhóm dữ liệu theo Service -> Type -> Year Items
+        data_structure = self._prepare_hierarchical_data()
+
+        # Đánh số thứ tự La Mã cho CNNV
+        roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+                          'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
+
+        cnnv_index = 0
+        for service_id, service_data in data_structure.items():
+            for type_id, type_data in service_data['types'].items():
+                # === LEVEL 1: CNNV (Chức năng nhiệm vụ) ===
+                cnnv_code = roman_numerals[cnnv_index] if cnnv_index < len(roman_numerals) else str(cnnv_index + 1)
+                row = self._write_cnnv_row(sheet, styles, row, cnnv_code, type_data)
+
+                # === LEVEL 2: Mục tiêu năm ===
+                mt_nam_index = 1
+                for year_item_data in type_data['year_items']:
+                    mt_nam_code = f"{cnnv_code}.{mt_nam_index}"
+                    row = self._write_mt_nam_row(sheet, styles, row, mt_nam_code, year_item_data, monthly_periods)
+
+                    # === LEVEL 3: Mục tiêu kỳ kế hoạch ===
+                    month_items = year_item_data.get('month_items', [])
+                    if month_items:
+                        # Nhóm month items theo period và sắp xếp
+                        month_items_by_period = self._group_month_items_by_period(month_items)
+
+                        mt_ky_index = 1
+                        # Sắp xếp theo sequence của period
+                        sorted_period_ids = sorted(
+                            month_items_by_period.keys(),
+                            key=lambda pid: monthly_period_dict.get(pid).sequence if monthly_period_dict.get(pid) else 0
+                        )
+
+                        for period_id in sorted_period_ids:
+                            items = month_items_by_period[period_id]
+                            period = monthly_period_dict.get(period_id)
+
+                            for month_item in items:
+                                mt_ky_code = f"{mt_nam_code}.{mt_ky_index}"
+                                row = self._write_mt_ky_row(sheet, styles, row, mt_ky_code, month_item, period)
+                                mt_ky_index += 1
+
+                    mt_nam_index += 1
+
+                cnnv_index += 1
+
+        return row
+
+    def _prepare_hierarchical_data(self):
+        """Chuẩn bị dữ liệu theo cấu trúc phân cấp: Service -> Type -> Year Items"""
+        data = {}
+
+        for item in self.item_ids:
+            service_id = item.service_id.id if item.service_id else 0
+            type_id = item.type_id.id if item.type_id else 0
+
+            # Khởi tạo service nếu chưa có
+            if service_id not in data:
+                data[service_id] = {
+                    'service': item.service_id,
+                    'types': {}
+                }
+
+            # Khởi tạo type nếu chưa có
+            if type_id not in data[service_id]['types']:
+                data[service_id]['types'][type_id] = {
+                    'type': item.type_id,
+                    'expect_result': '',
+                    'ratio': 0,
+                    'year_items': []
+                }
+
+                # Lấy thông tin từ extra_ids nếu có
+                extra_info = self.extra_ids.filtered(lambda x: x.type_id.id == type_id)
+                if extra_info:
+                    data[service_id]['types'][type_id]['expect_result'] = extra_info[0].expect_result or ''
+                    data[service_id]['types'][type_id]['ratio'] = extra_info[0].ratio or 0
+
+                    # Thêm year item
+                data[service_id]['types'][type_id]['year_items'].append({
+                    'item': item,
+                    'code': item.year_objective_code or '',
+                    'name': item.year_objective_name or '',
+                    'expect_result': item.expect_result or '',
+                    'ratio': item.ratio or 0,
+                    'applied_for_months': item.applied_for_months,
+                    'month_items': item.objective_month_item_ids,
+                })
+
+                return data
+
+    def _group_month_items_by_period(self, month_items):
+        """Nhóm các month items theo period_id"""
+        grouped = {}
+        for item in month_items:
+            if item.kpi_objective_year_month_main_id and item.kpi_objective_year_month_main_id.monthly_period_id:
+                period_id = item.kpi_objective_year_month_main_id.monthly_period_id.id
+                if period_id not in grouped:
+                    grouped[period_id] = []
+                grouped[period_id].append(item)
+        return grouped
+
+    def _write_cnnv_row(self, sheet, styles, row, code, type_data):
+        """Viết dòng CNNV (Level 1) - Chức năng nhiệm vụ"""
+        type_obj = type_data.get('type')
+        type_name = type_obj.name if type_obj else ''
+
+        # STT
+        sheet.write(row, 0, code, styles['cnnv_center'])
+        # Hạng mục công việc
+        sheet.write(row, 1, f"{type_name}", styles['cnnv'])
+        # Nội dung (để trống cho CNNV)
+        sheet.write(row, 2, '', styles['cnnv'])
+        # Kết quả cần đạt
+        sheet.write(row, 3, type_data.get('expect_result', ''), styles['cnnv'])
+        # Trọng số
+        ratio = type_data.get('ratio', 0)
+        ratio_str = f"{int(ratio)}%" if ratio else ''
+        sheet.write(row, 4, ratio_str, styles['cnnv_center'])
+        # ĐVT
+        sheet.write(row, 5, '', styles['cnnv_center'])
+        # Bắt đầu
+        sheet.write(row, 6, '', styles['cnnv_center'])
+        # Kết thúc
+        sheet.write(row, 7, '', styles['cnnv_center'])
+        # Mã
+        sheet.write(row, 8, '', styles['cnnv_center'])
+
+        # T1-T12 (để trống cho CNNV)
+        for i in range(12):
+            sheet.write(row, 9 + i, '', styles['cnnv_center'])
+
+        # Các cột kết quả thực hiện (để trống)
+        for i in range(4):
+            sheet.write(row, 21 + i, '', styles['cnnv_center'])
+
+        return row + 1
+
+    def _write_mt_nam_row(self, sheet, styles, row, code, year_item_data, monthly_periods):
+        """Viết dòng Mục tiêu năm (Level 2)"""
+        # STT
+        sheet.write(row, 0, code, styles['mt_nam_center'])
+        # Hạng mục công việc (Tên mục tiêu năm)
+        sheet.write(row, 1, year_item_data.get('name', ''), styles['mt_nam'])
+        # Nội dung (để trống cho MT năm)
+        sheet.write(row, 2, '', styles['mt_nam'])
+        # Kết quả cần đạt
+        sheet.write(row, 3, year_item_data.get('expect_result', ''), styles['mt_nam'])
+        # Trọng số
+        ratio = year_item_data.get('ratio', 0)
+        ratio_str = f"{int(ratio)}%" if ratio else ''
+        sheet.write(row, 4, ratio_str, styles['mt_nam_center'])
+        # ĐVT
+        sheet.write(row, 5, '', styles['mt_nam_center'])
+
+        # Tính thời gian bắt đầu và kết thúc từ month_items
+        month_items = year_item_data.get('month_items', [])
+        start_period, end_period = self._get_period_range(month_items, monthly_periods)
+        sheet.write(row, 6, start_period, styles['mt_nam_center'])  # Bắt đầu
+        sheet.write(row, 7, end_period, styles['mt_nam_center'])  # Kết thúc
+
+        # Mã
+        sheet.write(row, 8, '', styles['mt_nam_center'])
+
+        # T1-T12: Đánh dấu X cho các tháng có mục tiêu
+        applied_months = self._get_applied_months(month_items)
+        for i in range(12):
+            month_num = i + 1
+            mark = 'X' if month_num in applied_months else ''
+            sheet.write(row, 9 + i, mark, styles['mt_nam_center'])
+
+        # Các cột kết quả thực hiện (để trống)
+        for i in range(4):
+            sheet.write(row, 21 + i, '', styles['mt_nam_center'])
+
+        return row + 1
+
+    def _write_mt_ky_row(self, sheet, styles, row, code, month_item, period):
+        """Viết dòng Mục tiêu kỳ kế hoạch (Level 3)"""
+        # STT
+        sheet.write(row, 0, code, styles['mt_ky_center'])
+        # Hạng mục (để trống cho MT kỳ)
+        sheet.write(row, 1, '', styles['mt_ky'])
+        # Nội dung công việc
+        sheet.write(row, 2, month_item.month_objective_name or '', styles['mt_ky'])
+        # Kết quả cần đạt (để trống)
+        sheet.write(row, 3, '', styles['mt_ky'])
+        # Trọng số (để trống)
+        sheet.write(row, 4, '', styles['mt_ky_center'])
+        # ĐVT
+        sheet.write(row, 5, '', styles['mt_ky_center'])
+
+        # Thời gian: lấy từ period
+        period_code = ''
+        period_sequence = 0
+        if period:
+            period_sequence = period.sequence
+            period_code = f"T{period_sequence}"
+
+        sheet.write(row, 6, period_code, styles['mt_ky_center'])  # Bắt đầu
+        sheet.write(row, 7, '', styles['mt_ky_center'])  # Kết thúc
+
+        # Mã
+        sheet.write(row, 8, '', styles['mt_ky_center'])
+
+        # T1-T12: Đánh dấu X cho tháng tương ứng
+        for i in range(12):
+            month_num = i + 1
+            mark = 'X' if period_sequence == month_num else ''
+            sheet.write(row, 9 + i, mark, styles['mt_ky_center'])
+
+        # Các cột kết quả thực hiện (để trống)
+        for i in range(4):
+            sheet.write(row, 21 + i, '', styles['mt_ky_center'])
+
+        return row + 1
+
+    def _get_period_range(self, month_items, monthly_periods):
+        """Lấy khoảng thời gian bắt đầu và kết thúc từ danh sách month_items"""
+        if not month_items:
+            return '', ''
+
+        sequences = []
+        for item in month_items:
+            if item.kpi_objective_year_month_main_id and item.kpi_objective_year_month_main_id.monthly_period_id:
+                period = item.kpi_objective_year_month_main_id.monthly_period_id
+                if period.sequence:
+                    sequences.append(period.sequence)
+
+        if not sequences:
+            return '', ''
+
+        start = min(sequences)
+        end = max(sequences)
+
+        start_str = f"T{start}"
+        end_str = f"T{end}" if start != end else ''
+
+        return start_str, end_str
+
+    def _get_applied_months(self, month_items):
+        """Lấy danh sách các tháng (sequence) được áp dụng"""
+        months = set()
+        for item in month_items:
+            if item.kpi_objective_year_month_main_id and item.kpi_objective_year_month_main_id.monthly_period_id:
+                period = item.kpi_objective_year_month_main_id.monthly_period_id
+                if period.sequence:
+                    months.add(period.sequence)
+        return months
+
+    def _write_excel_footer(self, sheet, styles, last_row):
+        """Viết phần footer - tổng trọng số và chữ ký"""
+        row = last_row + 1
+
+        # Tổng trọng số
+        sheet.write(row, 4, '100%', styles['total'])
+
+        row += 2
+
+        # Chữ ký người thực hiện
+        sheet.merge_range(row, 0, row, 3, 'NGƯỜI THỰC HIỆN (Ký, ghi rõ họ tên)', styles['footer'])
+        # Chữ ký cán bộ quản lý
+        sheet.merge_range(row, 14, row, 17, 'CÁN BỘ QUẢN LÝ (Ký, ghi rõ họ tên)', styles['footer'])
+
+        row += 1
+        sheet.merge_range(row, 0, row, 3, 'Ngày …………../……………/……………', styles['italic'])
+        sheet.merge_range(row, 14, row, 17, 'Ngày …………../……………/……………', styles['italic'])
+
+    def _set_column_widths(self, sheet):
+        """Thiết lập độ rộng các cột"""
+        widths = {
+            0: 10,  # STT
+            1: 50,  # Hạng mục công việc
+            2: 55,  # Nội dung công việc
+            3: 55,  # Kết quả cần đạt
+            4: 10,  # Trọng số
+            5: 8,  # ĐVT
+            6: 12,  # Bắt đầu
+            7: 12,  # Kết thúc
+            8: 8,  # Mã
+        }
+
+        # T1-T12 (col 9-20)
+        for i in range(12):
+            widths[9 + i] = 5
+
+        # Kết quả thực hiện (col 21-24)
+        widths[21] = 15  # Nhân sự thực hiện
+        widths[22] = 12  # Kết quả
+        widths[23] = 8  # % HT
+        widths[24] = 35  # Diễn giải
+
+        for col, width in widths.items():
+            sheet.set_column(col, col, width)
+
+        # Set row heights cho header
+        sheet.set_row(4, 35)
+        sheet.set_row(5, 25)
+
+    # ==================== EXPORT EXCEL - KẾT THÚC ====================
 
     def check_can_delete(self):
         return self.state == 'draft'
 
-    # tìm kiếm mục tiêu năm
     def get_objective_year_item_list(self, filter_conditions,
                                      sort='create_date DESC'):
         domain = []
@@ -995,7 +1392,6 @@ class KpiObjectiveYearMain(models.Model):
                 year == current_year and int(month) < current_month):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
 
-    # danh sách mục tiêu
     def get_list(self, filter_conditions, limit=20, page=1,
                  sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
@@ -1009,7 +1405,7 @@ class KpiObjectiveYearMain(models.Model):
         state_list = filter_conditions.get('state_list', False)
         domain = []
         if keyword:
-            domain.extend(['|', '|', '|',  '|', ('version', 'ilike', keyword.strip()),
+            domain.extend(['|', '|', '|', '|', ('version', 'ilike', keyword.strip()),
                            ('name', 'ilike', keyword.strip()),
                            ('code', 'ilike', keyword.strip()),
                            ('request_ids.name', 'ilike', keyword.strip()),
@@ -1070,7 +1466,7 @@ class KpiObjectiveYearMain(models.Model):
             'edit_type': self.edit_type or '',
             'service_ids': service_ids,
             'extra_info': extra_info,
-            'yearly_period_id': self.yearly_period_id.get_detail(),
+            'yearly_period_id': self.yearly_period_id.get_detail() if self.yearly_period_id else {},
             'old_version_id': {
                 'id': self.old_version_id.id or 0,
                 'version': self.old_version_id.version or '',
@@ -1082,110 +1478,33 @@ class KpiObjectiveYearMain(models.Model):
             'create_uid': {
                 'id': self.create_uid.id or 0,
                 'name': self.create_uid.name or '',
-                'email': self.create_uid.login or '',
-                'avatar': self.create_uid.get_avatar_url() or '',
-            },
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-                'name_request': self.request_ids[0].name_request if self.request_ids else '',
             },
             'department_id': {
                 'id': self.department_id.id or 0,
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
+            'request_ids': [{
+                'id': request.id or 0,
+                'name': request.name or '',
+                'status': request.status or '',
+            } for request in self.request_ids],
         }
 
     def get_extra_info(self):
-        info = []
-        for extra_info in self.extra_ids:
-            info.append({
-                'type_id': extra_info.type_id.id or 0,
-                'type_name': extra_info.type_id.name or '',
-                'type_code': extra_info.type_id.code or '',
-                'expect_result': extra_info.expect_result or '',
-                'ratio': extra_info.ratio,
+        extra_info = []
+        for extra in self.extra_ids:
+            extra_info.append({
+                'id': extra.id or 0,
+                'type_id': {
+                    'id': extra.type_id.id or 0,
+                    'name': extra.type_id.name or '',
+                    'code': extra.type_id.code or '',
+                },
+                'expect_result': extra.expect_result or '',
+                'ratio': extra.ratio or 0,
             })
-        return info
-
-    def _generate_objective_code(self, department_id, year):
-        department_code = ''
-        department = self.env['hr.department'].search(
-            [('id', '=', department_id)])
-        if department:
-            if department.org_level <= 3:
-                department_code = department.code
-            if department.org_level > 3:
-                # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
-                if department.org_level_4 and department.org_level_4.parent_id and department.org_level_4.parent_id.code:
-                    department_code = f"{department.org_level_4.parent_id.code}-{department.code}"
-                else:
-                    department_code = department.code
-        exist_record = self.search(
-            [('department_id', '=', department_id), ('year', '=', year)],
-            order="id DESC", limit=1)
-        exist_record_sequence = 0
-        if exist_record and exist_record.version:
-            exist_record_sequence = int(exist_record.version.split('.')[-1])
-        index = exist_record_sequence + 1
-        return f"MT.{str(year)[-2:]}.{department_code}.{str(index).zfill(3)}"
-
-    def _generate_objective_month_item_code(self, year, month, index):
-        if month in [10, 11, 12, '10', '11', '12']:
-            return f"MT.{str(year)[-2:]}.{month}.{str(index).zfill(3)}"
-        else:
-            return f"MT.{str(year)[-2:]}.0{month}.{str(index).zfill(3)}"
-
-    def _validate_objective_record(self, obj: dict) -> None:
-        if not obj['year'] or obj['year'] < fields.Date.today().year:
-            raise ValidationError('Dữ liệu năm không hợp lệ!')
-        if not obj['department_id']:
-            raise ValidationError('Vui lòng nhập Đơn vị!')
-
-    def _validate_kpi_objective_year_item_record(self, obj: dict) -> None:
-        if not obj['year_objective_code']:
-            raise ValidationError('Thiếu dữ liệu mã mục tiêu năm!')
-        if not obj['year_objective_name']:
-            raise ValidationError('Thiếu dữ liệu tên mục tiêu năm!')
-        if not obj['kpi_objective_year_main_id']:
-            raise ValidationError('Thiếu dữ liệu ID mục tiêu!')
-        if not obj['type_id']:
-            raise ValidationError('Thiếu dữ liệu ID CNNV!')
+        return extra_info
 
     def check_editable(self):
-        return self.state == 'draft' and self.year >= fields.Date.today().year
-
-    # Tạo tờ trình
-    def create_request(self):
-        local_date = self.get_local_date()
-        if self.yearly_period_id and self.yearly_period_id.modify_deadline and local_date > self.yearly_period_id.modify_deadline:
-            raise ValidationError(f'Bạn không thể trình do đã vượt quá hạn chỉnh sửa {self.yearly_period_id.modify_deadline.strftime("%d/%m/%Y")}, vui lòng hủy bảng mục tiêu!')
-        # kiểm tra trạng thái tờ trình các bản ghi mục tiêu khác
-        to_do_objectives = self.search_count([('state', 'in', ['draft', 'wait']),
-                                        ('yearly_period_id', '=', self.yearly_period_id.id),
-                                        ('id', '!=', self.id),
-                                        ('department_id', '=', self.department_id.id)])
-        if to_do_objectives > 0:
-            raise ValidationError('Vẫn còn tờ trình phiên bản mục tiêu trước đó đang thực hiện, vui lòng xử lý trước khi trình hiệu lực!')
-        if self.state != 'draft':
-            raise ValidationError(
-                'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
-        if len(self.request_ids) > 0:
-            raise ValidationError('Mục tiêu đã được trình!')
-        create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
-        author_department = self.department_id
-        create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
-            author_department.id, self.env.user.employee_id.id, False, False,
-            'objective')
-        create_request_rule = create_request_rule_env.search(
-            create_request_rule_domain, order="create_date desc", limit=1)
-        if not create_request_rule:
-            raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
-        request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
-        name_request = f"Phê duyệt Mục tiêu {self.department_id.name} {self.yearly_period_id.description}"
-        request_vals['name_request'] = name_request
-        request_vals['kpi_objective_year_main_id'] = self.id
-        request = self.env['request.request'].action_create(request_vals)
-        request.action_start()
-        return request.id
+        return self.state == 'draft'
