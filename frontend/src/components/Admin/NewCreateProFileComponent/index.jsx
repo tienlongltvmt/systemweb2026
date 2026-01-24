@@ -1064,11 +1064,30 @@ function NewCreateProFile(props) {
         return t('thong_tin_cong_viec');
     };
 
+    const attributesList = useSelector((state) => state.configTopic.listAttributes);
+    const listNewAttribute =
+        Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
+            ? attributesList.attribute
+            : [];
+    const deadlineConfigData = useSelector((state) => state.config);
+
     const onSubmit = (values) => {
         if (values?.errorsFile?.length > 0) {
             setError('filesError', { type: 'manual', message: t('vui_long_xoa_file_loi') });
             return;
         }
+        
+        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataBasFromDate) {
+            const basDate = moment(deadlineConfigData.dataBasFromDate);
+            const calculatedDeadline = basDate.add(deadlineConfigData.performance_standard, 'hours');
+            values.deadline_date = calculatedDeadline.toDate();
+        }
+        
+        if ((values.isNotWorkflow || !isTrueWL) && !values.deadline_date) {
+            setError('deadline_date', { type: 'manual', message: 'Nhập deadline' });
+            return;
+        }
+        
         if (checkProcessWorkFlow) {
             setTypeDialog('viewFlow');
             setVisibleDialog(true);
@@ -1119,11 +1138,6 @@ function NewCreateProFile(props) {
         }
         onClickSave(values);
     };
-    const attributesList = useSelector((state) => state.configTopic.listAttributes);
-    const listNewAttribute =
-        Array.isArray(attributesList.attribute) && attributesList.attribute.length > 0
-            ? attributesList.attribute
-            : [];
 
     const getDeadLineRequest = (params) => {
         const { department_id, default_urgency, attribute_value_ids } = params;

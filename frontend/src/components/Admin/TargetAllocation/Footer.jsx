@@ -92,6 +92,7 @@ export default function Footer({
         const yearlyPeriodId = employeeAssignDetail?.yearly_period_id?.id;
         const yearlyPeriodYear = employeeAssignDetail?.yearly_period_id?.year;
         const monthlyPeriodDescription = employeeAssignDetail?.monthly_period_id?.description;
+        const yearPeriodDescription = employeeAssignDetail?.yearly_period_id?.description;
 
         if (!departmentId || !monthlyPeriodId) {
             toastFail('Thiếu thông tin department_id hoặc monthly_period_id');
@@ -142,6 +143,7 @@ export default function Footer({
                         monthly_period_description: monthlyPeriodDescription,
                         kpi_plan_id: responseData.kpi_plan_id,
                         kpi_employee_id: responseData.kpi_employee_id,
+                        yearly_period_description: yearPeriodDescription,
                     });
                     setOpenConfirmModal2(true);
                     break;
@@ -159,6 +161,7 @@ export default function Footer({
                             monthly_period_description: monthlyPeriodDescription,
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
+                            yearly_period_description: yearPeriodDescription,
                         },
                         false,
                         null
@@ -179,10 +182,8 @@ export default function Footer({
     const handleCreateRequestAssign = (paramData, isUpgrade = false, versionData = null) => {
         const lastTwoDigits = String(paramData.monthly_period_id).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
-        const monthlyPeriodName = paramData.monthly_period_description?.toLowerCase().includes('kỳ')
-            ? paramData.monthly_period_description 
-            : `Kỳ ${paramData.monthly_period_description}`;
-        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}, ` +
+        const monthlyPeriodName = paramData.monthly_period_description;
+        const name = `Giao việc chi tiết ${paramData.department_name} ${monthlyPeriodName}/` +
             `${paramData?.yearly_period_description}`;
         let version = code;
         

@@ -12,7 +12,7 @@ class RequestRequest(models.Model):
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
                                     string='Bảng giao KPI')
     # phục vụ cho gant chart KH công việc và bảng giao
-    execution_start_date = fields.Date(string="Ngày bắt đầu thực hiện")
+    execution_start_date = fields.Datetime(string="Ngày bắt đầu thực tế")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
     expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
     request_progress = fields.Float(string="Tiến độ công việc", default=0)
@@ -77,6 +77,7 @@ class RequestRequest(models.Model):
                                                                    limit_recs)
         data.update(expect_work_result=self.expect_work_result or '')
         data.update(progress_note=self.progress_note or '')
+        data.update(execution_start_date=self.execution_start_date or '')
         data.update(report_period_id=self.report_period_id.get_detail())
         data.update(monthly_period_id=self.monthly_period_id.get_detail())
         data.update(yearly_period_id=self.yearly_period_id.get_detail())
@@ -149,6 +150,14 @@ class RequestRequest(models.Model):
             'code': self.kpi_id.kpi_code or '',
         }
         res["expect_work_result"] = self.expect_work_result or ''
+        res["execution_start_date"] = self.execution_start_date or ''
+        return res
+
+    def get_request_data_for_list(self, get_children=False, limit_recs=False):
+        self.ensure_one()
+        res = super(RequestRequest, self).get_request_data_for_list(
+            get_children, limit_recs)
+        res["execution_start_date"] = self.execution_start_date or ''
         return res
 
     def write(self, vals):

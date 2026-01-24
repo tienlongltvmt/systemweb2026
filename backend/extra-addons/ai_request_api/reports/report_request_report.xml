@@ -345,40 +345,41 @@
                         </table>
                     </div>
 
-                    <!-- Approval Content -->
-                    <div class="border-full msgr-session" style="height: 550pt;">
-<!--                        <t t-set="last_subrequest" t-value="o.get_last_approval_request()"/>-->
-<!--                        <t t-set="requests" t-value="o.get_all_approval_request_in_workflow_request()"/>-->
-                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH / NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
-<!--                        <t t-foreach="requests" t-as="req">-->
-<!--                            <t t-foreach="req.action_reason_ids" t-as="request_reason">-->
-<!--                                <div t-if="request_reason.is_done_reason">-->
-<!--                                    <div class="mt-2">-->
-<!--                                        <b>-->
-<!--                                            <span t-field="request_reason.user_id"/>-->
-<!--                                            <t t-if="request_reason.user_id.employee_id.job_id">-->
-<!--                                                <span t-field="request_reason.user_id.employee_id.job_id.name"/>-->
-<!--                                            </t>-->
-<!--                                        </b>-->
-<!--                                        <span t-esc="o.format_datetime(request_reason.action_date)"/>-->
-<!--                                    </div>-->
-<!--                                    <div>-->
-<!--                                        <div t-field="request_reason.reason" widget="html" type="html" oe-type="html"-->
-<!--                                             data-oe-type="html"/>-->
-<!--                                    </div>-->
-<!--                                </div>-->
-<!--                            </t>-->
-<!--                        </t>-->
-                    </div>
-
-                    <div class="border-full msgr-session force-page-break">
+                    <div class="border-full msgr-session">
                         <div class="text-bold session-title-2">I. NỘI DUNG GỐC:</div>
-<!--                        <div t-field="o.request_text" widget="html" type="html" oe-type="html" data-oe-type="html"/>-->
                         <div class="original-content-html" t-field="o.request_text" widget="html"/>
                     </div>
 
-                    <div class="msgr-session" t-if="include_history">
-                        <div class="session-title">II. Ý KIẾN CÁC BÊN LIÊN QUAN</div>
+                    <div class="msgr-session">
+                        <div class="session-title" t-if="include_history">II. DANH SÁCH FILE</div>
+                        <div class="session-title" t-else="">II. DANH SÁCH FILE</div>
+
+                        <table class="table-border-full">
+                            <tr>
+                                <th width="35%">
+                                    Tên file
+                                </th>
+                                <th width="20%">
+                                    Nguồn
+                                </th>
+                                <th width="20%">
+                                    Ngày gửi
+                                </th>
+                                <th width="25%">
+                                    Người gửi
+                                </th>
+                            </tr>
+                            <tr t-foreach="o.get_all_related_attachments()" t-as="attachment">
+                                <td><span t-field="attachment.name"/></td>
+                                <td><span t-field="attachment.request_action"/></td>
+                                <td><span t-esc="o.format_datetime(attachment.create_date)"/></td>
+                                <td><span t-field="attachment.create_uid"/></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="msgr-session force-page-break" t-if="include_history">
+                        <div class="session-title">III. Ý KIẾN CÁC BÊN LIÊN QUAN</div>
                         <table class="table-border-full">
                             <tr>
                                 <th width="30%">Phòng/ban</th>
@@ -445,35 +446,12 @@
                         </table>
                     </div>
 
-                    <div class="msgr-session">
-                        <div class="session-title" t-if="include_history">III. DANH SÁCH FILE</div>
-                        <div class="session-title" t-else="">II. DANH SÁCH FILE</div>
-
-                        <table class="table-border-full">
-                            <tr>
-                                <th width="35%">
-                                    Tên file
-                                </th>
-                                <th width="20%">
-                                    Nguồn
-                                </th>
-                                <th width="20%">
-                                    Ngày gửi
-                                </th>
-                                <th width="25%">
-                                    Người gửi
-                                </th>
-                            </tr>
-                            <tr t-foreach="o.get_all_related_attachments()" t-as="attachment">
-                                <td><span t-field="attachment.name"/></td>
-                                <td><span t-field="attachment.request_action"/></td>
-                                <td><span t-esc="o.format_datetime(attachment.create_date)"/></td>
-                                <td><span t-field="attachment.create_uid"/></td>
-                            </tr>
-                        </table>
+                    <!-- Approval Content -->
+                    <div class="border-full msgr-session force-page-break" style="height: 550pt;">
+                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH/NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
                     </div>
 
-                    <div class="msgr-session" t-if="include_history">
+                    <div class="msgr-session force-page-break" t-if="include_history">
                         <div class="session-title">IV. NHẬT KÝ HỒ SƠ</div>
                         <table class="table-border-full">
                             <tr>

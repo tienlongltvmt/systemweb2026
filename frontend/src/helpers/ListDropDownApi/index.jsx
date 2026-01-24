@@ -419,9 +419,9 @@ const DotSelection = (props) => {
         setOpen(true);
     };
 
-    const handleSetUpNotification = () => {
-        history.push(`${PATH_ROUTE.setUpNotification}`);
-    };
+    // const handleSetUpNotification = () => {
+    //     history.push(`${PATH_ROUTE.setUpNotification}`);
+    // };
 
     const handleReadAllNoti = async () => {
         setIsLoading(true);
@@ -487,15 +487,15 @@ const DotSelection = (props) => {
                     />
                     Đánh dấu tất cả là đã đọc
                 </div>
-                <div className={classes.item} onClick={handleSetUpNotification}>
-                    <img
-                        src={icons.settingIcon}
-                        width={24}
-                        height={24}
-                        style={{ cursor: 'pointer' }}
-                    />
-                    Cài đặt thông báo
-                </div>
+                {/*<div className={classes.item} onClick={handleSetUpNotification}>*/}
+                {/*    <img*/}
+                {/*        src={icons.settingIcon}*/}
+                {/*        width={24}*/}
+                {/*        height={24}*/}
+                {/*        style={{ cursor: 'pointer' }}*/}
+                {/*    />*/}
+                {/*    Cài đặt thông báo*/}
+                {/*</div>*/}
             </div>
         </div>
     );
