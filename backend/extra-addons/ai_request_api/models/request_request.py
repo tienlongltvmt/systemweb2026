@@ -3493,9 +3493,9 @@ class RequestRequest(models.Model):
             attributes,
             attribute_values
         )
-        workflow_lines = workflows.get_workflow_lines(request_category, attribute_values)
+        # workflow_lines = workflows.get_workflow_lines(request_category, attribute_values)
 
-        return bool(workflow_lines.ids)
+        return bool(workflows.ids)
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):
         """
