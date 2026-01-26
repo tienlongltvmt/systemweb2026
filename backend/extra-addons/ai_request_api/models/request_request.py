@@ -2613,8 +2613,8 @@ class RequestRequest(models.Model):
                 else:
                     additional_request_list.append(subtask_detail)
 
-        children_list.sort(key=lambda child: child['bas_from_date_for_sort'])
-        additional_request_list.sort(key=lambda child: child['bas_from_date_for_sort'])
+        children_list.sort(key=lambda child: child['id'])
+        additional_request_list.sort(key=lambda child: child['id'])
 
         return children_list, additional_request_list
 
@@ -2674,12 +2674,9 @@ class RequestRequest(models.Model):
             else:
                 subtasks |= task.additional_request_ids
         else:
-            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
-                subtasks = task._get_leafs()
-            else:
-                subtasks = task.child_ids
+            subtasks = task.child_ids
 
-        for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
+        for subtask in subtasks.sorted(key=lambda x: x.id):
             if not subtask._is_additional_request():
                 if view_type == 'app':
                     self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
@@ -2842,6 +2839,12 @@ class RequestRequest(models.Model):
         return self.id == self._get_last_approval_request_id()
 
     def check_detail_request_security(self, raise_exception=True):
+        # Validate recordset is not empty before ensure_one()
+        if len(self) == 0 or not self.ids:
+            if raise_exception:
+                raise AccessError('Không tìm thấy bản ghi!')
+            return False
+
         self.ensure_one()
 
         domain = []
@@ -2976,7 +2979,7 @@ class RequestRequest(models.Model):
         return self._group_subtask_by_org_level_info(task, assign_department.parent_id, org_level, dict_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
 
     def _check_group_department_info(self, department_id, dict_children, subtask, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
-        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=False, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
+        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=True, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
 
         if subtask.is_fund_advance_approval:
             if -2 in dict_children:

@@ -1380,7 +1380,7 @@ class RequestRequest(models.Model):
                 child_requests._update_sla(updated_ids, to_update_ids)
                 # We must iterate list for date to remove `False` value in list
                 bas_from_date = min([d for d in child_requests.mapped('bas_from_date') if d] or [r.create_date])
-                deadline_date = max([d for d in child_requests.mapped('deadline_date') if d] or [r.create_date])
+                deadline_date = max([d for d in child_requests.mapped('deadline_date') if d] + [r.deadline_date] or [r.create_date])
 
                 # FIXME: Don't know warning time is min or max of warning time in sub-requests
                 bas_warn_time = min([d for d in child_requests.mapped('bas_sla_warn_date') if d] or [r.create_date])
