@@ -14,6 +14,7 @@ import SelectFieldSearch from "@commons/SelectFieldSearch";
 const validateAdditionalInfo = Yup.object().shape({
     performanceStandard: Yup.number()
         .nullable()
+        .min(0, "Định mức hiệu suất không được nhỏ hơn 0")
         .transform((value, originalValue) => {
             // Nếu rỗng, null, hoặc undefined thì trả về 0
             if (originalValue === "" || originalValue == null || originalValue === undefined) {
@@ -37,6 +38,7 @@ const validateAdditionalInfo = Yup.object().shape({
 
     slaNormal: Yup.number()
         .nullable()
+        .min(0, "Định mức thời hạn không được nhỏ hơn 0")
         .transform((value, originalValue) => {
             // Nếu rỗng, null, hoặc undefined thì trả về 0
             if (originalValue === "" || originalValue == null || originalValue === undefined) {
@@ -181,6 +183,7 @@ function AdditionalInformation(props, ref) {
                                     borderRadius: 8,
                                     padding: "1px 12px",
                                 }}
+                                maxDecimalPlaces={2}
                                 error={errors.performanceStandard}
                                 title="Định mức hiệu suất (Giờ)"
                                 labelMarginBottom={12}
@@ -208,6 +211,7 @@ function AdditionalInformation(props, ref) {
                                 title="Định mức thời hạn (Giờ)"
                                 labelMarginBottom={12}
                                 type="number"
+                                maxDecimalPlaces={2}
                                 placeholder="0"
                             />
                         </Box>

@@ -38,11 +38,12 @@ export const getUnitListFailed = (error) => ({
     },
 });
 
-export const deleteEmployeeAssignAction = (params, callback) => ({
+export const deleteEmployeeAssignAction = (params, callback, customMessage) => ({
     type: employeeAssignConfigTypes.DELETE_EMPLOYEE_ASSIGN,
     payload: {
         params,
         callback,
+        customMessage,
     },
 });
 
