@@ -415,6 +415,11 @@ class KPIReportMonthMain(models.Model):
                 'avatar': request.user_id.get_avatar_url(),
                 'email': request.user_id.email,
             },
+            "parent_id": {
+                "id": request.parent_id.id or 0,
+                "name": request.parent_id.name or '',
+                'name_request': request.parent_id.name_request or '',
+            },
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.get_display_request_progress(),
             'state': request.get_style_by_status(),
