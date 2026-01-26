@@ -1518,7 +1518,7 @@ const NewWorkComponent = (props) => {
                                                         marginBottom: 12
                                                     }}
                                                     isShowIcon={true}
-                                                    disabled={sla_normal && performance_standard > 0}
+                                                    disabled={sla_normal && performance_standard >= 0}
                                                 />
                                             </Grid>
                                         }
