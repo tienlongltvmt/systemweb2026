@@ -1591,7 +1591,6 @@ class KpiObjectiveYearMain(models.Model):
                 'id': self.request_ids[0].id if self.request_ids else 0,
                 'name': self.request_ids[0].name if self.request_ids else '',
                 'name_request': self.request_ids[0].name_request if self.request_ids else '',
-
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -1618,7 +1617,7 @@ class KpiObjectiveYearMain(models.Model):
                 'expect_result': extra.expect_result or '',
                 'ratio': extra.ratio or 0,
             })
-            return extra_info
+        return extra_info
 
     def _generate_objective_code(self, department_id, year):
         department_code = ''
