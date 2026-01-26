@@ -161,7 +161,10 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    '((request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid())) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])) or (request._is_assign_user() and not request._is_last_approval_request_in_workflow_request())'
+                    'request._is_create_uid() or '
+                    '(request.parent_id and request.parent_id._is_create_uid() and not any([child.user_id.id == self.env.user.id and child.stage_id.started for child in request.child_ids])) or '
+                    '(request._is_assign_user() and request.active_to_noti and not request._is_last_approval_request_in_workflow_request()) or '
+                    '(request._is_manager() and request.active_to_noti)'
                 ]
             },
             'download_report': {
@@ -346,7 +349,8 @@ workflow_request = {
                 'required': [
                     '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid())'
+                    'not (request.parent_id and request.parent_id._is_create_uid())',
+                    'not (request._is_last_approval_request_in_workflow_request() and self.env.user.id == request.user_id.id and request.root_request_id.type == "cms")'
                 ]
             },
             'adjust_sla': {
@@ -1075,7 +1079,8 @@ task_or_service_desk_root_request = {
                 'label': 'Huy',
                 'required': [
                     'request._is_create_uid()',
-                    'request.check_cancellable()'
+                    'request.check_cancellable()',
+                    'request.child_ids'
                 ]
             },
             'adjust_sla': {
@@ -1129,7 +1134,8 @@ task_or_service_desk_root_request = {
                 'label': 'Huy',
                 'required': [
                     'request._is_create_uid() or request._is_assign_user()',
-                    'request.check_cancellable()'
+                    'request.check_cancellable()',
+                    'request.child_ids'
                 ]
 
             },
