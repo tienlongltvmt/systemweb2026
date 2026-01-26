@@ -728,7 +728,7 @@ const Submit = (props) => {
                                                 minHeight: 40,
                                                 padding: '7px 0 7px 15px',
                                             }}
-                                            disabled={deadlineData?.performance_standard !== 0}
+                                            disabled={deadlineData?.performance_standard !== undefined && deadlineData?.performance_standard !== 0}
                                         />
                                     </Box>
                                 </Grid>
