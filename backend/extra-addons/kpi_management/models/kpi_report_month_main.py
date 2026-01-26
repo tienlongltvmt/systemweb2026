@@ -1445,6 +1445,8 @@ class KPIReportMonthMain(models.Model):
         kpi_total_progress = {}
         kpi_progress_detail = {}
         for assign_target_item in assign_target_items:
+            if assign_target_item.request_id.child_ids:
+                continue
             request_progress = assign_target_item.request_id.get_display_request_progress()
             if assign_target_item.kpi_id.id not in kpi_total_progress:
                 kpi_total_progress[assign_target_item.kpi_id.id] = {
