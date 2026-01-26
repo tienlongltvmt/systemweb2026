@@ -152,7 +152,25 @@ const validate = Yup.object().shape({
     }),
     
     sla_normal: Yup.mixed().nullable(),
-    performance_standard: Yup.mixed().nullable(),
+    performance_standard: Yup.number()
+        .nullable()
+        .when([], {
+            is: () => true, // Always apply this validation when the field is present
+            then: Yup.number()
+                .transform((value, originalValue) => {
+                    // Convert empty strings to undefined for nullable validation
+                    return originalValue === '' ? undefined : value;
+                })
+                .nullable()
+                .test(
+                    'positive-number',
+                    'Định mức hiệu suất phải là số dương lớn hơn 0',
+                    (value) => {
+                        if (value === null || value === undefined) return true; // Allow null when not required
+                        return value > 0;
+                    }
+                )
+        }),
     
     number_of_artifacts: Yup.string().test(
         'conditional-validation',
