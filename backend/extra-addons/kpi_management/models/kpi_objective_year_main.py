@@ -1597,27 +1597,19 @@ class KpiObjectiveYearMain(models.Model):
                 'name': self.department_id.name or '',
                 'code': self.department_id.code or '',
             },
-            'request_ids': [{
-                'id': request.id or 0,
-                'name': request.name or '',
-                'status': request.status or '',
-            } for request in self.request_ids],
         }
 
     def get_extra_info(self):
-        extra_info = []
-        for extra in self.extra_ids:
-            extra_info.append({
-                'id': extra.id or 0,
-                'type_id': {
-                    'id': extra.type_id.id or 0,
-                    'name': extra.type_id.name or '',
-                    'code': extra.type_id.code or '',
-                },
-                'expect_result': extra.expect_result or '',
-                'ratio': extra.ratio or 0,
+        info = []
+        for extra_info in self.extra_ids:
+            info.append({
+                'type_id': extra_info.type_id.id or 0,
+                'type_name': extra_info.type_id.name or '',
+                'type_code': extra_info.type_id.code or '',
+                'expect_result': extra_info.expect_result or '',
+                'ratio': extra_info.ratio,
             })
-        return extra_info
+        return info
 
     def _generate_objective_code(self, department_id, year):
         department_code = ''
