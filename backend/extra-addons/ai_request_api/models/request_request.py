@@ -2842,6 +2842,12 @@ class RequestRequest(models.Model):
         return self.id == self._get_last_approval_request_id()
 
     def check_detail_request_security(self, raise_exception=True):
+        # Validate recordset is not empty before ensure_one()
+        if len(self) == 0 or not self.ids:
+            if raise_exception:
+                raise AccessError('Không tìm thấy bản ghi!')
+            return False
+
         self.ensure_one()
 
         domain = []
