@@ -82,13 +82,23 @@ export default makeStyles(() => ({
         },
         "& p, & div": {
           whiteSpace: "pre-wrap !important",
-          margin: "0 !important",
-          padding: "0 !important",
+          margin: "0", // Remove !important to allow inline styles (Word indentation)
+          padding: "0",
         },
         "& br": {
           display: "block !important",
           margin: "0 !important",
           padding: "0 !important",
+        },
+        // Support for lists - preserve Word bullet styles
+        "& ul, & ol": {
+          marginLeft: "20px",
+          paddingLeft: "20px",
+        },
+        "& li": {
+          whiteSpace: "normal !important",
+          marginBottom: "10px", // Increased spacing to match expected output
+          lineHeight: "1.6",     // Improve readability
         },
       },
       "&[contenteditable='true']": {
