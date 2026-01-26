@@ -31,6 +31,7 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
+                    'False',  # Ẩn button này ở trạng thái Lưu nháp
                     'request._is_create_uid()'
                 ]
             },
@@ -45,6 +46,7 @@ cms_root_request = {
                 'key': 'add_file_attachments',
                 'label': 'Bổ sung File đính kèm',
                 'required': [
+                    'False',  # Ẩn button này ở trạng thái Lưu nháp
                     'request._is_create_uid()'
                 ]
             }
@@ -142,7 +144,8 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
+                    'not request.parent_id',
+                    'request._is_create_uid() or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
                 ]
@@ -256,7 +259,8 @@ workflow_request = {
                 'key': 'action_cancel',
                 'label': 'Hủy',
                 'required': [
-                    'request._is_create_uid() or (request.parent_id and request.parent_id._is_create_uid()) or request._is_assigned() or request._is_assign_user() or request._is_manager()',
+                    'not request.parent_id',
+                    'request._is_create_uid() or request._is_assigned() or request._is_assign_user() or request._is_manager()',
                     'request.check_cancellable()',
                     'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
                 ]
@@ -311,7 +315,6 @@ workflow_request = {
                 'label': 'Không đồng ý',
                 'required': [
                     'self.env.user.id == request.user_id.id',
-                    'request.parent_stage_id.approved',
                     'not request._is_last_approval_request_in_workflow_request()'
                 ]
             },
