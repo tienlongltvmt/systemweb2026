@@ -59,6 +59,7 @@ class KPIReportMonthMain(models.Model):
     # Lưu định mức tại thời điểm tạo/duyệt báo cáo (do định mức có thể biến thiên)
     saved_job_standard = fields.Float(string="Tổng định mức giao đã lưu", default=0)
     saved_actual_standard = fields.Float(string="Tổng định mức thực tế đã lưu", default=0)
+    days_off = fields.Float(string="Số ngày nghỉ", default=0, help="Số ngày nghỉ ốm, nghỉ phép")
 
     def get_employee_work_standard(self, employee_id, kpi_assign_target_id):
         """
@@ -805,6 +806,78 @@ class KPIReportMonthMain(models.Model):
             }
         return result
 
+    def _calculate_work_standard_indicators(self, total_job_standard, total_actual_standard, days_off,
+                                            work_progress_percent):
+        """
+        Tính toán các chỉ số định mức công việc
+        Args:
+            total_job_standard: (6) Tổng định mức công việc
+            total_actual_standard: (5) Tổng định mức giao
+            days_off: Số ngày nghỉ
+            work_progress_percent: % tiến độ công việc
+        Returns:
+            dict: Các chỉ số tính toán
+        """
+        hours_per_day = 8.0
+
+        # (7a) Giảm trừ định mức theo thời gian nghỉ = Số ngày nghỉ * 8 giờ
+        reduced_standard_by_leave = days_off * hours_per_day
+
+        # (7) Tổng định mức thực tế = (5) * (% tiến độ công việc) / 100
+        total_actual_work_standard = total_actual_standard * (work_progress_percent / 100)
+
+        # (8) Tỷ lệ % định mức = (7) / (6) * 100%
+        standard_percentage = round((total_actual_work_standard / total_job_standard) * 100,
+                                    2) if total_job_standard > 0 else 0
+
+        # (9) Tỷ lệ % giao định mức = (5) / ((6) - (7a)) * 100%
+        denominator = total_job_standard - reduced_standard_by_leave
+        assigned_standard_percentage = round((total_actual_standard / denominator) * 100, 2) if denominator > 0 else 0
+
+        # (10) Tỷ lệ % hiệu suất thực tế = (7) / (5) * 100%
+        actual_efficiency_percentage = round((total_actual_work_standard / total_actual_standard) * 100,
+                                             2) if total_actual_standard > 0 else 0
+
+        return {
+            'days_off': days_off,
+            'work_progress_percent': work_progress_percent,
+            'reduced_standard_by_leave': reduced_standard_by_leave,  # (7a)
+            'total_actual_work_standard': total_actual_work_standard,  # (7)
+            'standard_percentage': standard_percentage,  # (8)
+            'assigned_standard_percentage': assigned_standard_percentage,  # (9)
+            'actual_efficiency_percentage': actual_efficiency_percentage,  # (10)
+        }
+
+    def _get_employee_work_progress(self):
+        """Tính % tiến độ công việc trung bình cho báo cáo cá nhân"""
+        if not self.request_item_ids:
+            return 0
+
+        total_progress = sum(
+            item.request_id.get_display_request_progress() for item in self.request_item_ids if item.request_id)
+        return round(total_progress / len(self.request_item_ids), 2) if len(self.request_item_ids) > 0 else 0
+
+    def _get_department_averages(self, employee_reports_summary):
+        """Tính trung bình days_off và work_progress cho báo cáo đơn vị"""
+        total_days_off = 0
+        total_work_progress = 0
+        approved_reports_count = 0
+
+        for emp_summary in employee_reports_summary:
+            if emp_summary.get('report_id', 0) > 0:
+                emp_report = self.browse(emp_summary['report_id'])
+                if emp_report.exists() and emp_report.state == 'approve':
+                    total_days_off += emp_report.days_off or 0
+                    # Tính work_progress cho từng báo cáo
+                    emp_progress = emp_report._get_employee_work_progress()
+                    total_work_progress += emp_progress
+                    approved_reports_count += 1
+
+        avg_days_off = round(total_days_off / approved_reports_count, 2) if approved_reports_count > 0 else 0
+        avg_work_progress = round(total_work_progress / approved_reports_count, 2) if approved_reports_count > 0 else 0
+
+        return avg_days_off, avg_work_progress
+
     def get_detail(self):
         data = self.get_general_data()
 
@@ -933,6 +1006,20 @@ class KPIReportMonthMain(models.Model):
                 except:
                     data['total_job_standard'] = 0
                     data['total_actual_standard'] = 0
+
+            total_job_standard = data.get('total_job_standard', 0)
+            total_actual_standard = data.get('total_actual_standard', 0)
+            days_off = self.days_off or 0
+            work_progress_percent = self._get_employee_work_progress()
+            data.update(
+                self._calculate_work_standard_indicators(
+                    total_job_standard,
+                    total_actual_standard,
+                    days_off,
+                    work_progress_percent
+                )
+            )
+
         elif self.report_type == 'department' and employee_reports_summary:
             # Báo cáo đơn vị: Trung bình cộng từ các báo cáo cá nhân
             total_job_standard = 0
@@ -944,9 +1031,22 @@ class KPIReportMonthMain(models.Model):
             employee_count = len(employee_reports_summary)
             data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
             data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
+
+            avg_job_standard = data.get('total_job_standard', 0)
+            avg_actual_standard = data.get('total_actual_standard', 0)
+            avg_days_off, avg_work_progress = self._get_department_averages(employee_reports_summary)
+            data.update(
+                self._calculate_work_standard_indicators(
+                    avg_job_standard,
+                    avg_actual_standard,
+                    avg_days_off,
+                    avg_work_progress
+                )
+            )
         else:
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
+            data.update(self._calculate_work_standard_indicators(0, 0, 0, 0))
 
         return data
 
