@@ -996,7 +996,6 @@ const NewWorkComponent = (props) => {
     };
 
     const handleClickSave = async (params) => {
-      console.log('params', params)
         // If user manually changed deadline, validate holiday before submit
         // try {
         //     if (isUserChangeDeadline) {
