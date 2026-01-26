@@ -119,6 +119,11 @@ const InfomationForView = (props) => {
                             : '',
                     visible: dataSource?.actual_performance > 0,
                 },
+                {
+                  label: 'Ngày bắt đầu thực tế',
+                  value: getDate(dataSource?.execution_start_date),
+                  visible: !!dataSource?.execution_start_date,
+                },
             ]
             : displayType === 'service_desk' ?
                 [
@@ -163,6 +168,11 @@ const InfomationForView = (props) => {
                                 : '',
                         visible: dataSource?.actual_performance > 0,
                     },
+                    {
+                      label: 'Ngày bắt đầu thực tế',
+                      value: getDate(dataSource?.execution_start_date),
+                      visible: !!dataSource?.execution_start_date,
+                    },
                 ]
                 :
                 // displayType === 'cms'
@@ -201,6 +211,11 @@ const InfomationForView = (props) => {
                         label: t('deadline'),
                         value: getDate(dataSource?.deadline_date),
                         visible: !!dataSource?.deadline_date,
+                    },
+                    {
+                      label: 'Ngày bắt đầu thực tế',
+                      value: getDate(dataSource?.execution_start_date),
+                      visible: !!dataSource?.execution_start_date,
                     },
                 ]),
     ];
