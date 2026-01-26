@@ -665,6 +665,10 @@ class KPIReportMonthMain(models.Model):
             'kpi_type': kpi.kpi_type or '',
             'ratio': kpi.ratio,
             'completion_rate': 0,
+            'uom': {
+                'id': kpi.kpi_unit_id.id or 0,
+                'name': kpi.kpi_unit_id.name or '',
+            }
         }
 
     def create_report(self, data, submit=False, upgrade=False):
