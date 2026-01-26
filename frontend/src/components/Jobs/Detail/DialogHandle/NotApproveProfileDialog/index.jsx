@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { Box, FormHelperText, Typography } from '@material-ui/core';
-import CustomizedDialogs from '@commons/CustomizedDialogs';
+import CustomizedDialogEditor from '@commons/CustomizedDialogEditor';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { useForm } from 'react-hook-form';
 import { toastFail, toastSuccess } from '@commons/utils';
@@ -164,7 +164,7 @@ const NotApproveProfileDialog = (props) => {
     };
 
     return (
-        <CustomizedDialogs
+        <CustomizedDialogEditor
             open={openDialog}
             closeDialog={closeDialog}
             title={t('khong_duyet_ho_so')}

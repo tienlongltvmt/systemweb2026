@@ -455,6 +455,7 @@ const RichTextEditor = React.memo((props) => {
     mode: 'classic',
     rtl: false,
     katex: 'window.katex',
+    width: '100%',
     attributesWhitelist: {
         img: 'src|alt|width|height|style',
         a: 'href|target|rel',
@@ -591,7 +592,7 @@ const RichTextEditor = React.memo((props) => {
             }}
             onPaste={handlePaste}
             enableToolbar={true}
-            setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
+            setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; word-break:break-word; overflow-wrap:break-word; white-space:pre-wrap;`}
             onLoad={() => {
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
                 setTimeout(() => {
