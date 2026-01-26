@@ -230,6 +230,7 @@ function CreateBusiness(props) {
                 project_id: +params.project_id?.id ?? undefined,
                 milestone_id: params.milestone_id?.id,
                 date_created: formatDateTimeToUTC(params.date_created),
+                performance_standard: params?.performance_standard,
             };
 
             if(params?.isPlanned) {
@@ -379,6 +380,7 @@ function CreateBusiness(props) {
                 monthly_period_id: params?.monthly_period_id || '',
                 yearly_period_id: params?.yearly_period_id || '',
                 kpi_id: params?.kpi_id || '',
+                performance_standard: params?.performance_standard,
             };
 
             if(params?.isPlanned) {
