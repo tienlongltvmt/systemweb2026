@@ -1459,6 +1459,7 @@ class KpiObjectiveYearMain(models.Model):
     def check_can_delete(self):
         return self.state == 'draft'
 
+    # tìm kiếm mục tiêu năm
     def get_objective_year_item_list(self, filter_conditions,
                                      sort='create_date DESC'):
         domain = []
@@ -1496,6 +1497,7 @@ class KpiObjectiveYearMain(models.Model):
                 year == current_year and int(month) < current_month):
             raise ValidationError('Không thể thao tác với dữ liệu quá khứ!')
 
+    # danh sách mục tiêu
     def get_list(self, filter_conditions, limit=20, page=1,
                  sort='create_date DESC'):
         keyword = filter_conditions.get('keyword', False)
@@ -1582,6 +1584,14 @@ class KpiObjectiveYearMain(models.Model):
             'create_uid': {
                 'id': self.create_uid.id or 0,
                 'name': self.create_uid.name or '',
+                'email': self.create_uid.login or '',
+                'avatar': self.create_uid.get_avatar_url() or '',
+            },
+            'request_id': {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
+
             },
             'department_id': {
                 'id': self.department_id.id or 0,
@@ -1608,7 +1618,87 @@ class KpiObjectiveYearMain(models.Model):
                 'expect_result': extra.expect_result or '',
                 'ratio': extra.ratio or 0,
             })
-        return extra_info
+            return extra_info
+
+    def _generate_objective_code(self, department_id, year):
+        department_code = ''
+        department = self.env['hr.department'].search(
+            [('id', '=', department_id)])
+        if department:
+            if department.org_level <= 3:
+                department_code = department.code
+            if department.org_level > 3:
+                # Nếu phòng ban là level 4 trở đi, thêm mã org lv 3 ở đầu
+                if department.org_level_4 and department.org_level_4.parent_id and department.org_level_4.parent_id.code:
+                    department_code = f"{department.org_level_4.parent_id.code}-{department.code}"
+                else:
+                    department_code = department.code
+        exist_record = self.search(
+            [('department_id', '=', department_id), ('year', '=', year)],
+            order="id DESC", limit=1)
+        exist_record_sequence = 0
+        if exist_record and exist_record.version:
+            exist_record_sequence = int(exist_record.version.split('.')[-1])
+        index = exist_record_sequence + 1
+        return f"MT.{str(year)[-2:]}.{department_code}.{str(index).zfill(3)}"
+
+    def _generate_objective_month_item_code(self, year, month, index):
+        if month in [10, 11, 12, '10', '11', '12']:
+            return f"MT.{str(year)[-2:]}.{month}.{str(index).zfill(3)}"
+        else:
+            return f"MT.{str(year)[-2:]}.0{month}.{str(index).zfill(3)}"
+
+    def _validate_objective_record(self, obj: dict) -> None:
+        if not obj['year'] or obj['year'] < fields.Date.today().year:
+            raise ValidationError('Dữ liệu năm không hợp lệ!')
+        if not obj['department_id']:
+            raise ValidationError('Vui lòng nhập Đơn vị!')
+
+    def _validate_kpi_objective_year_item_record(self, obj: dict) -> None:
+        if not obj['year_objective_code']:
+            raise ValidationError('Thiếu dữ liệu mã mục tiêu năm!')
+        if not obj['year_objective_name']:
+            raise ValidationError('Thiếu dữ liệu tên mục tiêu năm!')
+        if not obj['kpi_objective_year_main_id']:
+            raise ValidationError('Thiếu dữ liệu ID mục tiêu!')
+        if not obj['type_id']:
+            raise ValidationError('Thiếu dữ liệu ID CNNV!')
 
     def check_editable(self):
-        return self.state == 'draft'
+        return self.state == 'draft' and self.year >= fields.Date.today().year
+
+    # Tạo tờ trình
+    def create_request(self):
+        local_date = self.get_local_date()
+        if self.yearly_period_id and self.yearly_period_id.modify_deadline and local_date > self.yearly_period_id.modify_deadline:
+            raise ValidationError(
+                f'Bạn không thể trình do đã vượt quá hạn chỉnh sửa {self.yearly_period_id.modify_deadline.strftime("%d/%m/%Y")}, vui lòng hủy bảng mục tiêu!')
+        # kiểm tra trạng thái tờ trình các bản ghi mục tiêu khác
+        to_do_objectives = self.search_count([('state', 'in', ['draft', 'wait']),
+                                              ('yearly_period_id', '=', self.yearly_period_id.id),
+                                              ('id', '!=', self.id),
+                                              ('department_id', '=', self.department_id.id)])
+        if to_do_objectives > 0:
+            raise ValidationError(
+                'Vẫn còn tờ trình phiên bản mục tiêu trước đó đang thực hiện, vui lòng xử lý trước khi trình hiệu lực!')
+        if self.state != 'draft':
+            raise ValidationError(
+                'Chỉ có thể trình hiệu lực ở trạng thái đang soạn thảo!')
+        if len(self.request_ids) > 0:
+            raise ValidationError('Mục tiêu đã được trình!')
+        create_request_rule_env = self.env['kpi.masterdata.create.request.rule']
+        author_department = self.department_id
+        create_request_rule_domain = create_request_rule_env._prepare_rule_config_domain(
+            author_department.id, self.env.user.employee_id.id, False, False,
+            'objective')
+        create_request_rule = create_request_rule_env.search(
+            create_request_rule_domain, order="create_date desc", limit=1)
+        if not create_request_rule:
+            raise ValidationError('Chưa cấu hình quy tắc tạo tờ trình!')
+        request_vals = create_request_rule._prepare_base_request_vals(self.edit_type)
+        name_request = f"Phê duyệt Mục tiêu {self.department_id.name} {self.yearly_period_id.description}"
+        request_vals['name_request'] = name_request
+        request_vals['kpi_objective_year_main_id'] = self.id
+        request = self.env['request.request'].action_create(request_vals)
+        request.action_start()
+        return request.id
