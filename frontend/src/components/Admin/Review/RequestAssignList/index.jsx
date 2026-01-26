@@ -97,6 +97,7 @@ export default function RequestAssignList() {
     });
     const [existingObjectiveData, setExistingObjectiveData] = useState(null);
     const [upgradeItemsData, setUpgradeItemsData] = useState(null);
+    const [oldVersionId, setOldVersionId] = useState(null);
     const [openDeleteModal, setOpenDeleteModal] = useToggle();
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [isPopupConfirm2FromSelectYear, setIsPopupConfirm2FromSelectYear] = useState(false);
@@ -112,7 +113,7 @@ export default function RequestAssignList() {
         setOpenSelectYearModal(false);
     };
 
-    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null) => {
+    const handleCreate = (paramData, isUpgrade = false, versionData = null, itemList = [], userList = [], upgradeItems = null, oldVersionIdParam = null) => {
         const lastTwoDigits = String(paramData?.monthly_period_data?.code).slice(-2).padStart(2, '0');
         const code = `GVCT.${paramData.yearly_period_year}.${lastTwoDigits}`;
         // const monthlyPeriodName = paramData.monthly_period_description.toLowerCase().includes('kỳ')
@@ -148,6 +149,7 @@ export default function RequestAssignList() {
                             department_id: paramData.department_id,
                             items: itemList,
                             reassign_data: userList,
+                            ...(oldVersionIdParam ? { old_version_id: oldVersionIdParam } : {}),
                         },
                     },
                 },
@@ -243,6 +245,7 @@ export default function RequestAssignList() {
                 case 2:
                     setExistingObjectiveData(responseData.current_version_data || null);
                     setUpgradeItemsData(responseData.current_version_data?.items || null);
+                    setOldVersionId(responseData.current_version_data?.id || null);
                     setIsPopupConfirm2FromSelectYear(true);
                     setOpenConfirmModal2(true);
                     setParamUrlEdit({
@@ -374,7 +377,7 @@ export default function RequestAssignList() {
             kpi_plan_id: paramUrlEdit.kpi_plan_id,
             kpi_employee_id: paramUrlEdit.kpi_employee_id,
         };
-        handleCreate(paramData, true, existingObjectiveData?.version, itemList, userList, upgradeItemsData);
+        handleCreate(paramData, true, existingObjectiveData?.version, itemList, userList, upgradeItemsData, oldVersionId);
     };
 
     const handleClickEdit = (event) => {
@@ -410,6 +413,7 @@ export default function RequestAssignList() {
     const handleCloseConfirm2 = () => {
         setOpenConfirmModal2(false);
         setIdEdit(null);
+        setOldVersionId(null);
         setParamUrlEdit({
             service_id: null,
             yearly_period_id: null,
@@ -640,7 +644,7 @@ export default function RequestAssignList() {
                             kpi_plan_id: responseData.kpi_plan_id,
                             kpi_employee_id: responseData.kpi_employee_id,
                         };
-                        handleCreate(paramData, true, responseData.current_version_data?.version, itemList, userList);
+                        handleCreate(paramData, true, responseData.current_version_data?.version, itemList, userList, null, responseData.current_version_data?.id);
                     };
 
                     dispatch(getRequestAssignDetail({
@@ -832,6 +836,7 @@ export default function RequestAssignList() {
                     case 2:
                         setExistingObjectiveData(responseData.current_version_data || null);
                         setUpgradeItemsData(responseData.current_version_data?.items || null);
+                        setOldVersionId(responseData.current_version_data?.id || null);
                         setIsPopupConfirm2FromSelectYear(false);
                         setOpenConfirmModal2(true);
                         setParamUrlEdit({
