@@ -157,7 +157,7 @@ const ItemForm = (props) => {
                                 id='employee_actual_complete_date'
                                 requireSignal
                                 require
-                                title={'Thời gian hoàn thành thực tế'}
+                                title={'Ngày hoàn thành thực tế'}
                                 placeholder={t('dd/mm/yyyy  hh:mm')}
                                 control={control}
                                 name='employee_actual_complete_date'

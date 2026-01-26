@@ -153,3 +153,7 @@ export const actionResetDeadline = p =>({
         p
     }
 })
+
+export const setPerformanceStandardNull = () => ({
+    type: configInfoTypes.SET_PERFORMANCE_STANDARD_NULL,
+});
