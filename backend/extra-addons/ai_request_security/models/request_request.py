@@ -1573,9 +1573,9 @@ class RequestRequest(models.Model):
                 continue
 
             # Button Hủy: CHỈ hiển thị ở task cha trong trạng thái Chờ tiếp nhận, Cần tiếp nhận và Đang thực hiện
-            if button_key == 'action_cancel':
-                if not self.child_ids or self.status not in ('started', 'doing'):
-                    continue
+            # if button_key == 'action_cancel':
+            #     if not self.child_ids or self.status not in ('started', 'doing'):
+            #         continue
 
             # Button Bổ sung File đính kèm: ẨN khi người tạo xem task con (wkf_request)
             if button_key == 'add_file_attachments':
