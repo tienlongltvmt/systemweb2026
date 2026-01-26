@@ -1518,7 +1518,7 @@ const NewWorkComponent = (props) => {
                                                         marginBottom: 12
                                                     }}
                                                     isShowIcon={true}
-                                                    disabled={sla_normal && performance_standard > 0}
+                                                    disabled={sla_normal && performance_standard >= 0}
                                                 />
                                             </Grid>
                                         }
@@ -1528,7 +1528,7 @@ const NewWorkComponent = (props) => {
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
@@ -1543,7 +1543,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
@@ -1559,7 +1559,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
+                                            ((!watch('isFrequency') && sla_normal && performance_standard >= 0) || watch('isFrequency')) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <NumericInputField
                                                         title='Số lượng'
