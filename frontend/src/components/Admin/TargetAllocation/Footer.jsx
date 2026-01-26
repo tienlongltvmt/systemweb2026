@@ -12,8 +12,10 @@ import {
   confirmEmployeeAssignAction,
   createEmployeeAssignAction,
   deleteEmployeeAssignAction,
-  updateEmployeeAssignAction
+  updateEmployeeAssignAction,
+  getEmployeeAssignDetailAction
 } from '@services/actions/employeeAssignConfig';
+import { checkBeforeConfirm } from '@services/apis/employeeAssignConfigApi';
 import { checkCreateRequestAssign, createRequestAssign } from '@services/actions/requestAssign';
 import PopupConfirm1 from '@components/Admin/Review/RequestAssignList/PopupConfirm1';
 import PopupConfirm2 from '@components/Admin/Review/RequestAssignList/PopupConfirm2';
@@ -49,6 +51,7 @@ export default function Footer({
     const [requestAssignId, setRequestAssignId] = React.useState(null);
     const [requestAssignParams, setRequestAssignParams] = React.useState({});
     const [existingRequestData, setExistingRequestData] = React.useState(null);
+    const [openUpgradeVersionModal, setOpenUpgradeVersionModal] = React.useState(false);
 
     const isViewMode = !!id && !isEditMode;
     
@@ -466,6 +469,24 @@ export default function Footer({
         handleSubmit();
     };
 
+    const handleUpgradeVersion = () => {
+        setOpenUpgradeVersionModal(false);
+        dispatch(createEmployeeAssignAction({
+            login: userInfo?.login,
+            upgrade: true
+        }, history, () => {
+            // Sau khi tạo thành công, gọi lại API getEmployeeAssignDetailAction
+            dispatch(getEmployeeAssignDetailAction({
+                login: userInfo?.login,
+                id: Number(id),
+            }));
+        }));
+    };
+
+    const handleCloseUpgradeVersion = () => {
+        setOpenUpgradeVersionModal(false);
+    }
+
     const handleConfirm = () => {
         // Validate trước khi xác nhận
         if (tableRef?.current?.validateFormData) {
@@ -477,7 +498,30 @@ export default function Footer({
                 // Không return, vẫn tiếp tục xác nhận
             }
         }
+        if (employeeAssignDetail?.state === 'draft') {
+            checkBeforeConfirm({
+                login: userInfo?.login,
+                id: Number(id)
+            }).then((response) => {
+                const data = response?.data?.result?.DATA;
+                // Kiểm tra nếu action_required là upgrade_version
+                if (data?.action_required === "upgrade_version") {
+                    setOpenUpgradeVersionModal(true);
+                    return;
+                }
+                
+                // Sau khi check thành công, tiếp tục logic confirm
+                proceedWithConfirm();
+            }).catch((error) => {
+                toastFail(error?.message || 'Có lỗi xảy ra khi kiểm tra trước khi xác nhận');
+            });
+            return;
+        }
 
+        proceedWithConfirm();
+    };
+
+    const proceedWithConfirm = () => {
         // Nếu ở mode view, call API confirm
         if (isViewMode && id) {
             const params = {
@@ -947,6 +991,36 @@ export default function Footer({
                     onOpenConfirm={handleOpenConfirm2}
                     existingData={existingRequestData}
                 />
+                <CommonDialog
+                    open={openUpgradeVersionModal}
+                    onClose={handleCloseUpgradeVersion}
+                    nameDialog=''
+                    title='Thông báo'
+                    icon={icons?.bigNoti}
+                    maxWidth='xs'
+                    paddingTitle='16px 16px 0 16px'
+                    contentPadding='0 24px'
+                    actionsPadding='0 24px 20px 24px'
+                    titleStyle={{ margin: '20px 0 10px 0' }}
+                    primaryButton={{
+                        text: 'Đồng ý',
+                        variant: 'contained',
+                        onClick: handleUpgradeVersion,
+                        width: '128px',
+                    }}
+                    secondaryButton={{
+                        text: 'Không',
+                        variant: 'outlined',
+                        onClick: handleCloseUpgradeVersion,
+                        width: '128px',
+                    }}
+                >
+                    <Box style={{ textAlign: 'center' }}>
+                        <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
+                            Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới không?
+                        </Typography>
+                    </Box>
+                </CommonDialog>
             </>
         );
     }
