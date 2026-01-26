@@ -721,7 +721,6 @@ class KpiObjectiveYearMain(models.Model):
                 raise ValidationError('Không thể chỉnh sửa bản ghi này!')
             self._validate_record_by_time(objective_year_main.year,
                                           objective_month_item.month)
-            # tìm mục tiêu tháng tương ứng với tháng truyền lên, nếu chưa có thì tạo
             objective_month_item.write({'month_objective_name': item_name})
             return objective_month_item.id
         else:
@@ -738,6 +737,7 @@ class KpiObjectiveYearMain(models.Model):
             if not objective_year_main.check_editable():
                 raise ValidationError('Không thể chỉnh sửa bản ghi này!')
             self._validate_record_by_time(objective_year_main.year, month)
+            # tìm mục tiêu tháng tương ứng với tháng truyền lên, nếu chưa có thì tạo
             objective_month_main = self._get_objective_month_main_by_month(
                 objective_year_main, month)
             item_vals = []
