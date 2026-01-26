@@ -455,7 +455,16 @@ const RichTextEditor = React.memo((props) => {
     mode: 'classic',
     rtl: false,
     katex: 'window.katex',
-    width: '100%',
+    font: [
+        'Arial',
+        'Comic Sans MS',
+        'Courier New',
+        'Impact',
+        'Georgia',
+        'Tahoma',
+        'Trebuchet MS',
+        'Times New Roman',
+    ],
     attributesWhitelist: {
         img: 'src|alt|width|height|style',
         a: 'href|target|rel',
