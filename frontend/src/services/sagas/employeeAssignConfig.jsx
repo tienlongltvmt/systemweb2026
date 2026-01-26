@@ -105,12 +105,13 @@ function* actionGetUnitList(action) {
 // Delete Employee Assign
 function* actionDeleteEmployeeAssign(action) {
     try {
-        const { params, callback } = action.payload;
+        const { params, callback, customMessage } = action.payload;
         const response = yield call(deleteEmployeeAssignApi, params);
         const { status, data } = response;
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                toastSuccess('Xóa bảng phân bổ chỉ tiêu cá nhân thành công');
+                const successMessage = customMessage || 'Xóa bảng phân bổ chỉ tiêu cá nhân thành công';
+                toastSuccess(successMessage);
                 yield put(deleteEmployeeAssignActionSuccess(data.result));
                 if (callback) {
                     callback();

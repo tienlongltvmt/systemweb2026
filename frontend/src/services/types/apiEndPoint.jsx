@@ -389,6 +389,7 @@ export const API_GET_EMPLOYEE_ASSIGN_KPI_LIST = `${API_END_POINT}/v2/common/kpi.
 export const API_CREATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_create`;
 export const API_UPDATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_update`;
 export const API_CONFIRM_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_confirm`;
+export const API_CHECK_BEFORE_CONFIRM = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/check_before_confirm`;
 export const API_DELETE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/action_delete`;
 export const API_CHECK_CREATE_EMPLOYEE_ASSIGN = `${API_END_POINT}/v2/common/kpi.assign.employee.month.main/check_create`;
 
