@@ -17,7 +17,7 @@ function CollapseDetail(props) {
           aria-controls="panel1-content"
           id="panel1-header"
         >
-          <Typography className="title-collapse" component="span" style={{fontWeight: 600, marginBottom: 10}}>{title}</Typography>
+          <Typography className="title-collapse" component="span" style={{fontWeight: 400, marginBottom: 10}}>{title}</Typography>
         </AccordionSummary>
         <AccordionDetails>
           {children}
