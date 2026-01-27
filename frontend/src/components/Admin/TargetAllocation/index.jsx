@@ -436,6 +436,8 @@ export default function TargetAllocation() {
 
         return upgradeData?.current_version_data?.version || '';
     };
+    console.log(upgradeData, 'upgradeData')
+    console.log(employeeAssignDetail, 'employeeAssignDetail')
 
     return (
         <MainLayout>
@@ -486,7 +488,7 @@ export default function TargetAllocation() {
                     kpiAssignVersion={
                         id 
                             ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
-                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.code || '')
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.version || '')
                     }
                 />
 
