@@ -28,6 +28,7 @@ export default makeStyles(() => ({
       border: "none !important",
       boxShadow: "none !important",
       width: "100%",
+      maxWidth: "100%",
       background: "transparent",
       fontFamily: "Inter, sans-serif",
       fontSize: 14,
@@ -70,19 +71,29 @@ export default makeStyles(() => ({
       fontSize: 14,
       color: "#151515",
       overflow: "auto !important",
+      maxWidth: "100%",
       // SunEditor uses .se-wrapper-inner for the editable area
       "& .se-wrapper-inner": {
         fontFamily: "Inter, sans-serif",
         fontSize: 14,
         color: "#151515",
+        maxWidth: "100%",
         whiteSpace: "pre-wrap !important",
-        wordWrap: "break-word",
+        wordWrap: "break-word !important",
+        wordBreak: "break-word !important",
+        overflowWrap: "break-word !important",
         "& *": {
+          maxWidth: "100%",
           whiteSpace: "pre-wrap !important",
+          wordBreak: "break-word !important",
+          overflowWrap: "break-word !important",
         },
         "& p, & div": {
+          maxWidth: "100%",
           whiteSpace: "pre-wrap !important",
-          margin: "0", // Remove !important to allow inline styles (Word indentation)
+          wordBreak: "break-word !important",
+          overflowWrap: "break-word !important",
+          margin: "0",
           padding: "0",
         },
         "& br": {
@@ -105,6 +116,9 @@ export default makeStyles(() => ({
         fontFamily: "Inter, sans-serif",
         fontSize: 14,
         color: "#151515",
+        maxWidth: "100%",
+        wordBreak: "break-word !important",
+        overflowWrap: "break-word !important",
       },
     },
 

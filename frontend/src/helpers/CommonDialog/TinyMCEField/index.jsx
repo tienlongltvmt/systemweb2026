@@ -15,13 +15,12 @@ const DEFAULT_SIZE = '14px';
 const decodeHtmlEntities = (html) => {
     if (!html) return '';
     const map = {
-        '&quot;': '"',
-        '&#39;': "'",
         '&lt;': '<',
         '&gt;': '>',
         '&amp;': '&'
     };
-    return String(html).replace(/&quot;|&#39;|&lt;|&gt;|&amp;/g, m => map[m]);
+    // Keep &quot; and &#39; encoded to preserve attribute validity
+    return String(html).replace(/&lt;|&gt;|&amp;/g, m => map[m]);
 };
 
 /**
@@ -47,7 +46,8 @@ const cleanWordHtml = (html) => {
     
     // 2.1 QUAN TRỌNG: Chuyển đổi xuống dòng thành space để tránh dính chữ
     // HTML source của Word thường ngắt dòng giữa các từ trong cùng 1 thẻ
-    cleaned = cleaned.replace(/[\r\n]+/g, ' ');
+    // Fix: Collapse surrounding spaces when replacing newline to avoid double spaces
+    cleaned = cleaned.replace(/\s*[\r\n]+\s*/g, ' ');
     
     // 3. Extract body content only
     const bodyMatch = cleaned.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
@@ -87,7 +87,7 @@ const cleanWordHtml = (html) => {
     // Xử lý các spans chỉ dùng để styling (như color, font) nhưng nội dung nối liền
     // Thay thế span close tag + whitespace + span open tag bằng space nếu cần thiết
     // cleaned = cleaned.replace(/<\/span>(\s+)<\span[^>]*>/gi, '$1'); 
-
+    
     // 6. Loại bỏ MSO-specific styles trong các elements  
     cleaned = cleaned.replace(/\s*mso-[^:;]+:[^;"']+;?/gi, ''); // mso-* styles
     
@@ -102,7 +102,7 @@ const cleanWordHtml = (html) => {
     cleaned = cleaned.replace(/<font[^>]*>([\s\S]*?)<\/font>/gi, '$1');
     
     // 9. Clean up styles - giữ lại các style quan trọng
-    cleaned = cleaned.replace(/style\s*=\s*["']([^"']*)["']/gi, (match, styles) => {
+    cleaned = cleaned.replace(/style\s*=\s*(["'])([\s\S]*?)\1/gi, (match, quote, styles) => {
         const importantStyles = [];
         const styleRules = styles.split(';').filter(s => s.trim());
         
@@ -111,8 +111,11 @@ const cleanWordHtml = (html) => {
             if (colonIndex === -1) return;
             
             const prop = rule.substring(0, colonIndex).trim().toLowerCase();
-            const value = rule.substring(colonIndex + 1).trim();
+            let value = rule.substring(colonIndex + 1).trim();
             if (!prop || !value) return;
+
+            // Fix: Replace double quotes with single quotes in value to avoid breaking style="..." attribute
+            value = value.replace(/"/g, "'").replace(/&quot;/g, "'");
             
             // Giữ lại các style quan trọng cho formatting
             if (prop === 'font-weight' || 
@@ -128,6 +131,8 @@ const cleanWordHtml = (html) => {
                 prop === 'margin-bottom' || // Margin preservation
                 prop === 'text-align' ||    // Alignment
                 prop === 'line-height' ||   // Line spacing
+                prop === 'font-family' ||   // Font family
+                prop === 'font-size' ||     // Font size
                 prop === 'list-style-type') {
                 importantStyles.push(`${prop}:${value}`);
             }
@@ -154,7 +159,8 @@ const cleanWordHtml = (html) => {
     // Điều này giúp liền mạch văn bản, nhưng phải cẩn thận với space
     
     // 12. Normalize multiple spaces thành single space (nhưng sau tags)
-    // cleaned = cleaned.replace(/([^>])\s{2,}([^<])/g, '$1 $2');
+    // Avoid double spaces in text content
+    cleaned = cleaned.replace(/([^>])\s{2,}([^<])/g, '$1 $2');
     
     // 12. Loại bỏ các thẻ p rỗng
     cleaned = cleaned.replace(/<p[^>]*>\s*<\/p>/gi, '');
@@ -360,9 +366,94 @@ const RichTextEditor = React.memo((props) => {
   });
 
 
+  // Normalize font-family trong HTML để đảm bảo tất cả elements đều có cùng font khi thay đổi
+  const normalizeFontFamily = useCallback((html) => {
+    if (!html) return html;
+    
+    // Decode HTML entities để xử lý font-family đúng cách
+    let processedHtml = html.replace(/&quot;/g, '"');
+    
+    // Regex để match tất cả các format font-family:
+    // - font-family: Arial
+    // - font-family: 'Times New Roman'
+    // - font-family: "Times New Roman"
+    // - font-family: 'Times New Roman', serif
+    // - font-family: Arial, sans-serif
+    // - font-family: Comic Sans MS (multi-word without quotes)
+    const fontFamilyRegex = /font-family:\s*(?:'[^']*'|"[^"]*"|[^;}"']+)(?:\s*,\s*(?:'[^']*'|"[^"]*"|[^;}"']+))*/gi;
+    
+    // Tìm tất cả font-family declarations trong HTML
+    const fontFamilyMatches = processedHtml.match(fontFamilyRegex);
+    if (!fontFamilyMatches || fontFamilyMatches.length === 0) return html;
+    
+    // Filter các font declarations hợp lệ (có tên font thực sự, không chỉ là quotes hay empty)
+    const validFontMatches = fontFamilyMatches.filter(fontDecl => {
+      // Lấy phần giá trị sau "font-family:"
+      const fontValue = fontDecl.replace(/font-family:\s*/i, '').trim();
+      // Kiểm tra có phải empty, chỉ quotes, hoặc không hợp lệ
+      if (!fontValue || fontValue === '""' || fontValue === "''" || fontValue === '"' || fontValue === "'") {
+        return false;
+      }
+      // Kiểm tra có chứa tên font thực sự
+      const fontName = fontValue.replace(/["']/g, '').trim();
+      return fontName.length > 0;
+    });
+    
+    if (validFontMatches.length === 0) return html;
+    
+    // Helper function để chuyển font declaration sang format với single quotes
+    const toSingleQuoteFormat = (fontDecl) => {
+      // Replace double quotes với single quotes trong font values
+      return fontDecl.replace(/"([^"]*)"/g, "'$1'");
+    };
+    
+    // Lấy font target (font hợp lệ xuất hiện nhiều nhất)
+    let targetFont;
+    
+    if (validFontMatches.length === 1) {
+      targetFont = validFontMatches[0];
+    } else {
+      // Đếm số lần xuất hiện của mỗi font-family declaration hợp lệ
+      const fontCounts = {};
+      validFontMatches.forEach(fontDecl => {
+        // Normalize để so sánh (lowercase, trim whitespace, remove extra quotes)
+        const normalizedFont = fontDecl.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim();
+        fontCounts[normalizedFont] = (fontCounts[normalizedFont] || 0) + 1;
+      });
+      
+      // Tìm font xuất hiện nhiều nhất (font mà user mới apply)
+      targetFont = validFontMatches[0];
+      let maxCount = 0;
+      
+      for (const [normalizedFont, count] of Object.entries(fontCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          // Tìm lại font gốc (chưa normalize) để giữ đúng format
+          targetFont = validFontMatches.find(f => 
+            f.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim() === normalizedFont
+          ) || targetFont;
+        }
+      }
+    }
+    
+    // Chuyển target font sang format single quotes để tránh conflict với style=""
+    const targetFontSingleQuote = toSingleQuoteFormat(targetFont);
+    
+    // Replace tất cả font-family bằng font target (với single quotes)
+    processedHtml = processedHtml.replace(fontFamilyRegex, targetFontSingleQuote);
+    
+    return processedHtml;
+  }, []);
+
+  // Flag để tránh vòng lặp vô hạn khi normalize font và update editor
+  const isNormalizingRef = useRef(false);
+
   const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
     if (!ed) return;
+    
+    // Nếu đang trong quá trình normalize, skip để tránh vòng lặp
+    if (isNormalizingRef.current) return;
     
     const editorLikeTinyMCE = {
       getContent: (opts) => {
@@ -381,16 +472,34 @@ const RichTextEditor = React.memo((props) => {
     
     try {
       const plain = editorLikeTinyMCE.getContent({ format: 'text' });
-      const html = editorLikeTinyMCE.getContent();
+      let html = editorLikeTinyMCE.getContent();
+      
+      // Normalize font-family để đảm bảo consistency
+      const normalizedHtml = normalizeFontFamily(html);
+      
+      // Nếu HTML đã thay đổi sau normalize, cập nhật lại editor
+      if (normalizedHtml !== html && ed.setContents) {
+        isNormalizingRef.current = true;
+        
+        // Lưu vị trí selection hiện tại nếu có thể
+        try {
+          ed.setContents(normalizedHtml);
+        } finally {
+          // Reset flag sau một thời gian ngắn để đảm bảo onChange đã được skip
+          setTimeout(() => {
+            isNormalizingRef.current = false;
+          }, 50);
+        }
+      }
 
-      handleOnChange?.(name, html, plain?.length ?? 0, editorLikeTinyMCE);
+      handleOnChange?.(name, normalizedHtml, plain?.length ?? 0, editorLikeTinyMCE);
 
       // Lưu HTML vào form thay vì plain text
-      if (html?.trim()) {
-        inputProps.onChange(html);
+      if (normalizedHtml?.trim()) {
+        inputProps.onChange(normalizedHtml);
       } else if (plain?.trim()) {
         inputProps.onChange(plain);
-      } else if (/<img\s/i.test(html)) {
+      } else if (/<img\s/i.test(normalizedHtml)) {
         inputProps.onChange('[image]');
       } else {
         inputProps.onChange('');
@@ -398,7 +507,7 @@ const RichTextEditor = React.memo((props) => {
     } catch (error) {
       console.warn('Editor change error:', error);
     }
-  }, [name, handleOnChange, inputProps]);
+  }, [name, handleOnChange, inputProps, normalizeFontFamily]);
 
   const onKeyDown = useCallback((event, core) => {
     if (event.isComposing) {
@@ -517,13 +626,18 @@ const RichTextEditor = React.memo((props) => {
     const clipboardTypes = event.clipboardData.types;
     
     // Log details
+    console.log('📋 Paste types:', clipboardTypes);
     clipboardTypes.forEach(type => {
         const data = event.clipboardData.getData(type);
+        console.log(`📋 Content (${type}):`, data);
     });
     
     const html = event.clipboardData.getData('text/html') || '';
     const text = event.clipboardData.getData('text/plain') || '';
-    const rtf = event.clipboardData.getData('text/rtf') || '';    
+    const rtf = event.clipboardData.getData('text/rtf') || '';
+    
+    console.log('📋 Extracted HTML:', html);
+    console.log('📋 Extracted RTF:', rtf);    
     
     if (!html && !text) {
         event.preventDefault();
@@ -540,6 +654,7 @@ const RichTextEditor = React.memo((props) => {
         
         if (html) {
             const cleanHtml = cleanContent(html);
+            console.log('📋 Cleaned HTML:', cleanHtml);
             contentToInsert = cleanHtml || html;
         } else if (text) {
             contentToInsert = text.replace(/\r?\n/g, '<br>');
@@ -601,7 +716,7 @@ const RichTextEditor = React.memo((props) => {
             }}
             onPaste={handlePaste}
             enableToolbar={true}
-            setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515;`}
+            setDefaultStyle={`font-family:${INTER_FALLBACK}; font-size:${DEFAULT_SIZE}; color:#151515; word-break:break-word; overflow-wrap:break-word; white-space:pre-wrap;`}
             onLoad={() => {
               if (defaultValue !== undefined && defaultValue !== null && !isFocusedRef.current) {
                 setTimeout(() => {
