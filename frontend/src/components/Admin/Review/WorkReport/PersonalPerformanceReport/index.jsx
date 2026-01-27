@@ -428,7 +428,7 @@ const PersonalPerformanceReport = ({
                 const rounded = Math.round(num * 100) / 100;
                 return (
                     <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                        {/* {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`} */}
                     </Typography>
                 );
             }
@@ -441,7 +441,8 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>;
+                return null;
+                // return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>;
             }
         },
         {
@@ -471,6 +472,8 @@ const PersonalPerformanceReport = ({
                         />
                     );
                 }
+
+                if(!row.actualValue) return null;
 
                 const formatActualValue = (val) => {
                     if (val === null || val === undefined || val === '') return '';
