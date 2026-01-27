@@ -486,7 +486,7 @@ export default function TargetAllocation() {
                     kpiAssignVersion={
                         id 
                             ? (employeeAssignDetail?.kpi_assign_data?.version || '') 
-                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.code || '')
+                            : (upgradeData?.current_version_data?.kpi_assign_data?.version || upgradeData?.kpi_assign_data?.version || '')
                     }
                 />
 
