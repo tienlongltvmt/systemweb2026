@@ -50,7 +50,7 @@ export default function Header(props) {
             setValue('boxStatus', requestAssignDetail?.state);
             
             // Mã phiên bản bảng phân bổ chỉ tiêu cá nhân: Lấy từ kpi_employee_data.code
-            const employeeAssignCode = requestAssignDetail?.kpi_employee_data?.code || '';
+            const employeeAssignCode = requestAssignDetail?.kpi_employee_data?.version || '';
             setEmployeeAssignVersion(employeeAssignCode);
             setValue('employeeAssignVersion', employeeAssignCode);
             
