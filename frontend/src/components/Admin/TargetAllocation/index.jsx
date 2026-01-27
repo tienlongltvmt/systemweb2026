@@ -436,8 +436,6 @@ export default function TargetAllocation() {
 
         return upgradeData?.current_version_data?.version || '';
     };
-    console.log(upgradeData, 'upgradeData')
-    console.log(employeeAssignDetail, 'employeeAssignDetail')
 
     return (
         <MainLayout>
