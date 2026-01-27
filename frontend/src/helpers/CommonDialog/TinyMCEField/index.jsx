@@ -370,19 +370,90 @@ const RichTextEditor = React.memo((props) => {
   const normalizeFontFamily = useCallback((html) => {
     if (!html) return html;
     
-    // Tìm font-family được áp dụng ở level cao nhất (parent elements)
-    const fontFamilyMatch = html.match(/font-family:\s*([^;"']+)/i);
-    if (!fontFamilyMatch) return html;
+    // Decode HTML entities để xử lý font-family đúng cách
+    let processedHtml = html.replace(/&quot;/g, '"');
     
-    const targetFont = fontFamilyMatch[1].trim();
+    // Regex để match tất cả các format font-family:
+    // - font-family: Arial
+    // - font-family: 'Times New Roman'
+    // - font-family: "Times New Roman"
+    // - font-family: 'Times New Roman', serif
+    // - font-family: Arial, sans-serif
+    // - font-family: Comic Sans MS (multi-word without quotes)
+    const fontFamilyRegex = /font-family:\s*(?:'[^']*'|"[^"]*"|[^;}"']+)(?:\s*,\s*(?:'[^']*'|"[^"]*"|[^;}"']+))*/gi;
     
-    // Replace tất cả font-family trong các span con bằng font đã chọn
-    return html.replace(/font-family:\s*[^;"']+/gi, `font-family:${targetFont}`);
+    // Tìm tất cả font-family declarations trong HTML
+    const fontFamilyMatches = processedHtml.match(fontFamilyRegex);
+    if (!fontFamilyMatches || fontFamilyMatches.length === 0) return html;
+    
+    // Filter các font declarations hợp lệ (có tên font thực sự, không chỉ là quotes hay empty)
+    const validFontMatches = fontFamilyMatches.filter(fontDecl => {
+      // Lấy phần giá trị sau "font-family:"
+      const fontValue = fontDecl.replace(/font-family:\s*/i, '').trim();
+      // Kiểm tra có phải empty, chỉ quotes, hoặc không hợp lệ
+      if (!fontValue || fontValue === '""' || fontValue === "''" || fontValue === '"' || fontValue === "'") {
+        return false;
+      }
+      // Kiểm tra có chứa tên font thực sự
+      const fontName = fontValue.replace(/["']/g, '').trim();
+      return fontName.length > 0;
+    });
+    
+    if (validFontMatches.length === 0) return html;
+    
+    // Helper function để chuyển font declaration sang format với single quotes
+    const toSingleQuoteFormat = (fontDecl) => {
+      // Replace double quotes với single quotes trong font values
+      return fontDecl.replace(/"([^"]*)"/g, "'$1'");
+    };
+    
+    // Lấy font target (font hợp lệ xuất hiện nhiều nhất)
+    let targetFont;
+    
+    if (validFontMatches.length === 1) {
+      targetFont = validFontMatches[0];
+    } else {
+      // Đếm số lần xuất hiện của mỗi font-family declaration hợp lệ
+      const fontCounts = {};
+      validFontMatches.forEach(fontDecl => {
+        // Normalize để so sánh (lowercase, trim whitespace, remove extra quotes)
+        const normalizedFont = fontDecl.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim();
+        fontCounts[normalizedFont] = (fontCounts[normalizedFont] || 0) + 1;
+      });
+      
+      // Tìm font xuất hiện nhiều nhất (font mà user mới apply)
+      targetFont = validFontMatches[0];
+      let maxCount = 0;
+      
+      for (const [normalizedFont, count] of Object.entries(fontCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          // Tìm lại font gốc (chưa normalize) để giữ đúng format
+          targetFont = validFontMatches.find(f => 
+            f.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim() === normalizedFont
+          ) || targetFont;
+        }
+      }
+    }
+    
+    // Chuyển target font sang format single quotes để tránh conflict với style=""
+    const targetFontSingleQuote = toSingleQuoteFormat(targetFont);
+    
+    // Replace tất cả font-family bằng font target (với single quotes)
+    processedHtml = processedHtml.replace(fontFamilyRegex, targetFontSingleQuote);
+    
+    return processedHtml;
   }, []);
+
+  // Flag để tránh vòng lặp vô hạn khi normalize font và update editor
+  const isNormalizingRef = useRef(false);
 
   const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
     if (!ed) return;
+    
+    // Nếu đang trong quá trình normalize, skip để tránh vòng lặp
+    if (isNormalizingRef.current) return;
     
     const editorLikeTinyMCE = {
       getContent: (opts) => {
@@ -404,16 +475,31 @@ const RichTextEditor = React.memo((props) => {
       let html = editorLikeTinyMCE.getContent();
       
       // Normalize font-family để đảm bảo consistency
-      html = normalizeFontFamily(html);
+      const normalizedHtml = normalizeFontFamily(html);
+      
+      // Nếu HTML đã thay đổi sau normalize, cập nhật lại editor
+      if (normalizedHtml !== html && ed.setContents) {
+        isNormalizingRef.current = true;
+        
+        // Lưu vị trí selection hiện tại nếu có thể
+        try {
+          ed.setContents(normalizedHtml);
+        } finally {
+          // Reset flag sau một thời gian ngắn để đảm bảo onChange đã được skip
+          setTimeout(() => {
+            isNormalizingRef.current = false;
+          }, 50);
+        }
+      }
 
-      handleOnChange?.(name, html, plain?.length ?? 0, editorLikeTinyMCE);
+      handleOnChange?.(name, normalizedHtml, plain?.length ?? 0, editorLikeTinyMCE);
 
       // Lưu HTML vào form thay vì plain text
-      if (html?.trim()) {
-        inputProps.onChange(html);
+      if (normalizedHtml?.trim()) {
+        inputProps.onChange(normalizedHtml);
       } else if (plain?.trim()) {
         inputProps.onChange(plain);
-      } else if (/<img\s/i.test(html)) {
+      } else if (/<img\s/i.test(normalizedHtml)) {
         inputProps.onChange('[image]');
       } else {
         inputProps.onChange('');
