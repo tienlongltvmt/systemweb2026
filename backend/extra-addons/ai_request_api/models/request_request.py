@@ -1564,7 +1564,8 @@ class RequestRequest(models.Model):
             'bas_from_date_for_sort': bas_from_date_for_sort,
             "children": children,
             "parent_id": rec.parent_id.id or False,
-            'additional_request': additional_request_list
+            'additional_request': additional_request_list,
+            'expect_work_result': rec.expect_work_result or '',
         }
         return res
 
