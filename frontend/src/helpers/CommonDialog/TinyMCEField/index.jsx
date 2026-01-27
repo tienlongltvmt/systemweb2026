@@ -15,13 +15,12 @@ const DEFAULT_SIZE = '14px';
 const decodeHtmlEntities = (html) => {
     if (!html) return '';
     const map = {
-        '&quot;': '"',
-        '&#39;': "'",
         '&lt;': '<',
         '&gt;': '>',
         '&amp;': '&'
     };
-    return String(html).replace(/&quot;|&#39;|&lt;|&gt;|&amp;/g, m => map[m]);
+    // Keep &quot; and &#39; encoded to preserve attribute validity
+    return String(html).replace(/&lt;|&gt;|&amp;/g, m => map[m]);
 };
 
 /**
@@ -47,7 +46,8 @@ const cleanWordHtml = (html) => {
     
     // 2.1 QUAN TRỌNG: Chuyển đổi xuống dòng thành space để tránh dính chữ
     // HTML source của Word thường ngắt dòng giữa các từ trong cùng 1 thẻ
-    cleaned = cleaned.replace(/[\r\n]+/g, ' ');
+    // Fix: Collapse surrounding spaces when replacing newline to avoid double spaces
+    cleaned = cleaned.replace(/\s*[\r\n]+\s*/g, ' ');
     
     // 3. Extract body content only
     const bodyMatch = cleaned.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
@@ -87,7 +87,7 @@ const cleanWordHtml = (html) => {
     // Xử lý các spans chỉ dùng để styling (như color, font) nhưng nội dung nối liền
     // Thay thế span close tag + whitespace + span open tag bằng space nếu cần thiết
     // cleaned = cleaned.replace(/<\/span>(\s+)<\span[^>]*>/gi, '$1'); 
-
+    
     // 6. Loại bỏ MSO-specific styles trong các elements  
     cleaned = cleaned.replace(/\s*mso-[^:;]+:[^;"']+;?/gi, ''); // mso-* styles
     
@@ -102,7 +102,7 @@ const cleanWordHtml = (html) => {
     cleaned = cleaned.replace(/<font[^>]*>([\s\S]*?)<\/font>/gi, '$1');
     
     // 9. Clean up styles - giữ lại các style quan trọng
-    cleaned = cleaned.replace(/style\s*=\s*["']([^"']*)["']/gi, (match, styles) => {
+    cleaned = cleaned.replace(/style\s*=\s*(["'])([\s\S]*?)\1/gi, (match, quote, styles) => {
         const importantStyles = [];
         const styleRules = styles.split(';').filter(s => s.trim());
         
@@ -111,8 +111,11 @@ const cleanWordHtml = (html) => {
             if (colonIndex === -1) return;
             
             const prop = rule.substring(0, colonIndex).trim().toLowerCase();
-            const value = rule.substring(colonIndex + 1).trim();
+            let value = rule.substring(colonIndex + 1).trim();
             if (!prop || !value) return;
+
+            // Fix: Replace double quotes with single quotes in value to avoid breaking style="..." attribute
+            value = value.replace(/"/g, "'").replace(/&quot;/g, "'");
             
             // Giữ lại các style quan trọng cho formatting
             if (prop === 'font-weight' || 
@@ -128,6 +131,8 @@ const cleanWordHtml = (html) => {
                 prop === 'margin-bottom' || // Margin preservation
                 prop === 'text-align' ||    // Alignment
                 prop === 'line-height' ||   // Line spacing
+                prop === 'font-family' ||   // Font family
+                prop === 'font-size' ||     // Font size
                 prop === 'list-style-type') {
                 importantStyles.push(`${prop}:${value}`);
             }
@@ -154,7 +159,8 @@ const cleanWordHtml = (html) => {
     // Điều này giúp liền mạch văn bản, nhưng phải cẩn thận với space
     
     // 12. Normalize multiple spaces thành single space (nhưng sau tags)
-    // cleaned = cleaned.replace(/([^>])\s{2,}([^<])/g, '$1 $2');
+    // Avoid double spaces in text content
+    cleaned = cleaned.replace(/([^>])\s{2,}([^<])/g, '$1 $2');
     
     // 12. Loại bỏ các thẻ p rỗng
     cleaned = cleaned.replace(/<p[^>]*>\s*<\/p>/gi, '');
@@ -360,6 +366,20 @@ const RichTextEditor = React.memo((props) => {
   });
 
 
+  // Normalize font-family trong HTML để đảm bảo tất cả elements đều có cùng font khi thay đổi
+  const normalizeFontFamily = useCallback((html) => {
+    if (!html) return html;
+    
+    // Tìm font-family được áp dụng ở level cao nhất (parent elements)
+    const fontFamilyMatch = html.match(/font-family:\s*([^;"']+)/i);
+    if (!fontFamilyMatch) return html;
+    
+    const targetFont = fontFamilyMatch[1].trim();
+    
+    // Replace tất cả font-family trong các span con bằng font đã chọn
+    return html.replace(/font-family:\s*[^;"']+/gi, `font-family:${targetFont}`);
+  }, []);
+
   const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
     if (!ed) return;
@@ -381,7 +401,10 @@ const RichTextEditor = React.memo((props) => {
     
     try {
       const plain = editorLikeTinyMCE.getContent({ format: 'text' });
-      const html = editorLikeTinyMCE.getContent();
+      let html = editorLikeTinyMCE.getContent();
+      
+      // Normalize font-family để đảm bảo consistency
+      html = normalizeFontFamily(html);
 
       handleOnChange?.(name, html, plain?.length ?? 0, editorLikeTinyMCE);
 
@@ -398,7 +421,7 @@ const RichTextEditor = React.memo((props) => {
     } catch (error) {
       console.warn('Editor change error:', error);
     }
-  }, [name, handleOnChange, inputProps]);
+  }, [name, handleOnChange, inputProps, normalizeFontFamily]);
 
   const onKeyDown = useCallback((event, core) => {
     if (event.isComposing) {
@@ -517,13 +540,18 @@ const RichTextEditor = React.memo((props) => {
     const clipboardTypes = event.clipboardData.types;
     
     // Log details
+    console.log('📋 Paste types:', clipboardTypes);
     clipboardTypes.forEach(type => {
         const data = event.clipboardData.getData(type);
+        console.log(`📋 Content (${type}):`, data);
     });
     
     const html = event.clipboardData.getData('text/html') || '';
     const text = event.clipboardData.getData('text/plain') || '';
-    const rtf = event.clipboardData.getData('text/rtf') || '';    
+    const rtf = event.clipboardData.getData('text/rtf') || '';
+    
+    console.log('📋 Extracted HTML:', html);
+    console.log('📋 Extracted RTF:', rtf);    
     
     if (!html && !text) {
         event.preventDefault();
@@ -540,6 +568,7 @@ const RichTextEditor = React.memo((props) => {
         
         if (html) {
             const cleanHtml = cleanContent(html);
+            console.log('📋 Cleaned HTML:', cleanHtml);
             contentToInsert = cleanHtml || html;
         } else if (text) {
             contentToInsert = text.replace(/\r?\n/g, '<br>');
