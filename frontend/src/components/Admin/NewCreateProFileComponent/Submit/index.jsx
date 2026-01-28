@@ -255,22 +255,8 @@ const Submit = (props) => {
         hiddenVeryImportantImpact && setValue('default_impact', dataCreateProfile?.default_impact);
     }, [dataCreateProfile]);
 
-    // Xử lý deadline khi có response từ getDeadLineRequest
+    // Lấy deadlineData để kiểm tra performance_standard cho việc disable DatePicker
     const deadlineData = useSelector((state) => state.config);
-    useEffect(() => {
-        if (deadlineData?.performance_standard !== undefined && deadlineData?.dataBasFromDate) {
-            const { performance_standard, dataBasFromDate } = deadlineData;
-            
-            if (performance_standard === 0) {
-                setValue('deadline_date', '');
-            } else {
-                const basDate = moment(dataBasFromDate);
-                const calculatedDeadline = basDate.add(performance_standard, 'hours');
-                setValue('deadline_date', calculatedDeadline.toDate());
-                setValue('calculated_deadline', calculatedDeadline.toDate());
-            }
-        }
-    }, [deadlineData?.performance_standard, deadlineData?.dataBasFromDate]);
 
     const handleImpact = (index, item) => {
         if (isNotReadyEdit) return;
@@ -320,7 +306,10 @@ const Submit = (props) => {
                     if (DATA) {
                         setValue('user_id', null);
                         setValue('department_id', null);
-                        setValue('deadline_date', '');
+                        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+                        if (deadlineData?.performance_standard === 0 || deadlineData?.performance_standard === undefined) {
+                            setValue('deadline_date', '');
+                        }
                     }
                 }
             });
@@ -400,7 +389,10 @@ const Submit = (props) => {
             dispatch(userAction.resetAssignUser());
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
-        setValue('deadline_date', '');
+        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        if (deadlineData?.performance_standard === 0 || deadlineData?.performance_standard === undefined) {
+            setValue('deadline_date', '');
+        }
         setValue('user_id', null);
     };
 

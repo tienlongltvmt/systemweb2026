@@ -418,7 +418,10 @@ const ProfileInfomation = (props) => {
 
             const deadline = convertDateStringToLocal(deadline_date);
             setValue('user_id', detailUser);
-            setValue('deadline_date', deadline);
+            // Chỉ set deadline từ processWork khi performance_standard === 0 hoặc undefined
+            if (performanceStandard === 0 || performanceStandard === undefined) {
+                setValue('deadline_date', deadline);
+            }
             if (request_type?.undefined) {
                 setValue('isNotWorkflow', true);
             } else {
@@ -518,7 +521,10 @@ const ProfileInfomation = (props) => {
         setValue('user_id', null);
         setValue('department_id', null);
         setValue('isNotWorkflow', false);
-        setValue('deadline_date', 'none');
+        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        if (performanceStandard === 0 || performanceStandard === undefined) {
+            setValue('deadline_date', 'none');
+        }
     };
     const [topicsWithPOCode, setTopicsWithPOCode] = useState([]);
     const [isLoadingPOCode, setIsLoadingPOCode] = useState(false);
@@ -604,7 +610,10 @@ const ProfileInfomation = (props) => {
             dispatch(userAction.resetAssignUser());
         }
         // Fix bug #5984 Để trống dealine để user tự nhập
-        setValue('deadline_date', '');
+        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        if (performanceStandard === 0 || performanceStandard === undefined) {
+            setValue('deadline_date', '');
+        }
         setValue('user_id', null);
     };
     const getAssignUserInfo = (department_id) => {
@@ -680,16 +689,15 @@ const ProfileInfomation = (props) => {
         if (isGetDeadline) {
             if (performanceStandard === 0) {
                 setValue('deadline_date', '');
-            } else {
-                const basDate = moment(dataBasFromDate);
-                const calculatedDeadline = basDate.add(performanceStandard, 'hours').format('YYYY-MM-DD HH:mm:ss');
-                const formattedDeadline = convertDateStringToLocal(calculatedDeadline);
+            } else if (dataDeadline) {
+                // Sử dụng deadline_date trực tiếp từ response thay vì tính toán
+                const formattedDeadline = convertDateStringToLocal(dataDeadline);
                 setValue('deadline_date', formattedDeadline);
             }
             dispatch(actionResetDeadline());
             clearErrors('deadline_date');
         }
-    }, [statusConfig, performanceStandard, dataBasFromDate]);
+    }, [statusConfig, performanceStandard, dataDeadline]);
 
     useEffect(() => {
         if (dataCreateProfile) {
@@ -738,7 +746,10 @@ const ProfileInfomation = (props) => {
         dispatch(userAction.resetAssignUser());
         setValue('user_id', null);
         setValue('department_id', null);
-        setValue('deadline_date', '');
+        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        if (performanceStandard === 0 || performanceStandard === undefined) {
+            setValue('deadline_date', '');
+        }
 
         // Clear and reset PO code when changing topic
         setValue('po_code', null);
@@ -791,7 +802,10 @@ const ProfileInfomation = (props) => {
                     if (DATA) {
                         setValue('user_id', null);
                         setValue('department_id', null);
-                        setValue('deadline_date', '');
+                        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+                        if (performanceStandard === 0 || performanceStandard === undefined) {
+                            setValue('deadline_date', '');
+                        }
                     }
                 }
             });

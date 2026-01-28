@@ -1077,10 +1077,9 @@ function NewCreateProFile(props) {
             return;
         }
         
-        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataBasFromDate) {
-            const basDate = moment(deadlineConfigData.dataBasFromDate);
-            const calculatedDeadline = basDate.add(deadlineConfigData.performance_standard, 'hours');
-            values.deadline_date = calculatedDeadline.toDate();
+        // Nếu có performance_standard !== 0 và có dataDeadline từ response, sử dụng trực tiếp
+        if (deadlineConfigData?.performance_standard !== undefined && deadlineConfigData?.performance_standard !== 0 && deadlineConfigData?.dataDeadline) {
+            values.deadline_date = moment(deadlineConfigData.dataDeadline).toDate();
         }
         
         if ((values.isNotWorkflow || !isTrueWL) && !values.deadline_date) {
