@@ -540,9 +540,9 @@ const PersonalPerformanceReport = ({
                   if(kpiType == QUALITATIVE) {
                     num = Number(row.completionRate / 100);
                   } else if(kpiType == POSITIVE) {
-                    num = Number([1 - (Number(row.actualValue) / Number(row.weight)) + 1]);
+                      num = Number((Number(row.actualValue) / Number(row.weight)));
                   } else {
-                    num = Number((Number(row.actualValue) / Number(row.weight)));
+                      num = Number([1 - (Number(row.actualValue) / Number(row.weight)) + 1]);
                   }
                   const rounded = Math.round(num * 100);
 
