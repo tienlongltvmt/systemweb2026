@@ -569,6 +569,7 @@ export default function CreateTarget() {
             let departmentNameShort = '';
             let departmentCode = '';
             let yearlyPeriodDescription = '';
+            let yearCode = '';
 
             // Ưu tiên 1: Lấy từ departmentInfo (từ popup chọn kỳ năm)
             if (departmentInfo) {
@@ -577,6 +578,7 @@ export default function CreateTarget() {
                 departmentNameShort = departmentInfo.department_name_short || '';
                 departmentCode = departmentInfo.department_code || defaultDepartmentCode;
                 year = departmentInfo.yearly_period_description || year;
+                yearCode = departmentInfo.yearly_period_year || year;
                 yearlyPeriodDescription = departmentInfo.yearly_period_description || '';
             }
             // Ưu tiên 2: Lấy từ userInfo (fallback)
@@ -595,9 +597,9 @@ export default function CreateTarget() {
                     department_id: departmentId,
                     department_name: departmentName,
                     department_code: departmentCode,
-                    code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode,  year),
+                    code: generateObjectiveCode(departmentNameShort ? departmentNameShort : departmentCode,  yearCode),
                     name: generateObjectiveName(departmentName, year),
-                    version: generateVersionCode(year, 1)
+                    version: generateVersionCode(yearCode, 1)
                 }));
                 
                 hasGeneratedRef.current = true; // Đánh dấu đã generate
