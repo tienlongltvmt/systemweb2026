@@ -435,10 +435,11 @@ const DepartmentPerformanceReport = ({
                 const num = Number(row.progress);
                 const rounded = Math.round(num * 100) / 100;
                 return (
+                  row.type_group == 'professional' ?
                     <Typography style={{ fontSize: 14 }}>
                         {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
-                    </Typography>
-                );
+                    </Typography> : null
+              );
             }
         },
         {
@@ -449,7 +450,9 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>;
+                return row.type_group == 'professional' ?
+                  (isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>)
+                : null;
             }
         },
         {
@@ -479,6 +482,8 @@ const DepartmentPerformanceReport = ({
                         />
                     );
                 }
+
+                if(!row.actualValue || row.type_group != 'professional') return null;
 
                 const formatActualValue = (val) => {
                     if (val === null || val === undefined || val === '') return '';
@@ -589,7 +594,10 @@ const DepartmentPerformanceReport = ({
         actualValue: '',
         completionRate: null,
         explanation: '',
-        children: group.items
+        children: group.items.map(item => ({
+          ...item,
+          type_group: group.id
+        }))
     }));
 
     const hasWorkForKpi = (kpiId) => {
