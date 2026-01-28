@@ -14,7 +14,8 @@ const ItemFormSLA = (props) => {
   const {t} = useTranslation();
   const handleOnChangeText = (fielName, content, contentLengt,editor) => {
     setValue("editor",editor.getContent())
-    setValue('reason_validate', editor.getContent({ format: 'text' }))
+    const textContent = editor.getContent({ format: 'text' }).trim();
+    setValue('reason_validate', textContent)
   }
 
   const changeDate = (date) => {

@@ -471,7 +471,7 @@ const RichTextEditor = React.memo((props) => {
     };
     
     try {
-      const plain = editorLikeTinyMCE.getContent({ format: 'text' });
+      const plain = editorLikeTinyMCE.getContent({ format: 'text' }).trim();
       let html = editorLikeTinyMCE.getContent();
       
       // Normalize font-family để đảm bảo consistency
@@ -621,23 +621,58 @@ const RichTextEditor = React.memo((props) => {
     ],
   }), [maxLength, showImageUpdate, disabled, disableToolbarOnly, initMCE, minHeight, autoHeight]);
 
+  // Helper: Lấy plain text từ HTML
+  const getPlainTextFromHtml = useCallback((html) => {
+    if (!html) return '';
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    return tempDiv.textContent || tempDiv.innerText || '';
+  }, []);
+
+  // Helper: Cắt HTML để giữ đúng số ký tự plain text
+  const truncateHtmlToPlainTextLength = useCallback((html, maxChars) => {
+    if (!html || maxChars <= 0) return '';
+    
+    const tempDiv = document.createElement('div');
+    tempDiv.innerHTML = html;
+    
+    let charCount = 0;
+    
+    const truncateNode = (node) => {
+      if (charCount >= maxChars) {
+        node.remove();
+        return;
+      }
+      
+      if (node.nodeType === Node.TEXT_NODE) {
+        const text = node.textContent || '';
+        const remaining = maxChars - charCount;
+        
+        if (text.length <= remaining) {
+          charCount += text.length;
+        } else {
+          node.textContent = text.substring(0, remaining);
+          charCount = maxChars;
+        }
+      } else if (node.nodeType === Node.ELEMENT_NODE) {
+        const children = Array.from(node.childNodes);
+        for (const child of children) {
+          truncateNode(child);
+        }
+      }
+    };
+    
+    const children = Array.from(tempDiv.childNodes);
+    for (const child of children) {
+      truncateNode(child);
+    }
+    
+    return tempDiv.innerHTML;
+  }, []);
+
   const handlePaste = (event) => {
-    
-    const clipboardTypes = event.clipboardData.types;
-    
-    // Log details
-    console.log('📋 Paste types:', clipboardTypes);
-    clipboardTypes.forEach(type => {
-        const data = event.clipboardData.getData(type);
-        console.log(`📋 Content (${type}):`, data);
-    });
-    
     const html = event.clipboardData.getData('text/html') || '';
     const text = event.clipboardData.getData('text/plain') || '';
-    const rtf = event.clipboardData.getData('text/rtf') || '';
-    
-    console.log('📋 Extracted HTML:', html);
-    console.log('📋 Extracted RTF:', rtf);    
     
     if (!html && !text) {
         event.preventDefault();
@@ -654,10 +689,30 @@ const RichTextEditor = React.memo((props) => {
         
         if (html) {
             const cleanHtml = cleanContent(html);
-            console.log('📋 Cleaned HTML:', cleanHtml);
             contentToInsert = cleanHtml || html;
         } else if (text) {
             contentToInsert = text.replace(/\r?\n/g, '<br>');
+        }
+
+        // Nếu có maxLength, cắt nội dung paste để không vượt quá giới hạn
+        if (maxLength && contentToInsert) {
+            // Lấy số ký tự hiện tại trong editor
+            const currentContent = editor.getText ? editor.getText() : '';
+            const currentLength = currentContent.trim().length;
+            const remainingChars = maxLength - currentLength;
+            
+            if (remainingChars <= 0) {
+                // Đã đủ ký tự, không cho paste thêm
+                return;
+            }
+            
+            // Lấy plain text length của nội dung paste
+            const pasteTextLength = getPlainTextFromHtml(contentToInsert).length;
+            
+            if (pasteTextLength > remainingChars) {
+                // Cắt nội dung paste để vừa đủ
+                contentToInsert = truncateHtmlToPlainTextLength(contentToInsert, remainingChars);
+            }
         }
 
         if (contentToInsert && editor.insertHTML) {
@@ -666,9 +721,24 @@ const RichTextEditor = React.memo((props) => {
     } catch (error) {
         if (text && editor.insertHTML) {
             try {
-                editor.insertHTML(text.replace(/\r?\n/g, '<br>'));
+                let textToInsert = text.replace(/\r?\n/g, '<br>');
+                
+                // Cắt text nếu cần
+                if (maxLength) {
+                    const currentContent = editor.getText ? editor.getText() : '';
+                    const currentLength = currentContent.trim().length;
+                    const remainingChars = maxLength - currentLength;
+                    
+                    if (remainingChars <= 0) return;
+                    
+                    if (text.length > remainingChars) {
+                        textToInsert = text.substring(0, remainingChars).replace(/\r?\n/g, '<br>');
+                    }
+                }
+                
+                editor.insertHTML(textToInsert);
             } catch (e) {
-                console.error('❌ Fallback paste error:', e);
+                console.error('Fallback paste error:', e);
             }
         }
     }
