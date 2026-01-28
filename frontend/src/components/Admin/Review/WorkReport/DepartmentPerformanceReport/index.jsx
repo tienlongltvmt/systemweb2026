@@ -382,25 +382,30 @@ const DepartmentPerformanceReport = ({
             width: generateClamp(80),
             align: 'center',
             render: (row) => {
-                const isParent = data.groups.some(g => g.id === row.id);
-                if (isParent) return null;
-                
-                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
-                if (kpiType === QUALITATIVE) {
-                    return <Typography style={{ fontSize: 14 }}></Typography>;
-                }
-                
-                if (row.value === null || row.value === undefined) {
-                    return <Typography style={{ fontSize: 14 }}></Typography>;
-                }
-                const num = Number(row.value);
-                const rounded = Math.round(num * 100000) / 100000;
-                return (
-                    <Typography style={{ fontSize: 14 }}>
-                        {rounded % 1 === 0 ? rounded : rounded.toFixed(5)}
-                    </Typography>
-                );
-            }
+              const isParent = data.groups.some(g => g.id === row.id);
+              if (isParent) return null;
+
+              const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
+              if (kpiType === QUALITATIVE) {
+                  return <Typography style={{ fontSize: 14 }}></Typography>;
+              }
+
+              if ((row.value === null || row.value === undefined) && row.type_group == 'professional') {
+                  return <Typography style={{ fontSize: 14 }}></Typography>;
+              }
+              const num = Number(row.value);
+              const rounded = Math.round(num * 100) / 100;
+              return (
+                  <Typography style={{ fontSize: 14 }}>
+                    {
+                      row.type_group == 'professional' ?
+                        rounded % 1 === 0 ? rounded : rounded.toFixed(2)
+                      :
+                        row.weight
+                    }
+                  </Typography>
+              );
+          }
         },
         {
             key: 'unit',
@@ -483,8 +488,6 @@ const DepartmentPerformanceReport = ({
                     );
                 }
 
-                if(!row.actualValue || row.type_group != 'professional') return null;
-
                 const formatActualValue = (val) => {
                     if (val === null || val === undefined || val === '') return '';
                     const num = Number(val);
@@ -528,17 +531,35 @@ const DepartmentPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
+                const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
                 if (isParent) return null;
-                if (row.completionRate === null || row.completionRate === undefined) {
-                    return <Typography style={{ fontSize: 14 }}></Typography>;
-                }
-                const num = Number(row.completionRate);
-                const rounded = Math.round(num * 100) / 100;
-                return (
+
+                if(row.type_group == 'professional') {
+                  const num = Number(row.completionRate);
+                  const rounded = Math.round(num * 100) / 100;
+                  return (
+                      <Typography style={{ fontSize: 14 }}>
+                          {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
+                      </Typography>
+                  );
+                } else {
+                  let num = Number(row.completionRate);
+
+                  if(kpiType == QUALITATIVE) {
+                    num = Number(row.completionRate / 100);
+                  } else if(kpiType == POSITIVE) {
+                    num = Number([1 - (Number(row.actualValue) / Number(row.weight)) + 1]);
+                  } else {
+                    num = Number((Number(row.actualValue) / Number(row.weight)));
+                  }
+                  const rounded = Math.round(num * 100);
+
+                  return (
                     <Typography style={{ fontSize: 14 }}>
                         {rounded % 1 === 0 ? rounded : rounded.toFixed(2)}
                     </Typography>
                 );
+                }
             }
         },
         {
