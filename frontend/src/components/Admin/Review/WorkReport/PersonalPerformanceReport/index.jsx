@@ -427,9 +427,10 @@ const PersonalPerformanceReport = ({
                 const num = Number(row.progress);
                 const rounded = Math.round(num * 100) / 100;
                 return (
-                    <Typography style={{ fontSize: 14 }}>
-                        {/* {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`} */}
-                    </Typography>
+                    row.type_group == 'professional' ?
+                      <Typography style={{ fontSize: 14 }}>
+                          {rounded % 1 === 0 ? `${rounded}%` : `${rounded.toFixed(2)}%`}
+                      </Typography> : null
                 );
             }
         },
@@ -441,8 +442,9 @@ const PersonalPerformanceReport = ({
             align: 'center',
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
-                return null;
-                // return isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>;
+                return row.type_group == 'professional' ?
+                  (isParent ? null : <Typography style={{ fontSize: 14 }}>{row.systemValue !== null ? row.systemValue : ''}</Typography>)
+                : null;
             }
         },
         {
@@ -473,7 +475,7 @@ const PersonalPerformanceReport = ({
                     );
                 }
 
-                if(!row.actualValue) return null;
+                if(!row.actualValue || row.type_group != 'professional') return null;
 
                 const formatActualValue = (val) => {
                     if (val === null || val === undefined || val === '') return '';
@@ -583,7 +585,10 @@ const PersonalPerformanceReport = ({
         actualValue: '',
         completionRate: null,
         explanation: '',
-        children: group.items
+        children: group.items.map(item => ({
+          ...item,
+          type_group: group.id
+        }))
     }));
 
     const hasWorkForKpi = (kpiId) => {
