@@ -1460,21 +1460,33 @@ class KpiObjectiveYearMain(models.Model):
         return months
 
     def _generate_cnnv_code(self, service_id, type_id):
-        """Tạo mã CNNV theo thứ tự"""
-        # Có thể implement logic tạo mã phức tạp hơn nếu cần
-        roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+        """Tạo mã CNNV theo thứ tự xuất hiện trong item_ids"""
+        roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+                          'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
 
-        # Lấy danh sách unique service_type combinations và sort
-        combinations = set()
+        # Lấy danh sách unique combinations theo đúng thứ tự trong item_ids
+        ordered_combinations = []
+        seen = set()
+
         for item in self.item_ids:
-            combinations.add((item.service_id.id if item.service_id else 0,
-                              item.type_id.id if item.type_id else 0))
+            s_id = item.service_id.id if item.service_id else 0
+            t_id = item.type_id.id if item.type_id else 0
+            key = (s_id, t_id)
 
-        sorted_combinations = sorted(list(combinations))
+            # Chỉ thêm vào list nếu chưa xuất hiện (để giữ thứ tự xuất hiện đầu tiên)
+            if key not in seen:
+                seen.add(key)
+                ordered_combinations.append(key)
 
         try:
-            index = sorted_combinations.index((service_id, type_id))
-            return roman_numerals[index] if index < len(roman_numerals) else str(index + 1)
+            # Tìm index của nhóm hiện tại trong danh sách đã order
+            current_key = (service_id if service_id else 0, type_id if type_id else 0)
+            index = ordered_combinations.index(current_key)
+
+            if index < len(roman_numerals):
+                return roman_numerals[index]
+            else:
+                return str(index + 1)
         except (ValueError, IndexError):
             return 'I'
 
