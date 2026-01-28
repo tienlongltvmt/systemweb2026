@@ -1111,7 +1111,7 @@ class KpiObjectiveYearMain(models.Model):
 
         # Row 1-3: Tiêu đề chính - merge 3 rows và set độ cao lớn
         yearly_period_desc = self.yearly_period_id.description if self.yearly_period_id else ''
-        title = f'MỤC TIÊU KẾ HOẠCH CÔNG VIỆC {yearly_period_desc}'
+        title = f'MỤC TIÊU KẾ HOẠCH CÔNG VIỆC {yearly_period_desc.upper()}'
         sheet.merge_range(1, 0, 3, total_cols - 1, title, styles['title_large'])
         sheet.set_row(1, 30)  # Set độ cao cho row 1
         sheet.set_row(2, 30)  # Set độ cao cho row 2
@@ -1165,11 +1165,11 @@ class KpiObjectiveYearMain(models.Model):
         # PHÂN BỔ THEO THÁNG (merge theo số kỳ kế hoạch thực tế)
         if periods_count > 1:
             sheet.merge_range(6, 9, 6, 8 + periods_count,
-                              'PHÂN BỔ THEO THÁNG\nTrường hợp có mục tiêu tháng tương ứng mục tiêu năm thì đánh dấu (X)',
+                              'PHÂN BỔ THEO THÁNG',
                               styles['header'])
         elif periods_count == 1:
             sheet.write(6, 9,
-                        'PHÂN BỔ THEO THÁNG\nTrường hợp có mục tiêu tháng tương ứng mục tiêu năm thì đánh dấu (X)',
+                        'PHÂN BỔ THEO THÁNG',
                         styles['header'])
 
         # Tên các kỳ kế hoạch (row 7) - sử dụng description
@@ -1194,10 +1194,10 @@ class KpiObjectiveYearMain(models.Model):
 
         row = 8  # Bắt đầu từ row 8 (do header giờ ở row 5-7)
 
-        for service_id in sorted(hierarchical_data.keys()):
+        for service_id in hierarchical_data.keys():
             service_data = hierarchical_data[service_id]
 
-            for type_id in sorted(service_data['types'].keys()):
+            for type_id in service_data['types'].keys():
                 type_data = service_data['types'][type_id]
 
                 # Viết dòng CNNV
@@ -1289,17 +1289,21 @@ class KpiObjectiveYearMain(models.Model):
 
         # STT
         sheet.write(row, 0, code, styles['cnnv_center'])
-        # Hạng mục công việc (Tên CNNV)
-        cnnv_name = f"{type_obj.name or ''} (CNNV {code})" if type_obj else f"CNNV {code}"
+
+        # 1. CNNV chỉ hiển thị tên, bỏ text (CNNV...)
+        cnnv_name = type_obj.name or ''
         sheet.write(row, 1, cnnv_name, styles['cnnv'])
+
         # Nội dung (để trống cho CNNV)
         sheet.write(row, 2, '', styles['cnnv'])
         # Kết quả cần đạt
         sheet.write(row, 3, type_data.get('expect_result', ''), styles['cnnv'])
-        # Trọng số
+
+        # 5. Trọng số: Hiển thị đúng giá trị thập phân (format :g để bỏ số 0 vô nghĩa)
         ratio = type_data.get('ratio', 0)
-        ratio_str = f"{int(ratio)}%" if ratio else ''
+        ratio_str = f"{ratio:g}%" if ratio else ''
         sheet.write(row, 4, ratio_str, styles['cnnv_center'])
+
         # ĐVT
         sheet.write(row, 5, '', styles['cnnv_center'])
         # Thời gian bắt đầu và kết thúc (để trống cho CNNV)
@@ -1308,11 +1312,9 @@ class KpiObjectiveYearMain(models.Model):
         # Mã
         sheet.write(row, 8, '', styles['cnnv_center'])
 
-        # Các kỳ kế hoạch: Đánh dấu X cho tất cả kỳ có mục tiêu
-        applied_periods = self._get_all_applied_periods_for_type(type_data['year_items'], monthly_periods)
-        for i, period in enumerate(monthly_periods):
-            mark = 'X' if period.id in applied_periods else ''
-            sheet.write(row, 9 + i, mark, styles['cnnv_center'])
+        # 7. Đánh dấu phân bổ: KHÔNG đánh dấu cho dòng CNNV (bỏ loop đánh dấu X)
+        for i in range(periods_count):
+            sheet.write(row, 9 + i, '', styles['cnnv_center'])
 
         # Các cột kết quả thực hiện (để trống)
         for i in range(4):
@@ -1332,16 +1334,19 @@ class KpiObjectiveYearMain(models.Model):
         sheet.write(row, 2, '', styles['mt_nam'])
         # Kết quả cần đạt
         sheet.write(row, 3, year_item_data.get('expect_result', ''), styles['mt_nam'])
-        # Trọng số
-        ratio = year_item_data.get('ratio', 0)
-        ratio_str = f"{int(ratio)}%" if ratio else ''
-        sheet.write(row, 4, ratio_str, styles['mt_nam_center'])
-        # ĐVT
-        sheet.write(row, 5, '', styles['mt_nam_center'])
 
-        # Tính thời gian bắt đầu và kết thúc từ month_items
+        # 6. Trọng số cột Mục tiêu năm hiển thị ở cột ĐVT (Cột 5), Cột 4 để trống
+        ratio = year_item_data.get('ratio', 0)
+        # 5. Trọng số: Hiển thị đúng giá trị thập phân
+        ratio_str = f"{ratio:g}%" if ratio else ''
+
+        sheet.write(row, 4, '', styles['mt_nam_center'])  # Cột Trọng số để trống
+        sheet.write(row, 5, ratio_str, styles['mt_nam_center'])  # Hiển thị ở cột ĐVT
+
+        # 2. Mục tiêu năm: Hiển thị kỳ bắt đầu ~ kết thúc từ các kỳ KH apply
         month_items = year_item_data.get('month_items', [])
         start_period, end_period = self._get_period_range(month_items, monthly_periods)
+
         sheet.write(row, 6, start_period, styles['mt_nam_center'])  # Bắt đầu
         sheet.write(row, 7, end_period, styles['mt_nam_center'])  # Kết thúc
 
@@ -1382,8 +1387,9 @@ class KpiObjectiveYearMain(models.Model):
         if period:
             period_name = period.description or f"T{period.sequence}"
 
-        sheet.write(row, 6, period_name, styles['mt_ky_center'])  # Bắt đầu
-        sheet.write(row, 7, '', styles['mt_ky_center'])  # Kết thúc
+        # 4. Mục tiêu kỳ kế hoạch: Fill vào kỳ KẾT THÚC (Cột 7), Cột 6 để trống
+        sheet.write(row, 6, '', styles['mt_ky_center'])  # Bắt đầu (Trống)
+        sheet.write(row, 7, period_name, styles['mt_ky_center'])  # Kết thúc (Có dữ liệu)
 
         # Mã
         sheet.write(row, 8, '', styles['mt_ky_center'])
@@ -1416,22 +1422,30 @@ class KpiObjectiveYearMain(models.Model):
         return period_ids
 
     def _get_period_range(self, month_items, monthly_periods):
-        """Lấy kỳ bắt đầu và kết thúc từ month_items"""
+        """Lấy kỳ bắt đầu và kết thúc từ danh sách month_items"""
         if not month_items:
             return '', ''
 
-        period_sequences = []
+        # Lấy danh sách các period sequence và name
+        period_data = []
         for item in month_items:
             if item.kpi_objective_year_month_main_id and item.kpi_objective_year_month_main_id.monthly_period_id:
                 period = item.kpi_objective_year_month_main_id.monthly_period_id
-                period_sequences.append((period.sequence, period.description or f"T{period.sequence}"))
+                period_data.append({
+                    'sequence': period.sequence,
+                    'name': period.description or f"T{period.sequence}"
+                })
 
-        if not period_sequences:
+        if not period_data:
             return '', ''
 
-        period_sequences.sort()
-        start_period = period_sequences[0][1]
-        end_period = period_sequences[-1][1]
+        # Sort theo sequence để tìm min (bắt đầu) và max (kết thúc)
+        period_data.sort(key=lambda x: x['sequence'])
+
+        start_period = period_data[0]['name']
+        end_period = period_data[-1]['name']
+
+        # Nếu chỉ có 1 kỳ thì start = end
 
         return start_period, end_period
 
@@ -1446,21 +1460,33 @@ class KpiObjectiveYearMain(models.Model):
         return months
 
     def _generate_cnnv_code(self, service_id, type_id):
-        """Tạo mã CNNV theo thứ tự"""
-        # Có thể implement logic tạo mã phức tạp hơn nếu cần
-        roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X']
+        """Tạo mã CNNV theo thứ tự xuất hiện trong item_ids"""
+        roman_numerals = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
+                          'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX']
 
-        # Lấy danh sách unique service_type combinations và sort
-        combinations = set()
+        # Lấy danh sách unique combinations theo đúng thứ tự trong item_ids
+        ordered_combinations = []
+        seen = set()
+
         for item in self.item_ids:
-            combinations.add((item.service_id.id if item.service_id else 0,
-                              item.type_id.id if item.type_id else 0))
+            s_id = item.service_id.id if item.service_id else 0
+            t_id = item.type_id.id if item.type_id else 0
+            key = (s_id, t_id)
 
-        sorted_combinations = sorted(list(combinations))
+            # Chỉ thêm vào list nếu chưa xuất hiện (để giữ thứ tự xuất hiện đầu tiên)
+            if key not in seen:
+                seen.add(key)
+                ordered_combinations.append(key)
 
         try:
-            index = sorted_combinations.index((service_id, type_id))
-            return roman_numerals[index] if index < len(roman_numerals) else str(index + 1)
+            # Tìm index của nhóm hiện tại trong danh sách đã order
+            current_key = (service_id if service_id else 0, type_id if type_id else 0)
+            index = ordered_combinations.index(current_key)
+
+            if index < len(roman_numerals):
+                return roman_numerals[index]
+            else:
+                return str(index + 1)
         except (ValueError, IndexError):
             return 'I'
 
@@ -1525,13 +1551,13 @@ class KpiObjectiveYearMain(models.Model):
 
         # Các kỳ kế hoạch (col 9 đến 8+periods_count)
         for i in range(periods_count):
-            widths[9 + i] = 8
+            widths[9 + i] = 15
 
         # Kết quả thực hiện
         result_start_col = 9 + periods_count
         widths[result_start_col] = 15  # Nhân sự thực hiện
-        widths[result_start_col + 1] = 12  # Kết quả
-        widths[result_start_col + 2] = 8  # % HT
+        widths[result_start_col + 1] = 15  # Kết quả
+        widths[result_start_col + 2] = 10  # % HT
         widths[result_start_col + 3] = 35  # Diễn giải
 
         for col, width in widths.items():
