@@ -3578,39 +3578,50 @@ class RequestRequest(models.Model):
     def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None):
         """
         public an api for frontend to check all request arguments have wkf or not
-        @param type_id:
-        @param category_id:
-        @param attribute_ids:
-        @param attribute_value_ids:
-        @param department_id:
-        @return:
+        Modified: Check workflow existence based on Type, Category, Department and Attribute Definitions only.
+        Ignore Attribute Values matching.
         """
-        request_type = self.env['request.type'].search([('id', '=', type_id)])
+        request_type = self.env['request.type'].browse(type_id)
         if request_type.undefined:
             return False
 
-        request_category = self.env['request.category'].search([('id', '=', category_id)])
-
+        # Chuẩn hóa input attribute_ids thành set để so sánh
         if not isinstance(attribute_ids, list):
             attribute_ids = [attribute_ids]
-        attributes = self.env['bas.attribute'].search([('id', 'in', attribute_ids)])
+        input_attr_set = set(attribute_ids)
 
-        if not isinstance(attribute_value_ids, list):
-            attribute_value_ids = [attribute_value_ids]
-        attribute_values = self.env['bas.attribute.value'].search([('id', 'in', attribute_value_ids)])
+        # Chuẩn hóa department_id
+        input_dept_id = department_id or False
 
-        department = self.env['hr.department'].search([('id', '=', department_id)])
+        # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
+        for kind_line in request_type.kind_line_ids:
+            # 1. Kiểm tra Category (Loại công việc)
+            # Logic tương tự _get_workflow:
+            # - Nếu input có category -> Category đó phải nằm trong cấu hình của line
+            # - Nếu input không có category -> Line cấu hình cũng không được set category
+            workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
+            if category_id:
+                if category_id not in workflow_categ_ids:
+                    continue
+            else:
+                if kind_line.categ_line_ids:
+                    continue
 
-        workflows = self.env['request.kind.line']._get_workflow(
-            request_type,
-            request_category,
-            department,
-            attributes,
-            attribute_values
-        )
-        # workflow_lines = workflows.get_workflow_lines(request_category, attribute_values)
+            # 2. Kiểm tra Department (Phòng ban)
+            # Phải khớp chính xác (bao gồm cả trường hợp cùng là False/None)
+            workflow_dept_id = kind_line.department_id.id or False
+            if workflow_dept_id != input_dept_id:
+                continue
 
-        return bool(workflows.ids)
+            # 3. Kiểm tra Attributes (Các thuộc tính)
+            # Tập hợp các thuộc tính phải giống hệt nhau
+            if input_attr_set == set(kind_line.attribute_ids.ids):
+                # Tìm thấy workflow phù hợp về cấu trúc (Type, Cat, Dept, Attrs)
+                # Trả về True ngay lập tức, bỏ qua việc kiểm tra attribute_value_ids
+                return True
+
+        return False
+
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):
         """
