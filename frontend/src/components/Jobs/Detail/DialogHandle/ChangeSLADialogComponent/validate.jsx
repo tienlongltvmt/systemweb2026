@@ -6,7 +6,24 @@ const validate = Yup.object().shape({
     reason_validate: Yup.string()
         .typeError('Điền lý do đề xuất thay đổi ')
         .required('Điền lý do đề xuất thay đổi ')
-        .max(5000,'Điền lý do đề xuất thay đổi không quá 5000 ký tự'),
+        .test(
+            'max-length-plain-text',
+            'Điền lý do đề xuất thay đổi không quá 5000 ký tự',
+            function(value) {
+                if (!value) return true;
+                
+                // Strip HTML tags to get plain text length
+                const tempDiv = typeof document !== 'undefined' ? document.createElement('div') : null;
+                let plainTextLength = value?.length || 0;
+                if (tempDiv) {
+                    tempDiv.innerHTML = value;
+                    const plainText = tempDiv.textContent || tempDiv.innerText || '';
+                    plainTextLength = plainText.length;
+                }
+                
+                return plainTextLength <= 5000;
+            }
+        ),
     picker_SLA: Yup.string()
         .typeError('Chọn thời gian điều chỉnh mới ')
         .required('Chọn thời gian điều chỉnh mới ')
