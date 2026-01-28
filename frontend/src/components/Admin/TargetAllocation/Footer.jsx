@@ -15,7 +15,7 @@ import {
   updateEmployeeAssignAction,
   getEmployeeAssignDetailAction
 } from '@services/actions/employeeAssignConfig';
-import { checkBeforeConfirm } from '@services/apis/employeeAssignConfigApi';
+import { checkBeforeConfirm, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
 import { checkCreateRequestAssign, createRequestAssign } from '@services/actions/requestAssign';
 import PopupConfirm1 from '@components/Admin/Review/RequestAssignList/PopupConfirm1';
 import PopupConfirm2 from '@components/Admin/Review/RequestAssignList/PopupConfirm2';
@@ -53,6 +53,7 @@ export default function Footer({
     const [existingRequestData, setExistingRequestData] = React.useState(null);
     const [openUpgradeVersionModal, setOpenUpgradeVersionModal] = React.useState(false);
     const [openDeleteVersionModal, setOpenDeleteVersionModal] = React.useState(false);
+    const [newerKpiAssignId, setNewerKpiAssignId] = React.useState(null);
 
     const isViewMode = !!id && !isEditMode;
     
@@ -470,32 +471,35 @@ export default function Footer({
         handleSubmit();
     };
 
-    const handleUpgradeVersion = () => {
+    const handleUpgradeVersion = async () => {
         setOpenUpgradeVersionModal(false);
         
-        const { monthly_period_id, department_id, kpi_assign_id, code, name, version } = employeeAssignDetail || {};
-        
-        dispatch(createEmployeeAssignAction({
-            login: userInfo?.login,
-            params: {
-                upgrade: true,
-                data: {
-                    monthly_period_id: monthly_period_id?.id,
-                    department_id: department_id?.id,
-                    kpi_assign_id: kpi_assign_id,
-                    code: code,
-                    name: name,
-                    version: version,
-                    items: []
-                }
-            }
-        }, history, () => {
-            // Sau khi tạo thành công, gọi lại API getEmployeeAssignDetailAction
-            dispatch(getEmployeeAssignDetailAction({
-                login: userInfo?.login,
+        if (!newerKpiAssignId) {
+            toastFail('Không tìm thấy thông tin bảng giao chỉ tiêu đơn vị mới');
+            return;
+        }
+
+        try {
+            // Gọi API updateLatestEmployeeReportApi
+            const updateParams = {
+                login: userInfo.login,
                 id: Number(id),
-            }));
-        }));
+                params: {
+                    lastest_kpi_assign_id: newerKpiAssignId
+                }
+            };
+            const updateRes = await updateLatestEmployeeReportApi(updateParams);
+
+            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                return;
+            }
+
+            // Sau khi update thành công, tiếp tục xử lý proceedWithConfirm
+            proceedWithConfirm();
+        } catch (error) {
+            toastFail('Đã có lỗi xảy ra khi cập nhật dữ liệu');
+        }
     };
 
     const handleDeleteVersion = () => {
@@ -551,6 +555,8 @@ export default function Footer({
                 const data = response?.data?.result?.DATA;
                 // Kiểm tra nếu action_required là upgrade_version
                 if (data?.action_required === "upgrade_version") {
+                    const newerKpiAssignIdValue = data?.newer_kpi_assign_id;
+                    setNewerKpiAssignId(newerKpiAssignIdValue);
                     setOpenUpgradeVersionModal(true);
                     return;
                 } else if (data?.warning_code === "CONFIRM_CANCELLED_DELETE") {
