@@ -192,7 +192,7 @@ class KpiObjectiveYearMain(models.Model):
     # danh sách CNNV
     def get_request_types_for_objective(self, filter_conditions,
                                         objective_id=False,
-                                        order='create_date asc',):
+                                        order='code asc',):
         domain = [('active', '=', True), ('parent_id', '=', False)] # chỉ lấy level 1
         keyword = filter_conditions.get('keyword', False)
         service_ids = filter_conditions.get('service_ids', [])
