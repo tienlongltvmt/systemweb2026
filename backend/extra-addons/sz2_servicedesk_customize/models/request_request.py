@@ -1060,6 +1060,7 @@ class RequestRequest(models.Model):
             'author_id': self.author_id.id,
             'service_id': self.service_id.id,
             'name_request': self.name_request,
+            'expect_work_result': self.expect_work_result,
             'stage_id': self.type_id.sub_stage_line_ids.mapped('sub_stage_ids').filtered(lambda x: x.started)[
                 0].id if self.type_id.sub_stage_line_ids.mapped('sub_stage_ids').filtered(
                 lambda x: x.started) else False,
