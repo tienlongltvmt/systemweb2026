@@ -157,10 +157,10 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    'request.active_to_noti',
-                    'not request.user_id or (self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and self.env.user.id != request.user_id.id)',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request._is_last_approval_request_in_workflow_request())'
+                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    'not request.bid_request_ids.ids',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and self.env.user.id != request.user_id.id)',
+                    'not (request._is_last_approval_request_in_workflow_request() and self.env.user.id == request.user_id.id and request.root_request_id.type == "cms" and not request.parent_id._is_create_uid())'
                 ]
             },
             'add_request': {
@@ -170,7 +170,8 @@ workflow_request = {
                     'request._is_create_uid() or '
                     '(request.parent_id and request.parent_id._is_create_uid() and not any([child.user_id.id == self.env.user.id and child.stage_id.started for child in request.child_ids])) or '
                     '(request._is_assign_user() and request.active_to_noti and not request._is_last_approval_request_in_workflow_request()) or '
-                    '(request._is_manager() and request.active_to_noti)'
+                    '(request._is_manager() and request.active_to_noti) or '
+                    'any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             },
             'download_report': {
@@ -346,7 +347,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Them cong viec',
                 'required': [
-                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager()) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id for child in request.child_ids]))'
                 ]
             },
             'action_reassign': {
@@ -475,7 +476,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid()'
+                    'request._is_create_uid() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
                 ]
             },
             'adjust_sla': {
@@ -581,7 +582,7 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager()) and not any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id for child in request.child_ids]))'
                 ]
             },
             'update_progress': {
