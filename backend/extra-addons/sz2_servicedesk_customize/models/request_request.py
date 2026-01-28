@@ -1425,7 +1425,7 @@ class RequestRequest(models.Model):
                             bas_from_date + diff_hour_time, delta=0
                         )
                         # sla = 0
-
+                    date_deadline = max([r.deadline_date, date_deadline])
                     if sla_tag.id or r.wkf_request:
                         val = {
                             'bas_from_date': bas_from_date,
