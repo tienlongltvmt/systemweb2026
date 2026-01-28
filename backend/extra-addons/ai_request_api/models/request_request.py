@@ -3614,7 +3614,7 @@ class RequestRequest(models.Model):
                 continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
-            # Tập hợp các thuộc tính phải giống hệt nhau
+            # Tập hợp các thuộc tính phải giống hoặc là tập con
             config_attr_set = set(kind_line.attribute_ids.ids)
             if input_attr_set.issubset(config_attr_set):
                 # Tìm thấy workflow phù hợp về cấu trúc (Type, Cat, Dept, Attrs)
