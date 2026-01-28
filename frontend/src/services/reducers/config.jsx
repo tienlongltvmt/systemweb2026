@@ -155,6 +155,7 @@ const reducer = (state = initialState, action) => {
             counter_unit: data.counter_unit,
             counter_unit_name: data.counter_unit?.name,
             sla_normal: data.sla_normal,
+            assignment_rule_config_id: data.assignment_rule_config_id,
         };
     }
     case configInfoTypes.FETCH_GET_DEADLINE_DATE_FAILED: {
@@ -227,6 +228,14 @@ const reducer = (state = initialState, action) => {
             status:statusDefault,
             dataDeadline:[],
             dataBasFromDate:[],
+        }
+    }
+
+    case configInfoTypes.SET_PERFORMANCE_STANDARD_NULL:{
+        return{
+            ...state,
+            performance_standard: null,
+            assignment_rule_config_id: 0,
         }
     }
 

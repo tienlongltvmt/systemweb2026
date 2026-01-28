@@ -11,6 +11,7 @@ import {
 } from '@material-ui/core';
 import { makeStyles } from '@material-ui/core/styles';
 import TaskResultDialog from './TaskResultDialog';
+import icons from '@assets/icon';
 import './GoalTableView.css';
 
 const useStyles = makeStyles(() => ({
@@ -216,53 +217,6 @@ const useStyles = makeStyles(() => ({
 
 // months sẽ được tạo động từ targetMonthList prop
 
-// New data model: each yearly goal can have its own monthly goals
-const data = [
-    {
-        cnnv: '[CNTT.001] Phát triển ứng dụng',
-        yearGoal: [
-            {
-                title: 'Triển khai thành công dự án chiến lược',
-                code: 'Y.001',
-                months: {
-                    1: [
-                        { title: '[DW] Hoàn thành Thiết kế DA data warehouse', code: 'MT.001.01' },
-                        { title: 'Hoàn thành Khảo sát data warehouse', code: 'MT.001.02' },
-                    ],
-                    2: [
-                        { title: 'Hoàn thành thiết kế Super App', code: 'MT.001.03' },
-                    ],
-                    4: [{ title: '[DW] Hoàn thành giai đoạn phát triển', code: 'MT.001.07' }],
-                },
-            },
-            {
-                title: 'Chuẩn hóa quy trình phát triển',
-                code: 'Y.002',
-                months: {
-                    2: [
-                        { title: 'Hoàn thành thiết kế SAP', code: 'MT.001.04' },
-                        { title: '[DW] Hoàn thành Chuẩn hóa dữ liệu', code: 'MT.001.05' },
-                    ],
-                    3: [{ title: 'Hoàn thành phát triển Super app', code: 'MT.001.06' }],
-                },
-            },
-        ],
-    },
-    {
-        cnnv: '[CNTT.002] Hạ tầng CNTT',
-        yearGoal: [
-            {
-                title: 'Đảm bảo các hệ thống CNTT ổn định',
-                code: 'Y.100',
-                months: { 1: [{ title: 'Đảm bảo các hệ thống CNTT ổn định', code: 'MT.003.01' }] },
-            },
-            { title: 'Tối ưu chi phí vận hành', code: 'Y.101', months: {} },
-        ],
-    },
-    { cnnv: '[CNTT.003] Phân tích nghiệp vụ', yearGoal: [] },
-    { cnnv: '[CNTT.004] Kiến trúc và Quy hoạch', yearGoal: [] },
-];
-
 export default function GoalTableView(props) {
     const { objectiveData, listMissionFunction, targetMonthList, extraInfo } = props;
     const classes = useStyles();
@@ -302,7 +256,7 @@ export default function GoalTableView(props) {
     // Transform objectiveData sang format view cần
     const transformedData = React.useMemo(() => {
         if (!objectiveData || !listMissionFunction) {
-            return data; // Fallback về data tĩnh
+            return []; // Trả về mảng rỗng nếu không có data
         }
         
         // Group objective_years theo type_id
@@ -425,7 +379,7 @@ export default function GoalTableView(props) {
             });
         }
         
-        return result.length > 0 ? result : data; // Fallback về data tĩnh nếu không có
+        return result; // Trả về kết quả, có thể là mảng rỗng
     }, [objectiveData, listMissionFunction, targetMonthList]);
 
     // Tính maxHeight động: window.innerHeight - header-page height - header-section-objective-detail height
@@ -528,6 +482,29 @@ export default function GoalTableView(props) {
                     maxHeight: maxHeight,
                 }}
             >
+                {transformedData.length === 0 ? (
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            width: '100%',
+                            height: maxHeight,
+                            padding: '150px 16px',
+                        }}
+                    >
+                        <img src={icons.emptyData} alt="#" style={{ width: 64, height: 64, marginBottom: 8 }}/>
+                        <Typography 
+                            style={{ 
+                                fontSize: 14, 
+                                color: '#666',
+                            }}
+                        >
+                            Không có dữ liệu
+                        </Typography>
+                    </Box>
+                ) : (
                 <Table
                     className={classes.table}
                     size='small'
@@ -974,6 +951,7 @@ export default function GoalTableView(props) {
                         })}
                     </TableBody>
                 </Table>
+                )}
             </Box>
         </Paper>
         

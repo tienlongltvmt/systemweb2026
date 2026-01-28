@@ -1564,7 +1564,8 @@ class RequestRequest(models.Model):
             'bas_from_date_for_sort': bas_from_date_for_sort,
             "children": children,
             "parent_id": rec.parent_id.id or False,
-            'additional_request': additional_request_list
+            'additional_request': additional_request_list,
+            'expect_work_result': rec.expect_work_result or '',
         }
         return res
 
@@ -2613,8 +2614,8 @@ class RequestRequest(models.Model):
                 else:
                     additional_request_list.append(subtask_detail)
 
-        children_list.sort(key=lambda child: child['bas_from_date_for_sort'])
-        additional_request_list.sort(key=lambda child: child['bas_from_date_for_sort'])
+        children_list.sort(key=lambda child: child['id'])
+        additional_request_list.sort(key=lambda child: child['id'])
 
         return children_list, additional_request_list
 
@@ -2674,12 +2675,9 @@ class RequestRequest(models.Model):
             else:
                 subtasks |= task.additional_request_ids
         else:
-            if eval(self.env['ir.config_parameter'].sudo().get_param('request.show_leaf_task_in_process_detail')):
-                subtasks = task._get_leafs()
-            else:
-                subtasks = task.child_ids
+            subtasks = task.child_ids
 
-        for subtask in subtasks.sorted(key=lambda x: (x.bas_from_date, x.id), reverse=True):
+        for subtask in subtasks.sorted(key=lambda x: x.id):
             if not subtask._is_additional_request():
                 if view_type == 'app':
                     self._group_subtask_by_org_level_info(subtask, subtask.assign_department, org_level, dict_children,
@@ -2842,6 +2840,12 @@ class RequestRequest(models.Model):
         return self.id == self._get_last_approval_request_id()
 
     def check_detail_request_security(self, raise_exception=True):
+        # Validate recordset is not empty before ensure_one()
+        if len(self) == 0 or not self.ids:
+            if raise_exception:
+                raise AccessError('Không tìm thấy bản ghi!')
+            return False
+
         self.ensure_one()
 
         domain = []
@@ -2976,7 +2980,7 @@ class RequestRequest(models.Model):
         return self._group_subtask_by_org_level_info(task, assign_department.parent_id, org_level, dict_children, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list,verify_protected_reason=verify_protected_reason)
 
     def _check_group_department_info(self, department_id, dict_children, subtask, get_additional_request=True,get_attachment_list=True, verify_protected_reason=True):
-        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=False, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
+        subtask_info = subtask.get_child_request_detail_for_sublist(get_children=True, get_additional_request=get_additional_request,get_attachment_list=get_attachment_list, verify_protected_reason=verify_protected_reason)
 
         if subtask.is_fund_advance_approval:
             if -2 in dict_children:
@@ -3574,39 +3578,51 @@ class RequestRequest(models.Model):
     def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None):
         """
         public an api for frontend to check all request arguments have wkf or not
-        @param type_id:
-        @param category_id:
-        @param attribute_ids:
-        @param attribute_value_ids:
-        @param department_id:
-        @return:
+        Modified: Check workflow existence based on Type, Category, Department and Attribute Definitions only.
+        Ignore Attribute Values matching.
         """
-        request_type = self.env['request.type'].search([('id', '=', type_id)])
+        request_type = self.env['request.type'].browse(type_id)
         if request_type.undefined:
             return False
 
-        request_category = self.env['request.category'].search([('id', '=', category_id)])
-
+        # Chuẩn hóa input attribute_ids thành set để so sánh
         if not isinstance(attribute_ids, list):
             attribute_ids = [attribute_ids]
-        attributes = self.env['bas.attribute'].search([('id', 'in', attribute_ids)])
+        input_attr_set = set(attribute_ids)
 
-        if not isinstance(attribute_value_ids, list):
-            attribute_value_ids = [attribute_value_ids]
-        attribute_values = self.env['bas.attribute.value'].search([('id', 'in', attribute_value_ids)])
+        # Chuẩn hóa department_id
+        input_dept_id = department_id or False
 
-        department = self.env['hr.department'].search([('id', '=', department_id)])
+        # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
+        for kind_line in request_type.kind_line_ids:
+            # 1. Kiểm tra Category (Loại công việc)
+            # Logic tương tự _get_workflow:
+            # - Nếu input có category -> Category đó phải nằm trong cấu hình của line
+            # - Nếu input không có category -> Line cấu hình cũng không được set category
+            workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
+            if category_id:
+                if category_id not in workflow_categ_ids:
+                    continue
+            else:
+                if kind_line.categ_line_ids:
+                    continue
 
-        workflows = self.env['request.kind.line']._get_workflow(
-            request_type,
-            request_category,
-            department,
-            attributes,
-            attribute_values
-        )
-        # workflow_lines = workflows.get_workflow_lines(request_category, attribute_values)
+            # 2. Kiểm tra Department (Phòng ban)
+            # Phải khớp chính xác (bao gồm cả trường hợp cùng là False/None)
+            workflow_dept_id = kind_line.department_id.id or False
+            if workflow_dept_id != input_dept_id:
+                continue
 
-        return bool(workflows.ids)
+            # 3. Kiểm tra Attributes (Các thuộc tính)
+            # Tập hợp các thuộc tính phải giống hoặc là tập con
+            config_attr_set = set(kind_line.attribute_ids.ids)
+            if input_attr_set.issubset(config_attr_set):
+                # Tìm thấy workflow phù hợp về cấu trúc (Type, Cat, Dept, Attrs)
+                # Trả về True ngay lập tức, bỏ qua việc kiểm tra attribute_value_ids
+                return True
+
+        return False
+
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):
         """

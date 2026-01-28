@@ -55,6 +55,7 @@ import ImportExcel from '@helpers/GroupButton/importExcel';
 import PopupImportFile from './importFile';
 import WorkRepeat, { listOptionSelectDay, dayOfWeek } from './workRepeat/index';
 import * as themeActions from '@actions/theme';
+import * as configActions from '@actions/config';
 import TopicTreeSelect from '@commons/share/TopicTreeSelect';
 import ViewFlowProcess from '@components/Jobs/Detail/DialogHandle/ViewFlowProcess';
 import { actionResetDeadline } from '@services/actions/config';
@@ -174,6 +175,7 @@ const NewWorkComponent = (props) => {
     // fix bug bas from date;
     const dataBasFromDate = useSelector((state) => state.config.dataBasFromDate);
     const performance_standard = useSelector((state) => state.config.performance_standard);
+    const assignment_rule_config_id = useSelector((state) => state.config.assignment_rule_config_id);
     const counter_unit = useSelector((state) => state.config.counter_unit);
     const counter_unit_name = useSelector((state) => state.config.counter_unit_name);
     const sla_normal = useSelector((state) => state.config.sla_normal);
@@ -428,6 +430,9 @@ const NewWorkComponent = (props) => {
         setValue('assign_department_id', '');
         setValue('default_urgency', '');
         setValue('date_assigned', '');
+        setValue('performance_standard', '');
+        clearErrors('performance_standard');
+        dispatch(configActions.setPerformanceStandardNull());
         handleChangeService(data);
         refDepartment.current.handleGetData({ service_ids: data?.id });
         refDepartment.current.resetPage();
@@ -437,6 +442,9 @@ const NewWorkComponent = (props) => {
         setValue('assign_department_id', '');
         setValue('default_urgency', '');
         setValue('date_assigned', '');
+        setValue('performance_standard', '');
+        clearErrors('performance_standard');
+        dispatch(configActions.setPerformanceStandardNull());
         handleChangeTheme(data);
     };
 
@@ -445,6 +453,9 @@ const NewWorkComponent = (props) => {
         // await setValue('assign_department_id', '');
         setValue('default_urgency', '');
         setValue('milestone_id', '');
+        setValue('performance_standard', '');
+        clearErrors('performance_standard');
+        dispatch(configActions.setPerformanceStandardNull());
         // setValue('user_id',null)
         clearErrors('assign_department_id');
         clearErrors('project_id');
@@ -755,7 +766,12 @@ const NewWorkComponent = (props) => {
 
     useEffect(() => {
         setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
-        setValue('performance_standard', performance_standard ? `${performance_standard}h` : '');
+        // Set performance_standard value (including 0) when it exists, empty string when undefined/null
+        if (performance_standard !== null && performance_standard !== undefined) {
+            setValue('performance_standard', Number(performance_standard), { shouldValidate: false, shouldDirty: false });
+        } else {
+            setValue('performance_standard', null, { shouldValidate: false, shouldDirty: false });
+        }
         setValue('counter_unit_name', counter_unit_name ? counter_unit_name : '');
     }, [sla_normal, performance_standard, counter_unit_name]);
     useEffect(() => {
@@ -1502,7 +1518,7 @@ const NewWorkComponent = (props) => {
                                                         marginBottom: 12
                                                     }}
                                                     isShowIcon={true}
-                                                    disabled={sla_normal && performance_standard > 0}
+                                                    disabled={sla_normal && performance_standard >= 0}
                                                 />
                                             </Grid>
                                         }
@@ -1512,7 +1528,7 @@ const NewWorkComponent = (props) => {
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
@@ -1527,7 +1543,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
@@ -1543,7 +1559,7 @@ const NewWorkComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            ((!watch('isFrequency') && sla_normal && performance_standard > 0) || watch('isFrequency')) ? (
+                                            ((!watch('isFrequency') && sla_normal && performance_standard >= 0) || watch('isFrequency')) ? (
                                                 <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
                                                     <NumericInputField
                                                         title='Số lượng'
@@ -1570,18 +1586,47 @@ const NewWorkComponent = (props) => {
                                                 </Grid>
                                             ) : null
                                         }
-                                        {
-                                            (!watch('isFrequency') && sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
-                                                    <TextFieldDefault
-                                                        title={'Định mức hiệu suất'}
-                                                        control={control}
-                                                        name="performance_standard"
-                                                        disabled
-                                                    />
-                                                </Grid>
-                                            ) : null
-                                        }
+                                        <Grid item xs={12} md={4} style={{padding: '12px 8px'}}>
+                                            <NumericInputField
+                                                key={`performance_standard_${performance_standard}`}
+                                                title={'Định mức hiệu suất tiêu chuẩn'}
+                                                control={control}
+                                                name="performance_standard"
+                                                type='number'
+                                                placeholder='Nhập định mức hiệu suất (giờ)'
+                                                decimalPlaces={2}
+                                                blockZero={false}
+                                                minValue={0}
+                                                disabled={assignment_rule_config_id}
+                                                require={!performance_standard || performance_standard === 0}
+                                                defaultValue={performance_standard !== null && performance_standard !== undefined ? String(performance_standard) : ''}
+                                                styleInput={{
+                                                    marginTop: 10,
+                                                    minHeight: 40,
+                                                    backgroundColor: assignment_rule_config_id ? '#f5f5f5' : '',
+                                                }}
+                                                styleTitle={{
+                                                    fontWeight: 600,
+                                                }}
+                                                error={_.get(errors, 'performance_standard', '')}
+                                            />
+                                            {performance_standard === 0 && assignment_rule_config_id !== 0 && (
+                                                <Typography style={{ color: colors.redC1, fontSize: 12, marginTop: 4 }}>
+                                                    Định mức hiệu suất tiêu chuẩn đang được cài đặt = 0, click{' '}
+                                                    <a
+                                                        href={`${PATH_ROUTE.createMapping}/${assignment_rule_config_id}`}
+                                                        style={{ color: colors.blueC1, textDecoration: 'underline', cursor: 'pointer' }}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            window.open(`${window.location.origin}${PATH_ROUTE.createMapping}/${assignment_rule_config_id}`, '_blank');
+                                                        }}
+                                                    >
+                                                        link
+                                                    </a>{' '}
+                                                    để thay đổi (nếu cần)
+                                                </Typography>
+                                            )}
+                                        </Grid>
                                     </Grid>
                                 </Box>
                             </CollapseTaskComponent>

@@ -443,12 +443,31 @@
                                     </t>
                                 </t>
                             </t>
-                        </table>
-                    </div>
 
-                    <!-- Approval Content -->
-                    <div class="border-full msgr-session force-page-break" style="height: 550pt;">
-                        <div class="text-bold session-title-2">NỘI DUNG PHÊ DUYỆT CỦA CHỦ TỊCH/NGƯỜI ĐƯỢC ỦY QUYỀN:</div>
+                            <!-- DÒNG PHÊ DUYỆT CUỐI CÙNG (THAY THẾ CHO APPROVAL-BOX) -->
+                            <t t-set="last_approver" t-value="o.get_last_approval_request()"/>
+                            <t t-if="last_approver and last_approver.status == 'started'">
+                                <tr>
+                                    <!-- 1. Phòng/ban:  -->
+                                    <td>
+                                        <span t-if="last_approver.assign_department" t-esc="last_approver.assign_department.name"/>
+                                    </td>
+
+                                    <!-- 2. Người cho ý kiến: Tên người phê duyệt cuối cùng -->
+                                    <td>
+                                        <span t-if="last_approver.user_id" t-field="last_approver.user_id"/>
+                                    </td>
+
+                                    <!-- 3. Phê duyệt -->
+                                    <td>
+                                    </td>
+
+                                    <!-- 4. Nội dung cho ý kiến/thẩm định -->
+                                    <td>
+                                    </td>
+                                </tr>
+                            </t>
+                        </table>
                     </div>
 
                     <div class="msgr-session force-page-break" t-if="include_history">

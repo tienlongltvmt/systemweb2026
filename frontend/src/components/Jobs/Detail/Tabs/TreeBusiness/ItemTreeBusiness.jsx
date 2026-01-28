@@ -198,28 +198,25 @@ const Item = (props) => {
             <Grid className={classes.rootHeaderTree}>
                 <Grid item xs={12} md={12} lg={12} className={classes.headerGroup}>
                     <Box className={classes?.boxIconValue}>
-                        {item?.user_id?.name && (
-                            <img className={classes?.avatarStyle} src={getAvatarUrl(user_id)} />
+                        {user_id?.avatar && (
+                            <img 
+                                className={classes?.avatarStyle} 
+                                src={getAvatarUrl(user_id)}
+                                style={{width: 44, height: 44}}
+                            />
                         )}
                         <div className={classes.divUser}>
-                            <Box style={{ display: 'flex' }} title={item?.user_id?.email}>
-                                <div>
-                                    <Typography className={classes?.txtUsername}>
-                                        {item?.user_id?.name || ''}
-                                    </Typography>
-                                </div>
-                                &nbsp;
+                            <Box style={{ display: 'flex' }} title={user_id?.email}>
                                 <Typography className={classes?.txtUsername}>
-                                    {item?.assign_department?.name}
+                                    {user_id?.name ? `${user_id.name} - ${item?.assign_department?.name || ''}` : item?.assign_department?.name || ''}
                                 </Typography>
                             </Box>
 
-                            {item?.user_id &&
-                                item?.user_id?.name &&
-                                item?.user_id?.position?.name && (
+                            {user_id?.name &&
+                                user_id?.position?.name && (
                                     <Box>
                                         <Typography className={classes?.departmentName}>
-                                            {item?.user_id?.position?.name}
+                                            {user_id?.position?.name}
                                         </Typography>
                                     </Box>
                                 )}

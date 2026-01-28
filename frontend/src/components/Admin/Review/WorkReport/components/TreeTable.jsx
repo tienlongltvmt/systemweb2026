@@ -42,6 +42,8 @@ const CustomTooltip = styled(({ className, ...props }) => (
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
+    const [parentExpanded, setParentExpanded] = React.useState({});
+
     const generateClamp = (widthStr) => {
         const value = parseFloat(widthStr);
         const min = value * 0.5;
@@ -67,6 +69,13 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
             default:
                 return 'col-left';
         }
+    };
+
+    const toggleParent = (parentId) => {
+        setParentExpanded(prev => ({
+            ...prev,
+            [parentId]: !prev[parentId]
+        }));
     };
 
     return (
@@ -128,119 +137,581 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                             {/* Task Rows */}
                             {milestone.expanded &&
                                 milestone.tasks &&
-                                milestone.tasks.map((task) => (
-                                    <Box key={task.id} className='task-row'>
-                                        {headers.map((header, idx) => {
-                                            let cellContent = task[header.dataKey];
-
-                                            if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
-                                                cellContent = `${task[header.dataKey]}h`;
+                                (() => {
+                                    const parentTasksMap = {}; // Map of parent request_id.id to parent task (parent exists in list)
+                                    const virtualParentsMap = {}; // Map of parent_id.id to virtual parent (parent NOT in list)
+                                    const childrenMap = {}; // Map of parent_id.id to children array
+                                    const standaloneTasks = [];
+                                    
+                                    // Get all task IDs in this list
+                                    const taskIds = new Set(milestone.tasks.map(t => t.id));
+                                    
+                                    // First pass: identify parent-child relationships
+                                    milestone.tasks.forEach(task => {
+                                        const parentId = task.parent_id?.id || 0;
+                                        if (parentId > 0) {
+                                            if (!childrenMap[parentId]) {
+                                                childrenMap[parentId] = [];
                                             }
+                                            childrenMap[parentId].push(task);
+                                        }
+                                    });
 
-                                            return (
-                                                <Box
-                                                    key={idx}
-                                                    className={getAlignClass(header.align)}
-                                                    style={{
-                                                        ...getColStyle(header.width, header.useClamp !== false),
-                                                    }}
-                                                >
-                                                    {header.hasInput ? (
-                                                        <input
-                                                            type='text'
-                                                            placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
-                                                            value={task[header.dataKey] || ''}
-                                                            onChange={(e) => {
-                                                                if (!isFromDetail && onInputChange) {
-                                                                    onInputChange(
-                                                                        section.id,
-                                                                        milestone.id,
-                                                                        task.id,
-                                                                        header.dataKey,
-                                                                        e.target.value
-                                                                    );
-                                                                }
-                                                            }}
-                                                            disabled={isFromDetail}
-                                                            className={`task-input ${header.inputCenterText ? 'center-text' : ''} ${isFromDetail ? 'disabled' : ''}`}
-                                                            style={{
-                                                                backgroundColor: isFromDetail ? '#f5f5f5' : 'white',
-                                                                color: isFromDetail ? '#999' : 'inherit',
-                                                                cursor: isFromDetail ? 'not-allowed' : 'text'
-                                                            }}
-                                                        />
-                                                    ) : (
-                                                        <span
-                                                            className='cell-wrapper'
-                                                            title={header.key === 'work' ? (hideCode ? task.name : `${task.code} - ${task.name}`) : (typeof cellContent === 'string' ? cellContent : '')}
-                                                        >
-                                                            {header.key === 'work' ? (
-                                                                <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-                                                                    <div style={{
-                                                                            overflow: 'hidden',
-                                                                            textOverflow: 'ellipsis',
-                                                                            whiteSpace: 'nowrap',
-                                                                            flex: 1,
-                                                                            minWidth: 0,
-                                                                            color: '#005FAF',
-                                                                            cursor: 'pointer',
-                                                                        }}
-                                                                        onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
-                                                                    >
-                                                                        {/* SUAP-2112 */}
-                                                                        {task.name}
-                                                                    </div>
-                                                                    {task.unplanned && (
-                                                                        <CustomTooltip
-                                                                            title='Công việc ngoài kế hoạch'
-                                                                            placement='bottom-start'
+                                    // Second pass: categorize tasks
+                                    milestone.tasks.forEach(task => {
+                                        const taskId = task.id;
+                                        const parentId = task.parent_id?.id || 0;
+                                        
+                                        if (childrenMap[taskId] && childrenMap[taskId].length > 0 && taskIds.has(taskId)) {
+                                            // This task is a parent (has children in the same list)
+                                            parentTasksMap[taskId] = {
+                                                parentTask: task,
+                                                children: childrenMap[taskId]
+                                            };
+                                            if (parentExpanded[taskId] === undefined) {
+                                                setParentExpanded(prev => ({ ...prev, [taskId]: true }));
+                                            }
+                                        } else if (parentId > 0 && !taskIds.has(parentId)) {
+                                            // Parent exists but NOT in the current list - use virtual parent
+                                            if (!virtualParentsMap[parentId]) {
+                                                virtualParentsMap[parentId] = {
+                                                    parentName: task.parent_id?.name_request || '',
+                                                    parentId: parentId,
+                                                    children: []
+                                                };
+                                                if (parentExpanded[`virtual-${parentId}`] === undefined) {
+                                                    setParentExpanded(prev => ({ ...prev, [`virtual-${parentId}`]: true }));
+                                                }
+                                            }
+                                            virtualParentsMap[parentId].children.push(task);
+                                        } else if (!(parentId > 0 && taskIds.has(parentId))) {
+                                            // This is a standalone task (no parent relationship or already handled)
+                                            standaloneTasks.push(task);
+                                        }
+                                        // If parentId > 0 && taskIds.has(parentId), it's a child rendered under its parent
+                                    });
+
+                                    return (
+                                        <>
+                                            {Object.values(parentTasksMap).map((group) => (
+                                                <React.Fragment key={`parent-${group.parentTask.id}`}>
+                                                    {/* Parent Task Row */}
+                                                    <Box 
+                                                        className='task-row parent-task-row'
+                                                        style={{ backgroundColor: '#E6EFF7' }}
+                                                    >
+                                                        {headers.map((header, idx) => {
+                                                            let cellContent = group.parentTask[header.dataKey];
+
+                                                            if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                                cellContent = `${group.parentTask[header.dataKey]}h`;
+                                                            }
+
+                                                            return (
+                                                                <Box
+                                                                    key={idx}
+                                                                    className={getAlignClass(header.align)}
+                                                                    style={{
+                                                                        ...getColStyle(header.width, header.useClamp !== false),
+                                                                    }}
+                                                                >
+                                                                    {header.hasInput ? (
+                                                                        <input
+                                                                            type='text'
+                                                                            placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
+                                                                            value={group.parentTask[header.dataKey] || ''}
+                                                                            onChange={(e) => {
+                                                                                if (!isFromDetail && onInputChange) {
+                                                                                    onInputChange(
+                                                                                        section.id,
+                                                                                        milestone.id,
+                                                                                        group.parentTask.id,
+                                                                                        header.dataKey,
+                                                                                        e.target.value
+                                                                                    );
+                                                                                }
+                                                                            }}
+                                                                            disabled={isFromDetail}
+                                                                            className={`task-input ${header.inputCenterText ? 'center-text' : ''} ${isFromDetail ? 'disabled' : ''}`}
+                                                                            style={{
+                                                                                backgroundColor: isFromDetail ? '#f5f5f5' : 'white',
+                                                                                color: isFromDetail ? '#999' : 'inherit',
+                                                                                cursor: isFromDetail ? 'not-allowed' : 'text'
+                                                                            }}
+                                                                        />
+                                                                    ) : (
+                                                                        <span
+                                                                            className='cell-wrapper'
+                                                                            title={header.key === 'work' ? (hideCode ? group.parentTask.name : `${group.parentTask.code} - ${group.parentTask.name}`) : (typeof cellContent === 'string' ? cellContent : '')}
                                                                         >
-                                                                            <svg
-                                                                                width='18'
-                                                                                height='18'
-                                                                                viewBox='0 0 18 18'
-                                                                                fill='none'
-                                                                                xmlns='http://www.w3.org/2000/svg'
-                                                                                style={{
-                                                                                    marginLeft: '4px',
-                                                                                    flexShrink: 0,
-                                                                                    cursor: 'pointer',
-                                                                                    marginBottom: '-4px',
-                                                                                }}
-                                                                            >
-                                                                                <circle
-                                                                                    cx='9'
-                                                                                    cy='9'
-                                                                                    r='6'
-                                                                                    stroke='#005FAF'
-                                                                                    strokeWidth='1.5'
-                                                                                />
-                                                                                <path
-                                                                                    d='M9 12V8.4'
-                                                                                    stroke='#005FAF'
-                                                                                    strokeWidth='1.5'
-                                                                                    strokeLinecap='round'
-                                                                                />
-                                                                                <circle
-                                                                                    cx='9'
-                                                                                    cy='6'
-                                                                                    r='0,6'
-                                                                                    fill='#005FAF'
-                                                                                />
-                                                                            </svg>
-                                                                        </CustomTooltip>
+                                                                            {header.key === 'work' ? (
+                                                                                <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                                                    <svg
+                                                                                        width='20'
+                                                                                        height='20'
+                                                                                        viewBox='0 0 20 20'
+                                                                                        fill='none'
+                                                                                        onClick={(e) => {
+                                                                                            e.stopPropagation();
+                                                                                            toggleParent(group.parentTask.id);
+                                                                                        }}
+                                                                                        style={{
+                                                                                            transform: parentExpanded[group.parentTask.id] ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                                                                            transition: 'transform 0.2s ease',
+                                                                                            marginRight: '8px',
+                                                                                            cursor: 'pointer',
+                                                                                            flexShrink: 0,
+                                                                                        }}
+                                                                                    >
+                                                                                        <path
+                                                                                            d='M5.33 8L10 12.67L14.67 8'
+                                                                                            stroke='#151515'
+                                                                                            strokeWidth='1.5'
+                                                                                            strokeLinecap='round'
+                                                                                            strokeLinejoin='round'
+                                                                                        />
+                                                                                    </svg>
+                                                                                    <div style={{
+                                                                                        overflow: 'hidden',
+                                                                                        textOverflow: 'ellipsis',
+                                                                                        whiteSpace: 'nowrap',
+                                                                                        flex: 1,
+                                                                                        minWidth: 0,
+                                                                                        color: '#005FAF',
+                                                                                        cursor: 'pointer',
+                                                                                    }}
+                                                                                    onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${group.parentTask?.id}`, '_blank')}
+                                                                                    >
+                                                                                        {group.parentTask.name}
+                                                                                    </div>
+                                                                                    {group.parentTask.unplanned && (
+                                                                                        <CustomTooltip
+                                                                                            title='Công việc ngoài kế hoạch'
+                                                                                            placement='bottom-start'
+                                                                                        >
+                                                                                            <svg
+                                                                                                width='18'
+                                                                                                height='18'
+                                                                                                viewBox='0 0 18 18'
+                                                                                                fill='none'
+                                                                                                xmlns='http://www.w3.org/2000/svg'
+                                                                                                style={{
+                                                                                                    marginLeft: '4px',
+                                                                                                    flexShrink: 0,
+                                                                                                    cursor: 'pointer',
+                                                                                                    marginBottom: '-4px',
+                                                                                                }}
+                                                                                            >
+                                                                                                <circle
+                                                                                                    cx='9'
+                                                                                                    cy='9'
+                                                                                                    r='6'
+                                                                                                    stroke='#005FAF'
+                                                                                                    strokeWidth='1.5'
+                                                                                                />
+                                                                                                <path
+                                                                                                    d='M9 12V8.4'
+                                                                                                    stroke='#005FAF'
+                                                                                                    strokeWidth='1.5'
+                                                                                                    strokeLinecap='round'
+                                                                                                />
+                                                                                                <circle
+                                                                                                    cx='9'
+                                                                                                    cy='6'
+                                                                                                    r='0,6'
+                                                                                                    fill='#005FAF'
+                                                                                                />
+                                                                                            </svg>
+                                                                                        </CustomTooltip>
+                                                                                    )}
+                                                                                </div>
+                                                                            ) : (
+                                                                                cellContent
+                                                                            )}
+                                                                        </span>
                                                                     )}
-                                                                </div>
-                                                            ) : (
-                                                                cellContent
-                                                            )}
-                                                        </span>
-                                                    )}
+                                                                </Box>
+                                                            );
+                                                        })}
+                                                    </Box>
+                                                    {/* Child Task Rows */}
+                                                    {parentExpanded[group.parentTask.id] && group.children.map((task) => (
+                                                        <Box key={task.id} className='task-row child-task-row' style={{ paddingLeft: '24px', backgroundColor: '#F2F6FA' }}>
+                                                            {headers.map((header, idx) => {
+                                                                let cellContent = task[header.dataKey];
+
+                                                                if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                                    cellContent = `${task[header.dataKey]}h`;
+                                                                }
+
+                                                                return (
+                                                                    <Box
+                                                                        key={idx}
+                                                                        className={getAlignClass(header.align)}
+                                                                        style={{
+                                                                            ...getColStyle(header.width, header.useClamp !== false),
+                                                                        }}
+                                                                    >
+                                                                        {header.hasInput ? (
+                                                                            <input
+                                                                                type='text'
+                                                                                placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
+                                                                                value={task[header.dataKey] || ''}
+                                                                                onChange={(e) => {
+                                                                                    if (!isFromDetail && onInputChange) {
+                                                                                        onInputChange(
+                                                                                            section.id,
+                                                                                            milestone.id,
+                                                                                            task.id,
+                                                                                            header.dataKey,
+                                                                                            e.target.value
+                                                                                        );
+                                                                                    }
+                                                                                }}
+                                                                                disabled={isFromDetail}
+                                                                                className={`task-input ${header.inputCenterText ? 'center-text' : ''} ${isFromDetail ? 'disabled' : ''}`}
+                                                                                style={{
+                                                                                    backgroundColor: isFromDetail ? '#f5f5f5' : 'white',
+                                                                                    color: isFromDetail ? '#999' : 'inherit',
+                                                                                    cursor: isFromDetail ? 'not-allowed' : 'text'
+                                                                                }}
+                                                                            />
+                                                                        ) : (
+                                                                            <span
+                                                                                className='cell-wrapper'
+                                                                                title={header.key === 'work' ? (hideCode ? task.name : `${task.code} - ${task.name}`) : (typeof cellContent === 'string' ? cellContent : '')}
+                                                                            >
+                                                                                {header.key === 'work' ? (
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                                                        <div style={{
+                                                                                            overflow: 'hidden',
+                                                                                            textOverflow: 'ellipsis',
+                                                                                            whiteSpace: 'nowrap',
+                                                                                            flex: 1,
+                                                                                            minWidth: 0,
+                                                                                            color: '#005FAF',
+                                                                                            cursor: 'pointer',
+                                                                                        }}
+                                                                                        onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
+                                                                                        >
+                                                                                            {task.name}
+                                                                                        </div>
+                                                                                        {task.unplanned && (
+                                                                                            <CustomTooltip
+                                                                                                title='Công việc ngoài kế hoạch'
+                                                                                                placement='bottom-start'
+                                                                                            >
+                                                                                                <svg
+                                                                                                    width='18'
+                                                                                                    height='18'
+                                                                                                    viewBox='0 0 18 18'
+                                                                                                    fill='none'
+                                                                                                    xmlns='http://www.w3.org/2000/svg'
+                                                                                                    style={{
+                                                                                                        marginLeft: '4px',
+                                                                                                        flexShrink: 0,
+                                                                                                        cursor: 'pointer',
+                                                                                                        marginBottom: '-4px',
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <circle
+                                                                                                        cx='9'
+                                                                                                        cy='9'
+                                                                                                        r='6'
+                                                                                                        stroke='#005FAF'
+                                                                                                        strokeWidth='1.5'
+                                                                                                    />
+                                                                                                    <path
+                                                                                                        d='M9 12V8.4'
+                                                                                                        stroke='#005FAF'
+                                                                                                        strokeWidth='1.5'
+                                                                                                        strokeLinecap='round'
+                                                                                                    />
+                                                                                                    <circle
+                                                                                                        cx='9'
+                                                                                                        cy='6'
+                                                                                                        r='0,6'
+                                                                                                        fill='#005FAF'
+                                                                                                    />
+                                                                                                </svg>
+                                                                                            </CustomTooltip>
+                                                                                        )}
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    cellContent
+                                                                                )}
+                                                                            </span>
+                                                                        )}
+                                                                    </Box>
+                                                                );
+                                                            })}
+                                                        </Box>
+                                                    ))}
+                                                </React.Fragment>
+                                            ))}
+                                            {/* Virtual Parents (parent not in list, only name_request available) */}
+                                            {Object.values(virtualParentsMap).map((group) => (
+                                                <React.Fragment key={`virtual-${group.parentId}`}>
+                                                    {/* Virtual Parent Header Row */}
+                                                    <Box 
+                                                        className='task-row parent-task-row'
+                                                        onClick={() => toggleParent(`virtual-${group.parentId}`)}
+                                                        style={{ cursor: 'pointer', backgroundColor: '#E6EFF7' }}
+                                                    >
+                                                        <Box style={{ display: 'flex', alignItems: 'center', ...getColStyle(headers[0].width, headers[0].useClamp !== false) }}>
+                                                            <svg
+                                                                width='20'
+                                                                height='20'
+                                                                viewBox='0 0 20 20'
+                                                                fill='none'
+                                                                style={{
+                                                                    transform: parentExpanded[`virtual-${group.parentId}`] ? 'rotate(0deg)' : 'rotate(-90deg)',
+                                                                    transition: 'transform 0.2s ease',
+                                                                    marginRight: '8px',
+                                                                    flexShrink: 0,
+                                                                }}
+                                                            >
+                                                                <path
+                                                                    d='M5.33 8L10 12.67L14.67 8'
+                                                                    stroke='#151515'
+                                                                    strokeWidth='1.5'
+                                                                    strokeLinecap='round'
+                                                                    strokeLinejoin='round'
+                                                                />
+                                                            </svg>
+                                                            <span style={{ fontWeight: '500' }}>{group.parentName}</span>
+                                                        </Box>
+                                                    </Box>
+                                                    {/* Virtual Parent's Child Rows */}
+                                                    {parentExpanded[`virtual-${group.parentId}`] && group.children.map((task) => (
+                                                        <Box key={task.id} className='task-row child-task-row' style={{ paddingLeft: '24px', backgroundColor: '#F2F6FA' }}>
+                                                            {headers.map((header, idx) => {
+                                                                let cellContent = task[header.dataKey];
+
+                                                                if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                                    cellContent = `${task[header.dataKey]}h`;
+                                                                }
+
+                                                                return (
+                                                                    <Box
+                                                                        key={idx}
+                                                                        className={getAlignClass(header.align)}
+                                                                        style={{
+                                                                            ...getColStyle(header.width, header.useClamp !== false),
+                                                                        }}
+                                                                    >
+                                                                        {header.hasInput ? (
+                                                                            <input
+                                                                                type='text'
+                                                                                placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
+                                                                                value={task[header.dataKey] || ''}
+                                                                                onChange={(e) => {
+                                                                                    if (!isFromDetail && onInputChange) {
+                                                                                        onInputChange(
+                                                                                            section.id,
+                                                                                            milestone.id,
+                                                                                            task.id,
+                                                                                            header.dataKey,
+                                                                                            e.target.value
+                                                                                        );
+                                                                                    }
+                                                                                }}
+                                                                                disabled={isFromDetail}
+                                                                                className={`task-input ${header.inputCenterText ? 'center-text' : ''} ${isFromDetail ? 'disabled' : ''}`}
+                                                                                style={{
+                                                                                    backgroundColor: isFromDetail ? '#f5f5f5' : 'white',
+                                                                                    color: isFromDetail ? '#999' : 'inherit',
+                                                                                    cursor: isFromDetail ? 'not-allowed' : 'text'
+                                                                                }}
+                                                                            />
+                                                                        ) : (
+                                                                            <span
+                                                                                className='cell-wrapper'
+                                                                                title={header.key === 'work' ? (hideCode ? task.name : `${task.code} - ${task.name}`) : (typeof cellContent === 'string' ? cellContent : '')}
+                                                                            >
+                                                                                {header.key === 'work' ? (
+                                                                                    <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                                                        <div style={{
+                                                                                            overflow: 'hidden',
+                                                                                            textOverflow: 'ellipsis',
+                                                                                            whiteSpace: 'nowrap',
+                                                                                            flex: 1,
+                                                                                            minWidth: 0,
+                                                                                            color: '#005FAF',
+                                                                                            cursor: 'pointer',
+                                                                                        }}
+                                                                                        onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
+                                                                                        >
+                                                                                            {task.name}
+                                                                                        </div>
+                                                                                        {task.unplanned && (
+                                                                                            <CustomTooltip
+                                                                                                title='Công việc ngoài kế hoạch'
+                                                                                                placement='bottom-start'
+                                                                                            >
+                                                                                                <svg
+                                                                                                    width='18'
+                                                                                                    height='18'
+                                                                                                    viewBox='0 0 18 18'
+                                                                                                    fill='none'
+                                                                                                    xmlns='http://www.w3.org/2000/svg'
+                                                                                                    style={{
+                                                                                                        marginLeft: '4px',
+                                                                                                        flexShrink: 0,
+                                                                                                        cursor: 'pointer',
+                                                                                                        marginBottom: '-4px',
+                                                                                                    }}
+                                                                                                >
+                                                                                                    <circle
+                                                                                                        cx='9'
+                                                                                                        cy='9'
+                                                                                                        r='6'
+                                                                                                        stroke='#005FAF'
+                                                                                                        strokeWidth='1.5'
+                                                                                                    />
+                                                                                                    <path
+                                                                                                        d='M9 12V8.4'
+                                                                                                        stroke='#005FAF'
+                                                                                                        strokeWidth='1.5'
+                                                                                                        strokeLinecap='round'
+                                                                                                    />
+                                                                                                    <circle
+                                                                                                        cx='9'
+                                                                                                        cy='6'
+                                                                                                        r='0,6'
+                                                                                                        fill='#005FAF'
+                                                                                                    />
+                                                                                                </svg>
+                                                                                            </CustomTooltip>
+                                                                                        )}
+                                                                                    </div>
+                                                                                ) : (
+                                                                                    cellContent
+                                                                                )}
+                                                                            </span>
+                                                                        )}
+                                                                    </Box>
+                                                                );
+                                                            })}
+                                                        </Box>
+                                                    ))}
+                                                </React.Fragment>
+                                            ))}
+                                            {standaloneTasks.map((task) => (
+                                                <Box key={task.id} className='task-row'>
+                                                    {headers.map((header, idx) => {
+                                                        let cellContent = task[header.dataKey];
+
+                                                        if (header.dataKey === 'estimatedTime' || header.dataKey === 'actualTime') {
+                                                            cellContent = `${task[header.dataKey]}h`;
+                                                        }
+
+                                                        return (
+                                                            <Box
+                                                                key={idx}
+                                                                className={getAlignClass(header.align)}
+                                                                style={{
+                                                                    ...getColStyle(header.width, header.useClamp !== false),
+                                                                }}
+                                                            >
+                                                                {header.hasInput ? (
+                                                                    <input
+                                                                        type='text'
+                                                                        placeholder={isFromDetail ? '' : (header.inputPlaceholder || '')}
+                                                                        value={task[header.dataKey] || ''}
+                                                                        onChange={(e) => {
+                                                                            if (!isFromDetail && onInputChange) {
+                                                                                onInputChange(
+                                                                                    section.id,
+                                                                                    milestone.id,
+                                                                                    task.id,
+                                                                                    header.dataKey,
+                                                                                    e.target.value
+                                                                                );
+                                                                            }
+                                                                        }}
+                                                                        disabled={isFromDetail}
+                                                                        className={`task-input ${header.inputCenterText ? 'center-text' : ''} ${isFromDetail ? 'disabled' : ''}`}
+                                                                        style={{
+                                                                            backgroundColor: isFromDetail ? '#f5f5f5' : 'white',
+                                                                            color: isFromDetail ? '#999' : 'inherit',
+                                                                            cursor: isFromDetail ? 'not-allowed' : 'text'
+                                                                        }}
+                                                                    />
+                                                                ) : (
+                                                                    <span
+                                                                        className='cell-wrapper'
+                                                                        title={header.key === 'work' ? (hideCode ? task.name : `${task.code} - ${task.name}`) : (typeof cellContent === 'string' ? cellContent : '')}
+                                                                    >
+                                                                        {header.key === 'work' ? (
+                                                                            <div style={{ display: 'flex', alignItems: 'center', width: '100%' }}>
+                                                                                <div style={{
+                                                                                    overflow: 'hidden',
+                                                                                    textOverflow: 'ellipsis',
+                                                                                    whiteSpace: 'nowrap',
+                                                                                    flex: 1,
+                                                                                    minWidth: 0,
+                                                                                    color: '#005FAF',
+                                                                                    cursor: 'pointer',
+                                                                                }}
+                                                                                onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${task?.id}`, '_blank')}
+                                                                                >
+                                                                                    {task.name}
+                                                                                </div>
+                                                                                {task.unplanned && (
+                                                                                    <CustomTooltip
+                                                                                        title='Công việc ngoài kế hoạch'
+                                                                                        placement='bottom-start'
+                                                                                    >
+                                                                                        <svg
+                                                                                            width='18'
+                                                                                            height='18'
+                                                                                            viewBox='0 0 18 18'
+                                                                                            fill='none'
+                                                                                            xmlns='http://www.w3.org/2000/svg'
+                                                                                            style={{
+                                                                                                marginLeft: '4px',
+                                                                                                flexShrink: 0,
+                                                                                                cursor: 'pointer',
+                                                                                                marginBottom: '-4px',
+                                                                                            }}
+                                                                                        >
+                                                                                            <circle
+                                                                                                cx='9'
+                                                                                                cy='9'
+                                                                                                r='6'
+                                                                                                stroke='#005FAF'
+                                                                                                strokeWidth='1.5'
+                                                                                            />
+                                                                                            <path
+                                                                                                d='M9 12V8.4'
+                                                                                                stroke='#005FAF'
+                                                                                                strokeWidth='1.5'
+                                                                                                strokeLinecap='round'
+                                                                                            />
+                                                                                            <circle
+                                                                                                cx='9'
+                                                                                                cy='6'
+                                                                                                r='0,6'
+                                                                                                fill='#005FAF'
+                                                                                            />
+                                                                                        </svg>
+                                                                                    </CustomTooltip>
+                                                                                )}
+                                                                            </div>
+                                                                        ) : (
+                                                                            cellContent
+                                                                        )}
+                                                                    </span>
+                                                                )}
+                                                            </Box>
+                                                        );
+                                                    })}
                                                 </Box>
-                                            );
-                                        })}
-                                    </Box>
-                                ))}
+                                            ))}
+                                        </>
+                                    );
+                                })()}
                         </Box>
                     ))}
                 </React.Fragment>
