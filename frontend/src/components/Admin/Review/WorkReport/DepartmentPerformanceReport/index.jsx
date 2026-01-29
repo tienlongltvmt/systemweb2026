@@ -649,7 +649,8 @@ const DepartmentPerformanceReport = ({
                                     progress: task.progress,
                                     request_name: task.name,
                                     requestId: task.requestId || task.id,
-                                    kpi_id: task.kpi_id
+                                    kpi_id: task.kpi_id,
+                                    task_og: task
                                 });
                             }
                         });
