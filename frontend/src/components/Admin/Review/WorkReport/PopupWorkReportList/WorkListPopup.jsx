@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Box, Typography, Dialog, IconButton } from '@material-ui/core';
 import CloseIcon from '@material-ui/icons/Close';
 import { useHistory } from 'react-router-dom';
+import CollapseDetail from '@newCommon/CollapseDetail';
 import './WorkListPopup.scss';
 
 const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = false }) => {
@@ -12,6 +13,55 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
             window.open(`/request/detail/${requestId}`, '_blank');
         }
     };
+
+    // Group workData theo parent_id
+    const groupedData = useMemo(() => {
+        const rootItems = []; // Các item không có cha (parent_id.id === 0)
+        const groupedByParent = {}; // Các item có cha, group theo parent_id.id
+
+        workData.forEach((item) => {
+            const parentId = item?.task_og?.parent_id?.id;
+            
+            if (parentId === 0 || parentId === undefined || parentId === null) {
+                // Không có cha -> thêm vào rootItems
+                rootItems.push(item);
+            } else {
+                // Có cha -> group theo parent_id.id
+                if (!groupedByParent[parentId]) {
+                    groupedByParent[parentId] = {
+                        parentId: parentId,
+                        parentName: item?.task_og?.parent_id?.name_request || '',
+                        children: []
+                    };
+                }
+                groupedByParent[parentId].children.push(item);
+            }
+        });
+
+        return {
+            rootItems,
+            groupedItems: Object.values(groupedByParent)
+        };
+    }, [workData]);
+
+    const renderRow = (item, index, isChild = false) => (
+        <Box 
+            key={index} 
+            className={`table-row ${isChild ? 'child-row' : ''}`}
+            onClick={() => handleRowClick(item.requestId)}
+            style={{ cursor: 'pointer' }}
+        >
+            <Box className="table-cell name-cell" title={item.request_name} 
+            style={{
+                paddingLeft: isChild ? '30px' : '16px',
+                lineHeight: 1
+            }}>{item.request_name}</Box>
+            <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
+            {!hideAssigneeColumn && <Box className="table-cell assignee-cell" title={item.assignee}>{item.assignee}</Box>}
+            <Box className="table-cell progress-cell" title={item.progress}>{item.progress}</Box>
+            <Box className="table-cell deadline-cell" title={item.deadline}>{item.deadline}</Box>
+        </Box>
+    );
 
     return (
         <Dialog
@@ -46,18 +96,37 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                             <Box className="header-cell deadline-cell">Deadline</Box>
                         </Box>
 
-                        {workData.map((item, index) => (
-                            <Box 
-                                key={index} 
-                                className="table-row"
-                                onClick={() => handleRowClick(item.requestId)}
-                                style={{ cursor: 'pointer' }}
-                            >
-                                <Box className="table-cell name-cell" title={item.request_name}>{item.request_name}</Box>
-                                <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
-                                {!hideAssigneeColumn && <Box className="table-cell assignee-cell" title={item.assignee}>{item.assignee}</Box>}
-                                <Box className="table-cell progress-cell" title={item.progress}>{item.progress}</Box>
-                                <Box className="table-cell deadline-cell" title={item.deadline}>{item.deadline}</Box>
+                        {/* Render các item không có cha */}
+                        {groupedData.rootItems.map((item, index) => 
+                            renderRow(item, `root-${index}`, false)
+                        )}
+
+                        {/* Render các nhóm có cha */}
+                        {groupedData.groupedItems.map((group, groupIndex) => (
+                            <Box key={`group-${group.parentId}-${groupIndex}`} style={{ width: '100%' }}>
+                                <CollapseDetail
+                                    defaultShow={true}
+                                    title={group.parentName || `Nhóm ${group.parentId}`}
+                                    titleStyle={{
+                                        marginBottom: 0,
+                                        padding: 16,
+                                        width: '100%'
+                                    }}
+                                    paperStyle={{
+                                        padding: '0 !important',
+                                        borderRadius: '0 !important'
+                                    }}
+                                    typographyStyle={{
+                                        fontSize: '14px',
+                                        fontWeight: '600 !important',
+                                    }}
+                                >
+                                    <Box style={{ width: '100%' }}>
+                                        {group.children.map((item, childIndex) => 
+                                            renderRow(item, `child-${group.parentId}-${childIndex}`, true)
+                                        )}
+                                    </Box>
+                                </CollapseDetail>
                             </Box>
                         ))}
                     </Box>
