@@ -42,6 +42,7 @@ const CustomTooltip = styled(({ className, ...props }) => (
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
+    console.log(sections, 'sections')
     const [parentExpanded, setParentExpanded] = React.useState({});
 
     const generateClamp = (widthStr) => {
@@ -189,6 +190,14 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                             standaloneTasks.push(task);
                                         }
                                         // If parentId > 0 && taskIds.has(parentId), it's a child rendered under its parent
+                                    });
+
+                                    // Sort children by code in ascending order
+                                    Object.values(parentTasksMap).forEach(group => {
+                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+                                    });
+                                    Object.values(virtualParentsMap).forEach(group => {
+                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
                                     });
 
                                     return (
