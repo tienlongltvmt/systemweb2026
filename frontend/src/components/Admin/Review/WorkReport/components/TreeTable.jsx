@@ -191,6 +191,14 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                         // If parentId > 0 && taskIds.has(parentId), it's a child rendered under its parent
                                     });
 
+                                    // Sort children by code in ascending order
+                                    Object.values(parentTasksMap).forEach(group => {
+                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+                                    });
+                                    Object.values(virtualParentsMap).forEach(group => {
+                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+                                    });
+
                                     return (
                                         <>
                                             {Object.values(parentTasksMap).map((group) => (
