@@ -73,9 +73,27 @@ const TextFieldCustom = (props) => {
   // chỉ trim 2 đầu chuỗi (không đụng khoảng trắng giữa các từ)
   const trimBoth = (v) => (typeof v === 'string' ? v.trim() : v ?? '');
 
+  // Chặn nhập chữ "e", "E", "+", "-" khi type là number
+  const onKeyDownInput = (event) => {
+    if (type === 'number') {
+      const key = event.key;
+      // Chặn các ký tự: e, E, +, - (trừ khi là dấu trừ ở đầu)
+      if (key === 'e' || key === 'E' || key === '+' || (key === '-' && text && text.length > 0)) {
+        event.preventDefault();
+        return;
+      }
+    }
+  };
+
   // KHÔNG trim khi gõ — giữ nguyên người dùng nhập
   const onChangeInput = (event) => {
     let raw = event?.target?.value ?? '';
+
+    // Chặn chữ "e", "E" trong input type number
+    if (type === 'number' && raw !== '') {
+      // Loại bỏ các ký tự "e", "E" nếu có
+      raw = raw.replace(/[eE]/g, '');
+    }
 
     // Validate số thập phân nếu có maxDecimalPlaces
     if (type === 'number' && maxDecimalPlaces !== undefined && raw !== '') {
@@ -255,6 +273,7 @@ const TextFieldCustom = (props) => {
         {...inputProps}
         style={{ resize: 'both', ...textFieldStyle }}
         onPaste={handlePaste}
+        onKeyDown={onKeyDownInput}      // chặn nhập chữ "e" khi type number
         onChange={(e) => {
           const ev = onChangeInput(e);  // không trim khi gõ
           inputProps.onChange(ev);
