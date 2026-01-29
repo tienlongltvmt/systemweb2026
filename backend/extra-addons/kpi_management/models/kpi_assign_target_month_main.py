@@ -421,20 +421,43 @@ class KPIAssignTargetMonthMain(models.Model):
              ('working_hours_type', '=', employee.working_hours_type)], limit=1)
         if emp_workhours_standard_config:
             emp_workhours_standard = emp_workhours_standard_config.working_standard
+
+        # Tạo mapping giữa request và obj_month_item giống get_request_list
+        plan_request_obj_month_item_rel = {}
         plan_request_ids = []
-        for plan_request in self.kpi_plan_id.item_ids.request_id:
-            plan_request_ids.append(plan_request.id)
-            if plan_request.parent_id:
-                plan_request_ids.append(plan_request.parent_id.id)
+        for item in self.kpi_plan_id.item_ids:
+            plan_request_ids.append(item.request_id.id)
+            if item.request_id.parent_id:
+                plan_request_ids.append(item.request_id.parent_id.id)
+            plan_request_obj_month_item_rel[
+                item.request_id.id] = item.objective_month_item_id.id
+
+        # Domain lấy requests giống get_request_list
         domain = [('user_id', '=', employee.user_id.id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
+
+        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
+        domain = expression.AND([
+            domain,
+            ['|', ('status', '!=', 'started'),
+             '|', ('parent_id', '!=', False),
+             ('type', '!=', 'cms')]
+        ])
+
+        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
+        domain = expression.AND([
+            domain,
+            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
+            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
+             ('flag_closed_change_status', '=', False)]
+        ])
+
         employee_requests = self.env['request.request'].search(domain)
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
              ('kpi_employee_id', '=', self.kpi_employee_id.id)], limit=1)
-        total_request = 0  # Tổng số công việc
 
         professional_work_standard = 0  # Chỉ tiêu định mức công việc chuyên môn => lấy từ bảng phân bổ chỉ tiêu cá nhân
         if assign_employee_item:
@@ -444,7 +467,18 @@ class KPIAssignTargetMonthMain(models.Model):
         current_period_requests = self.get_current_period_requests()
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
+
+        # Nhóm requests theo obj_month_item và đếm total_request
+        all_request_ids_in_list = set()
+
         for request in employee_requests:
+            # Nhóm request vào obj_month_item tương ứng
+            if request.id in plan_request_obj_month_item_rel:
+                all_request_ids_in_list.add(request.id)
+            elif request.parent_id and request.parent_id.id in plan_request_obj_month_item_rel:
+                all_request_ids_in_list.add(request.id)
+
+            # Tính toán định mức (chỉ cho công việc không phải cha và thuộc kỳ hiện tại)
             if request.child_ids: # không tính định mức công việc cha
                 continue
             if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
@@ -453,14 +487,16 @@ class KPIAssignTargetMonthMain(models.Model):
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
             total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
-            # Tổng số công việc không tính công việc cha
-            total_request += 1
+
+        # Đếm total_request từ requests_list (tổng số request list)
+        total_request = len(all_request_ids_in_list)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
             standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
+
         return {
             'employee': {
                 'id': employee_id,
