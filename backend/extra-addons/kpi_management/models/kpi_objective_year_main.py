@@ -1708,6 +1708,30 @@ class KpiObjectiveYearMain(models.Model):
                 'code': service.code or '',
             })
         extra_info = self.get_extra_info()
+        request_id = {
+            'id': 0,
+            'name': '',
+            'name_request': '',
+            'children': []
+        }
+        if self.request_ids:
+            request_id = {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
+                'children': []
+            }
+            for child in self.request_ids[0].child_ids:
+                request_id['children'].append({
+                    'id': child.id,
+                    'name': child.name or '',
+                    'name_request': child.name_request or '',
+                    'user_id': {
+                        'id': child.user_id.id or 0,
+                        'name': child.user_id.name or '',
+                    },
+                    'state': child.get_style_by_status()
+                })
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -1731,11 +1755,7 @@ class KpiObjectiveYearMain(models.Model):
                 'email': self.create_uid.login or '',
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-                'name_request': self.request_ids[0].name_request if self.request_ids else '',
-            },
+            'request_id': request_id,
             'department_id': {
                 'id': self.department_id.id or 0,
                 'name': self.department_id.name or '',
