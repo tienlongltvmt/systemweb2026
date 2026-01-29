@@ -8,9 +8,9 @@
             <field name="model_id" ref="sz_project_management.model_project_management"/>
             <field name="is_noti">True</field>
             <field name="bas_type">create_project_management</field>
-            <field name="subject">Tạo mới dự án từ SystemZ</field>
+            <field name="subject">Tạo mới dự án</field>
             <field name="body_html" type="html">
-                <p>[${object.code}] - Một dự án đã được tạo mới từ SystemZ
+                <p>[${object.code}] - Một dự án đã được tạo mới
                 </p>
             </field>
             <field name="partner_to">${object.get_list_person_in_charge_for_notify_project()}</field>
@@ -22,9 +22,9 @@
             <field name="model_id" ref="sz_project_management.model_project_management"/>
             <field name="is_noti">True</field>
             <field name="bas_type">update_project_management</field>
-            <field name="subject">Chỉnh sửa dự án từ SystemZ</field>
+            <field name="subject">Chỉnh sửa dự án</field>
             <field name="body_html" type="html">
-                <p>[${object.code}] - Một dự án đã được chỉnh sửa từ SystemZ
+                <p>[${object.code}] - Một dự án đã được chỉnh sửa
                 </p>
             </field>
             <field name="partner_to">${object.get_list_person_in_charge_for_notify_project()}</field>
@@ -36,9 +36,9 @@
             <field name="model_id" ref="sz_project_management.model_send_mail_noti_project_wizard"/>
             <field name="is_noti">True</field>
             <field name="bas_type">active_project_management</field>
-            <field name="subject">Mở hiệu lực dự án từ SystemZ</field>
+            <field name="subject">Mở hiệu lực dự án</field>
             <field name="body_html" type="html">
-                <p>${object.count_project} dự án đã được mở hiệu lực từ SystemZ
+                <p>${object.count_project} dự án đã được mở hiệu lực
                 </p>
             </field>
             <field name="partner_to">${object.get_list_person_in_charge_for_notify_project_wizard()}</field>
@@ -50,9 +50,9 @@
             <field name="model_id" ref="sz_project_management.model_send_mail_noti_project_wizard"/>
             <field name="is_noti">True</field>
             <field name="bas_type">inactive_project_management</field>
-            <field name="subject">Hết hiệu lực dự án từ SystemZ</field>
+            <field name="subject">Hết hiệu lực dự án</field>
             <field name="body_html" type="html">
-                <p>${object.count_project} dự án đã bị hết hiệu lực từ SystemZ
+                <p>${object.count_project} dự án đã bị hết hiệu lực
                 </p>
             </field>
             <field name="partner_to">${object.get_list_person_in_charge_for_notify_project_wizard()}</field>
