@@ -58,14 +58,14 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()',
                     'request.check_cancellable()',
-                    'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
+                    'not any([child.status not in ["started", "doing", "flag_reject", "rejected"] for child in request.child_ids])'
                 ]
             },
             'add_request': {
                 'key': 'add_request',
                 'label': 'Them cong viec',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id and child.status != "started" for child in request.child_ids])'
                 ]
             },
             'level_pass': {
@@ -164,7 +164,12 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid() and self.env.user.id == request.user_id.id) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    'not (self.env.user.id == request.user_id.id and request.status == "started") and ('
+                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or '
+                    'request._is_manager() or '
+                    '(request.parent_id and request.parent_id._is_create_uid()) or '
+                    '(request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    ')',
                     'not request.bid_request_ids.ids',
                     'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and self.env.user.id != request.user_id.id)',
                 ]
@@ -360,10 +365,9 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.create_uid.id == request.user_id.id and request._is_create_uid())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids',
                     'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms")',
-
                 ]
             },
             'adjust_sla': {
@@ -470,7 +474,8 @@ workflow_request = {
                 'key': 'personal_reviews',
                 'label': 'Danh gia',
                 'required': [
-                    'request.is_rating_personal()'
+                    'request.is_rating_personal()',
+                    'self.env.user.id not in request.follower_ids.ids'
                 ]
             },
             'download_report': {
