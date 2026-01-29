@@ -400,27 +400,15 @@ const TaskList = ({
         }, 0);
     };
 
-    // Tính tổng trọng số của nhóm chức năng đang active
+    // Tính tổng trọng số của TẤT CẢ các CNNV thuộc mục tiêu
     const totalRatio = React.useMemo(() => {
-        if (!selectedTarget?.id) return 0;
+        if (!localExtraInfo || localExtraInfo.length === 0) return 0;
         
-        // Tìm parent category chứa selectedTarget
-        let parentCategory = null;
-        for (const category of dataSrc) {
-            if (category.type_data?.some(item => item.id === selectedTarget.id)) {
-                parentCategory = category;
-                break;
-            }
-        }
-        
-        if (!parentCategory?.type_data) return 0;
-        
-        // Tính tổng trọng số của tất cả các con trong nhóm từ localExtraInfo
-        return parentCategory.type_data.reduce((sum, subItem) => {
-            const extraInfo = localExtraInfo.find(item => item.type_id === subItem.id);
-            return sum + (Number(extraInfo?.ratio) || 0);
+        // Tính tổng trọng số của tất cả các CNNV từ localExtraInfo
+        return localExtraInfo.reduce((sum, item) => {
+            return sum + (Number(item?.ratio) || 0);
         }, 0);
-    }, [selectedTarget, dataSrc, localExtraInfo]);
+    }, [localExtraInfo]);
     
     // Notify parent khi totalRatio thay đổi
     React.useEffect(() => {
