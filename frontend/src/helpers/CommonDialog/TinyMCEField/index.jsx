@@ -1,7 +1,6 @@
 import React, { useRef, useEffect, useCallback, useMemo } from 'react';
 import { Box, Typography, FormHelperText, Tooltip } from '@material-ui/core';
 import { useController } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 import SunEditor from 'suneditor-react';
 import './suneditor.min.css';
 import clsx from 'clsx';
@@ -23,181 +22,316 @@ const decodeHtmlEntities = (html) => {
     return String(html).replace(/&lt;|&gt;|&amp;/g, m => map[m]);
 };
 
+// Danh sách các style properties cần giữ lại
+const ALLOWED_STYLE_PROPS = new Set([
+    'font-weight', 'font-style', 'text-decoration', 'color', 'background-color',
+    'margin-left', 'padding-left', 'text-indent', 'margin-right', 'margin-top',
+    'margin-bottom', 'text-align', 'line-height', 'font-size',
+    'list-style-type'
+]);
+
+// Danh sách các tags được phép giữ lại
+const ALLOWED_TAGS = new Set([
+    'p', 'br', 'b', 'strong', 'i', 'em', 'u', 'ul', 'ol', 'li', 'a', 'img',
+    'span', 'div', 'table', 'tbody', 'tr', 'td', 'th', 'thead', 'h1', 'h2',
+    'h3', 'h4', 'h5', 'h6', 'blockquote', 'pre', 'code'
+]);
+
+// Danh sách các attributes được phép giữ lại theo tag
+const ALLOWED_ATTRS = {
+    'a': ['href', 'target', 'rel'],
+    'img': ['src', 'alt', 'width', 'height'],
+    'table': ['border', 'cellpadding', 'cellspacing'],
+    'td': ['colspan', 'rowspan'],
+    'th': ['colspan', 'rowspan'],
+    '*': ['style'] // style được phép cho tất cả tags
+};
+
 /**
- * Clean HTML từ Microsoft Word
- * Loại bỏ MSO-specific markup và giữ lại nội dung semantic, bao gồm lists
+ * Lọc style string, chỉ giữ lại các properties được phép
+ */
+const filterStyles = (styleString) => {
+    if (!styleString) return '';
+    
+    const filtered = [];
+    const rules = styleString.split(';');
+    
+    for (const rule of rules) {
+        const colonIdx = rule.indexOf(':');
+        if (colonIdx === -1) continue;
+        
+        const prop = rule.substring(0, colonIdx).trim().toLowerCase();
+        let value = rule.substring(colonIdx + 1).trim();
+        
+        if (!prop || !value) continue;
+        
+        // Bỏ qua mso-* styles
+        if (prop.startsWith('mso-')) continue;
+        
+        if (ALLOWED_STYLE_PROPS.has(prop)) {
+            // Thay double quotes bằng single quotes để tránh conflict
+            value = value.replace(/"/g, "'");
+            filtered.push(`${prop}:${value}`);
+        }
+    }
+    
+    return filtered.join(';');
+};
+
+/**
+ * Kiểm tra element có phải là Word list paragraph không
+ */
+const isWordListParagraph = (element) => {
+    const className = element.className || '';
+    return className.includes('MsoListParagraph');
+};
+
+/**
+ * Kiểm tra element có phải là bullet marker không (Symbol, Wingdings fonts)
+ */
+const isBulletMarker = (element) => {
+    if (element.nodeType !== Node.ELEMENT_NODE) return false;
+    
+    const style = element.getAttribute('style') || '';
+    const fontFamily = style.toLowerCase();
+    
+    if (fontFamily.includes('symbol') || fontFamily.includes('wingdings') || fontFamily.includes('courier')) {
+        const text = element.textContent || '';
+        // Bullet characters: o, ·, •, -, etc.
+        if (/^[\s\u00B7\u2022\u2023\u25E6\u2043\u2219o\-·•]+$/.test(text.trim())) {
+            return true;
+        }
+    }
+    
+    // Check for standalone bullet characters
+    const text = (element.textContent || '').trim();
+    if (text.length <= 2 && /^[o·•\-\u00B7\u2022]$/.test(text)) {
+        return true;
+    }
+    
+    return false;
+};
+
+/**
+ * Xử lý element: lọc attributes và styles
+ */
+const processElement = (element, doc) => {
+    const tagName = element.tagName.toLowerCase();
+    
+    // Xóa các Office namespace tags (o:p, w:sdt, etc.)
+    if (tagName.includes(':')) {
+        const textContent = element.textContent || '';
+        if (textContent.trim()) {
+            return doc.createTextNode(' ' + textContent + ' ');
+        }
+        return null;
+    }
+    
+    // Xóa font tags, giữ lại content
+    if (tagName === 'font') {
+        const fragment = doc.createDocumentFragment();
+        while (element.firstChild) {
+            fragment.appendChild(element.firstChild);
+        }
+        return fragment;
+    }
+    
+    // Nếu tag không được phép, unwrap content
+    if (!ALLOWED_TAGS.has(tagName)) {
+        const fragment = doc.createDocumentFragment();
+        while (element.firstChild) {
+            fragment.appendChild(element.firstChild);
+        }
+        return fragment;
+    }
+    
+    // Lọc attributes
+    const allowedAttrs = [...(ALLOWED_ATTRS[tagName] || []), ...(ALLOWED_ATTRS['*'] || [])];
+    const attrsToRemove = [];
+    
+    for (const attr of element.attributes) {
+        const attrName = attr.name.toLowerCase();
+        
+        // Xóa các attributes không được phép
+        if (!allowedAttrs.includes(attrName)) {
+            attrsToRemove.push(attr.name);
+            continue;
+        }
+        
+        // Lọc style attribute
+        if (attrName === 'style') {
+            const filteredStyle = filterStyles(attr.value);
+            if (filteredStyle) {
+                element.setAttribute('style', filteredStyle);
+            } else {
+                attrsToRemove.push('style');
+            }
+        }
+    }
+    
+    // Xóa attributes không được phép
+    for (const attrName of attrsToRemove) {
+        element.removeAttribute(attrName);
+    }
+    
+    // Xóa class attribute (sau khi đã check MsoListParagraph)
+    element.removeAttribute('class');
+    
+    return element;
+};
+
+/**
+ * Clean HTML từ Microsoft Word sử dụng DOM parsing
  */
 const cleanWordHtml = (html) => {
     if (!html) return '';
     
-    let cleaned = html;
-    
-    // 1. Loại bỏ conditional comments của Microsoft Office, thay bằng space để tránh dính chữ
-    cleaned = cleaned.replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, ' ');
-    cleaned = cleaned.replace(/<!--\[if[^\]]*\][\s\S]*?<!\[endif\]-->/gi, ' ');
-    cleaned = cleaned.replace(/<!\[if[^\]]*\]>[\s\S]*?<!\[endif\]>/gi, ' ');
-    
-    // 2. Loại bỏ XML declarations và processing instructions
-    cleaned = cleaned.replace(/<\?xml[^>]*>/gi, ' ');
-    cleaned = cleaned.replace(/<\/?o:[^>]*>/gi, ' '); // Office namespace tags
-    cleaned = cleaned.replace(/<\/?w:[^>]*>/gi, ' ');  // Word namespace tags
-    cleaned = cleaned.replace(/<\/?m:[^>]*>/gi, ' ');  // Math namespace tags
-    cleaned = cleaned.replace(/<\/?v:[^>]*>/gi, ' ');  // VML namespace tags
-    
-    // 2.1 QUAN TRỌNG: Chuyển đổi xuống dòng thành space để tránh dính chữ
-    // HTML source của Word thường ngắt dòng giữa các từ trong cùng 1 thẻ
-    // Fix: Collapse surrounding spaces when replacing newline to avoid double spaces
-    cleaned = cleaned.replace(/\s*[\r\n]+\s*/g, ' ');
-    
-    // 3. Extract body content only
-    const bodyMatch = cleaned.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-    if (bodyMatch) {
-        cleaned = bodyMatch[1];
-    }
-    
-    // Tìm tất cả các paragraphs có class
-    const pTagsWithClass = cleaned.match(/<p[^>]*class[^>]*>/gi);
-    
-    // 4. QUAN TRỌNG: Convert Word list paragraphs (MsoListParagraph) thành <li> TRƯỚC khi xóa classes
-    // Word sử dụng class="MsoListParagraph" hoặc class="MsoListParagraphCxSp..." cho list items
-    // Cũng xử lý trường hợp class không có quotes: class=MsoListParagraph
-    cleaned = cleaned.replace(/<p([^>]*class\s*=\s*["']?[^"'>]*MsoListParagraph[^"'>]*["']?[^>]*)>([\s\S]*?)<\/p>/gi, (match, attrs, content) => {
+    try {
+        // Pre-process: loại bỏ conditional comments trước khi parse DOM
+        let preprocessed = html
+            .replace(/<!--\[if[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi, ' ')
+            .replace(/<!--\[if[^\]]*\][\s\S]*?<!\[endif\]-->/gi, ' ')
+            .replace(/<!\[if[^\]]*\]>[\s\S]*?<!\[endif\]>/gi, ' ')
+            .replace(/<\?xml[^>]*\?>/gi, '');
         
-        // Loại bỏ bullet marker (o, ·, •, -, etc.) và tab/spaces đầu dòng
-        let cleanedContent = content;
+        // Parse HTML
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(preprocessed, 'text/html');
         
-        // Word thường wrap bullet trong span với font Symbol hoặc Wingdings
-        // Pattern: <span style="font-family:Symbol">·</span> hoặc <span...>o</span><span...>&nbsp;</span>
-        cleanedContent = cleanedContent.replace(/<span[^>]*font-family:\s*['"]?(Symbol|Wingdings|Courier)[^>]*>[\s\S]*?<\/span>/gi, '');
-        cleanedContent = cleanedContent.replace(/<span[^>]*>\s*[o·•\-]\s*<\/span>\s*<span[^>]*>[\s\xA0&nbsp;]*<\/span>/gi, '');
-        cleanedContent = cleanedContent.replace(/<span[^>]*>\s*[o·•\-]\s*<\/span>/gi, '');
-        cleanedContent = cleanedContent.replace(/^\s*[o·•\-]\s*(&nbsp;|\xA0|\t|\s)*/i, '');
+        // Lấy body content
+        const body = doc.body;
+        if (!body) return html;
         
-        // Extract text content, keeping formatting tags
-        cleanedContent = cleanedContent.trim();
+        // Thu thập các list items từ MsoListParagraph
+        const listItems = [];
+        const listParagraphs = body.querySelectorAll('p');
         
-        return `<!--LIST_ITEM_START--><li>${cleanedContent}</li><!--LIST_ITEM_END-->`;
-    });
-    
-    // 5. QUAN TRỌNG: Normalize letter-spacing spans TRƯỚC KHI xóa styles
-    // Word sử dụng các spans như <span style='letter-spacing:-.3pt'> </span> để control spacing
-    // Thay thế các spans chứa space/whitespace thành regular space
-    cleaned = cleaned.replace(/<span[^>]*>(\s|&nbsp;|\xA0)+<\/span>/gi, ' ');
-    
-    // Xử lý các spans chỉ dùng để styling (như color, font) nhưng nội dung nối liền
-    // Thay thế span close tag + whitespace + span open tag bằng space nếu cần thiết
-    // cleaned = cleaned.replace(/<\/span>(\s+)<\span[^>]*>/gi, '$1'); 
-    
-    // 6. Loại bỏ MSO-specific styles trong các elements  
-    cleaned = cleaned.replace(/\s*mso-[^:;]+:[^;"']+;?/gi, ''); // mso-* styles
-    
-    // 6. Loại bỏ MSO classes (sau khi đã xử lý lists)
-    cleaned = cleaned.replace(/\s*class\s*=\s*["']?Mso[^"'\s>]*["']?/gi, '');
-    
-    // 7. Loại bỏ các thuộc tính không cần thiết
-    cleaned = cleaned.replace(/\s*lang\s*=\s*["'][^"']*["']/gi, '');
-    cleaned = cleaned.replace(/\s*xmlns[^=]*\s*=\s*["'][^"']*["']/gi, '');
-    
-    // 8. Loại bỏ font tags
-    cleaned = cleaned.replace(/<font[^>]*>([\s\S]*?)<\/font>/gi, '$1');
-    
-    // 9. Clean up styles - giữ lại các style quan trọng
-    cleaned = cleaned.replace(/style\s*=\s*(["'])([\s\S]*?)\1/gi, (match, quote, styles) => {
-        const importantStyles = [];
-        const styleRules = styles.split(';').filter(s => s.trim());
-        
-        styleRules.forEach(rule => {
-            const colonIndex = rule.indexOf(':');
-            if (colonIndex === -1) return;
-            
-            const prop = rule.substring(0, colonIndex).trim().toLowerCase();
-            let value = rule.substring(colonIndex + 1).trim();
-            if (!prop || !value) return;
-
-            // Fix: Replace double quotes with single quotes in value to avoid breaking style="..." attribute
-            value = value.replace(/"/g, "'").replace(/&quot;/g, "'");
-            
-            // Giữ lại các style quan trọng cho formatting
-            if (prop === 'font-weight' || 
-                prop === 'font-style' || 
-                prop === 'text-decoration' ||
-                prop === 'color' ||
-                prop === 'background-color' ||
-                prop === 'margin-left' ||   // Indentation
-                prop === 'padding-left' ||  // Indentation
-                prop === 'text-indent' ||   // Line indentation
-                prop === 'margin-right' ||  // Margin preservation
-                prop === 'margin-top' ||    // Margin preservation
-                prop === 'margin-bottom' || // Margin preservation
-                prop === 'text-align' ||    // Alignment
-                prop === 'line-height' ||   // Line spacing
-                prop === 'font-family' ||   // Font family
-                prop === 'font-size' ||     // Font size
-                prop === 'list-style-type') {
-                importantStyles.push(`${prop}:${value}`);
+        for (const p of listParagraphs) {
+            if (isWordListParagraph(p)) {
+                // Xóa bullet markers
+                const bulletSpans = Array.from(p.querySelectorAll('span')).filter(isBulletMarker);
+                for (const span of bulletSpans) {
+                    span.remove();
+                }
+                
+                // Xóa leading bullet characters trong text
+                const firstTextNode = p.firstChild;
+                if (firstTextNode && firstTextNode.nodeType === Node.TEXT_NODE) {
+                    firstTextNode.textContent = (firstTextNode.textContent || '')
+                        .replace(/^[\s\u00A0]*[o·•\-\u00B7\u2022][\s\u00A0\t]*/i, '');
+                }
+                
+                // Chuyển thành li
+                const li = doc.createElement('li');
+                while (p.firstChild) {
+                    li.appendChild(p.firstChild);
+                }
+                listItems.push({ original: p, li });
             }
-        });
+        }
         
-        if (importantStyles.length === 0) return '';
-        return `style="${importantStyles.join(';')}"`;
-    });
-    
-    // 10. Wrap consecutive list items trong <ul> với hollow bullet style
-    cleaned = cleaned.replace(/(<!--LIST_ITEM_START--><li>[\s\S]*?<\/li><!--LIST_ITEM_END-->\s*)+/gi, (match) => {
-        // Remove markers and wrap in <ul> with circle (hollow) bullet style
-        const items = match
-            .replace(/<!--LIST_ITEM_START-->/g, '')
-            .replace(/<!--LIST_ITEM_END-->/g, '');
-        return `<ul style="list-style-type: circle;">${items}</ul>`;
-    });
-    
-    // 11. Xử lý spans chứa letter-spacing (Word dùng để control spacing) - thay bằng space
-    // Ở bước 5 đã xử lý một phần, bước này clean up nốt
-    cleaned = cleaned.replace(/<span[^>]*letter-spacing[^>]*>\s*<\/span>/gi, ' ');
-    
-    // QUAN TRỌNG: Loại bỏ thẻ span nhưng giữ lại nội dung bên trong
-    // Điều này giúp liền mạch văn bản, nhưng phải cẩn thận với space
-    
-    // 12. Normalize multiple spaces thành single space (nhưng sau tags)
-    // Avoid double spaces in text content
-    cleaned = cleaned.replace(/([^>])\s{2,}([^<])/g, '$1 $2');
-    
-    // 12. Loại bỏ các thẻ p rỗng
-    cleaned = cleaned.replace(/<p[^>]*>\s*<\/p>/gi, '');
-    cleaned = cleaned.replace(/<p[^>]*>\s*(&nbsp;|\xA0)\s*<\/p>/gi, '');
-    
-    // 13. Clean up empty attributes
-    cleaned = cleaned.replace(/\s*style\s*=\s*["']\s*["']/gi, '');
-    cleaned = cleaned.replace(/\s*class\s*=\s*["']\s*["']/gi, '');
-    
-    // 14. Clean up multiple whitespaces
-    cleaned = cleaned.replace(/\r\n/g, '\n');
-    // cleaned = cleaned.replace(/>\s+</g, '><'); // NGUY HIỂM: Gây dính chữ giữa các inline tags (span)
-    
-    // 15. Remove remaining comment markers nếu có
-    cleaned = cleaned.replace(/<!--LIST_ITEM_START-->/g, '');
-    cleaned = cleaned.replace(/<!--LIST_ITEM_END-->/g, '');
-    
-    // FIX: Re-add spaces that might have been lost or compressed?
-    // Word often puts text in separate spans: <span>Word</span><span> </span><span>Word</span>
-    // If we strip spans but keep content: WordWord
-    
-    // Strategy: Remove span tags BUT replace closing span followed by opening span with space if no space exists?
-    // No, safest is to let browser handle inline elements. 
-    // The issue "TeamSize:8members" likely comes from `cleaned = cleaned.replace(/<span[^>]*>...` aggressively or stripping whitespace.
-    
-    // Let's remove ONLY empty spans or whitespace-only spans carefully
-    cleaned = cleaned.replace(/<span[^>]*>(\s+)<\/span>/gi, ' ');
-    
-    // Remove attributes from spans but KEEP the span tag if it has content, 
-    // OR remove the tag and keep content using a regex that strictly captures content.
-    // Given the difficulty, let's try to Remove ALL spans that don't have style anymore (since we filtered styles in step 9)
-    cleaned = cleaned.replace(/<span\s*>(.*?)<\/span>/gi, '$1');
+        // Thay thế các p bằng li và wrap trong ul
+        for (const { original, li } of listItems) {
+            original.parentNode?.replaceChild(li, original);
+        }
+        
+        // Wrap consecutive li elements trong ul
+        const allLis = body.querySelectorAll('li');
+        const processedLis = new Set();
+        
+        for (const li of allLis) {
+            if (processedLis.has(li)) continue;
+            if (li.parentElement?.tagName.toLowerCase() === 'ul' || 
+                li.parentElement?.tagName.toLowerCase() === 'ol') continue;
+            
+            // Tìm các li liên tiếp
+            const consecutiveLis = [li];
+            let nextSibling = li.nextElementSibling;
+            
+            while (nextSibling && nextSibling.tagName.toLowerCase() === 'li') {
+                consecutiveLis.push(nextSibling);
+                processedLis.add(nextSibling);
+                nextSibling = nextSibling.nextElementSibling;
+            }
+            
+            // Wrap trong ul
+            const ul = doc.createElement('ul');
+            ul.style.listStyleType = 'circle';
+            li.parentNode?.insertBefore(ul, li);
+            
+            for (const item of consecutiveLis) {
+                ul.appendChild(item);
+            }
+        }
 
-    cleaned = cleaned.trim();
-    
-    
-    return cleaned;
+        // Xử lý tất cả elements
+        const processNode = (node) => {
+            if (node.nodeType === Node.TEXT_NODE) {
+                // Normalize whitespace trong text nodes
+                const text = node.textContent || '';
+                node.textContent = text.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ');
+                return;
+            }
+            
+            if (node.nodeType !== Node.ELEMENT_NODE) return;
+            
+            // Process children first (bottom-up)
+            const children = Array.from(node.childNodes);
+            for (const child of children) {
+                processNode(child);
+            }
+            
+            // Process current element
+            const result = processElement(node, doc);
+            
+            if (result === null) {
+                node.remove();
+            } else if (result !== node) {
+                node.parentNode?.replaceChild(result, node);
+            }
+        };
+        
+        // Process all nodes in body
+        const bodyChildren = Array.from(body.childNodes);
+        for (const child of bodyChildren) {
+            processNode(child);
+        }
+        
+        // Xóa các elements rỗng
+        const removeEmptyElements = (parent) => {
+            const children = Array.from(parent.children);
+            for (const child of children) {
+                removeEmptyElements(child);
+                
+                const tagName = child.tagName.toLowerCase();
+                const isEmpty = !child.textContent?.trim() && 
+                               !child.querySelector('img') &&
+                               tagName !== 'br';
+                
+                if (isEmpty && ['p', 'span', 'div'].includes(tagName)) {
+                    child.remove();
+                }
+            }
+        };
+        
+        removeEmptyElements(body);
+        
+        // Unwrap empty spans (spans without style)
+        const emptySpans = body.querySelectorAll('span:not([style])');
+        for (const span of emptySpans) {
+            const fragment = doc.createDocumentFragment();
+            while (span.firstChild) {
+                fragment.appendChild(span.firstChild);
+            }
+            span.parentNode?.replaceChild(fragment, span);
+        }
+        
+        return body.innerHTML.trim();
+        
+    } catch (error) {
+        console.error('cleanWordHtml error:', error);
+        return html;
+    }
 };
 
 /**
@@ -225,40 +359,40 @@ const cleanContent = (html) => {
             return cleanWordHtml(decoded);
         }
         
-        // Với HTML thông thường, giữ nguyên logic cũ
-        let cleaned = decoded;
+        // Với HTML thông thường, sử dụng DOM để xử lý images
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(decoded, 'text/html');
+        const body = doc.body;
+        
+        if (!body) return decoded;
         
         // Process img tags: preserve src and important attributes
-        cleaned = cleaned.replace(/<img([^>]*?)>/gi, (match, attrs) => {
-            // Check if img has src attribute
-            const srcMatch = attrs.match(/src=["']([^"']+)["']/i);
-            if (!srcMatch) return match; // No src, keep original
+        const images = body.querySelectorAll('img');
+        for (const img of images) {
+            const src = img.getAttribute('src');
+            if (!src) continue;
             
-            const src = srcMatch[1];
+            const alt = img.getAttribute('alt') || '';
+            const width = img.getAttribute('width') || img.style.width;
             
-            // Extract other important attributes
-            const altMatch = attrs.match(/alt=["']([^"']*)["']/i);
-            const widthMatch = attrs.match(/(?:width=["']([^"']+)["']|width:\s*([^;"']+))/i);
-            const heightMatch = attrs.match(/(?:height=["']([^"']+)["']|height:\s*([^;"']+))/i);
+            // Reset attributes
+            const newImg = doc.createElement('img');
+            newImg.setAttribute('src', src);
+            if (alt) newImg.setAttribute('alt', alt);
             
-            // Build new img tag with preserved attributes
-            let newAttrs = `src="${src}"`;
-            if (altMatch) newAttrs += ` alt="${altMatch[1]}"`;
-            
-            // Build style attribute
+            // Build style
             let styles = 'max-width:100%; height:auto;';
-            if (widthMatch) {
-                const w = widthMatch[1] || widthMatch[2];
-                styles = `max-width:${w}; height:auto;`;
+            if (width) {
+                styles = `max-width:${width}; height:auto;`;
             }
+            newImg.setAttribute('style', styles);
             
-            return `<img ${newAttrs} style="${styles}">`;
-        });
+            img.parentNode?.replaceChild(newImg, img);
+        }
         
-        return cleaned;
+        return body.innerHTML;
     } catch (error) {
         console.error('Clean content error:', error);
-        // Return original content if cleaning fails
         return html;
     }
 };
@@ -295,7 +429,6 @@ const RichTextEditor = React.memo((props) => {
   } = props;
 
   const classes = useStyles();
-  const { t } = useTranslation();
   const editorRef = useRef(null);
   const isFocusedRef = useRef(false);
   const isError = Boolean(error);
@@ -349,13 +482,11 @@ const RichTextEditor = React.memo((props) => {
     }
   }, [defaultValue, setEditorContent]);
 
-
   // Giữ focus khi component re-render
   useEffect(() => {
     if (isFocusedRef.current && editorRef.current?.editor) {
       const ed = editorRef.current.editor;
       try {
-        // SunEditor sử dụng API khác với TinyMCE
         if (ed.focus) {
           ed.focus();
         }
@@ -365,95 +496,84 @@ const RichTextEditor = React.memo((props) => {
     }
   });
 
-
-  // Normalize font-family trong HTML để đảm bảo tất cả elements đều có cùng font khi thay đổi
-  const normalizeFontFamily = useCallback((html) => {
-    if (!html) return html;
-    
-    // Decode HTML entities để xử lý font-family đúng cách
-    let processedHtml = html.replace(/&quot;/g, '"');
-    
-    // Regex để match tất cả các format font-family:
-    // - font-family: Arial
-    // - font-family: 'Times New Roman'
-    // - font-family: "Times New Roman"
-    // - font-family: 'Times New Roman', serif
-    // - font-family: Arial, sans-serif
-    // - font-family: Comic Sans MS (multi-word without quotes)
-    const fontFamilyRegex = /font-family:\s*(?:'[^']*'|"[^"]*"|[^;}"']+)(?:\s*,\s*(?:'[^']*'|"[^"]*"|[^;}"']+))*/gi;
-    
-    // Tìm tất cả font-family declarations trong HTML
-    const fontFamilyMatches = processedHtml.match(fontFamilyRegex);
-    if (!fontFamilyMatches || fontFamilyMatches.length === 0) return html;
-    
-    // Filter các font declarations hợp lệ (có tên font thực sự, không chỉ là quotes hay empty)
-    const validFontMatches = fontFamilyMatches.filter(fontDecl => {
-      // Lấy phần giá trị sau "font-family:"
-      const fontValue = fontDecl.replace(/font-family:\s*/i, '').trim();
-      // Kiểm tra có phải empty, chỉ quotes, hoặc không hợp lệ
-      if (!fontValue || fontValue === '""' || fontValue === "''" || fontValue === '"' || fontValue === "'") {
-        return false;
-      }
-      // Kiểm tra có chứa tên font thực sự
-      const fontName = fontValue.replace(/["']/g, '').trim();
-      return fontName.length > 0;
-    });
-    
-    if (validFontMatches.length === 0) return html;
-    
-    // Helper function để chuyển font declaration sang format với single quotes
-    const toSingleQuoteFormat = (fontDecl) => {
-      // Replace double quotes với single quotes trong font values
-      return fontDecl.replace(/"([^"]*)"/g, "'$1'");
-    };
-    
-    // Lấy font target (font hợp lệ xuất hiện nhiều nhất)
-    let targetFont;
-    
-    if (validFontMatches.length === 1) {
-      targetFont = validFontMatches[0];
-    } else {
-      // Đếm số lần xuất hiện của mỗi font-family declaration hợp lệ
-      const fontCounts = {};
-      validFontMatches.forEach(fontDecl => {
-        // Normalize để so sánh (lowercase, trim whitespace, remove extra quotes)
-        const normalizedFont = fontDecl.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim();
-        fontCounts[normalizedFont] = (fontCounts[normalizedFont] || 0) + 1;
-      });
-      
-      // Tìm font xuất hiện nhiều nhất (font mà user mới apply)
-      targetFont = validFontMatches[0];
-      let maxCount = 0;
-      
-      for (const [normalizedFont, count] of Object.entries(fontCounts)) {
-        if (count > maxCount) {
-          maxCount = count;
-          // Tìm lại font gốc (chưa normalize) để giữ đúng format
-          targetFont = validFontMatches.find(f => 
-            f.toLowerCase().replace(/\s+/g, ' ').replace(/["']/g, '').trim() === normalizedFont
-          ) || targetFont;
+  // Debug: track content changes and normalize fonts for Ctrl+A
+  const lastContentRef = useRef('');
+  
+  const debugContentChange = useCallback((newContent, trigger) => {
+    if (lastContentRef.current && newContent !== lastContentRef.current) {
+      // Check if we have a Ctrl+A selection and font changed
+      if (isKeyboardSelectionRef.current) {
+        const editor = editorRef.current?.editor;
+        const editorElement = editor?.core?.getEditor?.();
+        
+        if (editorElement) {
+          // Find all unique fonts in the content
+          const fontMatches = newContent.match(/font-family:\s*['"]?([^;'"]+)['"]?/gi) || [];
+          const fonts = fontMatches.map(f => f.replace(/font-family:\s*/i, '').trim());
+          const uniqueFonts = [...new Set(fonts)];
+          
+          // If there are multiple fonts, find the one that appears most (likely the one user selected)
+          if (uniqueFonts.length > 1) {
+            const fontCounts = {};
+            fonts.forEach(f => {
+              const normalized = f.toLowerCase().replace(/['"]/g, '');
+              fontCounts[normalized] = (fontCounts[normalized] || 0) + 1;
+            });
+            
+            // Find the most common font (excluding defaults like Times New Roman, serif)
+            let targetFont = null;
+            let maxCount = 0;
+            const defaultFonts = ['times new roman', 'serif', 'arial', 'sans-serif', 'inter'];
+            
+            for (const [font, count] of Object.entries(fontCounts)) {
+              const isDefault = defaultFonts.some(d => font.includes(d));
+              if (!isDefault && count > maxCount) {
+                maxCount = count;
+                targetFont = fonts.find(f => f.toLowerCase().replace(/['"]/g, '') === font);
+              }
+            }
+            
+            // If no non-default font found, use the most common one
+            if (!targetFont) {
+              const sorted = Object.entries(fontCounts).sort((a, b) => b[1] - a[1]);
+              if (sorted.length > 0) {
+                targetFont = fonts.find(f => f.toLowerCase().replace(/['"]/g, '') === sorted[0][0]);
+              }
+            }
+            
+            if (targetFont) {
+              // Normalize all font-family to target font
+              const elementsWithFont = editorElement.querySelectorAll('[style*="font-family"]');
+              
+              elementsWithFont.forEach(el => {
+                const style = el.getAttribute('style') || '';
+                const currentFont = style.match(/font-family:\s*['"]?([^;'"]+)['"]?/i)?.[1]?.trim();
+                
+                if (currentFont && currentFont.toLowerCase() !== targetFont.toLowerCase()) {
+                  const newStyle = style.replace(/font-family:\s*['"]?[^;'"]+['"]?/gi, `font-family: ${targetFont}`);
+                  el.setAttribute('style', newStyle);
+                }
+              });
+              
+              lastContentRef.current = editorElement.innerHTML;
+            }
+          }
         }
+        
+        // Clear the keyboard selection flag after processing
+        isKeyboardSelectionRef.current = false;
+        pendingFontChangeRef.current = null;
       }
     }
-    
-    // Chuyển target font sang format single quotes để tránh conflict với style=""
-    const targetFontSingleQuote = toSingleQuoteFormat(targetFont);
-    
-    // Replace tất cả font-family bằng font target (với single quotes)
-    processedHtml = processedHtml.replace(fontFamilyRegex, targetFontSingleQuote);
-    
-    return processedHtml;
+    lastContentRef.current = newContent;
   }, []);
-
-  // Flag để tránh vòng lặp vô hạn khi normalize font và update editor
-  const isNormalizingRef = useRef(false);
 
   const onEditorChange = useCallback((content) => {
     const ed = editorRef.current?.editor;
     if (!ed) return;
-    
-    // Nếu đang trong quá trình normalize, skip để tránh vòng lặp
-    if (isNormalizingRef.current) return;
+
+    // Debug: track content changes
+    debugContentChange(content, 'onEditorChange');
     
     const editorLikeTinyMCE = {
       getContent: (opts) => {
@@ -473,33 +593,15 @@ const RichTextEditor = React.memo((props) => {
     try {
       const plain = editorLikeTinyMCE.getContent({ format: 'text' }).trim();
       let html = editorLikeTinyMCE.getContent();
-      
-      // Normalize font-family để đảm bảo consistency
-      const normalizedHtml = normalizeFontFamily(html);
-      
-      // Nếu HTML đã thay đổi sau normalize, cập nhật lại editor
-      if (normalizedHtml !== html && ed.setContents) {
-        isNormalizingRef.current = true;
-        
-        // Lưu vị trí selection hiện tại nếu có thể
-        try {
-          ed.setContents(normalizedHtml);
-        } finally {
-          // Reset flag sau một thời gian ngắn để đảm bảo onChange đã được skip
-          setTimeout(() => {
-            isNormalizingRef.current = false;
-          }, 50);
-        }
-      }
 
-      handleOnChange?.(name, normalizedHtml, plain?.length ?? 0, editorLikeTinyMCE);
+      handleOnChange?.(name, html, plain?.length ?? 0, editorLikeTinyMCE);
 
       // Lưu HTML vào form thay vì plain text
-      if (normalizedHtml?.trim()) {
-        inputProps.onChange(normalizedHtml);
+      if (html?.trim()) {
+        inputProps.onChange(html);
       } else if (plain?.trim()) {
         inputProps.onChange(plain);
-      } else if (/<img\s/i.test(normalizedHtml)) {
+      } else if (/<img\s/i.test(html)) {
         inputProps.onChange('[image]');
       } else {
         inputProps.onChange('');
@@ -507,13 +609,14 @@ const RichTextEditor = React.memo((props) => {
     } catch (error) {
       console.warn('Editor change error:', error);
     }
-  }, [name, handleOnChange, inputProps, normalizeFontFamily]);
+  }, [name, handleOnChange, inputProps, debugContentChange]);
 
   const onKeyDown = useCallback((event, core) => {
     if (event.isComposing) {
       return true;
     }
 
+    // Handle Enter key for consistent line breaks
     if (event.key === 'Enter') {
         event.preventDefault();
 
@@ -602,7 +705,6 @@ const RichTextEditor = React.memo((props) => {
     tabDisable: false,
     zIndex: 200000,
     charCounter: maxLength ? true : false,
-    // Only enforce character limit if specified, but don't truncate paste
     ...(maxLength ? { 
         maxCharCount: maxLength,
         charCounterType: 'char',
@@ -670,6 +772,117 @@ const RichTextEditor = React.memo((props) => {
     return tempDiv.innerHTML;
   }, []);
 
+  // Handle double-click to re-create selection using SunEditor's API
+  // This makes double-click selection behave like manual drag selection
+  const handleDoubleClick = useCallback((event) => {
+    // Double-click handler - currently just for potential future use
+  }, []);
+
+  // Track if last selection was from keyboard (Ctrl+A)
+  const isKeyboardSelectionRef = useRef(false);
+  const pendingFontChangeRef = useRef(null);
+  
+  // Fix selection and handle Ctrl+A
+  useEffect(() => {
+    // Fix selection when endContainer is in next block element with offset 0
+    // This happens when double-click + drag causes selection to "leak" to next block
+    // But DON'T fix if it's a legitimate multi-block selection (like Ctrl+A)
+    const fixSelectionIfNeeded = () => {
+      // Don't fix if selection was made via keyboard (Ctrl+A)
+      if (isKeyboardSelectionRef.current) {
+        return false;
+      }
+      
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return false;
+      
+      const range = selection.getRangeAt(0);
+      const editor = editorRef.current?.editor;
+      
+      const startBlock = range.startContainer.nodeType === Node.TEXT_NODE 
+        ? range.startContainer.parentElement?.closest('li, p, div, td, th, h1, h2, h3, h4, h5, h6')
+        : range.startContainer.closest?.('li, p, div, td, th, h1, h2, h3, h4, h5, h6');
+      
+      const endBlock = range.endContainer.nodeType === Node.TEXT_NODE
+        ? range.endContainer.parentElement?.closest('li, p, div, td, th, h1, h2, h3, h4, h5, h6')
+        : range.endContainer.closest?.('li, p, div, td, th, h1, h2, h3, h4, h5, h6');
+      
+      // Only fix if:
+      // 1. End is in a different block
+      // 2. endOffset is 0 (selection leaked to start of next block)
+      // 3. endContainer is an element (not text node) - this indicates boundary leak
+      if (startBlock && endBlock && startBlock !== endBlock && 
+          range.endOffset === 0 && range.endContainer.nodeType === Node.ELEMENT_NODE) {
+        // Find the last text node in startBlock
+        const walker = document.createTreeWalker(startBlock, NodeFilter.SHOW_TEXT, null, false);
+        let lastTextNode = null;
+        let node;
+        while (node = walker.nextNode()) {
+          lastTextNode = node;
+        }
+        
+        if (lastTextNode) {
+          // Create new range ending at the end of the last text node in startBlock
+          const newRange = document.createRange();
+          newRange.setStart(range.startContainer, range.startOffset);
+          newRange.setEnd(lastTextNode, lastTextNode.textContent?.length || 0);
+          
+          selection.removeAllRanges();
+          selection.addRange(newRange);
+          
+          // Sync with SunEditor
+          if (editor?.core?.setRange) {
+            editor.core.setRange(newRange);
+          }
+          
+          return true;
+        }
+      }
+      return false;
+    };
+    
+    // Track keyboard selection (Ctrl+A)
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+        isKeyboardSelectionRef.current = true;
+      }
+    };
+    
+    // Handle mouse selection
+    const handleMouseUp = (e) => {
+      const editorContent = e.target.closest('.se-wrapper-inner, .sun-editor-editable');
+      if (!editorContent) return;
+      
+      // Mouse selection - clear keyboard flag
+      isKeyboardSelectionRef.current = false;
+      
+      // Small delay to let selection finalize
+      setTimeout(() => {
+        fixSelectionIfNeeded();
+      }, 10);
+    };
+    
+    // Handle toolbar click
+    const handleToolbarClick = (e) => {
+      const sunEditor = e.target.closest('.sun-editor');
+      const editorContent = e.target.closest('.se-wrapper-inner, .sun-editor-editable');
+      
+      if (sunEditor && !editorContent) {
+        // Fix selection before toolbar processes it (for non-Ctrl+A selections)
+        fixSelectionIfNeeded();
+      }
+    };
+    
+    document.addEventListener('keydown', handleKeyDown, true);
+    document.addEventListener('mouseup', handleMouseUp, true);
+    document.addEventListener('mousedown', handleToolbarClick, true);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener('mouseup', handleMouseUp, true);
+      document.removeEventListener('mousedown', handleToolbarClick, true);
+    };
+  }, []);
+
   const handlePaste = (event) => {
     const html = event.clipboardData.getData('text/html') || '';
     const text = event.clipboardData.getData('text/plain') || '';
@@ -696,21 +909,17 @@ const RichTextEditor = React.memo((props) => {
 
         // Nếu có maxLength, cắt nội dung paste để không vượt quá giới hạn
         if (maxLength && contentToInsert) {
-            // Lấy số ký tự hiện tại trong editor
             const currentContent = editor.getText ? editor.getText() : '';
             const currentLength = currentContent.trim().length;
             const remainingChars = maxLength - currentLength;
             
             if (remainingChars <= 0) {
-                // Đã đủ ký tự, không cho paste thêm
                 return;
             }
             
-            // Lấy plain text length của nội dung paste
             const pasteTextLength = getPlainTextFromHtml(contentToInsert).length;
             
             if (pasteTextLength > remainingChars) {
-                // Cắt nội dung paste để vừa đủ
                 contentToInsert = truncateHtmlToPlainTextLength(contentToInsert, remainingChars);
             }
         }
@@ -723,7 +932,6 @@ const RichTextEditor = React.memo((props) => {
             try {
                 let textToInsert = text.replace(/\r?\n/g, '<br>');
                 
-                // Cắt text nếu cần
                 if (maxLength) {
                     const currentContent = editor.getText ? editor.getText() : '';
                     const currentLength = currentContent.trim().length;
@@ -767,7 +975,10 @@ const RichTextEditor = React.memo((props) => {
       <input ref={ref} name={name} type="hidden" value={rhfValue || ''} readOnly />
 
       <div style={{ position: 'relative', overflow: 'visible' }}>
-        <div className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''} ${hideToolbar ? 'toolbar-hidden' : ''}`}>
+        <div 
+          className={`editor-shell ${classes.editorShell} ${disableToolbarOnly ? 'toolbar-disabled' : ''} ${hideToolbar ? 'toolbar-hidden' : ''}`}
+          onDoubleClick={handleDoubleClick}
+        >
           <SunEditor
             ref={editorRef}
             disable={disabled}
