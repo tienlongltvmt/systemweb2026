@@ -808,7 +808,9 @@ class RequestRequest(models.Model):
 
     # lấy thông tin NCN, Chủ đề, loại công việc
     def get_config_service_data(self, user, page, limit, type_menu, keyword=''):
-        domain = []
+        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+        service_ids = kpi_mcr_rule_ids.service_id if kpi_mcr_rule_ids else None
+        domain = [('id', 'not in', service_ids.ids)] if service_ids else []
         if type_menu == 'service_desk':
             domain.append(('is_service_desk', '=', True))
         if keyword:
@@ -855,7 +857,9 @@ class RequestRequest(models.Model):
         return return_data
 
     def get_config_type_data(self, user, page, limit, keyword=''):
-        domain = []
+        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+        type_ids = kpi_mcr_rule_ids.type_id if kpi_mcr_rule_ids else None
+        domain = [('id', 'not in', type_ids.ids)] if type_ids else []
         if keyword:
             keyword = keyword.strip()
             domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
@@ -900,7 +904,9 @@ class RequestRequest(models.Model):
         return return_data
 
     def get_config_category_data(self, user, page, limit, keyword=''):
-        domain = []
+        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+        category_ids = kpi_mcr_rule_ids.category_id if kpi_mcr_rule_ids else None
+        domain = [('id', 'not in', category_ids.ids)] if category_ids else []
         if keyword:
             keyword = keyword.strip()
             domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
@@ -2222,7 +2228,9 @@ class RequestRequest(models.Model):
 
     # truyen chu de lay loai cong viec
     def get_request_category_info(self, type_id=None, type_menu=None, keyword=None, limit=None, page=None, sort=None):
-        domain = []
+        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+        category_ids = kpi_mcr_rule_ids.category_id if kpi_mcr_rule_ids else None
+        domain = [('id', 'not in', category_ids.ids)] if category_ids else []
         if sort is None:
             sort = 'code'
         if type_id is not None:
