@@ -387,6 +387,7 @@ class KPIAssignTargetMonthMain(models.Model):
                 'id': employee.id,
                 'name': employee.name or '',
                 'code': employee.barcode or '',
+                'email': employee.work_email or '',
                 'employee_user_id': employee.user_id.id or 0,
                 'position': {
                     'id': employee.job_id.id or 0,
