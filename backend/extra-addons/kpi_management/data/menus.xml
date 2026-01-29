@@ -31,7 +31,7 @@
     </record>
     <!--    Quản lý công việc và hiệu suất -  Kế hoạch-->
     <record id="systemz_menu_request_plan_config" model="access.menu">
-        <field name="name">Kế hoạch</field>
+        <field name="name">Kế hoạch và bảng giao</field>
         <field name="url">PLAN</field>
         <field name="application_id"
                ref="ai_request_security.systemz_application_request"/>
