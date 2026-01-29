@@ -42,7 +42,6 @@ const CustomTooltip = styled(({ className, ...props }) => (
 }));
 
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
-    console.log(sections, 'sections')
     const [parentExpanded, setParentExpanded] = React.useState({});
 
     const generateClamp = (widthStr) => {
