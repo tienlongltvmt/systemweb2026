@@ -30,7 +30,6 @@ export default makeStyles(() => ({
       width: "100%",
       maxWidth: "100%",
       background: "transparent",
-      fontFamily: "Inter, sans-serif",
       fontSize: 14,
       color: "#151515",
     },
@@ -42,7 +41,6 @@ export default makeStyles(() => ({
       borderTopLeftRadius: 16,
       borderTopRightRadius: 16,
       zIndex: 2,
-      fontFamily: "Inter, sans-serif",
       fontSize: 14,
     },
     // Disable toolbar buttons when toolbar is disabled
@@ -67,14 +65,12 @@ export default makeStyles(() => ({
       borderBottomRightRadius: 16,
       background: colors.white,
       zIndex: 1,
-      fontFamily: "Inter, sans-serif",
       fontSize: 14,
       color: "#151515",
       overflow: "auto !important",
       maxWidth: "100%",
       // SunEditor uses .se-wrapper-inner for the editable area
       "& .se-wrapper-inner": {
-        fontFamily: "Inter, sans-serif",
         fontSize: 14,
         color: "#151515",
         maxWidth: "100%",
@@ -113,7 +109,6 @@ export default makeStyles(() => ({
         },
       },
       "&[contenteditable='true']": {
-        fontFamily: "Inter, sans-serif",
         fontSize: 14,
         color: "#151515",
         maxWidth: "100%",
@@ -134,6 +129,23 @@ export default makeStyles(() => ({
       minHeight: 24,
       gap: 8,
       zIndex: 1,
+    },
+
+    // Code view (HTML source editor)
+    "& .se-wrapper-code": {
+      background: "#1e1e1e !important",
+      color: "#d4d4d4 !important",
+      fontFamily: "'Consolas', 'Monaco', 'Courier New', monospace !important",
+      fontSize: "13px !important",
+      padding: "16px !important",
+      borderBottomLeftRadius: 16,
+      borderBottomRightRadius: 16,
+      border: "none !important",
+      outline: "none !important",
+      resize: "none !important",
+      whiteSpace: "pre-wrap !important",
+      wordBreak: "break-word !important",
+      lineHeight: "1.5 !important",
     },
 
     // Dropdowns, popups, etc.
