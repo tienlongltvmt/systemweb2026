@@ -164,7 +164,7 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid() and self.env.user.id == request.user_id.id) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids',
                     'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and self.env.user.id != request.user_id.id)',
                 ]
