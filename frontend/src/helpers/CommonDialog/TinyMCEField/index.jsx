@@ -501,58 +501,62 @@ const RichTextEditor = React.memo((props) => {
   
   const debugContentChange = useCallback((newContent, trigger) => {
     if (lastContentRef.current && newContent !== lastContentRef.current) {
-      console.log(`📝 Content Changed (${trigger})`);
-      console.log('  isKeyboardSelection:', isKeyboardSelectionRef.current);
-      
       // Check if we have a Ctrl+A selection and font changed
       if (isKeyboardSelectionRef.current) {
-        // Find the new font that was added (compare old vs new content)
-        const oldFontsMatches = lastContentRef.current.match(/font-family:\s*([^;'"]+)/gi) || [];
-        const newFontsMatches = newContent.match(/font-family:\s*([^;'"]+)/gi) || [];
+        const editor = editorRef.current?.editor;
+        const editorElement = editor?.core?.getEditor?.();
         
-        console.log('  Old fonts:', oldFontsMatches);
-        console.log('  New fonts:', newFontsMatches);
-        
-        const oldFonts = new Set(oldFontsMatches.map(f => f.replace(/font-family:\s*/i, '').trim().toLowerCase()));
-        
-        // Find a font in new content that wasn't in old content
-        let targetFont = null;
-        for (const match of newFontsMatches) {
-          const font = match.replace(/font-family:\s*/i, '').trim();
-          if (!oldFonts.has(font.toLowerCase())) {
-            targetFont = font;
-            break;
-          }
-        }
-        
-        console.log('  Target font detected:', targetFont);
-        
-        if (targetFont) {
-          console.log('🎨 New font detected after Ctrl+A:', targetFont);
+        if (editorElement) {
+          // Find all unique fonts in the content
+          const fontMatches = newContent.match(/font-family:\s*['"]?([^;'"]+)['"]?/gi) || [];
+          const fonts = fontMatches.map(f => f.replace(/font-family:\s*/i, '').trim());
+          const uniqueFonts = [...new Set(fonts)];
           
-          const editor = editorRef.current?.editor;
-          const editorElement = editor?.core?.getEditor?.();
-          
-          if (editorElement) {
-            // Use DOM manipulation to update font-family in place
-            const elementsWithFont = editorElement.querySelectorAll('[style*="font-family"]');
-            console.log('  Elements with font-family:', elementsWithFont.length);
-            
-            elementsWithFont.forEach(el => {
-              const style = el.getAttribute('style') || '';
-              const newStyle = style.replace(/font-family:\s*['"]?[^;'"]+['"]?/gi, `font-family: ${targetFont}`);
-              el.setAttribute('style', newStyle);
+          // If there are multiple fonts, find the one that appears most (likely the one user selected)
+          if (uniqueFonts.length > 1) {
+            const fontCounts = {};
+            fonts.forEach(f => {
+              const normalized = f.toLowerCase().replace(/['"]/g, '');
+              fontCounts[normalized] = (fontCounts[normalized] || 0) + 1;
             });
             
-            console.log('✅ Fonts updated in DOM to:', targetFont);
+            // Find the most common font (excluding defaults like Times New Roman, serif)
+            let targetFont = null;
+            let maxCount = 0;
+            const defaultFonts = ['times new roman', 'serif', 'arial', 'sans-serif', 'inter'];
             
-            // Update lastContentRef with the modified content
-            lastContentRef.current = editorElement.innerHTML;
+            for (const [font, count] of Object.entries(fontCounts)) {
+              const isDefault = defaultFonts.some(d => font.includes(d));
+              if (!isDefault && count > maxCount) {
+                maxCount = count;
+                targetFont = fonts.find(f => f.toLowerCase().replace(/['"]/g, '') === font);
+              }
+            }
             
-            // Clear flags
-            isKeyboardSelectionRef.current = false;
-            pendingFontChangeRef.current = null;
-            return;
+            // If no non-default font found, use the most common one
+            if (!targetFont) {
+              const sorted = Object.entries(fontCounts).sort((a, b) => b[1] - a[1]);
+              if (sorted.length > 0) {
+                targetFont = fonts.find(f => f.toLowerCase().replace(/['"]/g, '') === sorted[0][0]);
+              }
+            }
+            
+            if (targetFont) {
+              // Normalize all font-family to target font
+              const elementsWithFont = editorElement.querySelectorAll('[style*="font-family"]');
+              
+              elementsWithFont.forEach(el => {
+                const style = el.getAttribute('style') || '';
+                const currentFont = style.match(/font-family:\s*['"]?([^;'"]+)['"]?/i)?.[1]?.trim();
+                
+                if (currentFont && currentFont.toLowerCase() !== targetFont.toLowerCase()) {
+                  const newStyle = style.replace(/font-family:\s*['"]?[^;'"]+['"]?/gi, `font-family: ${targetFont}`);
+                  el.setAttribute('style', newStyle);
+                }
+              });
+              
+              lastContentRef.current = editorElement.innerHTML;
+            }
           }
         }
         
@@ -771,42 +775,14 @@ const RichTextEditor = React.memo((props) => {
   // Handle double-click to re-create selection using SunEditor's API
   // This makes double-click selection behave like manual drag selection
   const handleDoubleClick = useCallback((event) => {
-    const editor = editorRef.current?.editor;
-    if (!editor) return;
-
-    // Use setTimeout to capture selection after browser finishes double-click selection
-    setTimeout(() => {
-      const selection = window.getSelection();
-      if (!selection || selection.rangeCount === 0) return;
-
-      const range = selection.getRangeAt(0);
-      const selectedText = selection.toString();
-      
-      // Skip if no text selected or selection is collapsed
-      if (!selectedText || range.collapsed) return;
-      
-      console.log('🖱️ Double-click detected');
-      console.log('  Selected text:', `"${selectedText}"`);
-      console.log('  Start container:', range.startContainer.nodeName, range.startContainer.textContent?.substring(0, 50));
-      console.log('  Start offset:', range.startOffset);
-      console.log('  End container:', range.endContainer.nodeName, range.endContainer.textContent?.substring(0, 50));
-      console.log('  End offset:', range.endOffset);
-      
-      // Check SunEditor's range
-      if (editor.core?.getRange) {
-        const seRange = editor.core.getRange();
-        console.log('  SunEditor range:', seRange.toString());
-        console.log('  SE Start:', seRange.startContainer.nodeName, seRange.startOffset);
-        console.log('  SE End:', seRange.endContainer.nodeName, seRange.endOffset);
-      }
-    }, 10);
+    // Double-click handler - currently just for potential future use
   }, []);
 
   // Track if last selection was from keyboard (Ctrl+A)
   const isKeyboardSelectionRef = useRef(false);
   const pendingFontChangeRef = useRef(null);
   
-  // Debug: Log selection when toolbar button is clicked
+  // Fix selection and handle Ctrl+A
   useEffect(() => {
     // Fix selection when endContainer is in next block element with offset 0
     // This happens when double-click + drag causes selection to "leak" to next block
@@ -814,7 +790,6 @@ const RichTextEditor = React.memo((props) => {
     const fixSelectionIfNeeded = () => {
       // Don't fix if selection was made via keyboard (Ctrl+A)
       if (isKeyboardSelectionRef.current) {
-        console.log('📌 Keyboard selection (Ctrl+A) - not fixing');
         return false;
       }
       
@@ -838,8 +813,6 @@ const RichTextEditor = React.memo((props) => {
       // 3. endContainer is an element (not text node) - this indicates boundary leak
       if (startBlock && endBlock && startBlock !== endBlock && 
           range.endOffset === 0 && range.endContainer.nodeType === Node.ELEMENT_NODE) {
-        console.log('🔧 Fixing selection - end leaked to next block');
-        
         // Find the last text node in startBlock
         const walker = document.createTreeWalker(startBlock, NodeFilter.SHOW_TEXT, null, false);
         let lastTextNode = null;
@@ -862,7 +835,6 @@ const RichTextEditor = React.memo((props) => {
             editor.core.setRange(newRange);
           }
           
-          console.log('✅ Selection fixed - now ends at:', lastTextNode.textContent?.substring(0, 50));
           return true;
         }
       }
@@ -873,11 +845,10 @@ const RichTextEditor = React.memo((props) => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
         isKeyboardSelectionRef.current = true;
-        console.log('⌨️ Ctrl+A detected - marking as keyboard selection');
       }
     };
     
-    // Log selection after mouse drag or double-click completes
+    // Handle mouse selection
     const handleMouseUp = (e) => {
       const editorContent = e.target.closest('.se-wrapper-inner, .sun-editor-editable');
       if (!editorContent) return;
@@ -887,21 +858,11 @@ const RichTextEditor = React.memo((props) => {
       
       // Small delay to let selection finalize
       setTimeout(() => {
-        // Try to fix selection first
-        const wasFixed = fixSelectionIfNeeded();
-        
-        const selection = window.getSelection();
-        if (!selection || selection.rangeCount === 0 || selection.isCollapsed) return;
-        
-        const range = selection.getRangeAt(0);
-        
-        console.log(`📍 SELECTION COMPLETE ${wasFixed ? '(FIXED)' : ''}:`);
-        console.log('  Selected text:', `"${selection.toString().substring(0, 80)}..."`);
-        console.log('  endContainer:', range.endContainer.nodeName, 'endOffset:', range.endOffset);
+        fixSelectionIfNeeded();
       }, 10);
     };
     
-    // Detect font selection from dropdown
+    // Handle toolbar click
     const handleToolbarClick = (e) => {
       const sunEditor = e.target.closest('.sun-editor');
       const editorContent = e.target.closest('.se-wrapper-inner, .sun-editor-editable');
@@ -909,46 +870,16 @@ const RichTextEditor = React.memo((props) => {
       if (sunEditor && !editorContent) {
         // Fix selection before toolbar processes it (for non-Ctrl+A selections)
         fixSelectionIfNeeded();
-        
-        // Check if clicking on font list item
-        const fontItem = e.target.closest('li[data-value]');
-        const fontList = e.target.closest('.se-list-inner');
-        console.log('🔍 Toolbar click target:', e.target.tagName, e.target.className);
-        console.log('🔍 Font item:', fontItem, 'Font list:', fontList);
-        console.log('🔍 isKeyboardSelection:', isKeyboardSelectionRef.current);
-        
-        if (fontItem && isKeyboardSelectionRef.current) {
-          const fontName = fontItem.getAttribute('data-value');
-          if (fontName) {
-            pendingFontChangeRef.current = fontName;
-            console.log('🎨 Font selected with Ctrl+A:', fontName);
-          }
-        }
       }
     };
     
-    // Also listen for click to catch font selection (happens after mousedown)
-    const handleToolbarItemClick = (e) => {
-      const fontItem = e.target.closest('li[data-value]');
-      if (fontItem && isKeyboardSelectionRef.current) {
-        const fontName = fontItem.getAttribute('data-value');
-        if (fontName) {
-          pendingFontChangeRef.current = fontName;
-          console.log('🎨 Font item clicked with Ctrl+A:', fontName);
-        }
-      }
-    };
-    
-    console.log('✅ Selection listeners attached');
     document.addEventListener('keydown', handleKeyDown, true);
     document.addEventListener('mouseup', handleMouseUp, true);
     document.addEventListener('mousedown', handleToolbarClick, true);
-    document.addEventListener('click', handleToolbarItemClick, true);
     return () => {
       document.removeEventListener('keydown', handleKeyDown, true);
       document.removeEventListener('mouseup', handleMouseUp, true);
       document.removeEventListener('mousedown', handleToolbarClick, true);
-      document.removeEventListener('click', handleToolbarItemClick, true);
     };
   }, []);
 
