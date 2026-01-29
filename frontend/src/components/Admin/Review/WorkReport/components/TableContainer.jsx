@@ -19,7 +19,7 @@ const TableContainer = ({
 }) => {
 
     return (
-        <Box className='table-container'>
+        <Box className='table-container a'>
             {children}
             
             {summary && headers && (

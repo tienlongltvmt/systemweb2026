@@ -612,6 +612,7 @@ const PersonalPerformanceReport = ({
         }))
     }));
 
+
     const hasWorkForKpi = (kpiId) => {
         if (!reportWorkData) return false;
         return Object.values(reportWorkData).some(section => 
@@ -639,7 +640,8 @@ const PersonalPerformanceReport = ({
                                     deadline: task.deadline,
                                     progress: task.progress,
                                     request_name: task.name,
-                                    requestId: task.requestId || task.id
+                                    requestId: task.requestId || task.id,
+                                    task_og: task
                                 });
                             }
                         });
@@ -670,7 +672,6 @@ const PersonalPerformanceReport = ({
                     </Box>
                 </>
             )}
-
             <CustomizedGroupTable
                     columns={columns}
                     dataSource={tableData}
