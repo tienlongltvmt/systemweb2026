@@ -13,7 +13,7 @@ class ResConfigSettings(models.TransientModel):
     firebase_server_key = fields.Char(string='Firebase Server Key', config_parameter='sz2_synchronize_sap.budget_sap_url', default=FirebaseConstant.FIREBASE_SERVER_KEY)
     email_from_for_notification = fields.Char(string='Email from for SystemZ notification mail',
                                               config_parameter='systemz_mail.email_from_for_notification',
-                                              default='"SystemZ Team" <noreply@systemzlabs.tech>')
+                                              default='"MyEWG" <noreply@myewg-api.eurowindow-holding.com>')
     scf_po_code = fields.Char("Mã chủ đề")
 
     @api.model
