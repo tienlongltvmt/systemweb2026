@@ -1,5 +1,6 @@
-from odoo import models, fields
+from odoo import models, fields, _
 from odoo.tools.safe_eval import safe_eval
+import base64
 
 cms_root_request = {
     'filters': 'not request.wkf_request and request.type == "cms" and not request.parent_id',
