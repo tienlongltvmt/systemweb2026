@@ -35,6 +35,7 @@ import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
 import { toastFail } from '@commons/utils';
+import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';
@@ -302,9 +303,12 @@ export default function TargetList() {
 
     const submissionCode = (e, row) => {
         e.stopPropagation();
-        if (row?.request_id?.id) {
-            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${row.request_id.id}`, '_blank');
-        }
+        const parentId = row?.request_id?.id;
+        if (parentId == null) return;
+        const children = row?.children ?? row?.request_id?.children ?? [];
+        const idUserLogin = userInfo?.id ?? userInfo?.uid;
+        const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
+        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${targetId}`, '_blank');
     };
 
     const handleCloseConfirm2 = () => {

@@ -837,8 +837,10 @@ class RequestType(models.Model):
     def show_all_group_by_parent(
             self, keyword, service_keyword, from_active, to_active, service_ids, active, page, limit, type_menu):
         request_type_obj = self.env['request.type']
-
-        domain = self.prepare_domain_request_type(domain=[], keyword=keyword, service_keyword=service_keyword,
+        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+        type_ids = kpi_mcr_rule_ids.type_id if kpi_mcr_rule_ids else None
+        check_domain = [('id', 'not in', type_ids.ids)] if type_ids else []
+        domain = self.prepare_domain_request_type(domain=check_domain, keyword=keyword, service_keyword=service_keyword,
                                                   from_active=from_active, to_active=to_active, service_ids=service_ids,
                                                   active=active)
         # This block code below is old logic from 3s, and copied by dev without any specific requirement for it

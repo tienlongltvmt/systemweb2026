@@ -54,6 +54,8 @@ export default function Footer({
     const [openUpgradeVersionModal, setOpenUpgradeVersionModal] = React.useState(false);
     const [openDeleteVersionModal, setOpenDeleteVersionModal] = React.useState(false);
     const [newerKpiAssignId, setNewerKpiAssignId] = React.useState(null);
+    // Id bản ghi vừa tạo (create thành công nhưng confirm lỗi) — dùng để retry chỉ gọi confirm, không gọi lại create
+    const [pendingConfirmId, setPendingConfirmId] = React.useState(null);
 
     const isViewMode = !!id && !isEditMode;
     
@@ -62,6 +64,7 @@ export default function Footer({
     const isReadOnlyState = recordState === 'active' || recordState === 'cancel' || recordState === 'inactive';
 
     const handleCancel = () => {
+        setPendingConfirmId(null);
         if (history) {
             history.push(PATH_ROUTE.employeeAssignConfig);
         }
@@ -596,6 +599,22 @@ export default function Footer({
 
         // Nếu không có id (mode tạo mới hoặc nâng version), lưu nháp trước, sau đó confirm
         if (!id) {
+            // Đã có id từ lần tạo trước (create thành công nhưng confirm lỗi) → chỉ gọi confirm, không gọi lại create
+            if (pendingConfirmId) {
+                const confirmParams = {
+                    login: userInfo?.login,
+                    id: Number(pendingConfirmId),
+                };
+                const confirmCallback = () => {
+                    setPendingConfirmId(null);
+                    if (history) {
+                        history.push(PATH_ROUTE.employeeAssignConfig);
+                    }
+                };
+                dispatch(confirmEmployeeAssignAction(confirmParams, confirmCallback));
+                return;
+            }
+
             // Collect data từ form
             if (!tableRef?.current?.collectFormData) {
                 return;
@@ -718,14 +737,16 @@ export default function Footer({
             // Call API create với callback để sau khi tạo thành công, gọi API confirm
             const createCallback = (recordId) => {
                 if (recordId) {
-                    // Sau khi lưu nháp thành công, gọi API confirm
+                    // Lưu id để nếu confirm lỗi, lần bấm "Xác nhận" sau chỉ gọi confirm (không gọi lại create)
+                    setPendingConfirmId(recordId);
+
                     const confirmParams = {
                         login: userInfo?.login,
                         id: Number(recordId),
                     };
 
                     const confirmCallback = () => {
-                        // Sau khi xác nhận thành công, redirect về danh sách
+                        setPendingConfirmId(null);
                         if (history) {
                             history.push(PATH_ROUTE.employeeAssignConfig);
                         }

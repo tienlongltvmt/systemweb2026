@@ -50,6 +50,7 @@ export default function Mainleft(props) {
         removedFromMainleft = new Set(), // Set IDs đã bị kéo về ListWork
         onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
         objectivesWithoutWorkIds = [], // Danh sách IDs mục tiêu chưa gắn công việc (để highlight)
+        onMonthItemClick, // Callback khi click vào level 2 (monthItem) - truyền obj_month_items data
     } = props;
     
     // Ở CREATE mode (không có id), cho phép kéo tất cả items
@@ -64,6 +65,7 @@ export default function Mainleft(props) {
     const [jobSelected, setJobSelected] = useState('');
     const [openDeletePlanModal, setOpenDeletePlanModal] = useToggle();
     const [isAllExpanded, setIsAllExpanded] = useState(false); // Track trạng thái expand all
+    const [mainLeftWidth, setMainLeftWidth] = useState(null); // Width bảng trái để giới hạn text + ellipsis
     const mainLeftRef = useRef(null);
     const hasInitialized = useRef(false); // Track xem đã init lần đầu chưa
     const treeDataFromRedux = useSelector((state) => state?.planList?.treeData); // Data từ API (Redux)
@@ -242,6 +244,21 @@ export default function Mainleft(props) {
             .filter(category => category !== null);
     }, [mergedTreeData, searchText]);
 
+    // Đo width bảng trái để giới hạn text và hiển thị ellipsis khi quá width
+    useEffect(() => {
+        const el = mainLeftRef.current;
+        if (!el) return;
+        const ro = new ResizeObserver((entries) => {
+            for (const entry of entries) {
+                const w = entry.contentRect?.width;
+                if (typeof w === 'number') setMainLeftWidth(w);
+            }
+        });
+        ro.observe(el);
+        setMainLeftWidth(el.getBoundingClientRect().width);
+        return () => ro.disconnect();
+    }, []);
+
     // Expose mergedTreeData lên parent để dùng cho GanttPreview
     useEffect(() => {
         if (onMergedTreeDataChange && typeof onMergedTreeDataChange === 'function') {
@@ -287,6 +304,12 @@ export default function Mainleft(props) {
     const toggleMonthItem = (child) => {
         const id = child?.id;
         setSelectedMonthItemId(child?.id);
+        
+        // Gọi callback để lưu thông tin obj_month_items khi click vào row level 2
+        if (typeof onMonthItemClick === 'function') {
+            onMonthItemClick(child);
+        }
+        
         setExpandedMonthItems((prev) => {
             const isCurrentlyOpen = prev.includes(id);
             const next = isCurrentlyOpen ? prev.filter((itemId) => itemId !== id) : [...prev, id];
@@ -607,7 +630,8 @@ export default function Mainleft(props) {
                     className='grand-child-item flex-title'
                     style={{ 
                         paddingLeft: level > 0 ? `${level * 24}px` : '0',
-                        cursor: isDisabled ? 'not-allowed' : 'default'
+                        cursor: isDisabled ? 'not-allowed' : 'default',
+                        overflow: 'hidden'
                     }}
                     title={tooltipText}
                     draggable={!isDisabled}
@@ -663,7 +687,8 @@ export default function Mainleft(props) {
                             display: 'flex',
                             gap: '8px',
                             alignItems: 'center',
-                            flex: '1'
+                            flex: '1',
+                            minWidth: 0
                         }}
                     >
                         {/* Icon kéo thả cho draft items - Ẩn nếu disabled */}
@@ -784,8 +809,12 @@ export default function Mainleft(props) {
                                         alignItems: 'center',
                                         gap: '4px',
                                         flex: 1,
+                                        minWidth: 0,
                                         cursor: isDisabled ? 'not-allowed' : 'pointer',
-                                        overflow: 'hidden'
+                                        overflow: 'hidden',
+                                        maxWidth: mainLeftWidth != null
+                                            ? Math.max(0, mainLeftWidth - (level * 24) - 80)
+                                            : undefined
                                     }}
                                 >
                                     <Typography 
@@ -796,11 +825,12 @@ export default function Mainleft(props) {
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
                                             whiteSpace: 'nowrap',
-                                            maxWidth: '100%'
+                                            maxWidth: '100%',
+                                            minWidth: 0
                                         }}
                                         title={needsTruncate ? tooltipText : ''}
                                     >
-                                        {needsTruncate ? `${displayText.substring(0, 50)}...` : displayText}
+                                        {displayText}
                                     </Typography>
                                 </Box>
                             );

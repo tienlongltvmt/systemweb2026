@@ -30,6 +30,7 @@ import {
 } from "@services/actions/kpiList";
 import { deleteAssignApi } from "@services/apis/kpiListApi";
 import { columns } from "./Column";
+import getDetailRequestIdFromChildren from "@helpers/getDetailRequestIdFromChildren";
 
 import "./index.scss";
 import { UNIT_TYPE } from "../constant";
@@ -294,9 +295,16 @@ export default function KpiList() {
 
 
     const handleClickLink = useCallback((event) => {
-        if(!event?.request_id?.id) return;
-        window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${event.request_id.id}`, '_blank');
-    }, []);
+        const parentId = event?.request_id?.id;
+        if (parentId == null) return;
+        const children = event?.children ?? event?.request_id?.children ?? [];
+        const idUserLogin = userInfo?.id ?? userInfo?.uid;
+        const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
+        window.open(
+            `${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${targetId}`,
+            '_blank'
+        );
+    }, [userInfo?.id, userInfo?.uid]);
 
 
     // ===================== DELETE KPI =====================

@@ -167,20 +167,45 @@ class KPIAssignMonthMain(models.Model):
             else:
                 child_department_assign_summary = {'has_assign': [], 'no_assign': []}
                 case_type = 'can_upgrade'
+                objectives_data = []
+                kpi_plan_id = 0
+                objective_month_main_id = 0
                 if exist_record.department_id.child_ids:
+                    has_child_department = True
                     active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id = self.get_lastest_child_assigns(exist_record.department_id.child_ids, monthly_period_id)
                     if active_assign_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
+                else:
+                    has_child_department = False
+                    # Nếu Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Kế hoạch hiệu lực mới nhất
+                    if exist_record.kpi_plan_id.state == 'inactive':
+                        lastest_department_plan = self.env['kpi.plan.month.main'].search(
+                                            [('state', '=', 'active'),
+                                             ('monthly_period_id', '=', monthly_period_id),
+                                             ('department_id', '=', department_id)], limit=1)
+                        if lastest_department_plan:
+                            kpi_plan_id = lastest_department_plan.id
+                            objective_month_main_id = lastest_department_plan.kpi_objective_month_main_id.id
+                            objectives_data = self.group_by_assign_items(
+                                items=self.env['kpi.assign.month.item'],
+                                objective_year_items=lastest_department_plan.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id'),
+                                monthly_period_id=monthly_period_id,
+                                objective_month_items=lastest_department_plan.kpi_objective_month_main_id.mapped('item_ids').ids
+                            )
                 data = {
                     'case': 2,
                     'case_type': case_type,
+                    'has_child_department': has_child_department,
+                    'objectives_data': objectives_data,
+                    'kpi_plan_id': kpi_plan_id,
+                    'objective_month_main_id': objective_month_main_id,
                     'child_department_assign_summary': child_department_assign_summary,
                     'current_version_data': exist_record.get_detail()
                 }
         return data
 
     # Tạo bảng giao
-    def create_assign(self, data, submit=False):
+    def create_assign(self, data, submit=False, upgrade=False):
         monthly_period_id = data.get('monthly_period_id', False)
         monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
         if not monthly_period:
@@ -189,8 +214,10 @@ class KPIAssignMonthMain(models.Model):
             self.validate_editable(monthly_period)
         department_id = data.get('department_id', False)
         action_case = self.check_create(department_id, monthly_period_id)
-        if action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create':
+        if not upgrade and (action_case.get('case', 0) != 3 or action_case.get('case_type', '') != 'create'):
             raise ValidationError('Không thể tạo mới Bảng giao!')
+        if upgrade and (action_case.get('case', 0) != 2 or action_case.get('case_type', '') != 'can_upgrade'):
+            raise ValidationError('Không thể nâng cấp phiên bản Bảng giao!')
         assign_val = {
             'code': data.get('code', False),
             'name': data.get('name', False),
@@ -735,6 +762,30 @@ class KPIAssignMonthMain(models.Model):
         }
 
     def get_assign_data(self):
+        request_id = {
+            'id': 0,
+            'name': '',
+            'name_request': '',
+            'children': []
+        }
+        if self.request_ids:
+            request_id = {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
+                'children': []
+            }
+            for child in self.request_ids[0].child_ids:
+                request_id['children'].append({
+                    'id': child.id,
+                    'name': child.name or '',
+                    'name_request': child.name_request or '',
+                    'user_id': {
+                        'id': child.user_id.id or 0,
+                        'name': child.user_id.name or '',
+                    },
+                    'state': child.get_style_by_status()
+                })
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -755,11 +806,7 @@ class KPIAssignMonthMain(models.Model):
                 'email': self.create_uid.login or '',
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-                'name_request': self.request_ids[0].name_request if self.request_ids else '',
-            },
+            'request_id': request_id,
             'department_id': {
                 'id': self.department_id.id or 0,
                 'name': self.department_id.name or '',
