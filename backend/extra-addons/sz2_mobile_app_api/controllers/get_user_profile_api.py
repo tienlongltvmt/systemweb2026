@@ -49,6 +49,11 @@ class GetUserProfile(http.Controller):
                 'department_name': user.current_department_id.name or '',
                 'department_code': user.current_department_id.code or '',
                 'manager': user.employee_id.parent_id.name or '',
+                'parent_current_department': {
+                    'id': user.current_department_id.parent_id.id or 0,
+                    'name': user.current_department_id.parent_id.name or '',
+                    'code': user.current_department_id.parent_id.code or '',
+                },
                 'avatar_url': user.get_avatar_url(),
                 # 'service_id': user.current_department_id.service_ids[0].id if user.current_department_id.service_ids else '',
                 # 'service_name': user.current_department_id.service_ids[0].name if user.current_department_id.service_ids else '',
