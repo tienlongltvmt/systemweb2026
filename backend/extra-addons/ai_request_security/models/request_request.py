@@ -31,8 +31,7 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'False',  # Ẩn button này ở trạng thái Lưu nháp
-                    'request._is_create_uid()'
+                    'request._is_create_uid() or any([child.user_id.id == self.env.user.id and child.status == "started" and child.active_to_noti for child in request.child_ids])'
                 ]
             },
             'download_report': {
@@ -58,7 +57,7 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()',
                     'request.check_cancellable()',
-                    'not any([child.status not in ["started", "doing", "flag_reject", "rejected"] for child in request.child_ids])'
+                    'not any([child.status not in ["started", "doing"] for child in request.child_ids])'
                 ]
             },
             'add_request': {
@@ -168,10 +167,11 @@ workflow_request = {
                     '(self.env.user.id == request.user_id.id and request.active_to_noti) or '
                     'request._is_manager() or '
                     '(request.parent_id and request.parent_id._is_create_uid()) or '
-                    '(request.public and self.env.user.current_department_id.id == request.assign_department.id)'
+                    '(request.public and self.env.user.current_department_id.id == request.assign_department.id) or '
+                    '(request._is_last_approval_request_in_workflow_request() and request.status == "started")'
                     ')',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and self.env.user.id != request.user_id.id)',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and request.create_uid.id != request.user_id.id)',
                 ]
             },
             'add_request': {
@@ -367,7 +367,7 @@ workflow_request = {
                 'required': [
                     '(self.env.user.id == request.user_id.id or request._is_manager() or (request.create_uid.id == request.user_id.id and request._is_create_uid())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms")',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms") or (request.create_uid.id == request.user_id.id)',
                 ]
             },
             'adjust_sla': {
