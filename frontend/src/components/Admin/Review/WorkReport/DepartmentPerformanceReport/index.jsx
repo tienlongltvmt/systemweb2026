@@ -174,15 +174,8 @@ const DepartmentPerformanceReport = ({
         }
 
         // Tính tổng định mức
-        let totalAssignedQuota = 0;
-        let totalActualQuota = 0;
-
-        groups.forEach(group => {
-            group.items.forEach(item => {
-                totalAssignedQuota += item.weight || 0;
-                totalActualQuota += item.completionRate || 0;
-            });
-        });
+        let totalAssignedQuota = reportData?.detailData?.assigned_standard_percentage;
+        let totalActualQuota = reportData?.detailData?.actual_efficiency_percentage;
 
         // Lấy thông tin nhân viên từ reportData
         let departmentName = `${reportData?.formData?.department_name || ''}`;
@@ -690,10 +683,10 @@ const DepartmentPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: '16px', marginBottom: generateClamp(4) }}>
-                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
+                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
                     </Typography>
                     <Typography style={{ fontSize: '16px' }}>
-                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
+                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
                     </Typography>
                 </Box>
 
@@ -822,10 +815,10 @@ const DepartmentPerformanceReport = ({
                 }}>
                     <Box>
                         <Typography style={{ fontSize: 16, marginBottom: 4 }}>
-                            Tổng định mức giao: <span style={{ color: '#005FAF', fontWeight: 600, fontSize: 18 }}>{data.totalAssignedQuota}%</span>
+                            Tỷ lệ % định mức giao: <span style={{ color: '#005FAF', fontWeight: 600, fontSize: 18 }}>{data.totalAssignedQuota}%</span>
                         </Typography>
                         <Typography style={{ fontSize: 16 }}>
-                            Tổng định mức thực tế: <span style={{ color: '#151515', fontWeight: 500, fontSize: 18 }}>{data.totalActualQuota}%</span>
+                            Tỷ lệ hiệu suất thực tế: <span style={{ color: '#151515', fontWeight: 500, fontSize: 18 }}>{data.totalActualQuota}%</span>
                         </Typography>
                     </Box>
                     <Box style={{ display: 'flex', gap: 18 }}>
