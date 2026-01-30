@@ -74,6 +74,7 @@ class KPIMasterDataCategory(models.Model):
                 'id': category.id or 0,
                 'name': category.name or '',
                 'code': category.code or '',
+                'category_type': category.category_type or '',
                 'valid_from': category.valid_from or '',
                 'valid_to': category.valid_to or '',
                 'active': category.active,
