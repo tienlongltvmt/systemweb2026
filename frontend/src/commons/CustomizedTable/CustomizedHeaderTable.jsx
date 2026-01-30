@@ -58,14 +58,28 @@ const CustomizedHeaderTable = (props) => {
     useEffect(() => {
         if (dataSource && dataSource?.length > 0) {
             handleGetAllListData(dataSource);
+        } else {
+            setDataSourceAll([]);
         }
     }, [dataSource]);
-    //  tổng các row đã chọn
-    const numSelected = useMemo(() => {
-        return selected.length;
-    }, [selected]);
 
-    //  các  tổng row có thể chọn trong table bao gồm cả cha và con
+    // Lấy tất cả IDs của page hiện tại
+    const currentPageIds = useMemo(() => {
+        return dataSourceAll.map((item) => item.id);
+    }, [dataSourceAll]);
+
+    // Kiểm tra xem TẤT CẢ items của page hiện tại có được chọn không
+    const allCurrentPageIdsSelected = useMemo(() => {
+        if (currentPageIds.length === 0) return false;
+        return currentPageIds.every((id) => selected.includes(id));
+    }, [selected, currentPageIds]);
+
+    // Số items của page hiện tại đã được chọn
+    const numSelectedInCurrentPage = useMemo(() => {
+        return currentPageIds.filter((id) => selected.includes(id)).length;
+    }, [selected, currentPageIds]);
+
+    // Tổng số items có thể chọn trong page hiện tại
     const numRows = useMemo(() => {
         return dataSourceAll.length;
     }, [dataSourceAll]);
@@ -120,13 +134,22 @@ const CustomizedHeaderTable = (props) => {
 
     const handleSelectAllClick = (event) => {
         if (event.target.checked) {
-            const newSelecteds = dataSourceAll.map((n) => n.id);
+            // Thêm tất cả IDs của page hiện tại vào selected (giữ lại các IDs đã chọn từ page khác)
+            const newSelecteds = [...new Set([...selected, ...currentPageIds])];
             setSelected(newSelecteds);
             return;
         }
-        setSelected([]);
+        // Bỏ chọn tất cả IDs của page hiện tại (giữ lại các IDs đã chọn từ page khác)
+        const newSelecteds = selected.filter((id) => !currentPageIds.includes(id));
+        setSelected(newSelecteds);
     };
     const isHasChildren = dataSource.some((item) => item?.children?.length > 0);
+
+    // Checkbox checked khi TẤT CẢ items của page hiện tại đều được chọn
+    const isAllCurrentPageSelected = allCurrentPageIdsSelected;
+    // Checkbox indeterminate khi có một số items của page hiện tại được chọn nhưng không phải tất cả
+    const isIndeterminate = numSelectedInCurrentPage > 0 && !allCurrentPageIdsSelected;
+
     return (
         <TableHead className={clsx(classes.TableHead, 'tableHead')}>
             {customToolBar && customToolBar}
@@ -137,8 +160,8 @@ const CustomizedHeaderTable = (props) => {
                         align={checkboxHeaderAlign}
                         style={{ ...checkboxHeaderStyle }}>
                         <Checkbox
-                            indeterminate={numSelected > 0 && numSelected < numRows}
-                            checked={numRows > 0 && numSelected === numRows}
+                            indeterminate={isIndeterminate}
+                            checked={isAllCurrentPageSelected}
                             onChange={handleSelectAllClick}
                             inputProps={{
                                 'aria-label': 'select all desserts',
