@@ -1,6 +1,5 @@
-from odoo import models, fields, _
+from odoo import models, fields
 from odoo.tools.safe_eval import safe_eval
-import base64
 
 cms_root_request = {
     'filters': 'not request.wkf_request and request.type == "cms" and not request.parent_id',
@@ -35,8 +34,10 @@ cms_root_request = {
                     'any(['
                     '    (child.user_id.id == self.env.user.id or '
                     '     any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids])) and '
-                    '    child.status == "started" and '
-                    '    child.active_to_noti '
+                    '    ('
+                    '        (child.status == "started" and child.active_to_noti) or '
+                    '        child.status == "closed"'
+                    '    ) '
                     '    for child in request.child_ids'
                     '])'
                 ]
@@ -109,8 +110,11 @@ cms_root_request = {
                 'label': 'Thêm công việc',
                 'required': [
                     'request._is_create_uid() or '
-                    'any([child.user_id.id == self.env.user.id for child in request.child_ids]) or '
-                    'any([descendant.user_id.id == self.env.user.id for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
+                    'any(['
+                    '    child.user_id.id == self.env.user.id or '
+                    '    any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids]) '
+                    '    for child in request.child_ids'
+                    '])'
                 ]
             },
             'department_reviews': {
