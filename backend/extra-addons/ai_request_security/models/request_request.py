@@ -35,10 +35,7 @@ cms_root_request = {
                     'any(['
                     '    (child.user_id.id == self.env.user.id or '
                     '     any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids])) and '
-                    '    ('
-                    '        (child.status == "started" and child.active_to_noti) or '
-                    '        child.status == "closed"'
-                    '    ) '
+                    '    not (child.status == "started" and not child.active_to_noti) '
                     '    for child in request.child_ids'
                     '])'
                 ]
@@ -112,8 +109,9 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid() or '
                     'any(['
-                    '    child.user_id.id == self.env.user.id or '
-                    '    any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids]) '
+                    '    (child.user_id.id == self.env.user.id or '
+                    '     any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids])) and '
+                    '    not (child.status == "started" and not child.active_to_noti) '
                     '    for child in request.child_ids'
                     '])'
                 ]
