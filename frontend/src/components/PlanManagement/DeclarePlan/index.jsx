@@ -169,6 +169,9 @@ export default function DeclarePlan() {
     const [openWarningDialog, setOpenWarningDialog] = useState(false);
     const [objectivesWithoutWorkList, setObjectivesWithoutWorkList] = useState([]);
     
+    // State lưu thông tin obj_month_items khi click vào level 2 (monthItem)
+    const [selectedObjMonthItems, setSelectedObjMonthItems] = useState(null);
+    
     // Tự động cập nhật highlight khi draftRequests hoặc treeData thay đổi
     // (chỉ khi đã có highlight từ lần click "Trình hiệu lực" trước đó)
     useEffect(() => {
@@ -407,6 +410,8 @@ export default function DeclarePlan() {
                             id: monthItem.id,
                             name: `${monthItem.code}. ${monthItem.name}`,
                             code: monthItem.code,
+                            type_id: monthItem.type_id,
+                            service_id: monthItem.service_id,
                             requests: filteredRequests,
                         };
                     }),
@@ -574,6 +579,8 @@ export default function DeclarePlan() {
                         id: monthItem.id,
                         name: `${monthItem.code}. ${monthItem.name}`,
                         code: monthItem.code,
+                        type_id: monthItem.type_id,
+                        service_id: monthItem.service_id,
                         requests: filteredRequests,
                     };
                 }),
@@ -3979,6 +3986,7 @@ export default function DeclarePlan() {
                                 treeDataProp={mappedTreeData}
                                 removedFromMainleft={removedFromMainleft}
                                 onMergedTreeDataChange={setMergedTreeDataFromMainleft}
+                                onMonthItemClick={setSelectedObjMonthItems}
                             />
                         </Box>
 
@@ -4065,6 +4073,7 @@ export default function DeclarePlan() {
                                             returnedToPool={returnedToPool}
                                             selectedMonthItemId={selectedMonthItemId}
                                             hasManualDragAction={hasManualDragAction}
+                                            selectedObjMonthItems={selectedObjMonthItems}
                                         />
                                     </Box>
                                 )
