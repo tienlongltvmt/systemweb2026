@@ -32,8 +32,10 @@ cms_root_request = {
                 'label': 'Thêm công việc',
                 'required': [
                     'request._is_create_uid() or '
+                    '(request.active_to_noti and ('
                     'any([child.user_id.id == self.env.user.id and child.status == "started" and child.active_to_noti for child in request.child_ids]) or '
                     'any([descendant.user_id.id == self.env.user.id and descendant.status == "started" and descendant.active_to_noti for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
+                    '))'
                 ]
             },
             'download_report': {
@@ -103,7 +105,9 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    'request._is_create_uid() or '
+                    'any([child.user_id.id == self.env.user.id for child in request.child_ids]) or '
+                    'any([descendant.user_id.id == self.env.user.id for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
                 ]
             },
             'department_reviews': {
