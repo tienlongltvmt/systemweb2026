@@ -10,6 +10,8 @@ import TypographySystem from '@newCommon/Typography';
 import { COMPONENT_TYPE } from '../constant';
 import BoxStatus from '@helpers/BoxStatus';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import { getUserInfoAruze } from '@commons/storage';
+import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 
 export default function Header(props) {
     const history = useHistory();
@@ -22,6 +24,7 @@ export default function Header(props) {
         departmentName = '', // Tên đơn vị sử dụng để sinh mã phiên bản
         requestId = null, // ID của request (tờ trình)
         requestName = '', // Tên của request (mã tờ trình)
+        requestChildren = [], // Mảng công việc con (để chọn detail theo user đăng nhập)
         departmentCode = '', // Mã đơn vị
         yearly, // Kỳ năm
         yearlyCode,
@@ -148,26 +151,36 @@ export default function Header(props) {
                     <Box display="flex" alignItems="center" style={{ gap: '8px'}}>
                         {stateAssign && <BoxStatus status={stateAssign} />}
 
-                        {request && (
-                            <Box display="flex" alignItems="center" style={{ gap: '4px' }}>
-                                <TypographySystem variant="label" tag="p">
-                                    Mã tờ trình:
-                                </TypographySystem>
-
-                                <TypographySystem
-                                    variant="label"
-                                    tag="p"
-                                    style={{
-                                        color: '#005FAF',
-                                        fontWeight: 600,
-                                        cursor: 'pointer',
-                                    }}
-                                    onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank')}
-                                >
-                                    {request}
-                                </TypographySystem>
-                            </Box>
-                        )}
+                        {request && requestId != null && (() => {
+                            const userInfo = getUserInfoAruze();
+                            const idUserLogin = userInfo?.id ?? userInfo?.uid;
+                            const targetId = getDetailRequestIdFromChildren(
+                                requestChildren ?? [],
+                                requestId,
+                                idUserLogin
+                            );
+                            const basePath = PATH_ROUTE.detailRequestNew.slice(1);
+                            const detailUrl = `${process.env.REDIRECT_URL}${basePath}/${targetId}`;
+                            return (
+                                <Box display="flex" alignItems="center" style={{ gap: '4px' }}>
+                                    <TypographySystem variant="label" tag="p">
+                                        Mã tờ trình:
+                                    </TypographySystem>
+                                    <TypographySystem
+                                        variant="label"
+                                        tag="p"
+                                        style={{
+                                            color: '#005FAF',
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                        }}
+                                        onClick={() => window.open(detailUrl, '_blank')}
+                                    >
+                                        {request}
+                                    </TypographySystem>
+                                </Box>
+                            );
+                        })()}
                     </Box>
                 )}
             </Box>

@@ -10,6 +10,7 @@ import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
 import { exportExcelPlanAction, clonePlanAction } from '@services/actions/planList';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 import { COMPONENT_TYPE } from '../constant';
 import { useHistory } from 'react-router-dom';
 
@@ -128,13 +129,22 @@ export const columns = (
         minWidth: 180,
         isSortable: false,
         render: (row) => {
-            const requestId = row?.request_id?.id;
+            const parentId = row?.request_id?.id;
             const requestName = row?.request_id?.name || '';
+            const userInfo = getUserInfoAruze();
+            const children = row?.children ?? row?.request_id?.children ?? [];
+            const idUserLogin = userInfo?.id ?? userInfo?.uid;
+            const targetId = parentId != null
+                ? getDetailRequestIdFromChildren(children, parentId, idUserLogin)
+                : null;
 
             const handleClick = (e) => {
-                e.stopPropagation(); // Ngăn chặn event bubble lên row click
-                if (requestId) {
-                    window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${requestId}`, '_blank');
+                e.stopPropagation();
+                if (targetId != null) {
+                    window.open(
+                        `${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${targetId}`,
+                        '_blank'
+                    );
                 }
             };
 
@@ -142,9 +152,9 @@ export const columns = (
                 <Box
                     style={{
                         color: '#005FAF',
-                        cursor: requestId ? 'pointer' : 'default'
+                        cursor: targetId != null ? 'pointer' : 'default'
                     }}
-                    onClick={requestId ? handleClick : undefined}
+                    onClick={targetId != null ? handleClick : undefined}
                 >
                     {requestName}
                 </Box>
