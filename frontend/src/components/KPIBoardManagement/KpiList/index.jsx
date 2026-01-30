@@ -92,6 +92,8 @@ export default function KpiList() {
     const [currentIdCase2, setCurrentIdCase2] = useState(null);
     const [codeCase2, setCodeCase2] = useState(null);
     const [nameCase2, setNameCase2] = useState(null);
+    const [apiDataCase2, setApiDataCase2] = useState(null);
+    const [dialogDataCase2, setDialogDataCase2] = useState(null);
 
     // Modal xác nhận xóa KPI
     const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
@@ -356,6 +358,14 @@ export default function KpiList() {
 
     // Xử lý khi người dùng chọn "nâng cấp" ở PopupConfirm2
     const onUpgrade = useCallback(async () => {
+        // Kiểm tra nếu objectives_data không rỗng => chuyển đến màn hình khai báo Bảng giao mới
+        const objectivesData = apiDataCase2?.objectives_data || [];
+        if (Array.isArray(objectivesData) && objectivesData.length > 0 && dialogDataCase2) {
+            setOpenConfirm2();
+            handleCase3Create(apiDataCase2, dialogDataCase2, true); // isUpgrade = true
+            return;
+        }
+
         setIsLoading(true);
         
         const increaseVersion = (str) => {
@@ -409,14 +419,14 @@ export default function KpiList() {
         } finally {
             setIsLoading(false);
         }
-    }, [currentIdCase2, versionCase2, codeCase2, nameCase2, userInfo.login, setOpenConfirm2, handleSearch, history])
+    }, [currentIdCase2, versionCase2, codeCase2, nameCase2, userInfo.login, setOpenConfirm2, handleSearch, history, apiDataCase2, dialogDataCase2])
 
     const handleCase1 = (apiData) => {
         setExistingDraftId(apiData?.record_id?.id || null);
         setOpenConfirm1();
     };
 
-    const handleCase2 = (apiData) => {
+    const handleCase2 = (apiData, dialogData) => {
         const currentData = apiData?.current_version_data || {};
         const departmentName = currentData?.department_id?.name;
         const currentId = currentData?.id;
@@ -431,6 +441,8 @@ export default function KpiList() {
         setVersionCase2(version);
         setCodeCase2(code);
         setNameCase2(name);
+        setApiDataCase2(apiData);
+        setDialogDataCase2(dialogData);
         setOpenConfirm2();
     };
 
@@ -451,7 +463,7 @@ export default function KpiList() {
         setOpenConfirm3();
     };
 
-    const handleCase3Create = (apiData, data) => {
+    const handleCase3Create = (apiData, data, isUpgrade = false) => {
         const {
             objectives_data = [],
             related_assign_ids = [],
@@ -493,7 +505,8 @@ export default function KpiList() {
                 planningPeriodData, // Thông tin kỳ kế hoạch
                 componentType: COMPONENT_TYPE.CREATE,
                 kpi_plan_id,
-                monthlyPeriodDescription
+                monthlyPeriodDescription,
+                isUpgrade, // Flag để biết đây là upgrade từ case 2
             },
         });
 
@@ -533,7 +546,14 @@ export default function KpiList() {
 
             // === CASE 2: Có thể nâng cấp ===
             if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
-                handleCase2(apiData);
+                // Nếu objectives_data không rỗng => chuyển thẳng đến màn hình khai báo Bảng giao mới
+                const objectivesData = apiData?.objectives_data || [];
+                if (Array.isArray(objectivesData) && objectivesData.length > 0) {
+                    handleCase3Create(apiData, data, true); // isUpgrade = true
+                    return;
+                }
+                // Nếu objectives_data rỗng => hiển thị popup xác nhận nâng cấp
+                handleCase2(apiData, data);
                 return;
             }
 
@@ -808,7 +828,34 @@ export default function KpiList() {
 
                 // === CASE 2: Có thể nâng cấp ===
                 if (apiData.case === 2 && apiData.case_type === 'can_upgrade') {
-                    handleCase2(apiData);
+                    const dataForCase2 = {
+                        unit: {
+                            id: department_id,
+                            value: department_id,
+                            label: department_name,
+                            data: { id: department_id, name: department_name, code: department_code }
+                        },
+                        term: {
+                            id: targetYearlyPeriod?.id,
+                            value: targetYearlyPeriod?.id,
+                            label: targetYearlyPeriod?.description,
+                            data: targetYearlyPeriod
+                        },
+                        planning_period: {
+                            id: targetMonthlyPeriod?.id,
+                            value: targetMonthlyPeriod?.id,
+                            label: targetMonthlyPeriod?.description,
+                            data: targetMonthlyPeriod
+                        }
+                    };
+                    // Nếu objectives_data không rỗng => chuyển thẳng đến màn hình khai báo Bảng giao mới
+                    const objectivesData = apiData?.objectives_data || [];
+                    if (Array.isArray(objectivesData) && objectivesData.length > 0) {
+                        handleCase3Create(apiData, dataForCase2, true); // isUpgrade = true
+                        return;
+                    }
+                    // Nếu objectives_data rỗng => hiển thị popup xác nhận nâng cấp
+                    handleCase2(apiData, dataForCase2);
                     return;
                 }
 
