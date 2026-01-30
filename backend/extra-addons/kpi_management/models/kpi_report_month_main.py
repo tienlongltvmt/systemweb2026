@@ -99,6 +99,7 @@ class KPIReportMonthMain(models.Model):
             'action_cancel',
             'update_lastest_kpi_assign_target',
             'get_lastest_kpi_assign_target',
+            'get_month_report',
         ])
         return published_model_action
 
@@ -131,6 +132,8 @@ class KPIReportMonthMain(models.Model):
             'update_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'get_lastest_kpi_assign_target': [
+                'kpi_management.res_permissions_kpi_report_setting'],
+            'get_month_report': [
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
@@ -1535,3 +1538,130 @@ class KPIReportMonthMain(models.Model):
             'version': assign_target.version or '',
             'state': assign_target.state or '',
         }
+
+    def get_month_report(self, monthly_period_id, department_id):
+        monthly_period = self.env['kpi.masterdata.monthly.period'].browse(monthly_period_id)
+        if not monthly_period.exists():
+            raise ValidationError(f'Không tìm thấy kỳ kế hoạch với ID {monthly_period_id}')
+        approve_reports = self.search([('department_id', '=', department_id),
+                                       ('state', '=', 'approve'),
+                                       ('report_type', '=', 'department'),
+                                       ('report_period_id.monthly_period_id', '=', monthly_period_id)])
+        if len(approve_reports) != len(monthly_period.report_period_ids):
+            raise ValidationError('Chưa có đủ báo cáo theo kỳ báo cáo!')
+        else:
+            approve_reports = approve_reports.sorted(key=lambda r: r.report_period_id.to_date)
+            kpi_personal_percent = 0
+            kpi_management_percent = 0
+            report_list = []
+            for report in approve_reports:
+                report_list.append({
+                    'id': report.id,
+                    'name': report.name or '',
+                    'code': report.code or '',
+                    'version': report.version or '',
+                    'report_period_id': report.report_period_id.get_detail(),
+                })
+            # Tab công việc (tổng hợp từ danh sách công việc của các báo cáo tuần, %tiến độ công việc lấy ở báo cáo cuối cùng
+            month_request_report = []
+            request_report_group_data = {}
+            request_items = approve_reports.request_item_ids
+            kpi_items = approve_reports.kpi_item_ids
+            objective_month_item_data = {}
+            for request_item in request_items:
+                if request_item.objective_month_item_id.id not in objective_month_item_data:
+                    objective_month_item_data[
+                        request_item.objective_month_item_id.id] = {
+                        'id': request_item.objective_month_item_id.id,
+                        'name': request_item.objective_month_item_id.month_objective_name or '',
+                        'code': request_item.objective_month_item_id.month_objective_code or '',
+                    }
+                if request_item.request_id.id in request_report_group_data:
+                    request_report_group_data[request_item.request_id.id]['data']['request_progress'] = request_item.request_progress
+                else:
+                    request_general_data = self._get_request_general_data(request_item.request_id)
+                    request_general_data['unplanned'] = request_item.unplanned
+                    request_general_data['request_progress'] = request_item.request_progress
+                    request_report_group_data[request_item.request_id.id] = {
+                        'data': request_general_data,
+                        'objective_month_item': objective_month_item_data[
+                            request_item.objective_month_item_id.id],
+                    }
+            for request_id in request_report_group_data:
+                month_request_report.append({
+                    'request_id': request_report_group_data[request_id]['data'],
+                    'objective_month_item_id': request_report_group_data[request_id]['objective_month_item'],
+                })
+            # Tab chỉ tiêu (tổng hợp từ danh sách chỉ tiêu của các báo cáo tuần, %tiến độ công việc lấy ở báo cáo cuối cùng
+            kpi_unit_data = {}
+            month_kpi_report = {}
+            kpi_report_group_data = {
+                'professional': {},
+                'management': {},
+                'personal': {},
+            }
+            for kpi_item in kpi_items:
+                if kpi_item.kpi_id.kpi_unit_id.id not in kpi_unit_data:
+                    kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id] = {
+                        'id': kpi_item.kpi_id.kpi_unit_id.id,
+                        'name': kpi_item.kpi_id.kpi_unit_id.name,
+                    }
+                if kpi_item.kpi_id.kpi_category_id.category_type == 'professional':
+                    if kpi_item.kpi_id.id not in kpi_report_group_data['professional']:
+                        kpi_item_data = {
+                            'id': kpi_item.kpi_id.id,
+                            'name': kpi_item.kpi_id.kpi_name or '',
+                            'code': kpi_item.kpi_id.kpi_code or '',
+                            'formula': kpi_item.kpi_id.formula or '',
+                            'kpi_type': kpi_item.kpi_id.kpi_type or '',
+                            'assign_ratio': kpi_item.assign_ratio,
+                            'target_amount': kpi_item.target_amount,
+                            'assign_amount': kpi_item.assign_amount,
+                            'system_amount': kpi_item.system_amount,
+                            'progress': kpi_item.request_progress,
+                            'completion_rate': kpi_item.completion_rate,
+                            'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
+                            'actual_amount': kpi_item.actual_amount,
+                            'note': kpi_item.note or '',
+                        }
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id] = kpi_item_data
+                    else:
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['progress'] = kpi_item.request_progress
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['system_amount'] = kpi_item.system_amount
+                        kpi_report_group_data['professional'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
+                elif kpi_item.kpi_id.kpi_category_id.category_type in ['employee', 'management']:
+                    if kpi_item.kpi_id.id in kpi_report_group_data['personal']:
+                        kpi_report_group_data['personal'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
+                        kpi_report_group_data['personal'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['personal'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
+                    elif kpi_item.kpi_id.id in kpi_report_group_data['management']:
+                        kpi_report_group_data['management'][kpi_item.kpi_id.id]['actual_amount'] = kpi_item.actual_amount
+                        kpi_report_group_data['management'][kpi_item.kpi_id.id]['completion_rate'] = kpi_item.completion_rate
+                        kpi_report_group_data['management'][kpi_item.kpi_id.id]['note'] = kpi_item.note or ''
+                    else:
+                        kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)
+                        kpi_data['actual_amount'] = kpi_item.actual_amount
+                        kpi_data['completion_rate'] = kpi_item.completion_rate
+                        kpi_data['note'] = kpi_item.note or ''
+                        if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
+                            kpi_report_group_data['personal'][kpi_item.kpi_id.id] = kpi_data
+                        else:
+                            kpi_report_group_data['management'][kpi_item.kpi_id.id] = kpi_data
+            for kpi_type in kpi_report_group_data:
+                month_kpi_report[kpi_type] = []
+                for kpi_id in kpi_report_group_data[kpi_type]:
+                    month_kpi_report[kpi_type].append(kpi_report_group_data[kpi_type][kpi_id])
+            if len(kpi_report_group_data['personal']) > 0:
+                kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
+            if len(kpi_report_group_data['management']) > 0:
+                kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+            return {
+                'report_list': report_list,
+                'requests_data': month_request_report,
+                'kpi_data': month_kpi_report,
+                'kpi_personal_percent': kpi_personal_percent,
+                'kpi_management_percent': kpi_management_percent,
+                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
+            }

@@ -12,6 +12,8 @@ class KPIMasterDataMonthlyPeriod(models.Model):
     yearly_period_id = fields.Many2one('kpi.masterdata.yearly.period',
                                        string='Kỳ năm', required=True)
     modify_deadline = fields.Date('Hạn chỉnh sửa')
+    report_period_ids = fields.One2many('kpi.masterdata.report.period',
+                                        'monthly_period_id')
 
     def _get_published_model_action(self):
         published_model_action = super(KPIMasterDataMonthlyPeriod,
