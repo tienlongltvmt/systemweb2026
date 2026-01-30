@@ -3589,7 +3589,7 @@ class RequestRequest(models.Model):
             attribute_ids = [attribute_ids]
         input_attr_set = set(attribute_ids)
 
-        # ✨ THÊM: Chuẩn hóa attribute_value_ids
+        #THÊM: Chuẩn hóa attribute_value_ids
         if not isinstance(attribute_value_ids, list):
             attribute_value_ids = [attribute_value_ids]
         input_attr_val_set = set(attribute_value_ids)
@@ -3618,8 +3618,8 @@ class RequestRequest(models.Model):
             if not input_attr_set.issubset(config_attr_set):
                 continue
 
-            # ✨ 4. Kiểm tra Attribute Values (Giá trị thuộc tính)
-            # Sử dụng attribute_value_ids trực tiếp (giống logic _get_workflow dòng 300)
+            #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
+            # Sử dụng attribute_value_ids trực tiếp
             config_attr_val_set = set(kind_line.attribute_value_ids.ids)
             if all([v in config_attr_val_set for v in input_attr_val_set]):
                 # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
