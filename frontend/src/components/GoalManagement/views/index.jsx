@@ -18,6 +18,7 @@ import { exportExcelApiTarget } from '@services/apis/targetListApi';
 import { toastSuccess, toastFail } from '@commons/utils';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 import { COMPONENT_TYPE } from '../constant';
 import FilterVersions from '../CreateTarget/FilterVersions/index.';
 
@@ -542,9 +543,13 @@ export default function ObjectiveDetailView() {
                                 </Typography>
                                 <Typography
                                     onClick={() => {
-                                        if (detailData?.request_id?.id) {
-                                            window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData.request_id.id}`, '_blank');
-                                        }
+                                        const parentId = detailData?.request_id?.id;
+                                        if (parentId == null) return;
+                                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                                        const idUserLogin = userInfo?.id ?? userInfo?.uid;
+                                        const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
+                                        const basePath = PATH_ROUTE.detailRequestNew.slice(1);
+                                        window.open(`${process.env.REDIRECT_URL}${basePath}/${targetId}`, '_blank');
                                     }}
                                     style={{
                                         fontFamily: 'Inter',
