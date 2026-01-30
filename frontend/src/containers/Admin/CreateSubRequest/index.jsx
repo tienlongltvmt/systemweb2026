@@ -443,8 +443,8 @@ function CreateSubRequest(props) {
             request_type: typeMenu,
             category_id: Number(categoryId),
             type_id: Number(typeId),
-            attribute_ids: _.isEmpty(dataClone.attributes) ? [] : dataClone.attributes.map(attr => attr?.attribute_id?.value),
-            attribute_value_ids: _.isEmpty(dataClone.attributes) ? [] : arrAttrValue,
+            attribute_ids: _.isEmpty(dataClone?.attributes) ? [] : dataClone?.attributes?.map(attr => attr?.attribute_id?.value),
+            attribute_value_ids: _.isEmpty(dataClone?.attributes) ? [] : arrAttrValue,
             unit_code_id: currentUnitCode
         });
         if (!partnerDepartment && event?.value) {
