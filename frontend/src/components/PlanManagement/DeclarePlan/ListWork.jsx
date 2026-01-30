@@ -47,7 +47,8 @@ export default function ListWork(props) {
         planTimeFromQuery, // Format: "MM/YYYY"
         returnedToPool = [], // Items được kéo từ Mainleft về
         selectedMonthItemId, // ID của mục tiêu cấp 2 đang được chọn
-        hasManualDragAction = false // Flag để track xem có hành động kéo thả THỦ CÔNG chưa
+        hasManualDragAction = false, // Flag để track xem có hành động kéo thả THỦ CÔNG chưa
+        selectedObjMonthItems = null // Thông tin obj_month_items của mục tiêu cấp 2 đang chọn (bao gồm type_id, service_id)
     } = props;
     const history = useHistory();
 
@@ -429,6 +430,26 @@ export default function ListWork(props) {
         }
         if (selectedMonthItemId) {
             searchParams.set('targetId', selectedMonthItemId);
+        }
+        
+        // Truyền type_id và service_id từ selectedObjMonthItems (nếu có)
+        if (selectedObjMonthItems?.type_id?.id) {
+            searchParams.set('typeId', selectedObjMonthItems.type_id.id);
+        }
+        if (selectedObjMonthItems?.type_id?.name) {
+            searchParams.set('typeName', selectedObjMonthItems.type_id.name);
+        }
+        if (selectedObjMonthItems?.type_id?.code) {
+            searchParams.set('typeCode', selectedObjMonthItems.type_id.code);
+        }
+        if (selectedObjMonthItems?.service_id?.id) {
+            searchParams.set('serviceId', selectedObjMonthItems.service_id.id);
+        }
+        if (selectedObjMonthItems?.service_id?.name) {
+            searchParams.set('serviceName', selectedObjMonthItems.service_id.name);
+        }
+        if (selectedObjMonthItems?.service_id?.code) {
+            searchParams.set('serviceCode', selectedObjMonthItems.service_id.code);
         }
 
         // Lấy query params ban đầu từ URL hiện tại (để redirect về sau)

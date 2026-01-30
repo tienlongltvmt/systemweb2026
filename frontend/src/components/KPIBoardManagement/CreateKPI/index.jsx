@@ -61,6 +61,7 @@ export default function CreateKPI() {
     const [oldVersionCode, setOldVersionCode] = useState('');
     const [requestName, setRequestName] = useState('');
     const [requestId, setRequestId] = useState(null);
+    const [requestChildren, setRequestChildren] = useState([]);
 
     const [stateAssign, setStateAssign] = useState('draft')
     const [createdAssignId, setCreatedAssignId] = useState(null);
@@ -219,6 +220,7 @@ export default function CreateKPI() {
                         setRequestId(data.request_id.id);
                         setRequestName(data.request_id.name || '');
                     }
+                    setRequestChildren(data?.children ?? data?.request_id?.children ?? []);
                     // Lấy thông tin đơn vị từ API response, nếu không có thì dùng từ location.state
                     const deptInfo = data?.department_id;
                     if (deptInfo) {
@@ -1047,6 +1049,7 @@ export default function CreateKPI() {
                     departmentCode={departmentCode}
                     request={requestName}
                     requestId={requestId}
+                    requestChildren={requestChildren}
                     orgName={orgName}
                     termData={termData}
                     yearly={yearly}
