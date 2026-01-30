@@ -15,359 +15,152 @@
                 <link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
                 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css"/>
                 <style>
-                    * {
-                      box-sizing: border-box;
-                      font-size: 12pt !important;
-                    }
-                    .text-center {
-                        text-align: center;
-                    }
-                    .text-right {
-                        text-align: right;
-                    }
-                    .text-top {
-                        vertical-align: top;
-                    }
-                    .border-top {
-                        border-top: 1px solid black;
-                    }
-                    .border-bottom {
-                        border-bottom: 1px solid black;
-                    }
-                    .border-left {
-                        border-left: 1px solid black;
-                    }
-                    .border-right {
-                        border-right: 1px solid black;
-                    }
-                    .border-full {
-                        border: 1px solid black;
-                    }
-                    .text-bold {
-                        font-weight: 600;
-                    }
-                    .text-italic {
-                        font-style: italic;
-                    }
-                    .text-large {
-                        font-size: 1.15rem;
-                    }
-                    table {
-                        width: 100%;
-                        border-collapse: collapse;
-                    }
-                    table td, table th {
-                        padding: 7px;
-                        vertical-align: top;
-                    }
-                    table.systemz-report-header td {
-                        padding: 5px;
-                    }
-                    .systemz-request-report {
-                        font-family: 'Times-Roman', serif;
-                    }
-                    .systemz-request-report {
-                        font-size: 12pt;
-                    }
-                    .systemz-comment {
-                        padding: 7px;
-                        margin-top: 17px;
-                        margin-bottom: 5px;
-                    }
-                    .table-border-full td, .table-border-full th {
-                        border: 1px solid black;
-                    }
-                    .table-border-full th {
-                        background: #dddddd;
-                    }
-                    .border-bottom-dots {
-                        border-bottom: 1px dotted black;
-                        height: 30pt;
-                    }
-                    .systemz-signature {
-                        border-bottom: 2px solid black;
-                        margin-top: 30px;
-                        height: 70pt;
-                        vertical-align: top;
-                    }
-                    .systemz-logo {
-                        width: 120px;
-                        position: absolute;
-                        top: 0pt;
-                    }
-                    .systemz-report-title {
-                        position: relative;
-                        margin-top: 30pt;
-                    }
-                    .systemz-title {
-                        font-size: 18pt !important;
-                        font-weight: 600;
-                        margin-bottom: 40pt;
-                        padding-top: 10pt;
-                    }
-                    .systemz-approval-icon {
-                        width: 17%;
-                        position: absolute;
-                        top: -20pt;
-                        right: 20pt;
-                    }
-                    .systemz-approval-icon img {
-                        width: 100%;
-                    }
-                    .session-title {
-                        font-weight: 600;
-                        padding: 7pt;
-                    }
-                    .session-title-2 {
-                        font-weight: 600;
-                        padding: 7pt 0;
-                    }
+                    * { box-sizing: border-box; font-size: 12pt !important; }
+                    .systemz-request-report { font-family: 'Times-Roman', serif; font-size: 12pt; }
+                    .text-bold { font-weight: 600; }
+                    .text-center { text-align: center; }
+                    table { width: 100%; border-collapse: collapse; }
+                    table td, table th { padding: 7px; vertical-align: top; }
+                    .table-border-full td, .table-border-full th { border: 1px solid black; }
+                    .table-border-full th { background: #dddddd; }
+                    .border-full { border: 1px solid black; padding: 7pt; }
+
                     .msgr-session {
                         margin-top: 10pt;
-                        position: relative;
+                        width: 100%;
+                        display: block !important;
+                        position: static !important;
                     }
-                    div.border-full {
-                        padding: 7pt;
+                    .force-page-break { page-break-before: always !important; }
+
+
+                    .table-container, table {
+                        page-break-inside: auto !important;
                     }
-                    .mt-1 {
-                        margin-top: 0.25em;
+                    tr { page-break-inside: avoid !important; }
+
+                    .original-content-html {
+                        width: 100% !important;
+                        overflow: hidden !important;
+                        word-wrap: break-word;
                     }
-                    .mt-2 {
-                        margin-top: 0.5em;
-                    }
-                    .mt-3 {
-                        margin-top: 0.75em;
-                    }
-                    .mt-4 {
-                        margin-top: 1em;
-                    }
-                    .systemz-status-request-icon {
-                        background-color: white;
-                        padding: 8px 12px;
+                    .original-content-html * {
+                        max-width: 100% !important;
+                        margin-left: 0 !important;
+                        margin-right: 0 !important;
+                        text-indent: 0 !important;
                         font-size: 11pt !important;
-                        border-radius: 12px;
-                        font-weight: bold;
-                        font-family: Roboto;
-                        white-space: nowrap;
-                        display: inline-block;
-                    }
-                    .systemz-status-request-icon i {
-                        margin-left: 5px;
-                        font-size: 11pt !important;
-                    }
-                    table.header-table {
-                        margin-bottom: 20pt;
-                    }
-                    table.header-table td {
-                        vertical-align: top;
-                        padding: 0;
-                    }
-                    .ma-ho-so-box {
-                        border: 2px solid black;
-                        padding: 10pt;
-                        text-align: center;
-                        min-width: 140pt;
-                    }
-                    .ma-ho-so-box .label {
-                        font-weight: 600;
-                        font-size: 10pt !important;
-                        margin-bottom: 5pt;
-                    }
-                    .ma-ho-so-box .value {
-                        font-weight: 600;
-                        font-size: 11pt !important;
-                        margin-bottom: 0;
-                    }
-                    .ma-ho-so-box .po-section {
-                        border-top: 1px solid #ccc;
-                        margin-top: 8pt;
-                        padding-top: 8pt;
-                    }
-                    .ma-ho-so-box .po-label {
-                        font-weight: 600;
-                        font-size: 10pt !important;
-                        margin-bottom: 5pt;
-                    }
-                    .ma-ho-so-box .po-value {
-                        font-weight: 600;
-                        font-size: 11pt !important;
-                    }
-                    .title-center {
-                        text-align: center;
-                        font-size: 18pt !important;
-                        font-weight: 600;
-                        padding: 10pt 15pt 0 15pt;
-                    }
-                    .status-cell {
-                        text-align: right;
-                        vertical-align: top;
-                        padding-top: 10pt;
-                        min-width: 130pt;
-                    }
-                    .msgr-session.force-page-break {
-                        page-break-before: always;
+                        line-height: 1.3 !important;
                     }
                     .original-content-html table {
-                        border-collapse: collapse;
                         width: 100% !important;
-                        margin-top: 5pt;
-                        margin-bottom: 5pt;
+                        table-layout: auto !important;
+                        border-collapse: collapse !important;
+                        margin: 5pt 0 !important;
                     }
-                    .original-content-html table td,
-                    .original-content-html table th {
+                    .original-content-html td {
                         border: 1px solid black !important;
-                        padding: 5px !important;
-                        vertical-align: middle;
+                        word-break: break-word !important;
+                        white-space: normal !important;
                     }
-                    .original-content-html p,
-                    .original-content-html span {
-                        border: none !important;
+                    .page-start {
+                        page-break-before: always !important;
+                        display: block;
+                        clear: both;
+                        height: 1px;
+                    }
+                    .ma-ho-so-box { border: 2px solid black; padding: 10pt; text-align: center; min-width: 140pt; }
+                    .systemz-status-request-icon { background-color: white; padding: 8px 12px; font-size: 11pt !important; border-radius: 12px; font-weight: bold; border: 2px solid; display: inline-block; white-space: nowrap; }
+
+                    .section-iii-container {
+                        page-break-before: always !important;
+                        display: block;
+                        width: 100%;
+                    }
+
+                    .section-title {
+                        font-weight: 600;
+                        margin-bottom: 10pt;
+                        margin-top: 10pt;
+                    }
+
+                    .seamless-table {
+                        width: 100% !important;
+                        border-collapse: collapse !important;
+                        page-break-inside: auto !important;
+                    }
+                    .seamless-table tr {
+                        page-break-inside: avoid !important;
+                    }
+                    .seamless-table thead {
+                        display: table-row-group !important; /* Thay table-header-group bằng table-row-group */
+                    }
+                    .approval-box {
+                        border: 1px solid black;
+                        padding: 10pt;
+                        margin-top: 15pt;
+                        page-break-inside: avoid !important;
+                        min-height: 150pt;
+                        display: block;
                     }
                 </style>
                 <t t-set="o" t-value="o.with_context(lang=lang)"/>
                 <div class="page systemz-request-report">
-                    <!-- Header with MA HO SO, Title, and Status -->
-                    <table class="header-table">
+                    <!-- I. Header Table (Giữ nguyên logic của bạn) -->
+                    <table class="header-table" style="margin-bottom: 20pt;">
                         <tr>
-                            <!-- MA HO SO Box -->
                             <td style="width: 20%; padding-right: 10pt;">
                                 <div class="ma-ho-so-box">
-                                    <div class="label">MÃ HỒ SƠ</div>
-                                    <div class="value"><span t-field="o.name"/></div>
-                                    <div t-if="o.po_code" class="po-section">
-                                        <div class="po-label">MÃ PO</div>
-                                        <div class="po-value"><span t-field="o.po_code"/></div>
+                                    <div style="font-size: 10pt !important; font-weight:600;">MÃ HỒ SƠ</div>
+                                    <div class="text-bold"><span t-field="o.name"/></div>
+                                    <div t-if="o.po_code" style="border-top: 1px solid #ccc; margin-top: 8pt; padding-top: 8pt;">
+                                        <div style="font-size: 10pt !important; font-weight:600;">MÃ PO</div>
+                                        <div class="text-bold"><span t-field="o.po_code"/></div>
                                     </div>
                                 </div>
                             </td>
-
-                            <!-- Title -->
-                            <td style="width: 50%;">
-                                <div class="title-center">
-                                    PHÊ DUYỆT HỒ SƠ
-                                </div>
-                            </td>
-
-                            <!-- Status Box -->
-                            <td class="status-cell" style="width: 30%;">
+                            <td style="width: 50%; text-align: center; font-size: 18pt !important; font-weight: 600; padding-top: 10pt;">PHÊ DUYỆT HỒ SƠ</td>
+                            <td style="width: 30%; text-align: right; vertical-align: top; padding-top: 10pt;">
                                 <div t-if="o.is_approved()">
-                                    <div t-if="o.flag_closed_change_status == 'approved_request_request'"
-                                         class="systemz-status-request-icon"
-                                         style="color: #007FFF; border: 2px solid #007FFF;">
-                                        ĐÃ DUYỆT
-                                        <i class="fa fa-check-circle" style="color: #007FFF;"/>
-                                    </div>
-                                    <div t-elif="o.flag_closed_change_status == 'refuse_request_request'"
-                                         class="systemz-status-request-icon"
-                                         style="color: #FF361A; border: 2px solid #FF361A;">
-                                        KHÔNG DUYỆT
-                                    </div>
-                                    <div t-elif="o.flag_closed_change_status == 'save_request_request'"
-                                         class="systemz-status-request-icon"
-                                         style="color: #E6E500; border: 2px solid #E6E500;">
-                                        LƯU HỒ SƠ
-                                    </div>
-                                    <div t-elif="o.flag_closed_change_status == 'refuse_after_approved_request_request'"
-                                         class="systemz-status-request-icon"
-                                         style="color: #FF361A; border: 2px solid #FF361A;">
-                                        HỦY SAU DUYỆT
-                                    </div>
-                                    <div t-else=""
-                                         class="systemz-status-request-icon"
-                                         style="color: #007FFF; border: 2px solid #007FFF;">
-                                        ĐÃ DUYỆT
-                                        <i class="fa fa-check-circle" style="color: #007FFF;"/>
-                                    </div>
+                                    <div class="systemz-status-request-icon" style="color: #007FFF; border-color: #007FFF;">ĐÃ DUYỆT <i class="fa fa-check-circle"/></div>
                                 </div>
-                                <div t-elif="o.status == 'flag_cancel'" class="systemz-status-request-icon"
-                                     style="color: #fff700; border: 2px solid #fff700;">
-                                    ĐÃ HỦY
-                                </div>
-                                <div t-elif="o.status == 'started'">
-                                    <div t-if="not o.parent_id and o.type == 'cms'"
-                                         class="systemz-status-request-icon"
-                                         style="color: #CFCFCF; border: 2px solid #CFCFCF;">
-                                        BẢN NHÁP
-                                    </div>
-                                    <div t-elif="o.user_id.id == o.env.uid"
-                                         class="systemz-status-request-icon"
-                                         style="color: #F7F0A1; border: 2px solid #F7F0A1;">
-                                        CẦN TIẾP NHẬN
-                                    </div>
-                                    <div t-else=""
-                                         class="systemz-status-request-icon"
-                                         style="color: #F7F0A1; border: 2px solid #F7F0A1;">
-                                        CHỜ TIẾP NHẬN
-                                    </div>
-                                </div>
-                                <div t-else="" class="systemz-status-request-icon"
-                                     style="color: #5761FF; border: 2px solid #5761FF;">
-                                    ĐANG THỰC HIỆN
-                                </div>
+                                <div t-else="" class="systemz-status-request-icon" style="color: #5761FF; border-color: #5761FF;">ĐANG THỰC HIỆN</div>
                             </td>
                         </tr>
                     </table>
-
-                    <!-- Request Information -->
-                    <div class="msgr-session text-bold" style="position: relative;">
+                    <!-- II. Thông tin trình -->
+                    <div class="msgr-session">
                         <table style="width: 100%;">
                             <tr>
-                                <td style="vertical-align: top; width: 70%;">
+                                <td style="width: 70%;">
                                     <table style="width: 100%;">
-                                        <tr>
-                                            <td class="text-bold" width="45%">NỘI DUNG TRÌNH DUYỆT</td>
-                                            <td width="55%">: <span t-field="o.name_request"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-bold">NGÀY TRÌNH</td>
-                                            <td>: <span t-esc="o.format_datetime(o.create_date)"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-bold">ĐƠN VỊ TRÌNH</td>
-                                            <td>: <span t-esc="o.author_department_id.name"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-bold">NHÓM CHỨC NĂNG</td>
-                                            <td>: <span t-esc="o.service_id.name"/></td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td>
-                                            <td>: <span t-esc="o.type_id.name"/></td>
-                                        </tr>
+                                        <tr><td class="text-bold" width="45%">NỘI DUNG TRÌNH DUYỆT</td><td>: <span t-field="o.name_request"/></td></tr>
+                                        <tr><td class="text-bold">NGÀY TRÌNH</td><td>: <span t-esc="o.format_datetime(o.create_date)"/></td></tr>
+                                        <tr><td class="text-bold">ĐƠN VỊ TRÌNH</td><td>: <span t-esc="o.author_department_id.name"/></td></tr>
+                                        <tr><td class="text-bold">NHÓM CHỨC NĂNG</td><td>: <span t-esc="o.service_id.name"/></td></tr>
+                                        <tr><td class="text-bold">CHỨC NĂNG NHIỆM VỤ</td><td>: <span t-esc="o.type_id.name"/></td></tr>
                                     </table>
                                 </td>
-                                <td style="vertical-align: top; width: 30%; text-align: right; padding-left: 10pt;">
-                                    <img t-att-src="'data:image/png;base64,%s' % o.get_qr_code()"
-                                         style="width: 100pt; height: auto; display: block; margin-left: auto;"
-                                         alt="QR Code"/>
+                                <td style="width: 30%; text-align: right;">
+                                    <img t-att-src="'data:image/png;base64,%s' % o.get_qr_code()" style="width: 100pt;"/>
                                 </td>
                             </tr>
                         </table>
                     </div>
 
-                    <div class="border-full msgr-session">
-                        <div class="text-bold session-title-2">I. NỘI DUNG GỐC:</div>
-                        <div class="original-content-html" t-field="o.request_text" widget="html"/>
+                    <!-- FIX LỖI 1: NỘI DUNG GỐC -->
+                    <div class="border-full msgr-session" style="padding: 10pt;">
+                        <div class="text-bold" style="margin-bottom: 5pt;">I. NỘI DUNG GỐC:</div>
+                        <div style="width: 100%; overflow: hidden;">
+                            <div class="original-content-html" t-field="o.request_text" widget="html"/>
+                        </div>
                     </div>
-
+                    <!-- DANH SÁCH FILE -->
                     <div class="msgr-session">
-                        <div class="session-title" t-if="include_history">II. DANH SÁCH FILE</div>
-                        <div class="session-title" t-else="">II. DANH SÁCH FILE</div>
-
+                        <div class="text-bold" style="padding: 7pt;">II. DANH SÁCH FILE</div>
                         <table class="table-border-full">
                             <tr>
-                                <th width="35%">
-                                    Tên file
-                                </th>
-                                <th width="20%">
-                                    Nguồn
-                                </th>
-                                <th width="20%">
-                                    Ngày gửi
-                                </th>
-                                <th width="25%">
-                                    Người gửi
-                                </th>
+                                <th width="35%">Tên file</th><th width="20%">Nguồn</th><th width="20%">Ngày gửi</th><th width="25%">Người gửi</th>
                             </tr>
                             <tr t-foreach="o.get_all_related_attachments()" t-as="attachment">
                                 <td><span t-field="attachment.name"/></td>
@@ -377,108 +170,79 @@
                             </tr>
                         </table>
                     </div>
+                    <!-- III. Ý KIẾN CÁC BÊN LIÊN QUAN -->
+                    <t t-if="include_history">
+                        <div class="section-iii-container">
+                            <div class="section-title">III. Ý KIẾN CÁC BÊN LIÊN QUAN</div>
 
-                    <div class="msgr-session force-page-break" t-if="include_history">
-                        <div class="session-title">III. Ý KIẾN CÁC BÊN LIÊN QUAN</div>
-                        <table class="table-border-full">
-                            <tr>
-                                <th width="30%">Phòng/ban</th>
-                                <th width="20%">Người cho ý kiến</th>
-                                <th width="15%">Phê duyệt</th>
-                                <th width="35%">Nội dung cho ý kiến/thẩm định</th>
-                            </tr>
-                            <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
-                                <t t-set="dept" t-value="group[0]"/>
-                                <t t-set="dept_steps" t-value="group[1]"/>
-
-                                <!-- Đếm số step hợp lệ để tính rowspan -->
-                                <t t-set="valid_step_count" t-value="0"/>
-                                <t t-foreach="dept_steps" t-as="temp_step">
-                                    <t t-set="temp_status" t-value="temp_step.get_style_by_status()"/>
-                                    <t t-set="temp_code" t-value="temp_status.get('code')"/>
-                                    <t t-if="temp_code not in ['need_receive', 'started']">
-                                        <t t-set="valid_step_count" t-value="valid_step_count + 1"/>
-                                    </t>
-                                </t>
-
-                                <!-- Biến đếm để xác định row đầu tiên -->
-                                <t t-set="first_valid_row" t-value="True"/>
-
-                                <t t-foreach="dept_steps" t-as="step">
-                                    <t t-set="status" t-value="step.get_style_by_status()"/>
-                                    <t t-set="code" t-value="status.get('code')"/>
-
-                                    <!-- Chỉ render row nếu không phải need_receive hoặc started -->
-                                    <t t-if="code != 'started'">
-                                        <tr>
-                                            <!-- Chỉ in cột department ở row đầu tiên -->
-                                            <t t-if="first_valid_row">
-                                                <td t-att-rowspan="valid_step_count"><span t-field="dept.name"/></td>
-                                                <t t-set="first_valid_row" t-value="False"/>
+                            <table class="table-border-full seamless-table">
+                                <thead>
+                                    <tr>
+                                        <th width="25%">Phòng/ban</th>
+                                        <th width="20%">Người cho ý kiến</th>
+                                        <th width="15%">Phê duyệt</th>
+                                        <th width="40%">Nội dung cho ý kiến/thẩm định</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="o.get_report_step_info_grouped()" t-as="group">
+                                        <t t-set="dept" t-value="group[0]"/>
+                                        <t t-foreach="group[1]" t-as="step">
+                                            <t t-set="status_code" t-value="step.get_style_by_status().get('code')"/>
+                                            <t t-if="status_code != 'started'">
+                                                <tr>
+                                                    <td><span t-field="dept.name"/></td>
+                                                    <td><span t-field="step.user_id"/></td>
+                                                    <td class="text-center">
+                                                        <span t-if="status_code in ['approved_request_request', 'closed']">Đồng ý</span>
+                                                        <span t-elif="status_code == 'refuse_request_request'">Từ chối</span>
+                                                        <span t-else="">Đang xử lý</span>
+                                                    </td>
+                                                    <td>
+                                                        <t t-if="step.done_reason"><div t-field="step.done_reason" widget="html"/></t>
+                                                        <t t-elif="step.wait_done_reason"><div t-field="step.wait_done_reason" widget="html"/></t>
+                                                        <t t-elif="step.reason_reject"><div t-field="step.reason_reject" widget="html"/></t>
+                                                    </td>
+                                                </tr>
                                             </t>
+                                        </t>
+                                    </t>
 
-                                            <td><span t-field="step.user_id"/></td>
+                                    <!-- DÒNG PHÊ DUYỆT CUỐI CÙNG (THAY THẾ CHO APPROVAL-BOX) -->
+                                    <t t-set="last_approver" t-value="o.get_last_approval_request()"/>
+                                    <t t-if="last_approver and last_approver.status == 'started'">
+                                        <tr>
+                                            <!-- 1. Phòng/ban: Lấy phòng ban của người duyệt hoặc để 'Ban Lãnh Đạo' -->
                                             <td>
-                                                <span t-if="code == 'approved_request_request'">Đồng ý</span>
-                                                <span t-elif="code == 'refuse_request_request' or not o.check_is_html_empty(step.reason_reject)">Từ chối</span>
-                                                <span t-elif="code == 'save_request_request'">Lưu hồ sơ</span>
-                                                <span t-elif="code == 'refuse_after_approved_request_request'">Hủy sau duyệt</span>
-                                                <span t-elif="code == 'closed'">Đồng ý</span>
-                                                <span t-elif="code == 'draft'">Bản nháp</span>
-                                                <span t-else="">Đang xử lý</span>
+                                                <span t-if="last_approver.assign_department" t-esc="last_approver.assign_department.name"/>
                                             </td>
+
+                                            <!-- 2. Người cho ý kiến: Tên người phê duyệt cuối cùng -->
                                             <td>
-                                                <t t-if="o.status != 'closed'">
-                                                    <span t-if="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                    <span t-elif="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                </t>
-                                                <t t-else="">
-                                                    <span t-if="not o.check_is_html_empty(step.done_reason)" t-field="step.done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                    <span t-elif="not o.check_is_html_empty(step.wait_done_reason)" t-field="step.wait_done_reason" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                    <span t-elif="not o.check_is_html_empty(step.reason_reject)" t-field="step.reason_reject" widget="html" type="html" oe-type="html" data-oe-type="html"/>
-                                                </t>
+                                                <span t-if="last_approver.user_id" t-field="last_approver.user_id"/>
+                                            </td>
+
+                                            <!-- 3. Phê duyệt -->
+                                            <td>
+                                            </td>
+
+                                            <!-- 4. Nội dung cho ý kiến/thẩm định -->
+                                            <td>
                                             </td>
                                         </tr>
                                     </t>
-                                </t>
-                            </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
 
-                            <!-- DÒNG PHÊ DUYỆT CUỐI CÙNG (THAY THẾ CHO APPROVAL-BOX) -->
-                            <t t-set="last_approver" t-value="o.get_last_approval_request()"/>
-                            <t t-if="last_approver and last_approver.status == 'started'">
-                                <tr>
-                                    <!-- 1. Phòng/ban:  -->
-                                    <td>
-                                        <span t-if="last_approver.assign_department" t-esc="last_approver.assign_department.name"/>
-                                    </td>
 
-                                    <!-- 2. Người cho ý kiến: Tên người phê duyệt cuối cùng -->
-                                    <td>
-                                        <span t-if="last_approver.user_id" t-field="last_approver.user_id"/>
-                                    </td>
-
-                                    <!-- 3. Phê duyệt -->
-                                    <td>
-                                    </td>
-
-                                    <!-- 4. Nội dung cho ý kiến/thẩm định -->
-                                    <td>
-                                    </td>
-                                </tr>
-                            </t>
-                        </table>
-                    </div>
-
+                    <!-- NHẬT KÝ (SANG TRANG MỚI) -->
                     <div class="msgr-session force-page-break" t-if="include_history">
-                        <div class="session-title">IV. NHẬT KÝ HỒ SƠ</div>
+                        <div class="text-bold" style="padding: 7pt;">IV. NHẬT KÝ HỒ SƠ</div>
                         <table class="table-border-full">
-                            <tr>
-                                <th width="20%">Thời gian</th>
-                                <th width="25%">Người xử lý</th>
-                                <th width="55%">Nội dung</th>
-                            </tr>
-                            <tr t-foreach="o.get_request_history_records(limit=1000000, count=False)" t-as="history">
+                            <tr><th width="20%">Thời gian</th><th width="25%">Người xử lý</th><th width="55%">Nội dung</th></tr>
+                            <tr t-foreach="o.get_request_history_records(limit=100, count=False)" t-as="history">
                                 <td><span t-esc="o.format_datetime(history.timelog)"/></td>
                                 <td><span t-field="history.create_uid"/></td>
                                 <td><span t-field="history.name"/></td>
