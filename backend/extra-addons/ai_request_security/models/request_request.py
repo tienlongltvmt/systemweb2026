@@ -66,8 +66,8 @@ cms_root_request = {
                 'label': 'Them cong viec',
                 'required': [
                     'request._is_create_uid() or request._is_assign_user() or request._is_manager() or '
-                    'any([child.user_id.id == self.env.user.id and child.status in ["started", "doing", "flag_reject", "rejected"] for child in request.child_ids]) or '
-                    'any([descendant.user_id.id == self.env.user.id and descendant.status in ["started", "doing", "flag_reject", "rejected"] for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
+                    'any([child.user_id.id == self.env.user.id and child.status in ["started", "doing", "flag_reject", "rejected"] and not (child.status == "started" and not child.active_to_noti) for child in request.child_ids]) or '
+                    'any([descendant.user_id.id == self.env.user.id and descendant.status in ["started", "doing", "flag_reject", "rejected"] and not (descendant.status == "started" and not descendant.active_to_noti) for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
                 ]
             },
             'level_pass': {
