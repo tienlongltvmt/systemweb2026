@@ -32,8 +32,13 @@ cms_root_request = {
                 'label': 'Thêm công việc',
                 'required': [
                     'request._is_create_uid() or '
-                    'any([child.user_id.id == self.env.user.id and child.status == "started" and child.active_to_noti for child in request.child_ids]) or '
-                    'any([descendant.user_id.id == self.env.user.id and descendant.status == "started" and descendant.active_to_noti for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
+                    'any(['
+                    '    (child.user_id.id == self.env.user.id or '
+                    '     any([grandchild.user_id.id == self.env.user.id for grandchild in child.child_ids])) and '
+                    '    child.status == "started" and '
+                    '    child.active_to_noti '
+                    '    for child in request.child_ids'
+                    '])'
                 ]
             },
             'download_report': {
@@ -1405,7 +1410,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()
