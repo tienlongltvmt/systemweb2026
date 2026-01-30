@@ -907,6 +907,8 @@ class KPIReportMonthMain(models.Model):
             request_general_data = self._get_request_general_data(
                 request_item.request_id)
             request_general_data['unplanned'] = request_item.unplanned
+            if self.state == 'approve':
+                request_general_data['request_progress'] = request_item.request_progress
             item_data = {
                 'request_id': request_general_data,
                 'objective_month_item_id': objective_month_item_data[
@@ -940,7 +942,7 @@ class KPIReportMonthMain(models.Model):
                     'name': kpi_item.kpi_id.kpi_unit_id.name,
                 }
             if kpi_item.kpi_id.kpi_category_id.category_type == 'professional':
-                professional_kpi_data.append({
+                kpi_item_data = {
                     'item_id': kpi_item.id,
                     'id': kpi_item.kpi_id.id,
                     'name': kpi_item.kpi_id.kpi_name or '',
@@ -956,7 +958,10 @@ class KPIReportMonthMain(models.Model):
                     'uom': kpi_unit_data[kpi_item.kpi_id.kpi_unit_id.id],
                     'actual_amount': kpi_item.actual_amount,
                     'note': kpi_item.note or '',
-                })
+                }
+                if self.state == 'approve':
+                    kpi_item_data['progress'] = kpi_item.request_progress
+                professional_kpi_data.append(kpi_item_data)
             elif kpi_item.kpi_id.kpi_category_id.category_type in ['employee',
                                                                    'management']:
                 kpi_data = self.prepare_kpi_data(kpi_item.kpi_id)
