@@ -3618,12 +3618,10 @@ class RequestRequest(models.Model):
             if not input_attr_set.issubset(config_attr_set):
                 continue
 
-            # ✨ 4. THÊM MỚI: Kiểm tra Attribute Values (Giá trị thuộc tính)
-            config_attr_values = set()
-            for attr_line in kind_line.attribute_line_ids:
-                config_attr_values.update(attr_line.attribute_value_ids.ids)
-
-            if input_attr_val_set.issubset(config_attr_values):
+            # ✨ 4. Kiểm tra Attribute Values (Giá trị thuộc tính)
+            # Sử dụng attribute_value_ids trực tiếp (giống logic _get_workflow dòng 300)
+            config_attr_val_set = set(kind_line.attribute_value_ids.ids)
+            if all([v in config_attr_val_set for v in input_attr_val_set]):
                 # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
                 return True
 
