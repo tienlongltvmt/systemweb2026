@@ -50,6 +50,7 @@ export default function Mainleft(props) {
         removedFromMainleft = new Set(), // Set IDs đã bị kéo về ListWork
         onMergedTreeDataChange, // Callback để expose mergedTreeData lên parent
         objectivesWithoutWorkIds = [], // Danh sách IDs mục tiêu chưa gắn công việc (để highlight)
+        onMonthItemClick, // Callback khi click vào level 2 (monthItem) - truyền obj_month_items data
     } = props;
     
     // Ở CREATE mode (không có id), cho phép kéo tất cả items
@@ -303,6 +304,12 @@ export default function Mainleft(props) {
     const toggleMonthItem = (child) => {
         const id = child?.id;
         setSelectedMonthItemId(child?.id);
+        
+        // Gọi callback để lưu thông tin obj_month_items khi click vào row level 2
+        if (typeof onMonthItemClick === 'function') {
+            onMonthItemClick(child);
+        }
+        
         setExpandedMonthItems((prev) => {
             const isCurrentlyOpen = prev.includes(id);
             const next = isCurrentlyOpen ? prev.filter((itemId) => itemId !== id) : [...prev, id];

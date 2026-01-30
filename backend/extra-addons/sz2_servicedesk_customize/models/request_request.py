@@ -1098,7 +1098,7 @@ class RequestRequest(models.Model):
         if self.env.context.get('_create_subrequest_for_undefined_type_request', False):
             default_stage = self.env['request.stage'].search([('default_for_non_wkf', '=', True)], limit=1)
             vals.update(
-                deadline_date=self.deadline_date,
+                deadline_date=self.deadline_date + timedelta(hours=self.env['kind.line.tag.line']._get_tz_hours_diff()),
                 assign_department=self.assign_department.id,
                 user_id=self.user_id.id,
                 parent_stage_id=default_stage.id,
