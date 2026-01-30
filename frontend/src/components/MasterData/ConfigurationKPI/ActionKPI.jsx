@@ -72,7 +72,9 @@ const validate = Yup.object().shape({
         return originalValue === '' || originalValue === null ? undefined : Number(originalValue);
         })
         .typeError('Tỉ trọng mẫu phải là số')
-        .required('Nhập tỉ trọng mẫu'),
+        .required('Nhập tỉ trọng mẫu')
+        .integer('Tỉ trọng mẫu phải là số nguyên')
+        .max(100, 'Tỉ trọng mẫu không được lớn hơn 100'),
 });
 
 const ActionKPI = (props) => {
@@ -107,10 +109,11 @@ const ActionKPI = (props) => {
     } = useForm({
         defaultValues: initForm(),
         resolver: yupResolver(validate),
+        mode: 'onChange',
     });
 
     useEffect(() => {
-        if (mode === FORM_MODE.EDIT && editData) {
+        if ((mode === FORM_MODE.EDIT || mode === FORM_MODE.VIEW) && editData) {
             reset({
             ...editData,
             kpi_type: typeKpiOptions?.find(o => o.value === editData.kpi_type) ?? null,
@@ -152,7 +155,6 @@ const ActionKPI = (props) => {
             const frequency = data?.frequency || '';
             const formula = data?.formula || '';
             const ratio = +data?.ratio || undefined;
-            console.log('data', data);
             const payload = {
                 data: {
                     login: userInfo?.login,
@@ -294,7 +296,7 @@ const ActionKPI = (props) => {
                 onClose={closeDialog}
                 title=''
                 maxWidth={'lg'}
-                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới KPI' : 'Chỉnh sửa KPI'}
+                nameDialog={mode === FORM_MODE.CREATE ? 'Thêm mới KPI' : mode === FORM_MODE.EDIT ? 'Chỉnh sửa KPI' : ''}
                 paddingTitle={'24px'}
                 appendDialogContentStyle={classes.overFlowVisible}
                 appendPaperStyle={classes.overFlowVisible}
@@ -397,6 +399,7 @@ const ActionKPI = (props) => {
                                             control={control}
                                             name="kpi_name"
                                             error={_.get(errors, 'kpi_name', '')}
+                                            disabled={mode === FORM_MODE.VIEW}
                                         />
                                     </Grid>
                                 </>
@@ -475,6 +478,7 @@ const ActionKPI = (props) => {
                                             label={'Trạng thái'}
                                             dataOption={activeOptions}
                                             hideClearIndicator
+                                            isDisable={mode === FORM_MODE.VIEW}
                                             styles={{
                                                 control: (base, state) => ({
                                                     ...base,
@@ -495,19 +499,18 @@ const ActionKPI = (props) => {
                                 <>
                                     <Grid item xs={12} sm={6} md={6} lg={6}>
                                         <TextFieldDefault
-                                            require
                                             requireSignal
                                             isNoLabel={false}
                                             title="Cách đo lường"
                                             placeholder="Nhập cách đo lường"
                                             control={control}
                                             name="formula"
-                                            error={_.get(errors, 'formula', '')}
                                         />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} md={6} lg={6}>
                                         <SelectFieldDefault
+                                            require
                                             name='kpi_type'
                                             error=''
                                             control={control}
@@ -537,17 +540,20 @@ const ActionKPI = (props) => {
                                             control={control}
                                             name="formula"
                                             error={_.get(errors, 'formula', '')}
+                                            disabled={mode === FORM_MODE.VIEW}
                                         />
                                     </Grid>
 
                                     <Grid item xs={12} sm={6} md={6} lg={6}>
                                         <SelectFieldDefault
+                                            require
                                             name='kpi_type'
                                             error=''
                                             control={control}
                                             label={'Loại KPI'}
                                             dataOption={typeKpiOptions}
                                             hideClearIndicator
+                                            isDisable={mode === FORM_MODE.VIEW}
                                             styles={{
                                                 control: (base, state) => ({
                                                     ...base,
@@ -590,6 +596,11 @@ const ActionKPI = (props) => {
                                             control={control}
                                             name="ratio"
                                             error={_.get(errors, 'ratio', '')}
+                                            onKeyPress={(e) => {
+                                                if (!/[0-9]/.test(e.key)) {
+                                                    e.preventDefault();
+                                                }
+                                            }}
                                         />
                                     </Grid>
                                 </>
@@ -605,6 +616,7 @@ const ActionKPI = (props) => {
                                             control={control}
                                             name="frequency"
                                             error={_.get(errors, 'frequency', '')}
+                                            disabled={mode === FORM_MODE.VIEW}
                                         />
                                     </Grid>
 
@@ -618,6 +630,12 @@ const ActionKPI = (props) => {
                                             control={control}
                                             name="ratio"
                                             error={_.get(errors, 'ratio', '')}
+                                            disabled={mode === FORM_MODE.VIEW}
+                                            onKeyPress={(e) => {
+                                                if (!/[0-9]/.test(e.key)) {
+                                                    e.preventDefault();
+                                                }
+                                            }}
                                         />
                                     </Grid>
                                 </>
@@ -625,6 +643,18 @@ const ActionKPI = (props) => {
                         </Grid>
 
                         {/* Button */}
+                        {mode === FORM_MODE.VIEW ? (
+                        <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
+                            <Button
+                                size='small'
+                                width={118}
+                                height={44}
+                                onClick={closeDialog}
+                            >
+                                <p className={classes.textSearchButton}>Đóng</p>
+                            </Button>
+                        </Grid>
+                        ) : (
                         <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
                             <Button size='small'
                                     variant='outline'
@@ -647,6 +677,7 @@ const ActionKPI = (props) => {
                                 </Button>
                             </Box>
                         </Grid>
+                        )}
                     </Box>
                 </form>
             </CommonDialog>

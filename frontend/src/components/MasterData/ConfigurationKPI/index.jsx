@@ -55,6 +55,13 @@ const ConfigurationKPI = props => {
         setOpenDialog(true);
     };
 
+    const openViewDialog = (row) => {
+        const mappedData = mapRowToForm(row);
+        setMode(FORM_MODE.VIEW);
+        setEditData(mappedData);
+        setOpenDialog(true);
+    };
+
     const mapRowToForm = (row) => {
         if (!row) return null;
 
@@ -231,6 +238,7 @@ const ConfigurationKPI = props => {
         <MainLayout showFooter={true}>
             <FilterKPI
                 kpiUomDataList={kpiUomDataList}
+                kpiCategoryDataList={kpiCategoryDataList}
                 onChangeSearch={onChangeSearch}
                 isSearching={isSearching}
                 handSearch={handSearch}
@@ -267,6 +275,7 @@ const ConfigurationKPI = props => {
                 setOrder={setOrder}
                 isLoading={isLoadingList}
                 openEditDialog={openEditDialog}
+                openViewDialog={openViewDialog}
             />
 
             <CustomizePagination
