@@ -391,6 +391,20 @@ class KpiPlanMonthMain(models.Model):
                             'name': item.month_objective_name or '',
                             'code': item.month_objective_code or '',
                         }
+                        objective_month_item_type_id = item.kpi_objective_year_item_id.type_id
+                        if objective_month_item_type_id:
+                            item_data['type_id'] = {
+                                'id': objective_month_item_type_id.id or 0,
+                                'name': objective_month_item_type_id.name or '',
+                                'code': objective_month_item_type_id.code or '',
+                            }
+                            if objective_month_item_type_id.service_ids:
+                                default_service = objective_month_item_type_id.service_ids[0]
+                                item_data['service_id'] = {
+                                    'id': default_service.id or 0,
+                                    'name': default_service.name or '',
+                                    'code': default_service.code or '',
+                                }
                         if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
                             objectives_dict[item.kpi_objective_year_item_id.id] = {
                                 'name': item.kpi_objective_year_item_id.year_objective_name or '',
@@ -473,6 +487,20 @@ class KpiPlanMonthMain(models.Model):
                 'name': item.month_objective_name or '',
                 'code': item.month_objective_code or '',
             }
+            objective_month_item_type_id = item.kpi_objective_year_item_id.type_id
+            if objective_month_item_type_id:
+                item_data['type_id'] = {
+                    'id': objective_month_item_type_id.id or 0,
+                    'name': objective_month_item_type_id.name or '',
+                    'code': objective_month_item_type_id.code or '',
+                }
+                if objective_month_item_type_id.service_ids:
+                    default_service = objective_month_item_type_id.service_ids[0]
+                    item_data['service_id'] = {
+                        'id': default_service.id or 0,
+                        'name': default_service.name or '',
+                        'code': default_service.code or '',
+                    }
             if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
                 objectives_dict[item.kpi_objective_year_item_id.id] = {
                     'name': item.kpi_objective_year_item_id.year_objective_name or '',
