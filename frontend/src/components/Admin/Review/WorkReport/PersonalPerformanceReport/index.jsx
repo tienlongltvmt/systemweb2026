@@ -649,6 +649,7 @@ const PersonalPerformanceReport = ({
         setPopupWorkData(workData);
         setPopupOpen(true);
     };
+    console.log(data, 'log1')
 
     const content = (
         <Box className="personal-performance-report">
@@ -690,10 +691,10 @@ const PersonalPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
-                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
+                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
                     </Typography>
                     <Typography style={{ fontSize: '16px' }}>
-                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
+                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (
