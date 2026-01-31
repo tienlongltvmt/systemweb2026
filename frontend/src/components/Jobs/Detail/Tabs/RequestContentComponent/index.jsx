@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import TinyMCEFieldCustom from '@helpers/CommonDialog/TinyMCEField';
 import { Box, Grid } from '@material-ui/core';
 import { TextFieldDefault } from '@helpers/index';
@@ -15,10 +15,23 @@ const RequestContentComponent = (props) => {
         disabled = false, 
         data, 
         isShowTitle = true,
-        requestText
+        requestText,
+        setValue
     } = props;
     const { id } = useParams();
     const handleOnChange = () => {}
+
+    // Set giá trị form khi data được load từ API
+    useEffect(() => {
+        if (data && setValue) {
+            if (data.expect_work_result !== undefined) {
+                setValue('expect_work_result', data.expect_work_result);
+            }
+            if (data.name_request !== undefined) {
+                setValue('name_request', data.name_request);
+            }
+        }
+    }, [data, setValue]);
     return (
         <>
             <Box className={classes.boxRequestConent}>
