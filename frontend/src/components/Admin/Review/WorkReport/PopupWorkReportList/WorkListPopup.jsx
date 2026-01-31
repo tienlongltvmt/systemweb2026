@@ -105,16 +105,20 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                         {groupedData.groupedItems.map((group, groupIndex) => (
                             <Box key={`group-${group.parentId}-${groupIndex}`} style={{ width: '100%' }}>
                                 <CollapseDetail
-                                    defaultShow={true}
+                                    defaultShow={false}
                                     title={group.parentName || `Nhóm ${group.parentId}`}
                                     titleStyle={{
                                         marginBottom: 0,
-                                        padding: 16,
+                                        padding: '8px 16px',
                                         width: '100%'
                                     }}
                                     paperStyle={{
                                         padding: '0 !important',
-                                        borderRadius: '0 !important'
+                                        borderRadius: '0 !important',
+                                        backgroundColor: 'white',
+                                        '& .MuiAccordionSummary-root': {
+                                        flexDirection: 'row-reverse'
+                                        }
                                     }}
                                     typographyStyle={{
                                         fontSize: '14px',
