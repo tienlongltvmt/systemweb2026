@@ -1106,12 +1106,14 @@ class KPIReportMonthMain(models.Model):
         receiver_ids = []
         if self.report_type == 'employee':
             # Trưởng đơn vị của cá nhân
-            if self.department_id and self.department_id.manager_id:
-                receiver_ids.append(self.department_id.manager_id.user_id.id)
+            dept = self.department_id or (self.employee_id.department_id if self.employee_id else False)
+            if dept and dept.manager_id and dept.manager_id.user_id:
+                receiver_ids.append(dept.manager_id.user_id.id)
         elif self.report_type == 'department':
             # Quản lý trực tiếp của trưởng đơn vị
             if self.department_id and self.department_id.manager_id and self.department_id.manager_id.parent_id:
-                receiver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
+                if self.department_id.manager_id.parent_id.user_id:
+                    receiver_ids.append(self.department_id.manager_id.parent_id.user_id.id)
 
         valid_ids = list(set([str(uid) for uid in receiver_ids if uid]))
         return ','.join(valid_ids)
