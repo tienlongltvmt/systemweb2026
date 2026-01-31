@@ -3619,7 +3619,7 @@ class RequestRequest(models.Model):
                 if not input_attr_set.issubset(config_attr_set):
                     continue
             else:
-                if not input_attr_set.issubset(config_attr_set):
+                if input_attr_set != config_attr_set:
                     continue
 
             #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
