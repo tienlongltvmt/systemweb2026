@@ -11,6 +11,7 @@ import * as yup from 'yup';
 import { DatePickerHelper } from '@helpers/';
 import { TextFieldDefault } from '@helpers/index';
 import { PATH_ROUTE } from '@constants/pathRoute';
+import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 
 export default forwardRef(function Header(props, ref) {
     const location = useLocation();
@@ -91,25 +92,34 @@ export default forwardRef(function Header(props, ref) {
             <Box style={{ display: 'flex', gap: 16, 'marginBottom': '16px'  }}>
                     <BoxStatus status={detailData?.state} />   
 
-                    {detailData?.request_id?.id > 0 && (
-                        <Box display="flex" alignItems="center">
-                            <Typography
-                                style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
-                            >
-                                Mã tờ trình:
-                            </Typography>
-                            <Typography
-                                style={{
-                                    color: '#005FAF',
-                                    cursor: 'pointer',
-                                    fontWeight: 600,
-                                }}
-                                onClick={() => window.open(`${process.env.REDIRECT_URL}${PATH_ROUTE.detailRequestNew.slice(1)}/${detailData?.request_id?.id}`, '_blank')}
-                            >
-                                {detailData?.request_id?.name}
-                            </Typography>
-                        </Box>
-                    )}
+                    {detailData?.request_id?.id > 0 && (() => {
+                        const parentId = detailData?.request_id?.id;
+                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                        const userInfo = getUserInfoAruze();
+                        const idUserLogin = userInfo?.id ?? userInfo?.uid;
+                        const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
+                        const basePath = PATH_ROUTE.detailRequestNew.slice(1);
+                        const detailUrl = `${process.env.REDIRECT_URL}${basePath}/${targetId}`;
+                        return (
+                            <Box display="flex" alignItems="center">
+                                <Typography
+                                    style={{ color: '#151515', fontWeight: 400, marginRight: 4 }}
+                                >
+                                    Mã tờ trình:
+                                </Typography>
+                                <Typography
+                                    style={{
+                                        color: '#005FAF',
+                                        cursor: 'pointer',
+                                        fontWeight: 600,
+                                    }}
+                                    onClick={() => window.open(detailUrl, '_blank')}
+                                >
+                                    {detailData?.request_id?.name}
+                                </Typography>
+                            </Box>
+                        );
+                    })()}
                 </Box>
 
             <Box className='header-info' style={{maxWidth: 1128}}>

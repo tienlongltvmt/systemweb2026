@@ -162,6 +162,16 @@ const NewWorkComponent = (props) => {
     const history = useHistory();
     const location = useLocation();
     const { id } = useParams();
+    
+    // Read URL params for pre-populating service and type from DeclarePlan
+    const urlParams = new URLSearchParams(location.search);
+    const urlTypeId = urlParams.get('typeId');
+    const urlTypeName = urlParams.get('typeName');
+    const urlTypeCode = urlParams.get('typeCode');
+    const urlServiceId = urlParams.get('serviceId');
+    const urlServiceName = urlParams.get('serviceName');
+    const urlServiceCode = urlParams.get('serviceCode');
+    
     const statusWork = useSelector((state) => state.work.status);
     const statusCommon = useSelector((state) => state.common.status);
     const statusTheme = useSelector((state) => state.theme.status);
@@ -370,6 +380,70 @@ const NewWorkComponent = (props) => {
     const [isUnitCode, setIsUnitCode] = React.useState(false);
     const [errorElementId, setErrorElementId] = useState('');
     const [listOptionImpact, setListOptionImpact] = useState([]);
+    const [isInitFromUrl, setIsInitFromUrl] = useState(false); // Track if initialized from URL
+
+    // Set initial values from URL params (from DeclarePlan navigation)
+    useEffect(() => {
+        if (urlServiceId && urlServiceName && !isInitFromUrl) {
+            const serviceLabel = urlServiceCode 
+                ? `[${urlServiceCode}] - ${urlServiceName}` 
+                : urlServiceName;
+            const serviceData = {
+                id: Number(urlServiceId),
+                value: Number(urlServiceId),
+                label: serviceLabel,
+            };
+            // Trigger handleChangeService to load related data first
+            handleChangeService(serviceData);
+            // Set service_id after a short delay to ensure it's not overwritten by other logic
+            const timer = setTimeout(() => {
+                setValue('service_id', serviceData);
+                setIsInitFromUrl(true);
+            }, 50);
+            return () => clearTimeout(timer);
+        }
+    }, [urlServiceId, urlServiceName, isInitFromUrl]);
+
+    // Set type_id after service is set - use setTimeout to ensure service is processed first
+    useEffect(() => {
+        if (urlTypeId && urlTypeName && isInitFromUrl) {
+            const timer = setTimeout(() => {
+                const typeLabel = urlTypeCode 
+                    ? `${urlTypeCode} - ${urlTypeName}` 
+                    : urlTypeName;
+                const typeData = {
+                    id: Number(urlTypeId),
+                    value: Number(urlTypeId),
+                    label: typeLabel,
+                };
+                setValue('type_id', typeData);
+                // Trigger handleChangeTheme to load related data
+                handleChangeTheme(typeData);
+            }, 100);
+            return () => clearTimeout(timer);
+        }
+    }, [urlTypeId, urlTypeName, isInitFromUrl]);
+
+    // Set assign_department_id after type_id is set - auto-fill with user's department from localStorage
+    useEffect(() => {
+        if (urlServiceId && urlTypeId && isInitFromUrl && userInfo?.department_id) {
+            const timer = setTimeout(() => {
+                const departmentLabel = userInfo?.department_code 
+                    ? `[${userInfo.department_code}] - ${userInfo.department_name}` 
+                    : userInfo.department_name;
+                const departmentData = {
+                    id: Number(userInfo.department_id),
+                    value: Number(userInfo.department_id),
+                    label: departmentLabel,
+                    description: userInfo?.parent_department?.name || '',
+                };
+                setValue('assign_department_id', departmentData);
+                // Trigger handleChangeAssignDepartment to load related data (users, etc.)
+                handleChangeAssignDepartment(departmentData);
+            }, 150);
+            return () => clearTimeout(timer);
+        }
+    }, [urlServiceId, urlTypeId, isInitFromUrl, userInfo?.department_id]);
 
     const listTemplate = getTemplate('task') || [];
 

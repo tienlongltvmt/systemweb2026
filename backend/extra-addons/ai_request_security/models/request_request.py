@@ -31,8 +31,8 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'False',  # Ẩn button này ở trạng thái Lưu nháp
-                    'request._is_create_uid()'
+                    'request._is_create_uid() or '
+                    'any([child.user_id.id == self.env.user.id and not (child.status == "started" and not child.active_to_noti) for child in request.child_ids])'
                 ]
             },
             'download_report': {
@@ -58,14 +58,16 @@ cms_root_request = {
                 'required': [
                     'request._is_create_uid()',
                     'request.check_cancellable()',
-                    'not any([child.status not in ["started", "doing", "flag_reject"] for child in request.child_ids])'
+                    'not any([child.status not in ["started", "doing"] for child in request.child_ids])'
                 ]
             },
             'add_request': {
                 'key': 'add_request',
                 'label': 'Them cong viec',
                 'required': [
-                    'request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager() or '
+                    'any([child.user_id.id == self.env.user.id and child.status in ["started", "doing", "flag_reject", "rejected", "closed"] and not (child.status == "started" and not child.active_to_noti) for child in request.child_ids]) or '
+                    'any([descendant.user_id.id == self.env.user.id and descendant.status in ["started", "doing", "flag_reject", "rejected", "closed"] and not (descendant.status == "started" and not descendant.active_to_noti) for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
                 ]
             },
             'level_pass': {
@@ -100,7 +102,8 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    'request._is_create_uid() or '
+                    'any([child.user_id.id == self.env.user.id and not (child.status == "started" and not child.active_to_noti) for child in request.child_ids])'
                 ]
             },
             'department_reviews': {
@@ -130,7 +133,9 @@ cms_root_request = {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
                 'required': [
-                    'request._is_create_uid() or any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    'request._is_create_uid() or '
+                    'any([child.user_id.id == self.env.user.id for child in request.child_ids]) or '
+                    'any([descendant.user_id.id == self.env.user.id and descendant.status in ["started", "doing", "flag_reject", "rejected"] for descendant in self.env["request.request"].search([("parent_id", "child_of", request.id), ("id", "!=", request.id)])])'
                 ]
             }
         }
@@ -164,9 +169,15 @@ workflow_request = {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or request._is_manager() or (request.parent_id and request.parent_id._is_create_uid()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    'not (self.env.user.id == request.user_id.id and request.status == "started" and not request.active_to_noti) and ('
+                    '(self.env.user.id == request.user_id.id and request.active_to_noti) or '
+                    'request._is_manager() or '
+                    '(request.parent_id and request.parent_id._is_create_uid()) or '
+                    '(request.public and self.env.user.current_department_id.id == request.assign_department.id) or '
+                    '(request.create_uid.id == request.user_id.id and request.status == "started" and request.active_to_noti)'
+                    ')',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and self.env.user.id != request.user_id.id)',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and request.create_uid.id != request.user_id.id) or (request._is_create_uid() and request._is_assign_user())',
                 ]
             },
             'add_request': {
@@ -177,7 +188,7 @@ workflow_request = {
                     '(request.parent_id and request.parent_id._is_create_uid() and not any([child.user_id.id == self.env.user.id and child.stage_id.started for child in request.child_ids])) or '
                     '(request._is_assign_user() and request.active_to_noti and not request._is_last_approval_request_in_workflow_request()) or '
                     '(request._is_manager() and request.active_to_noti) or '
-                    'any([child.user_id.id == self.env.user.id for child in request.child_ids])'
+                    '(any([child.user_id.id == self.env.user.id and child.status in ["started", "doing", "flag_reject"] for child in request.child_ids]) and request._is_assign_user())'
                 ]
             },
             'download_report': {
@@ -353,17 +364,16 @@ workflow_request = {
                 'key': 'add_request',
                 'label': 'Them cong viec',
                 'required': [
-                    '(request._is_create_uid() or request._is_assign_user() or request._is_manager() or any([child.user_id.id == self.env.user.id for child in request.child_ids]))'
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
                 ]
             },
             'action_reassign': {
                 'key': 'action_reassign',
                 'label': 'Phan cong lai',
                 'required': [
-                    '(self.env.user.id == request.user_id.id or request._is_manager()) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
+                    '(self.env.user.id == request.user_id.id or request._is_manager() or (request.create_uid.id == request.user_id.id and request._is_create_uid())) or (request.public and self.env.user.current_department_id.id == request.assign_department.id)',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms")',
-
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms") or (request.create_uid.id == request.user_id.id)',
                 ]
             },
             'adjust_sla': {
@@ -470,7 +480,8 @@ workflow_request = {
                 'key': 'personal_reviews',
                 'label': 'Danh gia',
                 'required': [
-                    'request.is_rating_personal()'
+                    'request.is_rating_personal()',
+                    'self.env.user.id not in request.follower_ids.ids'
                 ]
             },
             'download_report': {
@@ -683,7 +694,9 @@ non_workflow_request = {
             'add_request': {
                 'key': 'add_request',
                 'label': 'Thêm công việc',
-                'required': []
+                'required': [
+                    'request._is_create_uid() or request._is_assign_user() or request._is_manager()'
+                ]
             },
             'action_cancel': {
                 'key': 'action_cancel',
@@ -1390,7 +1403,7 @@ class RequestRequest(models.Model):
     def _is_create_uid(self):
         self.ensure_one()
         return self.create_uid.id == self.env.user.id or \
-            (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
+               (self.s_user_id.id == self.env.user.id and self.type in ('task', 'project'))
 
     def _is_assigned(self):
         self.ensure_one()

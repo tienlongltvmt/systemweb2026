@@ -3577,9 +3577,8 @@ class RequestRequest(models.Model):
 
     def has_workflow(self, type_id, category_id, attribute_ids, attribute_value_ids, department_id=None):
         """
-        public an api for frontend to check all request arguments have wkf or not
-        Modified: Check workflow existence based on Type, Category, Department and Attribute Definitions only.
-        Ignore Attribute Values matching.
+        Check workflow existence based on Type, Category, Department and Attribute Definitions.
+        Modified: Now includes Attribute Values matching.
         """
         request_type = self.env['request.type'].browse(type_id)
         if request_type.undefined:
@@ -3590,15 +3589,17 @@ class RequestRequest(models.Model):
             attribute_ids = [attribute_ids]
         input_attr_set = set(attribute_ids)
 
+        #THÊM: Chuẩn hóa attribute_value_ids
+        if not isinstance(attribute_value_ids, list):
+            attribute_value_ids = [attribute_value_ids]
+        input_attr_val_set = set(attribute_value_ids)
+
         # Chuẩn hóa department_id
         input_dept_id = department_id or False
 
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
         for kind_line in request_type.kind_line_ids:
             # 1. Kiểm tra Category (Loại công việc)
-            # Logic tương tự _get_workflow:
-            # - Nếu input có category -> Category đó phải nằm trong cấu hình của line
-            # - Nếu input không có category -> Line cấu hình cũng không được set category
             workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
             if category_id:
                 if category_id not in workflow_categ_ids:
@@ -3608,17 +3609,20 @@ class RequestRequest(models.Model):
                     continue
 
             # 2. Kiểm tra Department (Phòng ban)
-            # Phải khớp chính xác (bao gồm cả trường hợp cùng là False/None)
             workflow_dept_id = kind_line.department_id.id or False
             if workflow_dept_id != input_dept_id:
                 continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
-            # Tập hợp các thuộc tính phải giống hoặc là tập con
             config_attr_set = set(kind_line.attribute_ids.ids)
-            if input_attr_set.issubset(config_attr_set):
-                # Tìm thấy workflow phù hợp về cấu trúc (Type, Cat, Dept, Attrs)
-                # Trả về True ngay lập tức, bỏ qua việc kiểm tra attribute_value_ids
+            if not input_attr_set.issubset(config_attr_set):
+                continue
+
+            #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
+            # Sử dụng attribute_value_ids trực tiếp
+            config_attr_val_set = set(kind_line.attribute_value_ids.ids)
+            if all([v in config_attr_val_set for v in input_attr_val_set]):
+                # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
                 return True
 
         return False

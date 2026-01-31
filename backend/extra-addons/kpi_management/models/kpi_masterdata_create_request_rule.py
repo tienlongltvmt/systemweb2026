@@ -60,6 +60,8 @@ class KPIMasterDataCreateRequestRule(models.Model):
                                            'config_id',
                                            'value_id',
                                            string='Giá trị thuộc tính')
+    expect_work_result = fields.Char(string="Kết quả công việc mong muốn")
+    request_text = fields.Html(string="Nội dung")
 
     @api.model
     def _prepare_rule_config_domain(self, department_id, employee_id, year,
@@ -147,5 +149,7 @@ class KPIMasterDataCreateRequestRule(models.Model):
             "list_attribute_value_id": attribute_value_ids,
             "assign_department_id": assign_department_id,
             "default_impact": "1",
+            "request_text": self.request_text,
+            "expect_work_result": self.expect_work_result,
             "default_urgency": "1"
         }

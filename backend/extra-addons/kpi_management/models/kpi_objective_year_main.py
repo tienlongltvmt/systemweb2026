@@ -1182,50 +1182,49 @@ class KpiObjectiveYearMain(models.Model):
         sheet.set_row(7, 25)
 
     def _write_excel_data(self, sheet, styles):
-        """Viết dữ liệu chính của Excel"""
-        # Lấy danh sách kỳ kế hoạch
+        """Viết dữ liệu chính, nhóm các mục tiêu kỳ và tính tổng trọng số"""
         monthly_periods = []
         if self.yearly_period_id and self.yearly_period_id.monthly_period_ids:
             monthly_periods = self.yearly_period_id.monthly_period_ids.sorted(
                 key=lambda x: x.sequence)
 
-        # Chuẩn bị dữ liệu phân cấp
         hierarchical_data = self._prepare_hierarchical_data()
 
-        row = 8  # Bắt đầu từ row 8 (do header giờ ở row 5-7)
+        row = 8
+        total_ratio = 0.0  # Biến để tính tổng trọng số
 
-        for service_id in hierarchical_data.keys():
+        for service_id in sorted(hierarchical_data.keys()):
             service_data = hierarchical_data[service_id]
 
-            for type_id in service_data['types'].keys():
+            for type_id in sorted(service_data['types'].keys()):
                 type_data = service_data['types'][type_id]
+                total_ratio += type_data.get('ratio', 0)  # Cộng dồn trọng số CNNV
 
-                # Viết dòng CNNV
                 cnnv_code = self._generate_cnnv_code(service_id, type_id)
                 row = self._write_cnnv_row(sheet, styles, row, cnnv_code,
                                            service_data['service'], type_data['type'],
                                            type_data, monthly_periods)
 
-                # Viết các dòng Mục tiêu năm
                 for i, year_item_data in enumerate(type_data['year_items']):
                     mt_nam_code = f"{cnnv_code}.{i + 1}"
                     row = self._write_mt_nam_row(sheet, styles, row, mt_nam_code,
                                                  year_item_data, monthly_periods)
 
-                    # Viết các dòng Mục tiêu kỳ kế hoạch
-                    month_items = year_item_data['month_items']
-                    grouped_items = self._group_month_items_by_period(month_items)
+                    # --- LOGIC GỘP MỤC TIÊU KỲ ---
+                    # 1. Nhóm các mục tiêu kỳ có cùng tên nội dung công việc
+                    grouped_month_items = self._group_month_items_by_name(year_item_data['month_items'])
 
+                    # 2. Duyệt qua các nhóm đã gộp và ghi dòng
                     mt_ky_index = 1
-                    for period_id in sorted(grouped_items.keys()):
-                        period = monthly_periods.filtered(lambda p: p.id == period_id)
-                        period = period[0] if period else None
+                    for name, item_group in grouped_month_items.items():
+                        mt_ky_code = f"{mt_nam_code}.{mt_ky_index}"
+                        # 3. Gọi hàm ghi dòng đã được cập nhật
+                        row = self._write_mt_ky_row(sheet, styles, row, mt_ky_code,
+                                                    name, item_group, monthly_periods)
+                        mt_ky_index += 1
 
-                        for month_item in grouped_items[period_id]:
-                            mt_ky_code = f"{mt_nam_code}.{mt_ky_index}"
-                            row = self._write_mt_ky_row(sheet, styles, row, mt_ky_code,
-                                                        month_item, period, monthly_periods)
-                            mt_ky_index += 1
+        # Ghi dòng tổng trọng số sau khi đã ghi hết dữ liệu
+        row = self._write_excel_total_row(sheet, styles, row, total_ratio)
 
         return row
 
@@ -1365,38 +1364,35 @@ class KpiObjectiveYearMain(models.Model):
 
         return row + 1
 
-    def _write_mt_ky_row(self, sheet, styles, row, code, month_item, period, monthly_periods):
-        """Viết dòng Mục tiêu kỳ kế hoạch (Level 3)"""
+    def _write_mt_ky_row(self, sheet, styles, row, code, name, item_group, monthly_periods):
+        """Viết dòng Mục tiêu kỳ kế hoạch (đã gộp)"""
         periods_count = len(monthly_periods)
 
-        # STT
         sheet.write(row, 0, code, styles['mt_ky_center'])
-        # Hạng mục (để trống cho MT kỳ)
         sheet.write(row, 1, '', styles['mt_ky'])
-        # Nội dung công việc
-        sheet.write(row, 2, month_item.month_objective_name or '', styles['mt_ky'])
-        # Kết quả cần đạt (để trống)
+        # Ghi tên nội dung công việc đã được gộp
+        sheet.write(row, 2, name, styles['mt_ky'])
         sheet.write(row, 3, '', styles['mt_ky'])
-        # Trọng số (để trống)
         sheet.write(row, 4, '', styles['mt_ky_center'])
-        # ĐVT
         sheet.write(row, 5, '', styles['mt_ky_center'])
 
-        # Thời gian: lấy từ period
-        period_name = ''
-        if period:
-            period_name = period.description or f"T{period.sequence}"
+        # Lấy khoảng thời gian (Bắt đầu ~ Kết thúc) từ nhóm
+        start_period, end_period = self._get_period_range(item_group, monthly_periods)
 
-        # 4. Mục tiêu kỳ kế hoạch: Fill vào kỳ KẾT THÚC (Cột 7), Cột 6 để trống
-        sheet.write(row, 6, '', styles['mt_ky_center'])  # Bắt đầu (Trống)
-        sheet.write(row, 7, period_name, styles['mt_ky_center'])  # Kết thúc (Có dữ liệu)
+        # Nếu chỉ có 1 kỳ, điền vào cột Kết thúc theo yêu cầu cũ
+        if start_period == end_period:
+            sheet.write(row, 6, '', styles['mt_ky_center'])
+            sheet.write(row, 7, end_period, styles['mt_ky_center'])
+        else:  # Nếu có nhiều kỳ, điền cả Bắt đầu và Kết thúc
+            sheet.write(row, 6, start_period, styles['mt_ky_center'])
+            sheet.write(row, 7, end_period, styles['mt_ky_center'])
 
-        # Mã
         sheet.write(row, 8, '', styles['mt_ky_center'])
 
-        # Các kỳ kế hoạch: Đánh dấu X cho kỳ tương ứng
+        # Đánh dấu 'X' cho tất cả các kỳ thuộc nhóm
+        applied_periods = self._get_applied_periods(item_group, monthly_periods)
         for i, mp in enumerate(monthly_periods):
-            mark = 'X' if period and period.id == mp.id else ''
+            mark = 'X' if mp.id in applied_periods else ''
             sheet.write(row, 9 + i, mark, styles['mt_ky_center'])
 
         # Các cột kết quả thực hiện (để trống)
@@ -1404,6 +1400,33 @@ class KpiObjectiveYearMain(models.Model):
             sheet.write(row, 9 + periods_count + i, '', styles['mt_ky_center'])
 
         return row + 1
+
+    def _write_excel_total_row(self, sheet, styles, row, total_ratio):
+        """Viết dòng tổng trọng số"""
+        periods_count = len(self.yearly_period_id.monthly_period_ids) if self.yearly_period_id else 0
+
+        # Merge các ô từ STT đến Kết quả cần đạt
+        sheet.merge_range(row, 0, row, 3, '', styles['total'])
+
+        # Ghi tổng trọng số đã tính
+        total_str = f"{total_ratio:g}%" if total_ratio else '0%'
+        sheet.write(row, 4, total_str, styles['total'])
+
+        # Ghi các ô trống còn lại với style 'total'
+        for i in range(5, 13 + periods_count):
+            sheet.write(row, i, '', styles['total'])
+
+        return row + 1
+
+    def _group_month_items_by_name(self, month_items):
+        """Gộp các mục tiêu kỳ có cùng tên nội dung công việc"""
+        grouped = {}
+        for item in month_items:
+            name = item.month_objective_name or ''
+            if name not in grouped:
+                grouped[name] = []
+            grouped[name].append(item)
+        return grouped
 
     def _get_applied_periods(self, month_items, monthly_periods):
         """Lấy danh sách các period_id được áp dụng"""
@@ -1503,8 +1526,8 @@ class KpiObjectiveYearMain(models.Model):
 
         row = last_row + 1
 
-        # Dòng tổng trọng số - chỉ ghi vào cột trọng số (cột 4)
-        sheet.write(row, 4, '100%', styles['total'])
+        # # Dòng tổng trọng số - chỉ ghi vào cột trọng số (cột 4)
+        # sheet.write(row, 4, '100%', styles['total'])
 
         row += 2
 
@@ -1569,34 +1592,41 @@ class KpiObjectiveYearMain(models.Model):
 
     def _set_column_widths(self, sheet):
         """Thiết lập độ rộng các cột"""
+        monthly_periods = []
+        if self.yearly_period_id and self.yearly_period_id.monthly_period_ids:
+            monthly_periods = self.yearly_period_id.monthly_period_ids.sorted(
+                key=lambda x: x.sequence)
+
+        periods_count = len(monthly_periods)
+
+        # Thiết lập độ rộng mặc định cho các cột cố định
         widths = {
-            0: 10,  # STT
-            1: 50,  # Hạng mục công việc
-            2: 55,  # Nội dung công việc
-            3: 55,  # Kết quả cần đạt
+            0: 6,  # STT
+            1: 45,  # Hạng mục công việc/Nhiệm vụ
+            2: 45,  # Nội dung công việc triển khai
+            3: 45,  # Kết quả cần đạt được
             4: 10,  # Trọng số
-            5: 8,  # ĐVT
-            6: 12,  # Bắt đầu
-            7: 12,  # Kết thúc
-            8: 8,  # Mã
+            5: 10,  # ĐVT
+            6: 15,  # Bắt đầu
+            7: 15,  # Kết thúc
+            8: 10,  # Mã
         }
 
-        # T1-T12 (col 9-20)
-        for i in range(12):
-            widths[9 + i] = 5
+        # Thiết lập độ rộng cho các cột phân bổ động (Quý 1, T1, etc.)
+        for i in range(periods_count):
+            # Tăng độ rộng để không bị co hẹp
+            widths[9 + i] = 12
 
-        # Kết quả thực hiện (col 21-24)
-        widths[21] = 15  # Nhân sự thực hiện
-        widths[22] = 12  # Kết quả
-        widths[23] = 8  # % HT
-        widths[24] = 35  # Diễn giải
+        # Thiết lập độ rộng cho các cột kết quả thực hiện
+        result_start_col = 9 + periods_count
+        widths[result_start_col] = 20  # Nhân sự thực hiện
+        widths[result_start_col + 1] = 20  # Kết quả
+        widths[result_start_col + 2] = 10  # % HT
+        widths[result_start_col + 3] = 45  # Diễn giải và kiến nghị
 
+        # Áp dụng độ rộng cho sheet
         for col, width in widths.items():
             sheet.set_column(col, col, width)
-
-        # Set row heights cho header
-        sheet.set_row(4, 35)
-        sheet.set_row(5, 25)
 
     # ==================== EXPORT EXCEL - KẾT THÚC ====================
 
@@ -1708,6 +1738,30 @@ class KpiObjectiveYearMain(models.Model):
                 'code': service.code or '',
             })
         extra_info = self.get_extra_info()
+        request_id = {
+            'id': 0,
+            'name': '',
+            'name_request': '',
+            'children': []
+        }
+        if self.request_ids:
+            request_id = {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
+                'children': []
+            }
+            for child in self.request_ids[0].child_ids:
+                request_id['children'].append({
+                    'id': child.id,
+                    'name': child.name or '',
+                    'name_request': child.name_request or '',
+                    'user_id': {
+                        'id': child.user_id.id or 0,
+                        'name': child.user_id.name or '',
+                    },
+                    'state': child.get_style_by_status()
+                })
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -1731,11 +1785,7 @@ class KpiObjectiveYearMain(models.Model):
                 'email': self.create_uid.login or '',
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-                'name_request': self.request_ids[0].name_request if self.request_ids else '',
-            },
+            'request_id': request_id,
             'department_id': {
                 'id': self.department_id.id or 0,
                 'name': self.department_id.name or '',

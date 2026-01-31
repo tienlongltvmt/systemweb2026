@@ -391,6 +391,20 @@ class KpiPlanMonthMain(models.Model):
                             'name': item.month_objective_name or '',
                             'code': item.month_objective_code or '',
                         }
+                        objective_month_item_type_id = item.kpi_objective_year_item_id.type_id
+                        if objective_month_item_type_id:
+                            item_data['type_id'] = {
+                                'id': objective_month_item_type_id.id or 0,
+                                'name': objective_month_item_type_id.name or '',
+                                'code': objective_month_item_type_id.code or '',
+                            }
+                            if objective_month_item_type_id.service_ids:
+                                default_service = objective_month_item_type_id.service_ids[0]
+                                item_data['service_id'] = {
+                                    'id': default_service.id or 0,
+                                    'name': default_service.name or '',
+                                    'code': default_service.code or '',
+                                }
                         if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
                             objectives_dict[item.kpi_objective_year_item_id.id] = {
                                 'name': item.kpi_objective_year_item_id.year_objective_name or '',
@@ -473,6 +487,20 @@ class KpiPlanMonthMain(models.Model):
                 'name': item.month_objective_name or '',
                 'code': item.month_objective_code or '',
             }
+            objective_month_item_type_id = item.kpi_objective_year_item_id.type_id
+            if objective_month_item_type_id:
+                item_data['type_id'] = {
+                    'id': objective_month_item_type_id.id or 0,
+                    'name': objective_month_item_type_id.name or '',
+                    'code': objective_month_item_type_id.code or '',
+                }
+                if objective_month_item_type_id.service_ids:
+                    default_service = objective_month_item_type_id.service_ids[0]
+                    item_data['service_id'] = {
+                        'id': default_service.id or 0,
+                        'name': default_service.name or '',
+                        'code': default_service.code or '',
+                    }
             if item.kpi_objective_year_item_id and item.kpi_objective_year_item_id.id not in objectives_dict:
                 objectives_dict[item.kpi_objective_year_item_id.id] = {
                     'name': item.kpi_objective_year_item_id.year_objective_name or '',
@@ -515,6 +543,20 @@ class KpiPlanMonthMain(models.Model):
                         'code': objective_month_item.month_objective_code or '',
                         'requests': []
                     }
+                    objective_month_item_type_id = objective_month_item.kpi_objective_year_item_id.type_id
+                    if objective_month_item_type_id:
+                        objective_month_item_val['type_id'] = {
+                            'id': objective_month_item_type_id.id or 0,
+                            'name': objective_month_item_type_id.name or '',
+                            'code': objective_month_item_type_id.code or '',
+                        }
+                        if objective_month_item_type_id.service_ids:
+                            default_service = objective_month_item_type_id.service_ids[0]
+                            objective_month_item_val['service_id'] = {
+                                'id': default_service.id or 0,
+                                'name': default_service.name or '',
+                                'code': default_service.code or '',
+                            }
                     obj_request_ids = []
                     for plan_item in items:
                         if plan_item.objective_year_item_id == objective_year_item and plan_item.objective_month_item_id == objective_month_item:
@@ -965,6 +1007,30 @@ class KpiPlanMonthMain(models.Model):
             return plan_id
 
     def get_plan_data(self):
+        request_id = {
+            'id': 0,
+            'name': '',
+            'name_request': '',
+            'children': []
+        }
+        if self.request_ids:
+            request_id = {
+                'id': self.request_ids[0].id if self.request_ids else 0,
+                'name': self.request_ids[0].name if self.request_ids else '',
+                'name_request': self.request_ids[0].name_request if self.request_ids else '',
+                'children': []
+            }
+            for child in self.request_ids[0].child_ids:
+                request_id['children'].append({
+                    'id': child.id,
+                    'name': child.name or '',
+                    'name_request': child.name_request or '',
+                    'user_id': {
+                        'id': child.user_id.id or 0,
+                        'name': child.user_id.name or '',
+                    },
+                    'state': child.get_style_by_status()
+                })
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -985,11 +1051,7 @@ class KpiPlanMonthMain(models.Model):
                 'email': self.create_uid.login or '',
                 'avatar': self.create_uid.get_avatar_url() or '',
             },
-            'request_id': {
-                'id': self.request_ids[0].id if self.request_ids else 0,
-                'name': self.request_ids[0].name if self.request_ids else '',
-                'name_request': self.request_ids[0].name_request if self.request_ids else '',
-            },
+            'request_id': request_id,
             'department_id': {
                 'id': self.department_id.id or 0,
                 'name': self.department_id.name or '',

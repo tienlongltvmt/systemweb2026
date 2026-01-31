@@ -21,6 +21,8 @@
                 <field name="document_type_id"/>
                 <field name="request_type"/>
                 <field name="request_name"/>
+                <field name="expect_work_result"/>
+                <field name="request_text"/>
                 <field name="attribute_value_ids" widget="many2many_tags"/>
             </tree>
         </field>

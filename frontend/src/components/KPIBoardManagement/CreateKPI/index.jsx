@@ -61,6 +61,8 @@ export default function CreateKPI() {
     const [oldVersionCode, setOldVersionCode] = useState('');
     const [requestName, setRequestName] = useState('');
     const [requestId, setRequestId] = useState(null);
+    const [isUpgrade, setIsUpgrade] = useState(false); // Flag để biết đây là upgrade từ case 2
+    const [requestChildren, setRequestChildren] = useState([]);
 
     const [stateAssign, setStateAssign] = useState('draft')
     const [createdAssignId, setCreatedAssignId] = useState(null);
@@ -219,6 +221,7 @@ export default function CreateKPI() {
                         setRequestId(data.request_id.id);
                         setRequestName(data.request_id.name || '');
                     }
+                    setRequestChildren(data?.children ?? data?.request_id?.children ?? []);
                     // Lấy thông tin đơn vị từ API response, nếu không có thì dùng từ location.state
                     const deptInfo = data?.department_id;
                     if (deptInfo) {
@@ -346,6 +349,10 @@ export default function CreateKPI() {
         }
         if (monthlyPeriodDescription) {
             setMonthlyPeriodDescription(monthlyPeriodDescription);
+        }
+        // Set isUpgrade từ location.state nếu có (case 2 upgrade)
+        if (state?.isUpgrade) {
+            setIsUpgrade(true);
         }
     }, [location.state]);
 
@@ -604,9 +611,13 @@ export default function CreateKPI() {
               };
 
         // Call API create/update assign
+        // Nếu là upgrade từ case 2, truyền thêm upgrade: true ngang hàng data
+        const requestParams = (!isUpdate && isUpgrade)
+            ? { data: payload, upgrade: true }
+            : { data: payload };
         const request = isUpdate
             ? { login: userInfo?.login, id: Number(assignId), params: { data: payload } }
-            : { login: userInfo?.login, params: { data: payload } };
+            : { login: userInfo?.login, params: requestParams };
         const caller = isUpdate ? updateAssignApi : createAssignApi;
         caller(request)
             .then((res) => {
@@ -797,9 +808,14 @@ export default function CreateKPI() {
                         items,
                     };
 
+                    // Nếu là upgrade từ case 2, truyền thêm upgrade: true ngang hàng data
+                    const requestParams = isUpgrade 
+                        ? { data: payload, upgrade: true }
+                        : { data: payload };
+
                     const res = await createAssignApi({
                         login: userInfo?.login,
-                        params: { data: payload }
+                        params: requestParams
                     });
                     
                     const result = res?.data?.result;
@@ -1047,6 +1063,7 @@ export default function CreateKPI() {
                     departmentCode={departmentCode}
                     request={requestName}
                     requestId={requestId}
+                    requestChildren={requestChildren}
                     orgName={orgName}
                     termData={termData}
                     yearly={yearly}

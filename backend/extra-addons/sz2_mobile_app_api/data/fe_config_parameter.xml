@@ -4,12 +4,12 @@
 
         <record id="link_fe_config_parameter" model="ir.config_parameter">
             <field name="key">web.base.fe_url</field>
-            <field name="value">https://sz-dev.systemzlabs.tech</field>
+            <field name="value">https://myewg-api.eurowindow-holding.com</field>
         </record>
 
         <record id="systemz_email_from_for_noti" model="ir.config_parameter">
             <field name="key">systemz_mail.email_from_for_notification</field>
-            <field name="value">"SystemZ Team" &lt;noreply@systemzlabs.tech&gt;</field>
+            <field name="value">"MyEWG" &lt;noreply@myewg-api.eurowindow-holding.com&gt;</field>
         </record>
 
     </data>

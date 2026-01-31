@@ -186,15 +186,8 @@ const PersonalPerformanceReport = ({
         }
 
         // Tính tổng định mức
-        let totalAssignedQuota = 0;
-        let totalActualQuota = 0;
-
-        groups.forEach(group => {
-            group.items.forEach(item => {
-                totalAssignedQuota += item.weight || 0;
-                totalActualQuota += item.completionRate || 0;
-            });
-        });
+        let totalAssignedQuota = reportData?.detailData?.assigned_standard_percentage;
+        let totalActualQuota = reportData?.detailData?.actual_efficiency_percentage;
 
         // Lấy thông tin nhân viên từ reportData
         let employeeName = `${reportData?.formData?.employee_name || ''}`;
@@ -213,6 +206,7 @@ const PersonalPerformanceReport = ({
         if (kpiData) {
             const transformedData = transformKpiDataToTableFormat(kpiData, reportData, kpiFormData, isNewVersion);
             setData(transformedData);
+            console.log('transformedData', transformedData)
 
             // Gọi callback ngay sau khi transform data nếu cần thiết
             if (onKpiDataChange && transformedData.groups.length > 0) {
@@ -612,6 +606,7 @@ const PersonalPerformanceReport = ({
         }))
     }));
 
+
     const hasWorkForKpi = (kpiId) => {
         if (!reportWorkData) return false;
         return Object.values(reportWorkData).some(section => 
@@ -639,7 +634,8 @@ const PersonalPerformanceReport = ({
                                     deadline: task.deadline,
                                     progress: task.progress,
                                     request_name: task.name,
-                                    requestId: task.requestId || task.id
+                                    requestId: task.requestId || task.id,
+                                    task_og: task
                                 });
                             }
                         });
@@ -653,6 +649,7 @@ const PersonalPerformanceReport = ({
         setPopupWorkData(workData);
         setPopupOpen(true);
     };
+    console.log(data, 'log1')
 
     const content = (
         <Box className="personal-performance-report">
@@ -670,7 +667,6 @@ const PersonalPerformanceReport = ({
                     </Box>
                 </>
             )}
-
             <CustomizedGroupTable
                     columns={columns}
                     dataSource={tableData}
@@ -695,10 +691,10 @@ const PersonalPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
-                        Tổng định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
+                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
                     </Typography>
                     <Typography style={{ fontSize: '16px' }}>
-                        Tổng định mức thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
+                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (
