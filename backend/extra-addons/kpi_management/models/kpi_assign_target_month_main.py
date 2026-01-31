@@ -471,6 +471,7 @@ class KPIAssignTargetMonthMain(models.Model):
 
         # Nhóm requests theo obj_month_item và đếm total_request
         all_request_ids_in_list = set()
+        total_request = 0
 
         for request in employee_requests:
             # Nhóm request vào obj_month_item tương ứng
@@ -479,18 +480,19 @@ class KPIAssignTargetMonthMain(models.Model):
             elif request.parent_id and request.parent_id.id in plan_request_obj_month_item_rel:
                 all_request_ids_in_list.add(request.id)
 
+            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
+                continue
+
+            #2665 Count với cả request là child
+            total_request += 1
+
             # Tính toán định mức (chỉ cho công việc không phải cha và thuộc kỳ hiện tại)
             if request.child_ids: # không tính định mức công việc cha
-                continue
-            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
                 continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
             total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
-
-        # Đếm total_request từ requests_list (tổng số request list)
-        total_request = len(all_request_ids_in_list)
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
