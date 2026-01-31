@@ -683,10 +683,10 @@ const DepartmentPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: '16px', marginBottom: generateClamp(4) }}>
-                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota}%</span>
+                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
                     </Typography>
                     <Typography style={{ fontSize: '16px' }}>
-                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota}%</span>
+                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
                     </Typography>
                 </Box>
 
