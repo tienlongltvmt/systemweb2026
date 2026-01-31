@@ -3615,8 +3615,12 @@ class RequestRequest(models.Model):
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
             config_attr_set = set(kind_line.attribute_ids.ids)
-            if not input_attr_set.issubset(config_attr_set):
-                continue
+            if len(input_attr_set) < len(config_attr_set):
+                if not input_attr_set.issubset(config_attr_set):
+                    continue
+            else:
+                if not input_attr_set.issubset(config_attr_set):
+                    continue
 
             #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
             # Sử dụng attribute_value_ids trực tiếp
