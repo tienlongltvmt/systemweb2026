@@ -4,7 +4,7 @@
  * Quy tắc:
  * 1. children rỗng → detail request cha (id)
  * 2. Nhiều hơn 1 công việc có user_id.id == idUserLogin:
- *    - 2.1 Có ít nhất 1 có state.code là 'started' hoặc 'doing' → detail công việc đầu tiên thỏa mãn
+ *    - 2.1 Có ít nhất 1 có state.code là 'started' hoặc 'doing' → ưu tiên code 'doing', rồi 'started', rồi phần tử đầu
  *    - 2.2 Không có started/doing → detail công việc cuối cùng (trong số các công việc của user)
  * 3. Đúng 1 công việc có user_id.id == idUserLogin → detail công việc đó
  * 4. Không có công việc nào của user → detail request cha (id)
@@ -28,6 +28,11 @@ export function getDetailRequestIdFromChildren(children, id, idUserLogin) {
         (c) => c?.state?.code === 'started' || c?.state?.code === 'doing'
     );
     if (startedOrDoing.length >= 1) {
+        // Ưu tiên: doing → started → phần tử đầu tiên
+        const doing = startedOrDoing.find((c) => c?.state?.code === 'doing');
+        if (doing) return doing.id;
+        const started = startedOrDoing.find((c) => c?.state?.code === 'started');
+        if (started) return started.id;
         return startedOrDoing[0].id;
     }
     return mine[mine.length - 1].id;

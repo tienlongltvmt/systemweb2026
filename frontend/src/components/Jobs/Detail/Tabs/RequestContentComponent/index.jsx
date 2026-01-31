@@ -13,7 +13,7 @@ const RequestContentComponent = (props) => {
         errors, 
         handleOnChangeText, 
         disabled = false, 
-        data = {}, 
+        data, 
         isShowTitle = true,
         requestText
     } = props;
@@ -29,7 +29,7 @@ const RequestContentComponent = (props) => {
                         title='Kết quả cần đạt được'
                         control={control}
                         maxLength={100}
-                        textDefault={data?.expect_work_result}
+                        // textDefault={data?.expect_work_result}
                         defaultValue={data?.expect_work_result}
                         disabled={disabled}
                         require={disabled ? false : true}
