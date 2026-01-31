@@ -53,7 +53,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
         >
             <Box className="table-cell name-cell" title={item.request_name} 
             style={{
-                paddingLeft: isChild ? '30px' : '16px',
+                paddingLeft: isChild ? '30px' : '26px',
                 lineHeight: 1
             }}>{item.request_name}</Box>
             <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
@@ -109,7 +109,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                                     title={group.parentName || `Nhóm ${group.parentId}`}
                                     titleStyle={{
                                         marginBottom: 0,
-                                        padding: '8px 16px',
+                                        padding: '10px 4px',
                                         width: '100%'
                                     }}
                                     paperStyle={{
@@ -122,7 +122,6 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                                     }}
                                     typographyStyle={{
                                         fontSize: '14px',
-                                        fontWeight: '600 !important',
                                     }}
                                 >
                                     <Box style={{ width: '100%' }}>
