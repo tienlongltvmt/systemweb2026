@@ -28,9 +28,18 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
             } else {
                 // Có cha -> group theo parent_id.id
                 if (!groupedByParent[parentId]) {
+                    const parentItem = workData.find((i) => i.requestId === parentId) || {
+                        requestId: parentId,
+                        request_name: item?.task_og?.parent_id?.name_request || '',
+                        name: '',
+                        assignee: '',
+                        progress: '',
+                        deadline: ''
+                    };
                     groupedByParent[parentId] = {
                         parentId: parentId,
                         parentName: item?.task_og?.parent_id?.name_request || '',
+                        parentItem,
                         children: []
                     };
                 }
@@ -106,10 +115,59 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                             <Box key={`group-${group.parentId}-${groupIndex}`} style={{ width: '100%' }}>
                                 <CollapseDetail
                                     defaultShow={false}
-                                    title={group.parentName || `Nhóm ${group.parentId}`}
+                                    title={
+                                        <Box
+                                            className="table-row"
+                                            style={{ width: '100%', marginBottom: 0 }}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                handleRowClick(group.parentItem?.requestId);
+                                            }}
+                                        >
+                                            <Box
+                                                className="table-cell name-cell"
+                                                title={group.parentItem?.request_name}
+                                                style={{ paddingLeft: '4px', lineHeight: 1, paddingRight: '4px' }}
+                                            >
+                                                {group.parentItem?.request_name ||
+                                                    group.parentName ||
+                                                    `Nhóm ${group.parentId}`}
+                                            </Box>
+                                            <Box
+                                                className="table-cell code-cell code-text"
+                                                style={{padding: '8px 0px', marginLeft: '-8px'}}
+                                                title={group.parentItem?.name}
+                                            >
+                                                {group.parentItem?.name}
+                                            </Box>
+                                            {!hideAssigneeColumn && (
+                                                <Box
+                                                    className="table-cell assignee-cell"
+                                                style={{padding: '8px 0px'}}
+                                                    title={group.parentItem?.assignee}
+                                                >
+                                                    {group.parentItem?.assignee}
+                                                </Box>
+                                            )}
+                                            <Box
+                                                className="table-cell progress-cell"
+                                                style={{padding: '8px 0px'}}
+                                                title={group.parentItem?.progress}
+                                            >
+                                                {group.parentItem?.progress}
+                                            </Box>
+                                            <Box
+                                                className="table-cell deadline-cell"
+                                                style={{padding: '8px 0px'}}
+                                                title={group.parentItem?.deadline}
+                                            >
+                                                {group.parentItem?.deadline}
+                                            </Box>
+                                        </Box>
+                                    }
                                     titleStyle={{
                                         marginBottom: 0,
-                                        padding: '10px 4px',
+                                        padding: 0,
                                         width: '100%'
                                     }}
                                     paperStyle={{
@@ -117,7 +175,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                                         borderRadius: '0 !important',
                                         backgroundColor: 'white',
                                         '& .MuiAccordionSummary-root': {
-                                        flexDirection: 'row-reverse'
+                                            flexDirection: 'row-reverse'
                                         }
                                     }}
                                     typographyStyle={{
@@ -125,7 +183,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                                     }}
                                 >
                                     <Box style={{ width: '100%' }}>
-                                        {group.children.map((item, childIndex) => 
+                                        {group.children.map((item, childIndex) =>
                                             renderRow(item, `child-${group.parentId}-${childIndex}`, true)
                                         )}
                                     </Box>
