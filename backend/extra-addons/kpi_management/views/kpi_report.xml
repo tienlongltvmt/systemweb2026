@@ -68,6 +68,7 @@
                                     <field name="assign_amount"/>
                                     <field name="system_amount"/>
                                     <field name="request_progress"/>
+                                    <field name="is_kpi_assigned"/>
                                     <field name="note"/>
                                 </tree>
                             </field>

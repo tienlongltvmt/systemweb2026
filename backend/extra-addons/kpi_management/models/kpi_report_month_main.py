@@ -339,6 +339,7 @@ class KPIReportMonthMain(models.Model):
                         'code': kpi_item.kpi_id.kpi_code or '',
                         'formula': kpi_item.kpi_id.formula or '',
                         'kpi_type': kpi_item.kpi_id.kpi_type or '',
+                        'is_kpi_assigned': kpi_item.is_kpi_assigned,
                         'assign_ratio': kpi_metric.get('assign_ratio', 0),
                         'target_amount': kpi_metric.get('target_amount', 0),
                         'assign_amount': kpi_metric.get('assign_amount', 0),
@@ -675,6 +676,7 @@ class KPIReportMonthMain(models.Model):
                     'target_amount': kpi_target_amount_data.get(item.kpi_id.id,
                                                                 0),
                     'assign_amount': item.assign_amount,
+                    'is_kpi_assigned': item.is_kpi_assigned,
                     'system_amount': 0,
                     'progress': kpi_progress_detail.get(item.kpi_id.id, 0),
                     'completion_rate': 0,
@@ -779,6 +781,7 @@ class KPIReportMonthMain(models.Model):
                 'assign_amount': kpi_item.get('assign_amount', 0),
                 'system_amount': kpi_item.get('system_amount', 0),
                 'note': kpi_item.get('note', False),
+                'is_kpi_assigned': kpi_item.get('is_kpi_assigned', False),
             }
             kpi_vals.append((0, 0, item_val))
         create_val['request_item_ids'] = request_vals
@@ -993,6 +996,7 @@ class KPIReportMonthMain(models.Model):
                     'assign_ratio': kpi_item.assign_ratio,
                     'target_amount': kpi_item.target_amount,
                     'assign_amount': kpi_item.assign_amount,
+                    'is_kpi_assigned': kpi_item.is_kpi_assigned,
                     'system_amount': kpi_item.system_amount,
                     'progress': kpi_progress_detail.get(kpi_item.kpi_id.id, 0),
                     'completion_rate': kpi_item.completion_rate,
