@@ -33,10 +33,13 @@ class RequestRequestLog(models.Model):
         ('action_refuse_request_request', 'Refuse Root Request'),
         ('action_save_request_request', 'Save Root Request'),
         ('action_refuse_after_approved_request_request', 'Refuse After Approved Root Request'),
-        ('action_upload_file_attachment', 'Action Upload Attachment')], string='Type of Action')
+        ('action_upload_file_attachment', 'Action Upload Attachment'),
+        ('action_update_request_progress', 'Action Update Request Progress'),
+    ], string='Type of Action')
     timelog = fields.Datetime(string=_('Time'))
     user_id = fields.Many2one(comodel_name='res.users', string=_('Actor'), default=lambda self: self.env.user)
     user = fields.Char(string=_('Actor'), compute='_compute_user_name', store=True, readonly=True)
+    attachment_ids = fields.Many2many('ir.attachment', string='Attachments')
 
     @api.depends('user_id', 'user_id.partner_id.name')
     def _compute_user_name(self):
@@ -58,5 +61,11 @@ class RequestRequestLog(models.Model):
             },
             'note': self.name,
             'create_date': self.env['res.lang'].get_format_datetime_for_api(self.timelog, type='datetime_format'),
-            'action': self.action_type
+            'action': self.action_type,
+            'files': [{
+                'id': item.id,
+                'name': item.name,
+                'mimetype': item.mimetype,
+                'file_size': item.file_size,
+            } for item in self.attachment_ids],
         }
