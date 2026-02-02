@@ -1,23 +1,22 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import useStyles from './styles';
 import { useHistory, useLocation } from 'react-router';
+import { useDispatch } from 'react-redux';
 import { getUserInfoAruze } from '@commons/storage';
-import PageComponent from '@commons/PageComponent';
 import HeaderSearch from './HeaderSearch';
 import CustomizePagination from '@commons/CustomizePagination';
 import CustomizedTable from '@commons/CustomizedTable';
-import icons from '@assets/icon';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { toastFail } from '@commons/utils';
-import { Box } from '@material-ui/core';
-import { convertDateStringToLocal } from '@constants/shared';
 import { commonApi } from '@services/apis/common';
 import Action from './Action';
 import columns from './columns';
 import MainLayout from '@commons/MainLayout';
 import TypographySystem from '@newCommon/Typography';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const ConfigAttribute = () => {
+    const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     const location = useLocation();
     const classes = useStyles();
@@ -205,6 +204,21 @@ const ConfigAttribute = () => {
             state: { filterWork, urlPrev: location.pathname },
         });
     };
+
+    // Set Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWG', path: PATH_ROUTE.homePage },
+                { label: 'Công việc', path: PATH_ROUTE.dashboard },
+                { label: 'Thuộc tính', path: PATH_ROUTE.configAttribute },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
+
     return (
         <>
             <MainLayout showFooter={true}>
