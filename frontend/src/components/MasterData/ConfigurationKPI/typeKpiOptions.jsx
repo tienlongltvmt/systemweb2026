@@ -7,4 +7,8 @@ export const typeKpiOptions = [
         value: 'negative',
         label: 'Nghịch',
     },
+    {
+        value: 'qualitative',
+        label: 'Định tính',
+    },
 ];
