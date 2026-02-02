@@ -1271,6 +1271,7 @@ class KpiPlanMonthMain(models.Model):
             'id': request.id,
             'name': request.name or '',
             'state': request.get_style_by_status(),
+            'request_progress': request.get_display_request_progress(),
             'date_assigned': request.date_assigned or request.create_date,
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',

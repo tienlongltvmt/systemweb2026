@@ -16,6 +16,7 @@ class KPIReportKPIMonthItem(models.Model):
     assign_ratio = fields.Float('Trọng số')
     target_amount = fields.Float('Chỉ tiêu giao')
     assign_amount = fields.Float('Giá trị giao')
+    is_kpi_assigned = fields.Boolean(string="Giao chỉ tiêu")
     system_amount = fields.Float('Giá trị hệ thống')
     note = fields.Char('Giải trình')
     request_progress = fields.Float(
