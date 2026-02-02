@@ -459,6 +459,21 @@ class KPIReportMonthMain(models.Model):
         domain = [('user_id', '=', user_id), '|',
                   ('id', 'in', plan_request_ids),
                   ('parent_id', 'in', plan_request_ids)]
+
+        # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
+        domain.extend([
+            ('kpi_objective_year_main_id', '=', False),
+            ('kpi_plan_id', '=', False),
+            ('kpi_assign_id', '=', False)
+        ])
+        domain.extend([
+            '|',
+            ('parent_id', '=', False),
+            '&', ('parent_id.kpi_objective_year_main_id', '=', False),
+            '&', ('parent_id.kpi_plan_id', '=', False),
+            ('parent_id.kpi_assign_id', '=', False)
+        ])
+
         employee_requests = self.env['request.request'].search(domain)
 
         report_period_ids = [current_period.id]
@@ -560,6 +575,21 @@ class KPIReportMonthMain(models.Model):
                           '|', '|', ('id', 'in', plan_request_ids),
                           ('parent_id', 'in', plan_request_ids),
                           ('report_period_id', '=', current_period.id)]
+
+                # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
+                domain.extend([
+                    ('kpi_objective_year_main_id', '=', False),
+                    ('kpi_plan_id', '=', False),
+                    ('kpi_assign_id', '=', False)
+                ])
+                domain.extend([
+                    '|',
+                    ('parent_id', '=', False),
+                    '&', ('parent_id.kpi_objective_year_main_id', '=', False),
+                    '&', ('parent_id.kpi_plan_id', '=', False),
+                    ('parent_id.kpi_assign_id', '=', False)
+                ])
+
                 request_records = self.env['request.request'].search(domain)
                 request_records.mapped('user_id')
                 for request in request_records:
