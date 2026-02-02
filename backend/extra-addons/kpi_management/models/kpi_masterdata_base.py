@@ -2,6 +2,8 @@
 
 from odoo import fields, models, api
 from odoo.exceptions import ValidationError
+from datetime import datetime, timedelta
+from dateutil.relativedelta import relativedelta
 
 
 class KPIMasterDataBase(models.Model):
@@ -15,6 +17,9 @@ class KPIMasterDataBase(models.Model):
     def _prepare_base_domain(self, filter_conditions):
         valid_from = filter_conditions.get('valid_from', False)
         valid_to = filter_conditions.get('valid_to', False)
+        from_date_str = filter_conditions.get('from_date', False)
+        to_date_str = filter_conditions.get('to_date', False)
+        create_uid = filter_conditions.get('create_uid', [])
         active = filter_conditions.get('active', None)
         if active is not None:
             domain = [('active', '=', active)]
@@ -24,6 +29,18 @@ class KPIMasterDataBase(models.Model):
             domain.extend([('valid_from', '>=', valid_from)])
         if valid_to:
             domain.extend([('valid_to', '<=', valid_to)])
+        tz = self.env['kind.line.tag.line']._get_tz_hours_diff()
+        diff_tz = timedelta(hours=tz)
+        if from_date_str:
+            from_date = datetime.strptime(from_date_str, '%Y-%m-%d') - diff_tz
+            domain.extend([('create_date', '>=', from_date)])
+        if to_date_str:
+            to_date = datetime.strptime(to_date_str,
+                                        '%Y-%m-%d') + relativedelta(
+                days=1) - diff_tz
+            domain.extend([('create_date', '<', to_date)])
+        if create_uid:
+            domain.extend([('create_uid', 'in', create_uid)])
         return domain
 
     def _validate_inactive_records(self):
