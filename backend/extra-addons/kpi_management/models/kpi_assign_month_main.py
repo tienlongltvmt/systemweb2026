@@ -553,7 +553,6 @@ class KPIAssignMonthMain(models.Model):
         data['items'] = self.group_by_assign_items(items=self.item_ids)
         child_department_assign_summary = {}
         if self.department_id.child_ids:
-            print('1')
             active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(
                 self.department_id.child_ids, self.monthly_period_id.id)
         data['child_department_plans_summary'] = child_department_assign_summary
@@ -798,6 +797,17 @@ class KPIAssignMonthMain(models.Model):
                     },
                     'state': child.get_style_by_status()
                 })
+        if self.kpi_plan_id:
+            kpi_objective_main_id = self.kpi_plan_id.get_kpi_objective_main_data(
+                self.kpi_objective_month_main_id)
+        else:
+            kpi_objective_main_id = {
+                'id': self.kpi_objective_month_main_id.kpi_objective_year_main_id.id or 0,
+                'name': self.kpi_objective_month_main_id.kpi_objective_year_main_id.name or '',
+                'code': self.kpi_objective_month_main_id.kpi_objective_year_main_id.code or '',
+                'version': self.kpi_objective_month_main_id.kpi_objective_year_main_id.version or '',
+                'state': self.kpi_objective_month_main_id.kpi_objective_year_main_id.state or '',
+            }
         return {
             'id': self.id or 0,
             'version': self.version or '',
@@ -831,8 +841,7 @@ class KPIAssignMonthMain(models.Model):
                 'version': self.kpi_plan_id.version or '',
                 'state': self.kpi_plan_id.state,
             },
-            'kpi_objective_main_id': self.kpi_plan_id.get_kpi_objective_main_data(
-                self.kpi_objective_month_main_id),
+            'kpi_objective_main_id': kpi_objective_main_id,
         }
 
     # Tạo tờ trình
