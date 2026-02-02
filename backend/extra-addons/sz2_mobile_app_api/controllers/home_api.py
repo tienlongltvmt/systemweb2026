@@ -190,6 +190,7 @@ class HomeScreen(http.Controller):
             request.env.user = user
             request.env.uid = user.id
             check_permission = request.env['request.request']._check_action_permission('get_service_info')
+            check_config_request_rule = json_value.get('check_config_request_rule', False)
             if not check_permission:
                 return {
                     'RESULT': 'ERROR',
@@ -211,7 +212,8 @@ class HomeScreen(http.Controller):
             }
             return res
         try:
-            return_data = request.env['request.request'].get_service_info(user, department_id, limit, page, key_word)
+            return_data = request.env['request.request'].get_service_info(user, department_id, limit, page, key_word,
+                                                                          check_config_request_rule)
             return return_data
         except Exception as e:
             request.env.cr.rollback()
