@@ -357,8 +357,8 @@ class RequestRequest(models.Model):
             attachment = self.env['ir.attachment'].sudo().create(attachment_val)
             attachment_ids.append(attachment.id)
         # chỉ người thực hiện hoặc quản lý của đơn vị thực hiện mới được update
-        # if self.env.user != request_obj.user_id and request_obj.assign_department.manager_id.user_id != self.env.user:
-        #     raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
+        if self.env.user != request_obj.user_id and request_obj.assign_department.manager_id.user_id != self.env.user:
+            raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
         if len(update_val) > 0:
             # Tạo bản ghi request.request.log để lưu lịch sử cập nhập tiến độ trước khi ghi request_progress vào bản ghi request.request
             val_log = {
