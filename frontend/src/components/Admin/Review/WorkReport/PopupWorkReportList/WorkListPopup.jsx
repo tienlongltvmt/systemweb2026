@@ -53,7 +53,7 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
         >
             <Box className="table-cell name-cell" title={item.request_name} 
             style={{
-                paddingLeft: isChild ? '30px' : '16px',
+                paddingLeft: isChild ? '30px' : '26px',
                 lineHeight: 1
             }}>{item.request_name}</Box>
             <Box className="table-cell code-cell code-text" title={item.name}>{item.name}</Box>
@@ -105,20 +105,23 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
                         {groupedData.groupedItems.map((group, groupIndex) => (
                             <Box key={`group-${group.parentId}-${groupIndex}`} style={{ width: '100%' }}>
                                 <CollapseDetail
-                                    defaultShow={true}
+                                    defaultShow={false}
                                     title={group.parentName || `Nhóm ${group.parentId}`}
                                     titleStyle={{
                                         marginBottom: 0,
-                                        padding: 16,
+                                        padding: '10px 4px',
                                         width: '100%'
                                     }}
                                     paperStyle={{
                                         padding: '0 !important',
-                                        borderRadius: '0 !important'
+                                        borderRadius: '0 !important',
+                                        backgroundColor: 'white',
+                                        '& .MuiAccordionSummary-root': {
+                                        flexDirection: 'row-reverse'
+                                        }
                                     }}
                                     typographyStyle={{
                                         fontSize: '14px',
-                                        fontWeight: '600 !important',
                                     }}
                                 >
                                     <Box style={{ width: '100%' }}>
