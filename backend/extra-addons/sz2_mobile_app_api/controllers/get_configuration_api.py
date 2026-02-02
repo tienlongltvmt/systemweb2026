@@ -21,6 +21,10 @@ class GetConfiguration(http.Controller):
         config_type = json_value.get('config_type')
         type_menu = json_value.get('type_menu', False)
         keyword  = json_value.get('keyword', '')
+        if 'check_config_request_rule' in json_value:
+            check_config_request_rule = json_value.get('check_config_request_rule', False)
+        else:
+            check_config_request_rule = False
         try:
             token = header_token.replace('Bearer ', '')
             # login = json_value.get('login', False)
@@ -59,11 +63,11 @@ class GetConfiguration(http.Controller):
                     'STATUS_CODE': '04'
                 }
             if config_type == 'service':
-                return_data = request.env['request.request'].get_config_service_data(user, page, limit, type_menu, keyword )
+                return_data = request.env['request.request'].get_config_service_data(user, page, limit, type_menu, keyword, check_config_request_rule)
             if config_type == 'type':
-                return_data = request.env['request.request'].get_config_type_data(user, page, limit, keyword )
+                return_data = request.env['request.request'].get_config_type_data(user, page, limit, keyword, check_config_request_rule)
             if config_type == 'category':
-                return_data = request.env['request.request'].get_config_category_data(user, page, limit, keyword )
+                return_data = request.env['request.request'].get_config_category_data(user, page, limit, keyword, check_config_request_rule)
             return return_data
         except Exception as e:
             request.env.cr.rollback()

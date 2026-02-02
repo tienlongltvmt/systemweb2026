@@ -93,6 +93,10 @@ class GetFilterValue(http.Controller):
         limit = json_value.get('limit', None)
         page = json_value.get('page', None)
         sort = json_value.get('sort', None)
+        if 'check_config_request_rule' in json_value:
+            check_config_request_rule = json_value.get('check_config_request_rule', False)
+        else:
+            check_config_request_rule = False
         try:
             token = header_token.replace('Bearer ', '')
             user = request.env['bas.token'].check_token(token)
@@ -121,7 +125,7 @@ class GetFilterValue(http.Controller):
                     'STATUS_CODE': '04'
                 }
             return_data = request.env['request.request'].get_request_category_info(type_id, type_menu, keyword, limit,
-                                                                                   page, sort)
+                                                                                   page, sort, check_config_request_rule)
         except (AccessError, PermissionError) as e:
             request.env.cr.rollback()
             return {

@@ -807,10 +807,12 @@ class RequestRequest(models.Model):
             return return_data
 
     # lấy thông tin NCN, Chủ đề, loại công việc
-    def get_config_service_data(self, user, page, limit, type_menu, keyword=''):
-        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
-        service_ids = kpi_mcr_rule_ids.service_id if kpi_mcr_rule_ids else None
-        domain = [('id', 'not in', service_ids.ids)] if service_ids else []
+    def get_config_service_data(self, user, page, limit, type_menu, keyword='', check_config_request_rule=False):
+        domain = []
+        if check_config_request_rule:
+            kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+            if kpi_mcr_rule_ids and kpi_mcr_rule_ids.service_id:
+                domain = [('id', 'not in', kpi_mcr_rule_ids.service_id.ids)]
         if type_menu == 'service_desk':
             domain.append(('is_service_desk', '=', True))
         if keyword:
@@ -856,10 +858,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_type_data(self, user, page, limit, keyword=''):
-        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
-        type_ids = kpi_mcr_rule_ids.type_id if kpi_mcr_rule_ids else None
-        domain = [('id', 'not in', type_ids.ids)] if type_ids else []
+    def get_config_type_data(self, user, page, limit, keyword='', check_config_request_rule=False):
+        domain = []
+        if check_config_request_rule:
+            kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+            if kpi_mcr_rule_ids and kpi_mcr_rule_ids.type_id:
+                domain = [('id', 'not in', kpi_mcr_rule_ids.type_id.ids)]
         if keyword:
             keyword = keyword.strip()
             domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
@@ -903,10 +907,12 @@ class RequestRequest(models.Model):
         }
         return return_data
 
-    def get_config_category_data(self, user, page, limit, keyword=''):
-        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
-        category_ids = kpi_mcr_rule_ids.category_id if kpi_mcr_rule_ids else None
-        domain = [('id', 'not in', category_ids.ids)] if category_ids else []
+    def get_config_category_data(self, user, page, limit, keyword='', check_config_request_rule=False):
+        domain = []
+        if check_config_request_rule:
+            kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+            if kpi_mcr_rule_ids and kpi_mcr_rule_ids.category_id:
+                domain = [('id', 'not in', kpi_mcr_rule_ids.category_id.ids)]
         if keyword:
             keyword = keyword.strip()
             domain = ['|', ('name', 'ilike', keyword), ('code', 'ilike', keyword)]
@@ -2227,9 +2233,12 @@ class RequestRequest(models.Model):
         return return_data
 
     # truyen chu de lay loai cong viec
-    def get_request_category_info(self, type_id=None, type_menu=None, keyword=None, limit=None, page=None, sort=None):
-        kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
-        category_ids = kpi_mcr_rule_ids.category_id if kpi_mcr_rule_ids else None
+    def get_request_category_info(self, type_id=None, type_menu=None, keyword=None, limit=None, page=None, sort=None, check_config_request_rule=False):
+        if check_config_request_rule:
+            kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+            category_ids = kpi_mcr_rule_ids.category_id if kpi_mcr_rule_ids else None
+        else:
+            category_ids = None
         domain = []
         if sort is None:
             sort = 'code'
@@ -2239,7 +2248,8 @@ class RequestRequest(models.Model):
             categ_config_id = self.env['ir.config_parameter'].sudo().get_param(
                 'sz2_servicedesk_customize.request_category_for_type_undefined_id')
             if type_menu == 'cms' and request_type_id.undefined and categ_config_id:
-                if int(categ_config_id) not in category_ids.ids:
+                category_id_list = category_ids.ids if category_ids else []
+                if int(categ_config_id) not in category_id_list:
                     categ_config = self.env['request.category'].browse(int(categ_config_id))
                 else:
                     categ_config = self.env['request.category'].browse([])
@@ -2256,7 +2266,8 @@ class RequestRequest(models.Model):
                     continue
                 if type_menu in line.type_ids.mapped('code'):
                     request_categories |= line.categ_ids
-            request_categories -= category_ids if category_ids else request_categories
+            if category_ids:
+                request_categories -= category_ids
             domain.append(('id', 'in', request_categories.ids))
 
             # if not request_type_id.undefined:
@@ -3198,7 +3209,7 @@ class RequestRequest(models.Model):
         return res
 
     # function lấy danh sách nhóm chức năng theo phòng ban
-    def get_service_info(self, user, department_id, limit, page, key_word):
+    def get_service_info(self, user, department_id, limit, page, key_word, check_config_request_rule):
         department_obj = self.env['hr.department'].search([('id', '=', department_id)])
         department_service_ids = department_obj.service_ids
         if not department_obj:
@@ -3210,8 +3221,14 @@ class RequestRequest(models.Model):
         else:
             try:
                 list_service = []
-                kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
-                service_ids = department_service_ids - kpi_mcr_rule_ids.service_id if kpi_mcr_rule_ids else department_service_ids
+                if check_config_request_rule:
+                    kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
+                    if kpi_mcr_rule_ids and kpi_mcr_rule_ids.service_id:
+                        service_ids = department_service_ids - kpi_mcr_rule_ids.service_id
+                    else:
+                        service_ids = department_service_ids
+                else:
+                    service_ids = department_service_ids
                 if key_word:
                     all_service = self.env['generic.service'].search([('id', 'in', service_ids.ids),
                                                                       '|', ('name', 'ilike', key_word),
