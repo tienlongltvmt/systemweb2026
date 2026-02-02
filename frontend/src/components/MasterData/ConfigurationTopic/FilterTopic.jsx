@@ -1,12 +1,12 @@
 import icons from "@assets/icon";
 import SelectFieldSearch from "@commons/SelectFieldSearch";
-import TextFieldDefault from "@commons/TextFieldDefault";
+import InputSearchComponent from "@commons/InputSearchComponent";
 import { yupResolver } from '@hookform/resolvers/yup';
 import { Box, Grid, Typography } from '@material-ui/core';
 import React, { useEffect, useState } from "react";
 import { useForm } from 'react-hook-form';
 import useStyles from './styles';
-import ButtonSearch from '@components/MasterData/ButtonSearch';
+import Button from '@newCommon/Button';
 import { commonApi } from "@services/apis/common";
 import { getUserInfoAruze } from "@commons/storage";
 import { convertDataList, formatDataValueToId } from "@constants/shared";
@@ -196,20 +196,13 @@ const FilterTopic = (props) => {
                         />
                     </Box>
                     <Box width={250}>
-                    <TextFieldDefault
-                            name='contentSearch'
-                            error=''
-                            control={control}
+                        <InputSearchComponent
                             title='Chức năng nhiệm vụ'
                             placeholder='Nhập mã hoặc tên chức năng nhiệm vụ'
                             value={contentSearch}
                             setValue={setContentSearch}
+                            showSearchIcon={false}
                             labelMarginBottom={12}
-                            customTitleStyle={{
-                                color: '#151515',
-                                fontSize: 14,
-                                fontWeight: 500
-                            }}
                         />
                     </Box>
                     <Box width={250}>
@@ -226,18 +219,16 @@ const FilterTopic = (props) => {
                             labelMarginBottom={12}
                         />
                     </Box>
-                    <Box>
-                        <ButtonSearch
-                            style={{
-                                width: 'auto'
-                            }}
-                            styleTitle={{
-                                color: '#fff'
-                            }}
-                            title='Tìm kiếm' 
+                    <Box display="flex" alignItems="flex-end">
+                        <Button
+                            size='small'
+                            width={110}
+                            height={40}
+                            backgroundColor={'#669FCF'}
                             onClick={onClickSearch}
                         >
-                        </ButtonSearch>
+                            <span style={{ color: '#fff', fontWeight: 500 }}>Tìm kiếm</span>
+                        </Button>
                     </Box>
                 </Grid>
             </Box>
