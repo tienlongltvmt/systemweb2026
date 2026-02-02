@@ -1113,25 +1113,32 @@ const TableTargetAllocation = forwardRef(
                                                 // Kiểm tra có nhân viên thường không
                                                 const hasNonManagers = employees?.some(emp => !Boolean(emp?.is_manager_role));
                                                 
-                                                // Nếu không có nhân viên thường, tính tổng từ trưởng phòng
-                                                const totalFromManagers = !hasNonManagers
-                                                    ? employees?.reduce((sum, emp, empIndex) => {
-                                                        const empId = emp?.id ?? emp?.code ?? empIndex;
-                                                        const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
-                                                        const raw = formValues?.[fieldName] ?? 0;
-                                                        const numeric =
-                                                            raw === '' || raw === null || raw === undefined
-                                                                ? 0
-                                                                : Number(raw);
-                                                        return sum + (Number.isFinite(numeric) ? numeric : 0);
-                                                    }, 0) ?? 0
-                                                    : 0;
+                                                // Tính tổng từ trưởng phòng
+                                                const totalFromManagers = employees?.reduce((sum, emp, empIndex) => {
+                                                    const empId = emp?.id ?? emp?.code ?? empIndex;
+                                                    const isManager = Boolean(emp?.is_manager_role);
+                                                    if (!isManager) return sum;
+                                                    const fieldName = `amount_${groupKey}_${itemKey}_${empId}`;
+                                                    const raw = formValues?.[fieldName] ?? 0;
+                                                    const numeric =
+                                                        raw === '' || raw === null || raw === undefined
+                                                            ? 0
+                                                            : Number(raw);
+                                                    return sum + (Number.isFinite(numeric) ? numeric : 0);
+                                                }, 0) ?? 0;
                                                 
-                                                // Tổng giá trị hiển thị: dùng từ nhân viên thường, nếu không có thì dùng từ trưởng phòng
-                                                const totalFromEmployees = hasNonManagers ? totalFromNonManagers : totalFromManagers;
+                                                // Kiểm tra xem tất cả nhân viên thường có assign_amount đều bằng 0 không
+                                                const allNonManagersHaveZeroAmount = hasNonManagers && totalFromNonManagers === 0;
                                                 
-                                                // Giá trị cảnh báo: dùng tổng tương ứng với loại nhân viên
-                                                const totalForWarning = hasNonManagers ? totalFromNonManagers : totalFromManagers;
+                                                // Tổng giá trị hiển thị: 
+                                                // - Nếu không có nhân viên thường, dùng từ trưởng phòng
+                                                // - Nếu có nhân viên thường nhưng tất cả đều có assign_amount = 0, dùng từ trưởng phòng
+                                                // - Ngược lại, dùng từ nhân viên thường
+                                                const shouldUseManagerValue = !hasNonManagers || allNonManagersHaveZeroAmount;
+                                                const totalFromEmployees = shouldUseManagerValue ? totalFromManagers : totalFromNonManagers;
+                                                
+                                                // Giá trị cảnh báo: dùng tổng tương ứng với logic trên
+                                                const totalForWarning = shouldUseManagerValue ? totalFromManagers : totalFromNonManagers;
                                                 const warningValue = item?.kpi_id?.amount ?? item?.amount;
                                                 return (
                                                     <TableRow key={itemKey} style={{ borderBottom: '1px dashed #e3e3e3' }}>
