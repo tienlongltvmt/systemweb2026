@@ -104,6 +104,7 @@ class KPIMasterDataKpi(models.Model):
                 'valid_from': self.kpi_category_id.valid_from or '',
                 'valid_to': self.kpi_category_id.valid_to or '',
                 'active': self.kpi_category_id.active,
+                'type': self.kpi_category_id.category_type or '',
             },
             'kpi_unit': {
                 'id': self.kpi_unit_id.id or 0,
