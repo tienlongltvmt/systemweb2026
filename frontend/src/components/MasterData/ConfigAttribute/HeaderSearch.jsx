@@ -1,16 +1,17 @@
-import React, { memo , useEffect} from 'react';
+import React, { memo , useEffect, useState} from 'react';
 import { Grid, Box } from '@material-ui/core';
 import useStyles from './styles';
-import * as _ from 'lodash';
-import ButtonSearch from '@components/MasterData/ButtonSearch';
+import _ from 'lodash';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import { useForm } from 'react-hook-form';
 import SelectFieldSearch from '@commons/SelectFieldSearch';
 import { listOptionAction } from '../CreateConfigAttribute/data';
+import Button from '@newCommon/Button';
 
 const HeaderSearch = (props) => {
     const { handleChangeFilterWork , actionSearchAttribute , filterWork } = props;
     const classes = useStyles();
+    const [keyword, setKeyword] = useState(filterWork?.value?.keyword || '');
     //contants
     const { control } = useForm();
 
@@ -36,8 +37,14 @@ const HeaderSearch = (props) => {
     }, [filterWork]);
 
 
-    const handleOnChange = (event) => {
-        handleChangeFilterWork('keyword', event)
+    const handleOnChange = (value) => {
+        setKeyword(value);
+        handleChangeFilterWork('keyword', value);
+    }
+
+    const handleSetKeyword = (value) => {
+        setKeyword(value);
+        handleChangeFilterWork('keyword', value);
     }
 
     return (
@@ -47,8 +54,10 @@ const HeaderSearch = (props) => {
                     <InputSearchComponent
                     title="Thuộc tính"
                     placeholder="Nhập mã hoặc tên" 
-                    isShowIconSearch={false} 
-                    handleOnChange={_.debounce(handleOnChange,100)}
+                    showSearchIcon={false} 
+                    value={keyword}
+                    setValue={handleSetKeyword}
+                    handleOnChange={_.debounce(handleOnChange, 100)}
                     labelMarginBottom={12}
                     />
                 </Box>
@@ -69,7 +78,15 @@ const HeaderSearch = (props) => {
                     labelMarginBottom={12}
                 />
                 <Box className={classes.footer}>
-                    <ButtonSearch onClick={actionSearchAttribute} title='Tìm kiếm' style={{width: 'auto'}} styleTitle={{color: '#fff'}}/>
+                    <Button
+                        size='small'
+                        width={110}
+                        height={40}
+                        backgroundColor={'#669FCF'}
+                        onClick={actionSearchAttribute}
+                    >
+                        <p className={classes.textSearchButton}>Tìm kiếm</p>
+                    </Button>
                 </Box>
             </Grid>
         </Box>
