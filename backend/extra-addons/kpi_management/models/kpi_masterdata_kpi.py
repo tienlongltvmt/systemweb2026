@@ -69,6 +69,7 @@ class KPIMasterDataKpi(models.Model):
         keyword = filter_conditions.get('keyword', False)
         kpi_category_id = filter_conditions.get('kpi_category_id', False)
         kpi_unit_id = filter_conditions.get('kpi_unit_id', False)
+        kpi_type = filter_conditions.get('kpi_type', False)
         domain = self._prepare_base_domain(filter_conditions)
         if keyword:
             domain.extend(['|', ('kpi_code', 'ilike', keyword.strip()),
@@ -77,6 +78,8 @@ class KPIMasterDataKpi(models.Model):
             domain.extend([('kpi_category_id', '=', kpi_category_id)])
         if kpi_unit_id:
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
+        if kpi_type:
+            domain.extend([('kpi_type', '=', kpi_type)])
         offset = limit * (page - 1)
         kpi_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
@@ -104,6 +107,7 @@ class KPIMasterDataKpi(models.Model):
                 'valid_from': self.kpi_category_id.valid_from or '',
                 'valid_to': self.kpi_category_id.valid_to or '',
                 'active': self.kpi_category_id.active,
+                'type': self.kpi_category_id.category_type or '',
             },
             'kpi_unit': {
                 'id': self.kpi_unit_id.id or 0,
@@ -114,6 +118,7 @@ class KPIMasterDataKpi(models.Model):
             },
             'valid_from': self.valid_from or '',
             'valid_to': self.valid_to or '',
+            'create_date': self.create_date,
             'active': self.active,
         }
 

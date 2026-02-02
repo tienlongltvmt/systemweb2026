@@ -423,6 +423,8 @@ class KPIReportMonthMain(models.Model):
                 "id": request.parent_id.id or 0,
                 "name": request.parent_id.name or '',
                 'name_request': request.parent_id.name_request or '',
+                'deadline_date': request.parent_id.deadline_date or '',
+                'request_progress': request.parent_id.get_display_request_progress() if request.parent_id else 0,
             },
             'expect_work_result': request.expect_work_result or '',
             'request_progress': request.get_display_request_progress(),
