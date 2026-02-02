@@ -225,6 +225,7 @@ const Tabs = (props, ref) => {
                     data={dataSource}
                     handleOnChangeText={handleOnChangeText}
                     control={control}
+                    setValue={setValue}
                     disabled={!isDisabled}
                     isShowTitle={false}
                     requestText={requestText}
