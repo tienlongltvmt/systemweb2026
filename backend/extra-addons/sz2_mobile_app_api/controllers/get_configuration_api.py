@@ -21,10 +21,7 @@ class GetConfiguration(http.Controller):
         config_type = json_value.get('config_type')
         type_menu = json_value.get('type_menu', False)
         keyword  = json_value.get('keyword', '')
-        if 'check_config_request_rule' in json_value:
-            check_config_request_rule = json_value.get('check_config_request_rule', False)
-        else:
-            check_config_request_rule = False
+        check_config_request_rule = json_value.get('check_config_request_rule', False)
         try:
             token = header_token.replace('Bearer ', '')
             # login = json_value.get('login', False)

@@ -190,10 +190,7 @@ class HomeScreen(http.Controller):
             request.env.user = user
             request.env.uid = user.id
             check_permission = request.env['request.request']._check_action_permission('get_service_info')
-            if 'check_config_request_rule' in json_value:
-                check_config_request_rule = json_value.get('check_config_request_rule', False)
-            else:
-                check_config_request_rule = False
+            check_config_request_rule = json_value.get('check_config_request_rule', False)
             if not check_permission:
                 return {
                     'RESULT': 'ERROR',

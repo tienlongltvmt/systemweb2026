@@ -93,10 +93,7 @@ class GetFilterValue(http.Controller):
         limit = json_value.get('limit', None)
         page = json_value.get('page', None)
         sort = json_value.get('sort', None)
-        if 'check_config_request_rule' in json_value:
-            check_config_request_rule = json_value.get('check_config_request_rule', False)
-        else:
-            check_config_request_rule = False
+        check_config_request_rule = json_value.get('check_config_request_rule', False)
         try:
             token = header_token.replace('Bearer ', '')
             user = request.env['bas.token'].check_token(token)

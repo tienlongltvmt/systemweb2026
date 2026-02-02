@@ -193,10 +193,7 @@ class RequestType(http.Controller):
 
             page = request.jsonrequest.get('page', 1)
             limit = request.jsonrequest.get('limit', 1000)
-            if 'check_config_request_rule' in request.jsonrequest:
-                check_config_request_rule = request.jsonrequest.get('check_config_request_rule', False)
-            else:
-                check_config_request_rule = False
+            check_config_request_rule = request.jsonrequest.get('check_config_request_rule', False)
 
             return env['request.type'].show_all_group_by_parent(keyword, service_keyword, from_active, to_active,
                                                                 service_ids, active, page, limit, type_menu, check_config_request_rule)

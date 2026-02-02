@@ -3209,7 +3209,7 @@ class RequestRequest(models.Model):
         return res
 
     # function lấy danh sách nhóm chức năng theo phòng ban
-    def get_service_info(self, user, department_id, limit, page, key_word, check_config_request_rule):
+    def get_service_info(self, user, department_id, limit, page, key_word, check_config_request_rule=False):
         department_obj = self.env['hr.department'].search([('id', '=', department_id)])
         department_service_ids = department_obj.service_ids
         if not department_obj:

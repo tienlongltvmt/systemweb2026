@@ -835,7 +835,7 @@ class RequestType(models.Model):
 
     @api.model
     def show_all_group_by_parent(
-            self, keyword, service_keyword, from_active, to_active, service_ids, active, page, limit, type_menu, check_config_request_rule):
+            self, keyword, service_keyword, from_active, to_active, service_ids, active, page, limit, type_menu, check_config_request_rule=False):
         request_type_obj = self.env['request.type']
         if check_config_request_rule:
             kpi_mcr_rule_ids = self.env['kpi.masterdata.create.request.rule'].search([])
