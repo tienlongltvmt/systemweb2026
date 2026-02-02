@@ -298,6 +298,19 @@ class KPIAssignTargetMonthMain(models.Model):
              ('flag_closed_change_status', '=', False)]
         ])
 
+        # Loại bỏ: Công việc sinh tờ trình tự động (Mục tiêu, Kế hoạch, Bảng giao)
+        domain = expression.AND([
+            domain,
+            [('kpi_objective_year_main_id', '=', False),
+             ('kpi_plan_id', '=', False),
+             ('kpi_assign_id', '=', False)],
+            ['|',
+             ('parent_id', '=', False),
+             '&', ('parent_id.kpi_objective_year_main_id', '=', False),
+             '&', ('parent_id.kpi_plan_id', '=', False),
+             ('parent_id.kpi_assign_id', '=', False)]
+        ])
+
         request_records = self.env['request.request'].search(domain)
         parent_request_data_cache = {}
         request_records.mapped('user_id')

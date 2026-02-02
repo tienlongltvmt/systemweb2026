@@ -1174,6 +1174,22 @@ class KpiPlanMonthMain(models.Model):
         # Loại bỏ: Hủy, Từ chối
         domain = [('id', 'not in', plan_request_ids), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
 
+        domain.extend([
+            ('kpi_objective_year_main_id', '=', False),
+            ('kpi_plan_id', '=', False),
+            ('kpi_assign_id', '=', False)
+        ])
+
+        domain.extend([
+            '|',
+            ('parent_id', '=', False),  # Trường hợp không có cha thì mặc định thỏa mãn
+            '&',  # Trường hợp có cha thì cha phải thỏa mãn 3 không
+            ('parent_id.kpi_objective_year_main_id', '=', False),
+            '&',
+            ('parent_id.kpi_plan_id', '=', False),
+            ('parent_id.kpi_assign_id', '=', False)
+        ])
+
         # Loại bỏ: Bản nháp / Đang soạn thảo
         # Logic: Loại request có status='started' VÀ là CMS gốc (không có parent) VÀ do user hiện tại tạo
         domain.extend([
