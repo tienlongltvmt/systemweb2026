@@ -193,9 +193,10 @@ class RequestType(http.Controller):
 
             page = request.jsonrequest.get('page', 1)
             limit = request.jsonrequest.get('limit', 1000)
+            check_config_request_rule = request.jsonrequest.get('check_config_request_rule', False)
 
             return env['request.type'].show_all_group_by_parent(keyword, service_keyword, from_active, to_active,
-                                                                service_ids, active, page, limit, type_menu)
+                                                                service_ids, active, page, limit, type_menu, check_config_request_rule)
         except Exception as e:
             env.cr.rollback()
             _logger.error(traceback.format_exc())
