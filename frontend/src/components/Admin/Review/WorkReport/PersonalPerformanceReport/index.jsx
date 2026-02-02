@@ -102,6 +102,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -114,6 +115,7 @@ const PersonalPerformanceReport = ({
                         // Reset actualValue nếu là new version
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
@@ -133,6 +135,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -145,6 +148,7 @@ const PersonalPerformanceReport = ({
                         // Reset actualValue nếu là new version
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
@@ -164,6 +168,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -176,6 +181,7 @@ const PersonalPerformanceReport = ({
                         // Reset actualValue nếu là new version
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         // Reset explanation nếu là new version
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
@@ -224,7 +230,8 @@ const PersonalPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -234,7 +241,8 @@ const PersonalPerformanceReport = ({
                     const currentItem = kpiFormData[index];
                     return !currentItem ||
                            newItem.actualValue !== currentItem.actualValue ||
-                           newItem.explanation !== currentItem.explanation;
+                           newItem.explanation !== currentItem.explanation ||
+                           newItem.is_kpi_assigned !== currentItem.is_kpi_assigned;
                 });
 
                 if (hasChanges || kpiFormData.length === 0) {
@@ -307,7 +315,8 @@ const PersonalPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -367,13 +376,26 @@ const PersonalPerformanceReport = ({
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
+            hasAction: true,
             render: (row) => {
                 const isParent = data.groups.some(g => g.id === row.id);
                 if (isParent) return null;
 
                 const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
                 if (kpiType === QUALITATIVE) {
-                    return <Typography style={{ fontSize: 14 }}></Typography>;
+                    const isChecked = row.is_kpi_assigned ?? false;
+                    const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                    return (
+                        <Checkbox
+                            checked={isChecked}
+                            disabled={isFromDetail}
+                            onChange={(e) => {
+                                if (isFromDetail) return;
+                                const newValue = e?.target?.checked ?? false;
+                                handleInputChange(groupId, row.id, 'is_kpi_assigned', newValue);
+                            }}
+                        />
+                    );
                 }
 
                 if ((row.value === null || row.value === undefined) && row.type_group == 'professional') {
