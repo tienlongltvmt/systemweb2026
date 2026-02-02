@@ -3,8 +3,18 @@ import React, { useMemo } from 'react';
 import { getColumns } from './colums';
 
 const TableKPI = props => {
-    const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, isLoading, openEditDialog} = props;
+    const {selected, setSelected, dataSource, isHasCheckbox, setOrder, order, setOrderBy, orderBy, isLoading, openEditDialog, openViewDialog} = props;
     const columns = useMemo(() => getColumns(openEditDialog), [openEditDialog]);
+
+    const handleClickRow = (id) => {
+        const row = dataSource.find(item => {
+            return String(item.id) === String(id);
+        });
+        
+        if (row) {
+            openViewDialog(row);
+        }
+    };
 
     return (
             <CustomizedTable 
@@ -19,7 +29,8 @@ const TableKPI = props => {
                 setOrderBy={setOrderBy}
                 checkboxHeaderWidth="56px"
                 checkboxHeaderAlign="center"
-                isLoading={isLoading}>  
+                isLoading={isLoading}
+                handleClickRow={handleClickRow}>  
             </CustomizedTable>
     );
 };
