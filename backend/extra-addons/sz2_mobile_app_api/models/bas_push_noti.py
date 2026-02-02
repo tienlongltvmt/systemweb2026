@@ -280,7 +280,12 @@ class BasPushNoti(models.Model):
                                     'read_status': False,
                                     'date': to_day.strftime('%Y-%m-%d %H:%M:%S')
                                 }
-                                
+
+                                if template_id.model_id.model == 'kpi.report.month.main':
+                                    report = self.env['kpi.report.month.main'].sudo().browse(res_id)
+                                    if report.exists():
+                                        mongoData['report_type'] = report.report_type
+
                                 data = {
                                     'type': 'noti',
                                     'app_code': app_code,

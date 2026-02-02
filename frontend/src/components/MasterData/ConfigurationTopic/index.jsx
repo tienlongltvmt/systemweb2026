@@ -1,5 +1,6 @@
 import { yupResolver } from '@hookform/resolvers/yup';
 import React,{ useState, useEffect } from "react";
+import { useDispatch } from 'react-redux';
 import ActionTopic from "./ActionTopic";
 import FilterTopic from "./FilterTopic";
 import TableTopic from "./TableTopic";
@@ -23,9 +24,12 @@ import CustomizedDialogs from "@commons/CustomizedDialogs";
 import ButtonContainer from "@commons/Button/ButtonContainer";
 import MainLayout from '@commons/MainLayout';
 import TypographySystem from "@newCommon/Typography";
+import { PATH_ROUTE } from '@constants/pathRoute';
+import * as settingCommonAction from '@services/actions/settingCommon';
 
 const ConfigurationTopic = props => {
   
+    const dispatch = useDispatch();
     const userInfo = getUserInfoAruze();
     //Table
     const [dataSource, setDataSource] = useState([]);
@@ -452,6 +456,20 @@ const ConfigurationTopic = props => {
             });
         }
       };
+
+    // Set Breadcrumb
+    useEffect(() => {
+        dispatch(
+            settingCommonAction.setBreadcrumb([
+                { label: 'EWG', path: PATH_ROUTE.homePage },
+                { label: 'Công việc', path: PATH_ROUTE.dashboard },
+                { label: 'Chức năng nhiệm vụ', path: PATH_ROUTE.configurationTopic },
+            ])
+        );
+        return () => {
+            dispatch(settingCommonAction.clearBreadcrumb());
+        };
+    }, [dispatch]);
 
     return (
         <MainLayout showFooter={true}>
