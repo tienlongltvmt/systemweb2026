@@ -66,15 +66,19 @@ const validate = Yup.object().shape({
         .trim()
         .required('Nhập tần suất'),
 
-    ratio: Yup.number()
-        .transform((value, originalValue) => {
-        // đổi '' thành undefined để trigger required
-        return originalValue === '' || originalValue === null ? undefined : Number(originalValue);
-        })
-        .typeError('Tỉ trọng mẫu phải là số')
-        .required('Nhập tỉ trọng mẫu')
-        .integer('Tỉ trọng mẫu phải là số nguyên')
-        .max(100, 'Tỉ trọng mẫu không được lớn hơn 100'),
+    ratio: Yup.mixed()
+        .when('kpi_category', {
+            is: (kpi_category) => ['employee', 'management'].includes(kpi_category?.category_type),
+            then: () => Yup.number()
+                .transform((value, originalValue) => {
+                    return originalValue === '' || originalValue === null ? undefined : Number(originalValue);
+                })
+                .typeError('Tỉ trọng mẫu phải là số')
+                .required('Nhập tỉ trọng mẫu')
+                .integer('Tỉ trọng mẫu phải là số nguyên')
+                .max(100, 'Tỉ trọng mẫu không được lớn hơn 100'),
+            otherwise: () => Yup.mixed().notRequired(),
+        }),
 });
 
 const ActionKPI = (props) => {
@@ -106,11 +110,19 @@ const ActionKPI = (props) => {
         handleSubmit,
         control,
         reset,
+        watch,
     } = useForm({
         defaultValues: initForm(),
         resolver: yupResolver(validate),
         mode: 'onChange',
     });
+
+    // Lấy giá trị kpi_category được chọn
+    const selectedKpiCategory = watch('kpi_category');
+    // Lấy category_type từ object được chọn
+    const categoryType = selectedKpiCategory?.category_type;
+    // Hiển thị trường Tỉ trọng mẫu khi categoryType là 'employee' hoặc 'management'
+    const showRatioField = ['employee', 'management'].includes(categoryType);
 
     useEffect(() => {
         if ((mode === FORM_MODE.EDIT || mode === FORM_MODE.VIEW) && editData) {
@@ -586,23 +598,25 @@ const ActionKPI = (props) => {
                                         />
                                     </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Tỉ trọng mẫu"
-                                            placeholder="Nhập tỉ trọng"
-                                            control={control}
-                                            name="ratio"
-                                            error={_.get(errors, 'ratio', '')}
-                                            onKeyPress={(e) => {
-                                                if (!/[0-9]/.test(e.key)) {
-                                                    e.preventDefault();
-                                                }
-                                            }}
-                                        />
-                                    </Grid>
+                                    {showRatioField && (
+                                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                                            <TextFieldDefault
+                                                require
+                                                requireSignal
+                                                isNoLabel={false}
+                                                title="Tỉ trọng mẫu"
+                                                placeholder="Nhập tỉ trọng"
+                                                control={control}
+                                                name="ratio"
+                                                error={_.get(errors, 'ratio', '')}
+                                                onKeyPress={(e) => {
+                                                    if (!/[0-9]/.test(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+                                    )}
                                 </>
                                 :
                                 <>
@@ -620,24 +634,26 @@ const ActionKPI = (props) => {
                                         />
                                     </Grid>
 
-                                    <Grid item xs={12} sm={6} md={6} lg={6}>
-                                        <TextFieldDefault
-                                            require
-                                            requireSignal
-                                            isNoLabel={false}
-                                            title="Tỉ trọng mẫu"
-                                            placeholder="Nhập tỉ trọng"
-                                            control={control}
-                                            name="ratio"
-                                            error={_.get(errors, 'ratio', '')}
-                                            disabled={mode === FORM_MODE.VIEW}
-                                            onKeyPress={(e) => {
-                                                if (!/[0-9]/.test(e.key)) {
-                                                    e.preventDefault();
-                                                }
-                                            }}
-                                        />
-                                    </Grid>
+                                    {showRatioField && (
+                                        <Grid item xs={12} sm={6} md={6} lg={6}>
+                                            <TextFieldDefault
+                                                require
+                                                requireSignal
+                                                isNoLabel={false}
+                                                title="Tỉ trọng mẫu"
+                                                placeholder="Nhập tỉ trọng"
+                                                control={control}
+                                                name="ratio"
+                                                error={_.get(errors, 'ratio', '')}
+                                                disabled={mode === FORM_MODE.VIEW}
+                                                onKeyPress={(e) => {
+                                                    if (!/[0-9]/.test(e.key)) {
+                                                        e.preventDefault();
+                                                    }
+                                                }}
+                                            />
+                                        </Grid>
+                                    )}
                                 </>
                             }
                         </Grid>

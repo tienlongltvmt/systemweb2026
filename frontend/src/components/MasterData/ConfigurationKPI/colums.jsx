@@ -105,9 +105,14 @@ export const getColumns = (onEdit) =>
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
+                const kpiTypeLabel = {
+                    qualitative: 'Định tính',
+                    positive: 'Thuận',
+                    negative: 'Nghịch',
+                };
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
-                        {row?.kpi_type == 'positive' ? 'Thuận' : 'Nghịch'}
+                        {kpiTypeLabel[row?.kpi_type] || ''}
                     </Box>
                 );
             },
