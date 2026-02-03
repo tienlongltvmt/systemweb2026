@@ -12,6 +12,7 @@ export const GanttSidebar = ({
   onToggleNode,
   searchTerm,
   onSearchChange,
+  sidebarContentRef, // Ref để sync scroll với gantt-body
 }) => {
 
   const {
@@ -181,7 +182,7 @@ export const GanttSidebar = ({
         />
       </div>
 
-      <div className="sidebar-content">
+      <div className="sidebar-content" ref={sidebarContentRef}>
         {Array.isArray(tree) && tree.length > 0 
           ? tree
               .filter(node => node && node.id) // Lọc bỏ node không hợp lệ
