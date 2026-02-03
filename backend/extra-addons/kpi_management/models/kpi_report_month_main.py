@@ -376,6 +376,14 @@ class KPIReportMonthMain(models.Model):
                     'professional': professional_kpi_data,
                     'management': management_kpi_data,
                 },
+                # Các trường định mức công việc - default = 0 khi tạo mới
+                'days_off': 0,
+                'work_progress_percent': 0,
+                'reduced_standard_by_leave': 0,
+                'total_actual_work_standard': 0,
+                'standard_percentage': 0,
+                'assigned_standard_percentage': 0,
+                'actual_efficiency_percentage': 0,
             }
         else:
             if exist_record.state == 'draft':
