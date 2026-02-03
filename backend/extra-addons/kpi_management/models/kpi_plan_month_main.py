@@ -1498,7 +1498,7 @@ class KpiPlanMonthMain(models.Model):
 
         projects_data = {}
         if project_ids:
-            projects = self.env['project.project'].browse(list(project_ids)).read(['id', 'name', 'code', 'name_sap'])
+            projects = self.env['project.management'].browse(list(project_ids)).read(['id', 'name', 'code', 'name_sap'])
             projects_data = {p['id']: p for p in projects}
 
         document_types_data = {}
