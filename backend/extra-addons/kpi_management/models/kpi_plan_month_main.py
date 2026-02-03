@@ -142,6 +142,9 @@ class KpiPlanMonthMain(models.Model):
             'export_plan': [
                 'kpi_management.res_permissions_kpi_plan_user',
                 'kpi_management.res_permissions_kpi_plan_setting'],
+            'get_request_for_plan_v2': [
+                'kpi_management.res_permissions_kpi_plan_user',
+                'kpi_management.res_permissions_kpi_plan_setting'],
         })
         return published_action_permissions
 
