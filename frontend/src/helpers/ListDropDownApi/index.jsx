@@ -167,6 +167,16 @@ function AddWorkPopover(props) {
                     search: '?redirectSummary=true',
                 });
             }
+            if (value?.action_type === 'start_cms') {
+                return changePage.push({
+                    pathname: value?.report_type === 'employee' ? `${PATH_ROUTE.personalReport}` : `${PATH_ROUTE.departmentReport}`,
+                    state: {
+                        reportId: value?.res_id,
+                        reportType: value?.report_type === 'employee' ? 'employee' : 'department',
+                        isFromDetail: true
+                    }
+                });
+            }
             changePage.push(`${PATH_ROUTE.detailRequestNew}/${value.res_id}`);
         }
     };
