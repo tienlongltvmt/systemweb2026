@@ -60,6 +60,7 @@ import DialogListFile from './DialogListFile';
 import LoadingPageComponent from './LoadingPageComponent';
 import TruncateText from './TrunCateText';
 import TextFieldWithIcon from './CommonDialog/TextFieldWithIcon';
+import getDetailRequestIdFromChildren from './getDetailRequestIdFromChildren';
 
 export {
     ListWork,
@@ -122,5 +123,6 @@ export {
     DialogListFile,
     LoadingPageComponent,
     TruncateText,
-    TextFieldWithIcon
+    TextFieldWithIcon,
+    getDetailRequestIdFromChildren
 };
