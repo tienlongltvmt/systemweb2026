@@ -245,7 +245,7 @@ class KPIAssignTargetMonthMain(models.Model):
             'yearly_period_id': record.yearly_period_id.get_detail(),
         }
 
-    def get_request_list(self, filter_conditions):
+    def get_request_list(self, filter_conditions, get_orm_record=False):
         kpi_plan_id = filter_conditions.get('kpi_plan_id', False)
         user_id = filter_conditions.get('user_id', False)
         assign_department_id = filter_conditions.get('assign_department_id',
@@ -299,6 +299,8 @@ class KPIAssignTargetMonthMain(models.Model):
         ])
 
         request_records = self.env['request.request'].search(domain)
+        if get_orm_record:
+            return request_records
         parent_request_data_cache = {}
         request_records.mapped('user_id')
         for request in request_records:
@@ -423,39 +425,13 @@ class KPIAssignTargetMonthMain(models.Model):
         if emp_workhours_standard_config:
             emp_workhours_standard = emp_workhours_standard_config.working_standard
 
-        # Tạo mapping giữa request và obj_month_item giống get_request_list
-        plan_request_obj_month_item_rel = {}
-        plan_request_ids = []
-        for item in self.kpi_plan_id.item_ids:
-            plan_request_ids.append(item.request_id.id)
-            if item.request_id.parent_id:
-                plan_request_ids.append(item.request_id.parent_id.id)
-            plan_request_obj_month_item_rel[
-                item.request_id.id] = item.objective_month_item_id.id
-
-        # Domain lấy requests giống get_request_list
-        domain = [('user_id', '=', employee.user_id.id), '|',
-                  ('id', 'in', plan_request_ids),
-                  ('parent_id', 'in', plan_request_ids)]
-
-        # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
-        detail_domain = expression.AND([
-            domain,
-            ['|', ('status', '!=', 'started'),
-             '|', ('parent_id', '!=', False),
-             ('type', '!=', 'cms')]
-        ])
-
-        # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
-        detail_domain = expression.AND([
-            detail_domain,
-            [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
-            ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
-             ('flag_closed_change_status', '=', False)]
-        ])
-
-        employee_requests = self.env['request.request'].search(detail_domain)
-        total_request = self.env['request.request'].search_count(domain)
+        kpi_plan_id = self.kpi_plan_id
+        employee_requests = self.get_request_list({
+            'kpi_plan_id': kpi_plan_id.id,
+            'user_id': employee.user_id.id,
+            'keyword': ""
+        }, get_orm_record=True)
+        total_request = len(employee_requests)
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
@@ -470,15 +446,7 @@ class KPIAssignTargetMonthMain(models.Model):
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
 
-        # Nhóm requests theo obj_month_item và đếm total_request
-        all_request_ids_in_list = set()
-
         for request in employee_requests:
-            # Nhóm request vào obj_month_item tương ứng
-            if request.id in plan_request_obj_month_item_rel:
-                all_request_ids_in_list.add(request.id)
-            elif request.parent_id and request.parent_id.id in plan_request_obj_month_item_rel:
-                all_request_ids_in_list.add(request.id)
 
             if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
                 continue
