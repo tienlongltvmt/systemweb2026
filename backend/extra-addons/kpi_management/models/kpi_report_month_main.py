@@ -362,6 +362,61 @@ class KPIReportMonthMain(models.Model):
             current_period_requests += manager_requests.get('current_period',
                                                             [])
             next_period_requests += manager_requests.get('next_period', [])
+
+            # Tính toán các chỉ số định mức công việc cho trường hợp tạo mới
+            total_job_standard = 0
+            total_actual_standard = 0
+
+            if employee_reports_summary:
+                # Đơn vị không có con: Tính trung bình từ báo cáo nhân viên
+                for emp_summary in employee_reports_summary:
+                    total_job_standard += emp_summary.get('total_job_standard', 0)
+                    total_actual_standard += emp_summary.get('total_actual_standard', 0)
+
+                employee_count = len(employee_reports_summary)
+                avg_job_standard = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
+                avg_actual_standard = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
+
+                # Tính trung bình số ngày nghỉ và tiến độ công việc từ các báo cáo đã duyệt
+                avg_days_off, avg_work_progress = self._get_department_averages(employee_reports_summary)
+
+            elif child_department_report_summary:
+                # Đơn vị có con: Tính từ báo cáo đơn vị con
+                total_days_off = 0
+                total_work_progress = 0
+                approved_reports_count = 0
+
+                for dept_summary in child_department_report_summary:
+                    if dept_summary.get('report_id', 0) > 0 and dept_summary.get('report_state') == 'approve':
+                        dept_report = self.browse(dept_summary['report_id'])
+                        if dept_report.exists():
+                            total_job_standard += dept_report.saved_job_standard or 0
+                            total_actual_standard += dept_report.saved_actual_standard or 0
+                            total_days_off += dept_report.days_off or 0
+                            dept_progress = dept_report._get_employee_work_progress()
+                            total_work_progress += dept_progress
+                            approved_reports_count += 1
+
+                dept_count = len(child_department_report_summary)
+                avg_job_standard = round(total_job_standard / dept_count, 2) if dept_count > 0 else 0
+                avg_actual_standard = round(total_actual_standard / dept_count, 2) if dept_count > 0 else 0
+                avg_days_off = round(total_days_off / approved_reports_count, 2) if approved_reports_count > 0 else 0
+                avg_work_progress = round(total_work_progress / approved_reports_count, 2) if approved_reports_count > 0 else 0
+
+            else:
+                avg_job_standard = 0
+                avg_actual_standard = 0
+                avg_days_off = 0
+                avg_work_progress = 0
+
+            # Tính các chỉ số định mức công việc
+            work_standard_indicators = self._calculate_work_standard_indicators(
+                avg_job_standard,
+                avg_actual_standard,
+                avg_days_off,
+                avg_work_progress
+            )
+
             data = {
                 'case': 3,
                 'case_type': case_type,
@@ -380,6 +435,14 @@ class KPIReportMonthMain(models.Model):
                     'professional': professional_kpi_data,
                     'management': management_kpi_data,
                 },
+                # Các trường định mức công việc
+                'days_off': work_standard_indicators.get('days_off', 0),
+                'work_progress_percent': work_standard_indicators.get('work_progress_percent', 0),
+                'reduced_standard_by_leave': work_standard_indicators.get('reduced_standard_by_leave', 0),
+                'total_actual_work_standard': work_standard_indicators.get('total_actual_work_standard', 0),
+                'standard_percentage': work_standard_indicators.get('standard_percentage', 0),
+                'assigned_standard_percentage': work_standard_indicators.get('assigned_standard_percentage', 0),
+                'actual_efficiency_percentage': work_standard_indicators.get('actual_efficiency_percentage', 0),
             }
         else:
             if exist_record.state == 'draft':
