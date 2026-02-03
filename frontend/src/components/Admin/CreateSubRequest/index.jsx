@@ -138,6 +138,7 @@ const CreateSubRequestComponent = (props) => {
     const performance_standard = useSelector((state) => state.config.performance_standard);
     const counter_unit = useSelector((state) => state.config.counter_unit);
     const sla_normal = useSelector((state) => state.config.sla_normal);
+    const assignment_rule_config_id = useSelector((state) => state.config.assignment_rule_config_id);
     const [isPlanned, setIsPlanned] = React.useState(false);
     const [maxDateCreate, setMaxDateCreate] = React.useState('');
     const [minDeadline, setMinDeadline] = React.useState(new Date());
@@ -1055,15 +1056,16 @@ const CreateSubRequestComponent = (props) => {
     }, [dataSearch]);
 
     useEffect(() => {
-        if (sla_normal && performance_standard) {
-            setValue('sla_normal', `${sla_normal}h`);
-            setValue('performance_standard', `${performance_standard}h`);
-            setValue('counter_unit', counter_unit?.name || '');
+        setValue('sla_normal', sla_normal ? `${sla_normal}h` : '');
+        if (performance_standard !== null && performance_standard !== undefined) {
+            setValue('performance_standard', Number(performance_standard), {
+                shouldValidate: false,
+                shouldDirty: false
+            });
         } else {
-            setValue('sla_normal', '');
-            setValue('performance_standard', '');
-            setValue('counter_unit', '');
+            setValue('performance_standard', null, { shouldValidate: false, shouldDirty: false });
         }
+        setValue('counter_unit', counter_unit?.name || '');
     }, [sla_normal, performance_standard, counter_unit]);
 
     const handleChangeCategoryComponent = (e) => {
@@ -1339,44 +1341,46 @@ const CreateSubRequestComponent = (props) => {
                                                 ref={userRef}
                                             />
                                         </Grid>
-                                        <Grid item xs={12} md={4}>
-                                            <DatePickerHelper
-                                                className={classes.serviceId}
-                                                id='date_assigned'
-                                                requireSignal
-                                                require
-                                                title={t('dead_line_yeu_cau')}
-                                                placeholder={t('dd/mm/yyyy  hh:ss')}
-                                                control={control}
-                                                name='date_assigned'
-                                                error={_.get(errors, 'date_assigned', '')}
-                                                handleChangeDate={handleChangeDeadline}
-                                                defaultValue={getValues().date_assigned}
-                                                minDate={minDeadline}
-                                                selectTimeStamp={true}
-                                                textFieldStyle={{
-                                                    minHeight: 40,
-                                                    height: 40,
-                                                    padding: '4px 0px 7px 15px',
-                                                }}
-                                                styleTitle={{
-                                                    fontSize: 14,
-                                                    fontWeight: 500,
-                                                    color: '#151515',
-                                                    marginBottom: 12
-                                                }}
-                                                isShowIcon={true}
-                                                disabled={sla_normal && performance_standard > 0}
-                                            />
-                                        </Grid>
+                                        {!watch('isFrequency') && (
+                                            <Grid item xs={12} md={4} className='wrap-deadline' style={{ padding: '12px 8px' }}>
+                                                <DatePickerHelper
+                                                    className={classes.serviceId}
+                                                    id='date_assigned'
+                                                    requireSignal
+                                                    require
+                                                    title={t('dead_line_yeu_cau')}
+                                                    placeholder={t('dd/mm/yyyy  hh:ss')}
+                                                    control={control}
+                                                    name='date_assigned'
+                                                    error={_.get(errors, 'date_assigned', '')}
+                                                    handleChangeDate={handleChangeDeadline}
+                                                    defaultValue={getValues().date_assigned}
+                                                    minDate={minDeadline}
+                                                    selectTimeStamp={true}
+                                                    textFieldStyle={{
+                                                        minHeight: 40,
+                                                        height: 40,
+                                                        padding: '4px 0px 7px 15px',
+                                                    }}
+                                                    styleTitle={{
+                                                        fontSize: 14,
+                                                        fontWeight: 500,
+                                                        color: '#151515',
+                                                        marginBottom: 12
+                                                    }}
+                                                    isShowIcon={true}
+                                                    disabled={sla_normal && performance_standard >= 0}
+                                                />
+                                            </Grid>
+                                        )}
                                     </Grid>
                                 </Box>
                                 <Box className={classes.boxFirst}>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
+                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
                                                         control={control}
@@ -1390,8 +1394,8 @@ const CreateSubRequestComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                            (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
+                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
                                                         control={control}
@@ -1406,18 +1410,18 @@ const CreateSubRequestComponent = (props) => {
                                             ) : null
                                         }
                                         {
-                                            (sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
+                                            ((!watch('isFrequency') && sla_normal && performance_standard >= 0) || watch('isFrequency')) ? (
+                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
                                                     <NumericInputField
                                                         title='Số lượng'
                                                         control={control}
                                                         require
                                                         type='number'
                                                         placeholder='Nhập số lượng'
-                                                        // handleOnChange={budGetAdvance}
-                                                        name={`number_of_artifacts`}
+                                                        name='number_of_artifacts'
                                                         isInteger
                                                         decimalPlaces={0}
+                                                        blockZero={true}
                                                         styleInput={{
                                                             marginTop: 10,
                                                             minHeight: 40,
@@ -1431,18 +1435,47 @@ const CreateSubRequestComponent = (props) => {
                                                 </Grid>
                                             ) : null
                                         }
-                                        {
-                                            (sla_normal && performance_standard > 0) ? (
-                                                <Grid item xs={12} md={4}>
-                                                    <TextFieldDefault
-                                                        title={'Định mức hiệu suất'}
-                                                        control={control}
-                                                        name="performance_standard"
-                                                        disabled
-                                                    />
-                                                </Grid>
-                                            ) : null
-                                        }
+                                        <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                            <NumericInputField
+                                                key={`performance_standard_${performance_standard}`}
+                                                title={'Định mức hiệu suất tiêu chuẩn'}
+                                                control={control}
+                                                name='performance_standard'
+                                                type='number'
+                                                placeholder='Nhập định mức hiệu suất (giờ)'
+                                                decimalPlaces={2}
+                                                blockZero={false}
+                                                minValue={0}
+                                                disabled={assignment_rule_config_id}
+                                                require={!performance_standard || performance_standard === 0}
+                                                defaultValue={performance_standard !== null && performance_standard !== undefined ? String(performance_standard) : ''}
+                                                styleInput={{
+                                                    marginTop: 10,
+                                                    minHeight: 40,
+                                                    backgroundColor: assignment_rule_config_id ? '#f5f5f5' : '',
+                                                }}
+                                                styleTitle={{
+                                                    fontWeight: 600,
+                                                }}
+                                                error={_.get(errors, 'performance_standard', '')}
+                                            />
+                                            {performance_standard === 0 && assignment_rule_config_id !== 0 && (
+                                                <Typography style={{ color: '#EE0000', fontSize: 12, marginTop: 4 }}>
+                                                    Định mức hiệu suất tiêu chuẩn đang được cài đặt = 0, click{' '}
+                                                    <a
+                                                        href={`${PATH_ROUTE.createMapping}/${assignment_rule_config_id}`}
+                                                        style={{ color: '#005FAF', textDecoration: 'underline', cursor: 'pointer' }}
+                                                        onClick={(e) => {
+                                                            e.preventDefault();
+                                                            window.open(`${window.location.origin}${PATH_ROUTE.createMapping}/${assignment_rule_config_id}`, '_blank');
+                                                        }}
+                                                    >
+                                                        link
+                                                    </a>{' '}
+                                                    để thay đổi (nếu cần)
+                                                </Typography>
+                                            )}
+                                        </Grid>
                                     </Grid>
                                 </Box>
                             </CollapseTaskComponent>
