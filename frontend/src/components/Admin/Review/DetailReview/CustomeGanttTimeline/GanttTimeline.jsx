@@ -693,13 +693,29 @@ export const GanttTimeline = ({
         const rect = event.currentTarget.getBoundingClientRect();
         const popupWidth = 300;
         
-        // Luôn hiển thị bên dưới task bar (giống DropdownMenu với top: 100%)
-        let left = rect.left;
-        let top = rect.bottom + 8;
+        // Lấy scale factor từ body (Chrome dùng zoom, Firefox dùng transform scale)
+        const bodyZoom = parseFloat(document.body.style.zoom || '1');
+        const bodyTransform = document.body.style.transform;
+        let scaleFactor = 1;
         
-        // Kiểm tra tràn phải
-        if (left + popupWidth > window.innerWidth) {
-            left = window.innerWidth - popupWidth - 16;
+        if (bodyZoom !== 1) {
+            scaleFactor = bodyZoom;
+        } else if (bodyTransform && bodyTransform.includes('scale')) {
+            const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+            if (match) {
+                scaleFactor = parseFloat(match[1]);
+            }
+        }
+        
+        // getBoundingClientRect() trả về tọa độ đã scale, nhưng position: fixed dùng tọa độ gốc
+        // Cần chia cho scaleFactor để compensate
+        let left = rect.left / scaleFactor;
+        let top = (rect.bottom + 8) / scaleFactor; // 8px gap
+        
+        // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
+        const viewportWidth = window.innerWidth / scaleFactor;
+        if (left + popupWidth > viewportWidth) {
+            left = viewportWidth - popupWidth - 16;
         }
         
         // Đảm bảo không âm
@@ -1036,9 +1052,10 @@ export const GanttTimeline = ({
                     style={{
                         position: 'absolute',
                         top: 0,
-                        bottom: 0,
                         left: 0,
                         right: 0,
+                        minHeight: '100%',
+                        height: `${flatNodes.length * (rowHeight + 8) + 20}px`, // Tính chiều cao dựa trên số rows
                         display: 'flex',
                         width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%',
                         zIndex: 0,
@@ -1141,7 +1158,7 @@ export const GanttTimeline = ({
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
-                                    const progressColor = isCompleted ? '#00CD6656' : '#7FB3E0';
+                                    const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
 
                                     return (
                                         <div
