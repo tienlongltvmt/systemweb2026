@@ -44,7 +44,6 @@ import RejectDialogComponent from './DialogHandle/RejectDialogComponent';
 import RejectDoneDialogComponent from './DialogHandle/RejectDoneDialogComponent';
 import UploadFileRootDialog from './DialogHandle/UploadFileRootDialog';
 import WaitDoneDialogComponent from './DialogHandle/WaitDoneDialogComponent';
-import WarningDialogSLA from './DialogHandle/WarningDialogSLA';
 import WorkRate from './DialogHandle/WorkRate';
 import * as taskActions from '@actions/task';
 import useStyles from './styles';
@@ -156,16 +155,6 @@ const Footer = (props) => {
 
     const handleReceiveWork = (id) => {
         if (isLoading) return;
-        if (dataSource?.sla_status === 'false') {
-            /* sla_status values:
-                - 'ok': request have valid sla,
-                - 'waiting_approve': request have invalid sla (sla = 0), but it have an offer for 
-                  changing sla that not approved yet
-                - 'false': request have invalid sla (sla = 0) and don't have any offer for changing sla
-            */
-            openDialog('confirm_start_request');
-            return;
-        }
         if (id && id !== '') {
             setIsLoading(true);
             const payload = {
@@ -1008,15 +997,6 @@ const Footer = (props) => {
                 </Box>
             )}
 
-            {typeDialog === 'confirm_start_request' && (
-                <WarningDialogSLA
-                    openDialog={visibleDialog}
-                    closeDialog={closeDialog}
-                    typeDialog={typeDialog}
-                    id={+id}
-                    dataNew={dataSource}
-                />
-            )}
             {(typeDialog == 'personal_reviews' || typeDialog == 'department_reviews') && (
                 <WorkRate // danh gia
                     openDialog={visibleDialog}
