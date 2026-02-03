@@ -658,13 +658,12 @@ class KPIAssessmentMonthMain(models.Model):
                   division_department.id)])
             assign_standard = 0
             actual_standard = 0
+            assessment_rounds = []
             if assessment_item_record:
                 kpi_report = assessment_item_record[0].kpi_report_item_id.kpi_report_id
                 if kpi_report:
                     assign_standard = kpi_report.saved_job_standard or 0
                     actual_standard = kpi_report.saved_actual_standard or 0
-            assessment_rounds = []
-            if assessment_item_record:
                 assessment_record = assessment_item_record[0].kpi_assessment_id
                 approve_datetime = assessment_record.approve_datetime or ''
                 for assessment_round in assessment_record.round_ids:
