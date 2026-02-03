@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useRef, useEffect } from 'react';
 import { GanttSidebar } from './GanttSidebar';
 import { GanttTimeline } from './GanttTimeline';
 import './index.scss';
@@ -242,7 +242,41 @@ const GanttPreview = ({
     
     const [searchTerm, setSearchTerm] = useState('');
 
+    // Refs để sync scroll dọc giữa sidebar-content và gantt-body
+    const sidebarContentRef = useRef(null);
+    const ganttBodyRefInternal = useRef(null);
+    const actualGanttBodyRef = ganttBodyRef || ganttBodyRefInternal;
 
+    // Đồng bộ scroll dọc giữa sidebar và gantt body
+    useEffect(() => {
+        const sidebar = sidebarContentRef.current;
+        const ganttBody = actualGanttBodyRef.current;
+        if (!sidebar || !ganttBody) return;
+
+        let isSyncing = false;
+
+        const handleSidebarScroll = () => {
+            if (isSyncing) return;
+            isSyncing = true;
+            ganttBody.scrollTop = sidebar.scrollTop;
+            requestAnimationFrame(() => { isSyncing = false; });
+        };
+
+        const handleGanttBodyScroll = () => {
+            if (isSyncing) return;
+            isSyncing = true;
+            sidebar.scrollTop = ganttBody.scrollTop;
+            requestAnimationFrame(() => { isSyncing = false; });
+        };
+
+        sidebar.addEventListener('scroll', handleSidebarScroll);
+        ganttBody.addEventListener('scroll', handleGanttBodyScroll);
+
+        return () => {
+            sidebar.removeEventListener('scroll', handleSidebarScroll);
+            ganttBody.removeEventListener('scroll', handleGanttBodyScroll);
+        };
+    }, [actualGanttBodyRef]);
 
     /**
      * Filter tree dựa trên searchTerm
@@ -361,6 +395,7 @@ const GanttPreview = ({
                     onToggleNode={() => {}}
                     searchTerm={searchTerm}
                     onSearchChange={setSearchTerm}
+                    sidebarContentRef={sidebarContentRef}
                 />
 
                 <GanttTimeline
@@ -371,7 +406,7 @@ const GanttPreview = ({
                     selectedStaff={selectedStaff}
                     onStaffChange={onStaffChange}
                     rowHeight={rowHeight}
-                    ganttBodyRef={ganttBodyRef}
+                    ganttBodyRef={actualGanttBodyRef}
                     onGanttScroll={onGanttScroll}
                     reqAssignData={reqAssignData}
                     onTaskUpdate={onTaskUpdate}

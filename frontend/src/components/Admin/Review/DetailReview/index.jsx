@@ -1160,8 +1160,8 @@ export default function DetailReview() {
                         background: '#F6F6F6',
                         borderRadius: '16px',
                         padding: `${generateClamp(16)} 0 ${generateClamp(16)} ${generateClamp(16)}`,
-                        minHeight: generateClamp(600),
-                        height: '100%',
+                        // minHeight: generateClamp(600),
+                        // height: '100%',
                         borderBottom: '1px solid #E3E3E3',
                         position: 'relative',
                     }}
@@ -1265,73 +1265,72 @@ export default function DetailReview() {
                             </Box>
                         </Box>
 
-                        {/* Column Headers */}
-                        <Box
-                            style={{
-                                display: 'flex',
-                                marginBottom: '20px',
-                                paddingLeft: generateClamp(4),
-                            }}
-                        >
+                        <Box className='sidebar-content'>
+                            {/* Column Headers */}
                             <Box
                                 style={{
-                                    width: columnWidths.task,
-                                    color: '#151515',
-                                    fontSize: generateClamp(14),
-                                    fontWeight: '500',
+                                    display: 'flex',
+                                    marginBottom: '20px',
+                                    paddingLeft: generateClamp(4),
                                 }}
                             >
-                                Công việc/Mục tiêu
+                                <Box
+                                    style={{
+                                        width: columnWidths.task,
+                                        color: '#151515',
+                                        fontSize: generateClamp(14),
+                                        fontWeight: '500',
+                                    }}
+                                >
+                                    Công việc/Mục tiêu
+                                </Box>
+                                <Box
+                                    style={{
+                                        width: columnWidths.standard,
+                                        color: '#151515',
+                                        fontSize: generateClamp(14),
+                                        fontWeight: '500',
+                                    }}
+                                >
+                                    Định mức
+                                </Box>
+                                <Box
+                                    style={{
+                                        width: columnWidths.deadline,
+                                        color: '#151515',
+                                        fontSize: generateClamp(14),
+                                        fontWeight: '500',
+                                    }}
+                                >
+                                    Deadline
+                                </Box>
+                                <Box
+                                    style={{
+                                        width: columnWidths.result,
+                                        color: '#151515',
+                                        fontSize: generateClamp(14),
+                                        fontWeight: '500',
+                                    }}
+                                >
+                                    Kết quả cần đạt
+                                </Box>
                             </Box>
+
+                            {/* Tree List */}
                             <Box
-                                style={{
-                                    width: columnWidths.standard,
-                                    color: '#151515',
-                                    fontSize: generateClamp(14),
-                                    fontWeight: '500',
+                                ref={leftPanelRef}
+                                style={{ flex: 1, overflowY: 'auto' }}
+                                onScroll={(e) => {
+                                    if (ganttRef.current) {
+                                        ganttRef.current.scrollTop = e.target.scrollTop;
+                                    }
                                 }}
                             >
-                                Định mức
-                            </Box>
-                            <Box
-                                style={{
-                                    width: columnWidths.deadline,
-                                    color: '#151515',
-                                    fontSize: generateClamp(14),
-                                    fontWeight: '500',
-                                }}
-                            >
-                                Deadline
-                            </Box>
-                            <Box
-                                style={{
-                                    width: columnWidths.result,
-                                    color: '#151515',
-                                    fontSize: generateClamp(14),
-                                    fontWeight: '500',
-                                }}
-                            >
-                                Kết quả cần đạt
+                                <Box>
+                                    {requestList.map((monthItem) => renderMonthItem(monthItem))}
+                                </Box>
                             </Box>
                         </Box>
-
-                        {/* Tree List */}
-                        <Box
-                            ref={leftPanelRef}
-                            style={{ flex: 1, overflowY: 'auto' }}
-                            onScroll={(e) => {
-                                if (ganttRef.current) {
-                                    ganttRef.current.scrollTop = e.target.scrollTop;
-                                }
-                            }}
-                        >
-                            <Box>
-                                {requestList.map((monthItem) =>
-                                    renderMonthItem(monthItem),
-                                )}
-                            </Box>
-                        </Box>
-
 
                     </Box>
 

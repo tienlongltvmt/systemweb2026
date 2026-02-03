@@ -35,6 +35,7 @@ export const GanttTimeline = ({
     tree = [],
     startDate='', 
     endDate='',
+    ganttBodyRef, // Ref để sync scroll với sidebar-content
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
   
@@ -70,6 +71,14 @@ export const GanttTimeline = ({
 
   const headerRef = useRef(null);
   const bodyRef = useRef(null);
+
+  // Callback ref để kết hợp bodyRef nội bộ và ganttBodyRef từ parent
+  const setBodyRef = (element) => {
+    bodyRef.current = element;
+    if (ganttBodyRef) {
+      ganttBodyRef.current = element;
+    }
+  };
 
   // đồng bộ cuộn ngang
   useEffect(() => {
@@ -214,7 +223,7 @@ const levelStyles = [
       </div>
 
       {/* --- Body --- */}
-      <div className="gantt-body" ref={bodyRef}>
+      <div className="gantt-body" ref={setBodyRef}>
         {flatNodes.map((node) => {
           if (!node || !node.id) return null; // Bỏ qua node không hợp lệ
           
