@@ -452,7 +452,7 @@ class KPIAssignTargetMonthMain(models.Model):
                   ('parent_id', 'in', plan_request_ids)]
 
         # Loại bỏ các bản ghi draft: status='started' AND no parent AND type='cms'
-        domain = expression.AND([
+        detail_domain = expression.AND([
             domain,
             ['|', ('status', '!=', 'started'),
              '|', ('parent_id', '!=', False),
@@ -460,14 +460,15 @@ class KPIAssignTargetMonthMain(models.Model):
         ])
 
         # Loại bỏ các công việc Hủy, Từ chối, Không duyệt
-        domain = expression.AND([
-            domain,
+        detail_domain = expression.AND([
+            detail_domain,
             [('status', 'not in', ['flag_cancel', 'cancelled', 'flag_reject', 'rejected'])],
             ['|', ('flag_closed_change_status', '!=', 'refuse_request_request'),
              ('flag_closed_change_status', '=', False)]
         ])
 
-        employee_requests = self.env['request.request'].search(domain)
+        employee_requests = self.env['request.request'].search(detail_domain)
+        total_request = self.env['request.request'].search_count(domain)
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
@@ -484,7 +485,6 @@ class KPIAssignTargetMonthMain(models.Model):
 
         # Nhóm requests theo obj_month_item và đếm total_request
         all_request_ids_in_list = set()
-        total_request = 0
 
         for request in employee_requests:
             # Nhóm request vào obj_month_item tương ứng
@@ -492,9 +492,6 @@ class KPIAssignTargetMonthMain(models.Model):
                 all_request_ids_in_list.add(request.id)
             elif request.parent_id and request.parent_id.id in plan_request_obj_month_item_rel:
                 all_request_ids_in_list.add(request.id)
-
-            #2665 Count với cả request là child
-            total_request += 1
 
             if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
                 continue

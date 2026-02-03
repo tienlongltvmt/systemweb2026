@@ -424,11 +424,12 @@ class KPIAssessmentMonthMain(models.Model):
         department_employee_data = {}
         report_data = []
         for item in items:
+            kpi_report = item.kpi_report_item_id.kpi_report_id
             item_data = {
                 'report_id': item.kpi_report_item_id.kpi_report_id.id or '',
                 'report_state': item.kpi_report_item_id.kpi_report_id.state or '',
-                'assign_standard': 100,  # todo
-                'actual_standard': 100,  # todo
+                'assign_standard': kpi_report.saved_job_standard if kpi_report else 0,
+                'actual_standard': kpi_report.saved_actual_standard if kpi_report else 0,
                 'kpi_data': {
                     'professional': [],
                     'personal': [],
@@ -655,8 +656,14 @@ class KPIAssessmentMonthMain(models.Model):
                  ('employee_id', '=', employee_id),
                  ('kpi_assessment_id.department_id', '=',
                   division_department.id)])
+            assign_standard = 0
+            actual_standard = 0
             assessment_rounds = []
             if assessment_item_record:
+                kpi_report = assessment_item_record[0].kpi_report_item_id.kpi_report_id
+                if kpi_report:
+                    assign_standard = kpi_report.saved_job_standard or 0
+                    actual_standard = kpi_report.saved_actual_standard or 0
                 assessment_record = assessment_item_record[0].kpi_assessment_id
                 approve_datetime = assessment_record.approve_datetime or ''
                 for assessment_round in assessment_record.round_ids:
@@ -689,8 +696,8 @@ class KPIAssessmentMonthMain(models.Model):
                     "name": employee.name,
                     "code": employee.barcode
                 },
-                "assign_standard": 100,  # todo
-                "actual_standard": 100,  # todo
+                "assign_standard": assign_standard,
+                "actual_standard": actual_standard,
                 "approve_datetime": approve_datetime,
                 "assessment_rounds": assessment_rounds,
                 "kpi_personal_percent": kpi_personal_percent,
