@@ -233,6 +233,7 @@ const FilterKPI = (props) => {
                                     updateFilter('kpi_unit', val);
                                     const newCondition = {
                                         keyword: filters.contentSearch?.trim() || '',
+                                        kpi_category_id: filters.kpi_category ? filters.kpi_category.id : undefined,
                                         kpi_unit_id: val ? val.id : undefined,
                                         active: filters.active ? filters.active.value : undefined,
                                         valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
@@ -259,6 +260,7 @@ const FilterKPI = (props) => {
                                     updateFilter('active', val);
                                     const newCondition = {
                                         keyword: filters.contentSearch?.trim() || '',
+                                        kpi_category_id: filters.kpi_category ? filters.kpi_category.id : undefined,
                                         kpi_unit_id: filters.kpi_unit ? filters.kpi_unit.id : undefined,
                                         active: val ? val.value : undefined,
                                         valid_from: filters.effectiveDate?.[0]?.format('YYYY-MM-DD'),
