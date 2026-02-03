@@ -655,8 +655,11 @@ export default function ListWork(props) {
                 <Box
                     className='t-row'
                     style={{
-                        paddingLeft: level > 0 ? `${level * 12}px` : '0',
-                        cursor: isReadOnly ? 'not-allowed' : 'default'
+                        cursor: isReadOnly ? 'not-allowed' : 'default',
+                        backgroundColor: isHighlight ? '#FFEDED' : 'transparent',
+                        borderRadius: isHighlight ? '8px' : '0',
+                        padding: isHighlight ? '8px 0' : '11px 0',
+                        margin: isHighlight ? '2px 0' : '0'
                     }}
                     draggable={!isReadOnly}
                     onDragStart={(e) => {
@@ -708,7 +711,8 @@ export default function ListWork(props) {
                         alignItems: 'center',
                         gap: '4px',
                         flex: 1,
-                        minWidth: 0
+                        minWidth: 0,
+                        paddingLeft: level > 0 ? `${level * 12}px` : '0'
                     }}>
                         <svg
                             width='15'
@@ -789,9 +793,6 @@ export default function ListWork(props) {
                                 textOverflow: 'ellipsis',
                                 whiteSpace: 'nowrap',
                                 cursor: 'pointer',
-                                background: isHighlight ? '#FFEB3B' : 'transparent',
-                                padding: isHighlight ? '2px 4px' : '0',
-                                borderRadius: isHighlight ? '2px' : '0',
                                 flex: 1,
                                 minWidth: 0,
                                 color: '#005FAF',
@@ -807,6 +808,14 @@ export default function ListWork(props) {
                         </Typography>
                     </Box>
 
+                    <Box className='t-col status-work'>
+                        <Typography className='txt-status-work'>{item?.state?.name}</Typography>
+                    </Box>
+
+                    <Box className='t-col process-work'>
+                        <Typography className='txt-process-work'>{item?.request_progress}</Typography>
+                    </Box>
+
                     <Box
                         className='txt-complete-date'
                         style={{
@@ -820,13 +829,11 @@ export default function ListWork(props) {
                     >
                         <Typography
                             style={{
-                                color: '#677383',
+                                color: isHighlight ? '#EE0000' : '#677383',
                                 fontSize: '12px',
-                                background: isHighlight ? '#FFEB3B' : 'transparent',
-                                padding: isHighlight ? '2px 4px' : '0',
-                                borderRadius: isHighlight ? '2px' : '0',
                                 lineHeight: '1',
-                                display: 'inline-block'
+                                display: 'inline-block',
+                                fontWeight: isHighlight ? 'bold' : 'normal'
                             }}
                         >
                             {formatDate(item.deadline_date)}
@@ -854,7 +861,7 @@ export default function ListWork(props) {
                     <Box
                         className='txt-implementer'
                         style={{
-                            width: '115px',
+                            width: '105px',
                             display: 'flex',
                             flexShrink: 0,
                         }}
@@ -1050,6 +1057,10 @@ export default function ListWork(props) {
 
                 <Box className='t-head'>
                     <Typography className='t-col name-work'>Tên công việc</Typography>
+
+                    <Typography className='t-col status-work'>Trạng thái</Typography>
+
+                    <Typography className='t-col process-work'>Tiến độ CV(%)</Typography>
 
                     <Typography className='t-col complete-date' style={{ width: '110px', justifyContent: 'center', whiteSpace: 'nowrap' }}>
                         Ngày hoàn thành
