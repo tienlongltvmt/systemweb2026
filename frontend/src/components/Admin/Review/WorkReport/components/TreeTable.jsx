@@ -199,6 +199,9 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                         group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
                                     });
 
+                                    // Sort standalone tasks by code in ascending order
+                                    standaloneTasks.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+
                                     return (
                                         <>
                                             {Object.values(parentTasksMap).map((group) => (
