@@ -26,7 +26,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { getUserInfoAruze, getUserProfileLogin } from '@commons/storage';
 import { COMPONENT_TYPE, DELETE_TYPE, STATE } from '../constant';
-import { LoadingHelper } from '@helpers/index';
+import { LoadingHelper, getDetailRequestIdFromChildren } from '@helpers/index';
 import useToggle from '@newCommon/useToggle';
 import * as settingCommonAction from '@services/actions/settingCommon';
 import { convertDataList } from '@constants/shared';
@@ -35,7 +35,6 @@ import PopupConfirm1 from './PopupConfirm1';
 import PopupConfirm2 from './PopupConfirm2';
 import PopupChooseEditType from './PopupChooseEditType';
 import { toastFail } from '@commons/utils';
-import getDetailRequestIdFromChildren from '@helpers/getDetailRequestIdFromChildren';
 
 
 // import TextFieldDefault from '@commons/TextFieldDefault';

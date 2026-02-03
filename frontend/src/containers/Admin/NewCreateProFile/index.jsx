@@ -254,8 +254,8 @@ const NewCreateProFileContainer = (props) => {
                 type_id: request_id,
             };
             getDetailFrequencyWork(request_id);
-            getUrgencyConfig({ ...payload, config_type: 'urgency' });
-            getImpactConfig({ ...payload, config_type: 'impact' });
+            getUrgencyConfig({ ...payload, config_type: 'urgency', check_config_request_rule: true });
+            getImpactConfig({ ...payload, config_type: 'impact', check_config_request_rule: true });
         } else {
             getWorkDetailNewV2({
                 login: currentUser,
@@ -468,6 +468,7 @@ const NewCreateProFileContainer = (props) => {
             config_type: 'service', // cms => ho so, service desk => dich vu ho tro, task => giao việc
             limit: 100, // todo next page select
             page: 1,
+            check_config_request_rule: true,
         };
         getConfigInfo(payload);
     };
@@ -528,6 +529,7 @@ const NewCreateProFileContainer = (props) => {
             type_menu: 'cms',
             request_type: 'cms',
             type_id: +id,
+            check_config_request_rule: true,
         };
 
         // call dispatch

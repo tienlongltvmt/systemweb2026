@@ -613,6 +613,7 @@ function CreateBusiness(props) {
             department_id: Number(userInfoAruze.department_id),
             limit: 100,
             page: 1,
+            check_config_request_rule: true,
         };
         getConfigInfoActionCreators.getServiceInfo(params);
     };
@@ -661,6 +662,7 @@ function CreateBusiness(props) {
                     type_menu: 'task',
                     limit: 100,
                     page: 1,
+                    check_config_request_rule: true,
                 });
         }
     }, [typeId]);
@@ -828,6 +830,7 @@ function CreateBusiness(props) {
             department_id: Number(userInfoAruze.department_id),
             limit: 100,
             page: 1,
+            check_config_request_rule: true,
         });
     };
 
@@ -1183,6 +1186,7 @@ function CreateBusiness(props) {
             type_id: Number(typeId),
             request_type: 'task',
             config_type: 'impact',
+            check_config_request_rule: true,
         });
     };
     const handleGetUrgency = (typeId) => {
@@ -1191,6 +1195,7 @@ function CreateBusiness(props) {
             type_id: Number(typeId),
             request_type: 'task',
             config_type: 'urgency',
+            check_config_request_rule: true,
         });
     };
 
