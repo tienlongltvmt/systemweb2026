@@ -911,6 +911,7 @@ const ProfileInfomation = (props) => {
                                             page,
                                             type_menu: typePage ?? 'cms',
                                             config_type: 'service',
+                                            check_config_request_rule: true,
                                             ...(search ? { key_word: search, keyword: search } : {}),
                                         }),
                                         errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'

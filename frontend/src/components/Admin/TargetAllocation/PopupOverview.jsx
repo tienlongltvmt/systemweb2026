@@ -60,6 +60,31 @@ export default function PopupOverview({ isOpen, onClose, data }) {
         return sum;
     };
 
+    // Tính tổng của nhân viên thường (không phải trưởng phòng)
+    const calcTotalNonManager = (row) => {
+        let sum = 0;
+        fixedColumns.forEach(col => {
+            if (col.key.startsWith('emp_')) {
+                const emp = col.employeeData || {};
+                if (emp.is_manager_role !== true) {
+                    const v = row[col.key];
+                    if (typeof v === 'number' && !isNaN(v)) sum += v;
+                }
+            }
+        });
+        return sum;
+    };
+
+    // Kiểm tra xem có nên dùng giá trị của trưởng phòng không
+    // - Không có nhân viên thường, hoặc
+    // - Có nhân viên thường nhưng tất cả đều có giá trị = 0
+    const shouldUseManagerValue = (row) => {
+        const hasNonManager = hasNonManagerEmployee();
+        if (!hasNonManager) return true;
+        const totalNonManager = calcTotalNonManager(row);
+        return totalNonManager === 0;
+    };
+
     // Hàm helper để kiểm tra và trả về message warning
     const getWarningMessage = (targetValue, totalValue, kpiType) => {
       const parseValue = (val) => {
@@ -147,9 +172,8 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                     if (row.kpiType === 'qualitative') {
                                         displayValue = '';
                                     } else {
-                                        const hasNonManager = hasNonManagerEmployee();
-                                        // Nếu không có nhân viên thường thì dùng data trưởng phòng
-                                        if (!hasNonManager) {
+                                        // Nếu không có nhân viên thường hoặc tất cả nhân viên thường đều có giá trị = 0 thì dùng data trưởng phòng
+                                        if (shouldUseManagerValue(row)) {
                                             const managerTotal = calcTotalManager(row);
                                             displayValue = managerTotal > 0 ? String(managerTotal) : (cellValue ? String(cellValue) : '');
                                         } else {
@@ -178,8 +202,7 @@ export default function PopupOverview({ isOpen, onClose, data }) {
                                 if (col.key !== 'kpiName') cellClass += ' text-center';
                                 
                                 // Tính giá trị để check warning
-                                const hasNonManager = hasNonManagerEmployee();
-                                const totalForWarning = !hasNonManager ? calcTotalManager(row) : row.total;
+                                const totalForWarning = shouldUseManagerValue(row) ? calcTotalManager(row) : row.total;
                                 
                                 // Kiểm tra warning cho cột "Tổng giá trị" (chỉ cho KPI rows, không phải special rows)
                                 const showWarning = col.key === 'total' && 

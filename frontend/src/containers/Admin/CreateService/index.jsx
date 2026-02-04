@@ -295,6 +295,7 @@ function CreateService(props) {
             type_menu: 'service_desk',
             limit: 100,
             page: 1,
+            check_config_request_rule: true,
         });
         departmentActionCreators.getListDepartment({
             login: userInfoAruze?.login,
@@ -415,6 +416,7 @@ function CreateService(props) {
                     type_menu: 'service_desk',
                     limit: 100,
                     page: 1,
+                    check_config_request_rule: true,
                 });
         }
     }, [typeId]);
@@ -913,12 +915,14 @@ function CreateService(props) {
             type_id: Number(typeId),
             request_type: 'service_desk',
             config_type: 'urgency',
+            check_config_request_rule: true,
         });
         getConfigInfoActionCreators.getImpactConfig({
             login: userInfoAruze?.login,
             type_id: Number(typeId),
             request_type: 'service_desk',
             config_type: 'impact',
+            check_config_request_rule: true,
         });
     };
     return (

@@ -55,6 +55,13 @@ const ConfigurationKPI = props => {
         setOpenDialog(true);
     };
 
+    const openViewDialog = (row) => {
+        const mappedData = mapRowToForm(row);
+        setMode(FORM_MODE.VIEW);
+        setEditData(mappedData);
+        setOpenDialog(true);
+    };
+
     const mapRowToForm = (row) => {
         if (!row) return null;
 
@@ -67,6 +74,7 @@ const ConfigurationKPI = props => {
                 id: row.kpi_category?.id,
                 value: row.kpi_category?.id,
                 label: `${row.kpi_category?.code || ''} - ${row.kpi_category?.name || ''}`,
+                category_type: row.kpi_category?.type || '',
             },
             kpi_unit: {
                 id: row.kpi_unit?.id,
@@ -106,6 +114,7 @@ const ConfigurationKPI = props => {
 
     const mapRecords = (records = [], type) =>
         records.map(val => ({
+            ...val,
             id: val.id,
             value: val.id,
             label:
@@ -231,6 +240,7 @@ const ConfigurationKPI = props => {
         <MainLayout showFooter={true}>
             <FilterKPI
                 kpiUomDataList={kpiUomDataList}
+                kpiCategoryDataList={kpiCategoryDataList}
                 onChangeSearch={onChangeSearch}
                 isSearching={isSearching}
                 handSearch={handSearch}
@@ -267,6 +277,7 @@ const ConfigurationKPI = props => {
                 setOrder={setOrder}
                 isLoading={isLoadingList}
                 openEditDialog={openEditDialog}
+                openViewDialog={openViewDialog}
             />
 
             <CustomizePagination
