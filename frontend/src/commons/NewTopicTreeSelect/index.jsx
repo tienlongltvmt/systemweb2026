@@ -45,6 +45,7 @@ const NewTopicTreeSelect = (props) => {
             type_menu: typeMenu,
             service_ids: typeProps ? [] : [serviceId?.id],
             limit: 200,
+            check_config_request_rule: true,
             ...data,
         };
         const res = await getListThemeGroupByApi(payload);
@@ -112,6 +113,7 @@ const NewTopicTreeSelect = (props) => {
             type_menu: typeMenu,
             service_ids: typeProps ? [] : [serviceId?.id],
             limit: 200,
+            check_config_request_rule: true,
             ...data,
         };
         const res = await getListThemeGroupByApi(payload);
