@@ -1,20 +1,23 @@
 import * as Yup from 'yup';
+import moment from 'moment';
+
 const validate = Yup.object().shape({
     service_id: Yup.object().typeError('chon_nhom_chuc_nang_nhiem_vu').required('chon_nhom_chuc_nang_nhiem_vu'),
     type_id: Yup.object().typeError('chon_chu_de').required('chon_chu_de'),
     category_id: Yup.object().typeError('chon_loai_cong_viec').required('chon_loai_cong_viec'),
     user_id: Yup.object().typeError('chon_nguoi_thuc_hien').required('chon_nguoi_thuc_hien'),
-    // Yup.mixed()
-    //     .when('isProject', {
-    //         is: false,
-    //         then: Yup.object()
-    //             .typeError('Chọn người thực hiện')
-    //             .required('Chọn người thực hiện'),
-    //         otherwise:  Yup.object().nullable(true),
-    // }),
-    date_assigned: Yup.string()
-        .typeError('chon_deadline_yeu_cau')
-        .required('chon_deadline_yeu_cau'),
+    date_assigned: Yup.string().when('isFrequency', {
+        is: (val) => val === true,
+        then: Yup.string().nullable(),
+        otherwise: Yup.string()
+            .typeError('chon_deadline_yeu_cau')
+            .required('chon_deadline_yeu_cau')
+            .test(
+                'is-valid-date',
+                'Sai định dạng deadline, định dạng đúng là DD/MM/YYYY HH:mm',
+                (value) => !value || moment(value, 'DD/MM/YYYY HH:mm', true).isValid()
+            ),
+    }),
     name_request: Yup.string()
         .required('nhap_tieu_de')
         .typeError('nhap_tieu_de')
@@ -77,29 +80,26 @@ const validate = Yup.object().shape({
         'conditional-validation',
         'Nhập số lượng',
         function (value) {
-            const { sla_normal, performance_standard } = this.parent;
-            
-            // Điều kiện để validate: sla_normal && performance_standard > 0
-            const shouldValidate = sla_normal && performance_standard > 0;
-            
-            // Nếu không cần validate thì pass
+            const { isFrequency, sla_normal, performance_standard } = this.parent;
+
+            const shouldValidate =
+                isFrequency || (!isFrequency && sla_normal && performance_standard > 0);
+
             if (!shouldValidate) {
                 return true;
             }
-            
-            // Nếu cần validate
+
             if (!value) {
                 return this.createError({ message: 'Nhập số lượng' });
             }
-            
-            // Loại bỏ dấu phẩy phân cách hàng nghìn trước khi chuyển sang số
-            const cleanValue = value.toString().replace(/,/g, '');
+
+            const cleanValue = String(value).replace(/,/g, '');
             const numValue = Number(cleanValue);
-            
+
             if (isNaN(numValue) || numValue < 1) {
                 return this.createError({ message: 'Số lượng phải lớn hơn hoặc bằng 1' });
             }
-            
+
             return true;
         }
     ),
