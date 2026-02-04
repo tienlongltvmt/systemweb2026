@@ -134,9 +134,16 @@ const WorkListPopup = ({ open, onClose, workData = [], hideAssigneeColumn = fals
             }
         });
 
+        const groupedItems = Object.values(groupedByParent);
+        // Bỏ item trong rootItems nếu nó đã là parent trong groupedItems → tránh hiển thị duplicate
+        const parentIdsInGroups = new Set(groupedItems.map((g) => g.parentId));
+        const filteredRootItems = rootItems.filter(
+            (item) => !parentIdsInGroups.has(item.requestId)
+        );
+
         return {
-            rootItems,
-            groupedItems: Object.values(groupedByParent)
+            rootItems: filteredRootItems,
+            groupedItems
         };
     }, [workData]);
 
