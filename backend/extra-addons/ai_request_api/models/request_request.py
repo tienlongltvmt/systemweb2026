@@ -3610,7 +3610,7 @@ class RequestRequest(models.Model):
 
             # 2. Kiểm tra Department (Phòng ban)
             workflow_dept_id = kind_line.department_id.id or False
-            if workflow_dept_id != input_dept_id:
+            if workflow_dept_id and workflow_dept_id != input_dept_id:
                 continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
