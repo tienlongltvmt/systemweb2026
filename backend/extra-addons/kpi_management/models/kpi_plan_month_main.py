@@ -478,7 +478,7 @@ class KpiPlanMonthMain(models.Model):
                 case_type = 'can_upgrade'
                 if exist_record.department_id.child_ids:
                     has_child_department = True
-                    active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, kpi_objective_month_main_id, *_ = self.get_lastest_child_plans(
+                    active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_plans(
                         exist_record.department_id.child_ids, monthly_period_id)
 
                     if active_plan_count != len(exist_record.department_id.child_ids):
