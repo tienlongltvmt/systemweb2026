@@ -80,25 +80,6 @@ class KPIMasterDataKpi(models.Model):
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
         if kpi_type:
             domain.extend([('kpi_type', '=', kpi_type)])
-        for item in domain[:]:
-            if isinstance(item, tuple) and item[0] in ('valid_from', 'valid_to'):
-                domain.remove(item)
-        d_start = filter_conditions.get('valid_from')
-        d_end = filter_conditions.get('valid_to')
-
-        if 'valid_from' in filter_conditions and 'valid_to' not in filter_conditions:
-            domain.extend([
-                '&',
-                '|', ('valid_from', '<=', d_start), ('valid_from', '=', False),
-                '|', ('valid_to', '>=', d_start), ('valid_to', '=', False),
-            ])
-        elif 'valid_from' in filter_conditions and 'valid_to' in filter_conditions:
-            domain.extend([
-                '&',
-                '|', ('valid_from', '<=', d_end), ('valid_from', '=', False),
-                '|', ('valid_to', '>=', d_start), ('valid_to', '=', False),
-            ])
-
         offset = limit * (page - 1)
         kpi_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
