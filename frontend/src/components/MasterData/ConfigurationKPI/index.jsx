@@ -256,6 +256,7 @@ const ConfigurationKPI = props => {
                 openDialog={openDialog}
                 setOpenDialog={setOpenDialog}
                 mode={mode}
+                setMode={setMode}
                 editData={editData}
                 openCreateDialog={openCreateDialog}
                 handlePopupOpenActive={handlePopupOpenActive}
