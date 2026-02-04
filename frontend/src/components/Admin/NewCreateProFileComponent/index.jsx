@@ -266,6 +266,7 @@ function NewCreateProFile(props) {
                             limit: 100, // todo next page select
                             page: 1,
                             type_menu: 'cms',
+                            check_config_request_rule: true,
                         })
                     );
                 }
@@ -279,6 +280,7 @@ function NewCreateProFile(props) {
                         request_type: 'cms',
                         type_id: Number(getValues('type_id').value),
                         keyword: paramsSearch?.key_word,
+                        check_config_request_rule: true,
                     };
                     return dispatch(getListSearchCategory(payload));
                 }
