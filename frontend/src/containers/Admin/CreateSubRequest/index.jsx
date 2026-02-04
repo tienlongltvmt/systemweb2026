@@ -139,8 +139,8 @@ function CreateSubRequest(props) {
             expect_work_result: params?.expect_work_result, // ket qua can dat duoc
             request_text_validate: params.request_text, // mo ta cong viec
             s_user_id: params?.isAssigned ? Number(params.s_user_id?.value) : false,  // nguoi chu tri 
-            date_assigned: formatDateTimeToUTC(params.date_assigned), // date_assigned 'YYYY-MM-DD HH:mm:ss'
-            deadline_date: formatDateTimeToUTC(params.date_assigned), // deadline 'YYYY-MM-DD HH:mm:ss'
+            date_assigned: params.date_assigned ? formatDateTimeToUTC(params.date_assigned) : undefined,
+            deadline_date: params.date_assigned ? formatDateTimeToUTC(params.date_assigned) : undefined,
             partner_department_id:  params?.isAssigned ? Number(params.partner_department_id?.value) : false, // Phòng ban chủ trì
             project_id: checkedAssignWork ? Number(params.project_id?.value) : false, // du an
             date_created: params.date_created && params.date_created !== '' ? formatDateTimeToUTC(params.date_created) :moment().utc().format('YYYY-MM-DD HH:mm:ss'), // date line 'YYYY-MM-DD HH:mm:ss' 
@@ -148,7 +148,7 @@ function CreateSubRequest(props) {
             // list_attribute_id: [],
             // list_attribute_value_id: [],
             parent_id: parentId, // id cha
-            type: "task",
+            type: 'task',
             author_department_id: userInfoAruze?.department_id,
             unit_code_id: requireUnitCode ? Number(params.unit_code_id?.value) : false, // mã đơn vị cơ sở
             list_attribute_id: _.isEmpty(params.attributes) 
@@ -166,22 +166,32 @@ function CreateSubRequest(props) {
                     }
                     return arrAttrValue;
                 }),
-            milestone_id:params.milestone_id?.id,
-            request_text:params?.request_text ? params?.request_text : '',
-            urgency_reason:params?.urgency_reason || '',
-            bas_from_date:params?.bas_from_date ? formatDateTimeToUTC(params?.bas_from_date) : undefined,
+            milestone_id: params.milestone_id?.id,
+            request_text: params?.request_text ? params?.request_text : '',
+            urgency_reason: params?.urgency_reason || '',
             report_period_id: params.report_period_id || '',
             monthly_period_id: params.monthly_period_id || '',
             yearly_period_id: params.yearly_period_id || '',
             kpi_id: params.kpi_id || '',
+            performance_standard: params?.performance_standard,
         };
+
+        if (params?.isPlanned) {
+            paramCreate.bas_from_date = params?.bas_from_date
+                ? formatDateTimeToUTC(params.bas_from_date)
+                : undefined;
+        } else {
+            delete paramCreate.bas_from_date;
+        }
 
         if (params.default_impact?.value === '3') {
             paramCreate.request_password = params?.password_document;
         }
 
-        if(params.number_of_artifacts) {
-            paramCreate.number_of_artifacts = params.number_of_artifacts;
+        if (params.number_of_artifacts != null && params.number_of_artifacts !== '') {
+            paramCreate.number_of_artifacts = Number(
+                String(params.number_of_artifacts).replace(/,/g, '')
+            );
         }
 
         taskActionCreators.createTask({
