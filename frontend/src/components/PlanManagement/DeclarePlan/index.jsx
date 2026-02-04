@@ -3225,7 +3225,7 @@ export default function DeclarePlan() {
 
     const handleAfterSave = () => {
         // Sau khi save thành công, chuyển sang VIEW mode
-        setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
+        // setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
         // Reset draft states
         setDraftRequests({});
         setMovedRequestIds(new Set());

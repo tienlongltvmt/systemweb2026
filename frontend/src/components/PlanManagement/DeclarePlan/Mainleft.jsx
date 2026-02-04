@@ -572,7 +572,8 @@ export default function Mainleft(props) {
      */
     const renderRequest = (
         job, childId, level = 0, idx, 
-        parentRequestInMonth = null, isParentDraft = false, isParentDisabled = false
+        parentRequestInMonth = null, isParentDraft = false, isParentDisabled = false,
+        monthItem = null // Mục tiêu kế hoạch (month item) chứa công việc này - dùng để chọn đúng mục tiêu khi click công việc
     ) => {
         const hasChildren = job?.children && job.children.length > 0;
         const isExpanded = expandedRequests[job.id];
@@ -799,9 +800,24 @@ export default function Mainleft(props) {
 
                             return (
                                 <Box
-                                    onClick={() => getDetailWork(job)}
+                                    onClick={() => {
+                                        // Khi chọn công việc con => chọn mục tiêu kế hoạch tương ứng (UX)
+                                        if (setSelectedMonthItemId && childId) {
+                                            setSelectedMonthItemId(childId);
+                                        }
+                                        if (onMonthItemClick && monthItem) {
+                                            onMonthItemClick(monthItem);
+                                        }
+                                        getDetailWork(job);
+                                    }}
                                     onTouchEnd={(e) => {
                                         e.stopPropagation();
+                                        if (setSelectedMonthItemId && childId) {
+                                            setSelectedMonthItemId(childId);
+                                        }
+                                        if (onMonthItemClick && monthItem) {
+                                            onMonthItemClick(monthItem);
+                                        }
                                         getDetailWork(job);
                                     }}
                                     style={{
@@ -848,7 +864,8 @@ export default function Mainleft(props) {
                                 childIdx, 
                                 job, 
                                 isDraft,        // isParentDraft
-                                isDisabled      // isParentDisabled - Pass disabled state xuống children
+                                isDisabled,     // isParentDisabled - Pass disabled state xuống children
+                                monthItem       // Truyền xuống để click công việc con vẫn chọn đúng mục tiêu
                             )
                         )}
                     </Box>
@@ -1073,7 +1090,7 @@ export default function Mainleft(props) {
                                             </Typography>
 
                                             <Collapse in={isOpen} className='grand-child-list'>
-                                                {requests.map((job, idx) => renderRequest(job, child.id, 0, idx))}
+                                                {requests.map((job, idx) => renderRequest(job, child.id, 0, idx, null, false, false, child))}
                                             </Collapse>
                                         </Box>
                                     );
