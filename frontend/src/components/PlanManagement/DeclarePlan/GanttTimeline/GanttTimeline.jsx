@@ -126,10 +126,20 @@ const flattenTree = (nodes, parentLevel = null) => {
     const { task, level } = node;
     if (!task || !task.startDate || !task.endDate) return [];
 
-    const taskStart = new Date(task.startDate);
-    const taskEnd = new Date(task.endDate);
-    const timelineStart = new Date(startDate);
-    const timelineEnd = new Date(endDate);
+    // Parse date string thành Date object, tránh timezone offset
+    const parseDate = (dateStr) => {
+      if (!dateStr) return null;
+      const [year, month, day] = dateStr.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    };
+
+    const taskStart = parseDate(task.startDate);
+    const taskEnd = parseDate(task.endDate);
+    const timelineStart = parseDate(startDate);
+    const timelineEnd = parseDate(endDate);
+    
+    if (!taskStart || !taskEnd || !timelineStart || !timelineEnd) return [];
+    
     const msPerDay = 1000 * 60 * 60 * 24;
 
     // Nếu task hoàn toàn nằm ngoài timeline => không vẽ
@@ -298,6 +308,16 @@ const levelStyles = [
                 const taskBackground = isInvalidDateRange ? '#EE0000' : levelStyle.background;
                 const taskColor = isInvalidDateRange ? '#FFFFFF' : levelStyle.color;
                 
+                // Progress bar logic
+                const isCompleted = node.task?.requestProgress === 100 || node.task?.stateCode === 'closed';
+                const hasProgress = node.task?.requestProgress !== undefined && node.task?.requestProgress > 0;
+                const hasAssignee = !!(node.task?.requestData?.user && node.task?.requestData?.user?.id && node.task?.requestData?.user?.id !== 0);
+                const showProgressBar = !!(hasAssignee && hasProgress);
+                const progressWidth = showProgressBar
+                    ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
+                    : '0%';
+                const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
+
                 // Level 0, 1 và >= 3 cần padding vì có ngày tháng
                 const needsPadding = node.level === 0 || node.level === 1 || showDates;
                 
@@ -332,18 +352,35 @@ const levelStyles = [
                     title={tooltipText}
                     onClick={handleTaskBarClick}
                   >
+                    {/* Progress bar background */}
+                    {showProgressBar && (
+                      <div
+                        style={{
+                          position: 'absolute',
+                          left: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: progressWidth,
+                          background: progressColor,
+                          zIndex: 0,
+                          borderRadius: '6px',
+                        }}
+                      />
+                    )}
+                    
                     {/* Icon cho task bắt đầu trước kỳ */}
                     {node.task.isStartedBeforePeriod && (
-                      <svg 
-                        width="14" 
-                        height="14" 
-                        viewBox="0 0 14 14" 
-                        fill="none"
-                        style={{ 
-                          flexShrink: 0
-                        }}
-                        title="Task đã bắt đầu từ trước kỳ kế hoạch"
-                      >
+                      <div style={{ zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                        <svg 
+                          width="14" 
+                          height="14" 
+                          viewBox="0 0 14 14" 
+                          fill="none"
+                          style={{ 
+                            flexShrink: 0
+                          }}
+                          title="Task đã bắt đầu từ trước kỳ kế hoạch"
+                        >
                         <path 
                           d="M2 7L12 7M12 7L8 3M12 7L8 11" 
                           stroke={taskColor}
@@ -351,7 +388,8 @@ const levelStyles = [
                           strokeLinecap="round" 
                           strokeLinejoin="round"
                         />
-                      </svg>
+                        </svg>
+                      </div>
                     )}
                     
                     {/* Avatar icon trước công việc */}
@@ -378,7 +416,9 @@ const levelStyles = [
                                 display: 'block',
                                 visibility: 'visible',
                                 opacity: 1,
-                                marginLeft: '8px'
+                                marginLeft: '8px',
+                                zIndex: 1,
+                                position: 'relative'
                               }}
                             />
                           );
@@ -396,7 +436,9 @@ const levelStyles = [
                               fontSize: '10px',
                               fontWeight: 500,
                               flexShrink: 0,
-                              marginLeft: '8px'
+                              marginLeft: '8px',
+                              zIndex: 1,
+                              position: 'relative'
                             }}>
                               {userName.charAt(0).toUpperCase()}
                             </div>
@@ -415,7 +457,9 @@ const levelStyles = [
                       lineHeight: '150%',
                       flex: 1,
                       color: taskColor,
-                      marginLeft: 4
+                      marginLeft: 4,
+                      zIndex: 1,
+                      position: 'relative'
                     }}>
                       {displayText}
                     </div>

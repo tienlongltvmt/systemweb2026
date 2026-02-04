@@ -134,6 +134,8 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                             : null,
                         assignee: assigneeText,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
+                        requestProgress: request?.request_progress || 0, // Progress percentage
+                        stateCode: request?.state?.code || '', // State code để check completed
                         // Lưu thông tin request gốc để hiển thị trong tooltip
                         requestData: {
                             id: request.id, // ID của request để mở detail
