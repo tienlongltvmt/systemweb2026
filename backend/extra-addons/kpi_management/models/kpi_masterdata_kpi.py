@@ -80,6 +80,10 @@ class KPIMasterDataKpi(models.Model):
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
         if kpi_type:
             domain.extend([('kpi_type', '=', kpi_type)])
+
+        if 'valid_from' in filter_conditions or 'valid_to' in filter_conditions:
+            domain = self.transform_to_or_logic(domain, ['valid_from', 'valid_to'])
+
         offset = limit * (page - 1)
         kpi_list = self.search(domain, offset=offset, limit=limit, order=sort)
         total_record = self.search_count(domain)
@@ -90,6 +94,19 @@ class KPIMasterDataKpi(models.Model):
             'records': data,
             'total_record': total_record,
         }
+
+    def transform_to_or_logic(self, domain, fields_to_or):
+        fixed_conditions = []
+        target_conditions = []
+        for criterion in domain:
+            if isinstance(criterion, tuple) and criterion[0] in fields_to_or:
+                target_conditions.append(criterion)
+            else:
+                fixed_conditions.append(criterion)
+        if len(target_conditions) < 2:
+            return domain
+        or_logic = ['|'] * (len(target_conditions) - 1) + target_conditions
+        return fixed_conditions + or_logic
 
     def get_detail(self):
         create_uid_uid = self.create_uid
