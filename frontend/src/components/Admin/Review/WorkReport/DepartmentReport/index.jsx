@@ -1562,7 +1562,7 @@ export default function DepartmentReport() {
                             {/* Hiển thị tỷ lệ định mức */}
                             <Box style={{ marginLeft: 24 }}>
                                 <Box style={{ display: 'flex', fontSize: 16, marginBottom: 4, color: '#000000' }}>
-                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % giao định mức</Typography>
+                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % định mức giao</Typography>
                                     <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{reportData?.detailData?.assigned_standard_percentage || 0}%</span>
                                 </Box>
                                 <Box style={{ display: 'flex', fontSize: 16, color: '#000000' }}>
