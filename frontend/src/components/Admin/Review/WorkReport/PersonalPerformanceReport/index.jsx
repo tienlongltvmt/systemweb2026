@@ -712,11 +712,8 @@ const PersonalPerformanceReport = ({
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
-                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
-                    </Typography>
-                    <Typography style={{ fontSize: '16px' }}>
-                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
+                    <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                        {/* Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{data.totalAssignedQuota}%</span> */}
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (
