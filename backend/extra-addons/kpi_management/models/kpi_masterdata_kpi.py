@@ -92,6 +92,7 @@ class KPIMasterDataKpi(models.Model):
         }
 
     def get_detail(self):
+        create_uid_uid = self.create_uid
         return {
             'id': self.id or 0,
             'kpi_code': self.kpi_code or '',
@@ -119,6 +120,12 @@ class KPIMasterDataKpi(models.Model):
             'valid_from': self.valid_from or '',
             'valid_to': self.valid_to or '',
             'create_date': self.create_date,
+            'create_uid': {
+                'avatar': create_uid_uid.get_avatar_url() or '',
+                'email': create_uid_uid.login or '',
+                'id': create_uid_uid.id,
+                'name': create_uid_uid.name or '',
+            },
             'active': self.active,
         }
 
