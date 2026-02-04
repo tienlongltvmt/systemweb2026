@@ -167,7 +167,7 @@ function AddWorkPopover(props) {
                     search: '?redirectSummary=true',
                 });
             }
-            if (value?.action_type === 'start_cms') {
+            if (value?.model === 'kpi.report.month.main') {
                 return changePage.push({
                     pathname: value?.report_type === 'employee' ? `${PATH_ROUTE.personalReport}` : `${PATH_ROUTE.departmentReport}`,
                     state: {

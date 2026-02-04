@@ -138,7 +138,7 @@ const NotificationComponent = (props) => {
                     pathname: `${PATH_ROUTE.detailRequestNew}/${event.res_id}`,
                     search: `?redirectSummary=true`,
                 });
-            } else if (event?.action_type === 'start_cms') {
+            } else if (event?.model === 'kpi.report.month.main') {
                 history.push({
                     pathname: event?.report_type === 'employee' ? `${PATH_ROUTE.personalReport}` : `${PATH_ROUTE.departmentReport}`,
                     state: {
