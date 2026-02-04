@@ -292,7 +292,7 @@ class KpiPlanMonthMain(models.Model):
                 }
                 items_data.append((0, 0, item_val))
         else:
-            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, kpi_objective_month_main_id = self.get_lastest_child_plans(
+            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_plans(
                 self.department_id.child_ids, self.monthly_period_id.id)
             if active_plan_count != len(self.department_id.child_ids):
                 raise ValidationError('Kế hoạch của đơn vị cấp dưới chưa có hiệu lực!')
@@ -1111,7 +1111,7 @@ class KpiPlanMonthMain(models.Model):
         data['items'] = self.group_by_plan_items(self.item_ids)
         child_department_plans_summary = {}
         if self.department_id.child_ids:
-            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, objective_month_main_id = self.get_lastest_child_plans(
+            active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_plans(
                 self.department_id.child_ids, self.monthly_period_id.id)
         data['child_department_plans_summary'] = child_department_plans_summary
         return data
