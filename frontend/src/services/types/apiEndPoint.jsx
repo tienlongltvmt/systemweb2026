@@ -65,6 +65,7 @@ export const API_UPLOAD_FILE = `${API_END_POINT}/v1/upload_attachment_file`;
 //upload file = approve
 export const API_UPLOAD_FILE_APPROVE = `${API_END_POINT}/v2/upload_request_action_attachments`;
 export const API_UPLOAD_FILE_APPROVE_WF_PRIVATE = `${API_END_POINT}/v2/common/import/request.request/action_public_comment`;
+export const API_UPDATE_REQUEST_PROGRESS = `${API_END_POINT}/v2/common/import/request.request/update_request_progress`;
 // SLA
 export const API_CREATE_SLA = `${API_END_POINT}/v1/propose_sla_time`;
 export const API_INFO_SLA = `${API_END_POINT}/v1/get_log_sla_info`;

@@ -345,7 +345,7 @@ const Tabs = (props, ref) => {
             )}
             {tabSelect && tabSelect.key === tabKeys.rating_tab && <ListRating></ListRating>}
             {tabSelect && tabSelect.key === tabKeys.history_tab && (
-                <HistoryComponent></HistoryComponent>
+                <HistoryComponent />
             )}
         </>
     );
