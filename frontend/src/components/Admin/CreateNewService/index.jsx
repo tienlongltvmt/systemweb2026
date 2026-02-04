@@ -270,6 +270,7 @@ const NewServiceComponent = (props) => {
                             limit: 100,
                             page: 1,
                             type_menu: 'service_desk',
+                            check_config_request_rule: true,
                         })
                     );
                 }
@@ -985,6 +986,7 @@ const NewServiceComponent = (props) => {
                                                                 page,
                                                                 type_menu: 'service_desk',
                                                                 config_type: 'service',
+                                                                check_config_request_rule: true,
                                                                 ...(search ? { key_word: search, keyword: search } : {}),
                                                             }),
                                                             errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
