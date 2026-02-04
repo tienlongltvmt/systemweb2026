@@ -80,9 +80,24 @@ class KPIMasterDataKpi(models.Model):
             domain.extend([('kpi_unit_id', '=', kpi_unit_id)])
         if kpi_type:
             domain.extend([('kpi_type', '=', kpi_type)])
+        for item in domain[:]:
+            if isinstance(item, tuple) and item[0] in ('valid_from', 'valid_to'):
+                domain.remove(item)
+        d_start = filter_conditions.get('valid_from')
+        d_end = filter_conditions.get('valid_to')
 
-        if 'valid_from' in filter_conditions or 'valid_to' in filter_conditions:
-            domain = self.transform_to_or_logic(domain, ['valid_from', 'valid_to'])
+        if 'valid_from' in filter_conditions and 'valid_to' not in filter_conditions:
+            domain.extend([
+                '&',
+                '|', ('valid_from', '<=', d_start), ('valid_from', '=', False),
+                '|', ('valid_to', '>=', d_start), ('valid_to', '=', False),
+            ])
+        elif 'valid_from' in filter_conditions and 'valid_to' in filter_conditions:
+            domain.extend([
+                '&',
+                '|', ('valid_from', '<=', d_end), ('valid_from', '=', False),
+                '|', ('valid_to', '>=', d_start), ('valid_to', '=', False),
+            ])
 
         offset = limit * (page - 1)
         kpi_list = self.search(domain, offset=offset, limit=limit, order=sort)
@@ -95,18 +110,15 @@ class KPIMasterDataKpi(models.Model):
             'total_record': total_record,
         }
 
-    def transform_to_or_logic(self, domain, fields_to_or):
-        fixed_conditions = []
-        target_conditions = []
-        for criterion in domain:
-            if isinstance(criterion, tuple) and criterion[0] in fields_to_or:
-                target_conditions.append(criterion)
-            else:
-                fixed_conditions.append(criterion)
-        if len(target_conditions) < 2:
-            return domain
-        or_logic = ['|'] * (len(target_conditions) - 1) + target_conditions
-        return fixed_conditions + or_logic
+    def get_field_range_domain(self, field_name, start, end):
+        sub_domain = []
+        if start and end:
+            sub_domain = ['&', (field_name, '>=', start), (field_name, '<=', end)]
+        elif start:
+            sub_domain = [(field_name, '>=', start)]
+        elif end:
+            sub_domain = [(field_name, '<=', end)]
+        return sub_domain
 
     def get_detail(self):
         create_uid_uid = self.create_uid
