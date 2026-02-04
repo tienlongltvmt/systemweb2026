@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
-import { Popover } from '@material-ui/core';
+import { createPortal } from 'react-dom';
+import { Popover, Box } from '@material-ui/core';
 import iconWriteRightTooltipPlan from '@assets/icon/icon_write_right_tooltip_plan.png';
 import bgTooltipPlan from '@assets/icon/bg_tooltip_plan.png';
 import { PATH_ROUTE } from '@constants/pathRoute';
@@ -39,9 +40,16 @@ export const GanttTimeline = ({
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
   
-  // State cho tooltip popover
+  // State cho tooltip popover (click)
   const [tooltipAnchor, setTooltipAnchor] = useState(null);
   const [selectedNode, setSelectedNode] = useState(null);
+  
+  // Hover popup state - dùng ID giống như DropdownMenu
+  const [hoveredTaskId, setHoveredTaskId] = useState(null);
+  const [hoveredTask, setHoveredTask] = useState(null);
+  const [hoverPosition, setHoverPosition] = useState({ top: 0, left: 0 });
+  const hoverPopupRef = useRef(null);
+  const hoverTimeoutRef = useRef(null);
 
   // --- Header luôn là ngày ---
   const normalizeDate = (d) => {
@@ -195,6 +203,77 @@ const flattenTree = (nodes, parentLevel = null) => {
   return result;
 }, [start, end]);
 
+// Handle hover với delay để tránh flicker
+const handleTaskMouseEnter = (event, node) => {
+  // Chỉ hiện popup cho level 2 và 3 (công việc)
+  if (node.level !== 2 && node.level !== 3) return;
+  
+  if (hoverTimeoutRef.current) {
+    clearTimeout(hoverTimeoutRef.current);
+  }
+  
+  const rect = event.currentTarget.getBoundingClientRect();
+  const popupWidth = 320;
+  
+  // Lấy scale factor từ body (Chrome dùng zoom, Firefox dùng transform scale)
+  const bodyZoom = parseFloat(document.body.style.zoom || '1');
+  const bodyTransform = document.body.style.transform;
+  let scaleFactor = 1;
+  
+  if (bodyZoom !== 1) {
+    scaleFactor = bodyZoom;
+  } else if (bodyTransform && bodyTransform.includes('scale')) {
+    const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+    if (match) {
+      scaleFactor = parseFloat(match[1]);
+    }
+  }
+  
+  // getBoundingClientRect() trả về tọa độ đã scale, nhưng position: fixed dùng tọa độ gốc
+  // Cần chia cho scaleFactor để compensate
+  let left = rect.left / scaleFactor;
+  let top = (rect.bottom + 8) / scaleFactor; // 8px gap
+  
+  // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
+  const viewportWidth = window.innerWidth / scaleFactor;
+  if (left + popupWidth > viewportWidth) {
+    left = viewportWidth - popupWidth - 16;
+  }
+  
+  // Đảm bảo không âm
+  left = Math.max(16, left);
+  
+  setHoverPosition({ top, left });
+  setHoveredTaskId(node?.id);
+  
+  // Tính dateRangeForPopup
+  const formatDateForPopup = (dateStr) => {
+    if (!dateStr) return '';
+    if (typeof dateStr === 'string' && dateStr.includes('-')) {
+      const [year, month, day] = dateStr.split('-').map(Number);
+      if (year && month && day) {
+        return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+      }
+    }
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return '';
+    return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+  };
+  
+  const startDateForPopup = formatDateForPopup(node.task?.startDate);
+  const endDateForPopup = formatDateForPopup(node.task?.endDate);
+  const dateRangeForPopup = startDateForPopup ? `${startDateForPopup} - ${endDateForPopup}` : '--';
+  
+  setHoveredTask({ ...node.task, title: node.title, dateRangeForPopup });
+};
+
+const handleTaskMouseLeave = () => {
+  hoverTimeoutRef.current = setTimeout(() => {
+    setHoveredTaskId(null);
+    setHoveredTask(null);
+  }, 150); // Delay nhỏ để user có thể di chuyển vào popup
+};
+
 // Level 0: Category (đậm hơn), Level 1: Month item, Level 2: Request, Level 3+: Children
 const levelStyles = [
   { background: '#005FAF', color: '#FFFFFF' }, // Level 0
@@ -202,6 +281,193 @@ const levelStyles = [
   { background: '#80AFD7', color: '#FFFFFF' }, // Level 2
   { background: '#80AFD7', color: '#FFFFFF' }, // Level 3+
 ];
+
+// HoverPopup component - dùng Portal để render ra ngoài container bị overflow
+const HoverPopup = ({ isOpen, taskData, children }) => {
+  if (!isOpen || !taskData) return null;
+  return createPortal(
+    <Box
+      ref={hoverPopupRef}
+      style={{
+        position: 'fixed',
+        top: hoverPosition.top,
+        left: hoverPosition.left,
+        zIndex: 9999,
+        backgroundColor: '#fff',
+        borderRadius: '16px',
+        boxShadow: '0px 12px 40px 0px #0000001A',
+        padding: '16px',
+        minWidth: '280px',
+        pointerEvents: 'auto',
+      }}
+      onMouseEnter={() => {
+        if (hoverTimeoutRef.current) {
+          clearTimeout(hoverTimeoutRef.current);
+        }
+      }}
+      onMouseLeave={() => {
+        setHoveredTaskId(null);
+        setHoveredTask(null);
+      }}
+    >
+      {children}
+    </Box>,
+    document.body
+  );
+};
+
+// Render nội dung hover popup
+const renderHoverContent = (taskData) => {
+  if (!taskData) return null;
+  const requestData = taskData.requestData;
+  if (!requestData) return null;
+  
+  const userName = requestData.user?.name || '';
+  const userAvatar = requestData.user?.avatar || requestData.user?.avatar_url || '';
+  const requestProgress = taskData.requestProgress || 0;
+  
+  return (
+    <>
+      {/* Title & Progress */}
+      <Box
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'flex-start',
+          marginBottom: '8px',
+        }}
+      >
+        <Box style={{ flex: 1, marginRight: '12px' }}>
+          <Box
+            style={{
+              fontSize: '14px',
+              fontWeight: '500',
+              color: '#000000',
+              marginBottom: '6px',
+              wordBreak: 'break-word',
+            }}
+          >
+            {taskData?.title}
+          </Box>
+        </Box>
+        <Box
+          style={{
+            width: '40px',
+            height: '40px',
+            borderRadius: '50%',
+            border: '1px solid #EAEBEE',
+            position: 'relative',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
+          }}
+        >
+          <svg
+            width="50"
+            height="51"
+            viewBox="0 0 50 51"
+            style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
+          >
+            <circle
+              cx="24.5911"
+              cy="24.9968"
+              r="18"
+              fill="none"
+              stroke="#065FAA"
+              strokeWidth="2"
+              strokeDasharray={`${
+                2 * Math.PI * 18 * (requestProgress / 100)
+              } ${2 * Math.PI * 18}`}
+            />
+          </svg>
+          <Box
+            style={{
+              color: '#065FAA',
+              fontSize: '10px',
+              fontWeight: '500',
+              zIndex: 1,
+            }}
+          >
+            {requestProgress}%
+          </Box>
+        </Box>
+      </Box>
+
+      {/* Date range */}
+      <Box
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '12px',
+        }}
+      >
+        <Box
+          style={{
+            fontSize: '13px',
+            fontWeight: '400',
+            color: '#151515',
+          }}
+        >
+          {taskData?.dateRangeForPopup || '--'}
+        </Box>
+      </Box>
+
+      {/* Người thực hiện với avatar */}
+      {userName && (
+        <Box
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          {userAvatar ? (
+            <img
+              src={userAvatar}
+              alt={userName}
+              style={{
+                width: '24px',
+                height: '24px',
+                borderRadius: '50%',
+                objectFit: 'cover',
+                flexShrink: 0,
+              }}
+            />
+          ) : (
+            <Box
+              style={{
+                width: '24px',
+                height: '24px',
+                borderRadius: '50%',
+                background: '#005FAF',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FFFFFF',
+                fontSize: '12px',
+                fontWeight: 500,
+                flexShrink: 0,
+              }}
+            >
+              {userName.charAt(0).toUpperCase()}
+            </Box>
+          )}
+          <Box
+            style={{
+              fontSize: '13px',
+              fontWeight: '500',
+              color: '#151515',
+            }}
+          >
+            {userName}
+          </Box>
+        </Box>
+      )}
+    </>
+  );
+};
 
   return (
     <div className="gantt-main">
@@ -316,7 +582,7 @@ const levelStyles = [
                 const progressWidth = showProgressBar
                     ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                     : '0%';
-                const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
+                const progressColor = isCompleted ? '#00CD66' : '#4F99D7';
 
                 // Level 0, 1 và >= 3 cần padding vì có ngày tháng
                 const needsPadding = node.level === 0 || node.level === 1 || showDates;
@@ -351,6 +617,8 @@ const levelStyles = [
                     }}
                     title={tooltipText}
                     onClick={handleTaskBarClick}
+                    onMouseEnter={(e) => handleTaskMouseEnter(e, node)}
+                    onMouseLeave={handleTaskMouseLeave}
                   >
                     {/* Progress bar background */}
                     {showProgressBar && (
@@ -471,7 +739,12 @@ const levelStyles = [
         })}
       </div>
       
-      {/* Tooltip Popover cho level 2 và 3 */}
+      {/* Hover Popup */}
+      <HoverPopup isOpen={hoveredTaskId !== null} taskData={hoveredTask}>
+        {renderHoverContent(hoveredTask)}
+      </HoverPopup>
+      
+      {/* Tooltip Popover cho level 2 và 3 (click) */}
       <Popover
         open={Boolean(tooltipAnchor)}
         anchorEl={tooltipAnchor}

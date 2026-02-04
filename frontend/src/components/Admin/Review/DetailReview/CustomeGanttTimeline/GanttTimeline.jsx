@@ -760,10 +760,10 @@ export const GanttTimeline = ({
     };
 
     const levelStyles = [
-        { background: '#66A9F5', color: '#515E71' }, // Level 0
-        { background: '#A5C6E2', color: '#515E71' }, // Level 1
-        { background: '#E6EFF7', color: '#515E71' }, // Level 2
-        { background: '#CFE1F0', color: '#515E71' }, // Level 3+
+        { background: '#66A9F5', color: '#FFFFFF' }, // Level 0
+        { background: '#A5C6E2', color: '#FFFFFF' }, // Level 1
+        { background: '#7EBDF3', color: '#FFFFFF' }, // Level 2
+        { background: '#CFE1F0', color: '#FFFFFF' }, // Level 3+
     ];
 
     const getBackgroundColor = (node) => {
@@ -1158,7 +1158,7 @@ export const GanttTimeline = ({
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
-                                    const progressColor = isCompleted ? '#00CD66' : '#7FB3E0';
+                                    const progressColor = isCompleted ? '#00CD66' : '#4F99D7';
 
                                     return (
                                         <div
