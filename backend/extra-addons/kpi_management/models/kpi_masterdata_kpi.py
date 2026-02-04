@@ -110,16 +110,6 @@ class KPIMasterDataKpi(models.Model):
             'total_record': total_record,
         }
 
-    def get_field_range_domain(self, field_name, start, end):
-        sub_domain = []
-        if start and end:
-            sub_domain = ['&', (field_name, '>=', start), (field_name, '<=', end)]
-        elif start:
-            sub_domain = [(field_name, '>=', start)]
-        elif end:
-            sub_domain = [(field_name, '<=', end)]
-        return sub_domain
-
     def get_detail(self):
         create_uid_uid = self.create_uid
         return {
