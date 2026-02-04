@@ -254,10 +254,10 @@ class KpiPlanMonthMain(models.Model):
                         objective_year_item_list.append(oyi)
 
                 department_val['plan_state'] = child_department_plan.state
-                department_val[
-                    'objective_month_main_state'] = child_department_plan.kpi_objective_month_main_id.kpi_objective_year_main_id.state
+                department_val['objective_month_main_state'] = child_department_plan.kpi_objective_month_main_id.kpi_objective_year_main_id.state
                 department_val['plan_id'] = child_department_plan.id
-                child_department_plans_summary['has_plan'].append(department_val)
+                child_department_plans_summary['has_plan'].append(
+                    department_val)
 
                 if child_department_plan.state == 'active':
                     active_plan_count += 1
@@ -369,15 +369,18 @@ class KpiPlanMonthMain(models.Model):
             raise ValidationError('Không tồn tại bản ghi Kỳ kế hoạch!')
 
         exist_record = self.search([('department_id', '=', department_id),
-                                    ('monthly_period_id', '=', monthly_period_id)],
-                                   limit=1, order='create_date DESC')
+                                    ('monthly_period_id', '=',
+                                     monthly_period_id)],limit=1, order='create_date DESC')
         current_department = self.env['hr.department'].browse(department_id)
         if not current_department:
-            raise ValidationError(f'Không tìm thấy phòng ban với ID {department_id}!')
+            raise ValidationError(
+                f'Không tìm thấy phòng ban với ID {department_id}!')
+        division_department = current_department.get_org_level_3(
+                current_department)
 
-        division_department = current_department.get_org_level_3(current_department)
         if not division_department:
-            raise ValidationError(f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
+            raise ValidationError(
+                f'Không tìm thấy Khối của phòng ban với ID {department_id}!')
 
         if not exist_record:
             lastest_record = self.search([('state', 'in', ['cancel', 'refuse']),
