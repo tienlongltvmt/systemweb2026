@@ -1084,14 +1084,6 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def get_kpi_objective_main_data(self, kpi_objective_month_main_id):
-        if not kpi_objective_month_main_id or not kpi_objective_month_main_id.kpi_objective_year_main_id:
-            return {
-                'id': 0,
-                'name': '',
-                'code': '',
-                'version': '',
-                'state': '',
-            }
         return {
             'id': kpi_objective_month_main_id.kpi_objective_year_main_id.id or 0,
             'name': kpi_objective_month_main_id.kpi_objective_year_main_id.name or '',
