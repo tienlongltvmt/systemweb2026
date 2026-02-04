@@ -377,6 +377,7 @@ class KpiPlanMonthMain(models.Model):
             objectives_data = []
             child_department_plans_summary = {'has_plan': [], 'no_plan': []}
             child_departments = self.env['hr.department'].search([('parent_id', '=', department_id)])
+            division_objective = False
             if not child_departments:
                 division_objective = self.env[
                     'kpi.objective.year.month.main'].search(
@@ -430,12 +431,18 @@ class KpiPlanMonthMain(models.Model):
                     case_type = 'error'
                 else: # 3.1.2
                     objectives_data = self.group_by_plan_items(child_department_plan_items, objective_year_item_list, monthly_period_id)
+                # Case 3.1: objective_month_main_id là ID, cần browse lấy record
+                if objective_month_main_id:
+                    division_objective = self.env['kpi.objective.year.month.main'].browse(objective_month_main_id)
+            # Lấy thông tin phiên bản mục tiêu từ division_objective
+            kpi_objective_main_data = self.get_kpi_objective_main_data(division_objective) if division_objective else {}
             data = {
                 'case': case,
                 'case_type': case_type,
                 'lastest_version': lastest_record.version or '',
                 'lastest_version_detail': lastest_record.get_detail(),
                 'objective_month_main_id': objective_month_main_id,
+                'kpi_objective_main_id': kpi_objective_main_data,
                 'monthly_period_id': monthly_period.get_detail(),
                 'yearly_period_id': monthly_period.yearly_period_id.get_detail(),
                 'related_plan_ids': related_plan_ids,
@@ -449,33 +456,44 @@ class KpiPlanMonthMain(models.Model):
                 lastest_division_objective_data = {}
                 child_department_plans_summary = {'has_plan': [], 'no_plan': []}
                 case_type = 'can_upgrade'
+                kpi_objective_main_data = {}
                 if exist_record.department_id.child_ids:
                     has_child_department = True
                     active_plan_count, child_department_plan_items, objective_year_item_list, child_department_plans_summary, related_plan_ids, kpi_objective_month_main_id = self.get_lastest_child_plans(
                         exist_record.department_id.child_ids, monthly_period_id)
                     if active_plan_count != len(exist_record.department_id.child_ids):
                         case_type = 'error'
+                    # Lấy thông tin phiên bản mục tiêu từ child plans
+                    if kpi_objective_month_main_id:
+                        child_objective_month_main = self.env['kpi.objective.year.month.main'].browse(kpi_objective_month_main_id)
+                        kpi_objective_main_data = self.get_kpi_objective_main_data(child_objective_month_main)
                 else:
                     has_child_department = False
-                    # Nếu Mục tiêu của Kế hoạch cũ hết hạn (nâng cấp thành công) thì load dữ liệu Mục tiêu hiệu lực mới nhất
-                    if exist_record.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
+                    # Nếu không có kpi_objective_month_main_id hoặc Mục tiêu cũ hết hạn thì load dữ liệu Mục tiêu hiệu lực mới nhất
+                    if not exist_record.kpi_objective_month_main_id or exist_record.kpi_objective_month_main_id.kpi_objective_year_main_id.state == 'inactive':
                         lastest_division_objective = self.env[
                         'kpi.objective.year.month.main'].search(
-                            [('kpi_objective_year_main_id.state', '=', 'active'),
+                            [('kpi_objective_year_main_id.state', 'in', ['active', 'wait']),
                              ('monthly_period_id', '=', monthly_period_id),
                              ('kpi_objective_year_main_id.department_id', '=',
                               division_department.id)], limit=1, order='create_date DESC')
                         if lastest_division_objective:
                             objectives_data, objective_month_main_id = self.get_group_by_objective_data(lastest_division_objective)
+                            kpi_objective_main_data = self.get_kpi_objective_main_data(lastest_division_objective)
                             lastest_division_objective_data = {
                                 'objective_month_main_id': objective_month_main_id,
+                                'kpi_objective_main_id': kpi_objective_main_data,
                                 'objectives_data': objectives_data,
                             }
+                    else:
+                        # Lấy từ exist_record nếu có
+                        kpi_objective_main_data = self.get_kpi_objective_main_data(exist_record.kpi_objective_month_main_id)
                 data = {
                     'case': 2,
                     'case_type': case_type,
                     'child_department_plans_summary': child_department_plans_summary,
                     'has_child_department': has_child_department,
+                    'kpi_objective_main_id': kpi_objective_main_data,
                     'lastest_division_objective_data': lastest_division_objective_data,
                     'current_version_data': exist_record.get_detail()
                 }
@@ -1066,6 +1084,14 @@ class KpiPlanMonthMain(models.Model):
         }
 
     def get_kpi_objective_main_data(self, kpi_objective_month_main_id):
+        if not kpi_objective_month_main_id or not kpi_objective_month_main_id.kpi_objective_year_main_id:
+            return {
+                'id': 0,
+                'name': '',
+                'code': '',
+                'version': '',
+                'state': '',
+            }
         return {
             'id': kpi_objective_month_main_id.kpi_objective_year_main_id.id or 0,
             'name': kpi_objective_month_main_id.kpi_objective_year_main_id.name or '',
