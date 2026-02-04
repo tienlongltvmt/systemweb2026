@@ -53,9 +53,9 @@ const validate = Yup.object().shape({
         .typeError('Chọn đơn vị tính')
         .required('Chọn đơn vị tính'),
 
-    formula: Yup.string()
-        .trim()
-        .required('Nhập cách đo lường'),
+    // formula: Yup.string()
+    //     .trim()
+    //     .required('Nhập cách đo lường'),
 
     kpi_type: Yup.object()
         .nullable()
