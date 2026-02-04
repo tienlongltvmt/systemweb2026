@@ -370,7 +370,7 @@ class KpiPlanMonthMain(models.Model):
 
         exist_record = self.search([('department_id', '=', department_id),
                                     ('monthly_period_id', '=',
-                                     monthly_period_id)],limit=1, order='create_date DESC')
+                                     monthly_period_id)], limit=1, order='create_date DESC')
         current_department = self.env['hr.department'].browse(department_id)
         if not current_department:
             raise ValidationError(
