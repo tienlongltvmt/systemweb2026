@@ -189,6 +189,32 @@ class KPIReportMonthMain(models.Model):
                 kpi_personal_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_personal_percent', 20)
             if len(kpi_data.get('management', [])) > 0:
                 kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
+
+            # Tính toán các chỉ số định mức công việc cho báo cáo cá nhân (case 3)
+            try:
+                work_standard = self.get_employee_work_standard(employee.id, assign_target.id)
+                total_job_standard = work_standard.get('total_job_standard', 0)
+                total_actual_standard = work_standard.get('total_actual_standard', 0)
+            except:
+                total_job_standard = 0
+                total_actual_standard = 0
+
+            # Tính % tiến độ công việc từ danh sách công việc
+            request_list = requests_data.get('current_period', []) + requests_data.get('prev_period', []) + requests_data.get('next_period', [])
+            total_progress = sum(item.get('request_id', {}).get('request_progress', 0) for item in request_list)
+            work_progress_percent = round(total_progress / len(request_list), 2) if len(request_list) > 0 else 0
+
+            # Số ngày nghỉ mặc định = 0 khi tạo mới
+            days_off = 0
+
+            # Tính các chỉ số định mức công việc
+            work_standard_indicators = self._calculate_work_standard_indicators(
+                total_job_standard,
+                total_actual_standard,
+                days_off,
+                work_progress_percent
+            )
+
             data = {
                 'case': 3,
                 'approver_ids': employee.parent_id.user_id.ids,
@@ -205,6 +231,16 @@ class KPIReportMonthMain(models.Model):
                 'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
+                # Các trường định mức công việc
+                'total_job_standard': total_job_standard,
+                'total_actual_standard': total_actual_standard,
+                'days_off': work_standard_indicators.get('days_off', 0),
+                'work_progress_percent': work_standard_indicators.get('work_progress_percent', 0),
+                'reduced_standard_by_leave': work_standard_indicators.get('reduced_standard_by_leave', 0),
+                'total_actual_work_standard': work_standard_indicators.get('total_actual_work_standard', 0),
+                'standard_percentage': work_standard_indicators.get('standard_percentage', 0),
+                'assigned_standard_percentage': work_standard_indicators.get('assigned_standard_percentage', 0),
+                'actual_efficiency_percentage': work_standard_indicators.get('actual_efficiency_percentage', 0),
             }
         else:
             if exist_record.state == 'draft':
