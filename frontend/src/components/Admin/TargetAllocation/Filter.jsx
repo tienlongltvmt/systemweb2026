@@ -65,7 +65,7 @@ export default function Filter({
                     error={''}
                     disabled
                     titleWrapperStyle={{ marginBottom: 8 }}
-                    isShowIcon={true}
+                    isShowIcon={false}
                 />
             </Box>
 
