@@ -261,11 +261,11 @@ const FooterCpn = ({
                     const callback = (planId) => {
                         setIsLoadingSavePlan && setIsLoadingSavePlan(false);
                         toastSuccess('Lưu kế hoạch thành công!');
-                        // Sau khi tạo thành công, redirect và chuyển sang VIEW mode
+                        // Tạo mới hoàn toàn: sau khi lưu vẫn ở mode chỉnh sửa
                         if (planId) {
                             history.push({
                                 pathname: `${PATH_ROUTE.createPlanConfig}/${planId}`,
-                                state: { componentType: COMPONENT_TYPE.VIEW_DETAIL }
+                                state: { componentType: COMPONENT_TYPE.EDIT }
                             });
                         }
                     };
