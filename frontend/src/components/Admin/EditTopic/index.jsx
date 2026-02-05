@@ -33,6 +33,7 @@ import CategoryComponent from './CategoryComponent';
 import moment from 'moment';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import TextareaAutosizeCustom from '@helpers/CommonDialog/TextFieldArea';
+import CustomizedTabs from '@components/Jobs/Summary/CustomizedTabs';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -475,7 +476,7 @@ const EditTopicComponent = (props) => {
 
   const styleCustom = {
     button: {
-      background: 'rgb(255, 194, 14)',
+      background: '#005FAF',
     },
     title: {
       color: '#ffffff',
@@ -484,6 +485,11 @@ const EditTopicComponent = (props) => {
   const styleCustomOutline = {
     button: {
       paddingRight: 4,
+      background: '#ffffff',
+      border: 'none',
+    },
+    title: {
+      color: '#005FAF',
     },
   };
   const renderGroupButton = () => {
@@ -578,29 +584,11 @@ const EditTopicComponent = (props) => {
       </Typography>
       <div style={{ marginBottom: 23 }}>
         <div className={classes.tabStyles}>
-          <Tabs
-            value={tab}
-            onChange={handleChangeTab}
-            indicatorColor="primary"
-            textColor="primary"
-            className={classes.TabsStyles}
-          >
-            <Tab
-              label="Thông tin chung"
-              keyTab={0}
-              className={classes.buttonTabStyles}
-            />
-            <Tab
-              label="Thuộc tính"
-              keyTab={1}
-              className={classes.buttonTabStyles}
-            />
-            <Tab
-              label="Loại công việc"
-              keyTab={2}
-              className={classes.buttonTabStyles}
-            />
-          </Tabs>
+          <CustomizedTabs
+            valueTab={tab}
+            setValueTab={setTab}
+            labels={['Thông tin chung', 'Thuộc tính', 'Loại công việc']}
+          />
         </div>
         <Divider />
       </div>
