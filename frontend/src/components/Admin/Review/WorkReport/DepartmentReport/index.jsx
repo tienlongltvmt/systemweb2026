@@ -1567,6 +1567,7 @@ export default function DepartmentReport() {
                                         {
                                             reportData?.detailData?.assigned_standard_percentage ||
                                             reportData?.checkResponseData?.current_version_data?.assigned_standard_percentage ||
+                                            reportData?.checkResponseData?.assigned_standard_percentage ||
                                             0
                                         }
                                     %</span>
@@ -1576,6 +1577,7 @@ export default function DepartmentReport() {
                                     <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{
                                     reportData?.detailData?.actual_efficiency_percentage ||
                                     reportData?.checkResponseData?.current_version_data?.actual_efficiency_percentage ||
+                                    reportData?.checkResponseData?.actual_efficiency_percentage ||
                                     0
                                     }%</span>
                                 </Box>
@@ -1693,6 +1695,12 @@ export default function DepartmentReport() {
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
                                 reportWorkData={reportWorkData}
+                                totalKpiReportPercent={
+                                    reportData?.detailData?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.current_version_data?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.total_kpi_report_percent ||
+                                    0
+                                }
                             />
                         ) : (
                             <Box className='no-kpi-data'>

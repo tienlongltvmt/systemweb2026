@@ -32,7 +32,8 @@ const PersonalPerformanceReport = ({
     isFromDetail = false,
     isNewVersion = false,
     reportState = null,
-    reportWorkData = null
+    reportWorkData = null,
+    totalKpiReportPercent
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -713,7 +714,7 @@ const PersonalPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
-                        {/* Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{data.totalAssignedQuota}%</span> */}
+                        Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (
