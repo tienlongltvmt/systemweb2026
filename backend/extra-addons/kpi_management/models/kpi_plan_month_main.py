@@ -1039,6 +1039,7 @@ class KpiPlanMonthMain(models.Model):
             if plan.state != 'draft':
                 raise ValidationError('Chỉ có thể xóa bản ghi đang soạn thảo!')
             plan_id = plan.id
+            plan.item_ids.unlink()
             plan.unlink()
             return plan_id
 
@@ -1205,10 +1206,10 @@ class KpiPlanMonthMain(models.Model):
         #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu (FE), nhóm theo công việc cha
         department_id = filter_conditions.get('department_id', False)
         keyword = filter_conditions.get('keyword', False)
-        plan_request_ids = self.env['kpi.plan.month.item'].search(
-            [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
+        # plan_request_ids = self.env['kpi.plan.month.item'].search(
+        #     [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
         # Loại bỏ: Hủy, Từ chối
-        domain = [('id', 'not in', plan_request_ids), ('status', 'not in', ['flag_cancel', 'flag_reject'])]
+        domain = [('status', 'not in', ['flag_cancel', 'flag_reject'])]
 
         domain.extend([
             ('kpi_objective_year_main_id', '=', False),
