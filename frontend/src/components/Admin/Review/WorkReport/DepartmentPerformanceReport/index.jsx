@@ -31,7 +31,8 @@ const DepartmentPerformanceReport = ({
     isFromDetail = false,
     isNewVersion = false,
     reportState = null,
-    reportWorkData = null
+    reportWorkData = null,
+    totalKpiReportPercent = 0
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
     const [popupOpen, setPopupOpen] = useState(false);
@@ -683,7 +684,7 @@ const DepartmentPerformanceReport = ({
             }}>
                 <Box>
                     <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
-                        {/* Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{data.totalAssignedQuota}%</span> */}
+                        Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                     </Typography>
                 </Box>
 
@@ -812,7 +813,7 @@ const DepartmentPerformanceReport = ({
                 }}>
                     <Box>
                         <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
-                            {/* Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{data.totalAssignedQuota}%</span> */}
+                            Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                         </Typography>
                     </Box>
                     <Box style={{ display: 'flex', gap: 18 }}>
