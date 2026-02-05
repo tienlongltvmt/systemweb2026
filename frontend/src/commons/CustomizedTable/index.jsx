@@ -74,6 +74,7 @@ const CustomizedTable = (props) => {
         checkboxCellWidth = '80px',
         checkboxCellAlign = '',
         checkboxCellStyle = {},
+        checkboxHeaderStyle = {},
         ...rest
     } = props;
     const classes = useStyles();
