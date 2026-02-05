@@ -1201,7 +1201,7 @@ class KpiPlanMonthMain(models.Model):
         request.action_start()
         return request.id
 
-    def get_request_for_plan(self, filter_conditions=None):
+    def get_request_domain(self, filter_conditions=None):
         # Lọc: ((Là người tạo và chưa có đơn vị thực hiện) hoặc đơn vị thực hiện là đơn vị làm kế hoạch) và (Loại là task hoặc dịch vụ hỗ trợ) và (trạng thái khác Hủy/ Từ chối) và chưa đc gán cho kế hoạch (khác hủy/ từ chối) nào
         #: Hiển thị: sort các bản ghi có deadline nằm trong kỳ lên đầu (FE), nhóm theo công việc cha
         department_id = filter_conditions.get('department_id', False)
@@ -1253,6 +1253,10 @@ class KpiPlanMonthMain(models.Model):
             domain = expression.AND([domain, ['|', ('name', 'ilike', keyword),
                                               ('name_request', 'ilike',
                                                keyword)]])
+        return domain
+
+    def get_request_for_plan(self, filter_conditions=None):
+        domain = self.get_request_domain(filter_conditions)
         request_records = self.env['request.request'].search(domain)
         data_group = {}
         for rec in request_records:
@@ -1293,17 +1297,28 @@ class KpiPlanMonthMain(models.Model):
     def _get_request_summary_data(self, request):
         create_uid = request.s_user_id if request.s_user_id else request.create_uid
         if request.partner_department_id:
+            partner_department = request.partner_department_id
             author_department_id = {
-                "id": request.partner_department_id.id or 0,
-                "name": request.partner_department_id.name or '',
-                "code": request.partner_department_id.code or '',
+                "id": partner_department.id or 0,
+                "name": partner_department.name or '',
+                "code": partner_department.code or '',
             }
         else:
+            author_department = request.author_department_id
             author_department_id = {
-                "id": request.author_department_id.id or 0,
-                "name": request.author_department_id.name or '',
-                "code": request.author_department_id.code or '',
+                "id": author_department.id or 0,
+                "name": author_department.name or '',
+                "code": author_department.code or '',
             }
+        assign_department = request.assign_department
+        user_id = request.user_id
+        service_id = request.service_id
+        type_id = request.type_id
+        category_id = request.category_id
+        project_id = request.project_id
+        document_type_id = request.document_type_id
+        counter_unit = request.counter_unit_id
+        user_current_department = create_uid.current_department_id
         return {
             'id': request.id,
             'name': request.name or '',
@@ -1313,30 +1328,30 @@ class KpiPlanMonthMain(models.Model):
             'type': request.type or '',
             'expect_work_result': request.expect_work_result or '',
             "assign_department": {
-                "id": request.assign_department.id or 0,
-                "name": request.assign_department.name or '',
-                "code": request.assign_department.code or ''
+                "id": assign_department.id or 0,
+                "name": assign_department.name or '',
+                "code": assign_department.code or ''
             },
             'user_id': {
-                'id': request.user_id.id or 0,
-                'name': request.user_id.name or '',
-                'email': request.user_id.email or '',
-                'avatar': request.user_id.get_avatar_url(),
+                'id': user_id.id or 0,
+                'name': user_id.name or '',
+                'email': user_id.email or '',
+                'avatar': user_id.get_avatar_url(),
             },
             'service_id': {
-                'id': request.service_id.id or 0,
-                'name': request.service_id.name or '',
-                'code': request.service_id.code or '',
+                'id': service_id.id or 0,
+                'name': service_id.name or '',
+                'code': service_id.code or '',
             },
             'type_id': {
-                'id': request.type_id.id or 0,
-                'name': request.type_id.name or '',
-                'code': request.type_id.code or '',
+                'id': type_id.id or 0,
+                'name': type_id.name or '',
+                'code': type_id.code or '',
             },
             'category_id': {
-                'id': request.category_id.id or 0,
-                'name': request.category_id.name or '',
-                'code': request.category_id.code or '',
+                'id': category_id.id or 0,
+                'name': category_id.name or '',
+                'code': category_id.code or '',
             },
             'display_type': request.display_type or '',
             'deadline_date': request.deadline_date or '',
@@ -1347,20 +1362,20 @@ class KpiPlanMonthMain(models.Model):
             'employee_actual_complete_date': request.employee_actual_complete_date or '',
             'bas_limit_time': request.get_bas_limit_time_format(),
             'project_id': {
-                'id': request.project_id.id or 0,
-                'name': request.project_id.name or '',
-                'code': request.project_id.code or '',
-                'name_sap': request.project_id.name_sap or '',
+                'id': project_id.id or 0,
+                'name': project_id.name or '',
+                'code': project_id.code or '',
+                'name_sap': project_id.name_sap or '',
             },
             'number_of_artifacts': request.number_of_artifacts,
             'document_type_id': {
-                'id': request.document_type_id.id or 0,
-                'name': request.document_type_id.name or '',
+                'id': document_type_id.id or 0,
+                'name': document_type_id.name or '',
             },
             'counter_unit': {
-                'id': request.counter_unit_id.id or 0,
-                'name': request.counter_unit_id.name or '',
-                'code': request.counter_unit_id.code or ''
+                'id': counter_unit.id or 0,
+                'name': counter_unit.name or '',
+                'code': counter_unit.code or ''
             },
             "author_department_id": author_department_id,
             "request_create_uid": {
@@ -1370,9 +1385,9 @@ class KpiPlanMonthMain(models.Model):
                 "login": create_uid.login,
                 "email": create_uid.email or '',
                 'user_department_id': {
-                    'id': create_uid.current_department_id.id,
-                    'name': create_uid.current_department_id.name,
-                    'code': create_uid.current_department_id.code or '',
+                    'id': user_current_department.id,
+                    'name': user_current_department.name,
+                    'code': user_current_department.code or '',
                 }
             },
         }
