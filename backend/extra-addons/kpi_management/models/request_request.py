@@ -8,11 +8,11 @@ class RequestRequest(models.Model):
     _inherit = 'request.request'
 
     kpi_objective_year_main_id = fields.Many2one('kpi.objective.year.main',
-                                                 string='Mục tiêu')
+                                                 string='Mục tiêu', index=True)
     kpi_plan_id = fields.Many2one('kpi.plan.month.main',
-                                  string='Kế hoạch tháng')
+                                  string='Kế hoạch tháng', index=True)
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
-                                    string='Bảng giao KPI')
+                                    string='Bảng giao KPI', index=True)
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Datetime(string="Ngày bắt đầu thực tế")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")

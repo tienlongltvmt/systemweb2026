@@ -56,7 +56,7 @@ class RequestRequest(models.Model):
         required=True, string='Priority Level',
         default='1'
     )
-    assign_department = fields.Many2one('hr.department', string='Assign Department')
+    assign_department = fields.Many2one('hr.department', string='Assign Department', index=True)
 
     # Priority
     # _priority = fields.Char(
