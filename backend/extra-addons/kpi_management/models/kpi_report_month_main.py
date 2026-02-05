@@ -218,6 +218,15 @@ class KPIReportMonthMain(models.Model):
                 work_progress_percent
             )
 
+            # Tính Tổng KPI kỳ báo cáo
+            kpi_professional_percent = 100 - int(kpi_management_percent) - int(kpi_personal_percent)
+            total_kpi_report_percent = self._calculate_total_kpi_report(
+                kpi_data,
+                int(kpi_professional_percent),
+                int(kpi_personal_percent),
+                int(kpi_management_percent)
+            )
+
             data = {
                 'case': 3,
                 'approver_ids': employee.parent_id.user_id.ids,
@@ -231,7 +240,7 @@ class KPIReportMonthMain(models.Model):
                 'kpi_assign_employee_id': assign_employee.id,
                 'kpi_personal_percent': kpi_personal_percent,
                 'kpi_management_percent': kpi_management_percent,
-                'kpi_professional_percent': 100 - kpi_management_percent - kpi_personal_percent,
+                'kpi_professional_percent': kpi_professional_percent,
                 'requests_data': requests_data,
                 'kpi_data': kpi_data,
                 # Các trường định mức công việc
@@ -244,6 +253,8 @@ class KPIReportMonthMain(models.Model):
                 'standard_percentage': work_standard_indicators.get('standard_percentage', 0),
                 'assigned_standard_percentage': work_standard_indicators.get('assigned_standard_percentage', 0),
                 'actual_efficiency_percentage': work_standard_indicators.get('actual_efficiency_percentage', 0),
+                # Tổng KPI kỳ báo cáo
+                'total_kpi_report_percent': total_kpi_report_percent,
             }
         else:
             if exist_record.state == 'draft':
@@ -453,6 +464,19 @@ class KPIReportMonthMain(models.Model):
                 avg_work_progress
             )
 
+            # Tính Tổng KPI kỳ báo cáo
+            kpi_professional_percent = 100 - int(kpi_management_percent)
+            kpi_data = {
+                'professional': professional_kpi_data,
+                'management': management_kpi_data,
+            }
+            total_kpi_report_percent = self._calculate_total_kpi_report(
+                kpi_data,
+                int(kpi_professional_percent),
+                0,  # kpi_personal_percent = 0 cho báo cáo đơn vị
+                int(kpi_management_percent)
+            )
+
             data = {
                 'case': 3,
                 'case_type': case_type,
@@ -461,16 +485,13 @@ class KPIReportMonthMain(models.Model):
                 'child_department_report_summary': child_department_report_summary,
                 'kpi_personal_percent': 0,
                 'kpi_management_percent': kpi_management_percent,
-                'kpi_professional_percent': 100 - kpi_management_percent,
+                'kpi_professional_percent': kpi_professional_percent,
                 'requests_data': {
                     'prev_period': prev_period_requests,
                     'current_period': current_period_requests,
                     'next_period': next_period_requests,
                 },
-                'kpi_data': {
-                    'professional': professional_kpi_data,
-                    'management': management_kpi_data,
-                },
+                'kpi_data': kpi_data,
                 # Các trường định mức công việc
                 'days_off': work_standard_indicators.get('days_off', 0),
                 'work_progress_percent': work_standard_indicators.get('work_progress_percent', 0),
@@ -479,6 +500,8 @@ class KPIReportMonthMain(models.Model):
                 'standard_percentage': work_standard_indicators.get('standard_percentage', 0),
                 'assigned_standard_percentage': work_standard_indicators.get('assigned_standard_percentage', 0),
                 'actual_efficiency_percentage': work_standard_indicators.get('actual_efficiency_percentage', 0),
+                # Tổng KPI kỳ báo cáo
+                'total_kpi_report_percent': total_kpi_report_percent,
             }
         else:
             if exist_record.state == 'draft':
@@ -991,6 +1014,43 @@ class KPIReportMonthMain(models.Model):
             'actual_efficiency_percentage': actual_efficiency_percentage,  # (10)
         }
 
+    def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent, kpi_management_percent):
+        """
+        Tính Tổng KPI kỳ báo cáo
+        Công thức: Tổng [(Trọng số(%) * % hoàn thành của từng KPI) / 100 * trọng số của nhóm KPI tương ứng] / 100
+        Args:
+            kpi_data: Dict chứa danh sách KPI theo nhóm (professional, personal, management)
+            kpi_professional_percent: Trọng số nhóm KPI chuyên môn (%)
+            kpi_personal_percent: Trọng số nhóm KPI cá nhân (%)
+            kpi_management_percent: Trọng số nhóm KPI quản lý (%)
+        Returns:
+            float: Tổng KPI kỳ báo cáo (%)
+        """
+        total_kpi = 0
+
+        # KPI Chuyên môn (professional)
+        professional_kpis = kpi_data.get('professional', [])
+        for kpi in professional_kpis:
+            assign_ratio = kpi.get('assign_ratio', 0) or 0
+            completion_rate = kpi.get('completion_rate', 0) or 0
+            total_kpi += (assign_ratio * completion_rate / 100) * kpi_professional_percent / 100
+
+        # KPI Cá nhân (personal)
+        personal_kpis = kpi_data.get('personal', [])
+        for kpi in personal_kpis:
+            ratio = kpi.get('ratio', 0) or 0
+            completion_rate = kpi.get('completion_rate', 0) or 0
+            total_kpi += (ratio * completion_rate / 100) * kpi_personal_percent / 100
+
+        # KPI Quản lý (management)
+        management_kpis = kpi_data.get('management', [])
+        for kpi in management_kpis:
+            ratio = kpi.get('ratio', 0) or 0
+            completion_rate = kpi.get('completion_rate', 0) or 0
+            total_kpi += (ratio * completion_rate / 100) * kpi_management_percent / 100
+
+        return round(total_kpi, 2)
+
     def _get_employee_work_progress(self):
         """Tính % tiến độ công việc trung bình cho báo cáo cá nhân"""
         if not self.request_item_ids:
@@ -1196,6 +1256,14 @@ class KPIReportMonthMain(models.Model):
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
             data.update(self._calculate_work_standard_indicators(0, 0, 0, 0))
+
+        # Tính Tổng KPI kỳ báo cáo
+        data['total_kpi_report_percent'] = self._calculate_total_kpi_report(
+            data.get('kpi_data', {}),
+            int(data.get('kpi_professional_percent', 0)),
+            int(data.get('kpi_personal_percent', 0)),
+            int(data.get('kpi_management_percent', 0))
+        )
 
         return data
 
