@@ -3647,6 +3647,10 @@ class RequestRequest(models.Model):
 
             fund_attr = self.env['bas.attribute'].search([('is_fund', '=', True)], limit=1)
 
+            # Check if fund attribute exists in system
+            if not fund_attr:
+                raise ValidationError(_("Cần thiết lập thuộc tính cho các chức năng nhiệm vụ liên quan đến tài chính có bổ sung ngân sách"))
+
             if fund_attr.id not in attribute_ids:
                 attribute_ids.append(fund_attr.id)
 
