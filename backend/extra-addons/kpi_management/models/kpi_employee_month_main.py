@@ -512,6 +512,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                     'code': item.employee_id.barcode or '',
                     'is_manager': item.employee_id.id == self.department_id.manager_id.id,
                     'work_email': item.employee_id.work_email or '',
+                    'avatar': item.employee_id.user_id.get_avatar_url() or '',
                     'position': {
                         'id': item.employee_id.job_id.id or 0,
                         'name': item.employee_id.job_id.name or '',
