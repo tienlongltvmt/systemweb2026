@@ -55,9 +55,9 @@ export default function Header(props) {
             .toUpperCase();
     };
 
-    // Kết hợp planningPeriod và yearly tương tự TargetAllocation Filter
+    // Kết hợp yearly và planningPeriod: Kỳ năm, Kỳ kế hoạch
     const getPlanningDisplayValue = () => {
-        return [planningPeriod, yearlyCode]
+        return [yearly, planningPeriod]
             .filter(Boolean)
             .join(', ');
     };
@@ -206,7 +206,7 @@ export default function Header(props) {
                         }}
                         error={''}
                         disabled
-                        isShowIcon={true}
+                        isShowIcon={false}
                         titleWrapperStyle={{ marginBottom: 8 }}
                     />
                 </Box>
