@@ -3647,6 +3647,10 @@ class RequestRequest(models.Model):
 
             fund_attr = self.env['bas.attribute'].search([('is_fund', '=', True)], limit=1)
 
+            # Check if fund attribute exists in system
+            if not fund_attr:
+                return [a for a in attribute_ids if a], [v for v in attribute_value_ids if v]
+
             if fund_attr.id not in attribute_ids:
                 attribute_ids.append(fund_attr.id)
 
@@ -3654,11 +3658,20 @@ class RequestRequest(models.Model):
 
             fund_attr_values = fund_attr.line_ids.mapped('attribute_value_id')
             request_fund_attr_value = fund_attr.get_attribute_value_by_number(fund_amount)
-            attribute_value_ids.append(request_fund_attr_value.id)
+            # attribute_value_ids.append(request_fund_attr_value.id)
+
+            # Check if attribute value was found
+            if request_fund_attr_value:
+                attribute_value_ids.append(request_fund_attr_value.id)
+            else:
+                _logger.warning(f"No matching attribute value found for fund_amount={fund_amount}")
 
             for i, att_value_id in enumerate(attribute_value_ids):
-                if att_value_id in fund_attr_values.ids and att_value_id != request_fund_attr_value.id:
+                # if att_value_id in fund_attr_values.ids and att_value_id != request_fund_attr_value.id:
+                #     attribute_value_ids[i] = request_fund_attr_value.id
+                if request_fund_attr_value and att_value_id in fund_attr_values.ids and att_value_id != request_fund_attr_value.id:
                     attribute_value_ids[i] = request_fund_attr_value.id
+
             attribute_value_ids = list(set(attribute_value_ids))
 
         return [a for a in attribute_ids if a], [v for v in attribute_value_ids if v]
