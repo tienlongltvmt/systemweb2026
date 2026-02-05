@@ -6,7 +6,7 @@ import { LoadingHelper } from '@helpers/index';
 import CustomizedTable from '@commons/CustomizedTable';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import CustomizePagination from '@commons/CustomizePagination';
-import ButtonContainer from '@commons/Button/ButtonContainer';
+import ButtonCommon from '@newCommon/Button';
 
 export default function CategoryComponent(props) {
     // hook form
@@ -114,10 +114,15 @@ export default function CategoryComponent(props) {
                             handleSearch={onClickSearchCategory}
                             isNoLabel={true}
                         />
-                     <ButtonContainer
+                    <ButtonCommon
+                        size='small'
+                        width={110}
+                        height={40}
+                        backgroundColor={'#669FCF'}
                         onClick={onClickSearchCategory}
-                        style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
-                        title='Tìm kiếm'/>
+                    >
+                        <span style={{ color: '#fff', fontWeight: 500 }}>Tìm kiếm</span>
+                    </ButtonCommon>
                 </div>
                 <CustomizedTable
                     columns={columns}
@@ -125,6 +130,7 @@ export default function CategoryComponent(props) {
                     isHasCheckbox={true}
                     selected={selectedCategory}
                     setSelected={setSelectedCategory}
+                    checkboxCellStyle={{ padding: '8px 16px' }}
                 />
                 <CustomizePagination
                     limit={limitCategory}
