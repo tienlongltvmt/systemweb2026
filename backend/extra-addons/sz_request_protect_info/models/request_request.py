@@ -364,10 +364,10 @@ class RequestRequest(models.Model):
         #     next_request_user_ids = self.next_request_ids.mapped('user_id')
         #     if self.env.uid in next_request_user_ids.ids:
         #         return vals
-        if not verify_protected_reason:
-            vals.update(reason=None, protected_reason=True)
-        elif self.is_protected_action_reason():
-            vals.update(reason=None, protected_reason=True)
+        # if not verify_protected_reason:
+        #     vals.update(reason=None, protected_reason=True)
+        # elif self.is_protected_action_reason():
+        #     vals.update(reason=None, protected_reason=True)
         return vals
 
     @performance_check
