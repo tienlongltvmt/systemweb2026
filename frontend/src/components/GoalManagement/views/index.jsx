@@ -547,7 +547,7 @@ export default function ObjectiveDetailView() {
                                     onClick={() => {
                                         const parentId = detailData?.request_id?.id;
                                         if (parentId == null) return;
-                                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                                        const children = detailData?.request_id?.children || [];
                                         const idUserLogin = userInfo?.id ?? userInfo?.uid;
                                         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
                                         const basePath = PATH_ROUTE.detailRequestNew.slice(1);
