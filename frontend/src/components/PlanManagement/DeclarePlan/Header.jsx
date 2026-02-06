@@ -162,7 +162,7 @@ export default function Header(props) {
 
                     {detailData?.request_id?.id > 0 && (() => {
                         const parentId = detailData?.request_id?.id;
-                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                        const children = detailData?.request_id?.children || [];
                         const userInfo = getUserInfoAruze();
                         const idUserLogin = userInfo?.id ?? userInfo?.uid;
                         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
