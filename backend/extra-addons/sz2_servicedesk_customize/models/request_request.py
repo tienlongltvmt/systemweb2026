@@ -2377,7 +2377,7 @@ class RequestRequest(models.Model):
 
         return_data = {
             'RESULT': 'SUCCESS',
-            'MESSAGE': _('Phân công lại thành công!'),
+            'MESSAGE': _('Phân công thành công!'),
         }
         return return_data
 
