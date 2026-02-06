@@ -360,10 +360,24 @@ class RequestRequest(models.Model):
         if self.env.user != request_obj.user_id and request_obj.assign_department.manager_id.user_id != self.env.user:
             raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
         if len(update_val) > 0:
+            def format_progress(val):
+                if not val:
+                    return '0'
+                val_float = float(val)
+                if val_float.is_integer():
+                    return str(int(val_float))
+                return f"{val_float:.2f}"
+
+            old_progress = format_progress(request_obj.request_progress)
+            new_progress = format_progress(request_progress)
             # Tạo bản ghi request.request.log để lưu lịch sử cập nhập tiến độ trước khi ghi request_progress vào bản ghi request.request
+            progress_text = f"Cập nhật tiến độ từ {old_progress}% - {new_progress}%"
+            if request_note:
+                log_name = f"{progress_text}\nGhi chú: {request_note}"
+            else:
+                log_name = progress_text
             val_log = {
-                'name': f"Cập nhật tiến độ từ {round(request_obj.request_progress, 2) if request_obj.request_progress else 0.00}% - {round(float(request_progress), 2)}%\n"
-                        f"Ghi chú: {request_note}" if request_note else f"Cập nhật tiến độ từ {round(request_obj.request_progress, 2) if request_obj.request_progress else 0.00}% - {round(float(request_progress), 2)}%",
+                'name': log_name,
                 'request_id': request_id,
                 'action_type': 'action_update_request_progress',
                 'timelog': fields.Datetime.now(),
