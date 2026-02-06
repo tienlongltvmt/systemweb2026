@@ -1208,8 +1208,9 @@ class KpiPlanMonthMain(models.Model):
         keyword = filter_conditions.get('keyword', False)
         # plan_request_ids = self.env['kpi.plan.month.item'].search(
         #     [('plan_id.state', 'not in', ['refuse', 'cancel'])]).request_id.ids
-        # Loại bỏ: Hủy, Từ chối
-        domain = [('status', 'not in', ['flag_cancel', 'flag_reject'])]
+        # Loại bỏ: Hủy, Từ chối, công việc đã chọn
+        exist_ids = filter_conditions.get('exist_ids', [])
+        domain = [('status', 'not in', ['flag_cancel', 'flag_reject']), ('id', 'not in', exist_ids)]
 
         domain.extend([
             ('kpi_objective_year_main_id', '=', False),
@@ -1255,9 +1256,12 @@ class KpiPlanMonthMain(models.Model):
                                                keyword)]])
         return domain
 
-    def get_request_for_plan(self, filter_conditions=None):
+    def get_request_for_plan(self, filter_conditions=None, limit=None):
         domain = self.get_request_domain(filter_conditions)
-        request_records = self.env['request.request'].search(domain)
+        if limit is None:
+            request_records = self.env['request.request'].search(domain)
+        else:
+            request_records = self.env['request.request'].search(domain, limit=limit)
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
