@@ -155,7 +155,7 @@ export default function Header(props) {
                             const userInfo = getUserInfoAruze();
                             const idUserLogin = userInfo?.id ?? userInfo?.uid;
                             const targetId = getDetailRequestIdFromChildren(
-                                requestChildren ?? [],
+                                requestChildren || [],
                                 requestId,
                                 idUserLogin
                             );
