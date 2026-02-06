@@ -172,7 +172,7 @@ workflow_request = {
                 'required': [
                     'not (self.env.user.id == request.user_id.id and request.status == "started" and not request.active_to_noti) and ('
                     '(self.env.user.id == request.user_id.id and request.active_to_noti) or '
-                    'request._is_manager() or '
+                    '(request._is_manager() and not request.parent_id) or '
                     '(request.parent_id and request.parent_id._is_create_uid()) or '
                     '(request.public and self.env.user.current_department_id.id == request.assign_department.id) or '
                     '(request.create_uid.id == request.user_id.id and request.status == "started" and request.active_to_noti and request._is_create_uid())'
