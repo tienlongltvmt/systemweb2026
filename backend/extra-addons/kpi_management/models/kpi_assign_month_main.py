@@ -786,7 +786,7 @@ class KPIAssignMonthMain(models.Model):
                 'name_request': self.request_ids[0].name_request if self.request_ids else '',
                 'children': []
             }
-            for child in self.request_ids[0].child_ids:
+            for child in self.request_ids[0].child_ids.sorted(key=lambda c: c.id):
                 request_id['children'].append({
                     'id': child.id,
                     'name': child.name or '',
