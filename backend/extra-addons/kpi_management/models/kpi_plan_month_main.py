@@ -1260,8 +1260,10 @@ class KpiPlanMonthMain(models.Model):
         domain = self.get_request_domain(filter_conditions)
         if limit is None:
             request_records = self.env['request.request'].search(domain)
+            total_record = len(request_records)
         else:
             request_records = self.env['request.request'].search(domain, limit=limit)
+            total_record = self.env['request.request'].search_count(domain)
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
@@ -1279,6 +1281,7 @@ class KpiPlanMonthMain(models.Model):
         results = list(data_group.values())
         return {
             'data': results,
+            'total_record': total_record,
         }
 
     def _get_request_general_data(self, request):
