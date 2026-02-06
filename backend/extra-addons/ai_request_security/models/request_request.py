@@ -178,7 +178,7 @@ workflow_request = {
                     '(request.create_uid.id == request.user_id.id and request.status == "started" and request.active_to_noti and request._is_create_uid())'
                     ')',
                     'not request.bid_request_ids.ids',
-                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and request.create_uid.id != request.user_id.id) or (request._is_create_uid() and request._is_assign_user())',
+                    'not (request.parent_id and request.parent_id._is_create_uid() and request.root_request_id.type == "cms" and request.create_uid.id != request.user_id.id) or (request._is_create_uid() and request._is_assign_user()) or (request.parent_id and request.parent_id._is_create_uid())',
                 ]
             },
             'add_request': {
