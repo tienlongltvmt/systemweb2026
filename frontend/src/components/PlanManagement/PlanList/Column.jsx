@@ -132,7 +132,7 @@ export const columns = (
             const parentId = row?.request_id?.id;
             const requestName = row?.request_id?.name || '';
             const userInfo = getUserInfoAruze();
-            const children = row?.children ?? row?.request_id?.children ?? [];
+            const children = row?.request_id?.children || [];
             const idUserLogin = userInfo?.id ?? userInfo?.uid;
             const targetId = parentId != null
                 ? getDetailRequestIdFromChildren(children, parentId, idUserLogin)

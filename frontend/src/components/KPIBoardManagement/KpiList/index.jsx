@@ -297,7 +297,7 @@ export default function KpiList() {
     const handleClickLink = useCallback((event) => {
         const parentId = event?.request_id?.id;
         if (parentId == null) return;
-        const children = event?.children ?? event?.request_id?.children ?? [];
+        const children = event?.request_id?.children || [];
         const idUserLogin = userInfo?.id ?? userInfo?.uid;
         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
         window.open(
