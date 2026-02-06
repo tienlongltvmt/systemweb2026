@@ -419,7 +419,7 @@ const HeaderSearch = (props) => {
                 <SelectFieldSearch
                     name={'service_id'}
                     placeholder="Chọn nhóm chức năng"
-                    label="Nhóm chức năng"
+                    label="Nhóm chức năng aaa"
                     control={control}
                     isSearching={isSearching}
                     dataOption={isSearching ? [] : _.uniqBy(listOptionsService, 'id')}
@@ -447,6 +447,7 @@ const HeaderSearch = (props) => {
                     name='request_type_id'
                     id='request_type_id'
                     typeMenu='task'
+                    checkConfigRequestRule={false}
                     textFieldStyle={{
                         marginTop: 12,
                         minHeight: 40,
