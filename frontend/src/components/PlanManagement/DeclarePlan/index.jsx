@@ -3432,7 +3432,18 @@ export default function DeclarePlan() {
                     ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
-            
+
+            // Trường hợp can_upgrade (case 2): truyền upgrade và objective_month_main_id giống khi Lưu
+            const objectiveMonthMainId =
+                (planDataFromQuery?.lastest_division_objective_data?.objective_month_main_id
+                ?? planDataFromQuery?.current_version_data?.objective_month_main_id)
+                || (queryParamsData.objectiveMonthMainId ? Number(queryParamsData.objectiveMonthMainId) : null);
+            if (planDataFromQuery?.case === 2 && planDataFromQuery?.case_type === 'can_upgrade') {
+                params.params.upgrade = true;
+                if (objectiveMonthMainId) {
+                    params.params.data.objective_month_main_id = objectiveMonthMainId;
+                }
+            }
             // Callback sau khi create_plan thành công
             const callback = (newPlanId) => {
                 if (newPlanId) {
