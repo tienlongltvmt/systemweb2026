@@ -233,23 +233,37 @@ export default function PersonalReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            // Nhóm tasks theo objective_month_item_id
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = apiData?.workData || {};
@@ -307,23 +321,37 @@ export default function PersonalReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            // Nhóm tasks theo objective_month_item_id
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = editData?.workData || {};
