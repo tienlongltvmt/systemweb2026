@@ -41,6 +41,16 @@ const CustomTooltip = styled(({ className, ...props }) => (
     },
 }));
 
+const parseProgress = (task) => {
+    const p = task?.progress;
+    if (p == null || p === '') return 0;
+    const s = typeof p === 'string' ? String(p).replace(/%/g, '').trim() : String(p);
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+};
+
+const sortByProgressDesc = (a, b) => parseProgress(b) - parseProgress(a);
+
 const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCode = false, isFromDetail = false }) => {
     const [parentExpanded, setParentExpanded] = React.useState({});
 
@@ -191,17 +201,27 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                         // If parentId > 0 && taskIds.has(parentId), it's a child rendered under its parent
                                     });
 
-                                    // Sort children by code in ascending order
+                                    // Sắp xếp theo % tiến độ từ lớn đến bé (ưu tiên 2)
                                     Object.values(parentTasksMap).forEach(group => {
-                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+                                        group.children.sort(sortByProgressDesc);
                                     });
                                     Object.values(virtualParentsMap).forEach(group => {
-                                        group.children.sort((a, b) => (a.code || '').localeCompare(b.code || ''));
+                                        group.children.sort(sortByProgressDesc);
                                     });
+                                    standaloneTasks.sort(sortByProgressDesc);
+
+                                    const parentGroups = Object.values(parentTasksMap)
+                                        .sort((a, b) => parseProgress(b.parentTask) - parseProgress(a.parentTask));
+                                    const virtualGroups = Object.values(virtualParentsMap)
+                                        .sort((a, b) => {
+                                            const maxA = Math.max(0, ...(a.children || []).map(parseProgress));
+                                            const maxB = Math.max(0, ...(b.children || []).map(parseProgress));
+                                            return maxB - maxA;
+                                        });
 
                                     return (
                                         <>
-                                            {Object.values(parentTasksMap).map((group) => (
+                                            {parentGroups.map((group) => (
                                                 <React.Fragment key={`parent-${group.parentTask.id}`}>
                                                     {/* Parent Task Row */}
                                                     <Box 
@@ -458,7 +478,7 @@ const TreeTable = ({ sections, headers, onToggleMilestone, onInputChange, hideCo
                                                 </React.Fragment>
                                             ))}
                                             {/* Virtual Parents (parent not in list, only name_request available) */}
-                                            {Object.values(virtualParentsMap).map((group) => (
+                                            {virtualGroups.map((group) => (
                                                 <React.Fragment key={`virtual-${group.parentId}`}>
                                                     {/* Virtual Parent Header Row */}
                                                     <Box 

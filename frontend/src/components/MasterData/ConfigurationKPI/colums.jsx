@@ -27,7 +27,7 @@ export const getColumns = (onEdit) =>
             id: 2,
             title: 'Nhóm KPI',
             key: 'kpi_category_name',
-            isClickRow: false,
+            isClickRow: true,
             minWidth: 150,
             render: (row) => {
                 return (
@@ -41,6 +41,7 @@ export const getColumns = (onEdit) =>
             id: 3,
             title: 'Mã KPI',
             key: 'kpi_code',
+            isClickRow: true,
             minWidth: 155,
             render: (row) => {
                 return (
@@ -54,6 +55,7 @@ export const getColumns = (onEdit) =>
             id: 4,
             title: 'Tên KPI',
             key: 'kpi_name',
+            isClickRow: true,
             minWidth: 345,
             render: (row) => {
                 return (
@@ -67,6 +69,7 @@ export const getColumns = (onEdit) =>
             id: 5,
             title: 'Đơn vị tính',
             key: 'kpi_unit_name',
+            isClickRow: true,
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
@@ -82,6 +85,7 @@ export const getColumns = (onEdit) =>
             id: 6,
             title: 'Cách đo lường',
             key: 'formula',
+            isClickRow: true,
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
@@ -97,12 +101,18 @@ export const getColumns = (onEdit) =>
             id: 7,
             title: 'Loại KPI',
             key: 'kpi_type',
+            isClickRow: true,
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
+                const kpiTypeLabel = {
+                    qualitative: 'Định tính',
+                    positive: 'Thuận',
+                    negative: 'Nghịch',
+                };
                 return (
                     <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
-                        {row?.kpi_type == 'positive' ? 'Thuận' : 'Nghịch'}
+                        {kpiTypeLabel[row?.kpi_type] || ''}
                     </Box>
                 );
             },
@@ -112,6 +122,7 @@ export const getColumns = (onEdit) =>
             id: 8,
             title: 'Tần suất',
             key: 'frequency',
+            isClickRow: true,
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
@@ -127,6 +138,7 @@ export const getColumns = (onEdit) =>
             id: 9,
             title: 'Tỉ trọng mẫu',
             key: 'ratio',
+            isClickRow: true,
             minWidth: 130,
             styleHead: { textAlign:'center' },
             render: (row) => {
@@ -141,6 +153,7 @@ export const getColumns = (onEdit) =>
             id: 10,
             title: 'Hiệu lực',
             key: 'valid_from',
+            isClickRow: true,
             minWidth: 300,
             render: (row) => {
                 const formatDate = (date) =>
@@ -165,6 +178,7 @@ export const getColumns = (onEdit) =>
             id: 11,
             title: 'Trạng thái',
             key: 'active',
+            isClickRow: true,
             minWidth: 180,
             styleHead: { textAlign:'center' },
             render: (row) => {
@@ -191,5 +205,55 @@ export const getColumns = (onEdit) =>
 
                 );
             },
-        }
+        },
+        {
+            id: 12,
+            title: 'Người tạo',
+            key: 'create_uid',
+            minWidth: 250,
+            align: 'left',
+            isSortable: false,
+            render: (row) => {
+                const tooltipTitle = row?.create_uid?.id 
+                    ? `${row.create_uid.id} - ${row.create_uid.email || ''} - ${row.create_uid.department || ''}` 
+                    : '';
+                
+                return (
+                    <Box
+                        display={'flex'}
+                        alignItems={'center'}
+                        justifyContent={'left'}
+                        style={{ gap: '12px' }}
+                        title={tooltipTitle}
+                    >
+                        <img
+                            src={row?.create_uid?.avatar}
+                            width={30}
+                            height={30}
+                            style={{ borderRadius: '50%' }}
+                            alt='#'
+                        />
+                        <span>{row?.create_uid?.name}</span>
+                    </Box>
+                );
+            },
+        },
+        {
+            id: 13,
+            title: 'Ngày tạo',
+            key: 'create_date',
+            isClickRow: true,
+            minWidth: 150,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                const formattedDate = row?.create_date
+                    ? dayjs(row.create_date).format('DD/MM/YYYY HH:mm')
+                    : '';
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {formattedDate}
+                    </Box>
+                );
+            },
+        },
     ];

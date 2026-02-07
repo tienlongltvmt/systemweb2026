@@ -266,6 +266,7 @@ function NewCreateProFile(props) {
                             limit: 100, // todo next page select
                             page: 1,
                             type_menu: 'cms',
+                            check_config_request_rule: true,
                         })
                     );
                 }
@@ -279,6 +280,7 @@ function NewCreateProFile(props) {
                         request_type: 'cms',
                         type_id: Number(getValues('type_id').value),
                         keyword: paramsSearch?.key_word,
+                        check_config_request_rule: true,
                     };
                     return dispatch(getListSearchCategory(payload));
                 }
@@ -1478,13 +1480,7 @@ function NewCreateProFile(props) {
                                                     <Box className={classes.boxSelect}>
                                                         <TypographyCustom
                                                             title={t('hieu_luc')}
-                                                            content={`${convertTimeStampLocalToUTC(
-                                                                getValues('start_date'),
-                                                                'DD/MM/YYYY'
-                                                            )} - ${convertTimeStampLocalToUTC(
-                                                                getValues('end_date'),
-                                                                'DD/MM/YYYY'
-                                                            )}`}
+                                                            content={`${getValues('start_date') ? moment(getValues('start_date')).format('DD/MM/YYYY') : ''} - ${getValues('end_date') ? moment(getValues('end_date')).format('DD/MM/YYYY') : ''}`}
                                                         />
                                                     </Box>
                                                 </Grid>

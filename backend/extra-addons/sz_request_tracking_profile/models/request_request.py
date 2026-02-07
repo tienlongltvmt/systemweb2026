@@ -242,7 +242,11 @@ class RequestRequestInherit(models.Model):
             SELECT id FROM get_parent_request_for_leafs(%s) 
             UNION 
             SELECT id FROM get_child_request(%s)
-        """, ([self.id, ], [self.id, ]))
+            UNION 
+            SELECT id FROM request_request 
+            WHERE parent_id = (SELECT parent_id FROM request_request WHERE id = %s) 
+            AND parent_id IS NOT NULL
+        """, ([self.id, ], [self.id, ], self.id))
         for d in self._cr.dictfetchall():
             ids.append(d['id'])
         domain = expression.AND([domain, [('id', 'in', ids)]])

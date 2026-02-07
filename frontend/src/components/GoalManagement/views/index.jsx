@@ -176,22 +176,24 @@ export default function ObjectiveDetailView() {
             }
             
             // Load list mission function
-            // Kiểm tra xem có phải đi từ detail request không
+            // Kiểm tra xem có phải đi từ detail request hoặc copy link (không có backUrl) không
             const isFromDetailRequest = stateData.backUrl && stateData.backUrl.startsWith('/request/detail');
             
             if (serviceId) {
-                // Nếu đi từ detail request, không truyền objective_id và include_objectives
-                // Nếu đi từ màn khác (create/edit), truyền objective_id và include_objectives để lấy đầy đủ data
+                // CHỈ truyền objective_id và include_objectives khi có backUrl và KHÔNG phải từ detail request
+                // Các trường hợp khác (copy link, F5, từ detail request) → KHÔNG truyền 2 trường đó
+                const shouldIncludeObjective = stateData.backUrl && !isFromDetailRequest;
+                
                 const params = {
                     login: userInfo.login,
-                    params: isFromDetailRequest ? {
+                    params: shouldIncludeObjective ? {
+                        objective_id: id && id !== 'null' ? Number(id) : false,
+                        include_objectives: true,
                         filter_conditions: {
                             keyword: '',
                             service_ids: serviceIds,
                         },
                     } : {
-                        objective_id: id && id !== 'null' ? Number(id) : false,
-                        include_objectives: true,
                         filter_conditions: {
                             keyword: '',
                             service_ids: serviceIds,
@@ -545,7 +547,7 @@ export default function ObjectiveDetailView() {
                                     onClick={() => {
                                         const parentId = detailData?.request_id?.id;
                                         if (parentId == null) return;
-                                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                                        const children = detailData?.request_id?.children || [];
                                         const idUserLogin = userInfo?.id ?? userInfo?.uid;
                                         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
                                         const basePath = PATH_ROUTE.detailRequestNew.slice(1);

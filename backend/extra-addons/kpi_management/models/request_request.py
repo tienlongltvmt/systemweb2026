@@ -1,16 +1,18 @@
 from odoo import models, fields, api
 from odoo.exceptions import ValidationError
+from odoo.http import request
+import base64
 
 
 class RequestRequest(models.Model):
     _inherit = 'request.request'
 
     kpi_objective_year_main_id = fields.Many2one('kpi.objective.year.main',
-                                                 string='Mục tiêu')
+                                                 string='Mục tiêu', index=True)
     kpi_plan_id = fields.Many2one('kpi.plan.month.main',
-                                  string='Kế hoạch tháng')
+                                  string='Kế hoạch tháng', index=True)
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
-                                    string='Bảng giao KPI')
+                                    string='Bảng giao KPI', index=True)
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Datetime(string="Ngày bắt đầu thực tế")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
@@ -237,6 +239,7 @@ class RequestRequest(models.Model):
         published_model_action.extend([
             'update_kpi_info',
             'get_request_kpi_list',
+            'update_request_progress',
         ])
         return published_model_action
 
@@ -313,3 +316,80 @@ class RequestRequest(models.Model):
             else:
                 continue
         return data
+
+    def update_request_progress(self, **kwargs):
+        required_params = ['request_id', 'request_progress']
+        missing_params = [param for param in required_params if param not in kwargs]
+        if missing_params:
+            raise ValidationError(f"Thiếu các tham số bắt buộc: {', '.join(missing_params)}")
+
+        request_id = kwargs['request_id']
+        request_note = kwargs['request_note']
+        request_progress = kwargs['request_progress']
+
+        if request_id is None or request_id == '':
+            raise ValidationError('request_id không được để trống!')
+
+        request_obj = self.browse(int(request_id))
+        if not request_obj.exists():
+            raise ValidationError('Không tìm thấy bản ghi!')
+
+        if request_progress is None:
+            raise ValidationError('request_progress không được để trống!')
+
+        update_val = {
+            'request_progress': request_progress,
+            'progress_note': request_note,
+        }
+
+        files = request.httprequest.files.getlist('files')
+        attachment_ids = []
+        for file in files:
+            file_content = file.read()
+            if not file_content:
+                continue
+            attachment_val = {
+                'name': file.filename,
+                'datas': base64.b64encode(file_content).decode('utf-8'),
+                'res_model': self._name,
+                'type': 'binary',
+            }
+            attachment = self.env['ir.attachment'].sudo().create(attachment_val)
+            attachment_ids.append(attachment.id)
+        # chỉ người thực hiện hoặc quản lý của đơn vị thực hiện mới được update
+        if self.env.user != request_obj.user_id and request_obj.assign_department.manager_id.user_id != self.env.user:
+            raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
+        if len(update_val) > 0:
+            def format_progress(val):
+                if not val:
+                    return '0'
+                val_float = float(val)
+                if val_float.is_integer():
+                    return str(int(val_float))
+                return f"{val_float:.2f}"
+
+            old_progress = format_progress(request_obj.request_progress)
+            new_progress = format_progress(request_progress)
+            # Tạo bản ghi request.request.log để lưu lịch sử cập nhập tiến độ trước khi ghi request_progress vào bản ghi request.request
+            progress_text = f"Cập nhật tiến độ từ {old_progress}% - {new_progress}%"
+            if request_note:
+                log_name = f"{progress_text}\nGhi chú: {request_note}"
+            else:
+                log_name = progress_text
+            val_log = {
+                'name': log_name,
+                'request_id': request_id,
+                'action_type': 'action_update_request_progress',
+                'timelog': fields.Datetime.now(),
+            }
+            if attachment_ids:
+                val_log.update({
+                    'attachment_ids': [(6, 0, attachment_ids)]
+                })
+            log_record = self.env['request.request.log'].create(val_log)
+            request_obj.write(update_val)
+        return {
+            'RESULT': 'SUCCESS',
+            'DATA': request_obj.id,
+            'STATUS_CODE': '00'
+        }

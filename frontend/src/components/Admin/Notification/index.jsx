@@ -138,6 +138,15 @@ const NotificationComponent = (props) => {
                     pathname: `${PATH_ROUTE.detailRequestNew}/${event.res_id}`,
                     search: `?redirectSummary=true`,
                 });
+            } else if (event?.model === 'kpi.report.month.main') {
+                history.push({
+                    pathname: event?.report_type === 'employee' ? `${PATH_ROUTE.personalReport}` : `${PATH_ROUTE.departmentReport}`,
+                    state: {
+                        reportId: event?.res_id,
+                        reportType: event?.report_type === 'employee' ? 'employee' : 'department',
+                        isFromDetail: true
+                }
+            });
             } else {
                 history.push({ pathname: `${PATH_ROUTE.detailRequestNew}/${event.res_id}` });
             }

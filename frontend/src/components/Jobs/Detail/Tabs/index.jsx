@@ -225,6 +225,7 @@ const Tabs = (props, ref) => {
                     data={dataSource}
                     handleOnChangeText={handleOnChangeText}
                     control={control}
+                    setValue={setValue}
                     disabled={!isDisabled}
                     isShowTitle={false}
                     requestText={requestText}
@@ -344,7 +345,7 @@ const Tabs = (props, ref) => {
             )}
             {tabSelect && tabSelect.key === tabKeys.rating_tab && <ListRating></ListRating>}
             {tabSelect && tabSelect.key === tabKeys.history_tab && (
-                <HistoryComponent></HistoryComponent>
+                <HistoryComponent />
             )}
         </>
     );

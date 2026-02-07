@@ -27,12 +27,13 @@ export default function Header(props) {
         if (requestAssignDetail) {
             // Kỳ năm: Lấy từ yearly_period_id.description
             const yearlyPeriod = requestAssignDetail?.yearly_period_id?.description || '';
-            setValue('yearlyPeriod', yearlyPeriod);
             
             // Kỳ kế hoạch: Kết hợp monthly_period_id.description và yearly_period_id.code
             const monthlyPeriodDescription = requestAssignDetail?.monthly_period_id?.description || '';
             const yearlyPeriodCode = requestAssignDetail?.yearly_period_id?.code || '';
-            const planningValue = [monthlyPeriodDescription]
+            
+            // Gộp Kỳ năm và Kỳ kế hoạch thành một field
+            const planningValue = [yearlyPeriod, monthlyPeriodDescription]
                 .filter(v => v !== null && v !== undefined && v !== '')
                 .join(', ');
             setValue('planning', planningValue);
@@ -91,28 +92,7 @@ export default function Header(props) {
                 display: 'flex'
             }}>
                 <Box className='flex-input'>
-                  <Box style={{ minWidth: '150px', width: '150px' }}>
-                    <TextFieldDefault
-                        title='Kỳ năm'
-                        control={control}
-                        name='yearlyPeriod'
-                        defaultValue={getValues('yearlyPeriod')}
-                        labelMarginBottom={8}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                        disabled
-                    />
-                  </Box>
-                  <Box style={{ minWidth: '150px', width: '150px' }}>
+                  <Box style={{ minWidth: '200px', width: '200px' }}>
                     <TextFieldWithIcon
                         title='Kỳ kế hoạch'
                         control={control}
@@ -131,7 +111,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
-                        isShowIcon={true}
+                        isShowIcon={false}
                     />
                   </Box>
 
