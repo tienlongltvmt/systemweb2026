@@ -389,7 +389,7 @@ const PersonalPerformanceReport = ({
                     return (
                         <Checkbox
                             checked={isChecked}
-                            disabled={isFromDetail}
+                            disabled={true}
                             onChange={(e) => {
                                 if (isFromDetail) return;
                                 const newValue = e?.target?.checked ?? false;
