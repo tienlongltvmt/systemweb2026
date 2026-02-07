@@ -94,11 +94,13 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item.assign_ratio || 0,
+                        is_kpi_assigned: isKpiAssigned,
                         // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
@@ -124,6 +126,7 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -136,6 +139,7 @@ const DepartmentPerformanceReport = ({
                         systemValue: item.system_amount || 0,
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
@@ -154,6 +158,7 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -166,6 +171,7 @@ const DepartmentPerformanceReport = ({
                         systemValue: item.system_amount || 0,
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
@@ -212,7 +218,8 @@ const DepartmentPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -222,7 +229,8 @@ const DepartmentPerformanceReport = ({
                     const currentItem = kpiFormData[index];
                     return !currentItem ||
                            newItem.actualValue !== currentItem.actualValue ||
-                           newItem.explanation !== currentItem.explanation;
+                           newItem.explanation !== currentItem.explanation ||
+                           newItem.is_kpi_assigned !== currentItem.is_kpi_assigned;
                 });
 
                 if (hasChanges || kpiFormData.length === 0) {
@@ -294,7 +302,8 @@ const DepartmentPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -375,14 +384,27 @@ const DepartmentPerformanceReport = ({
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
+            hasAction: true,
             render: (row) => {
               const isParent = data.groups.some(g => g.id === row.id);
               if (isParent) return null;
 
               const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
               if (kpiType === QUALITATIVE) {
-                  return <Typography style={{ fontSize: 14 }}></Typography>;
-              }
+                const isChecked = row.is_kpi_assigned ?? false;
+                const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                return (
+                    <Checkbox
+                        checked={isChecked}
+                        disabled
+                        onChange={(e) => {
+                            if (isFromDetail) return;
+                            const newValue = e?.target?.checked ?? false;
+                            handleInputChange(groupId, row.id, 'is_kpi_assigned', newValue);
+                        }}
+                    />
+                );
+            }
 
               if ((row.value === null || row.value === undefined) && row.type_group == 'professional') {
                   return <Typography style={{ fontSize: 14 }}></Typography>;

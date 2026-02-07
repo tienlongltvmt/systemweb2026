@@ -1014,7 +1014,8 @@ export default function DepartmentReport() {
             assign_ratio: item.assign_ratio,
             target_amount: item.target_amount,
             assign_amount: item.assign_amount,
-            system_amount: item.system_amount
+            system_amount: item.system_amount,
+            is_kpi_assigned: item.is_kpi_assigned ?? false
         }));
 
         return params;
@@ -1061,7 +1062,8 @@ export default function DepartmentReport() {
             .map(item => ({
                 item_id: item.item_id,
                 actual_amount: Number(item.actualValue) || 0,
-                note: item.explanation || ''
+                note: item.explanation || '',
+                is_kpi_assigned: item.is_kpi_assigned ?? false
             }));
 
         return {
