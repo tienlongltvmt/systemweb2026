@@ -136,7 +136,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
-                    const isKpiAssigned = item.is_kpi_assigned ?? false;
+                    const isKpiAssigned = true;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -169,7 +169,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
-                    const isKpiAssigned = item.is_kpi_assigned ?? false;
+                    const isKpiAssigned = true;
                     return {
                         id: item.id,
                         kpiName: item.name,
