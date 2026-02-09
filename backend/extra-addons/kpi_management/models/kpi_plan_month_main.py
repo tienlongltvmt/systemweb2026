@@ -1256,14 +1256,20 @@ class KpiPlanMonthMain(models.Model):
                                                keyword)]])
         return domain
 
-    def get_request_for_plan(self, filter_conditions=None, limit=None):
+    def get_request_for_plan(self, filter_conditions=None, limit=None, page=None):
         domain = self.get_request_domain(filter_conditions)
         if limit is None:
             request_records = self.env['request.request'].search(domain)
             total_record = len(request_records)
         else:
-            request_records = self.env['request.request'].search(domain, limit=limit)
+            # Xử lý pagination với page
+            if page and page > 0:
+                offset = limit * (page - 1)
+                request_records = self.env['request.request'].search(domain, offset=offset, limit=limit)
+            else:
+                request_records = self.env['request.request'].search(domain, limit=limit)
             total_record = self.env['request.request'].search_count(domain)
+
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
