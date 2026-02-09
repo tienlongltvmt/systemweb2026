@@ -747,7 +747,7 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         } else if (queryParamsData.departmentId && queryParamsData.monthlyPeriodId) {
             // Case: Không có id nhưng có query params → Call API check_create
-            getWorkList('');
+            getWorkList('', 1, 20);
             
             (async () => {
                 try {
@@ -798,7 +798,7 @@ export default function DeclarePlan() {
             handleGetDataTreeList();
         }
         if (detailData?.department_id?.id) {
-            getWorkList('');
+            getWorkList('', 1, 20);
         }
         if (componentTypeNew === COMPONENT_TYPE.EDIT) {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
@@ -1383,7 +1383,7 @@ export default function DeclarePlan() {
         };
     }, [isReadOnly]);
 
-    const getWorkList = (keyword) => {
+    const getWorkList = (keyword, page = 1, limit = 20) => {
         const deptId = detailData?.department_id?.id || Number(queryParamsData.departmentId) || 2525;
         const periodId = detailData?.monthly_period_id?.id || Number(queryParamsData.monthlyPeriodId) || 41;
         
@@ -1395,6 +1395,8 @@ export default function DeclarePlan() {
                     monthly_period_id: periodId,
                     keyword,
                 },
+                page, // Truyền page để backend tính offset
+                limit, // Limit 20 bản ghi mỗi lần gọi API
             },
         };
         dispatch(getWorkListAction({ params }));
@@ -2257,10 +2259,16 @@ export default function DeclarePlan() {
 
                 // Bước 3: Thêm item vào returnedToPool để hiển thị ở ListWork
                 // Cần merge children từ cả draftRequests và mappedTreeData
+                // Preserve _originalPage từ request nếu có (để tự động chuyển về đúng page)
                 setReturnedToPool(prev => {
                     // Check duplicate
                     const exists = prev.some(r => r.id === request.id);
                     if (exists) return prev;
+                    
+                    // Preserve _originalPage từ request nếu có
+                    const requestWithOriginalPage = request._originalPage 
+                        ? { ...request, _originalPage: request._originalPage }
+                        : request;
                     
                     // Nếu kéo child, cần merge child vào parent ở ListWork
                     if (parentRequestInMonth) {
@@ -2292,7 +2300,7 @@ export default function DeclarePlan() {
                             }
                             // Check duplicate
                             if (!updatedParent.children.some(c => c.id === request.id)) {
-                                updatedParent.children = [...updatedParent.children, request];
+                                updatedParent.children = [...updatedParent.children, requestWithOriginalPage];
                             }
                             
                             // Thay thế parent cũ bằng parent mới
@@ -2304,7 +2312,7 @@ export default function DeclarePlan() {
                                 ...parentInWorkList,
                                 children: [
                                     ...(parentInWorkList.children || []).filter(c => c.id !== request.id),
-                                    request
+                                    requestWithOriginalPage
                                 ]
                             };
                             return [...prev, updatedParent];
@@ -2313,7 +2321,7 @@ export default function DeclarePlan() {
                             // → Tạo parent mới với child
                             const newParent = {
                                 ...parentRequestInMonth,
-                                children: [request]
+                                children: [requestWithOriginalPage]
                             };
                             return [...prev, newParent];
                         }
@@ -2400,9 +2408,15 @@ export default function DeclarePlan() {
                             }
                             
                             // Tạo parent với tất cả children đã merge
+                            // Preserve _originalPage từ request nếu có
                             const mergedParent = {
-                                ...request,
-                                children: mergedChildren
+                                ...requestWithOriginalPage,
+                                children: mergedChildren.map(child => {
+                                    // Preserve _originalPage từ child nếu có
+                                    return child._originalPage 
+                                        ? { ...child, _originalPage: child._originalPage }
+                                        : child;
+                                })
                             };
                             
                             // Nếu parent đã có trong returnedToPool, thay thế nó
@@ -2415,7 +2429,7 @@ export default function DeclarePlan() {
                     }
                     
                     // Nếu không phải parent hoặc không có children, thêm request như cũ
-                    return [...prev, request];
+                    return [...prev, requestWithOriginalPage];
                 });
 
                 // Bước 4: Giữ nguyên trạng thái dropdown (không auto expand)
