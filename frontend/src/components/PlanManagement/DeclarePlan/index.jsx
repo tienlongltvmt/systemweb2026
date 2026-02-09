@@ -98,7 +98,9 @@ export default function DeclarePlan() {
         }
     }, [location?.state?.componentType, location?.pathname]);
     const pageRoot = location?.state?.pageRoot || '';
-    const monthItemId = location?.state?.monthItemId || '';
+    // Convert monthItemId sang number để so sánh đúng với child.id (number)
+    const monthItemIdRaw = location?.state?.monthItemId;
+    const monthItemId = monthItemIdRaw ? Number(monthItemIdRaw) : null;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentTypeNew
     );
