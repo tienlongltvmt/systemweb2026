@@ -259,7 +259,7 @@ const CustomizedGroupTable = (props) => {
             <TableContainer 
                 component={Paper} 
                 style={{ 
-                    height: !isLoading && heightTabel,
+                    height: (!isLoading && Array.isArray(dataSource) && dataSource.length > 0) ? heightTabel : 0,
                 }}
             >
                 <Table
