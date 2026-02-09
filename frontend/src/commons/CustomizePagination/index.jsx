@@ -64,7 +64,7 @@ const CustomizePagination = (props) => {
     return (
         <>
             {total > 0 && (
-                <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
+                <Box px={2} className={clsx(classes.root, 'pagination-wrapper', {[classCustomRoot]:!!classCustomRoot})}>
                     <div
                         style={{
                             display: 'flex',

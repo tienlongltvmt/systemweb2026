@@ -94,6 +94,8 @@ export default function KpiList() {
     const [nameCase2, setNameCase2] = useState(null);
     const [apiDataCase2, setApiDataCase2] = useState(null);
     const [dialogDataCase2, setDialogDataCase2] = useState(null);
+    const scrollContainerRef = React.useRef(null);
+    const [maxHeight, setMaxHeight] = React.useState('calc(100vh - 350px)');
 
     // Modal xác nhận xóa KPI
     const [openDeleteKpiModal, setOpenDeleteKpiModal] = useToggle(false);
@@ -924,6 +926,84 @@ export default function KpiList() {
         handleSearch();
     }, [page, limit, unitType]);
 
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            const filterKpiAreaEl = document.querySelector('.filter-kpi-ctrl');
+            const filterKpiAreaHeight = filterKpiAreaEl 
+                ? filterKpiAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+            const wrapPlanActionsHeight = wrapPlanActionsEl
+                ? wrapPlanActionsEl.getBoundingClientRect().height
+                : 0;
+
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + filterKpiAreaHeight + wrapPlanActionsHeight + footerHeight + paginationHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 1000);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const filterKpiAreaEl = document.querySelector('.filter-kpi-ctrl');
+        const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (filterKpiAreaEl) {
+            resizeObserver.observe(filterKpiAreaEl);
+        }
+        if (wrapPlanActionsEl) {
+            resizeObserver.observe(wrapPlanActionsEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     // Không set unit mặc định từ userInfo
     // useEffect(()=>{
     //             if(userInfo?.department_id){
@@ -977,31 +1057,34 @@ export default function KpiList() {
             />
 
             {/* Bảng dữ liệu KPI */}
-            <CustomizedGroupTable
-                defaultCollapse
-                hideExpandIcon={true}
-                handleClickRow={handleClickRow}
-                isHasCheckbox={false}
-                selected={selected}
-                setSelected={setSelected}
-                columns={cols}
-                // childrenColumns={childrenColumns}
-                dataSource={kpiList}
-                checkboxHeaderAlign="center"
-                checkboxCellAlign="center"
-                checkboxHeaderWidth="56px"
-                checkboxCellWidth="56px"
-                checkboxHeaderStyle={{ padding: 0 }}
-                checkboxCellStyle={{ padding: 0 }}
-                {...(Array.isArray(kpiList) && kpiList.length > 0 && {
-                    styleScrollX: {
-                        overflowX: "auto",
-                        overflowY: "auto",
-                        xl: { overflowX: "auto" },
-                    }
-                })}
-                loading={loading}
-            />
+            <Box ref={scrollContainerRef}>
+                <CustomizedGroupTable
+                    defaultCollapse
+                    hideExpandIcon={true}
+                    handleClickRow={handleClickRow}
+                    isHasCheckbox={false}
+                    selected={selected}
+                    setSelected={setSelected}
+                    columns={cols}
+                    // childrenColumns={childrenColumns}
+                    dataSource={kpiList}
+                    checkboxHeaderAlign="center"
+                    checkboxCellAlign="center"
+                    checkboxHeaderWidth="56px"
+                    checkboxCellWidth="56px"
+                    checkboxHeaderStyle={{ padding: 0 }}
+                    checkboxCellStyle={{ padding: 0 }}
+                    height={maxHeight}
+                    {...(Array.isArray(kpiList) && kpiList.length > 0 && {
+                        styleScrollX: {
+                            overflowX: "auto",
+                            overflowY: "auto",
+                            xl: { overflowX: "auto" },
+                        }
+                    })}
+                    loading={loading}
+                />
+            </Box>
 
             {/* Pagination */}
             <CustomizePagination 
