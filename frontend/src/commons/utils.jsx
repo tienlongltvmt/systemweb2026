@@ -1765,9 +1765,13 @@ const SPECIAL_MENU_MAP = {
 
 // Active menu
 export const matchMenuRoute = (currentPath, basePath) => {
-    const normalize = (p) => p.replace(/\/+$/, '');
+    const normalize = (p) => {
+        if (!p || typeof p !== 'string') return '';
+        return p.replace(/\/+$/, '');
+    };
     currentPath = normalize(currentPath);
     basePath = normalize(basePath);
+    if (!currentPath || !basePath) return false;
     if (currentPath === basePath) return true;
 
     const baseName = basePath.split('/').pop();

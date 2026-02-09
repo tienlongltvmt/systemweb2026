@@ -121,8 +121,10 @@ const ConfigurationTopic = props => {
 
     useEffect(() => {
       let result = []
-      if(service.length > 0) {
+      if(Array.isArray(service) && service.length > 0) {
         result = service?.map(item => item.id);
+      } else if(service && service.id) {
+        result = [service.id];
       }
       
       const filterClassify = classify?.length > 0 ? formatValueClassify(classify) : {}
@@ -177,8 +179,10 @@ const ConfigurationTopic = props => {
         const cls = overrides.classify ?? classify;
         const keywordCurrent = overrides.keyword ?? contentSearch;
 
-        if(svc.length > 0) {
+        if(Array.isArray(svc) && svc.length > 0) {
           result = svc?.map(item => item.id);
+        } else if(svc && svc.id) {
+          result = [svc.id];
         }
         
         const pickedClassify = Array.isArray(cls) ? cls : [];
