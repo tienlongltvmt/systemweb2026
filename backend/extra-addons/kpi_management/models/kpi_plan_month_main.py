@@ -1270,13 +1270,6 @@ class KpiPlanMonthMain(models.Model):
                 request_records = self.env['request.request'].search(domain, limit=limit)
             total_record = self.env['request.request'].search_count(domain)
 
-        # Lấy parent_ids không nằm trong request_records để hiển thị task cha khi task con bị chia trang
-        request_ids_set = set(request_records.ids)
-        parent_ids_to_load = set()
-        for rec in request_records:
-            if rec.parent_id and rec.parent_id.id not in request_ids_set:
-                parent_ids_to_load.add(rec.parent_id.id)
-
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
