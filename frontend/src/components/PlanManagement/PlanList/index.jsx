@@ -680,10 +680,18 @@ export default function PlanList() {
                 ? wrapPlanActionsEl.getBoundingClientRect().height
                 : 0;
 
-            const paginationHeight = 60;
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
             
             const viewportHeightPx = window.innerHeight;
-            const totalOffset = headerPageHeight + filterPlanAreaHeight + wrapPlanActionsHeight + paginationHeight;
+            const totalOffset = headerPageHeight + filterPlanAreaHeight + wrapPlanActionsHeight + footerHeight + paginationHeight;
             let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
             
             const scrollContainerEl = scrollContainerRef.current;

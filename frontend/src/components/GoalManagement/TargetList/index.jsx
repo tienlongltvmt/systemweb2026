@@ -685,10 +685,18 @@ export default function TargetList() {
                 ? headerActionEl.getBoundingClientRect().height
                 : 0;
 
-            const paginationHeight = 60;
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
             
             const viewportHeightPx = window.innerHeight;
-            const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + paginationHeight;
+            const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + footerHeight + paginationHeight;
             let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
             
             const scrollContainerEl = scrollContainerRef.current;
@@ -716,6 +724,8 @@ export default function TargetList() {
         const headerPageEl = document.querySelector('.header-page');
         const filterArreaEl = document.querySelector('.filter-arrea');
         const headerActionEl = document.querySelector('.header-action');
+        const footerEl = document.querySelector('.wrap-footer');
+        const paginationEl = document.querySelector('.pagination-wrapper');
         
         const resizeObserver = new ResizeObserver(() => {
             calculateMaxHeight();
@@ -729,6 +739,12 @@ export default function TargetList() {
         }
         if (headerActionEl) {
             resizeObserver.observe(headerActionEl);
+        }
+        if (footerEl) {
+            resizeObserver.observe(footerEl);
+        }
+        if (paginationEl) {
+            resizeObserver.observe(paginationEl);
         }
         
         return () => {
