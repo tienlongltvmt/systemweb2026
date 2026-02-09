@@ -394,7 +394,7 @@ const renderHoverContent = (taskData) => {
         </Box>
       </Box>
 
-      {/* Date range */}
+      {/* Status badge + Date range */}
       <Box
         style={{
           display: 'flex',
@@ -403,6 +403,26 @@ const renderHoverContent = (taskData) => {
           marginBottom: '12px',
         }}
       >
+        {taskData?.stateName && (
+          <Box
+            style={{
+              padding: '4px 10px',
+              background: taskData?.stateBgColor || '#F5F5F5',
+              borderRadius: '6px',
+              display: 'inline-flex',
+            }}
+          >
+            <Box
+              style={{
+                color: taskData?.stateLabelColor || '#151515',
+                fontSize: '12px',
+                fontWeight: '400',
+              }}
+            >
+              {taskData?.stateName}
+            </Box>
+          </Box>
+        )}
         <Box
           style={{
             fontSize: '13px',
