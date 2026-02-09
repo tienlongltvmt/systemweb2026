@@ -299,7 +299,7 @@ const TopicTreeSelect = (props) => {
                             width: '16px',
                             height: '16px',
                             position: 'absolute',
-                            right: 5,
+                            right: 10,
                             top: closeIconPosTop ? closeIconPosTop : 24,
                             cursor: 'pointer',
                             color: 'hsl(0, 0%, 80%)',
@@ -379,9 +379,11 @@ const TopicTreeSelect = (props) => {
                     </Box>
                 </TreeView>
             )}
-            <FormHelperText className={classes.textErrorForm}>
-                {isError && t(error.message)}
-            </FormHelperText>
+            {isError && error?.message && (
+                <FormHelperText className={classes.textErrorForm}>
+                    {t(error.message)}
+                </FormHelperText>
+            )}
         </FormControl>
     );
 };

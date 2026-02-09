@@ -29,10 +29,13 @@
     background: #ffffff;
     display: flex;
     flex-direction: column;
+    overflow: hidden;
 
     .sidebar-header {
       padding: generateClamp(16);
       // border-bottom: 1px solid #e5e7eb;
+      flex-shrink: 0;
+      background: #ffffff;
 
       .header-text {
         font-size: generateClamp(12);
@@ -67,6 +70,7 @@
     .sidebar-content {
       flex: 1;
       overflow-y: auto;
+      max-height: calc(100vh - 350px); // Đồng bộ với gantt-body để scroll sync
       padding: generateClamp(20) generateClamp(16) 0 generateClamp(20);
 
       .tree-item {
@@ -145,9 +149,11 @@
     padding-left: generateClamp(17);
     border-radius: 16px 16px 0 0;
     height: 100%;
-    // --- HEADER (cuộn ngang được) ---
+    // --- HEADER (cuộn ngang được, cố định khi scroll dọc) ---
   .gantt-header {
     position: relative;
+    flex-shrink: 0;
+    background: #ffffff;
     border-bottom: 1px solid #e5e7eb;
     overflow-x: auto;
     overflow-y: hidden;
@@ -211,10 +217,11 @@
   }
 
 
-    // --- BODY (scroll + sync với header) ---
+    // --- BODY (scroll + sync với header và sidebar) ---
     .gantt-body {
       flex: 1;
       overflow: auto;
+      max-height: calc(100vh - 350px); // Đồng bộ với sidebar-content để scroll sync
       position: relative;
       height: 100%;
 
