@@ -53,9 +53,9 @@ const validate = Yup.object().shape({
         .typeError('Chọn đơn vị tính')
         .required('Chọn đơn vị tính'),
 
-    formula: Yup.string()
-        .trim()
-        .required('Nhập cách đo lường'),
+    // formula: Yup.string()
+    //     .trim()
+    //     .required('Nhập cách đo lường'),
 
     kpi_type: Yup.object()
         .nullable()
@@ -91,6 +91,7 @@ const ActionKPI = (props) => {
         openDialog,
         setOpenDialog,
         mode,
+        setMode,
         editData,
         openCreateDialog,
         handlePopupOpenActive,
@@ -511,7 +512,6 @@ const ActionKPI = (props) => {
                                 <>
                                     <Grid item xs={12} sm={6} md={6} lg={6}>
                                         <TextFieldDefault
-                                            requireSignal
                                             isNoLabel={false}
                                             title="Cách đo lường"
                                             placeholder="Nhập cách đo lường"
@@ -544,8 +544,6 @@ const ActionKPI = (props) => {
                                 <>
                                     <Grid item xs={12} sm={6} md={6} lg={6}>
                                         <TextFieldDefault
-                                            require
-                                            requireSignal
                                             isNoLabel={false}
                                             title="Cách đo lường"
                                             placeholder="Nhập cách đo lường"
@@ -663,11 +661,20 @@ const ActionKPI = (props) => {
                         <Grid className={clsx(classes.buttonContainer, classes.paddingButton)}>
                             <Button
                                 size='small'
+                                variant='outline'
                                 width={118}
                                 height={44}
                                 onClick={closeDialog}
                             >
-                                <p className={classes.textSearchButton}>Đóng</p>
+                                <p className={classes.textSearchButton}>Hủy</p>
+                            </Button>
+                            <Button
+                                size='small'
+                                width={118}
+                                height={44}
+                                onClick={() => setMode(FORM_MODE.EDIT)}
+                            >
+                                <p className={classes.textSearchButton}>Chỉnh sửa</p>
                             </Button>
                         </Grid>
                         ) : (

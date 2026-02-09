@@ -297,7 +297,7 @@ export default function KpiList() {
     const handleClickLink = useCallback((event) => {
         const parentId = event?.request_id?.id;
         if (parentId == null) return;
-        const children = event?.children ?? event?.request_id?.children ?? [];
+        const children = event?.request_id?.children || [];
         const idUserLogin = userInfo?.id ?? userInfo?.uid;
         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
         window.open(
@@ -468,7 +468,8 @@ export default function KpiList() {
             objectives_data = [],
             related_assign_ids = [],
             objective_month_main_id,
-            kpi_plan_id
+            kpi_plan_id,
+            kpi_objective_main_data
         } = apiData;
 
         // Format: mm/yyyy
@@ -507,6 +508,7 @@ export default function KpiList() {
                 kpi_plan_id,
                 monthlyPeriodDescription,
                 isUpgrade, // Flag để biết đây là upgrade từ case 2
+                kpi_objective_main_data, // Thông tin mục tiêu kế hoạch năm
             },
         });
 

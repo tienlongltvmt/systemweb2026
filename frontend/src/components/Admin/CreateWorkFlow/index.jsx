@@ -225,7 +225,7 @@ const CreateWorkFlowComponent = (props) => {
               }))
             : [];
     const listConvertDataSearchService =
-        !_.isEmpty(dataSearch) && statusSearch.iSearchService
+        !_.isEmpty(dataSearch) && statusSearch.iSearchService && !_.isEmpty(searchKey)
             ? dataSearch.map((item) => ({
                   id: item.id,
                   value: item.id,
@@ -511,6 +511,11 @@ const CreateWorkFlowComponent = (props) => {
             setIsSearching(false);
             dispatch(searchActions.resetSearch());
             dispatch(assginCodeAction.actionResetSearchDepartment());
+            // Reset searchKey và paramsSearch về giá trị mặc định khi clear input
+            if (params.fieldName === 'service_id') {
+                setSearchKey('');
+                setParamsSearch(paramsSearchDefault);
+            }
         }
     };
     useEffect(() => {
@@ -943,12 +948,13 @@ const CreateWorkFlowComponent = (props) => {
                                                 name='type_id'
                                                 id='type_id'
                                                 typeMenu='task'
+                                                checkConfigRequestRule={false}
                                                 error={_.get(errors, 'type_id', '')}
                                                 textFieldStyle={{
                                                     marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
-                                                    padding: '4px 26px 7px 15px',
+                                                    // padding: '4px 26px 7px 15px',
                                                 }}
                                                 styleLabel={{
                                                     fontSize: 14,

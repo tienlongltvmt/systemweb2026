@@ -458,18 +458,18 @@ export default function TargetAllocation() {
                         !id 
                             ? (upgradeData?.current_version_data
                                 ? [
-                                    upgradeData.current_version_data.monthly_period_id?.description,
-                                    upgradeData.current_version_data.yearly_period_id?.code
+                                    upgradeData.current_version_data.yearly_period_id?.description,
+                                    upgradeData.current_version_data.monthly_period_id?.description
                                   ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
                                 : [
-                                    finalQueryParams?.period_name,
                                     finalQueryParams?.yearly_period_name,
+                                    finalQueryParams?.period_name,
                                 ]
                                     .filter(Boolean)
                                     .join(', '))
                             : [
-                                employeeAssignDetail?.monthly_period_id?.description,
-                                employeeAssignDetail?.yearly_period_id?.code
+                                employeeAssignDetail?.yearly_period_id?.description,
+                                employeeAssignDetail?.monthly_period_id?.description
                               ].filter(v => v !== null && v !== undefined && v !== '').join(', ')
                     }
                     departmentName={

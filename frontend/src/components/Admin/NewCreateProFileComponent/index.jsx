@@ -1480,13 +1480,7 @@ function NewCreateProFile(props) {
                                                     <Box className={classes.boxSelect}>
                                                         <TypographyCustom
                                                             title={t('hieu_luc')}
-                                                            content={`${convertTimeStampLocalToUTC(
-                                                                getValues('start_date'),
-                                                                'DD/MM/YYYY'
-                                                            )} - ${convertTimeStampLocalToUTC(
-                                                                getValues('end_date'),
-                                                                'DD/MM/YYYY'
-                                                            )}`}
+                                                            content={`${getValues('start_date') ? moment(getValues('start_date')).format('DD/MM/YYYY') : ''} - ${getValues('end_date') ? moment(getValues('end_date')).format('DD/MM/YYYY') : ''}`}
                                                         />
                                                     </Box>
                                                 </Grid>

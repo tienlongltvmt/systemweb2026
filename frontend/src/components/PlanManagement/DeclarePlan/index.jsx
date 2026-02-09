@@ -3224,16 +3224,24 @@ export default function DeclarePlan() {
     };
 
     const handleAfterSave = () => {
-        // Sau khi save thành công, chuyển sang VIEW mode
-        // setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
+        // Xác định có thay đổi dữ liệu trước khi reset (công việc phải→trái hoặc thêm công việc)
+        const hadDraftRequests = Object.keys(draftRequests).length > 0 &&
+            Object.values(draftRequests).some(requests => requests && requests.length > 0);
+        const hadRemovedFromMainleft = removedFromMainleft && removedFromMainleft.size > 0;
+        const hadDataChanges = hadDraftRequests || hadRemovedFromMainleft;
+
         // Reset draft states
         setDraftRequests({});
         setMovedRequestIds(new Set());
         setRemovedFromMainleft(new Set());
-        setHasManualDragAction(false); // Clear flag sau khi save thành công
+        setHasManualDragAction(false);
         // Refresh data
         if (id) {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
+        }
+        // Không có thay đổi → sang màn Chi tiết; có thay đổi → giữ mode chỉnh sửa
+        if (!hadDataChanges) {
+            setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
         }
     };
 
@@ -3424,7 +3432,18 @@ export default function DeclarePlan() {
                     ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
-            
+
+            // Trường hợp can_upgrade (case 2): truyền upgrade và objective_month_main_id giống khi Lưu
+            const objectiveMonthMainId =
+                (planDataFromQuery?.lastest_division_objective_data?.objective_month_main_id
+                ?? planDataFromQuery?.current_version_data?.objective_month_main_id)
+                || (queryParamsData.objectiveMonthMainId ? Number(queryParamsData.objectiveMonthMainId) : null);
+            if (planDataFromQuery?.case === 2 && planDataFromQuery?.case_type === 'can_upgrade') {
+                params.params.upgrade = true;
+                if (objectiveMonthMainId) {
+                    params.params.data.objective_month_main_id = objectiveMonthMainId;
+                }
+            }
             // Callback sau khi create_plan thành công
             const callback = (newPlanId) => {
                 if (newPlanId) {

@@ -6,6 +6,7 @@ import { LoadingHelper } from '@helpers/index';
 import DialogComponent from '@helpers/DialogComponent';
 import { UploadFileHelper } from '@helpers/';
 import Button from '@material-ui/core/Button';
+import ButtonCommon from '@newCommon/Button';
 import ErrorIcon from '@assets/icon/ErrorIcon.svg';
 import SuccessIcon from '@assets/icon/SuccessIcon.svg';
 import ButtonBase from '@components/MasterData/ButtonBase';
@@ -177,7 +178,7 @@ const ActionTopic = (props) => {
                 id: 4,
                 title: 'Tờ trình',
                 key: 'cms',
-                minWidth: 70,
+                minWidth: 90,
                 render: (row, handCheck) => {
                     return (
                         <CustomizedChecked checked={row?.cms} setChecked={(check) => handCheck('cms', row?.id, check)}/>
@@ -188,7 +189,7 @@ const ActionTopic = (props) => {
                 id: 5,
                 title: 'Công việc',
                 key: 'task',
-                minWidth: 70,
+                minWidth: 100,
                 render: (row, handCheck) => {
                     return (
                         <CustomizedChecked checked={row?.task} setChecked={(check) => handCheck('task', row?.id, check)}/>
@@ -199,7 +200,7 @@ const ActionTopic = (props) => {
                 id: 6,
                 title: 'Dịch vụ nội bộ',
                 key: 'service_desk',
-                minWidth: 100,
+                minWidth: 130,
                 render: (row, handCheck) => {
                     return (
                         <CustomizedChecked checked={row?.service_desk} setChecked={(check) => handCheck('service_desk', row?.id, check)}/>
@@ -519,10 +520,16 @@ const ActionTopic = (props) => {
                     <>
                         {
                             valueTab === 0 && 
-                            <Box height='500px' overflow='auto'>
+                            <Box height='483px' overflow='auto'>
                                 <Box display='flex' justifyContent='space-between' alignItems='center' pt={1}>
                                     <Box width={350}>
                                         <TextFieldDefault
+                                            labelMarginBottom={12}
+                                            customTitleStyle={{
+                                                fontWeight: 500,
+                                                color: '#151515',
+                                                fontSize: 14,
+                                            }}
                                             require
                                             isNoLabel={false}
                                             title="Mã chức năng nhiệm vụ"
@@ -536,6 +543,12 @@ const ActionTopic = (props) => {
                                     </Box>
                                     <Box width={350}>
                                         <TextFieldDefault
+                                            labelMarginBottom={12}
+                                            customTitleStyle={{
+                                                fontWeight: 500,
+                                                color: '#151515',
+                                                fontSize: 14,
+                                            }}
                                             require
                                             isNoLabel={false}
                                             title="Tên chức năng nhiệm vụ"
@@ -552,6 +565,7 @@ const ActionTopic = (props) => {
                                     <Box width={350}>
                                         <SelectFieldSearch
                                             require
+                                            labelMarginBottom={12}
                                             name='groupFunction'
                                             error={_.get(errors, 'groupFunction', '')}
                                             control={control}
@@ -565,6 +579,7 @@ const ActionTopic = (props) => {
                                     </Box>
                                     <Box width={350}>
                                         <SelectFieldSearch
+                                            labelMarginBottom={12}
                                             name='topicFather'
                                             error=''
                                             control={control}
@@ -616,10 +631,15 @@ const ActionTopic = (props) => {
                                             handleSearch={handSearchProperty}
                                         />
                                     </Box>
-                                    <ButtonContainer
-                                            onClick={handSearchProperty}
-                                            style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
-                                            title='Tìm kiếm'/>
+                                    <ButtonCommon
+                                        size='small'
+                                        width={110}
+                                        height={40}
+                                        backgroundColor={'#669FCF'}
+                                        onClick={handSearchProperty}
+                                    >
+                                        <span style={{ color: '#fff', fontWeight: 500 }}>Tìm kiếm</span>
+                                    </ButtonCommon>
                                 </Box>
                                 <CustomizedTable columns={propertyColums}
                                     dataSource={dataSourceProperty}
@@ -627,6 +647,7 @@ const ActionTopic = (props) => {
                                     selected={selectedProperty}
                                     setSelected={setSelectedProperty} 
                                     height='390px'
+                                    checkboxCellStyle={{ padding: '8px 16px' }}
                                 />
                                 <CustomizePagination
                                     limit={limitProperty}
@@ -654,10 +675,15 @@ const ActionTopic = (props) => {
                                             handleSearch={handSearchTypeWork}
                                         />
                                     </Box>
-                                    <ButtonContainer
-                                            onClick={handSearchTypeWork}
-                                            style={{ backgroundColor: 'rgb(247, 194, 69)', width: 150, color: 'rgb(255, 255, 255)', fontWeight: 500, fontSize: '14px' }}
-                                            title='Tìm kiếm'/>
+                                    <ButtonCommon
+                                        size='small'
+                                        width={110}
+                                        height={40}
+                                        backgroundColor={'#669FCF'}
+                                        onClick={handSearchTypeWork}
+                                    >
+                                        <span style={{ color: '#fff', fontWeight: 500 }}>Tìm kiếm</span>
+                                    </ButtonCommon>
                                 </Box>
                                 <CustomizedTable columns={typeWorksColums}
                                     dataSource={dataSourceTypeWorPaging}
@@ -666,6 +692,7 @@ const ActionTopic = (props) => {
                                     setSelected={setSelectedTypeWork} 
                                     height='390px'
                                     handleClickActionHover={handCheck} // Xử lý tích chọn select box hồ sơ, giao việc, dịch vụ nội bộ
+                                    checkboxCellStyle={{ padding: '8px 16px' }}
                                 />
                                 <CustomizePagination
                                     limit={limitTypeWork}
@@ -676,14 +703,17 @@ const ActionTopic = (props) => {
                                 />
                             </>
                         }
-                        <Box display="flex" justifyContent="flex-end" padding={' 0 12px 12px 12px'}>
+                        <Box display="flex" justifyContent="flex-end" padding={valueTab === 1 || valueTab === 2 ? ' 12px 12px 12px 12px' : ' 0 12px 12px 12px'}>
                             <ButtonContainer
                                 onClick={() => setOpenCreate(false)}
-                                style={{ backgroundColor: '#D6D6D6', width: 80, color: '#343434', fontWeight: 500, fontSize: '14px',height:36}}
+                                styleTitle={{
+                                    color: '#005FAF',
+                                }}
+                                style={{ backgroundColor: '#ffffff', width: 80, color: '#005FAF', fontWeight: 500, fontSize: '14px',height:36}}
                                 title="Hủy bỏ"
                             />
                             <Button
-                                style={{ backgroundColor: '#007FFF', width: 90, color: '#343434', fontWeight: 500, fontSize: '14px', marginLeft: 8 , height:36, borderRadius: 10}}
+                                style={{ backgroundColor: '#005FAF', width: 90, color: '#FFF', fontWeight: 500, fontSize: '14px', marginLeft: 8 , height:36, borderRadius: 50}}
                                 type="submit"
                                 >Tạo mới
                             </Button>

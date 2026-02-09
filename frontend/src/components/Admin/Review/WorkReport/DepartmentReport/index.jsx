@@ -248,23 +248,37 @@ export default function DepartmentReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            // Nhóm tasks theo objective_month_item_id
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = apiData?.workData || {};
@@ -324,22 +338,37 @@ export default function DepartmentReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = editData?.workData || {};
@@ -985,7 +1014,8 @@ export default function DepartmentReport() {
             assign_ratio: item.assign_ratio,
             target_amount: item.target_amount,
             assign_amount: item.assign_amount,
-            system_amount: item.system_amount
+            system_amount: item.system_amount,
+            is_kpi_assigned: item.is_kpi_assigned ?? false
         }));
 
         return params;
@@ -1032,7 +1062,8 @@ export default function DepartmentReport() {
             .map(item => ({
                 item_id: item.item_id,
                 actual_amount: Number(item.actualValue) || 0,
-                note: item.explanation || ''
+                note: item.explanation || '',
+                is_kpi_assigned: item.is_kpi_assigned ?? false
             }));
 
         return {
@@ -1563,11 +1594,23 @@ export default function DepartmentReport() {
                             <Box style={{ marginLeft: 12 }}>
                                 <Box style={{ display: 'flex', fontSize: 16, marginBottom: 4, color: '#000000' }}>
                                     <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % định mức giao</Typography>
-                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{reportData?.detailData?.assigned_standard_percentage || 0}%</span>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>
+                                        {
+                                            reportData?.detailData?.assigned_standard_percentage ||
+                                            reportData?.checkResponseData?.current_version_data?.assigned_standard_percentage ||
+                                            reportData?.checkResponseData?.assigned_standard_percentage ||
+                                            0
+                                        }
+                                    %</span>
                                 </Box>
                                 <Box style={{ display: 'flex', fontSize: 16, color: '#000000' }}>
                                     <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % hiệu suất thực tế</Typography>
-                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{reportData?.detailData?.actual_efficiency_percentage || 0}%</span>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{
+                                    reportData?.detailData?.actual_efficiency_percentage ||
+                                    reportData?.checkResponseData?.current_version_data?.actual_efficiency_percentage ||
+                                    reportData?.checkResponseData?.actual_efficiency_percentage ||
+                                    0
+                                    }%</span>
                                 </Box>
                             </Box>
                             
@@ -1683,6 +1726,12 @@ export default function DepartmentReport() {
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
                                 reportWorkData={reportWorkData}
+                                totalKpiReportPercent={
+                                    reportData?.detailData?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.current_version_data?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.total_kpi_report_percent ||
+                                    0
+                                }
                             />
                         ) : (
                             <Box className='no-kpi-data'>

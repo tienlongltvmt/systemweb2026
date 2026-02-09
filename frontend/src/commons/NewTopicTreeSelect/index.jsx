@@ -14,7 +14,7 @@ const getTotalPage = (total, limit) => {
 
 const NewTopicTreeSelect = (props) => {
     const 
-      { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, require = true, typeProps = false, countByChildren, ...rest }
+      { errors, typeMenu, serviceId, name,styleLabel, textFieldStyle, require = true, typeProps = false, countByChildren, checkConfigRequestRule = true, ...rest }
      = props;
     const [data, setData] = useState([]);
     const [isLoadMore, setLoadMore] = useState(false);
@@ -45,7 +45,7 @@ const NewTopicTreeSelect = (props) => {
             type_menu: typeMenu,
             service_ids: typeProps ? [] : [serviceId?.id],
             limit: 200,
-            check_config_request_rule: true,
+            check_config_request_rule: checkConfigRequestRule,
             ...data,
         };
         const res = await getListThemeGroupByApi(payload);
@@ -113,7 +113,7 @@ const NewTopicTreeSelect = (props) => {
             type_menu: typeMenu,
             service_ids: typeProps ? [] : [serviceId?.id],
             limit: 200,
-            check_config_request_rule: true,
+            check_config_request_rule: checkConfigRequestRule,
             ...data,
         };
         const res = await getListThemeGroupByApi(payload);

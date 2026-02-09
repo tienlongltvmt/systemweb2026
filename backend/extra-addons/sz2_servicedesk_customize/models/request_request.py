@@ -226,7 +226,7 @@ class RequestRequest(models.Model):
                                              string=_('Additional Request for Single Request'))
     root_request_id = fields.Many2one(comodel_name='request.request', compute='_compute_root_request', store=True)
     public = fields.Boolean(string=_("Public"), default=False, help="Đánh dấu task dùng chung cho phòng ban.")
-    status = fields.Selection(STATUS_SELECTION, compute='_compute_status', store=True)
+    status = fields.Selection(STATUS_SELECTION, compute='_compute_status', store=True, index=True)
     is_single_root_request = fields.Boolean(compute='_compute_is_single_root_request', store=True)
     type_undefined = fields.Boolean(string='Non-workflow Request Type', default=False)
     returned_request_ids = fields.Many2many(comodel_name='request.request',
@@ -2377,7 +2377,7 @@ class RequestRequest(models.Model):
 
         return_data = {
             'RESULT': 'SUCCESS',
-            'MESSAGE': _('Phân công lại thành công!'),
+            'MESSAGE': _('Phân công thành công!'),
         }
         return return_data
 

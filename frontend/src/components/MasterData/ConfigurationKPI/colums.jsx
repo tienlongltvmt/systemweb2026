@@ -205,5 +205,55 @@ export const getColumns = (onEdit) =>
 
                 );
             },
-        }
+        },
+        {
+            id: 12,
+            title: 'Người tạo',
+            key: 'create_uid',
+            minWidth: 250,
+            align: 'left',
+            isSortable: false,
+            render: (row) => {
+                const tooltipTitle = row?.create_uid?.id 
+                    ? `${row.create_uid.id} - ${row.create_uid.email || ''} - ${row.create_uid.department || ''}` 
+                    : '';
+                
+                return (
+                    <Box
+                        display={'flex'}
+                        alignItems={'center'}
+                        justifyContent={'left'}
+                        style={{ gap: '12px' }}
+                        title={tooltipTitle}
+                    >
+                        <img
+                            src={row?.create_uid?.avatar}
+                            width={30}
+                            height={30}
+                            style={{ borderRadius: '50%' }}
+                            alt='#'
+                        />
+                        <span>{row?.create_uid?.name}</span>
+                    </Box>
+                );
+            },
+        },
+        {
+            id: 13,
+            title: 'Ngày tạo',
+            key: 'create_date',
+            isClickRow: true,
+            minWidth: 150,
+            styleHead: { textAlign:'center' },
+            render: (row) => {
+                const formattedDate = row?.create_date
+                    ? dayjs(row.create_date).format('DD/MM/YYYY HH:mm')
+                    : '';
+                return (
+                    <Box style={{ fontSize: 14, fontWeight: 400, textAlign:'center' }}>
+                        {formattedDate}
+                    </Box>
+                );
+            },
+        },
     ];
