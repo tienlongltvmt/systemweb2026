@@ -353,6 +353,7 @@ class RequestRequest(models.Model):
                 'datas': base64.b64encode(file_content).decode('utf-8'),
                 'res_model': self._name,
                 'type': 'binary',
+                'public': True,
             }
             attachment = self.env['ir.attachment'].sudo().create(attachment_val)
             attachment_ids.append(attachment.id)
@@ -381,6 +382,8 @@ class RequestRequest(models.Model):
                 'request_id': request_id,
                 'action_type': 'action_update_request_progress',
                 'timelog': fields.Datetime.now(),
+                'old_progress': float(request_obj.request_progress) if request_obj.request_progress else 0.0,
+                'new_progress': float(request_progress),
             }
             if attachment_ids:
                 val_log.update({
