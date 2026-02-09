@@ -34,6 +34,7 @@ import moment from 'moment';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
+import PaginationComponent from '@helpers/PaginationComponent';
 
 export default function ListWork(props) {
     const {
@@ -53,6 +54,7 @@ export default function ListWork(props) {
     const history = useHistory();
 
     const workListStore = useSelector((state) => state?.planList?.workList);
+    const workListPagination = useSelector((state) => state?.planList?.workListPagination || { page: 1, limit: 20, total: 0 });
     const detailData = useSelector((state) => state?.planList?.detailData);
     const [openDropdown, setOpenDropdown] = useState(false);
     const dropdownRef = useRef(null);
@@ -61,6 +63,9 @@ export default function ListWork(props) {
     const [expandedItems, setExpandedItems] = useState({});
     const [isAllExpanded, setIsAllExpanded] = useState(true); // Track trạng thái expand all
     const [openWarningDialog, setOpenWarningDialog] = useToggle(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    // Map để track page gốc của mỗi item: { itemId: originalPage }
+    const itemPageMapRef = useRef(new Map());
     // Helper: Lấy tất cả IDs của items có children (đệ quy)
     const getAllItemIdsWithChildren = React.useCallback((items) => {
         const ids = {};
@@ -90,6 +95,7 @@ export default function ListWork(props) {
         }
         
         // Expand từ filteredWorkList (sau khi filter) để đảm bảo items còn lại cũng được expand
+        // Lưu ý: filteredWorkList có thể rất dài, nhưng chỉ cần expand items có children
         if (filteredWorkList && filteredWorkList.length > 0) {
             const filteredIds = getAllItemIdsWithChildren(filteredWorkList);
             allIds = { ...allIds, ...filteredIds };
@@ -133,6 +139,19 @@ export default function ListWork(props) {
     const filteredWorkList = React.useMemo(() => {
         // Merge workListStore với returnedToPool
         let mergedWorkList = [...(workListStore || [])];
+
+        // Track page gốc của các items trong workListStore hiện tại
+        mergedWorkList.forEach(item => {
+            const trackItemPage = (item, page) => {
+                if (!itemPageMapRef.current.has(item.id)) {
+                    itemPageMapRef.current.set(item.id, page);
+                }
+                if (item.children && Array.isArray(item.children)) {
+                    item.children.forEach(child => trackItemPage(child, page));
+                }
+            };
+            trackItemPage(item, currentPage);
+        });
 
         // Helper: Tìm item trong list (đệ quy)
         const findItem = (items, itemId) => {
@@ -186,6 +205,20 @@ export default function ListWork(props) {
         // Merge items từ returnedToPool
         if (returnedToPool && Array.isArray(returnedToPool)) {
             returnedToPool.forEach(returnedItem => {
+                // Helper: Track page gốc của item và children đệ quy
+                const trackItemPageRecursive = (item, page) => {
+                    const originalPage = item._originalPage || page;
+                    if (!itemPageMapRef.current.has(item.id)) {
+                        itemPageMapRef.current.set(item.id, originalPage);
+                    }
+                    if (item.children && Array.isArray(item.children)) {
+                        item.children.forEach(child => trackItemPageRecursive(child, originalPage));
+                    }
+                };
+                
+                // Track page gốc của returnedItem (ưu tiên _originalPage từ item)
+                trackItemPageRecursive(returnedItem, currentPage);
+                
                 // Tìm item trong mergedWorkList (đệ quy)
                 const existingItem = findItem(mergedWorkList, returnedItem.id);
 
@@ -291,7 +324,10 @@ export default function ListWork(props) {
         }
 
         return filtered;
-    }, [workListStore, movedRequestIds, detailData?.monthly_period_id, returnedToPool]);
+    }, [workListStore, movedRequestIds, detailData?.monthly_period_id, returnedToPool, currentPage]);
+
+    // Server-side pagination: API đã trả về đúng 20 items của page hiện tại
+    // Không cần slice thêm, dùng trực tiếp filteredWorkList
 
     const dynamicListHeight = useDynamicTaskListHeight({
         headerHeight: 100, // header chung
@@ -315,8 +351,84 @@ export default function ListWork(props) {
     };
 
     const handleSearch = () => {
-        getWorkList(searchText);
+        setCurrentPage(1);
+        itemPageMapRef.current.clear(); // Clear page map khi search mới
+        getWorkList(searchText, 1, 20);
     };
+
+    /**
+     * Xử lý thay đổi trang pagination (server-side pagination)
+     * Mỗi lần chuyển trang sẽ gọi API lại với page mới
+     */
+    const handleChangePagination = (key, value) => {
+        if (key === 'page') {
+            setCurrentPage(value);
+            // Gọi API lại với page mới để lấy data của trang đó
+            getWorkList(searchText, value, 20);
+        }
+    };
+
+    /**
+     * Sync currentPage với workListPagination từ Redux
+     */
+    useEffect(() => {
+        if (workListPagination?.page) {
+            setCurrentPage(workListPagination.page);
+        }
+    }, [workListPagination?.page]);
+
+    /**
+     * Khi items được trả về từ Mainleft (returnedToPool),
+     * tự động chuyển về đúng page gốc của chúng
+     */
+    useEffect(() => {
+        if (!returnedToPool || !Array.isArray(returnedToPool) || returnedToPool.length === 0) {
+            return;
+        }
+
+        // Helper: Lấy tất cả IDs từ item và children đệ quy
+        const getAllItemIds = (item) => {
+            const ids = [item.id];
+            if (item.children && Array.isArray(item.children)) {
+                item.children.forEach(child => {
+                    ids.push(...getAllItemIds(child));
+                });
+            }
+            return ids;
+        };
+
+        // Tìm page gốc của items được trả về
+        // Ưu tiên _originalPage từ item, fallback về itemPageMapRef
+        let targetPage = null;
+        returnedToPool.forEach(item => {
+            const itemIds = getAllItemIds(item);
+            itemIds.forEach(itemId => {
+                // Tìm item trong returnedToPool để lấy _originalPage
+                const findItemInReturned = (items, id) => {
+                    for (const it of items) {
+                        if (it.id === id) return it;
+                        if (it.children) {
+                            const found = findItemInReturned(it.children, id);
+                            if (found) return found;
+                        }
+                    }
+                    return null;
+                };
+                const foundItem = findItemInReturned(returnedToPool, itemId);
+                const originalPage = foundItem?._originalPage || itemPageMapRef.current.get(itemId);
+                if (originalPage && (targetPage === null || originalPage < targetPage)) {
+                    targetPage = originalPage;
+                }
+            });
+        });
+
+        // Nếu tìm thấy page gốc và đang không ở page đó → chuyển về và gọi API
+        if (targetPage !== null && targetPage !== currentPage) {
+            setCurrentPage(targetPage);
+            // Gọi API lại với page gốc để load data của trang đó
+            getWorkList(searchText, targetPage, 20);
+        }
+    }, [returnedToPool, currentPage, searchText, getWorkList]);
 
     const onAddWork = (e) => {
         e?.stopPropagation();
@@ -590,11 +702,12 @@ export default function ListWork(props) {
 
     /**
      * Mở tất cả các items có children
+     * Lưu ý: Expand dựa trên filteredWorkList (tất cả data), không phải paginatedWorkList
      */
     const expandAll = React.useCallback(() => {
         if (!filteredWorkList || !Array.isArray(filteredWorkList)) return;
         
-        // Lấy tất cả IDs của items có children
+        // Lấy tất cả IDs của items có children từ toàn bộ filteredWorkList
         const allIds = getAllItemIdsWithChildren(filteredWorkList);
         
         if (Object.keys(allIds).length > 0) {
@@ -667,10 +780,18 @@ export default function ListWork(props) {
                             e.preventDefault();
                             return;
                         }
+                        // Lưu page gốc của item khi kéo thả
+                        const originalPage = itemPageMapRef.current.get(item.id) || currentPage;
                         const dragData = {
                                 source: 'pool',
-                                request: item,
-                                parentRequest: parentItem, // Pass parent info
+                                request: {
+                                    ...item,
+                                    _originalPage: originalPage, // Lưu page gốc vào item
+                                },
+                                parentRequest: parentItem ? {
+                                    ...parentItem,
+                                    _originalPage: itemPageMapRef.current.get(parentItem.id) || currentPage,
+                                } : null, // Pass parent info với page gốc
                                 isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
                         };
                         e.dataTransfer.setData('application/json', JSON.stringify(dragData));
@@ -681,10 +802,18 @@ export default function ListWork(props) {
                             return;
                         }
                         e.preventDefault();
+                        // Lưu page gốc của item khi kéo thả
+                        const originalPage = itemPageMapRef.current.get(item.id) || currentPage;
                         const dragData = JSON.stringify({
                             source: 'pool',
-                            request: item,
-                            parentRequest: parentItem,
+                            request: {
+                                ...item,
+                                _originalPage: originalPage, // Lưu page gốc vào item
+                            },
+                            parentRequest: parentItem ? {
+                                ...parentItem,
+                                _originalPage: itemPageMapRef.current.get(parentItem.id) || currentPage,
+                            } : null,
                             isNewJobDrag: true // Đánh dấu task được kéo từ ListWork (bên phải)
                         });
                         e.target.setAttribute('data-drag', dragData);
@@ -1087,6 +1216,20 @@ export default function ListWork(props) {
                     {filteredWorkList?.length > 0 &&
                         filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
+
+                {/* Pagination Component - Server-side pagination */}
+                {workListPagination?.total > 0 && (
+                    <PaginationComponent
+                        isShowPaginate={true}
+                        pagination={{
+                            page: currentPage,
+                            limit: workListPagination.limit || 20,
+                            total: workListPagination.total, // Tổng số records từ API
+                        }}
+                        handleChangePagination={handleChangePagination}
+                        hiddenDivider={false}
+                    />
+                )}
             </Box>
 
             {/* Dialog cảnh báo khi có draftRequests */}

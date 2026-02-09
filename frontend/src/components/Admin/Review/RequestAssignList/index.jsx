@@ -614,6 +614,34 @@ export default function RequestAssignList() {
             let caseCheck = responseData.case;
 
             switch (caseCheck) {
+                case 1:
+                    // Case 1: Đã tồn tại record → Mở popup xác nhận hoặc inactive
+                    if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                        setOpenConfirmModalInactive(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                        });
+                    } else {
+                        // Mở popup xác nhận và điều hướng đến trang edit
+                        setIsPopupConfirm1FromSelectYear(false);
+                        setOpenConfirmModal1(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            monthly_period_data,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                    }
+                    break;
                 case 2: {
                     const getDetailCallback = (response) => {
                         const itemList = response?.items.map((item) => {
