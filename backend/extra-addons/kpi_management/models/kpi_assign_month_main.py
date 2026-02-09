@@ -267,37 +267,18 @@ class KPIAssignMonthMain(models.Model):
         items_data = []
         # Nếu có đơn vị con thì copy bảng giao đơn vị con đã duyệt, nếu không có thì clone từ bản cũ
         if not self.department_id.child_ids:
-            # TH3.2.2: Kiểm tra version Kế hoạch có thay đổi không
-            if self.kpi_plan_id and self.kpi_plan_id.state == 'inactive':
-                # Kế hoạch cũ đã hết hiệu lực => Lấy từ Kế hoạch hiệu lực mới nhất
-                lastest_plan = self.env['kpi.plan.month.main'].search([
-                    ('state', '=', 'active'),
-                    ('department_id', '=', self.department_id.id),
-                    ('monthly_period_id', '=', self.monthly_period_id.id)
-                ], limit=1, order='create_date DESC')
-                if lastest_plan:
-                    assign_val['kpi_plan_id'] = lastest_plan.id
-                    assign_val[
-                        'kpi_objective_month_main_id'] = lastest_plan.kpi_objective_month_main_id.id if lastest_plan.kpi_objective_month_main_id else False
-                    assign_val['related_assign_ids'] = [(6, 0, [])]
-                    # Không copy items cũ - để trống vì plan đã đổi, user sẽ nhập lại
-                else:
-                    raise ValidationError('Không tìm thấy Kế hoạch hiệu lực mới nhất!')
-            else:
-                # Kế hoạch giữ nguyên => Copy từ bản cũ
-                assign_val[
-                    'kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
-                assign_val['kpi_plan_id'] = self.kpi_plan_id.id if self.kpi_plan_id else False
-                assign_val['related_assign_ids'] = [(6, 0, self.related_assign_ids.ids)]
-                for item in self.item_ids:
-                    item_val = {
-                        'kpi_id': item.kpi_id.id,
-                        'assign_ratio': item.assign_ratio,
-                        'assign_amount': item.assign_amount,
-                        'amount': item.amount,
-                        'objective_month_item_id': item.objective_month_item_id.id
-                    }
-                    items_data.append((0, 0, item_val))
+            assign_val['kpi_objective_month_main_id'] = self.kpi_objective_month_main_id.id if self.kpi_objective_month_main_id else False
+            assign_val['kpi_plan_id'] = self.kpi_plan_id.id if self.kpi_plan_id else False
+            assign_val['related_assign_ids'] = [(6, 0, self.related_assign_ids.ids)]
+            for item in self.item_ids:
+                item_val = {
+                    'kpi_id': item.kpi_id.id,
+                    'assign_ratio': item.assign_ratio,
+                    'assign_amount': item.assign_amount,
+                    'amount': item.amount,
+                    'objective_month_item_id': item.objective_month_item_id.id
+                }
+                items_data.append((0, 0, item_val))
         else:
             active_assign_count, child_department_assign_items, objective_year_item_list, child_department_assign_summary, related_assign_ids, objective_month_main_ids, kpi_objective_month_main_id, kpi_objective_main_data = self.get_lastest_child_assigns(self.department_id.child_ids, self.monthly_period_id.id)
             if active_assign_count != len(self.department_id.child_ids):
