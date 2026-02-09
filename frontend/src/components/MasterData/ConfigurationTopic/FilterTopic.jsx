@@ -13,8 +13,8 @@ import { convertDataList, formatDataValueToId } from "@constants/shared";
 import CheckListField from '@newCommon/CheckListField';
 import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
 import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
-import { getConfigInfoApi } from '@services/apis/config';
 import * as _ from 'lodash';
+import { getConfigInfoApi } from '@services/apis/config';
 
       const listClassifyOptions =
       [
