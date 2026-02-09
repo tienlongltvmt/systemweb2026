@@ -222,7 +222,6 @@ const HistoryComponent = (props) => {
     };
 
     const renderNormalHistory = (item) => {
-        console.log('item:>>', item);
         const files = item?.files || [];
         const showFiles = expandedFiles[item.id] ? files : files.slice(0, 2);
         const hasMoreFiles = files.length > 2;
