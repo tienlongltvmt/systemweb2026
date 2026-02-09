@@ -11,6 +11,7 @@ export const GanttSidebar = ({
   onToggleNode,
   searchTerm,
   onSearchChange,
+  sidebarContentRef, // Ref để sync scroll với gantt-body
 }) => {
 
   const {
@@ -123,7 +124,7 @@ export const GanttSidebar = ({
         />
       </div>
 
-      <div className="sidebar-content">
+      <div className="sidebar-content" ref={sidebarContentRef}>
         {tree.map((node, index) => renderTreeItem(node, node?.level , index))}
       </div>
     </div>

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useForm } from 'react-hook-form';
 import { useParams, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
@@ -39,6 +40,12 @@ export const GanttTimeline = ({
     const [selectedTask, setSelectedTask] = useState(null);
     const [newTaskList, setNewTaskList] = useState([]);
     const [tasks, setTasks] = useState(tree);
+    // Hover popup state - dùng ID giống như DropdownMenu
+    const [hoveredTaskId, setHoveredTaskId] = useState(null);
+    const [hoveredTask, setHoveredTask] = useState(null);
+    const [hoverPosition, setHoverPosition] = useState({ top: 0, left: 0 });
+    const hoverPopupRef = useRef(null);
+    const hoverTimeoutRef = useRef(null);
     const userInfo = getUserInfoAruze();
     const requestAssignDetailData = useSelector((state) => state.requestAssign?.requestAssignDetail);
     const [requestAssignDetail, setRequestAssignDetail] = useState([]);
@@ -463,11 +470,300 @@ export const GanttTimeline = ({
     }, [start, end, viewType]);
 
     // Level 0: Category (đậm hơn), Level 1+: Month item, Request, Children
+    // HoverPopup component - dùng Portal để render ra ngoài container bị overflow
+    const HoverPopup = ({ isOpen, taskData, children }) => {
+        if (!isOpen || !taskData) return null;
+        return createPortal(
+            <Box
+                ref={hoverPopupRef}
+                style={{
+                    position: 'fixed',
+                    top: hoverPosition.top,
+                    left: hoverPosition.left,
+                    zIndex: 9999,
+                    backgroundColor: '#fff',
+                    borderRadius: '16px',
+                    boxShadow: '0px 12px 40px 0px #0000001A',
+                    padding: '16px',
+                    minWidth: '280px',
+                    pointerEvents: 'auto',
+                }}
+                onMouseEnter={() => {
+                    if (hoverTimeoutRef.current) {
+                        clearTimeout(hoverTimeoutRef.current);
+                    }
+                }}
+                onMouseLeave={() => {
+                    setHoveredTaskId(null);
+                    setHoveredTask(null);
+                }}
+            >
+                {children}
+            </Box>,
+            document.body
+        );
+    };
+
+    // Render nội dung hover popup
+    const renderHoverContent = (taskData) => {
+        if (!taskData) return null;
+        return (
+            <>
+                {/* Title & Progress */}
+                <Box
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'flex-start',
+                        marginBottom: '8px',
+                    }}
+                >
+                    <Box style={{ flex: 1, marginRight: '12px' }}>
+                        <Box
+                            style={{
+                                fontSize: '14px',
+                                fontWeight: '500',
+                                color: '#000000',
+                                marginBottom: '6px',
+                                wordBreak: 'break-word',
+                            }}
+                        >
+                            {taskData?.title}
+                        </Box>
+                    </Box>
+                    <Box
+                        style={{
+                            width: '40px',
+                            height: '40px',
+                            borderRadius: '50%',
+                            border: '1px solid #EAEBEE',
+                            position: 'relative',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            flexShrink: 0,
+                        }}
+                    >
+                        <svg
+                            width="50"
+                            height="51"
+                            viewBox="0 0 50 51"
+                            style={{ transform: 'rotate(-90deg)', position: 'absolute' }}
+                        >
+                            <circle
+                                cx="24.5911"
+                                cy="24.9968"
+                                r="18"
+                                fill="none"
+                                stroke="#065FAA"
+                                strokeWidth="2"
+                                strokeDasharray={`${
+                                    2 * Math.PI * 18 * ((taskData?.requestProgress || 0) / 100)
+                                } ${2 * Math.PI * 18}`}
+                            />
+                        </svg>
+                        <Box
+                            style={{
+                                color: '#065FAA',
+                                fontSize: '10px',
+                                fontWeight: '500',
+                                zIndex: 1,
+                            }}
+                        >
+                            {taskData?.requestProgress || 0}%
+                        </Box>
+                    </Box>
+                </Box>
+
+                {/* Status badge + Date range */}
+                <Box
+                    style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '12px',
+                        marginBottom: '12px',
+                    }}
+                >
+                    {taskData?.stateName && (
+                        <Box
+                            style={{
+                                padding: '4px 10px',
+                                background: taskData?.stateBgColor || '#F5F5F5',
+                                borderRadius: '6px',
+                                display: 'inline-flex',
+                            }}
+                        >
+                            <Box
+                                style={{
+                                    color: taskData?.stateLabelColor || '#151515',
+                                    fontSize: '12px',
+                                    fontWeight: '400',
+                                }}
+                            >
+                                {taskData?.stateName}
+                            </Box>
+                        </Box>
+                    )}
+                    <Box
+                        style={{
+                            fontSize: '13px',
+                            fontWeight: '400',
+                            color: '#151515',
+                        }}
+                    >
+                        {taskData?.dateRangeForPopup || '--'}
+                    </Box>
+                </Box>
+
+                {/* Nhân sự với avatar */}
+                {taskData?.assignee && (
+                    <Box
+                        style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '8px',
+                        }}
+                    >
+                        {(() => {
+                            const user = taskData?.user_id || taskData?.requestData?.user;
+                            const userAvatar = user?.avatar || user?.avatar_url || '';
+                            const userName = taskData?.assignee || '';
+
+                            if (userAvatar) {
+                                return (
+                                    <img
+                                        src={userAvatar}
+                                        alt={userName}
+                                        style={{
+                                            width: '24px',
+                                            height: '24px',
+                                            borderRadius: '50%',
+                                            objectFit: 'cover',
+                                            flexShrink: 0,
+                                        }}
+                                    />
+                                );
+                            } else if (userName) {
+                                return (
+                                    <Box
+                                        style={{
+                                            width: '24px',
+                                            height: '24px',
+                                            borderRadius: '50%',
+                                            background: '#005FAF',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            color: '#FFFFFF',
+                                            fontSize: '12px',
+                                            fontWeight: 500,
+                                            flexShrink: 0,
+                                        }}
+                                    >
+                                        {userName.charAt(0).toUpperCase()}
+                                    </Box>
+                                );
+                            }
+                            return null;
+                        })()}
+                        <Box
+                            style={{
+                                fontSize: '13px',
+                                fontWeight: '500',
+                                color: '#151515',
+                            }}
+                        >
+                            {taskData?.assignee}
+                        </Box>
+                    </Box>
+                )}
+            </>
+        );
+    };
+
+    // Handle hover với delay để tránh flicker
+    const handleTaskMouseEnter = (event, task, canClick) => {
+        // Không hiện popup nếu không thể click vào task
+        if (!canClick) return;
+        
+        if (hoverTimeoutRef.current) {
+            clearTimeout(hoverTimeoutRef.current);
+        }
+        
+        const rect = event.currentTarget.getBoundingClientRect();
+        const popupWidth = 300;
+        
+        // Lấy scale factor từ body (Chrome dùng zoom, Firefox dùng transform scale)
+        const bodyZoom = parseFloat(document.body.style.zoom || '1');
+        const bodyTransform = document.body.style.transform;
+        let scaleFactor = 1;
+        
+        if (bodyZoom !== 1) {
+            scaleFactor = bodyZoom;
+        } else if (bodyTransform && bodyTransform.includes('scale')) {
+            const match = bodyTransform.match(/scale\(([\d.]+)\)/);
+            if (match) {
+                scaleFactor = parseFloat(match[1]);
+            }
+        }
+        
+        // getBoundingClientRect() trả về tọa độ đã scale, nhưng position: fixed dùng tọa độ gốc
+        // Cần chia cho scaleFactor để compensate
+        let left = rect.left / scaleFactor;
+        let top = (rect.bottom + 8) / scaleFactor; // 8px gap
+        
+        // Kiểm tra tràn phải (viewport cũng cần chia cho scale)
+        const viewportWidth = window.innerWidth / scaleFactor;
+        if (left + popupWidth > viewportWidth) {
+            left = viewportWidth - popupWidth - 16;
+        }
+        
+        // Đảm bảo không âm
+        left = Math.max(16, left);
+        
+        setHoverPosition({ top, left });
+        setHoveredTaskId(task?.id);
+        
+        // Tính dateRangeForPopup: startDate - endDate, nếu không có endDate thì dùng deadlineDate
+        // Parse thủ công để tránh lỗi timezone khi dùng new Date()
+        const formatDateForPopup = (dateStr) => {
+            if (!dateStr) return '';
+            // Nếu là format YYYY-MM-DD, parse thủ công
+            if (typeof dateStr === 'string' && dateStr.includes('-')) {
+                const [year, month, day] = dateStr.split('-').map(Number);
+                if (year && month && day) {
+                    return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+                }
+            }
+            // Fallback nếu không phải format YYYY-MM-DD
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return '';
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        };
+        
+        const startDateForPopup = formatDateForPopup(task?.startDate);
+        const endDateForPopup = formatDateForPopup(task?.endDate);
+        const deadlineDateForPopup = task?.deadlineDate || '';
+        
+        // Nếu không có endDate, dùng deadlineDate
+        const endDisplay = endDateForPopup || deadlineDateForPopup || '--';
+        const dateRangeForPopup = startDateForPopup ? `${startDateForPopup} - ${endDisplay}` : '--';
+        
+        setHoveredTask({ ...task, dateRangeForPopup });
+    };
+
+    const handleTaskMouseLeave = () => {
+        hoverTimeoutRef.current = setTimeout(() => {
+            setHoveredTaskId(null);
+            setHoveredTask(null);
+        }, 150); // Delay nhỏ để user có thể di chuyển vào popup
+    };
+
     const levelStyles = [
-        { background: '#66A9F5', color: '#515E71' }, // Level 0
-        { background: '#A5C6E2', color: '#515E71' }, // Level 1
-        { background: '#E6EFF7', color: '#515E71' }, // Level 2
-        { background: '#CFE1F0', color: '#515E71' }, // Level 3+
+        { background: '#66A9F5', color: '#FFFFFF' }, // Level 0
+        { background: '#A5C6E2', color: '#FFFFFF' }, // Level 1
+        { background: '#7EBDF3', color: '#FFFFFF' }, // Level 2
+        { background: '#CFE1F0', color: '#FFFFFF' }, // Level 3+
     ];
 
     const getBackgroundColor = (node) => {
@@ -756,9 +1052,10 @@ export const GanttTimeline = ({
                     style={{
                         position: 'absolute',
                         top: 0,
-                        bottom: 0,
                         left: 0,
                         right: 0,
+                        minHeight: '100%',
+                        height: `${flatNodes.length * (rowHeight + 8) + 20}px`, // Tính chiều cao dựa trên số rows
                         display: 'flex',
                         width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%',
                         zIndex: 0,
@@ -861,7 +1158,7 @@ export const GanttTimeline = ({
                                     const progressWidth = showProgressBar
                                         ? `${Math.min(100, Math.max(0, node.task.requestProgress))}%`
                                         : '0%';
-                                    const progressColor = isCompleted ? '#00CD6656' : '#7FB3E0';
+                                    const progressColor = isCompleted ? '#00CD66' : '#4F99D7';
 
                                     return (
                                         <div
@@ -871,6 +1168,8 @@ export const GanttTimeline = ({
                                             data-node-id={node.id}
                                             data-chunk-index={i}
                                             onClick={handleTaskBarClick}
+                                            onMouseEnter={(e) => handleTaskMouseEnter(e, node.task, canClick)}
+                                            onMouseLeave={handleTaskMouseLeave}
                                             style={{
                                                 left: typeof chunk.left === 'string' ? chunk.left : `${chunk.left}px`,
                                                 width: typeof chunk.width === 'string' ? chunk.width : `${chunk.width}px`,
@@ -894,7 +1193,6 @@ export const GanttTimeline = ({
                                                 gap: generateClamp(4),
                                                 cursor: canClick ? 'pointer' : 'default',
                                                 position: 'relative',
-                                                overflow: 'hidden',
                                             }}
                                             title={tooltipText}
                                         >
@@ -1020,6 +1318,11 @@ export const GanttTimeline = ({
                     })}
                 </div>
             </div>
+
+            {/* Hover Popup - render qua Portal */}
+            <HoverPopup isOpen={!!hoveredTaskId && !!hoveredTask} taskData={hoveredTask}>
+                {renderHoverContent(hoveredTask)}
+            </HoverPopup>
 
             {/* Task Dialog */}
             <TaskDialog
