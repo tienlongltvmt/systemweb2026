@@ -58,6 +58,8 @@ export default function PlanList() {
     const [openConfirm3, setOpenConfirm3] = useToggle();
     const [existingPlanData, setExistingPlanData] = useState(null);
     const [subordinateUnitsData, setSubordinateUnitsData] = useState(null);
+    const scrollContainerRef = React.useRef(null);
+    const [maxHeight, setMaxHeight] = React.useState('calc(100vh - 350px)');
 
     // -------- Store selects --------
 
@@ -661,6 +663,84 @@ export default function PlanList() {
         fetchDataList();
     }, [page, limit]);
 
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            const filterPlanAreaEl = document.querySelector('.filter-plan-area');
+            const filterPlanAreaHeight = filterPlanAreaEl 
+                ? filterPlanAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+            const wrapPlanActionsHeight = wrapPlanActionsEl
+                ? wrapPlanActionsEl.getBoundingClientRect().height
+                : 0;
+
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + filterPlanAreaHeight + wrapPlanActionsHeight + footerHeight + paginationHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 1000);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const filterPlanAreaEl = document.querySelector('.filter-plan-area');
+        const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (filterPlanAreaEl) {
+            resizeObserver.observe(filterPlanAreaEl);
+        }
+        if (wrapPlanActionsEl) {
+            resizeObserver.observe(wrapPlanActionsEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     useEffect(() => {
         if(canSearchWhenSelectOption){
             handleSearch();
@@ -711,30 +791,33 @@ export default function PlanList() {
                 handImportExcel={handImportExcel}
             />
 
-            <CustomizedGroupTable
-                hideExpandIcon={true}
-                defaultCollapse
-                handleClickRow={handleClickRow}
-                isHasCheckbox={false}
-                selected={selected}
-                setSelected={setSelected}
-                columns={cols}
-                childrenColumns={childrenColumns}
-                dataSource={planList}
-                checkboxHeaderAlign='center'
-                checkboxCellAlign='center'
-                checkboxHeaderWidth='56px'
-                checkboxCellWidth='56px'
-                checkboxHeaderStyle={{ padding: 0 }}
-                checkboxCellStyle={{ padding: 0 }}
-                {...(Array.isArray(planList) && planList.length > 0 && {
-                  styleScrollX: {
-                      overflowX: 'auto',
-                      overflowY: 'auto',
-                      xl: { overflowX: 'auto' },
-                  }
-              })}
-            />
+            <Box ref={scrollContainerRef}>
+                <CustomizedGroupTable
+                    hideExpandIcon={true}
+                    defaultCollapse
+                    handleClickRow={handleClickRow}
+                    isHasCheckbox={false}
+                    selected={selected}
+                    setSelected={setSelected}
+                    columns={cols}
+                    childrenColumns={childrenColumns}
+                    dataSource={planList}
+                    checkboxHeaderAlign='center'
+                    checkboxCellAlign='center'
+                    checkboxHeaderWidth='56px'
+                    checkboxCellWidth='56px'
+                    checkboxHeaderStyle={{ padding: 0 }}
+                    checkboxCellStyle={{ padding: 0 }}
+                    height={maxHeight}
+                    {...(Array.isArray(planList) && planList.length > 0 && {
+                      styleScrollX: {
+                          overflowX: 'auto',
+                          overflowY: 'auto',
+                          xl: { overflowX: 'auto' },
+                      }
+                  })}
+                />
+            </Box>
 
             <CustomizePagination
                 limit={limit}
