@@ -350,7 +350,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 'success': False,
                 'warning_code': 'CONFIRM_CANCELLED_DELETE',
                 'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?',
-                'action_required': 'delete'  # Gợi ý FE gọi hàm action_delete
+                'action_required': 'force_delete'  # Gợi ý FE gọi hàm action_delete
             }
 
         # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản (Inactive nhưng có bản Active mới hơn)
