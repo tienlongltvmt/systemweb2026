@@ -511,7 +511,7 @@ class KPIAssignTargetMonthMain(models.Model):
     def get_work_detail(self):
         total_job_standard = 0
         standard_percent = 0
-        total_standard_percent = 0 # Dùng biến này để cộng dồn Tổng định mức yêu cầu
+        total_standard_percent = 0
         for member in self.department_id.member_ids:
             employee_work_detail = self.get_employee_work_detail(member.id)
             employee_data = employee_work_detail.get('employee', {})
