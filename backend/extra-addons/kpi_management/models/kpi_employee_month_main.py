@@ -327,8 +327,8 @@ class KPIAssignEmployeeMonthMain(models.Model):
 
     def check_before_confirm(self):
         """
-        Check validations before confirming.
-        Returns validation result and required actions.
+        Kiểm tra điều kiện trước khi xác nhận.
+        Trả về kết quả success hoặc warning_code để FE hiển thị popup.
         """
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
@@ -337,68 +337,64 @@ class KPIAssignEmployeeMonthMain(models.Model):
             raise ValidationError('Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
 
         # Validation 1: Bảng giao đơn vị đang chờ phê duyệt
+        # Yêu cầu: Thông báo lỗi chặn luôn
         if self.kpi_assign_id and self.kpi_assign_id.state == 'wait':
             raise ValidationError(
                 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, '
                 'không thể xác nhận phân bổ chỉ tiêu cá nhân')
 
         # Validation 2: Bảng giao đơn vị bị Huỷ/Từ chối
+        # Yêu cầu: Popup hỏi xoá
         if self.kpi_assign_id and self.kpi_assign_id.state in ['cancel', 'refuse']:
             return {
                 'success': False,
                 'warning_code': 'CONFIRM_CANCELLED_DELETE',
-                'action_required': 'force_delete'
+                'message': 'Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?',
+                'action_required': 'delete'  # Gợi ý FE gọi hàm action_delete
             }
 
-        # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản
+        # Validation 3: Bảng giao đơn vị đã nâng cấp phiên bản (Inactive nhưng có bản Active mới hơn)
+        # Yêu cầu: Popup hỏi cập nhật
         if self.kpi_assign_id and self.kpi_assign_id.state == 'inactive':
+            # Tìm bản active mới nhất của đơn vị cùng kỳ
             newer_dept_kpi = self.env['kpi.assign.month.main'].search([
                 ('department_id', '=', self.department_id.id),
                 ('monthly_period_id', '=', self.monthly_period_id.id),
                 ('state', '=', 'active'),
                 ('id', '!=', self.kpi_assign_id.id),
                 ('create_date', '>', self.kpi_assign_id.create_date)
-            ], limit=1)
+            ], limit=1, order='create_date DESC')
 
             if newer_dept_kpi:
                 return {
                     'success': False,
                     'warning_code': 'CONFIRM_VERSION_UPGRADED',
-                    'action_required': 'upgrade_version',
+                    'message': 'Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới không?',
+                    'action_required': 'upgrade_version',  # Gợi ý FE gọi hàm update_lastest_kpi_assign
                     'newer_kpi_assign_id': newer_dept_kpi.id,
                     'newer_kpi_assign_data': {
                         'id': newer_dept_kpi.id,
                         'name': newer_dept_kpi.name or '',
                         'code': newer_dept_kpi.code or '',
                         'version': newer_dept_kpi.version or '',
-                        'state': newer_dept_kpi.state or '',
-                    },
-                    'current_kpi_assign_id': self.kpi_assign_id.id,
+                    }
                 }
 
-        # Pass tất cả validation
+        # Nếu không vướng validation nào -> Cho phép gọi action_confirm
         return {'success': True, 'can_confirm': True}
 
     def action_confirm(self):
         """
-        Confirm the record and make it active.
-        Automatically deactivates other active records for same period and department.
+        Xác nhận bản ghi sau khi đã pass qua check_before_confirm.
         """
-        if not self:
-            raise ValidationError('Không tồn tại bản ghi!')
-
-        if self.state != 'draft':
-            raise ValidationError(
-                'Chỉ có thể xác nhận bản ghi ở trạng thái đang soạn thảo!')
-
-        if self.kpi_assign_id.state == 'wait':
-            raise ValidationError('Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đang chờ phê duyệt, không thể xác nhận phân bổ chỉ tiêu cá nhân !')
-
-        if self.kpi_assign_id.state != 'active':
-            raise ValidationError('Bảng giao chỉ tiêu đơn vị chưa hiệu lực!')
+        # Gọi lại check một lần nữa để đảm bảo an toàn (backend validation)
+        check_result = self.check_before_confirm()
+        if not check_result.get('success'):
+            raise ValidationError(check_result.get('message', 'Không thỏa mãn điều kiện xác nhận!'))
 
         now = datetime.now()
 
+        # Logic xác nhận và vô hiệu hóa các bản cũ
         self.write({
             'state': 'active',
             'active_date': now,
