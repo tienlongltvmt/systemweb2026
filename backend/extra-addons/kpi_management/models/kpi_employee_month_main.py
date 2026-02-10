@@ -369,6 +369,7 @@ class KPIAssignEmployeeMonthMain(models.Model):
                 return {
                     'success': False,
                     'warning_code': 'CONFIRM_VERSION_UPGRADED',
+                    'action_required': 'upgrade_version',
                     'message': 'Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới không?',
                     'action_required': 'upgrade_version',  # Gợi ý FE gọi hàm update_lastest_kpi_assign
                     'newer_kpi_assign_id': newer_dept_kpi.id,
@@ -377,7 +378,9 @@ class KPIAssignEmployeeMonthMain(models.Model):
                         'name': newer_dept_kpi.name or '',
                         'code': newer_dept_kpi.code or '',
                         'version': newer_dept_kpi.version or '',
-                    }
+                        'state': newer_dept_kpi.state or '',
+                    },
+                    'current_kpi_assign_id': self.kpi_assign_id.id,
                 }
 
         # Nếu không vướng validation nào -> Cho phép gọi action_confirm
