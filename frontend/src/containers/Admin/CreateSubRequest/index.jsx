@@ -663,6 +663,27 @@ function CreateSubRequest(props) {
                     attribute_value_ids: arrAttrValue
                 });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
+                
+                // Gọi API lấy attributes khi có đủ thông tin
+                if (dataCloneWork?.type_id && dataCloneWork?.category_id) {
+                    if (dataCloneWork.partner_department_id) {
+                        // Nếu có partner_department_id, gọi getAttributeConfig
+                        getConfigInfoActionCreators.getAttributeConfig({
+                            login: userInfoAruze?.login,
+                            request_type: typeMenu,
+                            config_type: 'attribute',
+                            type_id: Number(dataCloneWork.type_id),
+                            department_id: Number(dataCloneWork.partner_department_id)
+                        });
+                    } else {
+                        // Nếu không có partner_department_id, gọi getListAttributes
+                        getListAttributes({ 
+                            category_id: Number(dataCloneWork.category_id), 
+                            type_id: Number(dataCloneWork.type_id) 
+                        });
+                    }
+                }
+                
                 workActionCreators.resetWork();
             }
         }
