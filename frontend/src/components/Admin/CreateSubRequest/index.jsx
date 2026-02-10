@@ -1269,7 +1269,6 @@ const CreateSubRequestComponent = (props) => {
                                                     marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
-                                                    padding: '4px 26px 7px 15px',
                                                 }}
                                                 styleLabel={{
                                                     fontSize: 14,
