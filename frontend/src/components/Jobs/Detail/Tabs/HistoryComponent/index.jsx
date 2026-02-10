@@ -8,6 +8,7 @@ import { CircularProgress, Typography } from '@material-ui/core';
 import { convertDateStringToLocal, getAvatarUrl } from '@constants/shared';
 import TableCellIcon from '@helpers/TableCellIcon';
 import { useParams } from 'react-router';
+import { downloadFileRequest } from '@services/apis/work';
 import useStyles from './styles';
 
 const HistoryComponent = (props) => {
@@ -163,6 +164,33 @@ const HistoryComponent = (props) => {
         setLimit(limit + 10);
     };
 
+    const handleDownloadFile = async (fileId) => {
+        if (!fileId) {
+            toastFail('Không tìm thấy ID file');
+            return;
+        }
+        try {
+            const data = await downloadFileRequest({
+                request_id: +id,
+                attachment_ids: [fileId],
+            });
+            const result = data?.data?.result;
+            if (result?.RESULT === 'SUCCESS' && result?.list_file && result?.list_file.length > 0) {
+                result?.list_file.forEach((item) => {
+                    const a = window.document.createElement('a');
+                    a.href = 'data:application/octet-stream;base64,' + item?.b64_file;
+                    a.download = `${item?.file_name}`;
+                    a.click();
+                });
+            } else {
+                toastFail(result?.MESSAGE || 'Tải file thất bại');
+            }
+        } catch (error) {
+            console.error('[DownloadFile] error', error);
+            toastFail('Tải file thất bại');
+        }
+    };
+
     const renderProgressHistory = (item) => {
         const progress = item?.request_progress || 0;
         const oldProgress = item?.old_request_progress || 0;
@@ -193,7 +221,12 @@ const HistoryComponent = (props) => {
                                 {showFiles.map((file, idx) => (
                                     <div key={idx} className={classes.progressHistoryFileItem}>
                                         <div />
-                                        <p>{file.name}</p>
+                                        <p 
+                                            style={{ cursor: file.id ? 'pointer' : 'default' }}
+                                            onClick={() => file.id && handleDownloadFile(file.id)}
+                                        >
+                                            {file.name}
+                                        </p>
                                     </div>
                                 ))}
                                 {hasMoreFiles && !expandedFiles[item.id] && (
@@ -236,14 +269,29 @@ const HistoryComponent = (props) => {
                     <img src={item?.user?.avatar} alt="" />
                     <div className={`historyContainerInfoName-1 ${classes.historyContainerInfoName}`}>
                         <p className={`historyContainerInfoNameTitle-1 ${classes.historyContainerInfoNameTitle}`}>{item?.user?.name}</p>
-                        <p className={`historyContainerInfoNameNote-1 ${classes.historyContainerInfoNameNote}`}>{item?.note}</p>
+                        <p className={`historyContainerInfoNameNote-1 ${classes.historyContainerInfoNameNote}`}>
+                            {item?.note}
+                        </p>
+                        {
+                            item?.new_progress !== 0 && (
+                                <p className={`historyContainerInfoProgress-1 ${classes.historyContainerInfoNameNote}`}>
+                                    Cập nhật tiến độ từ <span style={{fontWeight: 600}}>{item?.old_progress}%</span> - <span style={{fontWeight: 600}}>{item?.new_progress}%</span>
+                                </p>
+                            )
+                        }
+
                         {
                             files.length > 0 && (
                                 <div className={`historyContainerFiles-1 ${classes.progressHistoryFiles}`}>
                                     {showFiles.map((file) => (
                                         <div key={file.id} className={`historyContainerFileItem-1 ${classes.progressHistoryFileItem}`}>
                                             <div />
-                                            <p>{file?.name}</p>
+                                            <p 
+                                                style={{ cursor: file.id ? 'pointer' : 'default' }}
+                                                onClick={() => file.id && handleDownloadFile(file.id)}
+                                            >
+                                                {file?.name}
+                                            </p>
                                         </div>
                                     ))}
                                     {hasMoreFiles && !expandedFiles[item.id] && (
@@ -280,7 +328,7 @@ const HistoryComponent = (props) => {
                         <div className={classes.historyContainerMore}>
                             <CircularProgress /></div>
                         :
-                        <p className={classes.historyContainerMore} onClick={handleViewMore}>xem thêm</p>
+                        <p className={classes.historyContainerMore} onClick={handleViewMore}>Xem thêm</p>
             }
             {/* <CustomizedTable
                 columns={columns}
