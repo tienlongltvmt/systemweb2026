@@ -455,14 +455,14 @@ class KPIAssignTargetMonthMain(models.Model):
             professional_work_standard = assign_employee_item.job_standard
 
         # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
-        current_period_requests = self.get_current_period_requests()
+        # current_period_requests = self.get_current_period_requests()
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
 
         for request in employee_requests:
 
-            if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
-                continue
+            # if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
+            #     continue
 
             # Tính toán định mức (chỉ cho công việc không phải cha và thuộc kỳ hiện tại)
             if request.child_ids: # không tính định mức công việc cha
@@ -474,7 +474,7 @@ class KPIAssignTargetMonthMain(models.Model):
 
         required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
         if required_standard != 0:
-            standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
+            standard_percent = round((total_job_standard / required_standard) * 100, 2) # Tỷ lệ % giao định mức
         else:
             standard_percent = 0
 
