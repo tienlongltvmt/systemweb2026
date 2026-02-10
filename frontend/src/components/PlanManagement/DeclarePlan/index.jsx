@@ -15,6 +15,9 @@
  * - movedRequestIds: Set<id> - IDs đã kéo sang Mainleft
  */
 
+/** Số bản ghi mỗi trang danh sách công việc (ListWork) - dùng cho API getWorkList và pagination */
+const WORK_LIST_PAGE_SIZE = 20;
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
@@ -624,6 +627,9 @@ export default function DeclarePlan() {
      */
     const [hasManualDragAction, setHasManualDragAction] = useState(false);
 
+    /** Tăng key này khi cần ListWork reset pagination về page 1 ngay (ví dụ sau khi Lưu) */
+    const [resetListWorkPageKey, setResetListWorkPageKey] = useState(0);
+
     /**
      * Sync movedRequestIds với items từ detailData hoặc objectives_data
      * Khi có plan detail, các items đã được gán vào plan phải ẩn khỏi ListWork
@@ -749,7 +755,7 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         } else if (queryParamsData.departmentId && queryParamsData.monthlyPeriodId) {
             // Case: Không có id nhưng có query params → Call API check_create
-            getWorkList('', 1, 20);
+            getWorkList('', 1, WORK_LIST_PAGE_SIZE);
             
             (async () => {
                 try {
@@ -800,7 +806,7 @@ export default function DeclarePlan() {
             handleGetDataTreeList();
         }
         if (detailData?.department_id?.id) {
-            getWorkList('', 1, 20);
+            getWorkList('', 1, WORK_LIST_PAGE_SIZE);
         }
         if (componentTypeNew === COMPONENT_TYPE.EDIT) {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
@@ -1385,10 +1391,10 @@ export default function DeclarePlan() {
         };
     }, [isReadOnly]);
 
-    const getWorkList = (keyword, page = 1, limit = 20) => {
+    const getWorkList = (keyword, page = 1, limit = WORK_LIST_PAGE_SIZE) => {
         const deptId = detailData?.department_id?.id || Number(queryParamsData.departmentId) || 2525;
         const periodId = detailData?.monthly_period_id?.id || Number(queryParamsData.monthlyPeriodId) || 41;
-        
+
         const params = {
             login: userInfo.login,
             params: {
@@ -1397,8 +1403,8 @@ export default function DeclarePlan() {
                     monthly_period_id: periodId,
                     keyword,
                 },
-                page, // Truyền page để backend tính offset
-                limit, // Limit 20 bản ghi mỗi lần gọi API
+                page,
+                limit,
             },
         };
         dispatch(getWorkListAction({ params }));
@@ -3255,6 +3261,9 @@ export default function DeclarePlan() {
         if (id) {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         }
+        // Gọi lại API lấy danh sách công việc với page 1 sau khi lưu
+        setResetListWorkPageKey((k) => k + 1); // Báo ListWork set currentPage = 1 ngay để UI active đúng
+        getWorkList('', 1, WORK_LIST_PAGE_SIZE);
         // Không có thay đổi → sang màn Chi tiết; có thay đổi → giữ mode chỉnh sửa
         if (!hadDataChanges) {
             setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
@@ -4098,6 +4107,8 @@ export default function DeclarePlan() {
                                     >
                                         <ListWork
                                             getWorkList={getWorkList}
+                                            workListPageSize={WORK_LIST_PAGE_SIZE}
+                                            resetPageToOneKey={resetListWorkPageKey}
                                             componentType={componentTypeNew}
                                             id={id}
                                             isReadOnly={isReadOnly}
