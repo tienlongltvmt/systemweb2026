@@ -10,7 +10,7 @@ const PaginationComponent = (props) => {
     const { isShowPaginate,
         addWorkOptions, handleChangePage, showActionsPaginate,
         handleChangePagination,pagination,showExportActions,showOverDue,
-        hiddenDivider,childrenExport,
+        hiddenDivider,childrenExport, shortTextPagination
     } = props;
     const [paginationPage,setPagination] = useState(false);
     
@@ -46,12 +46,19 @@ const PaginationComponent = (props) => {
                 borderStyle:'solid',}}
         >
             {
-                isShowPaginate &&
-                <Grid item xs={12} md={3}>
-                    <p className={classes.txtCurrentPage}>
-                        Hiển thị {paginationPage?.from}-{paginationPage?.to} trong {paginationPage?.total} bản ghi
-                    </p>
-                </Grid>
+                isShowPaginate && (
+                  shortTextPagination ? 
+                  <Grid item xs={12} md={3}>
+                      <p className={classes.txtCurrentPage}>
+                          {paginationPage?.from}-{paginationPage?.to} / {paginationPage?.total} bản ghi
+                      </p>
+                  </Grid> :
+                  <Grid item xs={12} md={3}>
+                      <p className={classes.txtCurrentPage}>
+                          Hiển thị {paginationPage?.from}-{paginationPage?.to} trong {paginationPage?.total} bản ghi
+                      </p>
+                  </Grid>
+                )
             }
             {
                 isShowPaginate &&
