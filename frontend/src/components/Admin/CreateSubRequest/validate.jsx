@@ -74,7 +74,27 @@ const validate = Yup.object().shape({
     }),
 
     sla_normal: Yup.mixed().nullable(),
-    performance_standard: Yup.mixed().nullable(),
+    performance_standard: Yup.number()
+        .nullable()
+        .transform((value, originalValue) => {
+            if (originalValue === '' || originalValue === null || originalValue === undefined) {
+                return null;
+            }
+            return Number(originalValue);
+        })
+        .test(
+            'is-greater-than-zero',
+            'Định mức hiệu suất phải là số dương lớn hơn 0',
+            function (value) {
+                if (value === null || value === undefined) {
+                    return this.createError({ message: 'Nhập định mức hiệu suất tiêu chuẩn' });
+                }
+                if (value <= 0) {
+                    return this.createError({ message: 'Định mức hiệu suất phải là số dương lớn hơn 0' });
+                }
+                return true;
+            }
+        ),
     
     number_of_artifacts: Yup.string().test(
         'conditional-validation',
