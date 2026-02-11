@@ -15,6 +15,7 @@ const CustomizePagination = (props) => {
         page = 1,
         isShowLimit = true,
         viewLimit = false,
+        pageSelectMenuPlacement, // 'top' | 'bottom' | 'auto' - dropdown trang mở lên trên hay xuống dưới
         dataListLimit = [{
             label: '20',
             value: 20,
@@ -136,6 +137,7 @@ const CustomizePagination = (props) => {
                                             handleChangePage(newValue.value);
                                         }}
                                         options={pageOptions}
+                                        menuPlacement={pageSelectMenuPlacement}
                                         selectStyles={{
                                             menu: (provided) => ({
                                                 ...provided,
