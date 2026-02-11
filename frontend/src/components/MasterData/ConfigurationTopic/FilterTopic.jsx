@@ -149,7 +149,7 @@ const FilterTopic = (props) => {
                             }}
                         />
                     </Box>
-                    
+
                     <Box width={250}>
                         <NewTopicTreeSelect
                             require={false}
