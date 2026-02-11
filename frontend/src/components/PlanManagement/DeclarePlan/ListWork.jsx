@@ -1262,6 +1262,7 @@ export default function ListWork(props) {
                         setPage={(newPage) => handleChangePagination('page', newPage)}
                         total={workListPagination.total}
                         isShowLimit={false} // Ẩn chọn số bản ghi/trang, backend đang fix 20
+                        pageSelectMenuPlacement="top" // Dropdown trang mở lên trên để không bị che
                     />
                 )}
             </Box>

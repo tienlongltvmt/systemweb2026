@@ -127,13 +127,19 @@ const ConfigurationTopic = props => {
         result = [service.id];
       }
       
+      // Xử lý type_id: nếu contentSearch là object (chọn từ dropdown), lấy id; nếu là string thì dùng làm keyword
+      const typeId = contentSearch && (contentSearch.id || contentSearch.value) ? (contentSearch.id || contentSearch.value) : null;
+      const keywordValue = typeId ? '' : (typeof contentSearch === 'string' ? contentSearch : '');
+      const requestTypeIds = typeId ? [Number(typeId)] : [];
+      
       const filterClassify = classify?.length > 0 ? formatValueClassify(classify) : {}
       const param= {
                 type_menu: 'cms',
                 filter_condition: {...filterClassify},
                 service_ids: result ? result : [],
+                request_type_ids: requestTypeIds,
                 active: active?.value === 'true' ? true : active?.value === 'false' ? false : active?.value,
-                keyword: contentSearch,
+                keyword: keywordValue,
                 limit: limit,
                 page: 1,
                 login: userInfo?.login,
@@ -142,7 +148,7 @@ const ConfigurationTopic = props => {
                 value: {
                   service_ids: service || '',
                   active: active,
-                  keyword:contentSearch,
+                  keyword: keywordValue,
                 },
         }
         setFilterWork(param)
@@ -177,13 +183,20 @@ const ConfigurationTopic = props => {
         const svc = overrides.service ?? service;
         const act = overrides.active ?? active;
         const cls = overrides.classify ?? classify;
-        const keywordCurrent = overrides.keyword ?? contentSearch;
+        const typeIdValue = overrides.type_id ?? contentSearch;
+        
+        // Xử lý type_id: nếu là object (chọn từ dropdown), lấy id; nếu là string thì dùng làm keyword
+        const typeId = typeIdValue && (typeIdValue.id || typeIdValue.value) ? (typeIdValue.id || typeIdValue.value) : null;
+        const keywordCurrent = typeId ? '' : (typeof contentSearch === 'string' ? contentSearch : '');
 
         if(Array.isArray(svc) && svc.length > 0) {
           result = svc?.map(item => item.id);
         } else if(svc && svc.id) {
           result = [svc.id];
         }
+        
+        // Xử lý request_type_ids: nếu có typeId thì thêm vào array và convert sang number
+        const requestTypeIds = typeId ? [Number(typeId)] : [];
         
         const pickedClassify = Array.isArray(cls) ? cls : [];
         const filterClassify = pickedClassify?.length > 0 ? formatValueClassify(pickedClassify) : {}
@@ -192,6 +205,7 @@ const ConfigurationTopic = props => {
                   type_menu: 'cms',
                   filter_condition: {...filterClassify},
                   service_ids: result ? result : [],
+                  request_type_ids: requestTypeIds,
                   active: act?.value === 'true' ? true : act?.value === 'false' ? false : act?.value,
                   keyword: keywordCurrent,
                   limit: limit,
