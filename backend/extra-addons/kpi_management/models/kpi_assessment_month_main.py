@@ -613,24 +613,36 @@ class KPIAssessmentMonthMain(models.Model):
         if not current_round:
             raise ValidationError(
                 'Không còn lần đánh giá nào cần được thực hiện!')
-        else:
-            current_round.write({
-                'status': 'assessed',
-                'user_id': self.env.user.id,
-                'assessment_datetime': datetime.now(),
+
+        # Check cấu hình đánh giá có đúng kỳ kế hoạch không
+        if current_round.assessment_round_id.monthly_period_id != self.monthly_period_id:
+            raise ValidationError(
+                'Cấu hình đánh giá không đúng kỳ kế hoạch!')
+        # Check cấu hình đánh giá có đúng đơn vị không
+        if current_round.assessment_round_id.department_id != self.department_id:
+            raise ValidationError(
+                'Cấu hình đánh giá không đúng đơn vị!')
+        # Check cấu hình đánh giá có đúng kỳ năm không
+        if current_round.assessment_round_id.yearly_period_id != self.yearly_period_id:
+            raise ValidationError(
+                'Cấu hình đánh giá không đúng kỳ năm!')
+        current_round.write({
+            'status': 'assessed',
+            'user_id': self.env.user.id,
+            'assessment_datetime': datetime.now(),
+        })
+        next_round = self.env['kpi.assessment.month.round'].search(
+            [('status', '=', 'pending'),
+                ('sequence', '>', current_round.sequence),
+                ('kpi_assessment_id', '=', self.id)],
+            order="sequence ASC", limit=1)
+        if not next_round:
+            self.write({
+                'state': 'approve',
+                'approve_datetime': datetime.now(),
             })
-            next_round = self.env['kpi.assessment.month.round'].search(
-                [('status', '=', 'pending'),
-                 ('sequence', '>', current_round.sequence),
-                 ('kpi_assessment_id', '=', self.id)],
-                order="sequence ASC", limit=1)
-            if not next_round:
-                self.write({
-                    'state': 'approve',
-                    'approve_datetime': datetime.now(),
-                })
-            else:
-                next_round.write({'status': 'to_assessment'})
+        else:
+            next_round.write({'status': 'to_assessment'})
         return self.id
 
     def get_employee_assessment(self, employee_id, report_period_id):
