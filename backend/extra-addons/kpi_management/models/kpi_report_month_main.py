@@ -1030,10 +1030,14 @@ class KPIReportMonthMain(models.Model):
 
         # KPI Chuyên môn (professional)
         professional_kpis = kpi_data.get('professional', [])
+        professional_sum = 0
         for kpi in professional_kpis:
             assign_ratio = kpi.get('assign_ratio', 0) or 0
             completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (assign_ratio * completion_rate / 100) * kpi_professional_percent / 100
+            professional_sum += (assign_ratio * completion_rate)
+
+        if professional_sum > 0:
+            total_kpi += (professional_sum / 100) * kpi_professional_percent / 100
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
@@ -1044,10 +1048,14 @@ class KPIReportMonthMain(models.Model):
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
+        management_sum = 0
         for kpi in management_kpis:
             ratio = kpi.get('ratio', 0) or 0
             completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (ratio * completion_rate / 100) * kpi_management_percent / 100
+            management_sum += (ratio * completion_rate)
+
+        if management_sum > 0:
+            total_kpi += (management_sum / 100) * kpi_management_percent / 100
 
         return round(total_kpi, 2)
 
