@@ -3581,8 +3581,6 @@ class RequestRequest(models.Model):
         Modified: Now includes Attribute Values matching.
         """
         request_type = self.env['request.type'].browse(type_id)
-        if request_type.undefined:
-            return False
 
         # Chuẩn hóa input attribute_ids thành set để so sánh
         if not isinstance(attribute_ids, list):
@@ -3599,6 +3597,8 @@ class RequestRequest(models.Model):
 
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
         for kind_line in request_type.kind_line_ids:
+            if kind_line.active is False:
+                continue
             # 1. Kiểm tra Category (Loại công việc)
             workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
             if category_id:
@@ -3625,7 +3625,7 @@ class RequestRequest(models.Model):
             #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
             # Sử dụng attribute_value_ids trực tiếp
             config_attr_val_set = set(kind_line.attribute_value_ids.ids)
-            if all([v in config_attr_val_set for v in input_attr_val_set]):
+            if input_attr_val_set.issubset(config_attr_val_set):
                 # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
                 return True
 
