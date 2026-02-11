@@ -175,13 +175,7 @@ export default function Mainleft(props) {
      * Nếu tìm thấy match ở monthItem, giữ lại toàn bộ cấu trúc (category, monthItem, và tất cả requests)
      */
     const filteredTreeData = React.useMemo(() => {
-        console.log('=== DATA HIỂN THỊ ==>');
-        console.log('1. treeData (từ Redux/Props):', treeData);
-        console.log('2. draftRequests:', draftRequests);
-        console.log('3. mergedTreeData (sau khi merge draft):', mergedTreeData);
-        
         if (!searchText || !searchText.trim()) {
-            console.log('4. filteredTreeData (không search):', mergedTreeData);
             return mergedTreeData;
         }
 
@@ -210,7 +204,7 @@ export default function Mainleft(props) {
         };
 
         // Filter tree data - tìm trong name của category, monthItem và các request
-        const filtered = mergedTreeData
+        return mergedTreeData
             .map(category => {
                 const categoryNameMatch = (category?.name || '')
                     .toLowerCase()
@@ -248,9 +242,6 @@ export default function Mainleft(props) {
                 return null;
             })
             .filter(category => category !== null);
-        
-        console.log('4. filteredTreeData (có search):', filtered);
-        return filtered;
     }, [mergedTreeData, searchText]);
 
     // Đo width bảng trái để giới hạn text và hiển thị ellipsis khi quá width
