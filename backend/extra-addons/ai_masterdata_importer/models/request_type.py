@@ -741,10 +741,16 @@ class RequestType(models.Model):
         }
 
     def show_all(self, filter_condition, keyword, service_keyword, from_active, to_active, service_ids, key_topic,
-                 active, from_master_data=False, page=1, limit=20, sort='name'):
+                 active, from_master_data=False, page=1, limit=20, sort='name', request_type_ids=None):
 
         try:
-            domain = self.prepare_domain_request_type([], filter_condition, keyword, service_keyword, from_active,
+            pre_domain = []
+            if request_type_ids:
+                if type(request_type_ids) == list:
+                    pre_domain = [('id', 'in', request_type_ids)]
+                if type(request_type_ids) == int:
+                    pre_domain = [('id', '=', request_type_ids)]
+            domain = self.prepare_domain_request_type(pre_domain, filter_condition, keyword, service_keyword, from_active,
                                                       to_active, service_ids, key_topic, active, from_master_data)
 
             offset = limit * (page - 1)
