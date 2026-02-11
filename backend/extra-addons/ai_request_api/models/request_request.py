@@ -3609,8 +3609,8 @@ class RequestRequest(models.Model):
                     continue
 
             # 2. Kiểm tra Department (Phòng ban)
-            workflow_dept_id = kind_line.department_id.id or False
-            if workflow_dept_id and workflow_dept_id != input_dept_id:
+            workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
+            if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
                 continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
@@ -3630,6 +3630,15 @@ class RequestRequest(models.Model):
                 return True
 
         return False
+
+    def _get_department_root_list(self, department_id):
+        if not department_id:
+            return self.env['hr.department']
+        result = department_id
+        while department_id.parent_id:
+            result |= department_id.parent_id
+            department_id = department_id.parent_id
+        return result
 
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):
