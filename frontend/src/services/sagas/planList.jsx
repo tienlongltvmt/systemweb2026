@@ -345,7 +345,12 @@ function* actionGetWorkListSaga(action) {
 
         if (status === 200) {
             if (data && data.result.RESULT === 'SUCCESS') {
-                yield put(getWorkListActionSuccess(data.result));
+                // Merge request params (page, limit) vào success để reducer cập nhật đúng workListPagination.page
+                const requestParams = action.payload.params?.params || {};
+                yield put(getWorkListActionSuccess({
+                    ...data.result,
+                    params: { params: requestParams },
+                }));
             } else {
                 yield put(fetchError(data.result));
                 yield put(getWorkListActionFailed(data.result));

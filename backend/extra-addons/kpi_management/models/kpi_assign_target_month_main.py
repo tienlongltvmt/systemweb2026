@@ -448,33 +448,43 @@ class KPIAssignTargetMonthMain(models.Model):
         assign_employee_item = self.env[
             'kpi.assign.employee.month.item'].search(
             [('employee_id', '=', employee_id), ('kpi_id', '=', False),
-             ('kpi_employee_id', '=', self.kpi_employee_id.id)], limit=1)
+             ('kpi_employee_id', '=', self.kpi_employee_id.id)])
 
         professional_work_standard = 0  # Chỉ tiêu định mức công việc chuyên môn => lấy từ bảng phân bổ chỉ tiêu cá nhân
         if assign_employee_item:
-            professional_work_standard = assign_employee_item.job_standard
+            # Cộng tất cả chỉ tiêu định mức (Ví dụ: Chuyên môn 80% + Cá nhân 20% = 100%)
+            professional_work_standard = sum(assign_employee_item.mapped('job_standard'))
 
         # Định mức chỉ tính toán cho công việc được gán với kỳ hiện tại
         current_period_requests = self.get_current_period_requests()
         total_job_standard = 0  # Tổng định mức công việc (Tổng định mức giao)
         total_actual_standard = 0  # Tổng định mức thực tế
+        total_job_standard_all = 0  #Tổng định mức giao TẤT CẢ CV trong GVCT
 
         for request in employee_requests:
+            # Tính toán định mức cho TẤT CẢ công việc trong GVCT trước
+            if not request.child_ids:  # không tính định mức công việc cha
+                request_performance_standard = request.get_performance_standard()
+                job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
+                total_job_standard_all += job_standard  # Cộng vào tổng định mức giao tất cả CV
 
+            #chỉ tính công việc thuộc kỳ hiện tại
             if request.id not in current_period_requests and request.monthly_period_id != self.monthly_period_id:
                 continue
 
             # Tính toán định mức (chỉ cho công việc không phải cha và thuộc kỳ hiện tại)
-            if request.child_ids: # không tính định mức công việc cha
+            if request.child_ids:  # không tính định mức công việc cha
                 continue
             request_performance_standard = request.get_performance_standard()
             job_standard = round((request_performance_standard * request.number_of_artifacts) / employee_factor, 2)
             total_job_standard += job_standard
             total_actual_standard += (job_standard * request.get_display_request_progress() / 100)
 
-        required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100), 2)  # Tổng định mức yêu cầu
+        required_standard = round((emp_workhours_standard / 60) * (professional_work_standard / 100),
+                                  2)  # Tổng định mức yêu cầu
         if required_standard != 0:
-            standard_percent = round(total_job_standard / required_standard, 2)  # Tỷ lệ % giao định mức
+            standard_percent = round((total_job_standard_all / required_standard) * 100,
+                                     2)  # Tỷ lệ % giao định mức (dùng tổng tất cả CV)
         else:
             standard_percent = 0
 
@@ -491,7 +501,7 @@ class KPIAssignTargetMonthMain(models.Model):
                 },
                 'total_request': total_request,
                 'professional_work_standard': professional_work_standard,
-                'total_job_standard': total_job_standard,
+                'total_job_standard': total_job_standard_all,  # Trả về tổng định mức giao TẤT CẢ CV
                 'total_actual_standard': total_actual_standard,
                 'required_standard': required_standard,
                 'standard_percent': standard_percent,
@@ -504,13 +514,18 @@ class KPIAssignTargetMonthMain(models.Model):
         total_standard_percent = 0
         for member in self.department_id.member_ids:
             employee_work_detail = self.get_employee_work_detail(member.id)
-            total_job_standard += employee_work_detail['employee']['total_job_standard']
-            total_standard_percent += employee_work_detail['employee']['standard_percent']
-        if len(self.department_id.member_ids) != 0:
-            standard_percent = round(total_standard_percent / len(self.department_id.member_ids), 2)
+            employee_data = employee_work_detail.get('employee', {})
+            total_job_standard += employee_data.get('total_job_standard', 0)
+            # Cộng dồn định mức yêu cầu của tất cả NV
+            total_standard_percent += employee_data.get('required_standard', 0)
+
+        if total_standard_percent != 0:
+            # Tỷ lệ % giao định mức = Tổng định mức giao / Tổng định mức yêu cầu
+            standard_percent = round((total_job_standard / total_standard_percent) * 100, 2)
+
         return {
-            'total_job_standard': total_job_standard, # Tổng định mức công việc (Tổng định mức giao)
-            'standard_percent': standard_percent, # Tỷ lệ % giao định mức
+            'total_job_standard': round(total_job_standard, 2), # Tổng định mức giao toàn bộ đơn vị
+            'standard_percent': standard_percent,              # Tỷ lệ % giao định mức toàn đơn vị
         }
 
 

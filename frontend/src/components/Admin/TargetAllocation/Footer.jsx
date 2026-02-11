@@ -734,28 +734,7 @@ export default function Footer({
                 }
             }
 
-            // Call API create với callback để sau khi tạo thành công, gọi API confirm
-            const createCallback = (recordId) => {
-                if (recordId) {
-                    // Lưu id để nếu confirm lỗi, lần bấm "Xác nhận" sau chỉ gọi confirm (không gọi lại create)
-                    setPendingConfirmId(recordId);
-
-                    const confirmParams = {
-                        login: userInfo?.login,
-                        id: Number(recordId),
-                    };
-
-                    const confirmCallback = () => {
-                        setPendingConfirmId(null);
-                        if (history) {
-                            history.push(PATH_ROUTE.employeeAssignConfig);
-                        }
-                    };
-
-                    dispatch(confirmEmployeeAssignAction(confirmParams, confirmCallback));
-                }
-            };
-
+            // Dòng confirm mới: tạo + xác nhận trong một call bằng submit: true (không gọi API confirm riêng)
             const createData = {
                 code,
                 name,
@@ -772,17 +751,25 @@ export default function Footer({
                 createData.old_version_id = Number(upgradeData.current_version_data.id);
             }
 
+            const createCallback = () => {
+                // Sau khi tạo + xác nhận thành công, quay về danh sách
+                if (history) {
+                    history.push(PATH_ROUTE.employeeAssignConfig);
+                }
+            };
+
             dispatch(createEmployeeAssignAction({
                 login: userInfo?.login,
                 params: {
                     ...(isUpgrade ? { upgrade: true } : {}),
+                    submit: true, // Yêu cầu backend vừa lưu nháp vừa xác nhận
                     data: createData,
                 },
             }, history, createCallback, true)); // skipDraftToast = true vì đang ở flow xác nhận
             return;
         }
 
-        // Nếu ở edit mode (có id và isEditMode), update trước rồi confirm
+        // Nếu ở edit mode (có id và isEditMode), update với submit: true (vừa lưu vừa xác nhận, không gọi API confirm riêng)
         if (id && isEditMode) {
             const formData = tableRef.current.collectFormData();
             const rawItems = formData.items || [];
@@ -805,26 +792,17 @@ export default function Footer({
             const mergedItems = [...items, ...employee_roles];
 
             const updateCallback = () => {
-                // Sau khi update thành công, gọi API confirm
-                const confirmParams = {
-                    login: userInfo?.login,
-                    id: Number(id),
-                };
-
-                const confirmCallback = () => {
-                    // Sau khi xác nhận thành công, redirect về danh sách
-                    if (history) {
-                        history.push(PATH_ROUTE.employeeAssignConfig);
-                    }
-                };
-
-                dispatch(confirmEmployeeAssignAction(confirmParams, confirmCallback));
+                // Sau khi update + submit thành công, redirect về danh sách
+                if (history) {
+                    history.push(PATH_ROUTE.employeeAssignConfig);
+                }
             };
 
             dispatch(updateEmployeeAssignAction({
                 login: userInfo?.login,
                 id: Number(id),
                 params: {
+                    submit: true, // backend sẽ hiểu là update + xác nhận luôn
                     data: {
                         items: mergedItems,
                     },
