@@ -2,7 +2,7 @@ import { icons } from '@assets/index';
 import ButtonIconText from '@commons/Button/ButtomIconText';
 import ButtonContainer from '@commons/Button/ButtonContainer';
 import { getUserInfoAruze } from '@commons/storage';
-import { toastFail } from '@commons/utils';
+import { toastFail, toastSuccess } from '@commons/utils';
 import { PATH_ROUTE } from '@constants/pathRoute';
 import { LoadingHelper } from '@helpers/index';
 import { Box, Typography } from '@material-ui/core';
@@ -15,7 +15,7 @@ import {
   updateEmployeeAssignAction,
   getEmployeeAssignDetailAction
 } from '@services/actions/employeeAssignConfig';
-import { checkBeforeConfirm, updateLatestEmployeeReportApi } from '@services/apis/employeeAssignConfigApi';
+import { checkBeforeConfirm, executeConfirmAction } from '@services/apis/employeeAssignConfigApi';
 import { checkCreateRequestAssign, createRequestAssign } from '@services/actions/requestAssign';
 import PopupConfirm1 from '@components/Admin/Review/RequestAssignList/PopupConfirm1';
 import PopupConfirm2 from '@components/Admin/Review/RequestAssignList/PopupConfirm2';
@@ -476,36 +476,31 @@ export default function Footer({
 
     const handleUpgradeVersion = async () => {
         setOpenUpgradeVersionModal(false);
-        
+
         if (!newerKpiAssignId) {
             toastFail('Không tìm thấy thông tin bảng giao chỉ tiêu đơn vị mới');
             return;
         }
 
         try {
-            // Gọi API updateLatestEmployeeReportApi
-            const updateParams = {
-                login: userInfo.login,
+            const res = await executeConfirmAction({
+                action: 'upgrade_version',
+                login: userInfo?.login,
                 id: Number(id),
-                params: {
-                    lastest_kpi_assign_id: newerKpiAssignId
-                }
-            };
-            const updateRes = await updateLatestEmployeeReportApi(updateParams);
-
-            if (updateRes?.data?.result?.RESULT !== 'SUCCESS') {
-                toastFail(updateRes?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
+                lastest_kpi_assign_id: newerKpiAssignId,
+            });
+            if (res?.data?.result?.RESULT !== 'SUCCESS') {
+                toastFail(res?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
                 return;
             }
-
-            // Sau khi update thành công, tiếp tục xử lý proceedWithConfirm
-            proceedWithConfirm();
+            // Case 3: không gọi action_confirm, chỉ về màn list sau khi cập nhật phiên bản
+            if (history) history.push(PATH_ROUTE.employeeAssignConfig);
         } catch (error) {
-            toastFail('Đã có lỗi xảy ra khi cập nhật dữ liệu');
+            toastFail(error?.message || 'Đã có lỗi xảy ra khi cập nhật dữ liệu');
         }
     };
 
-    const handleDeleteVersion = () => {
+    const handleDeleteVersion = async () => {
         if (!id) return;
 
         const monthlyPeriodDesc = employeeAssignDetail?.monthly_period_id?.description || '';
@@ -514,30 +509,35 @@ export default function Footer({
         const departmentName = employeeAssignDetail?.department_id?.name || '';
         const version = employeeAssignDetail?.version || '';
         const customMessage = `Xoá bảng phân bổ chỉ tiêu ${monthlyPeriodDesc}/${yearlyPeriodDesc} của đơn vị [${departmentCode}] – ${departmentName}, phiên bản ${version} thành công.`;
-        const params = {
-            login: userInfo?.login,
-            params: {
+
+        try {
+            const res = await executeConfirmAction({
+                action: 'force_delete',
+                login: userInfo?.login,
                 record_id: Number(id),
-            },
-        };
-
-        const callback = () => {
-            setOpenDeleteVersionModal(false);
-            if (history) {
-                history.push(PATH_ROUTE.employeeAssignConfig);
+            });
+            if (res?.data?.result?.RESULT === 'SUCCESS') {
+                toastSuccess(customMessage);
+                setOpenDeleteVersionModal(false);
+                // Case 2: không gọi action_confirm, chỉ về màn list sau khi xóa
+                if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+            } else {
+                toastFail(res?.data?.result?.MESSAGE || 'Xoá bảng phân bổ chỉ tiêu cá nhân thất bại');
             }
-        };
-
-        dispatch(deleteEmployeeAssignAction(params, callback, customMessage));
-    }
+        } catch (error) {
+            toastFail(error?.message || 'Có lỗi xảy ra khi xóa bảng phân bổ chỉ tiêu cá nhân');
+        }
+    };
 
     const handleCloseUpgradeVersion = () => {
         setOpenUpgradeVersionModal(false);
-    }
+        if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+    };
 
     const handleCloseDeleteVersion = () => {
         setOpenDeleteVersionModal(false);
-    }
+        if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+    };
 
     const handleConfirm = () => {
         // Validate trước khi xác nhận
@@ -555,20 +555,38 @@ export default function Footer({
                 login: userInfo?.login,
                 id: Number(id)
             }).then((response) => {
-                const data = response?.data?.result?.DATA;
-                // Kiểm tra nếu action_required là upgrade_version
-                if (data?.action_required === "upgrade_version") {
-                    const newerKpiAssignIdValue = data?.newer_kpi_assign_id;
-                    setNewerKpiAssignId(newerKpiAssignIdValue);
-                    setOpenUpgradeVersionModal(true);
+                // API trả: { result: { RESULT, DATA: { ... } } } hoặc (nếu đã unwrap) response.data = { RESULT, DATA }
+                const raw = response?.data;
+                const result = raw?.result ?? raw;
+                const data = result?.DATA;
+
+                // Ưu tiên xử lý theo DATA: khi có success: false hoặc warning_code/action_required thì coi là validation, không phải thành công
+                const hasValidation = data && (data.success === false || data.warning_code || data.action_required);
+
+                if (hasValidation) {
+                    // Validation 2: bảng giao đã huỷ/từ chối → hỏi xoá bảng phân bổ
+                    if (data.warning_code === 'CONFIRM_CANCELLED_DELETE') {
+                        setOpenDeleteVersionModal(true);
+                        return;
+                    }
+                    // Validation 3: bảng giao đã nâng cấp phiên bản → hỏi cập nhật sang phiên bản mới
+                    if (data.warning_code === 'CONFIRM_VERSION_UPGRADED' || data.action_required === 'upgrade_version') {
+                        setNewerKpiAssignId(data.newer_kpi_assign_id);
+                        setOpenUpgradeVersionModal(true);
+                        return;
+                    }
+                    // Validation 1: bảng giao đang chờ phê duyệt (hoặc lỗi khác) → hiển thị message, không gọi action_confirm, về list
+                    const message = data.message || result?.MESSAGE || 'Không thể xác nhận phân bổ chỉ tiêu cá nhân';
+                    toastFail(message);
+                    if (history) history.push(PATH_ROUTE.employeeAssignConfig);
                     return;
-                } else if (data?.warning_code === "CONFIRM_CANCELLED_DELETE") {
-                    setOpenDeleteVersionModal(true);
-                    return
                 }
-                
-                // Sau khi check thành công, tiếp tục logic confirm
-                proceedWithConfirm();
+
+                if (result?.RESULT === 'SUCCESS') {
+                    proceedWithConfirm();
+                } else {
+                    toastFail(result?.MESSAGE || data?.message || 'Không thể xác nhận phân bổ chỉ tiêu cá nhân');
+                }
             }).catch((error) => {
                 toastFail(error?.message || 'Có lỗi xảy ra khi kiểm tra trước khi xác nhận');
             });
@@ -1198,6 +1216,67 @@ export default function Footer({
                 onOpenConfirm={handleOpenConfirm2}
                 existingData={existingRequestData}
             />
+            <CommonDialog
+                open={openUpgradeVersionModal}
+                onClose={handleCloseUpgradeVersion}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{ margin: '20px 0 10px 0' }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleUpgradeVersion,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCloseUpgradeVersion,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
+                        Bảng giao chỉ tiêu đơn vị đã được cập nhật, bạn có muốn cập nhật dữ liệu sang phiên bản mới
+                        không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
+            <CommonDialog
+                open={openDeleteVersionModal}
+                onClose={handleCloseDeleteVersion}
+                nameDialog=''
+                title='Thông báo'
+                icon={icons?.bigNoti}
+                maxWidth='xs'
+                paddingTitle='16px 16px 0 16px'
+                contentPadding='0 24px'
+                actionsPadding='0 24px 20px 24px'
+                titleStyle={{ margin: '20px 0 10px 0' }}
+                primaryButton={{
+                    text: 'Đồng ý',
+                    variant: 'contained',
+                    onClick: handleDeleteVersion,
+                    width: '128px',
+                }}
+                secondaryButton={{
+                    text: 'Không',
+                    variant: 'outlined',
+                    onClick: handleCloseDeleteVersion,
+                    width: '128px',
+                }}
+            >
+                <Box style={{ textAlign: 'center' }}>
+                    <Typography style={{ color: '#151515', fontSize: '16px', fontWeight: 400, marginBottom: '16px' }}>
+                        Phiên bản bảng giao chỉ tiêu đơn vị tương ứng đã bị huỷ, bạn có muốn xoá bảng phân bổ không?
+                    </Typography>
+                </Box>
+            </CommonDialog>
         </>
     );
 }
