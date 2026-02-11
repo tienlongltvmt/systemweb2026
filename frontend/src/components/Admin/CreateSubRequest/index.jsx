@@ -609,7 +609,7 @@ const CreateSubRequestComponent = (props) => {
         if (isGetDeadline && dataDeadline && !isDeadlineOver) {
             setValue(
                 'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
+                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm')
             );
             setValue(
                 'bas_from_date',
