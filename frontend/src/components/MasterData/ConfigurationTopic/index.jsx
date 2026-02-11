@@ -200,6 +200,7 @@ const ConfigurationTopic = props => {
         
         const pickedClassify = Array.isArray(cls) ? cls : [];
         const filterClassify = pickedClassify?.length > 0 ? formatValueClassify(pickedClassify) : {}
+        
         const param= {
                   type_menu: 'cms',
                   filter_condition: {...filterClassify},
