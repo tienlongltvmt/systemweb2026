@@ -612,12 +612,14 @@ export default function Mainleft(props) {
         // Disable kéo thả nếu:
         // 1. isReadOnly = true (chế độ chỉ đọc) HOẶC
         // 2. Parent bị disabled HOẶC
-        // 3. (KHÔNG phải CREATE mode) VÀ (KHÔNG phải isNewJobDrag) VÀ 
+        // 3. is_from_child_plan = true (công việc từ kế hoạch con) HOẶC
+        // 4. (KHÔNG phải CREATE mode) VÀ (KHÔNG phải isNewJobDrag) VÀ 
         //    (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
         const isDisabled = isReadOnly ||
                           isParentDisabled ||
+                          job.is_from_child_plan === true ||
                           (!isCreateMode && !isNewJobDrag && (
                               hasSourceItemId ||
                               (sourceItemIdIsFalse && !isCreatedByCurrentUser)
