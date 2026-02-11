@@ -283,6 +283,7 @@ function CreateSubRequest(props) {
     const errorCreateTask = useSelector(state => state.task.create_error)
     const errorClone = useSelector(state => state.work.errorClone);
     const listNewAttribute = useSelector(state => state.configTopic.listAttributes) || [];
+    const dataAttributeConfig = useSelector(state => state.config.dataAttributeConfig) || [];
     const dataListUnitCode = useSelector(state => state.unitCode.dataListUnitCode) || []
     const statusConfigGruation = useSelector(state => state.configTopic.status);
 
@@ -626,6 +627,35 @@ function CreateSubRequest(props) {
         }
     }, [statusConfigGruation.isGetListAttribute, dataClone]);
 
+    // Xử lý khi getAttributeConfig thành công (khi có partner_department_id)
+    useEffect(() => {
+        if (statusConfig.isGetAttributeConfig && dataAttributeConfig && dataAttributeConfig.length > 0) {
+            const convertAttr = Array.isArray(dataAttributeConfig) && dataAttributeConfig.length > 0 ? dataAttributeConfig.map((att) => {
+                // Tìm attribute tương ứng trong dataClone để lấy giá trị đã chọn
+                const existingAttr = dataClone?.attributes?.find(attr => attr.attribute_id?.value === att.attribute_id);
+                
+                // getAttributeConfig trả về attribute_value là array các object với structure:
+                // { attribute_value_id, attribute_value, attribute_id }
+                return {
+                    attribute_id: { id: att.attribute_id, value: att.attribute_id, label: att.attribute },
+                    attribute_value: att.attribute_value?.map((value) => {
+                        // Kiểm tra xem value này có được chọn trong dataClone không
+                        const isSelected = existingAttr?.attribute_value?.some(v => v.attribute_value_id === value.attribute_value_id && v.select);
+                        return {
+                            attribute_id: value.attribute_id,
+                            attribute_value_id: value.attribute_value_id,
+                            attribute_value: value.attribute_value,
+                            code: value.code || '',
+                            select: isSelected || false
+                        };
+                    }) || [],
+                    isFund: !att?.is_required,
+                };
+            }) : [];
+            setListAttribute(convertAttr);
+        }
+    }, [statusConfig.isGetAttributeConfig, dataAttributeConfig, dataClone]);
+
     useEffect(() => { // get data clone
         const {isCloneWork} = statusWork;
         if (isCloneWork) {
@@ -663,6 +693,27 @@ function CreateSubRequest(props) {
                     attribute_value_ids: arrAttrValue
                 });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
+                
+                // Gọi API lấy attributes khi có đủ thông tin
+                if (dataCloneWork?.type_id && dataCloneWork?.category_id) {
+                    if (dataCloneWork.partner_department_id) {
+                        // Nếu có partner_department_id, gọi getAttributeConfig
+                        getConfigInfoActionCreators.getAttributeConfig({
+                            login: userInfoAruze?.login,
+                            request_type: typeMenu,
+                            config_type: 'attribute',
+                            type_id: Number(dataCloneWork.type_id),
+                            department_id: Number(dataCloneWork.partner_department_id)
+                        });
+                    } else {
+                        // Nếu không có partner_department_id, gọi getListAttributes
+                        getListAttributes({ 
+                            category_id: Number(dataCloneWork.category_id), 
+                            type_id: Number(dataCloneWork.type_id) 
+                        });
+                    }
+                }
+                
                 workActionCreators.resetWork();
             }
         }
