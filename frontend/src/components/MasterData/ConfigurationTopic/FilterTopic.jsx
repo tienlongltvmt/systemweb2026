@@ -154,7 +154,7 @@ const FilterTopic = (props) => {
                             require={false}
                             handleChange={(val) => { 
                                 setContentSearch(val); 
-                                onClickSearch({ type_id: val, service, classify, keyword: val?.label || val?.name || '' }); 
+                                onClickSearch({ type_id: val, service, classify }); 
                             }}
                             control={control}
                             serviceId={service && (service.id || service.value) ? service : null}
