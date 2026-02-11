@@ -25,6 +25,11 @@ const initialState = {
     kpiListPlan: [],
     kpiFollow: [],
     workList: [],
+    workListPagination: {
+        page: 1,
+        limit: 20,
+        total: 0,
+    },
     countUpdateJobs: 0,
 };
 const statusDefault = {
@@ -338,10 +343,18 @@ const reducer = (state = initialState, action) => {
         }
 
         case planListTypes.GET_WORK_LIST_SUCCESS: {
+            const data = action.payload.params.DATA || {};
+            // Lấy page và limit từ params đã gửi lên API (từ action.payload.params)
+            const requestParams = action.payload.params.params || {};
             return {
                 ...state,
                 status: statusDefault,
-                workList: action.payload.params.DATA.data,
+                workList: data.data || [],
+                workListPagination: {
+                    page: requestParams.page || state.workListPagination.page || 1,
+                    limit: requestParams.limit || state.workListPagination.limit || 20,
+                    total: data.total_record || data.total_records || data.total || 0,
+                },
             };
         }
 
