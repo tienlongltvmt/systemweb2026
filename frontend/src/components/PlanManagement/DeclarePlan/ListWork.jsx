@@ -34,7 +34,7 @@ import moment from 'moment';
 import CommonDialog from '@newCommon/Dialog';
 import useToggle from '@newCommon/useToggle';
 import { MdUnfoldMore, MdUnfoldLess } from 'react-icons/md';
-import PaginationComponent from '@helpers/PaginationComponent';
+import CustomizePagination from '@commons/CustomizePagination';
 
 export default function ListWork(props) {
     const {
@@ -1253,18 +1253,15 @@ export default function ListWork(props) {
                         filteredWorkList.map((item) => renderTaskItem(item, 0))}
                 </Box>
 
-                {/* Pagination Component - Server-side pagination */}
+                {/* Pagination - dùng CustomizePagination (server-side pagination) */}
                 {workListPagination?.total > 0 && (
-                    <PaginationComponent
-                        isShowPaginate={true}
-                        pagination={{
-                            page: currentPage,
-                            limit: workListPagination.limit || workListPageSize,
-                            total: workListPagination.total, // Tổng số records từ API
-                        }}
-                        handleChangePagination={handleChangePagination}
-                        hiddenDivider={false}
-                        shortTextPagination={true}
+                    <CustomizePagination
+                        limit={workListPagination.limit || workListPageSize}
+                        setLimit={null} // Không cho thay đổi page size trong màn này
+                        page={currentPage}
+                        setPage={(newPage) => handleChangePagination('page', newPage)}
+                        total={workListPagination.total}
+                        isShowLimit={false} // Ẩn chọn số bản ghi/trang, backend đang fix 20
                     />
                 )}
             </Box>
