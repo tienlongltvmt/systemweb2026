@@ -294,10 +294,12 @@ class RequestRequestInherit(models.Model):
             action = 'action_done'
             prev_status = 'Đang thực hiện'
 
+        old_progress = self.get_display_request_progress()
         res = super(RequestRequestInherit, self.with_context(
             do_not_save_history=bool(self.child_ids.ids) or self.env.context.get('do_not_save_history', False))
                     )._action_close(reason)
         if self.status == 'closed' and res:
+            new_progress = self.get_display_request_progress()
             if not self.child_ids.ids and self.parent_id:
                 action_label = ('Phê duyệt' if self.parent_stage_id.approved else 'Thực hiện') if action == 'action_done' else 'Xác nhận hoàn thành'
                 log = f'{action_label} công việc {self._is_additional_request() and "bổ sung " or ""}' \
@@ -322,7 +324,7 @@ class RequestRequestInherit(models.Model):
                 log = False
 
             if log:
-                self._save_history(action, log, timelog=timelog)
+                self._save_history(action, log, timelog, old_progress=old_progress, new_progress=new_progress)
 
         return res
 
@@ -441,10 +443,13 @@ class RequestRequestInherit(models.Model):
         """
         @return:
         """
+        search_request = self.env['request.request'].search([('id', '=', request_id)], limit=1)
+        old_progress = search_request.get_display_request_progress() if search_request else 0
         res = super(RequestRequestInherit, self).action_change_status_request_request(request_id, action_type, reason,
                                                                                       files)
         timelog = fields.datetime.now()
         search_request = self.env['request.request'].search([('id', '=', request_id)], limit=1)
+        new_progress = search_request.get_display_request_progress() if search_request else 0
         log = ""
 
         if action_type == "action_approved_request_request":
@@ -469,7 +474,7 @@ class RequestRequestInherit(models.Model):
         #     case _:
         #         log = False
 
-        search_request._save_history('action_add_reason', log, timelog)
+        search_request._save_history('action_add_reason', log, timelog, old_progress=old_progress, new_progress=new_progress)
         return res
 
 
