@@ -106,12 +106,12 @@ class RequestRequestInherit(models.Model):
         """
         timelog = fields.datetime.now()
         prev_status = self.status
-        old_progress = self.get_display_request_progress()
+        old_progress = self.request_progress if not self.child_ids else self.get_display_request_progress()
+
         res = super(RequestRequestInherit, self.with_context(
             do_not_save_history=bool(self.child_ids.ids) or self.env.context.get('do_not_save_history', False))
                     )._action_cancel(cancel_stage, reason)
         if self.status == 'flag_cancel':
-            new_progress = 0
             if self.type == 'cms':
                 if not self.parent_id.id:
                     prev_status = 'Bản nháp' if prev_status == 'started' else 'Đang thực hiện'
@@ -136,11 +136,10 @@ class RequestRequestInherit(models.Model):
                 log = False
 
             if log:
-                self._save_history('action_cancel', log, timelog=timelog, old_progress=old_progress, new_progress=new_progress)
+                self._save_history('action_cancel', log, timelog=timelog, old_progress=old_progress, new_progress=0)
 
         return res
-
-    #   Tao moi HS/GV/DVHT
+        #   Tao moi HS/GV/DVHT
     def action_create(self, api_vals):
         """
         Override from super to write action log
