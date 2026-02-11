@@ -882,6 +882,7 @@ export default function DetailReview() {
                                     marginRight: generateClamp(11),
                                 }}
                                 title="Thêm công việc"
+                                className='btn-add-work'
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path
