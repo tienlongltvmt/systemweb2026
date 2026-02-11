@@ -493,8 +493,17 @@ export default function Footer({
                 toastFail(res?.data?.result?.MESSAGE || 'Cập nhật dữ liệu thất bại');
                 return;
             }
-            // Case 3: không gọi action_confirm, chỉ về màn list sau khi cập nhật phiên bản
-            if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+            // Case 3: cập nhật lại dữ liệu thành công → reload lại dữ liệu chi tiết phân bổ
+            toastSuccess('Cập nhật dữ liệu bảng phân bổ thành công');
+            if (id && userInfo?.login) {
+                dispatch(getEmployeeAssignDetailAction({
+                    login: userInfo.login,
+                    id: Number(id),
+                }));
+                if (setIsEditMode) {
+                    setIsEditMode(true);
+                }
+            }
         } catch (error) {
             toastFail(error?.message || 'Đã có lỗi xảy ra khi cập nhật dữ liệu');
         }
