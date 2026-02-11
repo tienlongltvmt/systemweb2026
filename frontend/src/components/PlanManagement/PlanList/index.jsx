@@ -310,21 +310,7 @@ export default function PlanList() {
             const caseNum = apiData?.case;
             const caseType = apiData?.case_type;
 
-            if (caseNum === 1) {
-                // Case: Đã có kế hoạch đang soạn thảo (DRAFT) → Mở PopupConfirm1
-                const planId = apiData?.record_id?.id
-                    || apiData?.current_version_data?.id
-                    || apiData?.plan_id;
-                const status = mapApiResponseToStatus(apiData);
-                const checkResult = {
-                    exists: true,
-                    status,
-                    planId: planId,
-                    data: apiData,
-                };
-                setExistingPlanData(checkResult);
-                setOpenConfirm1();
-            } else if (caseNum === 2 && caseType === 'can_upgrade') {
+            if (caseNum === 2 && caseType === 'can_upgrade') {
                 const hasChildDepartment = apiData?.has_child_department || false;
                 const lastestDivisionObjectiveData = apiData?.lastest_division_objective_data || {};
                 const hasLastestData = lastestDivisionObjectiveData && 
