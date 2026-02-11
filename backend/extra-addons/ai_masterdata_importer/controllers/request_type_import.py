@@ -105,6 +105,7 @@ class RequestType(http.Controller):
                 service_keyword = request.jsonrequest.get('service_keyword', False)
                 from_active = request.jsonrequest.get('from_active', False)
                 to_active = request.jsonrequest.get('to_active', False)
+                request_type_ids = request.jsonrequest.get('request_type_ids', False)
                 from_master_data = request.jsonrequest.get('from_master_data', False)
                 service_ids = request.jsonrequest.get('service_ids', False)
                 sort = request.jsonrequest.get('sort', False)
@@ -127,8 +128,11 @@ class RequestType(http.Controller):
                         'MESSAGE': 'Bạn không có quyền thực hiện hành động này! \n Cần có quyền : ai_masterdata_importer.res_permissions_masterdata_request_type',
                         'STATUS_CODE': '04'
                     }
-                return env['request.type'].show_all(filter_condition, keyword, service_keyword, from_active, to_active,
-                                                    service_ids, key_topic, active, from_master_data, page, limit, sort)
+                return env['request.type'].show_all(
+                    filter_condition, keyword, service_keyword, from_active, to_active,
+                    service_ids, key_topic, active, from_master_data, page, limit, sort,
+                    request_type_ids
+                )
 
             elif action == 'update':
                 if (request.jsonrequest.get('id', False) or request.jsonrequest.get('ids', False)) \
