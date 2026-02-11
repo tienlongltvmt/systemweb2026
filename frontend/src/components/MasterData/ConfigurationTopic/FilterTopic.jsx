@@ -149,12 +149,13 @@ const FilterTopic = (props) => {
                             }}
                         />
                     </Box>
+
                     <Box width={250}>
                         <NewTopicTreeSelect
                             require={false}
                             handleChange={(val) => { 
                                 setContentSearch(val); 
-                                onClickSearch({ type_id: val, service, classify }); 
+                                onClickSearch({ type_id: val, service, classify, keyword: val?.label || val?.name || '' }); 
                             }}
                             control={control}
                             serviceId={service && (service.id || service.value) ? service : null}
