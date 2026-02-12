@@ -602,8 +602,8 @@ class KPIAssessmentMonthMain(models.Model):
             }
             assessment_item_round_to_update.append(
                 (assessment_record_id, item_update_val))
-        for assessment_item_id, vals in assessment_item_round_to_update:
-            assessment_item_round_records[assessment_item_id].write(vals)
+        # for assessment_item_id, vals in assessment_item_round_to_update:
+        #     assessment_item_round_records[assessment_item_id].write(vals)
 
         # tìm lần duyệt => nếu là lần duyệt cuối cùng thì cập nhật trạng thái bản ghi
         # nếu ko phải lần cuối thì đánh dấu Lần hiện tại đã được đánh giá => active lần tiếp theo
@@ -689,6 +689,10 @@ class KPIAssessmentMonthMain(models.Model):
             return self.id
 
         # Cập nhật vòng hiện tại thành đã đánh giá
+        if self.env.user != current_round.user_id:
+            raise ValidationError(
+                f'Bạn không có quyền thực hiện đánh giá!'
+            )
         current_round.write({
             'status': 'assessed',
             'user_id': self.env.user.id,
