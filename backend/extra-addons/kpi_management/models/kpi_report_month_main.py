@@ -1014,16 +1014,10 @@ class KPIReportMonthMain(models.Model):
             'actual_efficiency_percentage': actual_efficiency_percentage,  # (10)
         }
 
-    def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent,
-                                    kpi_management_percent):
+    def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent, kpi_management_percent):
         """
         Tính Tổng KPI kỳ báo cáo
-        Công thức: Σ[(Trọng số % × % hoàn thành) / 100 × Trọng số nhóm]
-
-        Ví dụ:
-        - KPI Chuyên môn 1: (30% × 90%) / 100 × 75% = 20.25%
-        - KPI Quản lý 1: (6% × 100%) / 100 × 25% = 1.5%
-
+        Công thức: Σ[(Trọng số % * % hoàn thành) / (100 * Chỉ tiêu nhóm %)]
         Args:
             kpi_data: Dict chứa danh sách KPI theo nhóm (professional, personal, management)
             kpi_professional_percent: Trọng số nhóm KPI chuyên môn (%)
@@ -1035,26 +1029,28 @@ class KPIReportMonthMain(models.Model):
         total_kpi = 0
 
         # KPI Chuyên môn (professional)
-        # Công thức: (Trọng số × % hoàn thành) / 100 × Trọng số nhóm
         professional_kpis = kpi_data.get('professional', [])
-        for kpi in professional_kpis:
-            assign_ratio = kpi.get('assign_ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (assign_ratio * completion_rate / 100) * kpi_professional_percent
+        if kpi_professional_percent > 0:
+            for kpi in professional_kpis:
+                assign_ratio = kpi.get('assign_ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                total_kpi += (assign_ratio * completion_rate) / (100 * kpi_professional_percent)
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
-        for kpi in personal_kpis:
-            ratio = kpi.get('ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (ratio * completion_rate / 100) * kpi_personal_percent
+        if kpi_personal_percent > 0:
+            for kpi in personal_kpis:
+                ratio = kpi.get('ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                total_kpi += (ratio * completion_rate) / (100 * kpi_personal_percent)
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
-        for kpi in management_kpis:
-            ratio = kpi.get('ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (ratio * completion_rate / 100) * kpi_management_percent
+        if kpi_management_percent > 0:
+            for kpi in management_kpis:
+                ratio = kpi.get('ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                total_kpi += (ratio * completion_rate) / (100 * kpi_management_percent)
 
         return round(total_kpi, 2)
 
@@ -1198,14 +1194,8 @@ class KPIReportMonthMain(models.Model):
             kpi_management_percent = self.env['ir.config_parameter'].sudo().get_param('kpi_management_percent', 25)
         data['kpi_personal_percent'] = kpi_personal_percent
         data['kpi_management_percent'] = kpi_management_percent
-        data['kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
-        # Tính Tổng KPI kỳ báo cáo
-        data['total_kpi_report_percent'] = self._calculate_total_kpi_report(
-            data['kpi_data'],
-            int(data['kpi_professional_percent']),
-            int(kpi_personal_percent),
-            int(kpi_management_percent)
-        )
+        data[
+            'kpi_professional_percent'] = 100 - kpi_personal_percent - kpi_management_percent
         employee_reports_summary = []
         if self.report_type == 'department':
             members = self.department_id.member_ids
@@ -1252,8 +1242,7 @@ class KPIReportMonthMain(models.Model):
             # Chia trung bình theo số nhân viên
             employee_count = len(employee_reports_summary)
             data['total_job_standard'] = round(total_job_standard / employee_count, 2) if employee_count > 0 else 0
-            data['total_actual_standard'] = round(total_actual_standard / employee_count,
-                                                  2) if employee_count > 0 else 0
+            data['total_actual_standard'] = round(total_actual_standard / employee_count, 2) if employee_count > 0 else 0
 
             avg_job_standard = data.get('total_job_standard', 0)
             avg_actual_standard = data.get('total_actual_standard', 0)
@@ -1270,6 +1259,14 @@ class KPIReportMonthMain(models.Model):
             data['total_job_standard'] = 0
             data['total_actual_standard'] = 0
             data.update(self._calculate_work_standard_indicators(0, 0, 0, 0))
+
+        # Tính Tổng KPI kỳ báo cáo
+        data['total_kpi_report_percent'] = self._calculate_total_kpi_report(
+            data.get('kpi_data', {}),
+            int(data.get('kpi_professional_percent', 0)),
+            int(data.get('kpi_personal_percent', 0)),
+            int(data.get('kpi_management_percent', 0))
+        )
 
         return data
 
@@ -1563,10 +1560,20 @@ class KPIReportMonthMain(models.Model):
                 'note': request_item_val.get('note', False)
             }
             request_items_to_update.append((item_id, item_update_val))
+        
         for kpi_item_val in kpi_data_vals:
             item_id = kpi_item_val.get('item_id', False)
+            actual_amount = kpi_item_val.get('actual_amount', 0)
+            
+            # Tự động tính completion_rate dựa trên actual_amount và assign_amount
+            kpi_item = kpi_item_records.get(item_id)
+            completion_rate = 0
+            if kpi_item and kpi_item.assign_amount > 0:
+                completion_rate = round((actual_amount / kpi_item.assign_amount) * 100, 2)
+            
             item_update_val = {
-                'actual_amount': kpi_item_val.get('actual_amount', 0),
+                'actual_amount': actual_amount,
+                'completion_rate': completion_rate,
                 'note': kpi_item_val.get('note', False),
             }
             kpi_items_to_update.append((item_id, item_update_val))
