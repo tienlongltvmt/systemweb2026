@@ -704,7 +704,6 @@ class KPIAssessmentMonthMain(models.Model):
             parent_round = current_round.parent_round_id
             parent_round.write({
                 'status': 'assessed',
-                'user_id': self.env.user.id,
                 'assessment_datetime': datetime.now(),
             })
 
