@@ -49,6 +49,14 @@ class RequestRequestLog(models.Model):
             r.user = r.user_id.partner_id.name
 
     def get_info(self):
+        # Xác định old_progress và new_progress trước khi return
+        if (self.old_progress != 0 or self.new_progress != 0) and self.old_progress != self.new_progress:
+            old_prog = self.old_progress
+            new_prog = self.new_progress
+        else:
+            old_prog = None
+            new_prog = None
+        
         return {
             'user': {
                 'id': self.create_uid.id,
@@ -70,6 +78,6 @@ class RequestRequestLog(models.Model):
                 'mimetype': item.mimetype,
                 'file_size': item.file_size,
             } for item in self.attachment_ids],
-            'old_progress': self.old_progress,
-            'new_progress': self.new_progress,
+            'old_progress': old_prog,
+            'new_progress': new_prog,
         }
