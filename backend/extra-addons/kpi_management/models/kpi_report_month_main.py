@@ -1060,7 +1060,7 @@ class KPIReportMonthMain(models.Model):
 
         total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 100
 
-        return total_kpi
+        return round(total_kpi, 2)
 
     def _get_employee_work_progress(self):
         """Tính % tiến độ công việc trung bình cho báo cáo cá nhân"""
