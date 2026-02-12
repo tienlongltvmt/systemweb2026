@@ -689,6 +689,10 @@ class KPIAssessmentMonthMain(models.Model):
             return self.id
 
         # Cập nhật vòng hiện tại thành đã đánh giá
+        if self.env.user != current_round.user_id:
+            raise ValidationError(
+                f'Bạn không có quyền thực hiện đánh giá!'
+            )
         current_round.write({
             'status': 'assessed',
             'user_id': self.env.user.id,
