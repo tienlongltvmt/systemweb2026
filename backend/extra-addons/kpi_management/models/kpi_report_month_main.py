@@ -1030,7 +1030,6 @@ class KPIReportMonthMain(models.Model):
             float: Tổng KPI kỳ báo cáo (%)
         """
         total_kpi = 0
-
         # KPI Chuyên môn (professional)
         professional_kpis = kpi_data.get('professional', [])
         professional_kpi = 0
