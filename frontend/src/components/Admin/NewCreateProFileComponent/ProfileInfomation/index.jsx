@@ -1132,7 +1132,7 @@ const ProfileInfomation = (props) => {
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 setValue={setValue}
                                 state={state}
-                                title={t('phong_ban_yeu_cau')}
+                                title='Phòng ban yêu cầu'
                                 placeHolder={t('chon_phong_ban_yeu_cau')}
                             />
                         </Grid>
