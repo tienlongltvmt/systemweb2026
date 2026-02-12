@@ -540,12 +540,12 @@ export default function Footer({
 
     const handleCloseUpgradeVersion = () => {
         setOpenUpgradeVersionModal(false);
-        if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+        // Chỉ tắt popup, không redirect về list
     };
 
     const handleCloseDeleteVersion = () => {
         setOpenDeleteVersionModal(false);
-        if (history) history.push(PATH_ROUTE.employeeAssignConfig);
+        // Chỉ tắt popup, không redirect về list
     };
 
     const handleConfirm = () => {
