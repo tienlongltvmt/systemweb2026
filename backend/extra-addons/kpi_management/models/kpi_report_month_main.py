@@ -113,8 +113,8 @@ class KPIReportMonthMain(models.Model):
                 'kpi_management.res_permissions_kpi_report_setting'],
             'create_report': [
                 'kpi_management.res_permissions_kpi_report_setting'],
-            # 'get_detail': [
-            #     'kpi_management.res_permissions_kpi_report_setting'],
+            'get_detail': [
+                'kpi_management.res_permissions_kpi_report_setting'],
             'action_delete': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_submit': [
@@ -1039,8 +1039,6 @@ class KPIReportMonthMain(models.Model):
                 assign_ratio = kpi.get('assign_ratio', 0) or 0
                 completion_rate = kpi.get('completion_rate', 0) or 0
                 professional_kpi += (assign_ratio * completion_rate) / (100)
-        # return total_kpi
-
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
