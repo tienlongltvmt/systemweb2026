@@ -281,7 +281,12 @@ class RequestRequest(models.Model):
                     'id': u.user_id.employee_id.job_id.id or 0,
                     'name': u.user_id.employee_id.job_id.name or '',
                 },
-                'access': u.assigner_id.id == self.env.user.id or u.user_id.id == self.env.uid,
+                # Chỉ người tạo và chính follower mới có quyền bỏ theo dõi
+                'access': (
+                    u.user_id.id == self.env.uid or
+                    self.created_by_id.id == self.env.uid
+                    # self.s_user_id.id == self.env.uid
+                ),
                 'main_department': {
                     'id': main_department.id or False,
                     'name': main_department.name or False,
@@ -323,7 +328,14 @@ class RequestRequest(models.Model):
                 raise ValidationError(
                     _('Người dùng %s chưa là người theo dõi của công việc %s') % (user.name, self.name))
 
-            if self.env.user.id not in (request_follower.assigner_id.id, request_follower.user_id.id):
+            # Chỉ người tạo công việc và chính người theo dõi mới có quyền bỏ người theo dõi đó
+            allowed_users = [request_follower.user_id.id]
+            if self.created_by_id:
+                allowed_users.append(self.created_by_id.id)
+            # if self.s_user_id:
+            #     allowed_users.append(self.s_user_id.id)
+            
+            if self.env.user.id not in allowed_users:
                 raise PermissionError(
                     _('Bạn không có quyền bỏ người dùng %s theo dõi công việc %s') % (user.name, self.name))
 

@@ -77,10 +77,11 @@ class RequestRequestInherit(models.Model):
             'action_type': action,
             'timelog': timelog
         }
-        if old_progress is not None:
-            vals['old_progress'] = old_progress
-        if new_progress is not None:
-            vals['new_progress'] = new_progress
+        # Chỉ lưu old_progress và new_progress khi chúng khác nhau
+        if old_progress is not None and new_progress is not None:
+            if old_progress != new_progress:
+                vals['old_progress'] = old_progress
+                vals['new_progress'] = new_progress
         return vals
 
     def _save_history(self, action, name, timelog=None, old_progress=None, new_progress=None):
@@ -336,8 +337,10 @@ class RequestRequestInherit(models.Model):
         else:
             prev_status_label = 'Đang thực hiện'
         prev_status = self.status
+        old_progress = self.get_display_request_progress()
         res = super(RequestRequestInherit, self).action_waiting_done(wait_done_reason, **kwargs)
         if self.status == 'waiting_done':
+            new_progress = self.get_display_request_progress()
             if self.parent_id.id and not self.child_ids.ids:
                 if self._is_additional_request():
                     log = f'Thực hiện {"lại " if prev_status == "refuse_done" else ""}công việc bổ sung {self.name}: {prev_status_label} => Chờ xác nhận hoàn thành'
@@ -348,14 +351,16 @@ class RequestRequestInherit(models.Model):
             else:
                 log = False
             if log:
-                self._save_history('action_wait_done', log, timelog)
+                self._save_history('action_wait_done', log, timelog, old_progress=old_progress, new_progress=new_progress)
         return res
 
     #   Tu choi xac nhan hoan thanh
     def action_refuse_done(self, comment):
         timelog = fields.datetime.now()
+        old_progress = self.get_display_request_progress()
         res = super(RequestRequestInherit, self).action_refuse_done(comment)
         if self.status == 'refuse_done':
+            new_progress = 100  # Khi từ chối, tiến độ mong muốn là 100%
             if self.parent_id.id and not self.child_ids.ids:
                 if self._is_additional_request():
                     log = f'Từ chối xác nhận hoàn thành công việc bổ sung {self.name}: Chờ xác nhận hoàn thành => Thực hiện lại'
@@ -366,7 +371,7 @@ class RequestRequestInherit(models.Model):
             else:
                 log = False
             if log:
-                self._save_history('action_refuse_done', log, timelog)
+                self._save_history('action_refuse_done', log, timelog, old_progress=old_progress, new_progress=new_progress)
         return res
 
     #   Tu choi / Tra lai cong viec
@@ -381,10 +386,12 @@ class RequestRequestInherit(models.Model):
             action = 'action_reject'
             action_label = 'Trả lại'
 
+        old_progress = self.get_display_request_progress()
         res = super(RequestRequestInherit, self.with_context(
             do_not_save_history=bool(self.child_ids.ids) or self.env.context.get('do_not_save_history', False))
                     )._action_reject(reason)
         if self.flag_reject and res:
+            new_progress = self.get_display_request_progress()
             if self.parent_id.id and not self.child_ids.ids and self._is_additional_request():
                 log = f'{action_label} công việc bổ sung {self.name}: {prev_status} => Từ chối'
             elif self.parent_id.id and not self.child_ids.ids:
@@ -401,7 +408,7 @@ class RequestRequestInherit(models.Model):
             else:
                 log = False
             if log:
-                self._save_history(action, log, timelog)
+                self._save_history(action, log, timelog, old_progress=old_progress, new_progress=new_progress)
 
         return res
 

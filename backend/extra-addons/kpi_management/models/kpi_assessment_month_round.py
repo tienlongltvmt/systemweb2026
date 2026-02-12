@@ -18,7 +18,8 @@ class KPIAssessmentMonthRound(models.Model):
     status = fields.Selection(selection=[('to_assessment', _('Chờ đánh giá')),
                                          ('pending',
                                           _('Chờ lần trước đánh giá')),
-                                         ('assessed', _('Đã đánh giá'))],
+                                         ('assessed', _('Đã đánh giá')), 
+                                         ('wait_manager_assessment', _('Chờ đánh giá của quản lý'))],
                               default='pending',
                               string=_('Trạng thái'))
     kpi_assessment_round_ids = fields.One2many(
@@ -27,3 +28,6 @@ class KPIAssessmentMonthRound(models.Model):
         string="Chi tiết đánh giá chỉ tiêu")
     user_id = fields.Many2one('res.users', 'Người đánh giá')
     assessment_datetime = fields.Datetime('Ngày đánh giá')
+    is_manager_assessment_round = fields.Boolean('Lần đánh giá của quản lý')
+    parent_round_id = fields.Many2one('kpi.assessment.month.round', 'Lần đánh giá cha')
+    manager_assessment_reason = fields.Text('Lý do đánh giá của quản lý')
