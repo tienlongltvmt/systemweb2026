@@ -272,9 +272,11 @@ const HistoryComponent = (props) => {
                         <p className={`historyContainerInfoNameNote-1 ${classes.historyContainerInfoNameNote}`}>
                             {item?.note}
                         </p>
-                        <p className={`historyContainerInfoProgress-1 ${classes.historyContainerInfoNameNote}`}>
-                            Cập nhật tiến độ từ <span style={{fontWeight: 600}}>{item?.old_progress}%</span> - <span style={{fontWeight: 600}}>{item?.new_progress}%</span>
-                        </p>
+                        {item?.new_progress !== null && item?.old_progress !== null && (
+                            <p className={`historyContainerInfoProgress-1 ${classes.historyContainerInfoNameNote}`}>
+                                Cập nhật tiến độ từ <span style={{fontWeight: 600}}>{item?.old_progress}%</span> - <span style={{fontWeight: 600}}>{item?.new_progress}%</span>
+                            </p>
+                        )}
 
                         {
                             files.length > 0 && (
