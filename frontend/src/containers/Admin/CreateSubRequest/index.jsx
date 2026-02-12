@@ -240,7 +240,8 @@ function CreateSubRequest(props) {
             login:userInfoAruze?.login,
             config_type: 'service',
             limit: 100,
-            page: 1
+            page: 1,
+            check_config_request_rule: true
         });
         departmentActionCreators.getListDepartment({ // phong ban 
             login:userInfoAruze?.login,
@@ -316,6 +317,7 @@ function CreateSubRequest(props) {
             service_ids: [parseInt(id)],
             limit: 100, // todo next page select
             page: 1,
+            check_config_request_rule: true
         }
         const { getListThemeGroupBy } = themeActionCreators;
         getListThemeGroupBy(payload);
@@ -337,7 +339,8 @@ function CreateSubRequest(props) {
                     type_id: Number(typeId),
                     type_menu: typeMenu,
                     limit: 100,
-                    page: 1
+                    page: 1,
+                    check_config_request_rule: true
                 });
         }
     },[typeId])
