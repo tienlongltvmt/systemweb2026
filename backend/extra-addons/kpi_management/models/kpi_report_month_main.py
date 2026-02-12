@@ -1182,6 +1182,7 @@ class KPIReportMonthMain(models.Model):
                 kpi_data['actual_amount'] = kpi_item.actual_amount
                 kpi_data['completion_rate'] = kpi_item.completion_rate
                 kpi_data['note'] = kpi_item.note or ''
+                kpi_data['ratio'] = kpi_item.assign_ratio
                 kpi_data['item_id'] = kpi_item.id
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
                     personal_kpi_data.append(kpi_data)
