@@ -211,6 +211,8 @@ function CreateSubRequest(props) {
         getConfigInfoActionCreators.resetConfig();
         // Reset task status để tránh trigger redirect từ lần tạo trước
         taskActionCreators.resetTask();
+        // Reset listAttribute khi vào màn hình mới
+        setListAttribute([]);
         if(_.isEmpty(requestId?.id) || !_.isInteger(Number(requestId?.id))) {
             history.goBack();
         }else {
@@ -220,6 +222,7 @@ function CreateSubRequest(props) {
         // Cleanup khi unmount để reset sla_normal và performance_standard
         return () => {
             getConfigInfoActionCreators.resetConfig();
+            setListAttribute([]);
         };
     }, []);
     const getData = ()=>{
@@ -237,7 +240,8 @@ function CreateSubRequest(props) {
             login:userInfoAruze?.login,
             config_type: 'service',
             limit: 100,
-            page: 1
+            page: 1,
+            check_config_request_rule: true
         });
         departmentActionCreators.getListDepartment({ // phong ban 
             login:userInfoAruze?.login,
@@ -283,6 +287,7 @@ function CreateSubRequest(props) {
     const errorCreateTask = useSelector(state => state.task.create_error)
     const errorClone = useSelector(state => state.work.errorClone);
     const listNewAttribute = useSelector(state => state.configTopic.listAttributes) || [];
+    const dataAttributeConfig = useSelector(state => state.config.dataAttributeConfig) || [];
     const dataListUnitCode = useSelector(state => state.unitCode.dataListUnitCode) || []
     const statusConfigGruation = useSelector(state => state.configTopic.status);
 
@@ -312,6 +317,7 @@ function CreateSubRequest(props) {
             service_ids: [parseInt(id)],
             limit: 100, // todo next page select
             page: 1,
+            check_config_request_rule: true
         }
         const { getListThemeGroupBy } = themeActionCreators;
         getListThemeGroupBy(payload);
@@ -333,7 +339,8 @@ function CreateSubRequest(props) {
                     type_id: Number(typeId),
                     type_menu: typeMenu,
                     limit: 100,
-                    page: 1
+                    page: 1,
+                    check_config_request_rule: true
                 });
         }
     },[typeId])
@@ -626,6 +633,44 @@ function CreateSubRequest(props) {
         }
     }, [statusConfigGruation.isGetListAttribute, dataClone]);
 
+    // Xử lý khi getAttributeConfig thành công (khi có partner_department_id)
+    useEffect(() => {
+        // Chỉ xử lý khi có status thành công, có data và có dataClone (để map giá trị đã chọn)
+        // Đảm bảo dataClone đã được set và có attributes để map
+        // Kiểm tra thêm type_id và category_id để đảm bảo data match với request hiện tại
+        if (statusConfig.isGetAttributeConfig && 
+            dataAttributeConfig && 
+            dataAttributeConfig.length > 0 && 
+            dataClone && 
+            dataClone.attributes !== undefined &&
+            typeId && // Đảm bảo có typeId hiện tại
+            categoryId) { // Đảm bảo có categoryId hiện tại
+            const convertAttr = Array.isArray(dataAttributeConfig) && dataAttributeConfig.length > 0 ? dataAttributeConfig.map((att) => {
+                // Tìm attribute tương ứng trong dataClone để lấy giá trị đã chọn
+                const existingAttr = dataClone?.attributes?.find(attr => attr.attribute_id?.value === att.attribute_id);
+                
+                // getAttributeConfig trả về attribute_value là array các object với structure:
+                // { attribute_value_id, attribute_value, attribute_id }
+                return {
+                    attribute_id: { id: att.attribute_id, value: att.attribute_id, label: att.attribute },
+                    attribute_value: att.attribute_value?.map((value) => {
+                        // Kiểm tra xem value này có được chọn trong dataClone không
+                        const isSelected = existingAttr?.attribute_value?.some(v => v.attribute_value_id === value.attribute_value_id && v.select);
+                        return {
+                            attribute_id: value.attribute_id,
+                            attribute_value_id: value.attribute_value_id,
+                            attribute_value: value.attribute_value,
+                            code: value.code || '',
+                            select: isSelected || false
+                        };
+                    }) || [],
+                    isFund: !att?.is_required,
+                };
+            }) : [];
+            setListAttribute(convertAttr);
+        }
+    }, [statusConfig.isGetAttributeConfig, dataAttributeConfig, dataClone, typeId, categoryId]);
+
     useEffect(() => { // get data clone
         const {isCloneWork} = statusWork;
         if (isCloneWork) {
@@ -663,6 +708,35 @@ function CreateSubRequest(props) {
                     attribute_value_ids: arrAttrValue
                 });
                 getInfoSLA(dataCloneWork?.type_id, dataCloneWork?.category_id);
+                
+                // Gọi API lấy attributes khi có đủ thông tin
+                // Reset status và dataAttributeConfig trước khi gọi API để tránh dùng data cũ
+                getConfigInfoActionCreators.resetConfig();
+                // Reset listAttribute để tránh hiển thị data cũ
+                setListAttribute([]);
+                
+                // Sử dụng setTimeout để đảm bảo resetConfig đã hoàn thành trước khi gọi API
+                setTimeout(() => {
+                    if (dataCloneWork?.type_id && dataCloneWork?.category_id) {
+                        if (dataCloneWork.partner_department_id) {
+                            // Nếu có partner_department_id, gọi getAttributeConfig
+                            getConfigInfoActionCreators.getAttributeConfig({
+                                login: userInfoAruze?.login,
+                                request_type: typeMenu,
+                                config_type: 'attribute',
+                                type_id: Number(dataCloneWork.type_id),
+                                department_id: Number(dataCloneWork.partner_department_id)
+                            });
+                        } else {
+                            // Nếu không có partner_department_id, gọi getListAttributes
+                            getListAttributes({ 
+                                category_id: Number(dataCloneWork.category_id), 
+                                type_id: Number(dataCloneWork.type_id) 
+                            });
+                        }
+                    }
+                }, 0);
+                
                 workActionCreators.resetWork();
             }
         }

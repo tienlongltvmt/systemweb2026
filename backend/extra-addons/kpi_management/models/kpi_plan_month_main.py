@@ -456,8 +456,11 @@ class KpiPlanMonthMain(models.Model):
                 if active_plan_count != len(child_departments):
                     case_type = 'error'
                 else:
+                    child_request_ids = set(
+                        item.request_id.id for item in child_department_plan_items
+                    )
                     objectives_data = self.group_by_plan_items(child_department_plan_items, objective_year_item_list,
-                                                               monthly_period_id)
+                                                               monthly_period_id, child_request_ids=child_request_ids)
 
             data = {
                 'case': case,
@@ -556,8 +559,14 @@ class KpiPlanMonthMain(models.Model):
             })
         return objectives_data, objective_month_main_id
 
-    def group_by_plan_items(self, items, objective_year_items=[], monthly_period_id=False):
+    def group_by_plan_items(self, items, objective_year_items=[], monthly_period_id=False, child_request_ids=None):
         data = [] # Nhóm theo Mục tiêu năm > Mục tiêu cụ thể trong kỳ > Công việc cha (nếu có)
+        if child_request_ids is None:
+            child_request_ids = set()
+        if self.related_plan_ids:
+            child_request_ids = child_request_ids | set(
+                self.related_plan_ids.mapped('item_ids.request_id').ids
+            )
         if self.kpi_objective_month_main_id:
             objective_year_items = self.kpi_objective_month_main_id.item_ids.mapped('kpi_objective_year_item_id')
         if self.related_plan_ids:
@@ -602,6 +611,7 @@ class KpiPlanMonthMain(models.Model):
                             request_val = self._get_request_summary_data(plan_item.request_id)
                             request_val['item_id'] = plan_item.id
                             request_val['source_item_id'] = plan_item.source_item_id.id
+                            request_val['is_from_child_plan'] = plan_item.request_id.id in child_request_ids
                             request_val['item_create_uid'] = {
                                 'id': plan_item.create_uid.id,
                                 'name': plan_item.create_uid.name,
@@ -1256,14 +1266,20 @@ class KpiPlanMonthMain(models.Model):
                                                keyword)]])
         return domain
 
-    def get_request_for_plan(self, filter_conditions=None, limit=None):
+    def get_request_for_plan(self, filter_conditions=None, limit=None, page=None):
         domain = self.get_request_domain(filter_conditions)
         if limit is None:
             request_records = self.env['request.request'].search(domain)
             total_record = len(request_records)
         else:
-            request_records = self.env['request.request'].search(domain, limit=limit)
+            # Xử lý pagination với page
+            if page and page > 0:
+                offset = limit * (page - 1)
+                request_records = self.env['request.request'].search(domain, offset=offset, limit=limit)
+            else:
+                request_records = self.env['request.request'].search(domain, limit=limit)
             total_record = self.env['request.request'].search_count(domain)
+
         data_group = {}
         for rec in request_records:
             if rec.parent_id:
@@ -1397,6 +1413,7 @@ class KpiPlanMonthMain(models.Model):
                     'code': user_current_department.code or '',
                 }
             },
+            'is_from_child_plan': False,
         }
 
     def get_request_for_plan_v2(self, filter_conditions=None):

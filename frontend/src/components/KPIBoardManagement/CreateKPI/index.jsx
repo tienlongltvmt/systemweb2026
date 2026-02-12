@@ -242,8 +242,8 @@ export default function CreateKPI() {
                     const stateFromLocation = location.state || {};
                     const componentTypeFromLocation = stateFromLocation?.componentType;
                     if (!componentTypeFromLocation) {
-                        // Nếu chưa có componentType từ location.state thì mặc định là 'EDIT'
-                        setComponentType('EDIT');
+                        // Mặc định luôn là VIEW_DETAIL, người dùng phải bấm nút Chỉnh sửa để chuyển sang EDIT
+                        setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
                     }
                 } else {
                     toastFail('Không lấy được chi tiết bảng giao');

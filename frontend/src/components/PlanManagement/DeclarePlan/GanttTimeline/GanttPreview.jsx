@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { GanttSidebar } from './GanttSidebar';
 import { GanttTimeline } from './GanttTimeline';
 import './index.scss';
@@ -134,6 +134,11 @@ const transformToGanttFormat = (treeData, planPeriod = null) => {
                             : null,
                         assignee: assigneeText,
                         isStartedBeforePeriod: isStartedBeforePeriod, // Flag để hiển thị icon
+                        requestProgress: request?.request_progress || 0, // Progress percentage
+                        stateCode: request?.state?.code || '', // State code để check completed
+                        stateName: request?.state?.name || '', // State name để hiển thị
+                        stateLabelColor: request?.state?.light_mode?.label_color || '', // Màu chữ trạng thái
+                        stateBgColor: request?.state?.light_mode?.bg_color || '', // Màu nền trạng thái
                         // Lưu thông tin request gốc để hiển thị trong tooltip
                         requestData: {
                             id: request.id, // ID của request để mở detail
@@ -392,20 +397,57 @@ const GanttPreview = ({ treeData = [], planPeriod = null }) => {
         };
     }, [filteredTree, planPeriod]);
 
+    // Refs để sync scroll dọc giữa sidebar-content và gantt-body
+    const sidebarContentRef = useRef(null);
+    const ganttBodyRef = useRef(null);
+
+    // Đồng bộ scroll dọc giữa sidebar và gantt body
+    useEffect(() => {
+        const sidebar = sidebarContentRef.current;
+        const ganttBody = ganttBodyRef.current;
+        if (!sidebar || !ganttBody) return;
+
+        let isSyncing = false;
+
+        const handleSidebarScroll = () => {
+            if (isSyncing) return;
+            isSyncing = true;
+            ganttBody.scrollTop = sidebar.scrollTop;
+            requestAnimationFrame(() => { isSyncing = false; });
+        };
+
+        const handleGanttBodyScroll = () => {
+            if (isSyncing) return;
+            isSyncing = true;
+            sidebar.scrollTop = ganttBody.scrollTop;
+            requestAnimationFrame(() => { isSyncing = false; });
+        };
+
+        sidebar.addEventListener('scroll', handleSidebarScroll);
+        ganttBody.addEventListener('scroll', handleGanttBodyScroll);
+
+        return () => {
+            sidebar.removeEventListener('scroll', handleSidebarScroll);
+            ganttBody.removeEventListener('scroll', handleGanttBodyScroll);
+        };
+    }, []);
+
     return (
-        <Box className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
+        <Box id='review-gantt-chart' className='wrap-rounded rounded' style={{ height: '100%', padding: '12px', background: '#f6f6f6' }}>
             <Box className='gantt-container' style={{ height: '100%' }}>
                 <GanttSidebar
                     tree={filteredTree}
                     onToggleNode={toggleNode}
                     searchTerm={searchTerm}
                     onSearchChange={handleSearchChange}
+                    sidebarContentRef={sidebarContentRef}
                 />
 
                 <GanttTimeline
                     tree={filteredTree}
                     startDate={timelineStart} 
                     endDate={timelineEnd}
+                    ganttBodyRef={ganttBodyRef}
                 />
             </Box>
         </Box>

@@ -11,6 +11,10 @@ import { commonApi } from "@services/apis/common";
 import { getUserInfoAruze } from "@commons/storage";
 import { convertDataList, formatDataValueToId } from "@constants/shared";
 import CheckListField from '@newCommon/CheckListField';
+import SelectWithPagination from '@commons/Pagination/components/SelectWithPagination';
+import NewTopicTreeSelect from '@commons/NewTopicTreeSelect';
+import * as _ from 'lodash';
+import { getConfigInfoApi } from '@services/apis/config';
 
       const listClassifyOptions =
       [
@@ -34,22 +38,30 @@ import CheckListField from '@newCommon/CheckListField';
 const FilterTopic = (props) => {
     const { onClickSearch, service, active, contentSearch, setService, setContentSearch, setActive , classify, setClassify, } = props;
     const classes = useStyles();
-    //service
-    const [dataListService, setDataListService] = useState([]);
-    const [dataSearchListService, setDataSearchListService] = useState([]);
-    const [dataSearchService, setDataSearchService] = useState(null);
-    const [isSearching, setIsSearching] = useState(false);
-    const [isSearchSuccess, setIsSearchSuccess] = useState(false);
-   
-
     const userInfo = getUserInfoAruze()?.login;
+
     const {
         formState: { errors },
         handleSubmit,
         control,
+        watch,
+        setValue,
     } = useForm({
         resolver: yupResolver({}),
+        defaultValues: {
+            service_ids: service || null,
+            type_id: contentSearch || null,
+        },
     });
+
+    useEffect(() => {
+        setValue('service_ids', service || null);
+    }, [service, setValue]);
+
+    useEffect(() => {
+        setValue('type_id', contentSearch || null);
+    }, [contentSearch, setValue]);
+
     const listOptionAction = [
         {
           value: 'none',
@@ -65,85 +77,6 @@ const FilterTopic = (props) => {
         },
       ];
 
-      useEffect(() => {
-        const payload = {
-          data:{
-              login: userInfo,
-              params: {
-                filter_conditions: {
-                  keyword: ""
-                },
-                limit: 20,
-                page: 1,
-              }, 
-          },    
-          key:"generic.service",
-          method:"get_config_service_master_data",
-        }
-        commonApi(payload).then((res)=>{
-          const { data = {} } = res
-          const { result = {} } = data
-          const { DATA  } = result
-          if(result.RESULT === 'SUCCESS'){
-            const newArr = convertDataList(DATA.records);
-            setDataListService(newArr);
-          }
-        }).finally(()=>{
-            setIsSearchSuccess(true);
-            setIsSearching(false);
-        })
-    }, [])
-
-      const onChangeSearch = (params) => {
-        if (!_.isEmpty(String(params.inputValue))) {
-            setIsSearching(true);
-            setDataSearchService(params.inputValue);
-        }
-        if (_.isEmpty(String(params.inputValue))) {
-            setIsSearching(false);
-            setDataSearchService(null);
-            setDataSearchListService([]);
-            setIsSearchSuccess(true);
-        }
-    };
-
-    useEffect(() => {
-        if (!_.isEmpty(dataSearchService)) {
-            const timeOutId = setTimeout(() => {
-                const payload = {
-                    data:{
-                        login: userInfo,
-                        params: {
-                            filter_conditions: {
-                            keyword: dataSearchService
-                            },
-                            limit: 20,
-                            page: 1,
-                        },    
-                    },    
-                    key:"generic.service",
-                    method:"get_config_service_master_data",
-                  }
-                  commonApi(payload).then((res)=>{
-                    const { data = {} } = res
-                    const { result = {} } = data
-                    const { DATA  } = result
-                    if(result.RESULT === 'SUCCESS'){
-                      const newArr = convertDataList(DATA.records);
-                      setDataSearchListService(newArr);
-                    }
-                  }).finally(()=>{
-                    setIsSearchSuccess(true);
-                    setIsSearching(false);
-                  })
-            }, 700);
-            return () => clearTimeout(timeOutId);
-        }
-    }, [dataSearchService])
-
-    const listConvertService = !_.isEmpty(dataSearchListService) && isSearchSuccess
-    ? dataSearchListService
-    : dataListService;
 
     const handleChangeClassify = (value, item) => {
       const valueIds = formatDataValueToId(value.filter((i) => i.id !== 0));
@@ -179,30 +112,69 @@ const FilterTopic = (props) => {
                         />
                     </Box>
                     <Box width={250}>
-                        <SelectFieldSearch
+                        <SelectWithPagination
                             name={'service_ids'}
                             placeholder="Chọn nhóm chức năng"
                             label="Nhóm chức năng"
                             control={control}
                             error=''
-                            dataOption={isSearching ? [] : listConvertService}
                             value={service}
-                            setValue={(val) => { setService(val); onClickSearch({ service: val, classify }); }}
+                            setValue={(val) => { 
+                                const serviceValue = val || null;
+                                setService(serviceValue); 
+                                setValue('service_ids', serviceValue);
+                                setValue('type_id', null);
+                                setContentSearch(null);
+                                onClickSearch({ service: serviceValue, classify }); 
+                            }}
                             isClearable={true}
-                            onChangeSearch={_.debounce(onChangeSearch, 20)}
-                            isSearching={isSearching}
                             labelMarginBottom={12}
-                            isMulti={true}
+                            isMulti={false}
+                            apiConfig={{
+                                customApi: getConfigInfoApi,
+                                transformData: (response) => {
+                                    const records = response?.data?.result?.info_request?.list_service || [];
+                                    return convertDataList(records);
+                                },
+                                buildParams: (page, limit, search) => ({
+                                    login: userInfo,
+                                    limit,
+                                    page,
+                                    type_menu: 'cms',
+                                    config_type: 'service',
+                                    check_config_request_rule: true,
+                                    ...(search ? { key_word: search, keyword: search } : {}),
+                                }),
+                                errorMessage: 'Đã có lỗi khi lấy danh sách nhóm chức năng'
+                            }}
                         />
                     </Box>
+
                     <Box width={250}>
-                        <InputSearchComponent
-                            title='Chức năng nhiệm vụ'
-                            placeholder='Nhập mã hoặc tên chức năng nhiệm vụ'
-                            value={contentSearch}
-                            setValue={setContentSearch}
-                            showSearchIcon={false}
-                            labelMarginBottom={12}
+                        <NewTopicTreeSelect
+                            require={false}
+                            handleChange={(val) => { 
+                                setContentSearch(val); 
+                                onClickSearch({ type_id: val, service, classify }); 
+                            }}
+                            control={control}
+                            serviceId={service && (service.id || service.value) ? service : null}
+                            name='type_id'
+                            id='type_id'
+                            typeMenu='cms'
+                            checkConfigRequestRule={false}
+                            readOnly={!service || (!service?.id && !service?.value)}
+                            textFieldStyle={{
+                                minHeight: 42,
+                                height: 42,
+                            }}
+                            styleLabel={{
+                                fontSize: 14,
+                                fontWeight: 500,
+                                marginBottom: 12,
+                            }}
+                            errors={errors}
+                            closeIconPosTop={14}
                         />
                     </Box>
                     <Box width={250}>

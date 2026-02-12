@@ -69,3 +69,29 @@ export const getMonthlyPeriodListApi = (data) => {
 export const updateLatestEmployeeReportApi = (data) => {
     return axiosBodyToAPI('POST', API_UPDATE_LATEST_EMPLOYEE_MONTH_MAIN, data);
 };
+
+/**
+ * Gọi API action_delete hoặc update_lastest_kpi_assign (sau check_before_confirm).
+ * @param {Object} options
+ * @param {'force_delete'|'upgrade_version'} options.action - Loại thao tác
+ * @param {Object} options.login
+ * @param {number} [options.record_id] - Bắt buộc khi action === 'force_delete'
+ * @param {number} [options.id] - Bắt buộc khi action === 'upgrade_version'
+ * @param {number} [options.lastest_kpi_assign_id] - Bắt buộc khi action === 'upgrade_version'
+ */
+export const executeConfirmAction = ({ action, login, record_id, id, lastest_kpi_assign_id }) => {
+    if (action === 'force_delete') {
+        return axiosBodyToAPI('POST', API_DELETE_EMPLOYEE_ASSIGN, {
+            login,
+            params: { record_id },
+        });
+    }
+    if (action === 'upgrade_version') {
+        return axiosBodyToAPI('POST', API_UPDATE_LATEST_EMPLOYEE_MONTH_MAIN, {
+            login,
+            id,
+            params: { lastest_kpi_assign_id },
+        });
+    }
+    return Promise.reject(new Error('Invalid action'));
+};

@@ -786,7 +786,7 @@ const ProfileInfomation = (props) => {
                         category_id: dataCreateProfile?.category_id,
                         attribute_ids: fields.map((val) => val?.value),
                         attribute_value_ids: dataCreateProfile?.list_attribute_value_id,
-                        department_id: null,
+                        department_id: getValues('partner_department_id1')?.id || null,
                     },
                 },
                 key: 'request.request',
@@ -1132,7 +1132,7 @@ const ProfileInfomation = (props) => {
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 setValue={setValue}
                                 state={state}
-                                title={t('phong_ban_yeu_cau')}
+                                title='Phòng ban yêu cầu'
                                 placeHolder={t('chon_phong_ban_yeu_cau')}
                             />
                         </Grid>

@@ -1017,7 +1017,10 @@ class KPIReportMonthMain(models.Model):
     def _calculate_total_kpi_report(self, kpi_data, kpi_professional_percent, kpi_personal_percent, kpi_management_percent):
         """
         Tính Tổng KPI kỳ báo cáo
-        Công thức: Tổng [(Trọng số(%) * % hoàn thành của từng KPI) / 100 * trọng số của nhóm KPI tương ứng] / 100
+        Công thức: Σ[(Trọng số % * % hoàn thành) / (100 * Chỉ tiêu nhóm %)]
+        Thực tế tính lại
+            KPI nhóm = Σ(Trọng số % * % hoàn thành) / 100
+            KPI tổng = Σ(KPI nhóm * Chỉ tiêu nhóm) / 100
         Args:
             kpi_data: Dict chứa danh sách KPI theo nhóm (professional, personal, management)
             kpi_professional_percent: Trọng số nhóm KPI chuyên môn (%)
@@ -1027,27 +1030,34 @@ class KPIReportMonthMain(models.Model):
             float: Tổng KPI kỳ báo cáo (%)
         """
         total_kpi = 0
-
         # KPI Chuyên môn (professional)
         professional_kpis = kpi_data.get('professional', [])
-        for kpi in professional_kpis:
-            assign_ratio = kpi.get('assign_ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (assign_ratio * completion_rate / 100) * kpi_professional_percent / 100
+        professional_kpi = 0
+        if kpi_professional_percent > 0:
+            for kpi in professional_kpis:
+                assign_ratio = kpi.get('assign_ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                professional_kpi += (assign_ratio * completion_rate) / (100)
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
-        for kpi in personal_kpis:
-            ratio = kpi.get('ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (ratio * completion_rate / 100) * kpi_personal_percent / 100
+        personal_kpi = 0
+        if kpi_personal_percent > 0:
+            for kpi in personal_kpis:
+                ratio = kpi.get('ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                personal_kpi += (ratio * completion_rate) / (100)
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
-        for kpi in management_kpis:
-            ratio = kpi.get('ratio', 0) or 0
-            completion_rate = kpi.get('completion_rate', 0) or 0
-            total_kpi += (ratio * completion_rate / 100) * kpi_management_percent / 100
+        management_kpi = 0
+        if kpi_management_percent > 0:
+            for kpi in management_kpis:
+                ratio = kpi.get('ratio', 0) or 0
+                completion_rate = kpi.get('completion_rate', 0) or 0
+                management_kpi += (ratio * completion_rate) / (100)
+
+        total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 100
 
         return round(total_kpi, 2)
 
@@ -1557,10 +1567,20 @@ class KPIReportMonthMain(models.Model):
                 'note': request_item_val.get('note', False)
             }
             request_items_to_update.append((item_id, item_update_val))
+        
         for kpi_item_val in kpi_data_vals:
             item_id = kpi_item_val.get('item_id', False)
+            actual_amount = kpi_item_val.get('actual_amount', 0)
+            
+            # Tự động tính completion_rate dựa trên actual_amount và assign_amount
+            kpi_item = kpi_item_records.get(item_id)
+            completion_rate = 0
+            if kpi_item and kpi_item.assign_amount > 0:
+                completion_rate = round((actual_amount / kpi_item.assign_amount) * 100, 2)
+            
             item_update_val = {
-                'actual_amount': kpi_item_val.get('actual_amount', 0),
+                'actual_amount': actual_amount,
+                'completion_rate': completion_rate,
                 'note': kpi_item_val.get('note', False),
             }
             kpi_items_to_update.append((item_id, item_update_val))

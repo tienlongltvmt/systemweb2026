@@ -609,7 +609,7 @@ const CreateSubRequestComponent = (props) => {
         if (isGetDeadline && dataDeadline && !isDeadlineOver) {
             setValue(
                 'date_assigned',
-                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm:ss')
+                convertDateStringToLocal(dataDeadline, 'DD/MM/YYYY HH:mm')
             );
             setValue(
                 'bas_from_date',
@@ -1249,6 +1249,7 @@ const CreateSubRequestComponent = (props) => {
                                                         limit,
                                                         page,
                                                         config_type: 'service',
+                                                        check_config_request_rule: true,
                                                         ...(search ? { key_word: search, keyword: search } : {}),
                                                     }),
                                                     errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
@@ -1269,7 +1270,6 @@ const CreateSubRequestComponent = (props) => {
                                                     marginTop: 12,
                                                     minHeight: 40,
                                                     height: 40,
-                                                    padding: '4px 26px 7px 15px',
                                                 }}
                                                 styleLabel={{
                                                     fontSize: 14,

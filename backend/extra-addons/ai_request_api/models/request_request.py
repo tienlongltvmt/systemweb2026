@@ -3581,15 +3581,13 @@ class RequestRequest(models.Model):
         Modified: Now includes Attribute Values matching.
         """
         request_type = self.env['request.type'].browse(type_id)
-        if request_type.undefined:
-            return False
 
         # Chuẩn hóa input attribute_ids thành set để so sánh
         if not isinstance(attribute_ids, list):
             attribute_ids = [attribute_ids]
         input_attr_set = set(attribute_ids)
 
-        #THÊM: Chuẩn hóa attribute_value_ids
+        # THÊM: Chuẩn hóa attribute_value_ids
         if not isinstance(attribute_value_ids, list):
             attribute_value_ids = [attribute_value_ids]
         input_attr_val_set = set(attribute_value_ids)
@@ -3599,6 +3597,8 @@ class RequestRequest(models.Model):
 
         # Duyệt qua các cấu hình workflow (kind_line) của loại yêu cầu này
         for kind_line in request_type.kind_line_ids:
+            if kind_line.active is False:
+                continue
             # 1. Kiểm tra Category (Loại công việc)
             workflow_categ_ids = kind_line.categ_line_ids.mapped('categ_ids').ids
             if category_id:
@@ -3609,8 +3609,8 @@ class RequestRequest(models.Model):
                     continue
 
             # 2. Kiểm tra Department (Phòng ban)
-            workflow_dept_id = kind_line.department_id.id or False
-            if workflow_dept_id and workflow_dept_id != input_dept_id:
+            workflow_dept_ids = self._get_department_root_list(kind_line.department_id)
+            if workflow_dept_ids and input_dept_id not in workflow_dept_ids.ids:
                 continue
 
             # 3. Kiểm tra Attributes (Các thuộc tính)
@@ -3622,14 +3622,23 @@ class RequestRequest(models.Model):
                 if input_attr_set != config_attr_set:
                     continue
 
-            #4. Kiểm tra Attribute Values (Giá trị thuộc tính)
+            # 4. Kiểm tra Attribute Values (Giá trị thuộc tính)
             # Sử dụng attribute_value_ids trực tiếp
             config_attr_val_set = set(kind_line.attribute_value_ids.ids)
-            if all([v in config_attr_val_set for v in input_attr_val_set]):
+            if input_attr_val_set.issubset(config_attr_val_set):
                 # Tìm thấy workflow phù hợp (Type, Cat, Dept, Attrs, Values)
                 return True
 
         return False
+
+    def _get_department_root_list(self, department_id):
+        if not department_id:
+            return self.env['hr.department']
+        result = department_id
+        while department_id.parent_id:
+            result |= department_id.parent_id
+            department_id = department_id.parent_id
+        return result
 
 
     def _correct_attributes(self, attribute_ids, attribute_value_ids, fund_lines):

@@ -102,6 +102,8 @@ export default function RequestAssignList() {
     const [itemIdToDelete, setItemIdToDelete] = useState('');
     const [isPopupConfirm2FromSelectYear, setIsPopupConfirm2FromSelectYear] = useState(false);
     const [isPopupConfirm1FromSelectYear, setIsPopupConfirm1FromSelectYear] = useState(false);
+    const scrollContainerRef = React.useRef(null);
+    const [maxHeight, setMaxHeight] = React.useState('calc(100vh - 350px)');
 
     // Hàm mở dialog chọn kỳ năm (khi click button "Thêm mới")
     const handleOpenSelectYear = () => {
@@ -612,6 +614,34 @@ export default function RequestAssignList() {
             let caseCheck = responseData.case;
 
             switch (caseCheck) {
+                case 1:
+                    // Case 1: Đã tồn tại record → Mở popup xác nhận hoặc inactive
+                    if (responseData.record_id.kpi_employee_data.state === 'inactive') {
+                        setOpenConfirmModalInactive(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            kpi_employee_id: responseData.lastest_kpi_employee_id.id,
+                        });
+                    } else {
+                        // Mở popup xác nhận và điều hướng đến trang edit
+                        setIsPopupConfirm1FromSelectYear(false);
+                        setOpenConfirmModal1(true);
+                        setIdEdit(responseData.record_id.id);
+                        setParamUrlEdit({
+                            monthly_period_id,
+                            yearly_period_id,
+                            department_id,
+                            department_name,
+                            department_code,
+                            yearly_period_year,
+                            yearly_period_description,
+                            monthly_period_description,
+                            monthly_period_data,
+                            kpi_plan_id: responseData.kpi_plan_id,
+                            kpi_employee_id: responseData.kpi_employee_id,
+                        });
+                    }
+                    break;
                 case 2: {
                     const getDetailCallback = (response) => {
                         const itemList = response?.items.map((item) => {
@@ -964,6 +994,84 @@ export default function RequestAssignList() {
         setCanSearchWithUnit(true);
     }, []);
 
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            const filterArreaEl = document.querySelector('.filter-arrea');
+            const filterArreaHeight = filterArreaEl 
+                ? filterArreaEl.getBoundingClientRect().height
+                : 0;
+
+            const headerActionEl = document.querySelector('.header-action');
+            const headerActionHeight = headerActionEl
+                ? headerActionEl.getBoundingClientRect().height
+                : 0;
+
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + footerHeight + paginationHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 1000);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const filterArreaEl = document.querySelector('.filter-arrea');
+        const headerActionEl = document.querySelector('.header-action');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (filterArreaEl) {
+            resizeObserver.observe(filterArreaEl);
+        }
+        if (headerActionEl) {
+            resizeObserver.observe(headerActionEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     return (
         <MainLayout showFooter={true}>
             <LoadingHelper
@@ -981,30 +1089,33 @@ export default function RequestAssignList() {
                 handAddNew={handleOpenSelectYear}
             />
 
-            <CustomizedGroupTable
-                defaultCollapse
-                hideExpandIcon={true}
-                handleClickRow={handleClickRow}
-                isHasCheckbox={false}
-                selected={selected}
-                setSelected={setSelected}
-                columns={cols}
-                dataSource={requestAssignList}
-                checkboxHeaderAlign={'center'}
-                checkboxCellAlign={'center'}
-                checkboxHeaderWidth={'56px'}
-                checkboxCellWidth={'56px'}
-                checkboxHeaderStyle={{ padding: '0' }}
-                checkboxCellStyle={{ padding: '0' }}
-                {...(Array.isArray(requestAssignList) &&
-                    requestAssignList.length > 0 && {
-                        styleScrollX: {
-                            overflowX: 'auto',
-                            overflowY: 'auto',
-                            xl: { overflowX: 'auto' },
-                        },
-                    })}
-            />
+            <Box ref={scrollContainerRef}>
+                <CustomizedGroupTable
+                    defaultCollapse
+                    hideExpandIcon={true}
+                    handleClickRow={handleClickRow}
+                    isHasCheckbox={false}
+                    selected={selected}
+                    setSelected={setSelected}
+                    columns={cols}
+                    dataSource={requestAssignList}
+                    checkboxHeaderAlign={'center'}
+                    checkboxCellAlign={'center'}
+                    checkboxHeaderWidth={'56px'}
+                    checkboxCellWidth={'56px'}
+                    checkboxHeaderStyle={{ padding: '0' }}
+                    checkboxCellStyle={{ padding: '0' }}
+                    height={maxHeight}
+                    {...(Array.isArray(requestAssignList) &&
+                        requestAssignList.length > 0 && {
+                            styleScrollX: {
+                                overflowX: 'auto',
+                                overflowY: 'auto',
+                                xl: { overflowX: 'auto' },
+                            },
+                        })}
+                />
+            </Box>
 
             <CustomizePagination
                 limit={limit}
