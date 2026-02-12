@@ -1249,6 +1249,7 @@ const CreateSubRequestComponent = (props) => {
                                                         limit,
                                                         page,
                                                         config_type: 'service',
+                                                        check_config_request_rule: true,
                                                         ...(search ? { key_word: search, keyword: search } : {}),
                                                     }),
                                                     errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
