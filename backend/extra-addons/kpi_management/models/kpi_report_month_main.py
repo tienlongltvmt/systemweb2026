@@ -1018,6 +1018,9 @@ class KPIReportMonthMain(models.Model):
         """
         Tính Tổng KPI kỳ báo cáo
         Công thức: Σ[(Trọng số % * % hoàn thành) / (100 * Chỉ tiêu nhóm %)]
+        Thực tế tính lại
+            KPI nhóm = Σ(Trọng số % * % hoàn thành) / 100
+            KPI tổng = Σ(KPI nhóm * Chỉ tiêu nhóm) / 100
         Args:
             kpi_data: Dict chứa danh sách KPI theo nhóm (professional, personal, management)
             kpi_professional_percent: Trọng số nhóm KPI chuyên môn (%)
@@ -1030,29 +1033,34 @@ class KPIReportMonthMain(models.Model):
 
         # KPI Chuyên môn (professional)
         professional_kpis = kpi_data.get('professional', [])
+        professional_kpi = 0
         if kpi_professional_percent > 0:
             for kpi in professional_kpis:
                 assign_ratio = kpi.get('assign_ratio', 0) or 0
                 completion_rate = kpi.get('completion_rate', 0) or 0
-                total_kpi += (assign_ratio * completion_rate) / (100 * kpi_professional_percent)
+                professional_kpi += (assign_ratio * completion_rate) / (100)
 
         # KPI Cá nhân (personal)
         personal_kpis = kpi_data.get('personal', [])
+        personal_kpi = 0
         if kpi_personal_percent > 0:
             for kpi in personal_kpis:
                 ratio = kpi.get('ratio', 0) or 0
                 completion_rate = kpi.get('completion_rate', 0) or 0
-                total_kpi += (ratio * completion_rate) / (100 * kpi_personal_percent)
+                personal_kpi += (ratio * completion_rate) / (100)
 
         # KPI Quản lý (management)
         management_kpis = kpi_data.get('management', [])
+        management_kpi = 0
         if kpi_management_percent > 0:
             for kpi in management_kpis:
                 ratio = kpi.get('ratio', 0) or 0
                 completion_rate = kpi.get('completion_rate', 0) or 0
-                total_kpi += (ratio * completion_rate) / (100 * kpi_management_percent)
+                management_kpi += (ratio * completion_rate) / (100)
 
-        return round(total_kpi, 2)
+        total_kpi = (professional_kpi * kpi_professional_percent + personal_kpi * kpi_personal_percent + management_kpi * kpi_management_percent) / 100
+
+        return total_kpi
 
     def _get_employee_work_progress(self):
         """Tính % tiến độ công việc trung bình cho báo cáo cá nhân"""
