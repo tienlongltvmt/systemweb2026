@@ -1579,8 +1579,8 @@ class KPIReportMonthMain(models.Model):
                 completion_rate = round((actual_amount / kpi_item.assign_amount) * 100, 2)
 
             item_update_val = {
-                'actual_amount': kpi_item_val.get('actual_amount', 0),
-                'completion_rate': kpi_item_val.get('completion_rate', 0),
+                'actual_amount': actual_amount,
+                'completion_rate': completion_rate,
                 'note': kpi_item_val.get('note', False),
             }
             kpi_items_to_update.append((item_id, item_update_val))
