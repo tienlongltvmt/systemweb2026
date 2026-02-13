@@ -1567,12 +1567,10 @@ class KPIReportMonthMain(models.Model):
                 'note': request_item_val.get('note', False)
             }
             request_items_to_update.append((item_id, item_update_val))
-
         for kpi_item_val in kpi_data_vals:
             item_id = kpi_item_val.get('item_id', False)
             item_update_val = {
                 'actual_amount': kpi_item_val.get('actual_amount', 0),
-                'completion_rate': kpi_item_val.get('completion_rate', 0),
                 'note': kpi_item_val.get('note', False),
             }
             kpi_items_to_update.append((item_id, item_update_val))
