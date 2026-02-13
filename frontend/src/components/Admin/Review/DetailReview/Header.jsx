@@ -92,7 +92,7 @@ export default function Header(props) {
                 display: 'flex'
             }}>
                 <Box className='flex-input'>
-                  <Box style={{ minWidth: '200px', width: '200px' }}>
+                <Box flex={1}>
                     <TextFieldWithIcon
                         title='Kỳ kế hoạch'
                         control={control}
@@ -115,7 +115,7 @@ export default function Header(props) {
                     />
                   </Box>
 
-                    <Box style={{ width: '130px' }}>
+                    <Box flex={1}>
                         <TextFieldDefault
                             title='Phiên bản sao chép'
                             control={control}
@@ -136,7 +136,8 @@ export default function Header(props) {
                             disabled
                         />
                     </Box>
-                    <Box style={{ width: '130px' }}>
+                    
+                    <Box flex={1}>
                       <TextFieldDefault
                         title='Mã phiên bản'
                         control={control}
@@ -159,7 +160,7 @@ export default function Header(props) {
                       />
                     </Box>
 
-                    <Box style={{ width: '150px' }}>
+                    <Box flex={1}>
                         <TextFieldDefault
                             title='Đơn vị'
                             control={control}
@@ -181,7 +182,7 @@ export default function Header(props) {
                         />
                     </Box>
 
-                    <Box style={{ width: '200px' }}>
+                    <Box flex={1}>
                         <TextFieldDefault
                             title='Mã phiên bản bảng phân bổ'
                             control={control}
@@ -206,7 +207,8 @@ export default function Header(props) {
                             disabled
                         />
                     </Box>
-                    <Box style={{ width: '190px' }}>
+
+                    <Box flex={1}>
                         <TextFieldDefault
                             title='Mã phiên bản kế hoạch'
                             control={control}
