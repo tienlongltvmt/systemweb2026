@@ -360,7 +360,7 @@ class RequestRequestInherit(models.Model):
         old_progress = self.get_display_request_progress()
         res = super(RequestRequestInherit, self).action_refuse_done(comment)
         if self.status == 'refuse_done':
-            new_progress = 100  # Khi từ chối, tiến độ mong muốn là 100%
+            new_progress = self.get_display_request_progress()  # Lấy tiến độ thực tế
             if self.parent_id.id and not self.child_ids.ids:
                 if self._is_additional_request():
                     log = f'Từ chối xác nhận hoàn thành công việc bổ sung {self.name}: Chờ xác nhận hoàn thành => Thực hiện lại'
