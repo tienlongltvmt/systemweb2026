@@ -49,10 +49,9 @@ export default function Header(props) {
             const yearlyPeriod = detailData?.yearly_period_id?.description || '';
             setValue('yearlyPeriod', yearlyPeriod);
             
-            // Kỳ lập kế hoạch: Kết hợp monthly_period_id.description và yearly_period_id.code
+            // Kỳ lập kế hoạch: Kết hợp yearly_period_id.description và monthly_period_id.description
             const monthlyPeriodDescription = detailData?.monthly_period_id?.description || '';
-            const yearlyPeriodCode = detailData?.yearly_period_id?.code || '';
-            const planningValue = [monthlyPeriodDescription, yearlyPeriodCode]
+            const planningValue = [yearlyPeriod, monthlyPeriodDescription]
                 .filter(v => v !== null && v !== undefined && v !== '')
                 .join(', ');
             setValue('planning', planningValue);
@@ -77,8 +76,8 @@ export default function Header(props) {
             // Kỳ năm: Lấy từ yearlyPeriodNameFromQuery
             setValue('yearlyPeriod', yearlyPeriodNameFromQuery || '');
             
-            // Kỳ lập kế hoạch: Kết hợp monthlyPeriodNameFromQuery và yearlyPeriodNameFromQuery
-            const planningValue = [monthlyPeriodNameFromQuery || planTimeFromQuery, yearlyPeriodCodeFromQuery]
+            // Kỳ lập kế hoạch: Kết hợp yearlyPeriodNameFromQuery và monthlyPeriodNameFromQuery
+            const planningValue = [yearlyPeriodNameFromQuery, monthlyPeriodNameFromQuery || planTimeFromQuery]
                 .filter(Boolean)
                 .join(', ');
             setValue('planning', planningValue);
@@ -131,10 +130,13 @@ export default function Header(props) {
             // Đơn vị: Lấy từ departmentNameFromQuery
             setValue('department', departmentNameFromQuery || '');
             
+            // Mã phiên bản mục tiêu: Lấy từ planDataFromQuery
+            setValue('objectiveVersion', planDataFromQuery?.kpi_objective_main_id?.version || '');
+            
             // Status: draft
             setValue('boxStatus', 'draft');
         }
-    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery, monthlyPeriodCodeFromQuery, yearlyPeriodNameFromQuery]);
+    }, [id, detailData, componentType, departmentNameFromQuery, planTimeFromQuery, monthlyPeriodIdFromQuery, monthlyPeriodCodeFromQuery, yearlyPeriodNameFromQuery, planDataFromQuery]);
 
     const getHeaderTitle = () => {
         return isReadOnly
@@ -160,7 +162,7 @@ export default function Header(props) {
 
                     {detailData?.request_id?.id > 0 && (() => {
                         const parentId = detailData?.request_id?.id;
-                        const children = detailData?.children ?? detailData?.request_id?.children ?? [];
+                        const children = detailData?.request_id?.children || [];
                         const userInfo = getUserInfoAruze();
                         const idUserLogin = userInfo?.id ?? userInfo?.uid;
                         const targetId = getDetailRequestIdFromChildren(children, parentId, idUserLogin);
@@ -215,7 +217,7 @@ export default function Header(props) {
                         }}
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
-                        isShowIcon={true}
+                        isShowIcon={false}
                     />
 
                     <Box>

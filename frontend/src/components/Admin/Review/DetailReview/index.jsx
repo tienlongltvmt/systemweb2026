@@ -868,6 +868,7 @@ export default function DetailReview() {
                             {!hasChildren && request.expect_work_result}
                         </Box>
                         {mode !== 'detail' && (hasChildren || hasNoParent) && !selectedStaff?.value &&
+                            request?.state?.code &&
                             request.state?.code !== 'closed' &&
                             request.state?.code !== 'approved_request_request' &&
                             request.state?.code !== 'refuse_request_request' &&
@@ -881,6 +882,7 @@ export default function DetailReview() {
                                     marginRight: generateClamp(11),
                                 }}
                                 title="Thêm công việc"
+                                className='btn-add-work'
                             >
                                 <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
                                     <path

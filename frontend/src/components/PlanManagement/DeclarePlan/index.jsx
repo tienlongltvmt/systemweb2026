@@ -15,6 +15,9 @@
  * - movedRequestIds: Set<id> - IDs đã kéo sang Mainleft
  */
 
+/** Số bản ghi mỗi trang danh sách công việc (ListWork) - dùng cho API getWorkList và pagination */
+const WORK_LIST_PAGE_SIZE = 20;
+
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, Typography } from '@material-ui/core';
 import MainLayout from '@commons/MainLayout';
@@ -98,7 +101,9 @@ export default function DeclarePlan() {
         }
     }, [location?.state?.componentType, location?.pathname]);
     const pageRoot = location?.state?.pageRoot || '';
-    const monthItemId = location?.state?.monthItemId || '';
+    // Convert monthItemId sang number để so sánh đúng với child.id (number)
+    const monthItemIdRaw = location?.state?.monthItemId;
+    const monthItemId = monthItemIdRaw ? Number(monthItemIdRaw) : null;
     const isReadOnly = [COMPONENT_TYPE.SUB_MENU, COMPONENT_TYPE.VIEW_DETAIL].includes(
         componentTypeNew
     );
@@ -622,6 +627,9 @@ export default function DeclarePlan() {
      */
     const [hasManualDragAction, setHasManualDragAction] = useState(false);
 
+    /** Tăng key này khi cần ListWork reset pagination về page 1 ngay (ví dụ sau khi Lưu) */
+    const [resetListWorkPageKey, setResetListWorkPageKey] = useState(0);
+
     /**
      * Sync movedRequestIds với items từ detailData hoặc objectives_data
      * Khi có plan detail, các items đã được gán vào plan phải ẩn khỏi ListWork
@@ -747,7 +755,7 @@ export default function DeclarePlan() {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
         } else if (queryParamsData.departmentId && queryParamsData.monthlyPeriodId) {
             // Case: Không có id nhưng có query params → Call API check_create
-            getWorkList('');
+            getWorkList('', 1, WORK_LIST_PAGE_SIZE);
             
             (async () => {
                 try {
@@ -798,7 +806,7 @@ export default function DeclarePlan() {
             handleGetDataTreeList();
         }
         if (detailData?.department_id?.id) {
-            getWorkList('');
+            getWorkList('', 1, WORK_LIST_PAGE_SIZE);
         }
         if (componentTypeNew === COMPONENT_TYPE.EDIT) {
             setSidebarType(SIDEBAR_TYPE.SECOND_FLOOR);
@@ -1383,10 +1391,10 @@ export default function DeclarePlan() {
         };
     }, [isReadOnly]);
 
-    const getWorkList = (keyword) => {
+    const getWorkList = (keyword, page = 1, limit = WORK_LIST_PAGE_SIZE) => {
         const deptId = detailData?.department_id?.id || Number(queryParamsData.departmentId) || 2525;
         const periodId = detailData?.monthly_period_id?.id || Number(queryParamsData.monthlyPeriodId) || 41;
-        
+
         const params = {
             login: userInfo.login,
             params: {
@@ -1395,6 +1403,8 @@ export default function DeclarePlan() {
                     monthly_period_id: periodId,
                     keyword,
                 },
+                page,
+                limit,
             },
         };
         dispatch(getWorkListAction({ params }));
@@ -2257,10 +2267,16 @@ export default function DeclarePlan() {
 
                 // Bước 3: Thêm item vào returnedToPool để hiển thị ở ListWork
                 // Cần merge children từ cả draftRequests và mappedTreeData
+                // Preserve _originalPage từ request nếu có (để tự động chuyển về đúng page)
                 setReturnedToPool(prev => {
                     // Check duplicate
                     const exists = prev.some(r => r.id === request.id);
                     if (exists) return prev;
+                    
+                    // Preserve _originalPage từ request nếu có
+                    const requestWithOriginalPage = request._originalPage 
+                        ? { ...request, _originalPage: request._originalPage }
+                        : request;
                     
                     // Nếu kéo child, cần merge child vào parent ở ListWork
                     if (parentRequestInMonth) {
@@ -2292,7 +2308,7 @@ export default function DeclarePlan() {
                             }
                             // Check duplicate
                             if (!updatedParent.children.some(c => c.id === request.id)) {
-                                updatedParent.children = [...updatedParent.children, request];
+                                updatedParent.children = [...updatedParent.children, requestWithOriginalPage];
                             }
                             
                             // Thay thế parent cũ bằng parent mới
@@ -2304,7 +2320,7 @@ export default function DeclarePlan() {
                                 ...parentInWorkList,
                                 children: [
                                     ...(parentInWorkList.children || []).filter(c => c.id !== request.id),
-                                    request
+                                    requestWithOriginalPage
                                 ]
                             };
                             return [...prev, updatedParent];
@@ -2313,7 +2329,7 @@ export default function DeclarePlan() {
                             // → Tạo parent mới với child
                             const newParent = {
                                 ...parentRequestInMonth,
-                                children: [request]
+                                children: [requestWithOriginalPage]
                             };
                             return [...prev, newParent];
                         }
@@ -2400,9 +2416,15 @@ export default function DeclarePlan() {
                             }
                             
                             // Tạo parent với tất cả children đã merge
+                            // Preserve _originalPage từ request nếu có
                             const mergedParent = {
-                                ...request,
-                                children: mergedChildren
+                                ...requestWithOriginalPage,
+                                children: mergedChildren.map(child => {
+                                    // Preserve _originalPage từ child nếu có
+                                    return child._originalPage 
+                                        ? { ...child, _originalPage: child._originalPage }
+                                        : child;
+                                })
                             };
                             
                             // Nếu parent đã có trong returnedToPool, thay thế nó
@@ -2415,7 +2437,7 @@ export default function DeclarePlan() {
                     }
                     
                     // Nếu không phải parent hoặc không có children, thêm request như cũ
-                    return [...prev, request];
+                    return [...prev, requestWithOriginalPage];
                 });
 
                 // Bước 4: Giữ nguyên trạng thái dropdown (không auto expand)
@@ -3224,16 +3246,27 @@ export default function DeclarePlan() {
     };
 
     const handleAfterSave = () => {
-        // Sau khi save thành công, chuyển sang VIEW mode
-        setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
+        // Xác định có thay đổi dữ liệu trước khi reset (công việc phải→trái hoặc thêm công việc)
+        const hadDraftRequests = Object.keys(draftRequests).length > 0 &&
+            Object.values(draftRequests).some(requests => requests && requests.length > 0);
+        const hadRemovedFromMainleft = removedFromMainleft && removedFromMainleft.size > 0;
+        const hadDataChanges = hadDraftRequests || hadRemovedFromMainleft;
+
         // Reset draft states
         setDraftRequests({});
         setMovedRequestIds(new Set());
         setRemovedFromMainleft(new Set());
-        setHasManualDragAction(false); // Clear flag sau khi save thành công
+        setHasManualDragAction(false);
         // Refresh data
         if (id) {
             dispatch(getDetailPlanAction({ login: userInfo.login, id }));
+        }
+        // Gọi lại API lấy danh sách công việc với page 1 sau khi lưu
+        setResetListWorkPageKey((k) => k + 1); // Báo ListWork set currentPage = 1 ngay để UI active đúng
+        getWorkList('', 1, WORK_LIST_PAGE_SIZE);
+        // Không có thay đổi → sang màn Chi tiết; có thay đổi → giữ mode chỉnh sửa
+        if (!hadDataChanges) {
+            setComponentTypeNew(COMPONENT_TYPE.VIEW_DETAIL);
         }
     };
 
@@ -3424,7 +3457,18 @@ export default function DeclarePlan() {
                     ...(queryParamsData.upgrade ? { upgrade: true } : {})
                 }
             };
-            
+
+            // Trường hợp can_upgrade (case 2): truyền upgrade và objective_month_main_id giống khi Lưu
+            const objectiveMonthMainId =
+                (planDataFromQuery?.lastest_division_objective_data?.objective_month_main_id
+                ?? planDataFromQuery?.current_version_data?.objective_month_main_id)
+                || (queryParamsData.objectiveMonthMainId ? Number(queryParamsData.objectiveMonthMainId) : null);
+            if (planDataFromQuery?.case === 2 && planDataFromQuery?.case_type === 'can_upgrade') {
+                params.params.upgrade = true;
+                if (objectiveMonthMainId) {
+                    params.params.data.objective_month_main_id = objectiveMonthMainId;
+                }
+            }
             // Callback sau khi create_plan thành công
             const callback = (newPlanId) => {
                 if (newPlanId) {
@@ -4063,6 +4107,8 @@ export default function DeclarePlan() {
                                     >
                                         <ListWork
                                             getWorkList={getWorkList}
+                                            workListPageSize={WORK_LIST_PAGE_SIZE}
+                                            resetPageToOneKey={resetListWorkPageKey}
                                             componentType={componentTypeNew}
                                             id={id}
                                             isReadOnly={isReadOnly}

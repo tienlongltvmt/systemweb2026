@@ -572,7 +572,8 @@ export default function Mainleft(props) {
      */
     const renderRequest = (
         job, childId, level = 0, idx, 
-        parentRequestInMonth = null, isParentDraft = false, isParentDisabled = false
+        parentRequestInMonth = null, isParentDraft = false, isParentDisabled = false,
+        monthItem = null // Mục tiêu kế hoạch (month item) chứa công việc này - dùng để chọn đúng mục tiêu khi click công việc
     ) => {
         const hasChildren = job?.children && job.children.length > 0;
         const isExpanded = expandedRequests[job.id];
@@ -611,12 +612,14 @@ export default function Mainleft(props) {
         // Disable kéo thả nếu:
         // 1. isReadOnly = true (chế độ chỉ đọc) HOẶC
         // 2. Parent bị disabled HOẶC
-        // 3. (KHÔNG phải CREATE mode) VÀ (KHÔNG phải isNewJobDrag) VÀ 
+        // 3. is_from_child_plan = true (công việc từ kế hoạch con) HOẶC
+        // 4. (KHÔNG phải CREATE mode) VÀ (KHÔNG phải isNewJobDrag) VÀ 
         //    (source_item_id khác false HOẶC (source_item_id là false NHƯNG user hiện tại không phải người tạo))
         // Lưu ý: CREATE mode (không có id) → Cho phép kéo tất cả items
         // Lưu ý: isNewJobDrag = true → Luôn cho phép kéo (task từ ListWork)
         const isDisabled = isReadOnly ||
                           isParentDisabled ||
+                          job.is_from_child_plan === true ||
                           (!isCreateMode && !isNewJobDrag && (
                               hasSourceItemId ||
                               (sourceItemIdIsFalse && !isCreatedByCurrentUser)
@@ -799,9 +802,24 @@ export default function Mainleft(props) {
 
                             return (
                                 <Box
-                                    onClick={() => getDetailWork(job)}
+                                    onClick={() => {
+                                        // Khi chọn công việc con => chọn mục tiêu kế hoạch tương ứng (UX)
+                                        if (setSelectedMonthItemId && childId) {
+                                            setSelectedMonthItemId(childId);
+                                        }
+                                        if (onMonthItemClick && monthItem) {
+                                            onMonthItemClick(monthItem);
+                                        }
+                                        getDetailWork(job);
+                                    }}
                                     onTouchEnd={(e) => {
                                         e.stopPropagation();
+                                        if (setSelectedMonthItemId && childId) {
+                                            setSelectedMonthItemId(childId);
+                                        }
+                                        if (onMonthItemClick && monthItem) {
+                                            onMonthItemClick(monthItem);
+                                        }
                                         getDetailWork(job);
                                     }}
                                     style={{
@@ -848,7 +866,8 @@ export default function Mainleft(props) {
                                 childIdx, 
                                 job, 
                                 isDraft,        // isParentDraft
-                                isDisabled      // isParentDisabled - Pass disabled state xuống children
+                                isDisabled,     // isParentDisabled - Pass disabled state xuống children
+                                monthItem       // Truyền xuống để click công việc con vẫn chọn đúng mục tiêu
                             )
                         )}
                     </Box>
@@ -1073,7 +1092,7 @@ export default function Mainleft(props) {
                                             </Typography>
 
                                             <Collapse in={isOpen} className='grand-child-list'>
-                                                {requests.map((job, idx) => renderRequest(job, child.id, 0, idx))}
+                                                {requests.map((job, idx) => renderRequest(job, child.id, 0, idx, null, false, false, child))}
                                             </Collapse>
                                         </Box>
                                     );

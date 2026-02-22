@@ -65,7 +65,7 @@ export default function Filter({
                     error={''}
                     disabled
                     titleWrapperStyle={{ marginBottom: 8 }}
-                    isShowIcon={true}
+                    isShowIcon={false}
                 />
             </Box>
 
@@ -137,7 +137,7 @@ export default function Filter({
                 />
             </Box>
 
-            <Box flex={1.5} style={{ minWidth: 280 }}>
+            <Box flex={1}>
                 <TextFieldDefault
                     title='Phiên bản bảng giao KPI đơn vị'
                     control={control}

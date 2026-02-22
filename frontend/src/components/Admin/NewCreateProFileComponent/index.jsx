@@ -266,6 +266,7 @@ function NewCreateProFile(props) {
                             limit: 100, // todo next page select
                             page: 1,
                             type_menu: 'cms',
+                            check_config_request_rule: true,
                         })
                     );
                 }
@@ -279,6 +280,7 @@ function NewCreateProFile(props) {
                         request_type: 'cms',
                         type_id: Number(getValues('type_id').value),
                         keyword: paramsSearch?.key_word,
+                        check_config_request_rule: true,
                     };
                     return dispatch(getListSearchCategory(payload));
                 }
@@ -1142,13 +1144,22 @@ function NewCreateProFile(props) {
         const { department_id, default_urgency, attribute_value_ids } = params;
         const listValuesIdAtt =
             attribute_value_ids || dataCreateProfile?.list_attribute_value_id || [];
+        
+        // Ưu tiên lấy assign_department theo thứ tự:
+        // 1. department_id từ params (nếu có)
+        // 2. partner_department_id1?.id (Phòng ban yêu cầu)
+        // 3. department_id?.id (Phòng ban thực hiện)
+        const assignDepartment = department_id 
+            ? department_id 
+            : (getValues()?.partner_department_id1?.id || getValues()?.department_id?.id);
+        
         dispatch(
             getDeadline({
                 login: userInfoAruze?.login,
                 category_id: +getValues()?.category_id?.id,
                 type_id: +getValues()?.type_id?.id,
                 default_urgency: default_urgency ? default_urgency : '1',
-                assign_department: +department_id,
+                assign_department: assignDepartment ? +assignDepartment : null,
                 attribute_ids:
                     listNewAttribute?.length > 0 ? listNewAttribute.map((i) => i.attribute_id) : [],
                 attribute_value_ids: listValuesIdAtt?.filter((i) => i),
@@ -1478,13 +1489,7 @@ function NewCreateProFile(props) {
                                                     <Box className={classes.boxSelect}>
                                                         <TypographyCustom
                                                             title={t('hieu_luc')}
-                                                            content={`${convertTimeStampLocalToUTC(
-                                                                getValues('start_date'),
-                                                                'DD/MM/YYYY'
-                                                            )} - ${convertTimeStampLocalToUTC(
-                                                                getValues('end_date'),
-                                                                'DD/MM/YYYY'
-                                                            )}`}
+                                                            content={`${getValues('start_date') ? moment(getValues('start_date')).format('DD/MM/YYYY') : ''} - ${getValues('end_date') ? moment(getValues('end_date')).format('DD/MM/YYYY') : ''}`}
                                                         />
                                                     </Box>
                                                 </Grid>

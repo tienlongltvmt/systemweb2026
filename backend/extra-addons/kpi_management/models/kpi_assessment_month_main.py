@@ -613,24 +613,113 @@ class KPIAssessmentMonthMain(models.Model):
         if not current_round:
             raise ValidationError(
                 'Không còn lần đánh giá nào cần được thực hiện!')
+
+        if not current_round.is_manager_assessment_round:
+        # Check cấu hình đánh giá có đúng kỳ kế hoạch/đơn vị/năm không
+            config_mismatch = (
+                current_round.assessment_round_id.monthly_period_id != self.monthly_period_id or
+                current_round.assessment_round_id.department_id != self.department_id or
+                current_round.assessment_round_id.yearly_period_id != self.yearly_period_id
+            )
         else:
+            config_mismatch = False
+
+        if config_mismatch:
+            # Kiểm tra xem đã có vòng chờ quản lý đánh giá chưa
+            existing_manager_round = self.env['kpi.assessment.month.round'].search([
+                ('kpi_assessment_id', '=', self.id),
+                ('status', '=', 'wait_manager_assessment'),
+                ('is_manager_assessment_round', '=', True)
+            ], limit=1)
+
+            if existing_manager_round:
+                raise ValidationError(
+                    'Đã có vòng đánh giá chờ quản lý xử lý. '
+                    f'Vui lòng chờ {existing_manager_round.user_id.name} thực hiện đánh giá!')
+
+            # Lấy quản lý trực tiếp của trưởng đơn vị
+            department_manager = self.department_id.manager_id
+            if not department_manager or not department_manager.parent_id:
+                raise ValidationError(
+                    'Không tìm thấy quản lý trực tiếp của trưởng đơn vị. '
+                    'Vui lòng kiểm tra cấu hình nhân sự!')
+
+            manager_user = department_manager.parent_id.user_id
+            if not manager_user:
+                raise ValidationError(
+                    f'Quản lý trực tiếp ({department_manager.parent_id.name}) '
+                    'chưa có tài khoản người dùng!')
+
+            # Cập nhật vòng hiện tại thành trạng thái chờ quản lý
             current_round.write({
+                'status': 'wait_manager_assessment',
+            })
+
+            # Tạo vòng đánh giá mới cho quản lý
+            manager_round_vals = {
+                'kpi_assessment_id': self.id,
+                'assessment_round_id': current_round.assessment_round_id.id,
+                'status': 'to_assessment',
+                'user_id': manager_user.id,
+                'is_manager_assessment_round': True,
+                'parent_round_id': current_round.id,
+                'sequence': current_round.sequence + 1,
+                'manager_assessment_reason': (
+                    f'Vòng đánh giá được tạo do cấu hình không khớp: '
+                    f'Kỳ kế hoạch ({current_round.assessment_round_id.monthly_period_id.description} '
+                    f'!= {self.monthly_period_id.description}), '
+                    f'Đơn vị ({current_round.assessment_round_id.department_id.complete_name} '
+                    f'!= {self.department_id.complete_name}), '
+                    f'Kỳ năm ({current_round.assessment_round_id.yearly_period_id.description} '
+                    f'!= {self.yearly_period_id.description})'
+                ),
+            }
+            manager_round = self.env['kpi.assessment.month.round'].create(manager_round_vals)
+
+            # Tạo chi tiết đánh giá cho vòng quản lý
+            for item in self.item_ids:
+                self.env['kpi.assessment.kpi.month.item.round'].create({
+                    'assessment_item_id': item.id,
+                    'kpi_round_id': manager_round.id,
+                    'assessment_value': 0,
+                    'note': f'Đánh giá của quản lý {manager_user.name}',
+                })
+
+            # return f'Cấu hình đánh giá không đúng kỳ kế hoạch/đơn vị/năm. Đã chuyển vòng hiện tại sang trạng thái chờ và tạo vòng đánh giá mới cho {manager_user.name}.'
+            return self.id
+
+        # Cập nhật vòng hiện tại thành đã đánh giá
+        if self.env.user != current_round.user_id:
+            raise ValidationError(
+                f'Bạn không có quyền thực hiện đánh giá!'
+            )
+        current_round.write({
+            'status': 'assessed',
+            'user_id': self.env.user.id,
+            'assessment_datetime': datetime.now(),
+        })
+
+        # Nếu đây là vòng đánh giá của quản lý, cập nhật cả vòng gốc
+        if current_round.is_manager_assessment_round and current_round.parent_round_id:
+            parent_round = current_round.parent_round_id
+            parent_round.write({
                 'status': 'assessed',
-                'user_id': self.env.user.id,
                 'assessment_datetime': datetime.now(),
             })
-            next_round = self.env['kpi.assessment.month.round'].search(
-                [('status', '=', 'pending'),
-                 ('sequence', '>', current_round.sequence),
-                 ('kpi_assessment_id', '=', self.id)],
-                order="sequence ASC", limit=1)
-            if not next_round:
-                self.write({
-                    'state': 'approve',
-                    'approve_datetime': datetime.now(),
-                })
-            else:
-                next_round.write({'status': 'to_assessment'})
+
+        # Tìm vòng tiếp theo
+        next_round = self.env['kpi.assessment.month.round'].search(
+            [('status', '=', 'pending'),
+                ('sequence', '>', current_round.sequence),
+                ('kpi_assessment_id', '=', self.id)],
+            order="sequence ASC", limit=1)
+        if not next_round:
+            self.write({
+                'state': 'approve',
+                'approve_datetime': datetime.now(),
+            })
+        else:
+            next_round.write({'status': 'to_assessment'})
         return self.id
 
     def get_employee_assessment(self, employee_id, report_period_id):

@@ -31,7 +31,8 @@ const DepartmentPerformanceReport = ({
     isFromDetail = false,
     isNewVersion = false,
     reportState = null,
-    reportWorkData = null
+    reportWorkData = null,
+    totalKpiReportPercent = 0
 }) => {
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
     const [popupOpen, setPopupOpen] = useState(false);
@@ -93,11 +94,13 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
                         measurementMethod: item.measurement_method || '',
                         weight: item.assign_ratio || 0,
+                        is_kpi_assigned: isKpiAssigned,
                         // targetValue: item.target_amount || item.assign_amount || 0,
                         value: assignAmount,
                         unit: item.uom?.name || '',
@@ -123,6 +126,7 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -135,6 +139,7 @@ const DepartmentPerformanceReport = ({
                         systemValue: item.system_amount || 0,
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
@@ -153,6 +158,7 @@ const DepartmentPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
+                    const isKpiAssigned = item.is_kpi_assigned ?? false;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -165,6 +171,7 @@ const DepartmentPerformanceReport = ({
                         systemValue: item.system_amount || 0,
                         actualValue,
                         kpi_type: kpiType,
+                        is_kpi_assigned: isKpiAssigned,
                         completionRate: displayCompletionRate({ actualValue, assign_amount: assignAmount, kpi_type: kpiType }),
                         explanation: (existing.explanation !== undefined && !isNewVersion) ? existing.explanation : (isNewVersion ? '' : (item.note || '')),
                         item_id: item.item_id || null
@@ -211,7 +218,8 @@ const DepartmentPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -221,7 +229,8 @@ const DepartmentPerformanceReport = ({
                     const currentItem = kpiFormData[index];
                     return !currentItem ||
                            newItem.actualValue !== currentItem.actualValue ||
-                           newItem.explanation !== currentItem.explanation;
+                           newItem.explanation !== currentItem.explanation ||
+                           newItem.is_kpi_assigned !== currentItem.is_kpi_assigned;
                 });
 
                 if (hasChanges || kpiFormData.length === 0) {
@@ -293,7 +302,8 @@ const DepartmentPerformanceReport = ({
                             assign_ratio: item.weight,
                             // target_amount: item.targetValue,
                             assign_amount: item.value,
-                            system_amount: item.systemValue
+                            system_amount: item.systemValue,
+                            is_kpi_assigned: item.is_kpi_assigned || false
                         });
                     });
                 });
@@ -374,14 +384,27 @@ const DepartmentPerformanceReport = ({
             minWidth: 80,
             width: generateClamp(80),
             align: 'center',
+            hasAction: true,
             render: (row) => {
               const isParent = data.groups.some(g => g.id === row.id);
               if (isParent) return null;
 
               const kpiType = (row.kpi_type || row.kpiType || '').toLowerCase();
               if (kpiType === QUALITATIVE) {
-                  return <Typography style={{ fontSize: 14 }}></Typography>;
-              }
+                const isChecked = row.is_kpi_assigned ?? false;
+                const groupId = data.groups.find(g => g.items.some(i => i.id === row.id))?.id;
+                return (
+                    <Checkbox
+                        checked={isChecked}
+                        disabled
+                        onChange={(e) => {
+                            if (isFromDetail) return;
+                            const newValue = e?.target?.checked ?? false;
+                            handleInputChange(groupId, row.id, 'is_kpi_assigned', newValue);
+                        }}
+                    />
+                );
+            }
 
               if ((row.value === null || row.value === undefined) && row.type_group == 'professional') {
                   return <Typography style={{ fontSize: 14 }}></Typography>;
@@ -682,11 +705,8 @@ const DepartmentPerformanceReport = ({
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: '16px', marginBottom: generateClamp(4) }}>
-                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
-                    </Typography>
-                    <Typography style={{ fontSize: '16px' }}>
-                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
+                    <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                        Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                     </Typography>
                 </Box>
 
@@ -814,11 +834,8 @@ const DepartmentPerformanceReport = ({
                     alignItems: 'center'
                 }}>
                     <Box>
-                        <Typography style={{ fontSize: 16, marginBottom: 4 }}>
-                            Tỷ lệ % định mức giao: <span style={{ color: '#005FAF', fontWeight: 600, fontSize: 18 }}>{data.totalAssignedQuota}%</span>
-                        </Typography>
-                        <Typography style={{ fontSize: 16 }}>
-                            Tỷ lệ hiệu suất thực tế: <span style={{ color: '#151515', fontWeight: 500, fontSize: 18 }}>{data.totalActualQuota}%</span>
+                        <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                            Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                         </Typography>
                     </Box>
                     <Box style={{ display: 'flex', gap: 18 }}>

@@ -32,7 +32,8 @@ const PersonalPerformanceReport = ({
     isFromDetail = false,
     isNewVersion = false,
     reportState = null,
-    reportWorkData = null
+    reportWorkData = null,
+    totalKpiReportPercent
 }) => {
     const [data, setData] = useState({
         reportTitle: 'Báo cáo công việc cá nhân',
@@ -135,7 +136,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
-                    const isKpiAssigned = item.is_kpi_assigned ?? false;
+                    const isKpiAssigned = true;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -168,7 +169,7 @@ const PersonalPerformanceReport = ({
                     const actualValue = (existing.actualValue !== undefined && !isNewVersion) ? existing.actualValue : (isNewVersion ? 0 : (item.actual_amount || 0));
                     const assignAmount = item.assign_amount ?? 0;
                     const kpiType = item.kpi_type || '';
-                    const isKpiAssigned = item.is_kpi_assigned ?? false;
+                    const isKpiAssigned = true;
                     return {
                         id: item.id,
                         kpiName: item.name,
@@ -388,7 +389,7 @@ const PersonalPerformanceReport = ({
                     return (
                         <Checkbox
                             checked={isChecked}
-                            disabled={isFromDetail}
+                            disabled={true}
                             onChange={(e) => {
                                 if (isFromDetail) return;
                                 const newValue = e?.target?.checked ?? false;
@@ -712,11 +713,8 @@ const PersonalPerformanceReport = ({
                 alignItems: 'center'
             }}>
                 <Box>
-                    <Typography style={{ fontSize: '16px', marginBottom: '4px' }}>
-                        Tỷ lệ % định mức giao <span style={{ color: '#005FAF', fontWeight: 600, fontSize: '18px' }}>{data.totalAssignedQuota || 0}%</span>
-                    </Typography>
-                    <Typography style={{ fontSize: '16px' }}>
-                        Tỷ lệ hiệu suất thực tế <span style={{ color: '#EE0000', fontWeight: 500, fontSize: '18px' }}>{data.totalActualQuota || 0}%</span>
+                    <Typography style={{ fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                        Tổng KPI <span style={{ color: '#EE0000', fontWeight: 600, fontSize: 18, marginLeft: 24 }}>{totalKpiReportPercent}%</span>
                     </Typography>
                 </Box>
                 {isEmbedded && (onCancel || onSaveDraft || onSubmit || onApprove || onDeny || onCancelReport) && (

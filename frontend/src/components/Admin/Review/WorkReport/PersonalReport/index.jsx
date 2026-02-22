@@ -233,23 +233,37 @@ export default function PersonalReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            // Nhóm tasks theo objective_month_item_id
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = apiData?.workData || {};
@@ -307,23 +321,37 @@ export default function PersonalReport() {
         const createMilestoneFromTasks = (tasks, sectionTitle) => {
             if (!tasks || tasks.length === 0) return [];
 
-            // Nhóm tasks theo objective_month_item_id
-            const groupedByObjective = tasks.reduce((acc, task) => {
+            const parseProgress = (task) => {
+                const p = task.progress;
+                if (p == null || p === '') return 0;
+                const s = typeof p === 'string' ? p.replace(/%/g, '').trim() : String(p);
+                const n = Number(s);
+                return Number.isFinite(n) ? n : 0;
+            };
+
+            const groupedByObjective = {};
+            tasks.forEach((task, index) => {
                 const objectiveId = task.objectiveId || 'default';
-                if (!acc[objectiveId]) {
-                    acc[objectiveId] = {
+                if (!groupedByObjective[objectiveId]) {
+                    groupedByObjective[objectiveId] = {
                         id: objectiveId,
                         name: task.objectiveName || '',
                         code: task.objectiveCode || '',
                         expanded: true,
-                        tasks: []
+                        tasks: [],
+                        firstIndex: index
                     };
                 }
-                acc[objectiveId].tasks.push(task);
-                return acc;
-            }, {});
+                groupedByObjective[objectiveId].tasks.push(task);
+            });
 
-            return Object.values(groupedByObjective);
+            const groups = Object.values(groupedByObjective)
+                .sort((a, b) => a.firstIndex - b.firstIndex);
+            groups.forEach((g) => {
+                g.tasks.sort((x, y) => parseProgress(y) - parseProgress(x));
+                delete g.firstIndex;
+            });
+            return groups;
         };
 
         const workData = editData?.workData || {};
@@ -1434,93 +1462,126 @@ export default function PersonalReport() {
                                 </Box>
                             </Box>
                         )}
-                        <Box className='footer-actions'>
-                            <Box
-                                className={`btn-cancel ${loading ? 'disabled' : ''}`}
-                                onClick={loading ? null : handleCancel}
-                            >
-                                Đóng
+                        <Box className='footer-actions' style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            {/* Hiển thị tỷ lệ định mức */}
+                            <Box style={{ marginLeft: 12 }}>
+                                <Box style={{ display: 'flex', fontSize: 16, marginBottom: 4, color: '#000000' }}>
+                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % định mức giao</Typography>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>
+                                        {
+                                            reportData?.detailData?.assigned_standard_percentage ||
+                                            reportData?.checkResponseData?.current_version_data?.assigned_standard_percentage ||
+                                            reportData?.checkResponseData?.assigned_standard_percentage ||
+                                            0
+                                        }
+                                    %</span>
+                                </Box>
+                                <Box style={{ display: 'flex', fontSize: 16, color: '#000000' }}>
+                                    <Typography style={{ fontSize: 16, color: '#000000', width: 200 }}>Tỷ lệ % hiệu suất thực tế</Typography>
+                                    <span style={{ color: '#000000', fontWeight: 500, fontSize: 16 }}>{
+                                    reportData?.detailData?.actual_efficiency_percentage ||
+                                    reportData?.checkResponseData?.current_version_data?.actual_efficiency_percentage ||
+                                    reportData?.checkResponseData?.actual_efficiency_percentage ||
+                                    0
+                                    }%</span>
+                                </Box>
                             </Box>
-                            {!location.state?.isFromDetail && (
-                                <>
-                                    <Box
-                                        className={`btn-draft ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleSaveDraft}
-                                    >
-                                        {loading ? 'Đang lưu...' : 'Lưu nháp'}
-                                    </Box>
-                                    <Box
-                                        className={`btn-submit ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleContinue}
-                                    >
-                                        Tiếp tục
-                                    </Box>
-                                </>
-                            )}
-                            {location.state?.isFromDetail && reportState === 'draft' && (
-                                <>
-                                    <Box
-                                        className={`btn-edit ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleEdit}
-                                        style={{
-                                            padding: '8px 28px',
-                                            borderRadius: '50px',
-                                            border: '1px solid #005FAF',
-                                            cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: '16px',
-                                            fontWeight: '600',
-                                            color: '#005FAF',
-                                        }}
-                                    >
-                                        Chỉnh sửa
-                                    </Box>
-                                    <Box
-                                        className={`btn-submit ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleSubmitWithConfirm}
-                                    >
-                                        Gửi duyệt
-                                    </Box>
-                                    <Box
-                                        className={`btn-delete ${loading ? 'disabled' : ''}`}
-                                        onClick={loading ? null : handleDeleteWithConfirm}
-                                        style={{
-                                            padding: '8px 16px',
-                                            borderRadius: '50px',
-                                            border: '1px solid #EE0000',
-                                            cursor: loading ? 'not-allowed' : 'pointer',
-                                            fontSize: '16px',
-                                            fontWeight: '600',
-                                            color: '#EE0000',
-                                        }}
-                                    >
-                                        Xoá
-                                    </Box>
-                                </>
-                            )}
-                            {location.state?.isFromDetail && canCancel && reportState !== 'draft' && (
+                            <Box style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
                                 <Box
-                                    className={`btn-cancel-report ${loading ? 'disabled' : ''}`}
-                                    onClick={loading ? null : handleCancelReportWithConfirm}
+                                    className={`btn-cancel ${loading ? 'disabled' : ''}`}
+                                    onClick={loading ? null : handleCancel}
                                 >
-                                    Hủy
+                                    Đóng
                                 </Box>
-                            )}
-                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
-                                <Box
-                                    className={`btn-deny ${loading ? 'disabled' : ''}`}
-                                    onClick={loading ? null : handleDenyWithConfirm}
-                                >
-                                    {loading ? 'Đang xử lý...' : 'Từ chối'}
-                                </Box>
-                            )}
-                            {location.state?.isFromDetail && canApprove && reportState !== 'draft' && (
-                                <Box
-                                    className={`btn-approve ${loading ? 'disabled' : ''}`}
-                                    onClick={loading ? null : handleApproveWithConfirm}
-                                >
-                                    {loading ? 'Đang duyệt...' : 'Duyệt'}
-                                </Box>
-                            )}
+                                {!location.state?.isFromDetail && (
+                                    <>
+                                        <Box
+                                            className={`btn-draft ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleSaveDraft}
+                                        >
+                                            {loading ? 'Đang lưu...' : 'Lưu nháp'}
+                                        </Box>
+                                        <Box
+                                            className={`btn-submit ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleContinue}
+                                        >
+                                            Tiếp tục
+                                        </Box>
+                                    </>
+                                )}
+                                {location.state?.isFromDetail && reportState === 'draft' && (
+                                    <>
+                                        <Box
+                                            className={`btn-edit ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleEdit}
+                                            style={{
+                                                padding: '8px 28px',
+                                                borderRadius: '50px',
+                                                border: '1px solid #005FAF',
+                                                cursor: loading ? 'not-allowed' : 'pointer',
+                                                fontSize: '16px',
+                                                fontWeight: '600',
+                                                color: '#005FAF',
+                                            }}
+                                        >
+                                            Chỉnh sửa
+                                        </Box>
+                                        <Box
+                                            className={`btn-submit ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleSubmitWithConfirm}
+                                        >
+                                            Gửi duyệt
+                                        </Box>
+                                        <Box
+                                            className={`btn-delete ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleDeleteWithConfirm}
+                                            style={{
+                                                padding: '8px 16px',
+                                                borderRadius: '50px',
+                                                border: '1px solid #EE0000',
+                                                cursor: loading ? 'not-allowed' : 'pointer',
+                                                fontSize: '16px',
+                                                fontWeight: '600',
+                                                color: '#EE0000',
+                                            }}
+                                        >
+                                            Xoá
+                                        </Box>
+                                    </>
+                                )}
+                                {location.state?.isFromDetail &&
+                                    canCancel &&
+                                    reportState !== 'draft' && (
+                                        <Box
+                                            className={`btn-cancel-report ${
+                                                loading ? 'disabled' : ''
+                                            }`}
+                                            onClick={loading ? null : handleCancelReportWithConfirm}
+                                        >
+                                            Hủy
+                                        </Box>
+                                    )}
+                                {location.state?.isFromDetail &&
+                                    canApprove &&
+                                    reportState !== 'draft' && (
+                                        <Box
+                                            className={`btn-deny ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleDenyWithConfirm}
+                                        >
+                                            {loading ? 'Đang xử lý...' : 'Từ chối'}
+                                        </Box>
+                                    )}
+                                {location.state?.isFromDetail &&
+                                    canApprove &&
+                                    reportState !== 'draft' && (
+                                        <Box
+                                            className={`btn-approve ${loading ? 'disabled' : ''}`}
+                                            onClick={loading ? null : handleApproveWithConfirm}
+                                        >
+                                            {loading ? 'Đang duyệt...' : 'Duyệt'}
+                                        </Box>
+                                    )}
+                            </Box>
                         </Box>
                     </>
                 ) : (
@@ -1545,6 +1606,12 @@ export default function PersonalReport() {
                                 isNewVersion={location.state?.isNewVersion || false}
                                 reportState={reportState}
                                 reportWorkData={reportWorkData}
+                                totalKpiReportPercent={
+                                    reportData?.detailData?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.current_version_data?.total_kpi_report_percent ||
+                                    reportData?.checkResponseData?.total_kpi_report_percent ||
+                                    0
+                                }
                             />
                         ) : (
                             <Box className='no-kpi-data'>

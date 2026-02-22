@@ -447,11 +447,12 @@ const HeaderSearch = (props) => {
                     name='request_type_id'
                     id='request_type_id'
                     typeMenu='task'
+                    checkConfigRequestRule={false}
                     textFieldStyle={{
                         marginTop: 12,
-                        minHeight: 40,
-                        height: 40,
-                        padding: '4px 26px 7px 15px',
+                        minHeight: 42,
+                        height: 42,
+                        // padding: '4px 26px 7px 15px',
                     }}
                     styleLabel={{
                         fontSize: 14,

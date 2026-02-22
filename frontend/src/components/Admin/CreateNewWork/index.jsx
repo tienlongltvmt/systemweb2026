@@ -1439,6 +1439,7 @@ const NewWorkComponent = (props) => {
                                                         limit,
                                                         page,
                                                         department_id: userInfoAruze?.department_id,
+                                                        check_config_request_rule: true,
                                                         ...(search ? { key_word: search, keyword: search } : {}),
                                                     }),
                                                     errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'

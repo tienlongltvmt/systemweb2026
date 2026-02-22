@@ -254,6 +254,7 @@ const ConfigAttribute = () => {
                     orderBy={orderBy}
                     isLoading={isLoading}
                     handleClickActionHover={handleGoToDetail}
+                    checkboxCellStyle={{ padding: '8px 16px' }}
                 />
 
                 <CustomizePagination total={totalRecord} setLimit={setLimit} limit={limit} page={page} setPage={setPage} />

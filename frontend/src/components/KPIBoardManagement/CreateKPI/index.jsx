@@ -63,6 +63,7 @@ export default function CreateKPI() {
     const [requestId, setRequestId] = useState(null);
     const [isUpgrade, setIsUpgrade] = useState(false); // Flag để biết đây là upgrade từ case 2
     const [requestChildren, setRequestChildren] = useState([]);
+    const [kpiObjectiveMainData, setKpiObjectiveMainData] = useState(null); // Thông tin mục tiêu kế hoạch năm
 
     const [stateAssign, setStateAssign] = useState('draft')
     const [createdAssignId, setCreatedAssignId] = useState(null);
@@ -241,8 +242,8 @@ export default function CreateKPI() {
                     const stateFromLocation = location.state || {};
                     const componentTypeFromLocation = stateFromLocation?.componentType;
                     if (!componentTypeFromLocation) {
-                        // Nếu chưa có componentType từ location.state thì mặc định là 'EDIT'
-                        setComponentType('EDIT');
+                        // Mặc định luôn là VIEW_DETAIL, người dùng phải bấm nút Chỉnh sửa để chuyển sang EDIT
+                        setComponentType(COMPONENT_TYPE.VIEW_DETAIL);
                     }
                 } else {
                     toastFail('Không lấy được chi tiết bảng giao');
@@ -353,6 +354,14 @@ export default function CreateKPI() {
         // Set isUpgrade từ location.state nếu có (case 2 upgrade)
         if (state?.isUpgrade) {
             setIsUpgrade(true);
+        }
+        // Set kpi_objective_main_data từ location.state
+        if (state?.kpi_objective_main_data) {
+            setKpiObjectiveMainData(state.kpi_objective_main_data);
+            // Set objectiveVersion từ kpi_objective_main_data khi không có assignId
+            if (state.kpi_objective_main_data.version) {
+                setObjectiveVersion(state.kpi_objective_main_data.version);
+            }
         }
     }, [location.state]);
 

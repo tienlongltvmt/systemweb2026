@@ -6,7 +6,7 @@ import { LoadingHelper } from '@helpers/index';
 import InputSearchComponent from '@commons/InputSearchComponent';
 import CustomizedTable from '@commons/CustomizedTable';
 import CustomizePagination from '@commons/CustomizePagination';
-import ButtonContainer from '@commons/Button/ButtonContainer';
+import ButtonCommon from '@newCommon/Button';
 
 const StageComponent = (props) => {
    
@@ -69,17 +69,15 @@ const StageComponent = (props) => {
                         isNoLabel={true}
                         handleSearch={onClickSearchAttribute}
                     />
-                    <ButtonContainer
+                    <ButtonCommon
+                        size='small'
+                        width={110}
+                        height={40}
+                        backgroundColor={'#669FCF'}
                         onClick={onClickSearchAttribute}
-                        style={{
-                            backgroundColor: 'rgb(247, 194, 69)',
-                            width: 150,
-                            color: 'rgb(255, 255, 255)',
-                            fontWeight: 500,
-                            fontSize: '14px',
-                        }}
-                        title="Tìm kiếm"
-                    />
+                    >
+                        <span style={{ color: '#fff', fontWeight: 500 }}>Tìm kiếm</span>
+                    </ButtonCommon>
                 </div>
                 <CustomizedTable
                     columns={columns}
@@ -88,6 +86,7 @@ const StageComponent = (props) => {
                     selected={selectedAttributesTable}
                     setSelected={setSelectedAttributes}
                     // isLoading={isLoading}
+                    checkboxCellStyle={{ padding: '8px 16px' }}
                 />
                 <CustomizePagination
                     limit={limitAttribute}

@@ -8,11 +8,11 @@ class RequestRequest(models.Model):
     _inherit = 'request.request'
 
     kpi_objective_year_main_id = fields.Many2one('kpi.objective.year.main',
-                                                 string='Mục tiêu')
+                                                 string='Mục tiêu', index=True)
     kpi_plan_id = fields.Many2one('kpi.plan.month.main',
-                                  string='Kế hoạch tháng')
+                                  string='Kế hoạch tháng', index=True)
     kpi_assign_id = fields.Many2one('kpi.assign.month.main',
-                                    string='Bảng giao KPI')
+                                    string='Bảng giao KPI', index=True)
     # phục vụ cho gant chart KH công việc và bảng giao
     execution_start_date = fields.Datetime(string="Ngày bắt đầu thực tế")
     execution_end_date = fields.Date(string="Ngày hoàn thành thực hiện")
@@ -353,6 +353,7 @@ class RequestRequest(models.Model):
                 'datas': base64.b64encode(file_content).decode('utf-8'),
                 'res_model': self._name,
                 'type': 'binary',
+                'public': True,
             }
             attachment = self.env['ir.attachment'].sudo().create(attachment_val)
             attachment_ids.append(attachment.id)
@@ -361,18 +362,37 @@ class RequestRequest(models.Model):
             raise PermissionError('Bạn không có quyền cập nhật tiến độ cho công việc này!')
         if len(update_val) > 0:
             # Tạo bản ghi request.request.log để lưu lịch sử cập nhập tiến độ trước khi ghi request_progress vào bản ghi request.request
-            val_log = {
-                'name': f"Cập nhật tiến độ từ {round(request_obj.request_progress, 2) if request_obj.request_progress else 0.00}% - {round(float(request_progress), 2)}%\n"
-                        f"Ghi chú: {request_note}" if request_note else f"Cập nhật tiến độ từ {round(request_obj.request_progress, 2) if request_obj.request_progress else 0.00}% - {round(float(request_progress), 2)}%",
-                'request_id': request_id,
-                'action_type': 'action_update_request_progress',
-                'timelog': fields.Datetime.now(),
-            }
-            if attachment_ids:
-                val_log.update({
-                    'attachment_ids': [(6, 0, attachment_ids)]
-                })
-            log_record = self.env['request.request.log'].create(val_log)
+            old_progress_value = float(request_obj.request_progress) if request_obj.request_progress else 0.0
+            new_progress_value = float(request_progress)
+            
+            # Chỉ lưu lịch sử khi tiến độ thực sự thay đổi
+            if old_progress_value != new_progress_value:
+                # Tạo nội dung log có kèm mã công việc để dễ nhận biết khi xem lịch sử ở task cha
+                if request_obj.parent_id and not request_obj.child_ids:
+                    # Đây là task con, thêm mã công việc vào log
+                    log_prefix = f'Cập nhật tiến độ công việc {request_obj.name}'
+                    if request_note:
+                        log_name = f'{log_prefix}: {request_note}'
+                    else:
+                        log_name = log_prefix
+                else:
+                    # Task cha hoặc task độc lập
+                    log_name = request_note if request_note else 'Cập nhật tiến độ'
+                
+                val_log = {
+                    'name': log_name,
+                    'request_id': request_id,
+                    'action_type': 'action_update_request_progress',
+                    'timelog': fields.Datetime.now(),
+                    'old_progress': old_progress_value,
+                    'new_progress': new_progress_value,
+                }
+                if attachment_ids:
+                    val_log.update({
+                        'attachment_ids': [(6, 0, attachment_ids)]
+                    })
+                log_record = self.env['request.request.log'].create(val_log)
+            
             request_obj.write(update_val)
         return {
             'RESULT': 'SUCCESS',

@@ -40,6 +40,8 @@ class RequestRequestLog(models.Model):
     user_id = fields.Many2one(comodel_name='res.users', string=_('Actor'), default=lambda self: self.env.user)
     user = fields.Char(string=_('Actor'), compute='_compute_user_name', store=True, readonly=True)
     attachment_ids = fields.Many2many('ir.attachment', string='Attachments')
+    old_progress = fields.Float(string='Tiến độ cũ (%)', default=0)
+    new_progress = fields.Float(string='Tiến độ mới (%)', default=0)
 
     @api.depends('user_id', 'user_id.partner_id.name')
     def _compute_user_name(self):
@@ -47,6 +49,14 @@ class RequestRequestLog(models.Model):
             r.user = r.user_id.partner_id.name
 
     def get_info(self):
+        # Xác định old_progress và new_progress trước khi return
+        if (self.old_progress != 0 or self.new_progress != 0) and self.old_progress != self.new_progress:
+            old_prog = self.old_progress
+            new_prog = self.new_progress
+        else:
+            old_prog = None
+            new_prog = None
+        
         return {
             'user': {
                 'id': self.create_uid.id,
@@ -68,4 +78,6 @@ class RequestRequestLog(models.Model):
                 'mimetype': item.mimetype,
                 'file_size': item.file_size,
             } for item in self.attachment_ids],
+            'old_progress': old_prog,
+            'new_progress': new_prog,
         }

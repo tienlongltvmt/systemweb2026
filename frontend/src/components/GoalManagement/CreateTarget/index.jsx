@@ -186,8 +186,8 @@ export default function CreateTarget() {
     );
     
     // Kiểm tra có disable mục tiêu năm không (chỉ khi edit_type === 'month')
-    const isYearObjectiveDisabled = editTypeFromState === 'month';
-    
+    // Ưu tiên lấy từ objectiveData.edit_type (đã được map từ API), fallback về editTypeFromState
+    const isYearObjectiveDisabled = (objectiveData.edit_type || editTypeFromState) === 'month';
 
     const listMissionFunction = useSelector((state) => state.targetList?.listMissionFunction);
     const targetMonthList = useSelector((state) => {

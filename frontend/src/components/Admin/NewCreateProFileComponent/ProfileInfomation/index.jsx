@@ -786,7 +786,7 @@ const ProfileInfomation = (props) => {
                         category_id: dataCreateProfile?.category_id,
                         attribute_ids: fields.map((val) => val?.value),
                         attribute_value_ids: dataCreateProfile?.list_attribute_value_id,
-                        department_id: null,
+                        department_id: getValues('partner_department_id1')?.id || null,
                     },
                 },
                 key: 'request.request',
@@ -911,6 +911,7 @@ const ProfileInfomation = (props) => {
                                             page,
                                             type_menu: typePage ?? 'cms',
                                             config_type: 'service',
+                                            check_config_request_rule: true,
                                             ...(search ? { key_word: search, keyword: search } : {}),
                                         }),
                                         errorMessage: 'Đã có lỗi khi lấy danh sách chức năng nhiệm vụ'
@@ -1131,7 +1132,7 @@ const ProfileInfomation = (props) => {
                                 handleChangeFilterProfile={handleChangeFilterProfile}
                                 setValue={setValue}
                                 state={state}
-                                title={t('phong_ban_yeu_cau')}
+                                title='Phòng ban yêu cầu'
                                 placeHolder={t('chon_phong_ban_yeu_cau')}
                             />
                         </Grid>

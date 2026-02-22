@@ -15,6 +15,7 @@ const CustomizePagination = (props) => {
         page = 1,
         isShowLimit = true,
         viewLimit = false,
+        pageSelectMenuPlacement, // 'top' | 'bottom' | 'auto' - dropdown trang mở lên trên hay xuống dưới
         dataListLimit = [{
             label: '20',
             value: 20,
@@ -64,7 +65,7 @@ const CustomizePagination = (props) => {
     return (
         <>
             {total > 0 && (
-                <Box px={2} className={clsx(classes.root,{[classCustomRoot]:!!classCustomRoot})}>
+                <Box px={2} className={clsx(classes.root, 'pagination-wrapper', {[classCustomRoot]:!!classCustomRoot})}>
                     <div
                         style={{
                             display: 'flex',
@@ -136,6 +137,7 @@ const CustomizePagination = (props) => {
                                             handleChangePage(newValue.value);
                                         }}
                                         options={pageOptions}
+                                        menuPlacement={pageSelectMenuPlacement}
                                         selectStyles={{
                                             menu: (provided) => ({
                                                 ...provided,
