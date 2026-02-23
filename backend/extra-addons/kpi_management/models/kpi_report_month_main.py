@@ -1182,7 +1182,6 @@ class KPIReportMonthMain(models.Model):
                 kpi_data['actual_amount'] = kpi_item.actual_amount
                 kpi_data['completion_rate'] = kpi_item.completion_rate
                 kpi_data['note'] = kpi_item.note or ''
-                kpi_data['ratio'] = kpi_item.assign_ratio
                 kpi_data['item_id'] = kpi_item.id
                 if kpi_item.kpi_id.kpi_category_id.category_type == 'employee':
                     personal_kpi_data.append(kpi_data)
@@ -1568,17 +1567,17 @@ class KPIReportMonthMain(models.Model):
                 'note': request_item_val.get('note', False)
             }
             request_items_to_update.append((item_id, item_update_val))
-        
+
         for kpi_item_val in kpi_data_vals:
             item_id = kpi_item_val.get('item_id', False)
             actual_amount = kpi_item_val.get('actual_amount', 0)
-            
+
             # Tự động tính completion_rate dựa trên actual_amount và assign_amount
             kpi_item = kpi_item_records.get(item_id)
             completion_rate = 0
             if kpi_item and kpi_item.assign_amount > 0:
                 completion_rate = round((actual_amount / kpi_item.assign_amount) * 100, 2)
-            
+
             item_update_val = {
                 'actual_amount': actual_amount,
                 'completion_rate': completion_rate,
