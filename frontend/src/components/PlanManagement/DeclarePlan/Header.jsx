@@ -141,7 +141,11 @@ export default function Header(props) {
     const getHeaderTitle = () => {
         return isReadOnly
             ? `${detailData?.name ?? ''}` : isEdit ? `${detailData?.name ?? ''}`
-            : `Kế hoạch ${departmentNameFromQuery} ${monthlyPeriodNameFromQuery}/${yearlyPeriodNameFromQuery}`;
+            :  departmentNameFromQuery &&
+               monthlyPeriodNameFromQuery &&
+               yearlyPeriodNameFromQuery
+                ? `Kế hoạch ${departmentNameFromQuery} ${monthlyPeriodNameFromQuery}/${yearlyPeriodNameFromQuery}`
+                : `${detailData?.name ?? ''}`;
     };
 
 
