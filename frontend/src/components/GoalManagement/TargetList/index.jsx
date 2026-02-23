@@ -697,7 +697,7 @@ export default function TargetList() {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + footerHeight + paginationHeight;
-            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 50;
             
             const scrollContainerEl = scrollContainerRef.current;
             if (scrollContainerEl && calculatedMaxHeight > 0) {
