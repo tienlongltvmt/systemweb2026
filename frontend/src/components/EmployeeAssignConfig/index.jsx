@@ -479,7 +479,7 @@ export default function EmployeeAssignConfigList() {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + filterPlanCtrlHeight + wrapPlanActionsHeight + footerHeight + paginationHeight;
-            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 50;
             
             const scrollContainerEl = scrollContainerRef.current;
             if (scrollContainerEl && calculatedMaxHeight > 0) {
@@ -506,6 +506,8 @@ export default function EmployeeAssignConfigList() {
         const headerPageEl = document.querySelector('.header-page');
         const filterPlanCtrlEl = document.querySelector('.filter-plan-ctrl');
         const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+        const footerEl = document.querySelector('.wrap-footer');
+        const paginationEl = document.querySelector('.pagination-wrapper');
         
         const resizeObserver = new ResizeObserver(() => {
             calculateMaxHeight();
@@ -519,6 +521,12 @@ export default function EmployeeAssignConfigList() {
         }
         if (wrapPlanActionsEl) {
             resizeObserver.observe(wrapPlanActionsEl);
+        }
+        if (footerEl) {
+            resizeObserver.observe(footerEl);
+        }
+        if (paginationEl) {
+            resizeObserver.observe(paginationEl);
         }
         
         return () => {

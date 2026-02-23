@@ -632,6 +632,7 @@ const FilterJobLookup = props => {
                       paddingBottom: 10,
                       borderBottom:'1px solid #E3E3E3'
                   }}
+                  className='filter-area'
             >
                 {/* Item Basic Filter */}
                 <Grid item xs={12} sm={12} md={12} lg={10}>
