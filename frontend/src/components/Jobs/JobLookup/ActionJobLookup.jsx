@@ -17,7 +17,7 @@ const ActionJobLookup = props => {
     const handleShowDialogExport = ()=> setOpenDialogExport(true);
     const handleCloseDialogExport = () => setOpenDialogExport(false);
     return (
-        <Box style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 0' }}>
+        <Box className='header-action' style={{ display: 'flex', justifyContent: 'space-between', margin: '20px 0' }}>
             <Box style={{ display: 'flex', gap: 5, alignItems: 'center'}}>
                 <Typography style={{ fontSize: 20, color: '#151515', fontWeight: 600 }}>Danh sách công việc</Typography>
                 {selected.length > 0 &&

@@ -706,7 +706,7 @@ export default function PlanList() {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + filterPlanAreaHeight + wrapPlanActionsHeight + footerHeight + paginationHeight;
-            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 50;
             
             const scrollContainerEl = scrollContainerRef.current;
             if (scrollContainerEl && calculatedMaxHeight > 0) {
@@ -733,6 +733,8 @@ export default function PlanList() {
         const headerPageEl = document.querySelector('.header-page');
         const filterPlanAreaEl = document.querySelector('.filter-plan-area');
         const wrapPlanActionsEl = document.querySelector('.wrap-plan-actions');
+        const footerEl = document.querySelector('.wrap-footer');
+        const paginationEl = document.querySelector('.pagination-wrapper');
         
         const resizeObserver = new ResizeObserver(() => {
             calculateMaxHeight();
@@ -746,6 +748,12 @@ export default function PlanList() {
         }
         if (wrapPlanActionsEl) {
             resizeObserver.observe(wrapPlanActionsEl);
+        }
+        if (footerEl) {
+            resizeObserver.observe(footerEl);
+        }
+        if (paginationEl) {
+            resizeObserver.observe(paginationEl);
         }
         
         return () => {

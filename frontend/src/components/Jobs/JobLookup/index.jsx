@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Box } from '@material-ui/core';
 import ActionJobLookup from './ActionJobLookup';
 import FilterJobLookup from './FilterJobLookup';
 import CustomizePagination from '@commons/CustomizePagination';
@@ -138,6 +139,10 @@ const JobLookup = props => {
     const [total, setTotal] = React.useState(0);
     //Dialog
     const [openReassign, setOpenReassign] = React.useState(false);
+
+    // Height table
+    const scrollContainerRef = React.useRef(null);
+    const [maxHeight, setMaxHeight] = React.useState('calc(100vh - 350px)');
 
     // Saga
     const statusWork = useSelector(state => state.work.status);
@@ -334,6 +339,80 @@ const JobLookup = props => {
         };
     }, []);
 
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? (headerPageEl.getBoundingClientRect().height + 20)
+                : 0;
+            
+            const filterArreaEl = document.querySelector('.filter-area');
+            const filterArreaHeight = filterArreaEl 
+                ? filterArreaEl.getBoundingClientRect().height
+                : 0;
+            const headerActionEl = document.querySelector('.header-action');
+            const headerActionHeight = headerActionEl
+                ? headerActionEl.getBoundingClientRect().height
+                : 0;
+            const footerEl = document.querySelector('.wrap-footer');
+            const footerHeight = footerEl
+                ? footerEl.getBoundingClientRect().height
+                : 0;
+            const paginationEl = document.querySelector('.pagination-wrapper');
+            const paginationHeight = paginationEl
+                ? paginationEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + footerHeight + paginationHeight;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            
+            const scrollContainerEl = scrollContainerRef.current;
+            if (scrollContainerEl && calculatedMaxHeight > 0) {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+                
+                setTimeout(() => {
+                    const actualHeight = scrollContainerEl.getBoundingClientRect().height;
+                    const ratio = actualHeight / calculatedMaxHeight;
+                    
+                    if (ratio > 0 && ratio < 1) {
+                        const adjustedMaxHeight = calculatedMaxHeight / ratio;
+                        setMaxHeight(`${adjustedMaxHeight}px`);
+                    }
+                }, 1000);
+            } else {
+                setMaxHeight(`${calculatedMaxHeight}px`);
+            }
+        };
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const filterArreaEl = document.querySelector('.filter-area');
+        const headerActionEl = document.querySelector('.header-action');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) {
+            resizeObserver.observe(headerPageEl);
+        }
+        if (filterArreaEl) {
+            resizeObserver.observe(filterArreaEl);
+        }
+        if (headerActionEl) {
+            resizeObserver.observe(headerActionEl);
+        }
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     // Chỉ sort mode flat
     // useEffect(() => {
     //     if(typeTable === TypeTable.tree) return;
@@ -438,33 +517,36 @@ const JobLookup = props => {
                     selected={selected}
                     handleOpenColumnSelector={handleOpenColumnSelector}
                 />
-                <CustomizedGroupTable 
-                    columns={cols}
-                    childrenColumns={childrenColumns}
-                    defaultCollapse
-                    showChildrenHeader={false}
-                    handleClickRow={handleClickRow}
-                    isLoading={loading}
-                    dataSource={dataSource}
-                    isHasCheckbox={false}
-                    selected={selected}
-                    setSelected={setSelected}
-                    order={order}
-                    orderBy={orderBy}
-                    setOrderBy={setOrderBy}
-                    setOrder={setOrder}
-                    defaultOrder={'desc'}
-                    defaultOrderBy={'create_date'}
-                    checkboxHeaderWidth="56px"
-                    checkboxHeaderAlign="center"
-                    {...(Array.isArray(dataSource) && dataSource.length > 0 && {
-                        styleScrollX: {
-                            overflowX: 'auto',
-                            overflowY: 'auto',
-                            xl: { overflowX: 'auto' },
-                        }
-                    })}
-                />
+                <Box ref={scrollContainerRef}>
+                    <CustomizedGroupTable 
+                        columns={cols}
+                        childrenColumns={childrenColumns}
+                        defaultCollapse
+                        showChildrenHeader={false}
+                        handleClickRow={handleClickRow}
+                        isLoading={loading}
+                        dataSource={dataSource}
+                        isHasCheckbox={false}
+                        selected={selected}
+                        setSelected={setSelected}
+                        order={order}
+                        orderBy={orderBy}
+                        setOrderBy={setOrderBy}
+                        setOrder={setOrder}
+                        defaultOrder={'desc'}
+                        defaultOrderBy={'create_date'}
+                        checkboxHeaderWidth="56px"
+                        checkboxHeaderAlign="center"
+                        {...(Array.isArray(dataSource) && dataSource.length > 0 && {
+                            styleScrollX: {
+                                overflowX: 'auto',
+                                overflowY: 'auto',
+                                xl: { overflowX: 'auto' },
+                            }
+                        })}
+                        height={maxHeight}
+                    />
+                </Box>
                 <CustomizePagination
                     limit={limit}
                     setLimit={setLimit}
