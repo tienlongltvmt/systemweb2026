@@ -415,7 +415,7 @@ export default function GoalTableView(props) {
             // Tính maxHeight ban đầu
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + headerSectionHeight + footerSectionHeight;
-            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 50;
             
             // Kiểm tra scale: đo chiều cao thực tế và tính tỉ lệ để bù
             const scrollContainerEl = scrollContainerRef.current;
