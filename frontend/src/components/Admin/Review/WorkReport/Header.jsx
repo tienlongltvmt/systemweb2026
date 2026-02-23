@@ -150,116 +150,12 @@ export default function Header({ reportData, title, reportType = 'personal', isF
                 flexWrap: 'wrap',
                 gap: '16px'
             }}>
-                <TextFieldDefault
-                    title='Mã bảng'
-                    control={control}
-                    name='reportCode'
-                    defaultValue={getValues('reportCode')}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                        width: generateClamp(180),
-                    }}
-                    inputStyle={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                    }}
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                    disabled
-                />
-
-                <TextFieldDefault
-                    title='Kỳ báo cáo'
-                    control={control}
-                    name='reportPeriod'
-                    defaultValue={getValues('reportPeriod')}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                        width: generateClamp(180),
-                    }}
-                    inputStyle={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                    }}
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                    disabled
-                />
-
-                <TextFieldDefault
-                    title='Kỳ kế hoạch'
-                    control={control}
-                    name='monthlyPeriod'
-                    defaultValue={getValues('monthlyPeriod')}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                        width: generateClamp(180),
-                    }}
-                    inputStyle={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                    }}
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                    disabled
-                />
-
-                <TextFieldDefault
-                    title='Kỳ năm'
-                    control={control}
-                    name='yearlyPeriod'
-                    defaultValue={getValues('yearlyPeriod')}
-                    labelMarginBottom={8}
-                    customTitleStyle={{
-                        fontWeight: 500,
-                        color: '#151515',
-                        fontSize: 14,
-                    }}
-                    textFieldStyle={{
-                        border: '1px solid #E3E3E3',
-                        borderRadius: 8,
-                        padding: '1px 12px',
-                        width: generateClamp(180),
-                    }}
-                    inputStyle={{
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                    }}
-                    titleWrapperStyle={{ marginBottom: 8 }}
-                    disabled
-                />
-
-                {reportType === 'department' && (
+                <Box flex={1}>
                     <TextFieldDefault
-                        title='Đơn vị'
+                        title='Mã bảng'
                         control={control}
-                        name='department'
-                        defaultValue={getValues('department')}
+                        name='reportCode'
+                        defaultValue={getValues('reportCode')}
                         labelMarginBottom={8}
                         customTitleStyle={{
                             fontWeight: 500,
@@ -270,7 +166,6 @@ export default function Header({ reportData, title, reportType = 'personal', isF
                             border: '1px solid #E3E3E3',
                             borderRadius: 8,
                             padding: '1px 12px',
-                            width: generateClamp(180),
                         }}
                         inputStyle={{
                             overflow: 'hidden',
@@ -280,34 +175,145 @@ export default function Header({ reportData, title, reportType = 'personal', isF
                         titleWrapperStyle={{ marginBottom: 8 }}
                         disabled
                     />
+                </Box>
+                    
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Kỳ báo cáo'
+                        control={control}
+                        name='reportPeriod'
+                        defaultValue={getValues('reportPeriod')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+                </Box>
+
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Kỳ kế hoạch'
+                        control={control}
+                        name='monthlyPeriod'
+                        defaultValue={getValues('monthlyPeriod')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+                </Box>
+
+                <Box flex={1}>
+                    <TextFieldDefault
+                        title='Kỳ năm'
+                        control={control}
+                        name='yearlyPeriod'
+                        defaultValue={getValues('yearlyPeriod')}
+                        labelMarginBottom={8}
+                        customTitleStyle={{
+                            fontWeight: 500,
+                            color: '#151515',
+                            fontSize: 14,
+                        }}
+                        textFieldStyle={{
+                            border: '1px solid #E3E3E3',
+                            borderRadius: 8,
+                            padding: '1px 12px',
+                        }}
+                        inputStyle={{
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                        }}
+                        titleWrapperStyle={{ marginBottom: 8 }}
+                        disabled
+                    />
+                </Box>
+
+                {reportType === 'department' && (
+                    <Box flex={1}>
+                        <TextFieldDefault
+                            title='Đơn vị'
+                            control={control}
+                            name='department'
+                            defaultValue={getValues('department')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            inputStyle={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
                 )}
 
                 {reportType === 'personal' && (
-                    <TextFieldDefault
-                        title='Mã phiên bản bảng giao việc'
-                        control={control}
-                        name='version'
-                        defaultValue={getValues('version')}
-                        labelMarginBottom={8}
-                        customTitleStyle={{
-                            fontWeight: 500,
-                            color: '#151515',
-                            fontSize: 14,
-                        }}
-                        textFieldStyle={{
-                            border: '1px solid #E3E3E3',
-                            borderRadius: 8,
-                            padding: '1px 12px',
-                            width: generateClamp(200),
-                        }}
-                        inputStyle={{
-                            overflow: 'hidden',
-                            textOverflow: 'ellipsis',
-                            whiteSpace: 'nowrap',
-                        }}
-                        titleWrapperStyle={{ marginBottom: 8 }}
-                        disabled
-                    />
+                    <Box flex={1}>
+                        <TextFieldDefault
+                            title='Mã phiên bản bảng giao việc'
+                            control={control}
+                            name='version'
+                            defaultValue={getValues('version')}
+                            labelMarginBottom={8}
+                            customTitleStyle={{
+                                fontWeight: 500,
+                                color: '#151515',
+                                fontSize: 14,
+                            }}
+                            textFieldStyle={{
+                                border: '1px solid #E3E3E3',
+                                borderRadius: 8,
+                                padding: '1px 12px',
+                            }}
+                            inputStyle={{
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                            }}
+                            titleWrapperStyle={{ marginBottom: 8 }}
+                            disabled
+                        />
+                    </Box>
                 )}
             </Box>
         </Box>
