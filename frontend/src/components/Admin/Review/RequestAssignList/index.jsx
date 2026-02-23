@@ -1023,7 +1023,7 @@ export default function RequestAssignList() {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + filterArreaHeight + headerActionHeight + footerHeight + paginationHeight;
-            let calculatedMaxHeight = viewportHeightPx - totalOffset - 30;
+            let calculatedMaxHeight = viewportHeightPx - totalOffset - 50;
             
             const scrollContainerEl = scrollContainerRef.current;
             if (scrollContainerEl && calculatedMaxHeight > 0) {
@@ -1050,6 +1050,8 @@ export default function RequestAssignList() {
         const headerPageEl = document.querySelector('.header-page');
         const filterArreaEl = document.querySelector('.filter-arrea');
         const headerActionEl = document.querySelector('.header-action');
+        const footerEl = document.querySelector('.wrap-footer');
+        const paginationEl = document.querySelector('.pagination-wrapper');
         
         const resizeObserver = new ResizeObserver(() => {
             calculateMaxHeight();
@@ -1063,6 +1065,12 @@ export default function RequestAssignList() {
         }
         if (headerActionEl) {
             resizeObserver.observe(headerActionEl);
+        }
+        if (footerEl) {
+            resizeObserver.observe(footerEl);
+        }
+        if (paginationEl) {
+            resizeObserver.observe(paginationEl);
         }
         
         return () => {
