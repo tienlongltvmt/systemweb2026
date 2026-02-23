@@ -579,7 +579,8 @@ export default makeStyles((theme) => ({
         background: '#FFFFFF',
         borderRadius: '10px',
         position: 'relative',
-        padding: '0 16px',
+        // padding: '0 16px',
+        padding: '20px',
         width: '100%',
         marginTop: 12
     },
