@@ -1300,6 +1300,25 @@ const CreateSubRequestComponent = (props) => {
                                         </Grid>
                                     </Grid>
                                 </Box>
+                                {/* Thuộc tính - Hàng thứ 2 */}
+                                {!_.isEmpty(watch('attributes')) && (
+                                    <Box className={classes.boxFirst}>
+                                        <Grid container spacing={2}>
+                                            <Fields
+                                                fieldsName='attributes'
+                                                handleChangeAttribute={handleChangeAttribute}
+                                                {...{
+                                                    control,
+                                                    register,
+                                                    getValues,
+                                                    setValue,
+                                                    errors,
+                                                    reset,
+                                                }}
+                                            />
+                                        </Grid>
+                                    </Box>
+                                )}
                                 <Box className={classes.boxFirst}>
                                     {/* Đơn vị thực hiện + Người thực hiện */}
                                     <Grid container spacing={2}>
@@ -1380,7 +1399,7 @@ const CreateSubRequestComponent = (props) => {
                                     <Grid container spacing={2}>
                                         {
                                             (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
-                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Định mức thời hạn'}
                                                         control={control}
@@ -1395,7 +1414,7 @@ const CreateSubRequestComponent = (props) => {
                                         }
                                         {
                                             (!watch('isFrequency') && sla_normal && performance_standard >= 0) ? (
-                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                <Grid item xs={12} md={4}>
                                                     <TextFieldDefault
                                                         title={'Đơn vị tính'}
                                                         control={control}
@@ -1411,7 +1430,7 @@ const CreateSubRequestComponent = (props) => {
                                         }
                                         {
                                             ((!watch('isFrequency') && sla_normal && performance_standard >= 0) || watch('isFrequency')) ? (
-                                                <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                                <Grid item xs={12} md={4}>
                                                     <NumericInputField
                                                         title='Số lượng'
                                                         control={control}
@@ -1435,7 +1454,7 @@ const CreateSubRequestComponent = (props) => {
                                                 </Grid>
                                             ) : null
                                         }
-                                        <Grid item xs={12} md={4} style={{ padding: '12px 8px' }}>
+                                        <Grid item xs={12} md={4}>
                                             <NumericInputField
                                                 key={`performance_standard_${performance_standard}`}
                                                 title={'Định mức hiệu suất tiêu chuẩn'}
@@ -1979,30 +1998,6 @@ const CreateSubRequestComponent = (props) => {
                                         type='password'
                                     />
                                 )}
-                            </Grid>
-                            <Grid xs={12}>
-                                <Box>
-                                    {!_.isEmpty(watch('attributes')) && (
-                                        <Grid xs={12} className={classes.listInfomationAttributes}>
-                                            <Divider
-                                                style={{ marginTop: '40px', marginBottom: '40px' }}
-                                            />
-                                            <Fields
-                                                style={{ maxWidth: '100% !important' }}
-                                                fieldsName='attributes'
-                                                handleChangeAttribute={handleChangeAttribute}
-                                                {...{
-                                                    control,
-                                                    register,
-                                                    getValues,
-                                                    setValue,
-                                                    errors,
-                                                    reset,
-                                                }}
-                                            />
-                                        </Grid>
-                                    )}
-                                </Box>
                             </Grid>
                         </Grid>
                     </Grid>

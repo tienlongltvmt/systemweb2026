@@ -56,37 +56,21 @@ const AttributeField =(props) => {
         <>
             {
                 !_.isEmpty(fields) && (
-                          <Grid md={12} xs={12}>
-                                <Box className={classes.boxMargin} style={{ padding: 4,marginBottom: 10 }}>
-                                    {/* <SelectFieldDefault
-                                        require={fields[index]?.isFund ? false : true}
-                                        isNoLabel={false}
-                                        label={fields.length > 0 ? fields[index]?.attribute_id.label : ''}
-                                        handleChange={(attr) => changeArrt(attr)}
-                                        control={control}
-                                        dataOption={convertData(fields[index].attribute_value)}
-                                        notEmpty
-                                        placeholder={`${fields[index]?.attribute_id.label}`}
-                                        // label={fields[index]?.attribute_value || ''}
-                                        name={`attributes.${index}.attribute_value_id`}
-                                        error={_.get(errors, `attributes.${index}.attribute_value_id`, '')}
-                                    /> */}
-                                     <AttributeValueSelect
-                                        require={fields[index]?.isFund ? false : true}
-                                        isNoLabel={false}
-                                        label={fields.length > 0 ? fields[index]?.attribute_id.label : ''}
-                                        handleChange={(attr) => changeArrt(attr)}
-                                        control={control}
-                                        dataOption={convertData(fields[index].attribute_value)}
-                                        notEmpty
-                                        placeholder={`${fields[index]?.attribute_id.label}`}
-                                        // label={fields[index]?.attribute_value || ''}
-                                        name={`attributes.${index}.attribute_value_id`}
-                                        error={_.get(errors, `attributes.${index}.attribute_value_id`, '')}
-                                        value={valueAttr}
-                                    />
-                                </Box>
-                            </Grid>
+                    <Box className={classes.boxMargin} style={{ padding: 4, marginBottom: 10 }}>
+                        <AttributeValueSelect
+                            require={fields[index]?.isFund ? false : true}
+                            isNoLabel={false}
+                            label={fields.length > 0 ? fields[index]?.attribute_id.label : ''}
+                            handleChange={(attr) => changeArrt(attr)}
+                            control={control}
+                            dataOption={convertData(fields[index].attribute_value)}
+                            notEmpty
+                            placeholder={`${fields[index]?.attribute_id.label}`}
+                            name={`attributes.${index}.attribute_value_id`}
+                            error={_.get(errors, `attributes.${index}.attribute_value_id`, '')}
+                            value={valueAttr}
+                        />
+                    </Box>
                 )
             }
         </>
