@@ -3,6 +3,7 @@ import {  useFieldArray } from 'react-hook-form';
 import useStyles from './styles';
 import * as _ from 'lodash';
 import AttributeField from './fieldAttribute';
+import { Grid } from '@material-ui/core';
 
 const Fields =(props) => {
     const { control, register, setValue, getValues,
@@ -18,23 +19,20 @@ const Fields =(props) => {
         <>
             {fields.map((item, index) => {
                 return (
-                    <>
-                        {
-                            <AttributeField
-                                handleChangeAttribute={handleChangeAttribute}
-                                key={item.id}
-                                remove={remove}
-                                append={append}
-                                fields={fields}
-                                control={control}
-                                index={index}
-                                errors={errors}
-                                item={item}
-                                setValue={setValue}
-                                getValues={getValues}
-                            />                         
-                        }
-                    </>
+                    <Grid item md={4} xs={12} key={item.id}>
+                        <AttributeField
+                            handleChangeAttribute={handleChangeAttribute}
+                            remove={remove}
+                            append={append}
+                            fields={fields}
+                            control={control}
+                            index={index}
+                            errors={errors}
+                            item={item}
+                            setValue={setValue}
+                            getValues={getValues}
+                        />
+                    </Grid>
                 );
             })}
         </>

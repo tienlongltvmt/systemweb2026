@@ -1145,13 +1145,20 @@ function NewCreateProFile(props) {
         const listValuesIdAtt =
             attribute_value_ids || dataCreateProfile?.list_attribute_value_id || [];
         
-        // Ưu tiên lấy assign_department theo thứ tự:
-        // 1. department_id từ params (nếu có)
-        // 2. partner_department_id1?.id (Phòng ban yêu cầu)
+        // TH2: Ưu tiên lấy assign_department theo thứ tự:
+        // 1. department_id từ params (nếu có - khi chọn Đơn vị phê duyệt)
+        // 2. partner_department_id1?.id (Phòng ban yêu cầu - để lấy performance_standard khi chọn category_id)
         // 3. department_id?.id (Phòng ban thực hiện)
+        // Cho phép gọi API với fallback để lấy performance_standard (disabled deadline) ngay khi chọn category_id
+        // Nhưng chỉ fill deadline khi có department_id từ params (khi chọn Đơn vị phê duyệt)
         const assignDepartment = department_id 
             ? department_id 
             : (getValues()?.partner_department_id1?.id || getValues()?.department_id?.id);
+        
+        // Chỉ gọi API khi có category_id và type_id
+        if (!getValues()?.category_id?.id || !getValues()?.type_id?.id) {
+            return;
+        }
         
         dispatch(
             getDeadline({

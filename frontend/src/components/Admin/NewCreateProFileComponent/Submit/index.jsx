@@ -385,11 +385,19 @@ const Submit = (props) => {
             };
             dispatch(userAction.getAssignUser(payload));
             getAssignUserInfo(event?.value);
+            
+            // TH2: Gọi API để lấy deadline từ quy tắc giao việc + định mức khi chọn Đơn vị phê duyệt
+            getDeadLineRequest({
+                department_id: event?.value,
+                default_urgency: dataCreateProfile?.default_urgency || '1',
+            });
         } else {
             dispatch(userAction.resetAssignUser());
+            // TH2: Clear deadline khi clear Đơn vị phê duyệt (có quy tắc giao việc + định mức)
+            // TH3: Clear deadline khi không có quy tắc giao việc + định mức
+            setValue('deadline_date', '');
         }
-        // Fix bug #5984 Để trống dealine để user tự nhập
-        // Chỉ reset deadline khi performance_standard === 0 hoặc undefined
+        // TH3: Reset deadline khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
         if (deadlineData?.performance_standard === 0 || deadlineData?.performance_standard === undefined) {
             setValue('deadline_date', '');
         }
@@ -720,7 +728,13 @@ const Submit = (props) => {
                                                 minHeight: 40,
                                                 padding: '7px 0 7px 15px',
                                             }}
-                                            disabled={deadlineData?.performance_standard !== undefined && deadlineData?.performance_standard !== 0}
+                                            // TH2: Disabled khi có quy tắc giao việc + định mức (performance_standard !== 0) - ngay từ đầu khi chọn category_id
+                                            // TH3: Không disabled khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
+                                            // Không cần check workflow vì deadline field chỉ hiển thị khi không có workflow
+                                            disabled={
+                                                deadlineData?.performance_standard !== undefined && 
+                                                deadlineData?.performance_standard !== 0
+                                            }
                                         />
                                     </Box>
                                 </Grid>
