@@ -23,6 +23,7 @@ const useStyles = makeStyles((theme) => ({
       // style mặc định lấy từ props
       overflowX: props?.styleScrollX?.overflowX ?? 'hidden',
       overflowY: props?.styleScrollX?.overflowY ?? 'auto',
+      maxHeight: props?.maxHeight ?? 'auto',
 
        // breakpoints linh động
        ...(props?.styleScrollX?.md && {

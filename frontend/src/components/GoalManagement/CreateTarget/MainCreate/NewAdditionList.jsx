@@ -89,6 +89,7 @@ export default function NewAdditionList(props) {
     const [isOpenApplyMonthPopup, setOpenApplyMonthPopup] = useToggle();
     const [isSelectedTargetYear, setSelectedTargetYear] = useState();
     const [yearObjectiveIdForApply, setYearObjectiveIdForApply] = useState(null);
+    const [tableMaxHeight, setTableMaxHeight] = useState(520);
     const detailData = useSelector((state) => state?.targetList?.detailData);
     const childDataRaw = useSelector((state) => state?.targetList?.childData);
     
@@ -410,6 +411,57 @@ export default function NewAdditionList(props) {
         };
     }, []);
     
+    // Tính toán maxHeight động cho bảng
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const pageHeaderEl = document.querySelector('.page-header');
+            const pageHeaderHeight = pageHeaderEl 
+                ? pageHeaderEl.getBoundingClientRect().height
+                : 0;
+            
+            const filterVersionsEl = document.querySelector('.filter-versions');
+            const filterVersionsHeight = filterVersionsEl 
+                ? filterVersionsEl.getBoundingClientRect().height
+                : 0;
+
+            const zoneBottomEl = document.querySelector('.zone-bottom');
+            const zoneBottomHeight = zoneBottomEl
+                ? zoneBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + pageHeaderHeight + filterVersionsHeight + zoneBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 225;
+            const newHeight = calculatedMaxHeight < 321 ? 500 : calculatedMaxHeight;
+            
+            // Chỉ update nếu giá trị thay đổi để tránh infinite loop
+            setTableMaxHeight(prev => {
+                if (Math.abs(prev - newHeight) > 1) {
+                    return newHeight;
+                }
+                return prev;
+            });
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 100);
+        
+        const handleResize = () => {
+            calculateMaxHeight();
+        };
+        
+        window.addEventListener('resize', handleResize);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+    
     // Component DropdownMenu để render dropdown trực tiếp trong target-item
     const DropdownMenu = ({ isOpen, children }) => {
         if (!isOpen) return null;
@@ -687,13 +739,13 @@ export default function NewAdditionList(props) {
                     )}
 
                     {/* Bảng hiển thị mục tiêu năm */}
-                    <Box style={{ width: '100%', flex: 1, overflow: 'auto' }}>
+                    <Box style={{ width: '100%', flex: 1, overflow: 'auto', maxHeight: tableMaxHeight }}>
                         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                             <thead>
                                 <tr style={{ borderBottom: '1px solid #E3E3E3' }}>
-                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515' }}>Mục tiêu năm</th>
-                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', width: '200px' }}>Kết quả</th>
-                                    <th style={{ padding: '12px 8px', textAlign: 'center', fontSize: '14px', fontWeight: '500', color: '#151515', width: '80px' }}>Trọng số</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>Mục tiêu năm</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'left', fontSize: '14px', fontWeight: '500', color: '#151515', width: '200px', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>Kết quả</th>
+                                    <th style={{ padding: '12px 8px', textAlign: 'center', fontSize: '14px', fontWeight: '500', color: '#151515', width: '80px', position: 'sticky', top: 0, backgroundColor: '#fff', zIndex: 1 }}>Trọng số</th>
                                 </tr>
                             </thead>
                             <tbody>

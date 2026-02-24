@@ -68,6 +68,52 @@ export default function Mainleft(props) {
     const [mainLeftWidth, setMainLeftWidth] = useState(null); // Width bảng trái để giới hạn text + ellipsis
     const mainLeftRef = useRef(null);
     const hasInitialized = useRef(false); // Track xem đã init lần đầu chưa
+    const [mainLeftMaxHeight, setMainLeftMaxHeight] = useState(520);
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapBottomEl = document.querySelector('.wrap-bottom');
+            const wrapBottomHeight = wrapBottomEl
+                ? wrapBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 168;
+            setMainLeftMaxHeight(calculatedMaxHeight < 332 ? 530 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const wrapBottomEl = document.querySelector('.wrap-bottom');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
     const treeDataFromRedux = useSelector((state) => state?.planList?.treeData); // Data từ API (Redux)
     const countUpdateJobs = useSelector((state) => state?.planList?.countUpdateJobs);
     
@@ -965,7 +1011,7 @@ export default function Mainleft(props) {
                     className='list-item'
                     style={{
                         height: '100%',
-                        maxHeight: 560,
+                        maxHeight: `${mainLeftMaxHeight}px`,
                         overflowY: 'auto',
                     }}
                 >

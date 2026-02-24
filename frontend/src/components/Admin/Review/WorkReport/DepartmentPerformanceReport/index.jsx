@@ -37,6 +37,52 @@ const DepartmentPerformanceReport = ({
     const [data, setData] = useState({ groups: [], totalAssignedQuota: 0, totalActualQuota: 0 });
     const [popupOpen, setPopupOpen] = useState(false);
     const [popupWorkData, setPopupWorkData] = useState([]);
+    const [maxHeight, setMaxHeight] = useState('67vh');
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+
+            const workReportHeaderEl = document.querySelector('.work-report-header');
+            const workReportHeaderHeight = workReportHeaderEl
+                ? workReportHeaderEl.getBoundingClientRect().height
+                : 0;
+
+            const reportFooterEl = document.querySelector('.report-footer');
+            const reportFooterHeight = reportFooterEl
+                ? reportFooterEl.getBoundingClientRect().height
+                : 0;
+
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + workReportHeaderHeight + reportFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 130;
+            setMaxHeight(`${calculatedMaxHeight}px`);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+
+        const headerPageEl = document.querySelector('.header-page');
+        const workReportHeaderEl = document.querySelector('.work-report-header');
+        const reportFooterEl = document.querySelector('.report-footer');
+
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (workReportHeaderEl) resizeObserver.observe(workReportHeaderEl);
+        if (reportFooterEl) resizeObserver.observe(reportFooterEl);
+
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
     const POSITIVE = 'positive';
     const NEGATIVE = 'negative';
     const QUALITATIVE = 'qualitative';
@@ -695,6 +741,7 @@ const DepartmentPerformanceReport = ({
                         overflowX: 'auto',
                         overflowY: 'auto'
                     }}
+                    maxHeight={maxHeight}
                 />
 
             <Box className="report-footer" style={{

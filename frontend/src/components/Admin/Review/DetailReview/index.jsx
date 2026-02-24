@@ -59,6 +59,52 @@ export default function DetailReview() {
     const [selectedStaffName, setSelectedStaffName] = useState('');
     const [leftPanelWidth, setLeftPanelWidth] = useState(null);
     const [isResizing, setIsResizing] = useState(false);
+    const [treeListMaxHeight, setTreeListMaxHeight] = useState(520);
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+            const detailReviewFooterHeight = detailReviewFooterEl
+                ? detailReviewFooterEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + detailReviewFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 220;
+            setTreeListMaxHeight(calculatedMaxHeight < 295 ? 380 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (detailReviewFooterEl) resizeObserver.observe(detailReviewFooterEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
     const leftPanelRef = useRef(null);
     const ganttRef = useRef(null);
     const containerRef = useRef(null);
@@ -1321,7 +1367,7 @@ export default function DetailReview() {
                             {/* Tree List */}
                             <Box
                                 ref={leftPanelRef}
-                                style={{ flex: 1, overflowY: 'auto' }}
+                                style={{ flex: 1, overflowY: 'auto', maxHeight: `${treeListMaxHeight}px` }}
                                 onScroll={(e) => {
                                     if (ganttRef.current) {
                                         ganttRef.current.scrollTop = e.target.scrollTop;
@@ -1621,6 +1667,7 @@ export default function DetailReview() {
 
                 {/* Footer */}
                 <Box
+                    className='detail-review-footer'
                     style={{
                         marginTop: generateClamp(28),
                         paddingBottom: generateClamp(28),
