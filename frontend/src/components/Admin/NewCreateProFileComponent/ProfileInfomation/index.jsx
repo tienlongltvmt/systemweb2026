@@ -687,17 +687,31 @@ const ProfileInfomation = (props) => {
     useEffect(() => {
         const { isGetDeadline } = statusConfig;
         if (isGetDeadline) {
-            if (performanceStandard === 0) {
+            // TH3: Reset deadline khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
+            if (performanceStandard === 0 || performanceStandard === undefined) {
                 setValue('deadline_date', '');
             } else if (dataDeadline) {
-                // Sử dụng deadline_date trực tiếp từ response thay vì tính toán
-                const formattedDeadline = convertDateStringToLocal(dataDeadline);
-                setValue('deadline_date', formattedDeadline);
+                // TH2: Chỉ set deadline khi đã có department_id (Đơn vị phê duyệt) được chọn
+                // Tránh auto-fill deadline khi chưa chọn đơn vị phê duyệt
+                const departmentId = getValues()?.department_id?.id;
+                if (departmentId) {
+                    // Sử dụng deadline_date trực tiếp từ response thay vì tính toán
+                    const formattedDeadline = convertDateStringToLocal(dataDeadline);
+                    setValue('deadline_date', formattedDeadline);
+                }
+                // Nếu không có department_id, không set deadline (tránh auto-fill khi chưa chọn đơn vị phê duyệt)
             }
             dispatch(actionResetDeadline());
             clearErrors('deadline_date');
         }
     }, [statusConfig, performanceStandard, dataDeadline]);
+
+    // TH3: Clear deadline ngay khi performance_standard === 0 hoặc undefined (không có quy tắc giao việc + định mức)
+    useEffect(() => {
+        if (performanceStandard === 0 || performanceStandard === undefined) {
+            setValue('deadline_date', '');
+        }
+    }, [performanceStandard]);
 
     useEffect(() => {
         if (dataCreateProfile) {
@@ -706,6 +720,19 @@ const ProfileInfomation = (props) => {
             setServiceId && setServiceId(dataCreateProfile?.service_id);
         }
     }, [dataCreateProfile]);
+
+    // TH2: Gọi API khi chọn category_id để lấy performance_standard (disabled deadline)
+    // Nhưng không fill deadline (chỉ fill khi chọn Đơn vị phê duyệt)
+    useEffect(() => {
+        if (categoryId && typeId && !getValues()?.department_id?.id) {
+            // Chỉ gọi API khi đã có category_id và type_id nhưng chưa có department_id
+            // Để lấy performance_standard và disabled deadline ngay từ đầu
+            getDeadLineRequest({
+                department_id: null, // Không có department_id, sẽ dùng fallback partner_department_id1
+                default_urgency: dataCreateProfile?.default_urgency || '1',
+            });
+        }
+    }, [categoryId, typeId]);
 
     useEffect(() => {
             checkHaveWL();
