@@ -307,10 +307,9 @@ class KPIReportMonthMain(models.Model):
                 report_request_items = employee_reports.request_item_ids
                 report_kpi_items = employee_reports.kpi_item_ids
             else:
-                child_department_report_summary, child_department_approve_report_count, child_department_reports = self.get_child_department_reports(
+                child_department_report_summary, valid_report_count, child_department_reports = self.get_child_department_reports(
                     report_period_id, department.child_ids, False)
-                if child_department_approve_report_count != len(
-                        department.child_ids):
+                if valid_report_count != len(department.child_ids):
                     case_type = 'error'
                 report_request_items = child_department_reports.request_item_ids
                 report_kpi_items = child_department_reports.kpi_item_ids
@@ -1516,7 +1515,7 @@ class KPIReportMonthMain(models.Model):
     def get_child_department_reports(self, report_period_id, child_departments,
                                      get_approved=True):
         child_department_report_summary = []
-        child_department_approve_report_count = 0
+        valid_report_count = 0
         domain = [('department_id', 'in', child_departments.ids),
                   ('report_type', '=', 'department'),
                   ('report_period_id', '=',
@@ -1525,29 +1524,24 @@ class KPIReportMonthMain(models.Model):
             domain.append(('state', '=', 'approve'))
         child_department_reports = self.search(domain, order='create_date DESC')
         for department in child_departments:
-            has_report = False
+            # ưu tiên lấy BC hiệu lực, nếu ko có thì lấy BC đang chờ duyệt, chờ duyệt vẫn cho tạo báo cáo cấp trên (SUAP-2713)
+            department_data = {
+                'department_id': department.id,
+                'department_name': department.name or '',
+                'department_code': department.code or '',
+                'report_id': 0,
+                'report_state': '',
+            }
             for report in child_department_reports:
                 if report.department_id.id == department.id:
-                    child_department_report_summary.append({
-                        'report_id': report.id,
-                        'department_id': report.department_id.id,
-                        'department_name': report.department_id.name or '',
-                        'department_code': report.department_id.code or '',
-                        'report_state': report.state,
-                    })
-                    has_report = True
+                    department_data['report_id'] = report.id
+                    department_data['report_state'] = report.state
                     if report.state == 'approve':
-                        child_department_approve_report_count += 1
-                    break
-            if not has_report:
-                child_department_report_summary.append({
-                    'report_id': 0,
-                    'department_id': department.id,
-                    'department_name': department.name or '',
-                    'department_code': department.code or '',
-                    'report_state': '',
-                })
-        return child_department_report_summary, child_department_approve_report_count, child_department_reports
+                        break
+            if department_data['report_state'] in ['approve', 'sent']:
+                valid_report_count += 1
+            child_department_report_summary.append(department_data)
+        return child_department_report_summary, valid_report_count, child_department_reports
 
     def action_update(self, data, submit=False):
         if self.state != 'draft':
