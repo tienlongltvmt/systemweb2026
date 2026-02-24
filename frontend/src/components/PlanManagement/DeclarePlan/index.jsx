@@ -201,6 +201,55 @@ export default function DeclarePlan() {
     
     // Header collapse state
     const [isHeaderCollapsed, setIsHeaderCollapsed] = useState(false);
+    
+    // State cho maxHeight của wrap-drag-drop
+    const [wrapDragDropMaxHeight, setWrapDragDropMaxHeight] = useState(520);
+    
+    // Tính maxHeight cho wrap-drag-drop dựa trên các elements khác
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapBottomEl = document.querySelector('.wrap-bottom');
+            const wrapBottomHeight = wrapBottomEl
+                ? wrapBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 90;
+            setWrapDragDropMaxHeight(calculatedMaxHeight < 410 ? 620 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const wrapBottomEl = document.querySelector('.wrap-bottom');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
 
     // Lưu flag openChart khi navigate
     useEffect(() => {
@@ -4003,7 +4052,8 @@ export default function DeclarePlan() {
                         style={{
                             display: 'flex',
                             gap: 0,
-                            position: 'relative'
+                            position: 'relative',
+                            maxHeight: `${wrapDragDropMaxHeight}px`,
                         }}
                     >
                         {/* Left Panel - Mainleft */}

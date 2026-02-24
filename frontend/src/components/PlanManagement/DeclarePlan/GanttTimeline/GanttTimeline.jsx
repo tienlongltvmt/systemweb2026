@@ -39,6 +39,53 @@ export const GanttTimeline = ({
     ganttBodyRef, // Ref để sync scroll với sidebar-content
 }) => {
   const msPerDay = 1000 * 60 * 60 * 24;
+  const [maxHeight, setMaxHeight] = useState(560);
+  
+  useEffect(() => {
+    const calculateMaxHeight = () => {
+      const headerPageEl = document.querySelector('.header-page');
+      const headerPageHeight = headerPageEl 
+        ? headerPageEl.getBoundingClientRect().height
+        : 0;
+      
+      const headerAreaEl = document.querySelector('.header-area');
+      const headerAreaHeight = headerAreaEl 
+        ? headerAreaEl.getBoundingClientRect().height
+        : 0;
+
+      const wrapBottomEl = document.querySelector('.wrap-bottom');
+      const wrapBottomHeight = wrapBottomEl
+        ? wrapBottomEl.getBoundingClientRect().height
+        : 0;
+      
+      const viewportHeightPx = window.innerHeight;
+      const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+      const calculatedMaxHeight = viewportHeightPx - totalOffset - 221;
+      console.log(calculatedMaxHeight, 'calculatedMaxHeight');
+      setMaxHeight(calculatedMaxHeight < 295 ? 470 : calculatedMaxHeight);
+    };
+
+    const timeoutId = setTimeout(calculateMaxHeight, 0);
+    window.addEventListener('resize', calculateMaxHeight);
+    
+    const headerPageEl = document.querySelector('.header-page');
+    const headerAreaEl = document.querySelector('.header-area');
+    const wrapBottomEl = document.querySelector('.wrap-bottom');
+    
+    const resizeObserver = new ResizeObserver(() => {
+      calculateMaxHeight();
+    });
+    
+    if (headerPageEl) resizeObserver.observe(headerPageEl);
+    if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+    if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+    
+    return () => {
+      clearTimeout(timeoutId);
+      window.removeEventListener('resize', calculateMaxHeight);
+      resizeObserver.disconnect();
+    };
+  }, []);
   
   // State cho tooltip popover (click)
   const [tooltipAnchor, setTooltipAnchor] = useState(null);
@@ -519,7 +566,7 @@ const renderHoverContent = (taskData) => {
       </div>
 
       {/* --- Body --- */}
-      <div className="gantt-body" ref={setBodyRef}>
+      <div className="gantt-body" ref={setBodyRef} style={{ maxHeight: `${maxHeight}px` }}>
         {flatNodes.map((node) => {
           if (!node || !node.id) return null; // Bỏ qua node không hợp lệ
           

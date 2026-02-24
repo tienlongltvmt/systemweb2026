@@ -143,6 +143,52 @@ export const GanttTimeline = ({
     const headerRef = useRef(null);
     const bodyRef = ganttBodyRef || useRef(null);
     const [containerWidth, setContainerWidth] = useState(0);
+    const [ganttBodyMaxHeight, setGanttBodyMaxHeight] = useState(520);
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+            const detailReviewFooterHeight = detailReviewFooterEl
+                ? detailReviewFooterEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + detailReviewFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 220;
+            setGanttBodyMaxHeight(calculatedMaxHeight < 295 ? 380 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const detailReviewFooterEl = document.querySelector('.detail-review-footer');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (detailReviewFooterEl) resizeObserver.observe(detailReviewFooterEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
 
     useEffect(() => {
         const updateWidth = () => {
@@ -1046,7 +1092,7 @@ export const GanttTimeline = ({
             </div>
 
             {/* --- Body --- */}
-            <div className="gantt-body" ref={bodyRef}>
+            <div className="gantt-body" ref={bodyRef} style={{ maxHeight: `${ganttBodyMaxHeight}px` }}>
                 {/* Background day cells spanning full height */}
                 <div
                     style={{

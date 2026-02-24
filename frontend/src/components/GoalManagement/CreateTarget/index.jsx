@@ -1516,7 +1516,7 @@ export default function CreateTarget() {
         <MainLayout>
             <LoadingHelper openDialog={isLoadingMission || isLoadingDetail || isLoadingCreateTarget} />
 
-            <Box style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '22px' }}>
+            <Box className='page-header' style={{ display: 'flex', justifyContent: 'space-between', gap: '16px', marginBottom: '22px' }}>
                 <Box>
                     <h1 className='page-title'>{renderTitle()}</h1>
 
