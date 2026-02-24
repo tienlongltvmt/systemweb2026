@@ -68,6 +68,52 @@ export default function ListWork(props) {
     const [isAllExpanded, setIsAllExpanded] = useState(true); // Track trạng thái expand all
     const [openWarningDialog, setOpenWarningDialog] = useToggle(false);
     const [currentPage, setCurrentPage] = useState(1);
+    const [listWorkMaxHeight, setListWorkMaxHeight] = useState(520);
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapBottomEl = document.querySelector('.wrap-bottom');
+            const wrapBottomHeight = wrapBottomEl
+                ? wrapBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 150;
+            setListWorkMaxHeight(calculatedMaxHeight < 350 ? 400 : calculatedMaxHeight);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const wrapBottomEl = document.querySelector('.wrap-bottom');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
     // Map để track page gốc của mỗi item: { itemId: originalPage }
     const itemPageMapRef = useRef(new Map());
     // Set IDs đã có trong returnedToPool lần trước (để chỉ navigate theo item mới kéo về, không bị ép về page 1)
@@ -1241,7 +1287,7 @@ export default function ListWork(props) {
                     onDragOver={(e) => e.preventDefault()}
                     style={{
                         minHeight: 180,
-                        maxHeight: 480,
+                        maxHeight: `${listWorkMaxHeight}px`,
                         height: '100%',
                         overflowY: 'auto',
                         display: 'flex',

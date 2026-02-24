@@ -32,6 +32,7 @@ const TableTargetAllocation = forwardRef(
     const leftTableRef = useRef(null);
     const resizerRef = useRef(null);
     const isDisabled = isViewMode; // Disable khi ở mode view (không phải mode edit)
+    const [tableMaxHeight, setTableMaxHeight] = useState(520);
 
     // State cho search
     const [searchKPI, setSearchKPI] = useState('');
@@ -810,6 +811,59 @@ const TableTargetAllocation = forwardRef(
         };
     }, []);
 
+    // Tính toán maxHeight động cho 2 bảng
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const pageTitleEl = document.querySelector('.page-title');
+            const pageTitleHeight = pageTitleEl 
+                ? pageTitleEl.getBoundingClientRect().height
+                : 0;
+            
+            const filterAreaEl = document.querySelector('.filter-area');
+            const filterAreaHeight = filterAreaEl 
+                ? filterAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const footerAreaEl = document.querySelector('.footer-area');
+            const footerAreaHeight = footerAreaEl
+                ? footerAreaEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + pageTitleHeight + filterAreaHeight + footerAreaHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 150;
+            setTableMaxHeight(calculatedMaxHeight > 400 ? calculatedMaxHeight : 520);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const pageTitleEl = document.querySelector('.page-title');
+        const filterAreaEl = document.querySelector('.filter-area');
+        const footerAreaEl = document.querySelector('.footer-area');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (pageTitleEl) resizeObserver.observe(pageTitleEl);
+        if (filterAreaEl) resizeObserver.observe(filterAreaEl);
+        if (footerAreaEl) resizeObserver.observe(footerAreaEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
+
     return (
         <Box className='ta-page' ref={dragContainerRef}>
             {/* searches for left and right */}
@@ -969,7 +1023,7 @@ const TableTargetAllocation = forwardRef(
                     ref={leftTableRef}
                     onScroll={handleLeftScroll}
                     style={{ 
-                        maxHeight: 520, 
+                        maxHeight: tableMaxHeight, 
                         overflowY: 'auto',
                         width: `${leftWidth}%`,
                         flexShrink: 0,
@@ -1386,7 +1440,7 @@ const TableTargetAllocation = forwardRef(
                     ref={rightTableRef}
                     onScroll={handleRightScroll}
                     style={{ 
-                        maxHeight: 520,
+                        maxHeight: tableMaxHeight,
                         width: `${100 - leftWidth}%`,
                         flex: 1,
                         minWidth: 0,
