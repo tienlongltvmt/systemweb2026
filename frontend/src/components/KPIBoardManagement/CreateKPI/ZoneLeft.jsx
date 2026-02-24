@@ -218,7 +218,7 @@ const ZoneLeft = forwardRef((props, ref) => {
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
             const calculatedMaxHeight = viewportHeightPx - totalOffset - 200;
-            setDynamicListHeight(calculatedMaxHeight < 301 ? 560 : calculatedMaxHeight);
+            setDynamicListHeight(calculatedMaxHeight < 310 ? 510 : calculatedMaxHeight);
         };
 
         const timeoutId = setTimeout(calculateMaxHeight, 0);
