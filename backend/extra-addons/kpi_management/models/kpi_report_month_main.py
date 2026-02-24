@@ -114,6 +114,7 @@ class KPIReportMonthMain(models.Model):
             'create_report': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'get_detail': [
+                'kpi_management.res_permissions_kpi_report_user',
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_delete': [
                 'kpi_management.res_permissions_kpi_report_setting'],
@@ -126,6 +127,7 @@ class KPIReportMonthMain(models.Model):
             'action_update': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'get_list': [
+                'kpi_management.res_permissions_kpi_report_user',
                 'kpi_management.res_permissions_kpi_report_setting'],
             'action_cancel': [
                 'kpi_management.res_permissions_kpi_report_setting'],
@@ -134,6 +136,7 @@ class KPIReportMonthMain(models.Model):
             'get_lastest_kpi_assign_target': [
                 'kpi_management.res_permissions_kpi_report_setting'],
             'get_month_report': [
+                'kpi_management.res_permissions_kpi_report_user',
                 'kpi_management.res_permissions_kpi_report_setting'],
         })
         return published_action_permissions
