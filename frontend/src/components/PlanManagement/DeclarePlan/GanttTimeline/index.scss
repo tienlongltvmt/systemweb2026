@@ -62,7 +62,7 @@
     .sidebar-content {
       flex: 1;
       overflow-y: auto;
-      max-height: 560px; // Đồng bộ với gantt-body để scroll sync
+      /* max-height được set động từ JS */
       padding: 4px 16px 0 20px;
 
       .tree-item {
@@ -203,7 +203,7 @@
     .gantt-body {
       flex: 1;
       overflow: auto;
-      max-height: 560px; // Đồng bộ với sidebar-content để scroll sync
+      /* max-height được set động từ JS */
       position: relative;
 
       .gantt-row {

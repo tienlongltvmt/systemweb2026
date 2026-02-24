@@ -17,9 +17,50 @@ const TableContainer = ({
     summary,
     headers 
 }) => {
+    const [maxHeight, setMaxHeight] = React.useState('560px');
+
+    React.useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl ? headerPageEl.getBoundingClientRect().height : 0;
+            
+            const workReportHeaderEl = document.querySelector('.work-report-header');
+            const workReportHeaderHeight = workReportHeaderEl ? workReportHeaderEl.getBoundingClientRect().height : 0;
+
+            const footerActionsEl = document.querySelector('.footer-actions');
+            const footerActionsHeight = footerActionsEl ? footerActionsEl.getBoundingClientRect().height : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + workReportHeaderHeight + footerActionsHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 130;
+            
+            setMaxHeight(`${calculatedMaxHeight}px`);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const workReportHeaderEl = document.querySelector('.work-report-header');
+        const footerActionsEl = document.querySelector('.footer-actions');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (workReportHeaderEl) resizeObserver.observe(workReportHeaderEl);
+        if (footerActionsEl) resizeObserver.observe(footerActionsEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
 
     return (
-        <Box className='table-container a'>
+        <Box className='table-container a' style={{ maxHeight, overflowY: 'auto' }}>
             {children}
             
             {summary && headers && (

@@ -66,9 +66,10 @@ const CustomizedGroupTable = (props) => {
         checkboxCellAlign = '',
         checkboxCellStyle = {},
         styleScrollX,
+        maxHeight, // Prop riêng cho maxHeight
         ...rest
     } = props;
-    const classes = useStyles({ styleScrollX });
+    const classes = useStyles({ styleScrollX, maxHeight });
     const [listOpenDefault, setListOpenDefault] = React.useState([]);
     const [showActionId, setShowActionId] = useState(-1);
     const contentPage = useContext(PageContentContext);

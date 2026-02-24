@@ -196,34 +196,52 @@ const ZoneLeft = forwardRef((props, ref) => {
     // Theo dõi thay đổi của kpi_data
     const kpiDataValues = useWatch({ control, name: 'kpi_data' });
 
-    const calculatedHeight = useDynamicTaskListHeight({
-        headerHeight: 100, // chiều cao header chung toàn website
-        pageTitleHeight: 209, // phần Header page
-        searchHeight: 60, // thanh search trong Mainleft
-        footerHeight: 101, // khu vực footer (zone-bottom)
-        showFooter: true,
-        padding: 70, // tổng padding/margin dọc
-        // minHeight: 200,
-    });
+    const [dynamicListHeight, setDynamicListHeight] = useState(520);
 
-    // Trên laptop (< 1920px) thì set cố định 560px
-    const [dynamicListHeight, setDynamicListHeight] = useState(() => {
-        return window.innerWidth < 1920 ? 560 : calculatedHeight;
-    });
-
-    // Update khi resize hoặc calculatedHeight thay đổi
     useEffect(() => {
-        const updateHeight = () => {
-            setDynamicListHeight(window.innerWidth < 1920 ? 560 : calculatedHeight);
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const headerAreaEl = document.querySelector('.header-area');
+            const headerAreaHeight = headerAreaEl 
+                ? headerAreaEl.getBoundingClientRect().height
+                : 0;
+
+            const wrapBottomEl = document.querySelector('.wrap-bottom');
+            const wrapBottomHeight = wrapBottomEl
+                ? wrapBottomEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 200;
+            setDynamicListHeight(calculatedMaxHeight < 301 ? 560 : calculatedMaxHeight);
         };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
         
-        updateHeight();
-        window.addEventListener('resize', updateHeight);
+        const headerPageEl = document.querySelector('.header-page');
+        const headerAreaEl = document.querySelector('.header-area');
+        const wrapBottomEl = document.querySelector('.wrap-bottom');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (headerAreaEl) resizeObserver.observe(headerAreaEl);
+        if (wrapBottomEl) resizeObserver.observe(wrapBottomEl);
         
         return () => {
-            window.removeEventListener('resize', updateHeight);
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
         };
-    }, [calculatedHeight]);
+    }, []);
 
 
     // Cập nhật form values khi objectivesData thay đổi

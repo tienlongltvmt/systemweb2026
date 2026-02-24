@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, TextField, IconButton, Typography, Tooltip } from '@material-ui/core';
 import { ExpandMore, ChevronRight, Visibility } from '@material-ui/icons';
 import InfoOutlinedIcon from '@material-ui/icons/InfoOutlined';
@@ -52,6 +52,59 @@ const KPITable = ({
     clearErrors,
     watch
 }) => {
+    const [maxHeight, setMaxHeight] = useState('67vh');
+
+    useEffect(() => {
+        const calculateMaxHeight = () => {
+            const headerPageEl = document.querySelector('.header-page');
+            const headerPageHeight = headerPageEl 
+                ? headerPageEl.getBoundingClientRect().height
+                : 0;
+            
+            const kpiReviewHeaderEl = document.querySelector('.kpi-review-header');
+            const kpiReviewHeaderHeight = kpiReviewHeaderEl 
+                ? kpiReviewHeaderEl.getBoundingClientRect().height
+                : 0;
+
+            const viewInfoEl = document.querySelector('.view-info');
+            const viewInfoHeight = viewInfoEl
+                ? viewInfoEl.getBoundingClientRect().height
+                : 0;
+
+            const kpiReviewFooterEl = document.querySelector('.kpi-review-footer');
+            const kpiReviewFooterHeight = kpiReviewFooterEl
+                ? kpiReviewFooterEl.getBoundingClientRect().height
+                : 0;
+            
+            const viewportHeightPx = window.innerHeight;
+            const totalOffset = headerPageHeight + kpiReviewHeaderHeight + viewInfoHeight + kpiReviewFooterHeight;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 90;
+            setMaxHeight(`${calculatedMaxHeight}px`);
+        };
+
+        const timeoutId = setTimeout(calculateMaxHeight, 0);
+        window.addEventListener('resize', calculateMaxHeight);
+        
+        const headerPageEl = document.querySelector('.header-page');
+        const kpiReviewHeaderEl = document.querySelector('.kpi-review-header');
+        const viewInfoEl = document.querySelector('.view-info');
+        const kpiReviewFooterEl = document.querySelector('.kpi-review-footer');
+        
+        const resizeObserver = new ResizeObserver(() => {
+            calculateMaxHeight();
+        });
+        
+        if (headerPageEl) resizeObserver.observe(headerPageEl);
+        if (kpiReviewHeaderEl) resizeObserver.observe(kpiReviewHeaderEl);
+        if (viewInfoEl) resizeObserver.observe(viewInfoEl);
+        if (kpiReviewFooterEl) resizeObserver.observe(kpiReviewFooterEl);
+        
+        return () => {
+            clearTimeout(timeoutId);
+            window.removeEventListener('resize', calculateMaxHeight);
+            resizeObserver.disconnect();
+        };
+    }, []);
     const baseColumns = columns.slice(0, baseColumnsCount);
     const evaluationColumns = columns.slice(baseColumnsCount, baseColumnsCount + evaluationColumnsCount);
     // Luôn tạo inputColumns khi showEvaluationSection là true để có thể disable input
@@ -361,7 +414,7 @@ const KPITable = ({
             : '';
 
     return (
-        <Box className='kpi-table-container'>
+        <Box className='kpi-table-container' style={{ maxHeight }}>
             <Box className={`table-header ${showEvaluationSection ? 'table-header--fixed-width' : 'table-header--flex-width'}`}>
                 <Box className='header-row-1' style={minWidth ? { minWidth } : { width: '100%', minWidth: 0 }}>
                     {headerColumns.map((col) => (
