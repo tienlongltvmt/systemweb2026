@@ -1380,6 +1380,38 @@ class KPIReportMonthMain(models.Model):
             _logger.error(
                 f'Failed to send notification {action_type} for report {self.id}: {str(e)}')
 
+    def get_report_work_standard_from_requests(self):
+        """
+        Tính tổng định mức dựa trên danh sách công việc (request_item_ids) của chính báo cáo đó.
+        Dùng cho Báo cáo Đơn vị lấy số liệu từ các đầu việc trực tiếp (Request).
+        """
+        total_job = 0
+        total_actual = 0
+
+        for item in self.request_item_ids:
+            # Lấy job_standard từ công việc gốc
+            job, _ = item.request_id.get_job_standard_data()
+
+            # Lấy tiến độ:
+            # Nếu báo cáo đã duyệt (approve), ưu tiên lấy tiến độ đã chốt trên item
+            # Nếu chưa duyệt, lấy tiến độ hiện tại (realtime)
+            if self.state == 'approve' and item.request_progress > 0:
+                progress = item.request_progress
+            else:
+                progress = item.request_id.get_display_request_progress()
+
+            # Nếu request cha (có task con) thì không tính actual (giống logic _get_request_general_data)
+            if item.request_id.child_ids:
+                actual = 0
+            else:
+                # Tính actual theo công thức: Job * Progress %
+                actual = job * (progress / 100.0)
+
+            total_job += job
+            total_actual += actual
+
+        return round(total_job, 2), round(total_actual, 2)
+
     def action_submit(self):
         if not self:
             raise ValidationError('Không tồn tại bản ghi!')
@@ -1428,13 +1460,24 @@ class KPIReportMonthMain(models.Model):
                 existing_kpi_items[kpi_id].write({'request_progress': progress})
 
         # Lưu định mức tại thời điểm xác nhận (cho báo cáo cá nhân)
+        vals_to_write = {}
+
         if self.report_type == 'employee' and self.employee_id and self.kpi_assign_target_id:
             work_standard = self.get_employee_work_standard(self.employee_id.id, self.kpi_assign_target_id.id)
-            self.write({
+            vals_to_write.update({
                 'saved_job_standard': work_standard.get('total_job_standard', 0),
                 'saved_actual_standard': work_standard.get('total_actual_standard', 0),
             })
 
+        elif self.report_type == 'department':
+            job_std, actual_std = self.get_report_work_standard_from_requests()
+            vals_to_write.update({
+                'saved_job_standard': job_std,
+                'saved_actual_standard': actual_std,
+            })
+
+        if vals_to_write:
+            self.write(vals_to_write)
 
         # Gửi thông báo phê duyệt thành công
         self._send_kpi_notification('approved')
