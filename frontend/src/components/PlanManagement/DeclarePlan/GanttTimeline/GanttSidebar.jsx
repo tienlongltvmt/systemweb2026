@@ -35,7 +35,7 @@ export const GanttSidebar = ({
       
       const viewportHeightPx = window.innerHeight;
       const totalOffset = headerPageHeight + headerAreaHeight + wrapBottomHeight;
-      const calculatedMaxHeight = viewportHeightPx - totalOffset - 221;
+      const calculatedMaxHeight = viewportHeightPx - totalOffset - 223;
       setMaxHeight(calculatedMaxHeight < 295 ? 470 : calculatedMaxHeight);
     };
 
