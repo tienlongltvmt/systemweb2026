@@ -682,7 +682,7 @@ const renderHoverContent = (taskData) => {
                       gap: '4px',
                       cursor: (node.level === 2 || node.level === 3) ? 'pointer' : 'default'
                     }}
-                    title={tooltipText}
+                    // title={tooltipText}
                     onClick={handleTaskBarClick}
                     onMouseEnter={(e) => handleTaskMouseEnter(e, node)}
                     onMouseLeave={handleTaskMouseLeave}
