@@ -723,16 +723,16 @@ const ProfileInfomation = (props) => {
 
     // TH2: Gọi API khi chọn category_id để lấy performance_standard (disabled deadline)
     // Nhưng không fill deadline (chỉ fill khi chọn Đơn vị phê duyệt)
-    useEffect(() => {
-        if (categoryId && typeId && !getValues()?.department_id?.id) {
-            // Chỉ gọi API khi đã có category_id và type_id nhưng chưa có department_id
-            // Để lấy performance_standard và disabled deadline ngay từ đầu
-            getDeadLineRequest({
-                department_id: null, // Không có department_id, sẽ dùng fallback partner_department_id1
-                default_urgency: dataCreateProfile?.default_urgency || '1',
-            });
-        }
-    }, [categoryId, typeId]);
+    // KHÔNG gọi API khi chọn category_id/type_id nữa
+    // CHỈ gọi API khi chọn "Đơn vị phê duyệt" và truyền id của "Đơn vị phê duyệt" vào assign_department
+    // useEffect(() => {
+    //     if (categoryId && typeId && !getValues()?.department_id?.id) {
+    //         getDeadLineRequest({
+    //             department_id: null,
+    //             default_urgency: dataCreateProfile?.default_urgency || '1',
+    //         });
+    //     }
+    // }, [categoryId, typeId]);
 
     useEffect(() => {
             checkHaveWL();
@@ -856,11 +856,17 @@ const ProfileInfomation = (props) => {
         const currentData = { ...dataCreateProfile };
         currentData.list_attribute_value_id[index] = event && event?.id ? +event?.id : null;
 
-        getDeadLineRequest({
-            department_id: getValues()?.department_id?.id,
-            default_urgency: dataCreateProfile.default_urgency || '1',
-            attribute_value_ids: currentData.list_attribute_value_id,
-        });
+        // CHỈ gọi API khi đã chọn "Đơn vị phê duyệt"
+        // KHÔNG gọi API khi chọn/thay đổi thuộc tính nếu chưa chọn "Đơn vị phê duyệt"
+        const departmentId = getValues()?.department_id?.id;
+        if (departmentId) {
+            // Đã chọn "Đơn vị phê duyệt" → gọi API với id của "Đơn vị phê duyệt" để cập nhật deadline theo thuộc tính mới
+            getDeadLineRequest({
+                department_id: departmentId, // Id của "Đơn vị phê duyệt"
+                default_urgency: dataCreateProfile.default_urgency || '1',
+                attribute_value_ids: currentData.list_attribute_value_id,
+            });
+        }
         checkHaveWL();
     };
 
