@@ -374,7 +374,22 @@ export default function MainCreate(props) {
             });
         };
 
-        const timeoutId = setTimeout(calculateMaxHeight, 100);
+        // Tính toán nhiều lần để đảm bảo DOM đã render xong
+        const timeouts = [];
+        
+        // Lần 1: Sau khi DOM paint (requestAnimationFrame)
+        requestAnimationFrame(() => {
+            calculateMaxHeight();
+        });
+        
+        // Lần 2: Sau 100ms
+        timeouts.push(setTimeout(calculateMaxHeight, 100));
+        
+        // Lần 3: Sau 300ms (cho animation/transition)
+        timeouts.push(setTimeout(calculateMaxHeight, 300));
+        
+        // Lần 4: Sau 600ms (backup cuối cùng)
+        timeouts.push(setTimeout(calculateMaxHeight, 600));
         
         const handleResize = () => {
             calculateMaxHeight();
@@ -383,10 +398,10 @@ export default function MainCreate(props) {
         window.addEventListener('resize', handleResize);
         
         return () => {
-            clearTimeout(timeoutId);
+            timeouts.forEach(id => clearTimeout(id));
             window.removeEventListener('resize', handleResize);
         };
-    }, []);
+    }, [isReadOnly, componentType]);
 
     // Xử lý kéo giãn thu nhỏ giữa yearly-goal và monthly-goals
     useEffect(() => {

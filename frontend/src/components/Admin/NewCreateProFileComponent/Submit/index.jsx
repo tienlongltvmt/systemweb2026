@@ -371,9 +371,14 @@ const Submit = (props) => {
 
     const handleChangeDepartment = (event) => {
         if (event?.value) {
+            // Lấy id của "Đơn vị phê duyệt"
+            const departmentId = typeof event?.value === 'object' && event?.value?.id 
+                ? event?.value?.id 
+                : event?.value;
+            
             const payload = {
                 login: login,
-                assign_department_id: Number(event?.value),
+                assign_department_id: Number(departmentId),
                 project_management_id: false,
                 limit: 20,
                 page: 1,
@@ -384,17 +389,17 @@ const Submit = (props) => {
                 ),
             };
             dispatch(userAction.getAssignUser(payload));
-            getAssignUserInfo(event?.value);
+            getAssignUserInfo(departmentId);
             
-            // TH2: Gọi API để lấy deadline từ quy tắc giao việc + định mức khi chọn Đơn vị phê duyệt
+            // CHỈ gọi API khi chọn "Đơn vị phê duyệt"
+            // Truyền id của "Đơn vị phê duyệt" vào assign_department
             getDeadLineRequest({
-                department_id: event?.value,
+                department_id: departmentId, // Id của "Đơn vị phê duyệt"
                 default_urgency: dataCreateProfile?.default_urgency || '1',
             });
         } else {
             dispatch(userAction.resetAssignUser());
-            // TH2: Clear deadline khi clear Đơn vị phê duyệt (có quy tắc giao việc + định mức)
-            // TH3: Clear deadline khi không có quy tắc giao việc + định mức
+            // Clear deadline khi clear Đơn vị phê duyệt
             setValue('deadline_date', '');
         }
         // TH3: Reset deadline khi không có quy tắc giao việc + định mức (performance_standard === 0 hoặc undefined)
