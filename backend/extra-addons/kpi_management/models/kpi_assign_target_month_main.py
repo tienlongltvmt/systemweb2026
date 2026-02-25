@@ -542,7 +542,9 @@ class KPIAssignTargetMonthMain(models.Model):
             'kpi.assign.employee.month.item'].search(
             [('employee_id.user_id', '=', user_id),
              ('kpi_employee_id', '=', kpi_employee_id),
-             ('objective_month_item_id', '=', obj_month_item_id)])
+             # ('objective_month_item_id', '=', obj_month_item_id)])
+             ('objective_month_item_id', '=', obj_month_item_id),
+             '|', ('assign_amount', '>', 0), ('is_kpi_assigned', '=', True)])
         data = []
         kpi_ids = []
         if not assign_employee_items:
