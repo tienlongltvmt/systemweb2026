@@ -80,7 +80,7 @@ export default function DetailReview() {
             
             const viewportHeightPx = window.innerHeight;
             const totalOffset = headerPageHeight + headerAreaHeight + detailReviewFooterHeight;
-            const calculatedMaxHeight = viewportHeightPx - totalOffset - 220;
+            const calculatedMaxHeight = viewportHeightPx - totalOffset - 220 - 5;
             setTreeListMaxHeight(calculatedMaxHeight < 295 ? 380 : calculatedMaxHeight);
         };
 
@@ -1367,7 +1367,7 @@ export default function DetailReview() {
                             {/* Tree List */}
                             <Box
                                 ref={leftPanelRef}
-                                style={{ flex: 1, overflowY: 'auto', maxHeight: `${treeListMaxHeight}px` }}
+                                style={{ flex: 1, overflowY: 'auto', overflowX: 'scroll', maxHeight: `${treeListMaxHeight}px` }}
                                 onScroll={(e) => {
                                     if (ganttRef.current) {
                                         ganttRef.current.scrollTop = e.target.scrollTop;
