@@ -280,7 +280,6 @@ const handleTaskMouseEnter = (event, node) => {
   let left = rect.left / scaleFactor;
   let top = (rect.bottom + 8) / scaleFactor; // 8px gap
   
-  // === FIX: Kiểm tra popup có vượt qua container không ===
   // Lấy bounds của gantt body container
   const ganttBodyEl = bodyRef.current;
   if (ganttBodyEl) {

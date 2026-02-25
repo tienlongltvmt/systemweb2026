@@ -757,7 +757,6 @@ export const GanttTimeline = ({
         // Cần chia cho scaleFactor để compensate
         let left = rect.left / scaleFactor;
         let top = (rect.bottom + 8) / scaleFactor; // 8px gap
-        // === FIX MỚI: Kiểm tra popup có vượt qua container không ===
         // Lấy bounds của gantt body container
         const ganttBodyEl = bodyRef.current;
         if (ganttBodyEl) {
@@ -791,7 +790,6 @@ export const GanttTimeline = ({
             // Đảm bảo không âm
             left = Math.max(16, left);
         }
-        // === KẾT THÚC FIX MỚI ===
         setHoverPosition({ top, left });
         setHoveredTaskId(task?.id);
         
