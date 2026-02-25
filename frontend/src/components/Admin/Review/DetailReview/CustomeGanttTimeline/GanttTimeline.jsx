@@ -1124,7 +1124,7 @@ export const GanttTimeline = ({
                         left: 0,
                         right: 0,
                         minHeight: '100%',
-                        height: `${flatNodes.length * (rowHeight + 8) + 20}px`, // Tính chiều cao dựa trên số rows
+                        height: `${flatNodes.length * (rowHeight + 8)}px`, // Tính chiều cao dựa trên số rows
                         display: 'flex',
                         width: viewType === 'day' ? 'max-content' : viewType === 'week' ? `${days.length * 150}px` : '100%',
                         zIndex: 0,
